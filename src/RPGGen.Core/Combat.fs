@@ -232,7 +232,7 @@ module Combat =
 
     let private socialSkills = set [ Persuasion; Deception; Intimidation ]
 
-    /// The foes with a cause to stop fighting this round (§3.2), for `Decide.Ctx.MayStopFighting`: every foe in the
+    /// The foes with a cause to stop fighting this round (§3.2), for `Decide.Context.MayStopFighting`: every foe in the
     /// fight when a party member's Persuasion, Deception or Intimidation check or contest succeeded; otherwise each
     /// foe whose own order was Yield or Flee. Empty when no fight runs.
     let stopCauses (world: World) (orders: PlannedAction list) (rolls: RollResult list) =

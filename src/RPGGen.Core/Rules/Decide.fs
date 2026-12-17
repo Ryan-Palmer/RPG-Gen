@@ -27,7 +27,7 @@ type Budget =
     /// (Chapters rule 1) restores the allowance, so later ops on the page are OneOver.
     | StrictUntilNewPlace of tier: XpAward * visited: Set<LocationId>
 
-type Ctx =
+type Context =
     {
         Rng: Rng
         AttackedThisPage: Set<CharacterId>
@@ -180,7 +180,12 @@ let private acAfter (world: World) (character: Character) (events: Event list) =
 
 /// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
 /// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
-let private withinBudget (ctx: Ctx) (world: World) (arrival: Character) (refused: Encounter.Refused) : V<unit> =
+let private withinBudget
+    (ctx: Context)
+    (world: World)
+    (arrival: Character)
+    (refused: Encounter.Refused)
+    : Checked<unit> =
     let checkedAt, oneOver =
         match ctx.Budget with
         | Budget.Unchecked -> None, false
@@ -286,7 +291,7 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 
 // ---------- decide one op ----------
 
-let private decideCreateCharacter (ctx: Ctx) (world: World) (spec: NewCharacter) : V<Event list> =
+let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharacter) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
         and! locationId = place world spec.Place
@@ -336,7 +341,7 @@ let private decideCreateCharacter (ctx: Ctx) (world: World) (spec: NewCharacter)
         return events
     }
 
-let private decideCreateItem (world: World) (spec: NewItem) : V<Event list> =
+let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
         and! newHolder = holder world None spec.Destination
@@ -373,7 +378,7 @@ let private decideCreateItem (world: World) (spec: NewItem) : V<Event list> =
                     Tags = Set.empty } ]
     }
 
-let private decideCreateLocation (world: World) (spec: NewLocation) : V<Event list> =
+let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
 
@@ -424,7 +429,7 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : V<Event li
                   PartyMoved(here, world.Party) ]
     }
 
-let private decideAddExit (world: World) (from, toward, label) : V<Event list> =
+let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
     validation {
         let! origin = findLocation world from
         and! endpoint = findLocation world toward
@@ -445,7 +450,7 @@ let private decideAddExit (world: World) (from, toward, label) : V<Event list> =
               ) ]
     }
 
-let private decideMoveCharacter (ctx: Ctx) (world: World) (who, toward) : V<Event list> =
+let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         and! destination = place world toward
@@ -471,7 +476,7 @@ let private decideMoveCharacter (ctx: Ctx) (world: World) (who, toward) : V<Even
         return [ CharacterMoved(character.Id, destination) ]
     }
 
-let private decideMoveParty (world: World) toward : V<Event list> =
+let private decideMoveParty (world: World) toward : Checked<Event list> =
     validation {
         let! destination = findLocation world toward
 
@@ -485,7 +490,7 @@ let private decideMoveParty (world: World) toward : V<Event list> =
         return [ PartyMoved(destination.Id, world.Party) ]
     }
 
-let private decideTransferItem (world: World) (id, toward) : V<Event list> =
+let private decideTransferItem (world: World) (id, toward) : Checked<Event list> =
     validation {
         let! item = findItem world id
         let! newHolder = holder world (Some id) toward
@@ -526,7 +531,7 @@ let private decideTransferItem (world: World) (id, toward) : V<Event list> =
             |> Option.defaultValue events
     }
 
-let private decideDestroyItem (world: World) (id, reason) : V<Event list> =
+let private decideDestroyItem (world: World) (id, reason) : Checked<Event list> =
     validation {
         let! item = findItem world id
 
@@ -549,7 +554,7 @@ let private decideDestroyItem (world: World) (id, reason) : V<Event list> =
                 (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
     }
 
-let private decideDamage (ctx: Ctx) (world: World) (who, reason, severity, damageType) : V<Event list> =
+let private decideDamage (ctx: Context) (world: World) (who, reason, severity, damageType) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
 
@@ -564,7 +569,7 @@ let private decideDamage (ctx: Ctx) (world: World) (who, reason, severity, damag
         return damageRolled ctx.Rng world false character amount damageType reason
     }
 
-let private decideFall (ctx: Ctx) (world: World) (who, feet, reason) : V<Event list> =
+let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         do! require [ alive character; feet >= 0, "Feet must not be negative" ]
@@ -595,7 +600,7 @@ let private decideFall (ctx: Ctx) (world: World) (who, feet, reason) : V<Event l
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]
     }
 
-let private decideHeal (ctx: Ctx) (world: World) (who, size) : V<Event list> =
+let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
@@ -608,7 +613,7 @@ let private decideHeal (ctx: Ctx) (world: World) (who, size) : V<Event list> =
         return heal character amount
     }
 
-let private decideAddCondition (world: World) (who, condition, minutes) : V<Event list> =
+let private decideAddCondition (world: World) (who, condition, minutes) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         // No minutes (null, 0 or less) is never refused: code picks the duration (#138, `addCondition`).
@@ -616,7 +621,7 @@ let private decideAddCondition (world: World) (who, condition, minutes) : V<Even
         return addCondition world character condition minutes
     }
 
-let private decideRemoveCondition (world: World) (who, condition) : V<Event list> =
+let private decideRemoveCondition (world: World) (who, condition) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
 
@@ -632,7 +637,7 @@ let private decideRemoveCondition (world: World) (who, condition) : V<Event list
         return [ ConditionRemoved(character.Id, condition) ]
     }
 
-let private decideAddExhaustion (world: World) (who, levels) : V<Event list> =
+let private decideAddExhaustion (world: World) (who, levels) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         do! require [ alive character; levels <> 0, "levels must not be zero" ]
@@ -646,7 +651,7 @@ let private decideAddExhaustion (world: World) (who, levels) : V<Event list> =
                   LifeChanged(character.Id, Dead) ]
     }
 
-let private decideSetAttitude (ctx: Ctx) (world: World) (who, attitude) : V<Event list> =
+let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
 
@@ -678,7 +683,7 @@ let private decideSetAttitude (ctx: Ctx) (world: World) (who, attitude) : V<Even
 
 // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.
 
-let private decideSetTag (world: World) (target, tag) : V<Event list> =
+let private decideSetTag (world: World) (target, tag) : Checked<Event list> =
     validation {
         let tag = Slug.ofName tag
         let! () = entityExists world target
@@ -692,27 +697,27 @@ let private decideSetTag (world: World) (target, tag) : V<Event list> =
         return [ TagSet(target, tag) ]
     }
 
-let private decideRemoveTag (world: World) (target, tag) : V<Event list> =
+let private decideRemoveTag (world: World) (target, tag) : Checked<Event list> =
     validation {
         let tag = Slug.ofName tag
         let! () = entityExists world target
         return [ TagRemoved(target, tag) ]
     }
 
-let private decideSetFact (key, value) : V<Event list> =
+let private decideSetFact (key, value) : Checked<Event list> =
     validation {
         let key = Slug.ofName key
         do! require [ Slug.isValid key, "fact key must be a short word or phrase"; notBlank "value" value ]
         return [ FactSet(key, value) ]
     }
 
-let private decideAddLore text : V<Event list> =
+let private decideAddLore text : Checked<Event list> =
     validation {
         do! require [ notBlank "text" text ]
         return [ LoreAdded text ]
     }
 
-let private decideStartQuest (world: World) (title, goal) : V<Event list> =
+let private decideStartQuest (world: World) (title, goal) : Checked<Event list> =
     validation {
         let! id = newId world title
         and! () = require [ notBlank "title" title; notBlank "goal" goal ]
@@ -726,14 +731,14 @@ let private decideStartQuest (world: World) (title, goal) : V<Event list> =
                     Status = Active } ]
     }
 
-let private decideUpdateQuest (world: World) (id, note) : V<Event list> =
+let private decideUpdateQuest (world: World) (id, note) : Checked<Event list> =
     validation {
         let! quest = findQuest world id
         do! require [ quest.Status = Active, $"'{quest.Title}' is over"; notBlank "note" note ]
         return [ QuestNoted(quest.Id, note) ]
     }
 
-let private decideQuestEnd (world: World) (op: Op) (id, outcome) : V<Event list> =
+let private decideQuestEnd (world: World) (op: Op) (id, outcome) : Checked<Event list> =
     validation {
         let! quest = findQuest world id
         do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
@@ -745,13 +750,13 @@ let private decideQuestEnd (world: World) (op: Op) (id, outcome) : V<Event list>
             | _ -> [ QuestEnded(quest.Id, Failed outcome) ]
     }
 
-let private decideAdvanceTime (world: World) minutes : V<Event list> =
+let private decideAdvanceTime (world: World) minutes : Checked<Event list> =
     validation {
         do! require [ minutes > 0 && minutes <= 60 * 24 * 30, "minutes must be between 1 and 43200 (30 days)" ]
         return advanceTime world minutes
     }
 
-let private decideSetWeather weather : V<Event list> =
+let private decideSetWeather weather : Checked<Event list> =
     validation {
         do! require [ notBlank "weather" weather ]
         return [ WeatherSet weather ]
@@ -760,13 +765,13 @@ let private decideSetWeather weather : V<Event list> =
 // Code pays quests and foes by rule (#133); the Resolver's own award is a small bonus for clever play, so
 // any size it asks for pays Low.
 
-let private decideAwardXp (world: World) reason : V<Event list> =
+let private decideAwardXp (world: World) reason : Checked<Event list> =
     validation {
         do! require [ notBlank "reason" reason; not world.Party.IsEmpty, "there is no party" ]
         return awardXp world Low
     }
 
-let private decideEquip (world: World) (who, id) : V<Event list> =
+let private decideEquip (world: World) (who, id) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         and! item = findItem world id
@@ -796,7 +801,7 @@ let private decideEquip (world: World) (who, id) : V<Event list> =
         return acAfter world character (replaced @ [ Equipped(character.Id, item.Id) ])
     }
 
-let private decideUnequip (world: World) (who, id) : V<Event list> =
+let private decideUnequip (world: World) (who, id) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
         and! item = findItem world id
@@ -804,7 +809,7 @@ let private decideUnequip (world: World) (who, id) : V<Event list> =
         return acAfter world character [ Unequipped(character.Id, item.Id) ]
     }
 
-let private decideSpendResource (world: World) (who, name, amount) : V<Event list> =
+let private decideSpendResource (world: World) (who, name, amount) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
 
@@ -826,7 +831,7 @@ let private decideSpendResource (world: World) (who, name, amount) : V<Event lis
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
-let private decideChangeGold (world: World) (who, cp) : V<Event list> =
+let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
 
@@ -838,7 +843,7 @@ let private decideChangeGold (world: World) (who, cp) : V<Event list> =
         return [ GoldChanged(character.Id, cp) ]
     }
 
-let private decideUpdateDescription (world: World) (target, text) : V<Event list> =
+let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
 
@@ -855,7 +860,7 @@ let private decideUpdateDescription (world: World) (target, text) : V<Event list
 
 // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
 
-let private decideStartFight (world: World) foes : V<Event list> =
+let private decideStartFight (world: World) foes : Checked<Event list> =
     validation {
         let! characters = foes |> List.distinct |> List.traverseValidationA (findCharacter world)
 
@@ -874,7 +879,7 @@ let private decideStartFight (world: World) foes : V<Event list> =
         return []
     }
 
-let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
+let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
     | CreateItem spec -> decideCreateItem world spec
@@ -910,7 +915,7 @@ let decide (ctx: Ctx) (world: World) (op: Op) : V<Event list> =
     | StartFight(foes, _, _) -> decideStartFight world foes
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
-let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
+let applyOps (ctx: Context) (world: World) (ops: Op list) =
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     let spends tier (world: World) (decided: Event list) =
         decided
@@ -939,7 +944,7 @@ let applyOps (ctx: Ctx) (world: World) (ops: Op list) =
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
-    let folder (ctx: Ctx, world, events, rejections) op =
+    let folder (ctx: Context, world, events, rejections) op =
         match decide ctx world op with
         | Ok decided ->
             let ctx =

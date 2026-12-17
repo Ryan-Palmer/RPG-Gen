@@ -78,7 +78,7 @@ let opening: Setup.OpeningSpec =
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 
-let ctx rolls : Decide.Ctx =
+let ctx rolls : Decide.Context =
     { Rng = Rng.fixedRolls rolls
       AttackedThisPage = Set.empty
       MayStopFighting = Set.empty

@@ -3,9 +3,9 @@ module RPGGen.Core.Lookup
 
 open FsToolkit.ErrorHandling
 
-type V<'a> = Validation<'a, string>
+type Checked<'a> = Validation<'a, string>
 
-let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : V<'v> =
+let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : Checked<'v> =
     tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 
 let findCharacter (world: World) id = find "character" world.Characters.TryFind Id.character id
@@ -21,7 +21,7 @@ let findLocation (world: World) id = find "location" world.Locations.TryFind Id.
 
 let findQuest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
 
-let require (rules: (bool * string) list) : V<unit> =
+let require (rules: (bool * string) list) : Checked<unit> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()
     | errors -> Error errors

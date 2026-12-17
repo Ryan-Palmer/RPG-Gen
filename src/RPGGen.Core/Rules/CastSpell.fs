@@ -306,7 +306,7 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
 /// `atThing`: aimed at no creature (`castAtThing`), so no target is needed and nothing is rolled.
 /// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
-let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> =
+let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -436,8 +436,8 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
     }
 
 /// Cast a spell, paying with a slot (see `castPaid`).
-let cast (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid false None rng world request
+let cast (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid false None rng world request
 
 /// Cast a harmful spell at a thing or a place, with no creature for a target (#119: "Fenn casts burning hands at the
 /// crate"): every check of `cast` but the target, and the slot is spent; nothing is rolled, the story tells the rest.
-let castAtThing (rng: Rng) (world: World) (request: Cast) : V<CastOutcome> = castPaid true None rng world request
+let castAtThing (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid true None rng world request

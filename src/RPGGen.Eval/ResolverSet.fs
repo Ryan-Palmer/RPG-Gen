@@ -217,7 +217,7 @@ let rescore (outcomes: Outcome list) =
             let rng = Rng.fixedRolls item.Dice
             let mechanics = Mechanics.run rng world item.Actions
 
-            let context: Decide.Ctx =
+            let context: Decide.Context =
                 { Rng = rng
                   AttackedThisPage = mechanics.Attacked
                   MayStopFighting = Set.empty

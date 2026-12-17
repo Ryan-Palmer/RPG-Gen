@@ -43,7 +43,7 @@ let private world =
         | Ok events -> Evolve.fold Evolve.empty events
         | Error errors -> failwithf "%A" errors
 
-    let ctx: Decide.Ctx =
+    let ctx: Decide.Context =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty

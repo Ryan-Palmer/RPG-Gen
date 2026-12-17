@@ -448,7 +448,7 @@ let fleeTests =
               Expect.isFalse (refused (MoveCharacter(tamId, Place "ledge-cave"))) "a bystander may move"
           } ]
 
-let private causes (current: World) (ids: CharacterId list) : Decide.Ctx =
+let private causes (current: World) (ids: CharacterId list) : Decide.Context =
     { ctx [ 9 ] with
         MayStopFighting = Set.ofList ids
         Budget = Decide.Budget.Unchecked }

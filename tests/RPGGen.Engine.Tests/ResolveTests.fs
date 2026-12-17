@@ -60,7 +60,7 @@ let private world =
     | Ok events -> Evolve.fold Evolve.empty events
     | Error errors -> failwithf "%A" errors
 
-let private context () : Decide.Ctx =
+let private context () : Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
       MayStopFighting = Set.empty

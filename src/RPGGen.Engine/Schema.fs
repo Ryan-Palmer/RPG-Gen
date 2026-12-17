@@ -100,18 +100,18 @@ type Ids =
             Fighters = CombatOrders.fighters world combat |> characters }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
-let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode
+let private node (properties: (string * JsonNode) list) = JsonObject(properties |> List.map KeyValuePair) :> JsonNode
 
 let private text (value: string) = JsonValue.Create value :> JsonNode
 
-let private obj (props: (string * JsonNode) list) =
+let private objectSchema (properties: (string * JsonNode) list) =
     node
         [ "type", text "object"
-          "properties", node props
-          "required", JsonArray(props |> List.map (fst >> text) |> List.toArray)
+          "properties", node properties
+          "required", JsonArray(properties |> List.map (fst >> text) |> List.toArray)
           "additionalProperties", JsonValue.Create false ]
 
-let private typ (typeName: string) = node [ "type", text typeName ]
+let private typeSchema (typeName: string) = node [ "type", text typeName ]
 
 let private enumOf (values: string list) =
     node [ "type", text "string"; "enum", JsonArray(values |> List.map text |> List.toArray) ]
@@ -209,19 +209,19 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
     | Some values -> Some(enumOf values)
     | None ->
         if dataType = typeof<string> then
-            Some(typ "string")
+            Some(typeSchema "string")
         elif dataType = typeof<int> || dataType = typeof<int64> || dataType = typeof<uint64> then
-            Some(typ "integer")
+            Some(typeSchema "integer")
         elif dataType = typeof<bool> then
-            Some(typ "boolean")
+            Some(typeSchema "boolean")
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
-            Some(typ "number")
+            Some(typeSchema "number")
         elif isOption dataType then
             // An option over an id kind with no ids still has its None: only null fits (#153: an attack with no gear to
             // name is still an attack).
             match schemaOf scope (dataType.GetGenericArguments()[0]) with
-            | Some inner -> Some(anyOf [ inner; typ "null" ])
-            | None when (idEnum scope.Ids (dataType.GetGenericArguments()[0])) = Some [] -> Some(typ "null")
+            | Some inner -> Some(anyOf [ inner; typeSchema "null" ])
+            | None when (idEnum scope.Ids (dataType.GetGenericArguments()[0])) = Some [] -> Some(typeSchema "null")
             | None -> None
         elif isList dataType then
             let item =
@@ -270,7 +270,7 @@ and private unionSchema scope unionType =
                     else
                         fieldsObj scope fields
 
-                body |> Option.map (fun bodySchema -> obj [ unionCase.Name, bodySchema ]))
+                body |> Option.map (fun bodySchema -> objectSchema [ unionCase.Name, bodySchema ]))
 
         // Cases with fields first: the model leans toward whatever is listed first, and the fieldless ones
         // (NoRoll) are the lazy choice.
@@ -287,7 +287,7 @@ and private fieldsObj scope (fields: Reflection.PropertyInfo array) =
         match keyField field with
         | Some keys -> Some(field.Name, enumOf keys)
         | None -> schemaOf scope field.PropertyType |> Option.map (fun schema -> field.Name, schema))
-    |> Option.map obj
+    |> Option.map objectSchema
 
 /// The schema for 'T with the given ids, hiding these cases (a union type and a case name) as well as the
 /// `[<ModelHidden>]` ones; None when it has no valid shape (a fight with nobody left to give an order).

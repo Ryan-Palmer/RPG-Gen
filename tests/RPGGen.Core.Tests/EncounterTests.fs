@@ -6,7 +6,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
-let private budgetCtx budget : Decide.Ctx = { ctx [ 4 ] with Budget = budget }
+let private budgetCtx budget : Decide.Context = { ctx [ 4 ] with Budget = budget }
 
 let private hostile name statBlock : Op =
     CreateCharacter
