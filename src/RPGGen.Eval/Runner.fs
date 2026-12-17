@@ -405,6 +405,8 @@ type Arm =
         /// Turns each player-bot story plays (`--turns`, #211: a smoke run long enough for an act to end); None: the
         /// scenario's own. Scripted scenarios keep their script.
         Turns: int option
+        /// The first seed played (`--from-seed`, default 1): seeds run from it, `seeds` of them.
+        FirstSeed: int
     }
 
 /// A scenario with the arm's turn count, for a player-bot.
@@ -461,7 +463,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let! played =
             TaskSeq.ofList
                 [ for scenario in scenarios do
-                      for seed in 1..seeds -> scenario, seed ]
+                      for seed in arm.FirstSeed .. arm.FirstSeed + seeds - 1 -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"

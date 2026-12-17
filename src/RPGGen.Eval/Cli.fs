@@ -90,7 +90,8 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 // the head arm), and a story difficulty (#154) only when asked for.
                 { Notebook = not (has "--no-notebook")
                   Difficulty = difficulty
-                  Turns = Args.number "--turns" parsed }
+                  Turns = Args.number "--turns" parsed
+                  FirstSeed = count "--from-seed" 1 }
 
             let seeds = count "--seeds" 3
             let label = text "--label" |> Option.defaultValue set
