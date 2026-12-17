@@ -534,7 +534,8 @@ type ArcMarks =
         /// Things a page made whose name shares a word with a due entry's name but not every word ("Oriel the
         /// Fence" for "Oriel"): bind misses, for the bind rate.
         NearMisses: string list
-        /// Pages on which the push brought the aim to the party (drift of twice `driftAfter`).
+        /// Beats the push brought to the party (`BeatPushed`: drift of twice `driftAfter`, or an opened beat that waited
+        /// `openWait` pages for its cast).
         Pushes: int
         /// Each revision: its trigger's name and the edits kept.
         Revisions: (string * int) list
@@ -611,12 +612,7 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                     && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
                 |> List.map (fun entry -> $"p{page.Number}: {name} for {entry.Name}")))
 
-    let pushes =
-        pages
-        |> List.indexed
-        |> List.filter (fun (index, page) ->
-            isTurn page && StoryArc.drift (List.truncate (index + 1) pages) = 2 * StoryArc.driftAfter)
-        |> List.length
+    let pushes = count _.IsBeatPushed
 
     let revisions =
         pages
