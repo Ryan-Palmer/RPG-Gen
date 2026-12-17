@@ -314,6 +314,14 @@ Resolver must not decide structure. So:
   letters and digits only, as `Notebook.wordsOf` does for questions.
 - A route sited on an unbound entry is not on offer until it is bound. So the notebook only ever holds clue sites
   that are world ids, as today.
+- **Clues are sited at once** (Ryan, 17 Dec: "Site clues at once", after smoke runs 1 to 4 ended no act). When a beat
+  becomes the aim, code makes or picks the people, places and things its routes are at: an entry whose namesake is in
+  the world is bound to it; otherwise a person or thing is made where the party is, a place with an exit from where
+  the party is, by setup-style ops (`ArcStep.siteRoutes`, `StoryArc.unsited`). So the clues can be found as soon as
+  the party looks. Three routes a secret, two clues on offer before it enters the notebook, three beats an act: all
+  kept. The page's rest between finds (`Notebook.clueRest`) is kept: in smoke runs 3 and 4 it cost one page a secret,
+  while the losses were pages with no clue on offer (sites not made) and offered clues not found
+  (`docs/design/story-arc-step2.md`). This replaces the plot step's rule of writing no world ops, for these entries only.
 
 A near miss ("Oriel the Fence" for "Oriel") is the known risk. The smoke run measures the bind rate (§11 step 2).
 If it is poor, a narrow question ("Is <new person> the story's <name>, <role>?") is the next step, not a looser

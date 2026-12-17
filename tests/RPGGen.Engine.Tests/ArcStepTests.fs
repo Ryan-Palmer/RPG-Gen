@@ -313,33 +313,20 @@ let tests =
               Expect.equal (notebook.Clocks |> List.map _.Name) [ "front of act-one-question?" ] "the front"
           }
 
-          test "a page that makes a due entry by name binds it" {
+          test
+              "the aim's clue routes are sited at once: an unsited entry is made where the party is and bound (Ryan: Site clues at once)" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake
-              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
-              let before = Evolve.ofPages opening
-              Expect.equal (StoryArc.due before |> List.map _.Name) [ "Salt Ledger" ] "the ledger is due (a route site)"
-
-              let ledger =
-                  { (Seq.head before.Items.Values) with
-                      Id = ItemId "salt-ledger"
-                      Name = "Salt Ledger" }
-
-              let page =
-                  { blank 1 with
-                      Events = [ ItemCreated ledger ]
-                      Narration = "A ledger." }
-
-              let result = step calls (opening @ [ page ])
-
-              Expect.contains
-                  result.Arc
-                  (CastBound(
-                      (before.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Salt Ledger")).Key,
-                      Item ledger.Id,
-                      1
-                  ))
-                  "bound"
+              let result = step calls [ openingPage () ]
+              let after = Evolve.ofPages (recorded result [ openingPage () ])
+              let ledger = after.Items.Values |> Seq.tryFind (fun item -> item.Name = "Salt Ledger")
+              let made = Expect.wantSome ledger "the ledger is made"
+              Expect.equal made.Holder (InLocation after.PartyLocation) "where the party is"
+              let entry = after.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Salt Ledger")
+              Expect.equal entry.Bound (Some(Item made.Id, 0)) "bound"
+              Expect.isEmpty (StoryArc.unsited after) "nothing left to site"
+              let secret = after.Notebook.Secrets |> List.find (fun secret -> secret.Truth = "lead-to node-one-event")
+              Expect.equal secret.Clues.Length 3 "all three routes are clues now"
           }
 
           test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {

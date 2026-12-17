@@ -726,6 +726,22 @@ module StoryArc =
         |> List.map _.Key
         |> Set.ofList
 
+    /// The cast entries the aim's clue routes are at that are not in the world yet (Ryan, 17 Dec: "Site clues at
+    /// once"): code makes or picks them now, so the clues can be found as soon as the party looks. Only before the
+    /// aim is opened (its routes lead to it); the cast it needs is offered by the note (`due`).
+    let unsited (world: World) : CastEntry list =
+        match world.Arc, aim world with
+        | Some arc, Some beat when beat.Opened.IsNone ->
+            beat.Routes
+            |> List.choose _.Via
+            |> List.distinct
+            |> List.choose (fun key -> tryCast key arc)
+            |> List.filter (fun entry -> entry.Bound.IsNone)
+        | _ -> []
+
+    /// An entry's namesake already in the world, of its kind (picked, not made).
+    let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
+
     // ---------- After a page: binding ----------
 
     /// The entities a page's events created, by name and kind.

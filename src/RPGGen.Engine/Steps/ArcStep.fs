@@ -338,6 +338,78 @@ let openingPeople (world: World) : Event list =
             let after, events, _ = Decide.applyOps context world ops
             events @ StoryArc.bind after 0 events
 
+/// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
+/// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
+/// exit from it. Decided like the setup's ops. Page `page`.
+let siteRoutes (world: World) (page: int) : Event list =
+    let entries = StoryArc.unsited world
+
+    let picked =
+        entries
+        |> List.choose (fun entry -> StoryArc.namesake world entry |> Option.map (fun entity -> entry, entity))
+
+    let made =
+        entries
+        |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
+
+    let ops =
+        made
+        |> List.map (fun entry ->
+            match entry.Kind with
+            | CastPerson ->
+                CreateCharacter
+                    { Name = entry.Name
+                      Concept = entry.Role
+                      Visual = entry.Role
+                      Description = entry.Role
+                      StatBlock = None
+                      Attitude = Indifferent
+                      Place = Place "here"
+                      Carrying = [] }
+            | CastPlace ->
+                CreateLocation
+                    { Name = entry.Name
+                      Description = entry.Role
+                      Visual = entry.Role
+                      ConnectTo = Some(Place "here")
+                      WayThere = $"the way to {entry.Name}"
+                      WayBack = "the way back"
+                      PartyEntersNow = false }
+            | CastThing ->
+                CreateItem
+                    { Name = entry.Name
+                      Description = entry.Role
+                      Category = ItemCategory.Gear
+                      SrdKey = None
+                      ValueCp = None
+                      Destination = Destination "here"
+                      Quantity = 1 })
+
+    let created =
+        if ops.IsEmpty then
+            []
+        else
+            let context: Decide.Context =
+                { Rng = Rng.seeded (uint64 (13 + page))
+                  AttackedThisPage = Set.empty
+                  MayStopFighting = Set.empty
+                  RoundPage = false
+                  Budget = Decide.Budget.Unchecked }
+
+            let _, events, _ = Decide.applyOps context world ops
+            events
+
+    let pickedBinds =
+        picked
+        |> List.collect (fun (entry, entity) ->
+            CastBound(entry.Key, entity, page)
+            :: (match entity with
+                | Location place when not (world.Judged.ContainsKey place) -> [ PlaceJudged(place, entry.Safe) ]
+                | _ -> []))
+
+    let afterMade = Evolve.fold world created
+    pickedBinds @ created @ StoryArc.bind afterMade page created
+
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
 type Calls =
@@ -458,6 +530,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
 
             let opened = opened @ pushedHome
             let world = Evolve.fold world opened
+            // The aim's clue routes sited at once (Ryan, 17 Dec), before the notebook is fed, so its secret can enter.
+            let sited = siteRoutes world last.Number
+            let opened = opened @ sited
+            let world = Evolve.fold world sited
             let fed = StoryArc.feed world (outside && drift >= StoryArc.driftAfter) notebook
 
             let pushed =
