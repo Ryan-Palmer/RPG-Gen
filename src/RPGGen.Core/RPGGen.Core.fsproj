@@ -50,6 +50,11 @@
     <Compile Include="Creation.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
+    <Compile Include="Combat/Types.fs" />
+    <Compile Include="Combat/Initiative.fs" />
+    <Compile Include="Combat/CombatOrders.fs" />
+    <Compile Include="Combat/FoeAi.fs" />
+    <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
   </ItemGroup>
 

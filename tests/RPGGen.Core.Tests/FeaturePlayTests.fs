@@ -785,7 +785,7 @@ let rounds =
               let arena = fighting [ member' una 18; foe wolfId 10 Close ] party
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ una, [ 15; 3 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -809,7 +809,7 @@ let rounds =
               let arena = fighting [ member' una 18; foe wolfId 10 Close ] party
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ una, [ 15; 3 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -834,7 +834,7 @@ let rounds =
               let arena = fighting [ member' cora 18; foe wolfId 10 Close ] level2
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ cora, [ 5; 2 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -852,7 +852,7 @@ let rounds =
               let rage = act una "Una flies into a rage" (feature "rage" None)
               let lastRound = [ act una "Una hews at the wolf" (Attack(wolfId, Some axe)) ]
 
-              let orders, defaulted = Combat.withDefaults arena fight lastRound [ rage ]
+              let orders, defaulted = CombatOrders.withDefaults arena fight lastRound [ rage ]
               Expect.contains defaulted una "Una is defaulted"
 
               Expect.equal
@@ -860,7 +860,7 @@ let rounds =
                   [ rage.Kind; Attack(wolfId, Some axe) ]
                   "the Rage, then last round's attack"
 
-              let first, _ = Combat.withDefaults arena fight [] [ rage ]
+              let first, _ = CombatOrders.withDefaults arena fight [] [ rage ]
 
               Expect.isTrue
                   (first |> List.exists (fun order -> order.Actor = una && order.Kind.IsDodge))
@@ -871,7 +871,7 @@ let rounds =
               let arena = fighting [ member' kai 18; foe wolfId 10 Near ] level2
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ kai, [ 15; 1 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -891,7 +891,7 @@ let rounds =
               let far = fighting [ member' kai 18; foe wolfId 10 Far ] level2
 
               let refused =
-                  Combat.round
+                  Round.round
                       (dice [ kai, [ 15; 1 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       far
@@ -906,7 +906,7 @@ let rounds =
 
               // On its own at a foe a move away: the first strike moves in, as an attack does.
               let alone =
-                  Combat.round
+                  Round.round
                       (dice [ kai, [ 15; 1 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -925,7 +925,7 @@ let rounds =
               let arena = fighting [ foe wolfId 18 Close; member' kai 10 ] level2
               let defend = act kai "Kai settles into a patient defense" (feature "patient-defense" None)
 
-              let one = Combat.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty arena [ defend; wolfBites kai ]
+              let one = Round.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty arena [ defend; wolfBites kai ]
 
               Expect.isTrue (Active.has Dodging (who kai one.World)) "dodging after the turn"
               Expect.equal (uses kai Features.Pools.focusPoints one.World) 1 "a point spent"
@@ -938,10 +938,10 @@ let rounds =
 
               Expect.equal (advantageOf one.Rolls) [ Normal ] "the first bite came before the Dodge"
 
-              let next = Evolve.fold one.World (Combat.endRound one.World)
+              let next = Evolve.fold one.World (Round.endRound one.World)
 
               let two =
-                  Combat.round
+                  Round.round
                       (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ])
                       (Combat.lastDodgers [ defend; wolfBites kai ])
                       next
@@ -953,8 +953,7 @@ let rounds =
               // With no Focus Point left it is refused, and nothing carries over.
               let spent = Evolve.fold arena [ ResourceSet(kai, Features.Pools.focusPoints, 0) ]
 
-              let none =
-                  Combat.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty spent [ defend; wolfBites kai ]
+              let none = Round.round (dice [ kai, [ 9 ]; wolfId, [ 2; 2 ] ]) Set.empty spent [ defend; wolfBites kai ]
 
               Expect.equal (refusals none.Rolls |> List.map fst) [ kai ] "refused"
               Expect.isFalse (Active.has Dodging (who kai none.World)) "no Dodge"
@@ -990,7 +989,7 @@ let rounds =
                           [ FeatureStarted(miraId, ClassFeatures.lasting current (Inspired(6, lyra)) 60) ]
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ miraId, [ 10; 6 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       arena
@@ -1076,7 +1075,7 @@ let sneakAttack =
               let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (dice [ miraId, [ 15; 3; 4 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       together
@@ -1087,7 +1086,7 @@ let sneakAttack =
               let alone = fighting [ member' miraId 18; foe wolfId 10 Near ] party
 
               let single =
-                  Combat.round
+                  Round.round
                       (dice [ miraId, [ 15; 3; 4 ]; wolfId, [ 2; 2 ] ])
                       Set.empty
                       alone
@@ -1101,7 +1100,7 @@ let sneakAttack =
               let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
               // A Critical Hit: the weapon's die and the Sneak Attack's die are both doubled (3 + 3 + 3, then 4 + 4).
               let outcome =
-                  Combat.round (dice [ miraId, [ 20; 3; 3; 4; 4 ]; wolfId, [ 2; 2 ] ]) Set.empty together [ stab ]
+                  Round.round (dice [ miraId, [ 20; 3; 3; 4; 4 ]; wolfId, [ 2; 2 ] ]) Set.empty together [ stab ]
 
               Expect.equal (attacks outcome.Rolls |> List.head) (miraId, wolfId, true, 17) "doubled dice"
               Expect.equal (who wolfId outcome.World).Life Dead "the wolf is dead"

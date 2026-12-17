@@ -57,7 +57,7 @@ let tests =
           }
 
           test "a member who is down cannot be given an order: the orders grammar leaves her out (fight down)" {
-              // The backstop is the schema, not the round (Combat.round skips a downed member's order, it does not
+              // The backstop is the schema, not the round (Round.round skips a downed member's order, it does not
               // refuse it), so refuse:mira on wolves-down holds whatever the model writes.
               let world = Fixtures.world "wolves-down"
               let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")

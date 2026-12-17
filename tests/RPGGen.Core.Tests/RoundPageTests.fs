@@ -500,7 +500,7 @@ let endingTests =
               let two = Combat.playRoundWith None 11UL 4 ready [] [] [] |> Option.get
               Expect.contains two.Outcome.Rolls (Skipped(greyId, "yielded")) "no turn"
               Expect.isFalse (two.Orders |> List.exists (fun order -> order.Actor = greyId)) "no default order"
-              Expect.isFalse (Combat.targets ready (two.Fight) PartySide |> List.contains greyId) "no target"
+              Expect.isFalse (CombatOrders.targets ready (two.Fight) PartySide |> List.contains greyId) "no target"
 
               let lastRound = [ act miraId "Mira stabs the Grey Wolf" (Attack(greyId, swordOf miraId arena)) ]
               let again = Combat.playRoundWith None 11UL 4 ready [] lastRound [] |> Option.get

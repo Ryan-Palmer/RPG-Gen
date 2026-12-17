@@ -141,7 +141,7 @@ let tests =
               let near = fighting Near fallen
 
               let outcome =
-                  Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty near [ act (Attack(wolfId, blade)) ]
+                  Round.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty near [ act (Attack(wolfId, blade)) ]
 
               Expect.equal
                   (outcome.Events |> List.take 2)
@@ -156,7 +156,7 @@ let tests =
               let close = fighting Close fallen
 
               let struck =
-                  Combat.round
+                  Round.round
                       (dice [ miraId, [ 15; 3 ]; wolfId, [ 2 ] ])
                       Set.empty
                       close
@@ -170,7 +170,7 @@ let tests =
               | other -> failtestf "%A" other
 
               let rested =
-                  Combat.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty close [ act (TakeRest ShortRest) ]
+                  Round.round (dice [ miraId, []; wolfId, [ 2 ] ]) Set.empty close [ act (TakeRest ShortRest) ]
 
               Expect.isTrue (prone rested.World) "a refused turn leaves her lying"
           }

@@ -442,7 +442,7 @@ let private escapeTests =
               let dice (_: CharacterId) = Rng.fixedRolls [ 15 ]
 
               let outcome =
-                  Combat.round
+                  Round.round
                       dice
                       Set.empty
                       inFight

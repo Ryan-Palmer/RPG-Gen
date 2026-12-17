@@ -1,5 +1,5 @@
 /// The fight metrics and the fight orders scorer (#105; docs/evals.md "Fights"), on a story whose round pages come
-/// from the merged round runner (Combat.start, Combat.round), not hand-made rolls.
+/// from the merged round runner (Initiative.start, Round.round), not hand-made rolls.
 module RPGGen.Eval.Tests.FightMetricsTests
 
 open Expecto
@@ -77,13 +77,13 @@ let private story =
                  Narration = "The wolf circles." }
 
          let calm = Evolve.fold Evolve.empty (opening.Events @ hazard.Events)
-         let began, initiative = Combat.start seed 2 calm false [ wolfId, Close ]
+         let began, initiative = Initiative.start seed 2 calm false [ wolfId, Close ]
          let fighting = Evolve.evolve calm began
 
          let roundOn (number: int) (world: World) (orders: PlannedAction list) =
              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
-             let all, defaulted = Combat.withDefaults world combat [] orders
-             let outcome = Combat.round (Combat.streams seed number combat) Set.empty world all
+             let all, defaulted = CombatOrders.withDefaults world combat [] orders
+             let outcome = Round.round (Initiative.streams seed number combat) Set.empty world all
              outcome, defaulted |> List.filter (fun id -> world.Party |> List.contains id)
 
          let swing: PlannedAction =
@@ -92,7 +92,7 @@ let private story =
                Kind = Attack(wolfId, None) }
 
          let first, firstDefaulted = roundOn 2 fighting [ swing ]
-         let next = Combat.endRound first.World
+         let next = Round.endRound first.World
 
          let round1 =
              { page 2 ([ began ] @ first.Events @ next) with

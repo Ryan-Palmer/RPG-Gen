@@ -1,0 +1,37 @@
+namespace RPGGen.Core
+
+
+/// Someone entering a fight, before initiative is rolled.
+type Entrant =
+    { Id: CharacterId
+      Side: Side
+      Zone: Zone option } // None for party members
+
+type RoundOutcome =
+    {
+        World: World // after the round's events
+        Rolls: RollResult list // in initiative order
+        Events: Event list
+        /// Combatants whose order code changed during the round: a target that had fallen or was not on the other
+        /// side was swapped, or a foe with nobody to fight dodged (counted later as `foefallbacks`).
+        Fallbacks: CharacterId list
+    }
+
+/// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn
+/// played. The Engine adds the Resolver's ops and `Combat.close` after it.
+type RoundPlay =
+    {
+        /// The round this page plays.
+        Round: int
+        /// The fight as the round began (after FightBegan on round 1).
+        Fight: Combat
+        /// Every order played, the defaults included, in initiative order (the page's Actions).
+        Orders: PlannedAction list
+        /// Party members whose order came from code (the page's Defaulted).
+        Defaulted: CharacterId list
+        /// Foe turns whose order code changed (`RoundOutcome.Fallbacks` on the foe side; "foefallbacks").
+        FoeFallbacks: int
+        /// The round: initiative rolls first on round 1, then the turns; on round 1 the events start with the foes
+        /// turning Hostile (if any were not), then FightBegan.
+        Outcome: RoundOutcome
+    }

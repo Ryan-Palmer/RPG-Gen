@@ -94,10 +94,10 @@ type Ids =
         let characters = List.map Id.character
 
         { Ids.ofWorld world with
-            Members = Combat.actors world combat PartySide |> characters
-            Targets = Combat.targets world combat side |> characters
+            Members = CombatOrders.actors world combat PartySide |> characters
+            Targets = CombatOrders.targets world combat side |> characters
             Exits = Commands.exits world |> List.map (fun exit -> Id.location exit.To) |> List.distinct
-            Fighters = Combat.fighters world combat |> characters }
+            Fighters = CombatOrders.fighters world combat |> characters }
 
 /// A JSON object with its properties in this order (the order is part of the schema text, and so of the cassette).
 let private node (props: (string * JsonNode) list) = JsonObject(props |> List.map KeyValuePair) :> JsonNode

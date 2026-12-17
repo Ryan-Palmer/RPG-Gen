@@ -1,0 +1,225 @@
+/// Foe AI in code (#100): how a foe fights, who it targets, and when it breaks. Pure; no model call.
+module RPGGen.Core.FoeAi
+
+open RPGGen.Core.CombatOrders
+
+/// How a combatant fights: its stat block's temperament (`Srd.temperament`; Disciplined without one).
+let temperamentOf (world: World) (id: CharacterId) =
+    world.Characters.TryFind id |> Option.bind _.StatBlock |> Srd.temperament
+
+/// The downed party members here a Cruel foe may strike (#107: "clever or cruel foes may attack the fallen"), in
+/// initiative order; none once nobody stands (the fight is over then).
+let fallen (world: World) (combat: Combat) =
+    if standingOn world combat PartySide |> List.isEmpty then
+        []
+    else
+        combat.Order
+        |> List.filter (fun combatant ->
+            combatant.Side = PartySide
+            && world.Characters.TryFind combatant.Id
+               |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
+
+/// The foes' orders this round, chosen by code (#100), for every foe who can act and has no order: a weighted,
+/// seeded pick among the party members it could strike (`Tactics.target`, by its temperament), drawn from the
+/// foe's own stream (`streamOf`, the instance the round then plays with) and only when there is a real choice. The
+/// foes choose in initiative order. A Pack foe follows the first of its stat block to choose this round (one draw
+/// for the pack). A foe with nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already
+/// given count toward the spread.
+let foeOrders
+    (streamOf: CharacterId -> Rng)
+    (world: World)
+    (combat: Combat)
+    (lastRound: PlannedAction list)
+    (orders: PlannedAction list)
+    =
+    let ordered = orders |> List.map _.Actor |> Set.ofList
+    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let struck attacker target =
+        lastRound
+        |> List.exists (fun action ->
+            action.Actor = attacker
+            && (match action.Kind with
+                | Attack(id, _) -> id = target
+                | _ -> false))
+
+    let given =
+        orders
+        |> List.choose (fun order ->
+            match order.Kind with
+            | Attack(target, _) when
+                combatantOf combat order.Actor |> Option.exists (fun combatant -> combatant.Side = FoeSide)
+                ->
+                Some target
+            | _ -> None)
+        |> List.countBy id
+        |> Map.ofList
+
+    let standingMembers = standingOn world combat PartySide
+
+    let weakest =
+        standingMembers
+        |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
+        |> List.sortBy fst
+        |> List.tryHead
+        |> Option.map snd
+
+    let downed = fallen world combat
+
+    let choosing =
+        combat.Order
+        |> List.filter (fun combatant ->
+            combatant.Side = FoeSide
+            && not (ordered.Contains combatant.Id)
+            && standing world combatant.Id
+            && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
+            && (outOfFight world combatant).IsNone)
+
+    let _, _, picked =
+        choosing
+        |> List.fold
+            (fun (assigned: Map<CharacterId, int>, packs: Map<string, CharacterId>, picked) foe ->
+                let temperament = temperamentOf world foe.Id
+                let block = world.Characters[foe.Id].StatBlock |> Option.defaultValue ""
+                let spread = spreadTarget world combat lastRound assigned foe.Id
+
+                let candidates =
+                    (standingMembers
+                     |> List.map (fun partyMember ->
+                         { Id = partyMember.Id
+                           Down = false
+                           Weakest = Some partyMember.Id = weakest
+                           StruckMe = struck partyMember.Id foe.Id
+                           Spread = Some partyMember.Id = spread }))
+                    @ (if temperament = Srd.Cruel then
+                           downed
+                           |> List.map (fun partyMember ->
+                               { Id = partyMember.Id
+                                 Down = true
+                                 Weakest = false
+                                 StruckMe = struck partyMember.Id foe.Id
+                                 Spread = false })
+                       else
+                           [])
+
+                let followed =
+                    match temperament with
+                    | Srd.Pack ->
+                        packs.TryFind block
+                        |> Option.filter (fun target -> candidates |> List.exists (fun one -> one.Id = target))
+                    | _ -> None
+
+                let choice =
+                    followed |> Option.orElseWith (fun () -> Tactics.target (streamOf foe.Id) temperament candidates)
+
+                match choice with
+                | None -> assigned, packs, picked
+                | Some target ->
+                    let onTheFallen = downed |> List.exists (fun partyMember -> partyMember.Id = target)
+
+                    let intent =
+                        if onTheFallen then
+                            $"{name foe.Id} strikes at the fallen {name target}"
+                        else
+                            $"{name foe.Id} attacks {name target}"
+
+                    let order: PlannedAction =
+                        { Actor = foe.Id
+                          Intent = intent
+                          Kind = Attack(target, None) }
+
+                    assigned.Add(target, (assigned.TryFind target |> Option.defaultValue 0) + 1),
+                    (if temperament = Srd.Pack && not (packs.ContainsKey block) then
+                         packs.Add(block, target)
+                     else
+                         packs),
+                    picked @ [ order ])
+            (given, Map.empty, [])
+
+    picked
+
+/// The foe in the fight with the most stat-block XP, if one has strictly more than every other (a bandit captain
+/// among bandits); None with one foe, or with a tie at the top.
+let leader (world: World) (combat: Combat) =
+    let xp id =
+        world.Characters.TryFind id
+        |> Option.bind _.StatBlock
+        |> Option.bind Srd.tryStatBlock
+        |> Option.map _.Xp
+        |> Option.defaultValue 0
+
+    match
+        combat.Order
+        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        |> List.map (fun combatant -> xp combatant.Id, combatant.Id)
+        |> List.sortByDescending fst
+    with
+    | (top, id) :: (next, _) :: _ when top > next -> Some id
+    | _ -> None
+
+/// Morale at the round's end (#100), from the world the round began with (`before`) and ended with (`after`): each
+/// foe still standing, Hostile and able to act whose temperament says so (`Tactics.checksMorale`) makes a DC 10
+/// Wisdom save from its own stream when it dropped to half its HP or fewer this round, or when its leader (`leader`)
+/// fell this round. Each trigger happens once, so a foe that holds is not asked again next round. On a failure:
+/// a fleeing foe leaves the fight and the place (`CombatantLeft Fled`, then `CharacterMoved` through the first
+/// unlocked way out, hidden ones included: the foes know their ground); a yielding one turns Indifferent (out of
+/// the fight but in the order, so it counts for the fight's XP, as #101). Returns the saves and the events, in
+/// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
+/// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
+/// `moraleWith` the story's difficulty (#154): it sets the share of HP that bloodies (`Tactics.bloodiedAt`).
+let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+    let share = Tactics.bloodiedAt difficulty
+
+    match before.Combat, after.Combat with
+    | Some fight, Some current when not (standingOn after current PartySide).IsEmpty ->
+        let boss = leader before fight
+
+        let leaderFell =
+            boss
+            |> Option.exists (fun id ->
+                standing before id
+                && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
+
+        let wayOut (world: World) =
+            world.Locations.TryFind world.PartyLocation
+            |> Option.bind (fun location ->
+                location.Exits |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked")))
+            |> Option.map _.To
+
+        // The fallen leader is not standing, so it never checks.
+        fight.Order
+        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        |> List.fold
+            (fun (world: World, rolls, events) combatant ->
+                let bloodied =
+                    match before.Characters.TryFind combatant.Id, world.Characters.TryFind combatant.Id with
+                    | Some was, Some now -> Tactics.crossed share now.Hp.Max was.Hp.Current now.Hp.Current
+                    | _ -> false
+
+                let temperament = temperamentOf world combatant.Id
+                let current = world.Combat |> Option.defaultValue fight
+
+                match world.Characters.TryFind combatant.Id, combatantOf current combatant.Id with
+                | Some foe, Some now when
+                    standing world foe.Id
+                    && foe.Attitude = Hostile
+                    && Sheet.canAct foe
+                    && Tactics.checksMorale temperament bloodied leaderFell
+                    ->
+                    let rng = streamOf foe.Id
+                    let save = Checks.checkDc rng world foe (SavingThrow Wisdom) Tactics.moraleDc Normal
+
+                    let broke =
+                        match save with
+                        | Checked(_, _, _, _, false) ->
+                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world) with
+                            | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
+                            | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
+                            | FightsOn -> []
+                        | _ -> []
+
+                    Evolve.fold world broke, rolls @ [ save ], events @ broke
+                | _ -> world, rolls, events)
+            (after, [], [])
+        |> fun (_, rolls, events) -> rolls, events
+    | _ -> [], []

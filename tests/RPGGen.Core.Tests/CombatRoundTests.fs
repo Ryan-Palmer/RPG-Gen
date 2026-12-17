@@ -76,7 +76,7 @@ let private order actor kind : PlannedAction =
       Kind = kind }
 
 /// A round with no Dodge carried over from the last one.
-let private freshRound streamOf (current: World) orders = Combat.round streamOf Set.empty current orders
+let private freshRound streamOf (current: World) orders = Round.round streamOf Set.empty current orders
 
 let private attack actor target weapon = order actor (Attack(target, weapon))
 let private dodge actor = order actor (Dodge "on guard")
@@ -104,7 +104,7 @@ let private d20Of roll =
 let private groupDice (rolls: (string * int list) list) =
     let streams =
         rolls
-        |> List.map (fun (group, values) -> Combat.initiativeKey group, Rng.fixedRolls values)
+        |> List.map (fun (group, values) -> Initiative.initiativeKey group, Rng.fixedRolls values)
         |> Map.ofList
 
     fun key -> streams.TryFind key |> Option.defaultWith (fun () -> failtestf "no dice for %s" key)
@@ -156,7 +156,7 @@ let private initiativeTests =
     testList
         "initiative"
         [ test "ties go to the higher Dexterity, then the party, then the id; one roll for foes of one stat block" {
-              let order, rolls = Combat.rollInitiative (tiedDice ()) nimbleBram false everyone
+              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram false everyone
 
               Expect.equal
                   (order |> List.map _.Id)
@@ -180,7 +180,7 @@ let private initiativeTests =
           }
 
           test "a surprised party rolls with Disadvantage; the foes do not" {
-              let order, rolls = Combat.rollInitiative (tiedDice ()) nimbleBram true everyone
+              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram true everyone
               let totals = totalsBy order
               Expect.equal totals[miraId] 7 "Mira keeps the 4"
               Expect.equal totals[bramId] 5 "Bram keeps the 3"
@@ -196,7 +196,7 @@ let private initiativeTests =
 
           test "a fight starts with the present, living party (the downed too) and the foes at their zones" {
               let downed = Evolve.fold arena (Harm.damage (bram' arena) 12 Slashing "a fall")
-              let began, rolls = Combat.start 7UL 3 downed false [ wolfId, Near; greyId, Near ]
+              let began, rolls = Initiative.start 7UL 3 downed false [ wolfId, Near; greyId, Near ]
 
               match began with
               | FightBegan combat ->
@@ -213,7 +213,7 @@ let private initiativeTests =
 
               let dead = Evolve.fold arena [ LifeChanged(bramId, Dead) ]
 
-              match fst (Combat.start 7UL 3 dead false [ wolfId, Near ]) with
+              match fst (Initiative.start 7UL 3 dead false [ wolfId, Near ]) with
               | FightBegan combat ->
                   Expect.isFalse (combat.Order |> List.exists (fun one -> one.Id = bramId)) "the dead do not fight"
               | other -> failtestf "%A" other
@@ -222,7 +222,7 @@ let private initiativeTests =
           test "a newcomer joins with its own roll, after its equals; only once" {
               let running = arena |> fighting [ party miraId 30; foe wolfId 1 Near ]
 
-              match Combat.join 7UL 4 running (combatOf running) (entrant scoutId FoeSide (Some Far)) with
+              match Initiative.join 7UL 4 running (combatOf running) (entrant scoutId FoeSide (Some Far)) with
               | Some(CombatantJoined joiner, Initiative([ who ], _, total)) ->
                   Expect.equal who scoutId "the scout's roll"
                   Expect.equal joiner.Initiative total "the total is kept"
@@ -235,17 +235,17 @@ let private initiativeTests =
               | other -> failtestf "%A" other
 
               Expect.isNone
-                  (Combat.join 7UL 4 running (combatOf running) (entrant wolfId FoeSide (Some Near)))
+                  (Initiative.join 7UL 4 running (combatOf running) (entrant wolfId FoeSide (Some Near)))
                   "already fighting"
           }
 
           property "the order is the existing entrants, each once, highest first" (Gen.zip genSeed genEntrants)
           <| fun (seed, entrants) ->
-              let order, rolls = Combat.rollInitiative (Rng.forKey seed 3) arena false entrants
+              let order, rolls = Initiative.rollInitiative (Rng.forKey seed 3) arena false entrants
               let expected = entrants |> List.map _.Id |> List.filter arena.Characters.ContainsKey |> Set.ofList
               Expect.equal (order |> List.map _.Id |> Set.ofList) expected "the existing entrants"
               Expect.equal order.Length expected.Count "each once"
-              Expect.equal order (Combat.sortOrder arena order) "sorted"
+              Expect.equal order (Initiative.sortOrder arena order) "sorted"
 
               Expect.isTrue
                   (order |> List.pairwise |> List.forall (fun (ahead, behind) -> ahead.Initiative >= behind.Initiative))
@@ -262,7 +262,10 @@ let private initiativeTests =
           property "a newcomer, or the party's surprise, changes no one else's roll" genSeed
           <| fun seed ->
               let rngFor = Rng.forKey seed 3
-              let totals entrants surprised = Combat.rollInitiative rngFor arena surprised entrants |> fst |> totalsBy
+
+              let totals entrants surprised =
+                  Initiative.rollInitiative rngFor arena surprised entrants |> fst |> totalsBy
+
               let plain = totals everyone false
               let withTam = totals (entrant tamId FoeSide (Some Near) :: everyone) false
               let surprised = totals everyone true
@@ -292,7 +295,7 @@ let private defaultTests =
                       Intent = "Mira stabs the wolf"
                       Kind = Attack(wolfId, shortsword) } ]
 
-              let orders, defaulted = Combat.withDefaults current (combatOf current) lastRound []
+              let orders, defaulted = CombatOrders.withDefaults current (combatOf current) lastRound []
               Expect.equal defaulted [ miraId; bramId; wolfId; greyId ] "everyone, in initiative order"
 
               Expect.equal
@@ -313,7 +316,7 @@ let private defaultTests =
                       Kind = Attack(wolfId, None) } ]
 
               let given = dodge greyId
-              let orders, defaulted = Combat.withDefaults current (combatOf current) lastRound [ given ]
+              let orders, defaulted = CombatOrders.withDefaults current (combatOf current) lastRound [ given ]
               Expect.equal defaulted [ miraId ] "Bram is down, the wolf dead, the grey wolf has its order"
 
               Expect.equal
@@ -342,13 +345,13 @@ let private defaultTests =
                   |> List.countBy id
                   |> Map.ofList
 
-              let orders, _ = Combat.withDefaults current (combatOf current) [] []
+              let orders, _ = CombatOrders.withDefaults current (combatOf current) [] []
               let counts = targetsOf orders
               Expect.equal (counts.Values |> Seq.sort |> List.ofSeq) [ 1; 2 ] "three foes on two members: 2 and 1"
               Expect.equal counts[miraId] 2 "the weaker takes the extra foe"
 
               let given, _ =
-                  Combat.withDefaults
+                  CombatOrders.withDefaults
                       current
                       (combatOf current)
                       []
@@ -363,7 +366,7 @@ let private defaultTests =
                   arena |> withHp miraId 4 |> fighting [ party miraId 20; party bramId 15; foe wolfId 10 Close ]
 
               let orders, _ =
-                  Combat.withDefaults current (combatOf current) [ attack bramId wolfId None ] [ dodge miraId ]
+                  CombatOrders.withDefaults current (combatOf current) [ attack bramId wolfId None ] [ dodge miraId ]
 
               Expect.contains
                   orders
@@ -386,7 +389,8 @@ let private defaultTests =
                             foe greyId 8 Close
                             foe scoutId 5 Far ]
 
-                  let orders, _ = Combat.withDefaults current (combatOf current) [] [ dodge miraId; dodge bramId ]
+                  let orders, _ =
+                      CombatOrders.withDefaults current (combatOf current) [] [ dodge miraId; dodge bramId ]
 
                   let counts =
                       orders
@@ -407,10 +411,10 @@ let private defaultTests =
                   |> withHp bramId 5
                   |> fighting [ foe wolfId 20 Close; party bramId 15; party miraId 10 ]
 
-              Expect.equal (Combat.foeTarget current (combatOf current)) (Some bramId) "Bram acts first"
+              Expect.equal (CombatOrders.foeTarget current (combatOf current)) (Some bramId) "Bram acts first"
 
               let fallen = Evolve.fold current [ LifeChanged(miraId, Down); LifeChanged(bramId, Down) ]
-              Expect.isNone (Combat.foeTarget fallen (combatOf fallen)) "nobody stands"
+              Expect.isNone (CombatOrders.foeTarget fallen (combatOf fallen)) "nobody stands"
           } ]
 
 // ---------- the round ----------
@@ -503,19 +507,19 @@ let private roundTests =
                       | _ -> None)
 
               Expect.equal
-                  (advantages (Combat.round rolls Set.empty current orders))
+                  (advantages (Round.round rolls Set.empty current orders))
                   [ wolfId, Normal; greyId, Disadvantage ]
                   "a new Dodge: the wolf strikes before it, the grey wolf after"
 
               Expect.equal
-                  (advantages (Combat.round rolls (set [ bramId ]) current orders))
+                  (advantages (Round.round rolls (set [ bramId ]) current orders))
                   [ wolfId, Disadvantage; greyId, Disadvantage ]
                   "last round's Dodge still covers Bram until his turn, and the new one after it"
 
               let noNewDodge = [ attack wolfId bramId None; order bramId (NoRoll "looks"); attack greyId bramId None ]
 
               Expect.equal
-                  (advantages (Combat.round rolls (set [ bramId ]) current noNewDodge))
+                  (advantages (Round.round rolls (set [ bramId ]) current noNewDodge))
                   [ wolfId, Disadvantage; greyId, Normal ]
                   "last round's Dodge ends at the start of Bram's turn"
 
@@ -523,7 +527,7 @@ let private roundTests =
 
               Expect.equal
                   (advantages (
-                      Combat.round
+                      Round.round
                           (dice [ wolfId, [ 15; 3 ]; greyId, [ 15; 3 ]; bramId, [ 10 ] ])
                           (set [ bramId ])
                           stunned
@@ -629,7 +633,7 @@ let private roundTests =
                   Expect.equal (outsider, outside) (tamId, "not in the fight") "Old Tam is not fighting"
               | other -> failtestf "%A" other
 
-              Expect.equal (Combat.endRound outcome.World) [ RoundBegan 2 ] "the next page plays round 2"
+              Expect.equal (Round.endRound outcome.World) [ RoundBegan 2 ] "the next page plays round 2"
           }
 
           test "a lone flee or yield is refused (the party acts together); outside a fight both are refused" {
@@ -675,16 +679,20 @@ let private roundTests =
                           Conditions = character.Conditions.Add(Stunned, None) })
 
               let combat = combatOf current
-              Expect.equal (Combat.actors current combat PartySide) [ miraId ] "Bram is down"
-              Expect.equal (Combat.actors current combat FoeSide) [ wolfId; scoutId ] "the stunned wolf cannot act"
+              Expect.equal (CombatOrders.actors current combat PartySide) [ miraId ] "Bram is down"
 
               Expect.equal
-                  (Combat.targets current combat PartySide)
+                  (CombatOrders.actors current combat FoeSide)
+                  [ wolfId; scoutId ]
+                  "the stunned wolf cannot act"
+
+              Expect.equal
+                  (CombatOrders.targets current combat PartySide)
                   [ wolfId; greyId; scoutId ]
                   "a stunned foe can still be hit"
 
               Expect.equal
-                  (Combat.targets current combat FoeSide)
+                  (CombatOrders.targets current combat FoeSide)
                   [ miraId ]
                   "the downed are no target while Mira stands (D2)"
           }
@@ -695,7 +703,7 @@ let private roundTests =
                   arena |> fighting [ party miraId 20; foe wolfId 15 Close; party bramId 10; foe greyId 5 Close ]
 
               let play advantage =
-                  let streams = Combat.streams seed 4 (combatOf current)
+                  let streams = Initiative.streams seed 4 (combatOf current)
 
                   freshRound
                       streams
@@ -759,7 +767,7 @@ let private fightWorld (_: uint64, hps: int list, initiatives: int list) =
         List.zip ids initiatives
         |> List.map (fun (id, initiative) ->
             if id = miraId || id = bramId then party id initiative else foe id initiative Close)
-        |> Combat.sortOrder hurt
+        |> Initiative.sortOrder hurt
 
     hurt |> fighting order
 
@@ -774,8 +782,8 @@ let private playFight ((seed, _, _) as fight) =
                 Intent = "attacks the wolf"
                 Kind = Attack(wolfId, weaponOf attacker current) } ]
 
-    let orders, _ = Combat.withDefaults current combat lastRound []
-    freshRound (Combat.streams seed 4 combat) current orders
+    let orders, _ = CombatOrders.withDefaults current combat lastRound []
+    freshRound (Initiative.streams seed 4 combat) current orders
 
 // ---------- round timers (#103) ----------
 
@@ -784,7 +792,7 @@ let private timerFight = arena |> fighting [ party miraId 20; foe wolfId 10 Near
 /// The world after `rounds` round ends (no turns played): endRound's events folded in.
 let private endRounds rounds (start: World) =
     List.init rounds id
-    |> List.fold (fun current _ -> Evolve.fold current (Combat.endRound current)) start
+    |> List.fold (fun current _ -> Evolve.fold current (Round.endRound current)) start
 
 let private stunWolf minutes (current: World) =
     let after, _ = apply current [ AddCondition(wolfId, Stunned, Some minutes) ]
@@ -846,7 +854,7 @@ let private timerTests =
               Expect.isEmpty (combatOf over).Timers "timer cleared"
               Expect.equal (combatOf over).Round 12 "the next round"
 
-              let ended = Combat.endRound (endRounds 10 stunned)
+              let ended = Round.endRound (endRounds 10 stunned)
               Expect.contains ended (ConditionRemoved(wolfId, Stunned)) "the event"
               Expect.contains ended (RoundTimerCleared(wolfId, Stunned)) "and the clearing"
           }
@@ -872,7 +880,7 @@ let private timerTests =
                   "minutes"
 
               Expect.isNone outside.Combat "no fight"
-              Expect.equal (Combat.endRound outside) [] "nothing to end"
+              Expect.equal (Round.endRound outside) [] "nothing to end"
           }
 
           test "removing a condition clears its timer; a longer re-add replaces it" {
@@ -916,7 +924,7 @@ let private timerTests =
                               Condition = Unconscious
                               EndsAfterRound = 1 } ]
 
-              let after = Evolve.fold timed (Combat.endRound timed)
+              let after = Evolve.fold timed (Round.endRound timed)
               Expect.isTrue (after.Characters[miraId].Conditions.ContainsKey Unconscious) "only healing wakes them"
               Expect.isEmpty (combatOf after).Timers "the timer is spent"
           }
@@ -966,7 +974,7 @@ let private timerTests =
                   List.init 25 id
                   |> List.fold
                       (fun (pages, current) index ->
-                          let events = Combat.endRound current
+                          let events = Round.endRound current
                           pages @ [ blank (12 + index) events ], Evolve.fold current events)
                       ([ blank 0 setupEvents; beginPage; blank 11 stunEvents ], Evolve.fold basis stunEvents)
 
