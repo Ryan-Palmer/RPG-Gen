@@ -602,6 +602,82 @@ Ryan's answers to the six questions of the first draft, relayed by the coordinat
 - Sequel books: start a new book with the same world and party, gear and powers carried over
 - Companions: the arc's people who can join and leave the party
 - DM screen: the arc behind the spoiler toggle
+- Relationship graph: typed links between people, places, factions and secrets (§14)
+
+## 14. Relationships as a graph (Ryan, 17 Dec)
+
+**The gap.** `Character.Attitude` (`World.fs`) records only how a character feels about the party. Nothing records
+how characters feel about each other (Hilde distrusts the mayor), kinship, who serves whom, factions, who knows
+which secret, or which clue points to which place or person. Fronts, the Three Clue Rule and node-based design are
+all graphs, and the arc (§4) holds part of one already: routes point to beats, beats need cast.
+
+**Core data: a typed link.** Its kind is chosen from a closed union, never written as prose (Ryan's "choices, not
+prose").
+
+```fsharp
+type FactionId = FactionId of string          // a faction is a node with a name, made by an op like a place
+
+type Node =
+    | Entity of EntityRef                    // a character, item, place or quest
+    | Faction of FactionId
+    | Secret of SecretKey                    // an arc beat's lead or a notebook secret, by key
+
+type Kin = Parent | Child | Sibling | Spouse | OtherKin
+
+type LinkKind =
+    | Feels of Attitude                      // character to character; toward the whole party stays Character.Attitude
+    | KinOf of Kin                           // character to character
+    | Serves                                 // character to character or faction
+    | MemberOf                               // character to faction
+    | Leads                                  // character to faction
+    | Knows                                  // character to secret
+    | ClueTo                                 // person, place or thing to any node
+
+type Link = { From: Node; Kind: LinkKind; To: Node; Known: bool; Since: int }   // Known: told on a page
+```
+
+- **Ops and events.** New ops `SetLink` and `EndLink`, and new events `LinkSet` and `LinkEnded`. `Decide` checks them
+  as it checks every op: both nodes exist, no link from a node to itself, the kind fits the two nodes (`Kin` only
+  between characters, `MemberOf` only to a faction, `Knows` only to a secret), and one live link for each from, kind
+  case and to. A new `Feels` replaces the old one between the same two; an ended link stays in the log.
+- **Known or hidden.** A link that the arc writer makes (Oriel serves the guild) is hidden. A link that a page's own
+  ops make is known. A Resolver `SetLink` that matches a hidden link marks it known. Players'-view prompts, the
+  Narrator and `StoryView` see known links only; hidden links reach the Resolver only through the notebook's
+  existing reveal rules. Leak tests as for the arc (§9).
+- **A projection, not a store.** `World` gains the live links, folded from the events like everything else, so the
+  graph is rebuilt on load and follows tear-out and fork. `Graph.fs` (Core, pure) builds an index from the world
+  when asked and answers two queries: the nodes within N links of a node, and a shortest path between two nodes. No
+  database, no new service, no install. Clue links are not stored twice: the arc's routes and the notebook's clues
+  are added to the index as derived `ClueTo` links.
+
+**Uses.**
+
+- **The arc.** Fronts (an owner who leads a faction, people who serve them), factions, routes as `ClueTo` links,
+  and later the companions' bonds. The reviser can ask "who else is linked to the dead owner?" to pick a new one.
+- **The prompt slice** (`Engine/Prompts/Slice.fs`). Today the slice lists who and what is present. With the graph
+  it also lists the known links of the people present, and the people and places one or two links away, capped at
+  a few lines, so the Resolver knows that the mayor's clerk is Hilde's brother when only the clerk is in the scene.
+- **The DM screen** (#225) can draw the graph later, hidden links behind the spoiler toggle.
+
+**Who writes links.**
+
+| Writer | What |
+|---|---|
+| The arc writer | Its cast's links, hidden, checked by code with the arc (§6) |
+| The Resolver | Only through `SetLink` and `EndLink`, with node enums of what is present and the kind union, checked by `Decide` |
+| A narrow yes/no question | Where a judgement is needed, for example "On this page, did <A> turn against <B>?", asked only when both are present and linked |
+| Code | Nothing of its own: it derives clue links and checks the rest |
+
+**Eval, written before any build.**
+
+- A new quiz kind (its own commit, before the change): `Related`, "Is <A> <link> <B>?", YES for a known link told on
+  a page, NO for two people with no link or another kind. Asked as today from the story-so-far lines (memory), and
+  once more from the full slice (what the Resolver sees). Mark: from the slice, new at least 10 points above head
+  from page 8.
+- Hand read: 20 pages of the long set where two linked people are present, read by a fresh reader: does the page act
+  against a known link that no page ended (the guild's man helps the guild's rival with no reason)? Mark: new at most
+  half of head.
+- Reported: links per story by kind, `SetLink` and `EndLink` rejections on the first answer, slice length.
 
 ## Sources
 
