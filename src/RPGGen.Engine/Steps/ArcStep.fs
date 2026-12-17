@@ -1,0 +1,349 @@
+/// The story arc's steps (#211, docs/design/story-arc.md §6 to §8): the arc writer's calls before the opening and
+/// at act breaks, and the arc's part of the plot step after each page. Code decides when each call is made and checks
+/// every draft (StoryArc); the model writes words and answers narrow questions.
+module RPGGen.Engine.ArcStep
+
+open System
+open System.Threading
+open System.Threading.Tasks
+open RPGGen.Core
+open RPGGen.Engine.Shared
+
+/// The arc writer's calls, so a fake can stand in for them (the server's fake engine, the tests). Each takes the
+/// request text.
+type ArcWriter =
+    {
+        Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
+        Detail: string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// The beat keys and the sites (cast names) the routes may use.
+        Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
+        Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+    }
+
+let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
+    task {
+        use span = Telemetry.span "arc"
+        span.Tag("rpggen.call", name)
+        let! result, _, _ = Llm.runJson<'T> engine.ArcWriter name schema prompt ct
+
+        match result with
+        | Error error -> span.Fail error
+        | Ok _ -> ()
+
+        return result |> Result.mapError firstLine
+    }
+
+/// The arc writer's calls against the model.
+let writer (engine: Engine) : ArcWriter =
+    { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
+      Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
+      Routes =
+        fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
+      Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct }
+
+/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
+let private twice
+    (call: string -> CancellationToken -> Task<Result<'draft, string>>)
+    (check: 'draft -> Result<'made, string list>)
+    (prompt: string)
+    (ct: CancellationToken)
+    : Task<Result<'made, string>> =
+    let once (prompt: string) =
+        task {
+            let! drafted = call prompt ct
+
+            return
+                match drafted with
+                | Error error -> Error [ error ]
+                | Ok draft -> check draft
+        }
+
+    task {
+        match! once prompt with
+        | Ok made -> return Ok made
+        | Error problems ->
+            let again =
+                prompt
+                + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
+                + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
+
+            match! once again with
+            | Ok made -> return Ok made
+            | Error problems -> return Error(String.concat "; " problems)
+    }
+
+/// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`.
+let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int) (page: int) (ct: CancellationToken) =
+    task {
+        match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
+        | None -> return Error $"there is no act {number}"
+        | Some(arc, act) ->
+            let! detailed =
+                twice
+                    calls.Detail
+                    (StoryArc.ofDetail world page number arc)
+                    (ArcPrompts.detailUser world pages arc act)
+                    ct
+
+            match detailed with
+            | Error error -> return Error $"act {number}'s beats: {error}"
+            | Ok(nodes, added) ->
+                let cast = arc.Cast @ added
+                let beats = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+                let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
+                let sites = cast |> List.map _.Name
+
+                let shown =
+                    { arc with
+                        Cast = cast
+                        Beats = arc.Beats @ nodes }
+
+                let! routed =
+                    twice
+                        (calls.Routes keys sites)
+                        (StoryArc.withRoutes cast beats)
+                        (ArcPrompts.routesUser world pages shown beats)
+                        ct
+
+                match routed with
+                | Error error -> return Error $"act {number}'s routes: {error}"
+                | Ok beats -> return Ok(ActDetailed(number, beats, added))
+    }
+
+/// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
+/// `ArcDrafted`, then act 1 in detail. A failed spine is an error (the story goes on without an arc, and it is asked
+/// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
+let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationId) (page: int) (ct: CancellationToken) =
+    task {
+        match World.tryLocation start world with
+        | None -> return Error "the start place is not in the world"
+        | Some place ->
+            let! spine =
+                twice calls.Spine (StoryArc.ofSpine world start page) (ArcPrompts.spineUser world pages place) ct
+
+            match spine with
+            | Error error -> return Error $"the spine: {error}"
+            | Ok arc ->
+                let drafted = Evolve.fold world [ ArcDrafted arc ]
+                let! detail = detailAct calls drafted pages 1 page ct
+
+                match detail with
+                | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
+                | Error error -> return Ok([ ArcDrafted arc ], Some error)
+    }
+
+/// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
+/// setup's. Only cast people who are not in the world yet.
+let openingPeople (world: World) : Event list =
+    match world.Arc with
+    | None -> []
+    | Some arc ->
+        let ops =
+            arc.Opening.Present
+            |> List.choose (fun key -> StoryArc.tryCast key arc)
+            |> List.filter (fun entry -> entry.Bound.IsNone && entry.Kind = CastPerson)
+            |> List.map (fun entry ->
+                CreateCharacter
+                    { Name = entry.Name
+                      Concept = entry.Role
+                      Visual = entry.Role
+                      Description = entry.Role
+                      StatBlock = None
+                      Attitude = Indifferent
+                      Place = Place "here"
+                      Carrying = [] })
+
+        if ops.IsEmpty then
+            []
+        else
+            let context: Decide.Context =
+                { Rng = Rng.seeded 11UL
+                  AttackedThisPage = Set.empty
+                  MayStopFighting = Set.empty
+                  RoundPage = false
+                  Budget = Decide.Budget.Unchecked }
+
+            let after, events, _ = Decide.applyOps context world ops
+            events @ StoryArc.bind after 0 events
+
+/// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
+/// for an option order, answered YES or not by the notebook's rule) and the arc writer.
+type Calls =
+    { Ask: string -> string -> (string list -> string) -> Task<bool>
+      Writer: ArcWriter }
+
+let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
+
+/// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
+/// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
+/// lost beats, and the current act detailed if it is not. The problems of failed calls are returned for the log.
+let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Event list * string list> =
+    task {
+        match List.tryLast pages with
+        | None -> return [], []
+        | Some last ->
+            let world = Evolve.ofPages pages
+            let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+
+            let! drafted, draftProblems =
+                if world.Arc.IsNone && turnPage last then
+                    task {
+                        let! result = draft calls.Writer world pages world.PartyLocation last.Number ct
+
+                        return
+                            match result with
+                            | Ok(events, problem) -> events, Option.toList problem
+                            | Error error -> [], [ error ]
+                    }
+                else
+                    Task.FromResult([], [])
+
+            let world = Evolve.fold world drafted
+            let bound = StoryArc.bind world last.Number last.Events
+            let world = Evolve.fold world bound
+
+            let! judged =
+                StoryArc.unjudged world last.Events
+                |> inOrder (fun place ->
+                    task {
+                        let location = world.Locations[place]
+                        let! safe = calls.Ask "safecheck" ArcPrompts.safeRule (ArcPrompts.safeQuestion location)
+                        return PlaceJudged(place, safe)
+                    })
+
+            let world = Evolve.fold world judged
+
+            let! reached =
+                match shown.Arc, StoryArc.nextTurn shown with
+                | Some arc, Some beat when turnPage last ->
+                    task {
+                        let! happened =
+                            calls.Ask
+                                "beatcheck"
+                                ArcPrompts.beatRule
+                                (ArcPrompts.beatQuestion beat last.Input last.Beat)
+
+                        return if happened then StoryArc.reached arc last.Number beat else []
+                    }
+                | _ -> Task.FromResult []
+
+            let world = Evolve.fold world reached
+
+            let closed = if turnPage last && StoryArc.closing shown then [ BookClosed last.Number ] else []
+
+            let world = Evolve.fold world closed
+            let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
+            let world = Evolve.fold world lost
+
+            let! detailed, detailProblems =
+                match world.Arc |> Option.bind StoryArc.current with
+                | Some act when not act.Detailed && drafted.IsEmpty ->
+                    task {
+                        let! result = detailAct calls.Writer world pages act.Number last.Number ct
+
+                        return
+                            match result with
+                            | Ok event -> [ event ], []
+                            | Error error -> [], [ error ]
+                    }
+                | _ -> Task.FromResult([], [])
+
+            return drafted @ bound @ judged @ reached @ closed @ lost @ detailed, draftProblems @ detailProblems
+    }
+
+/// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push
+/// brought it to the party, then the notebook fed from the arc (the aim's secret, the front's clock, the aim's clues
+/// anywhere after drift). `pages`: with this step's arc events on the last page; `notebook`: as `advance` left it.
+let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
+    match List.tryLast pages with
+    | None -> [], notebook
+    | Some last ->
+        let world = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated notebook ]
+
+        if world.Arc.IsNone || not (turnPage last || last.Number = 0) then
+            [], notebook
+        else
+            let drift = StoryArc.drift pages
+            let home = turnPage last && drift = 2 * StoryArc.driftAfter
+
+            let opened =
+                StoryArc.toOpen world home
+                |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number))
+                |> Option.toList
+
+            let world = Evolve.fold world opened
+            let fed = StoryArc.feed world (drift >= StoryArc.driftAfter) notebook
+
+            let pushed =
+                match home, StoryArc.aim world with
+                | true, Some beat when not opened.IsEmpty ->
+                    { fed with
+                        Pending = fed.Pending @ [ Complication(Some beat.What) ] }
+                | _ -> fed
+
+            opened, pushed
+
+/// The words a reviser may use for this world and trigger (§8).
+let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
+    world.Arc
+    |> Option.map (fun arc ->
+        let currentNumber = StoryArc.current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
+
+        let future = arc.Beats |> List.filter (fun beat -> StoryArc.waiting beat && beat.Act >= currentNumber)
+        let cast = arc.Cast |> List.map _.Key
+        let castEntities = arc.Cast |> List.choose StoryArc.entityOf |> Set.ofList
+
+        let worldIds =
+            [ yield!
+                  world.Characters.Values
+                  |> Seq.filter (fun character ->
+                      character.Kind = NonPlayer
+                      && character.Life <> Dead
+                      && not (castEntities.Contains(Character character.Id)))
+                  |> Seq.map (fun character -> Id.character character.Id)
+              yield!
+                  world.Locations.Values
+                  |> Seq.filter (fun place -> not (castEntities.Contains(Location place.Id)))
+                  |> Seq.map (fun place -> Id.location place.Id)
+              yield!
+                  world.Items.Values
+                  |> Seq.filter (fun item ->
+                      not (item.Tags.Contains "destroyed")
+                      && not (castEntities.Contains(Item item.Id))
+                      && item.Holder = InLocation world.PartyLocation)
+                  |> Seq.map (fun item -> Id.item item.Id) ]
+
+        { Beats = future |> List.map (_.Key >> StoryArc.beatKey)
+          Nodes = future |> List.filter (fun beat -> not beat.Turn) |> List.map (_.Key >> StoryArc.beatKey)
+          Cast = cast |> List.map StoryArc.castKey
+          Unbound = arc.Cast |> List.filter _.Bound.IsNone |> List.map (_.Key >> StoryArc.castKey)
+          World = worldIds
+          Acts = arc.Acts |> List.map _.Number |> List.filter (fun number -> number >= currentNumber)
+          ActBreak = cause.IsActBreak })
+
+/// The revision code calls for after the last of `pages` (§8; an act break when this step ended an act), made by the
+/// reviser and kept by Core. Returns the kept edits as events, and a problem for the log when the call failed.
+let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: CancellationToken) =
+    task {
+        let cause =
+            match actEnded with
+            | Some number -> Some(ActBreak number)
+            | None -> StoryArc.trigger pages
+
+        match List.tryLast pages, cause with
+        | Some last, Some cause ->
+            let world = Evolve.ofPages pages
+
+            match world.Arc, reviseIds world cause with
+            | Some arc, Some ids ->
+                let! drafted = calls.Revise ids (ArcPrompts.reviseUser world pages arc cause) ct
+
+                match drafted with
+                | Error error -> return [], Some $"the reviser ({error})"
+                | Ok revision ->
+                    let edits = StoryArc.editsOf world last.Number revision
+                    let kept, _ = StoryArc.kept world cause edits
+                    return kept |> List.map (fun edit -> ArcEdited(edit, cause)), None
+            | _ -> return [], None
+        | _ -> return [], None
+    }

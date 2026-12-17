@@ -38,7 +38,7 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string ->
                 match step.Notebook with
                 | None -> ()
                 | Some notebook ->
-                    match Store.appendNotebook root header.Id number notebook with
+                    match Store.appendPlot root header.Id number notebook step.Arc with
                     | Ok() -> ()
                     | Error error -> trouble error
             with error ->

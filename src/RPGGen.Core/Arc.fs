@@ -86,6 +86,60 @@ module ArcDraft =
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
     type Routes = { Beats: BeatRoutes list }
 
+    // The reviser (§8): one list per kind of edit. Every key field is an enum that code builds (waiting beats of the
+    // current and later acts, cast keys, ids of what is in the world, "anywhere" or "nobody"), so most illegal edits
+    // cannot be written; Core refuses the rest (StoryArc.kept).
+
+    type Reword = { Beat: string; What: string }
+
+    /// Via: a cast key, the id of someone or something in the world, or "anywhere".
+    type NewRoute =
+        { Beat: string
+          Text: string
+          Via: string }
+
+    /// Toward: a cast key or the id of someone or something in the world.
+    type Recast =
+        { Beat: string
+          From: string
+          Toward: string }
+
+    type Replace =
+        { Cast: string
+          Name: string
+          Role: string
+          Wants: string }
+
+    /// Owner: a cast key, a person's id, or "nobody".
+    type NewOwner = { Act: int; Owner: string }
+
+    type Move = { Beat: string; Act: int }
+
+    /// Needs: cast keys or ids of what is in the world.
+    type NewBeat =
+        { Act: int
+          What: string
+          Lead: string
+          Needs: string list }
+
+    type NewThroughline = { Throughline: string; Ending: string }
+
+    type Revision =
+        {
+            Rewords: Reword list
+            Routes: NewRoute list
+            Recasts: Recast list
+            Replacements: Replace list
+            Owners: NewOwner list
+            Moves: Move list
+            /// Node beats (keys) that become their act's turning point.
+            Turns: string list
+            /// Act breaks only.
+            Beats: NewBeat list
+            /// Act breaks only.
+            Throughline: NewThroughline list
+        }
+
 /// The story arc in motion (#211, docs/design/story-arc.md). Pure and with no dice: code decides every key, check,
 /// bind, aim, push and revision trigger; the model writes words and answers narrow questions.
 module StoryArc =
@@ -1177,6 +1231,140 @@ module StoryArc =
             | None -> []
 
         keep |> List.filter (fun edit -> not (List.contains edit unusedNew)), refused
+
+    /// A reference from the reviser to a cast entry: a cast key, or the id of a non-player, place or thing in the
+    /// world (a new entry, bound at once, made with an `AddCast` before the edit that uses it).
+    let private referTo (world: World) (page: int) (arc: Arc) (added: CastEntry list) (reference: string) =
+        let cast = arc.Cast @ added
+
+        match cast |> List.tryFind (fun entry -> castKey entry.Key = reference) with
+        | Some entry -> Some(entry.Key, None)
+        | None ->
+            let entity =
+                match World.tryCharacter (CharacterId reference) world with
+                | Some character when character.Kind = NonPlayer ->
+                    Some(Character character.Id, character.Name, character.Concept, CastPerson)
+                | _ ->
+                    match World.tryLocation (LocationId reference) world with
+                    | Some place -> Some(Location place.Id, place.Name, place.Description, CastPlace)
+                    | None ->
+                        World.tryItem (ItemId reference) world
+                        |> Option.map (fun item -> Item item.Id, item.Name, item.Description, CastThing)
+
+            entity
+            |> Option.map (fun (entity, name, role, kind) ->
+                match cast |> List.tryFind (fun entry -> entityOf entry = Some entity) with
+                | Some entry -> entry.Key, None
+                | None ->
+                    let entry =
+                        { Key = Seq.head (castKeys cast)
+                          Kind = kind
+                          Name = name
+                          Role =
+                            (match tidy role with
+                             | "" -> name
+                             | line -> line)
+                          Wants = None
+                          Bound = Some(entity, page)
+                          Safe = false
+                          MayJoin = false }
+
+                    entry.Key, Some entry)
+
+    /// The reviser's draft as typed edits, in the draft's order, each new cast entry it needs just before it (the
+    /// edits still go through `kept`). A reference code cannot read is dropped with its edit. New beats get code's
+    /// keys.
+    let editsOf (world: World) (page: int) (revision: ArcDraft.Revision) : ArcEdit list =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            let step
+                (added: CastEntry list, edits: ArcEdit list)
+                (make: CastEntry list -> (ArcEdit list * CastEntry list) option)
+                =
+                match make added with
+                | Some(made, fresh) -> added @ fresh, edits @ (fresh |> List.map AddCast) @ made
+                | None -> added, edits
+
+            let refer added reference =
+                referTo world page arc added reference |> Option.map (fun (key, fresh) -> key, Option.toList fresh)
+
+            let beat (key: string) = BeatKey key
+
+            let makers: (CastEntry list -> (ArcEdit list * CastEntry list) option) list =
+                [ for reword in revision.Rewords ->
+                      fun _ -> Some([ RewordBeat(beat reword.Beat, tidy reword.What) ], [])
+                  for route in revision.Routes ->
+                      fun added ->
+                          if sameName route.Via anywhere then
+                              Some([ AddRoute(beat route.Beat, { Text = tidy route.Text; Via = None }) ], [])
+                          else
+                              refer added route.Via
+                              |> Option.map (fun (key, fresh) ->
+                                  [ AddRoute(
+                                        beat route.Beat,
+                                        { Text = tidy route.Text
+                                          Via = Some key }
+                                    ) ],
+                                  fresh)
+                  for recast in revision.Recasts ->
+                      fun added ->
+                          match arc.Cast |> List.tryFind (fun entry -> castKey entry.Key = recast.From) with
+                          | None -> None
+                          | Some from ->
+                              refer added recast.Toward
+                              |> Option.map (fun (toward, fresh) ->
+                                  [ RecastBeat(beat recast.Beat, from.Key, toward) ], fresh)
+                  for replace in revision.Replacements ->
+                      fun _ ->
+                          let wants = tidy replace.Wants
+
+                          Some(
+                              [ ReplaceCast(
+                                    CastKey replace.Cast,
+                                    tidy replace.Name,
+                                    tidy replace.Role,
+                                    (if wants = "" then None else Some wants)
+                                ) ],
+                              []
+                          )
+                  for owner in revision.Owners ->
+                      fun added ->
+                          if sameName owner.Owner nobody then
+                              Some([ NewFrontOwner(owner.Act, None) ], [])
+                          else
+                              refer added owner.Owner
+                              |> Option.map (fun (key, fresh) -> [ NewFrontOwner(owner.Act, Some key) ], fresh)
+                  for move in revision.Moves -> fun _ -> Some([ MoveBeat(beat move.Beat, move.Act) ], [])
+                  for turn in revision.Turns -> fun _ -> Some([ MakeTurn(beat turn) ], [])
+                  for drafted in revision.Beats ->
+                      fun added ->
+                          let needs =
+                              drafted.Needs
+                              |> List.fold
+                                  (fun (keys, fresh) reference ->
+                                      match refer (added @ fresh) reference with
+                                      | Some(key, made) -> keys @ [ key ], fresh @ made
+                                      | None -> keys, fresh)
+                                  ([], [])
+
+                          let keyed =
+                              { Key = Seq.head (beatKeys drafted.Act arc)
+                                Act = drafted.Act
+                                What = tidy drafted.What
+                                Lead = tidy drafted.Lead
+                                Turn = false
+                                Needs = fst needs
+                                Routes = []
+                                Opened = None
+                                Reached = None
+                                Lost = None }
+
+                          Some([ AddBeat keyed ], snd needs)
+                  for line in revision.Throughline ->
+                      fun _ -> Some([ RewordThroughline(tidy line.Throughline, tidy line.Ending) ], []) ]
+
+            makers |> List.fold step ([], []) |> snd
 
     /// A revision has been made on one of `pages` within the last `revisionGap` turn pages, not counting act breaks.
     let revisedLately (pages: Page list) =

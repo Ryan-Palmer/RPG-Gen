@@ -718,7 +718,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                       Text = chronicle.ThesePages }) })
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
-      Ended = World.partyDead world
+      Ended = World.partyDead world || StoryArc.closed world
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages

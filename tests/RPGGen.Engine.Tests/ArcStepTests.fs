@@ -1,0 +1,375 @@
+/// The story arc's steps (#211, ArcStep and the arc's part of PlotStep.plotStep) with a fake model: the draft and its
+/// retry, the opening's people, binds, judged places, the beat question and the act's end, and what the players'
+/// prompts never hold.
+module RPGGen.Engine.Tests.ArcStepTests
+
+open System.Collections.Concurrent
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private castDraft name kind role : ArcDraft.Cast =
+    { Name = name
+      Kind = kind
+      Role = role
+      Wants = ""
+      Safety = ArcDraft.Dangerous }
+
+let private act question owner what needs : ArcDraft.Act =
+    { Question = question
+      Front =
+        { Name = $"front of {question}"
+          Owner = owner
+          Wants = "wants-of-the-front"
+          Steps = [ "front-step-one"; "front-step-two"; "front-outcome" ]
+          Pace = ClockPace.Steady }
+      TurningPoint =
+        { What = what
+          Lead = $"lead-to {what}"
+          Needs = needs } }
+
+let private spine: ArcDraft.Spine =
+    { Throughline = "throughline-secret-words"
+      Ending = "ending-question-words?"
+      Cast =
+        [ castDraft "Oriel Vane" ArcDraft.Person "role-of-oriel"
+          castDraft "Salt Ledger" ArcDraft.Thing "role-of-the-ledger"
+          castDraft "Netta Crane" ArcDraft.Person "role-of-netta" ]
+      Opening =
+        { Situation = "situation-at-the-opening"
+          Present = [ "Netta Crane" ] }
+      Acts =
+        [ act "act-one-question?" "Oriel Vane" "turn-one-event" [ "Oriel Vane" ]
+          act "act-two-question?" "nobody" "turn-two-event" [ "Salt Ledger" ]
+          act "act-three-question?" "nobody" "turn-three-event" [ "Netta Crane" ] ] }
+
+let private node what needs : ArcDraft.NodeBeat =
+    { What = what
+      Lead = $"lead-to {what}"
+      Needs = needs }
+
+let private detail: ArcDraft.Detail =
+    { Cast = []
+      Beats =
+        [ node "node-one-event" []
+          node "node-two-event" [ "Salt Ledger" ]
+          node "node-three-event" [ "Oriel Vane" ] ] }
+
+let private routes (beats: string list) : ArcDraft.Routes =
+    { Beats =
+        beats
+        |> List.map (fun beat ->
+            { Beat = beat
+              Routes =
+                [ { Text = $"route-anywhere-{beat}"
+                    Via = "anywhere" }
+                  { Text = $"route-netta-{beat}"
+                    Via = "Netta Crane" }
+                  { Text = $"route-ledger-{beat}"
+                    Via = "Salt Ledger" } ] }) }
+
+type private Fake =
+    { Asked: ConcurrentQueue<string * string>
+      Writer: ArcStep.ArcWriter }
+
+/// A fake arc writer: spines from `spines` in turn (the last repeats), the detail and routes above.
+let private fakeWriter (spines: ArcDraft.Spine list) =
+    let asked = ConcurrentQueue<string * string>()
+    let count = ref 0
+
+    { Asked = asked
+      Writer =
+        { Spine =
+            fun prompt _ ->
+                asked.Enqueue("spine", prompt)
+                let index = min count.Value (spines.Length - 1)
+                count.Value <- count.Value + 1
+                Task.FromResult(Ok spines[index])
+          Detail =
+            fun prompt _ ->
+                asked.Enqueue("detail", prompt)
+                Task.FromResult(Ok detail)
+          Routes =
+            fun beats _ prompt _ ->
+                asked.Enqueue("routes", prompt)
+                Task.FromResult(Ok(routes beats))
+          Revise =
+            fun _ prompt _ ->
+                asked.Enqueue("revise", prompt)
+
+                Task.FromResult(
+                    Ok(
+                        { Rewords = []
+                          Routes = []
+                          Recasts = []
+                          Replacements = []
+                          Owners = []
+                          Moves = []
+                          Turns = []
+                          Beats = []
+                          Throughline = [] }
+                        : ArcDraft.Revision
+                    )
+                ) } }
+
+let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
+
+let private drafted () =
+    let fake = fakeWriter [ spine ]
+
+    let events, problem =
+        Expect.wantOk (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None)) "drafted"
+
+    Expect.isNone problem "whole"
+    let arcWorld = Evolve.fold world events
+    let people = ArcStep.openingPeople arcWorld
+    events @ people
+
+let private openingPage () =
+    { blank 0 with
+        Events = setupEvents @ drafted () }
+
+let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+    { Odds =
+        fun agent _ question _ ->
+            fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
+            let odds = if answer agent then Map [ "YES", 1.0; "NO", 0.0 ] else Map [ "YES", 0.0; "NO", 1.0 ]
+            Task.FromResult [ Some odds; Some odds ]
+      Plan =
+        fun _ _ _ ->
+            Task.FromResult(
+                Ok(
+                    { Secrets = []
+                      Clocks = []
+                      Scene = { Question = "scene?"; Endings = [] } }
+                    : Plot.Plan
+                )
+            )
+      Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
+      Arc = Some fake.Writer }
+
+let private step (calls: PlotStep.Plotter) (pages: Page list) =
+    run (PlotStep.plotStep calls pages CancellationToken.None)
+
+/// The pages with the step's results on the last one, as the store merges them.
+let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
+    match List.rev pages with
+    | last :: earlier ->
+        List.rev (
+            { last with
+                Plotted = result.Notebook |> Option.orElse last.Plotted
+                Arced = (if result.Arc.IsEmpty then None else Some result.Arc) }
+            :: earlier
+        )
+    | [] -> pages
+
+let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.toList
+
+[<Tests>]
+let tests =
+    testList
+        "arc step"
+        [ test "the draft: the spine, act 1's beats and their routes, as ArcDrafted and ActDetailed" {
+              let fake = fakeWriter [ spine ]
+
+              let events, problem =
+                  Expect.wantOk
+                      (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "ok"
+
+              Expect.isNone problem "no problem"
+              Expect.equal (agents fake) [ "spine"; "detail"; "routes" ] "three calls"
+              let arc = (Evolve.fold world events).Arc.Value
+
+              Expect.equal
+                  (StoryArc.beatsOf 1 arc |> List.map (_.Key >> StoryArc.beatKey))
+                  [ "a2"; "a3"; "a4"; "a1" ]
+                  "act 1"
+
+              Expect.isTrue (StoryArc.beatsOf 1 arc |> List.forall (fun beat -> beat.Routes.Length = 3)) "routed"
+              Expect.isEmpty (StoryArc.problems arc) "clean"
+              let spinePrompt = fake.Asked |> Seq.head |> snd
+              Expect.stringContains spinePrompt "the story starts at Cliff Foot" "the start is given"
+          }
+
+          test "a refused spine is asked again with code's problems; twice refused is an error" {
+              let bad =
+                  { spine with
+                      Acts = List.truncate 2 spine.Acts }
+
+              let fake = fakeWriter [ bad; spine ]
+              let result = run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None)
+              Expect.isOk result "the retry passes"
+              let again = fake.Asked |> Seq.item 1 |> snd
+              Expect.stringContains again "YOUR LAST DRAFT HAD THESE PROBLEMS" "told why"
+              Expect.stringContains again "2 acts" "the problem"
+              let failing = fakeWriter [ bad ]
+              let failed = run (ArcStep.draft failing.Writer world [] world.PartyLocation 0 CancellationToken.None)
+              Expect.isError failed "no arc"
+              Expect.equal (agents failing) [ "spine"; "spine" ] "two tries"
+          }
+
+          test "the opening's people are made where the story starts and bound; the brief is the situation" {
+              let opened = Evolve.fold Evolve.empty (openingPage ()).Events
+              let netta = opened.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+              Expect.equal netta.Location opened.PartyLocation "at the start"
+              let entry = opened.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Netta Crane")
+              Expect.equal entry.Bound (Some(Character netta.Id, 0)) "bound"
+
+              Expect.equal
+                  (ArcPrompts.openingBrief opened)
+                  "\nWhat is going on as the book opens (show it happening): situation-at-the-opening"
+                  "brief"
+          }
+
+          test "after the opening: the start place is judged, the aim becomes a secret and the front a clock" {
+              let fake = fakeWriter [ spine ]
+              let result = step (plotter (fun _ -> false) fake) [ openingPage () ]
+              Expect.contains (agents fake) "safecheck" "the start place is asked"
+              Expect.contains result.Arc (PlaceJudged(world.PartyLocation, false)) "not safe"
+              let notebook = Expect.wantSome result.Notebook "recorded"
+              Expect.equal (notebook.Secrets |> List.map _.Truth) [ "lead-to node-one-event" ] "the aim's lead"
+              Expect.equal (notebook.Clocks |> List.map _.Name) [ "front of act-one-question?" ] "the front"
+          }
+
+          test "a page that makes a due entry by name binds it" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+              let before = Evolve.ofPages opening
+              Expect.equal (StoryArc.due before |> List.map _.Name) [ "Salt Ledger" ] "the ledger is due (a route site)"
+
+              let ledger =
+                  { (Seq.head before.Items.Values) with
+                      Id = ItemId "salt-ledger"
+                      Name = "Salt Ledger" }
+
+              let page =
+                  { blank 1 with
+                      Events = [ ItemCreated ledger ]
+                      Narration = "A ledger." }
+
+              let result = step calls (opening @ [ page ])
+
+              Expect.contains
+                  result.Arc
+                  (CastBound(
+                      (before.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Salt Ledger")).Key,
+                      Item ledger.Id,
+                      1
+                  ))
+                  "bound"
+          }
+
+          test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun agent -> agent = "beatcheck") fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+              // Open the aim (node-one-event needs nobody, so its line is due at once).
+              let opened =
+                  { blank 1 with
+                      Arced = Some [ BeatOpened(BeatKey "a2", 1) ]
+                      Narration = "one" }
+
+              let before = Evolve.ofPages (opening @ [ opened ])
+              Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ])
+
+              Expect.stringContains
+                  note
+                  "THE STORY'S NEXT TURN, if the party's action allows it here: node-one-event"
+                  "in the note"
+
+              let page =
+                  { blank 2 with
+                      Input = "We look."
+                      Beat = "It happens."
+                      Narration = "two" }
+
+              let result = step calls (opening @ [ opened; page ])
+              Expect.contains (agents fake) "beatcheck" "asked"
+              Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
+          }
+
+          test "the turning point ends the act; the next act is detailed in the same step" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun agent -> agent = "beatcheck") fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let oriel =
+                  (Evolve.ofPages opening).Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let made = Evolve.ofPages opening
+
+              let person =
+                  { (made.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")) with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane" }
+
+              let ready =
+                  { blank 1 with
+                      Events = [ CharacterCreated person ]
+                      Arced =
+                          Some
+                              [ CastBound(oriel.Key, Character person.Id, 1)
+                                BeatReached(BeatKey "a2", 1)
+                                BeatReached(BeatKey "a3", 1)
+                                BeatOpened(BeatKey "a1", 1) ]
+                      Narration = "one" }
+
+              let page = { blank 2 with Narration = "two" }
+              let result = step calls (opening @ [ ready; page ])
+              Expect.contains result.Arc (ActEnded(1, 2)) "act 1 ends"
+              Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
+              Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
+              Expect.contains (agents fake) "revise" "the act break revision is asked"
+          }
+
+          test "after the last act's turning point the next turn page closes the book" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let ended =
+                  { blank 1 with
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1); ActEnded(2, 1); ActBegan(3, 1); ActEnded(3, 1) ]
+                      Narration = "one" }
+
+              let before = Evolve.ofPages (opening @ [ ended ])
+              Expect.isTrue (StoryArc.closing before) "closing"
+
+              Expect.stringContains
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]))
+                  "THE STORY ENDS ON THIS PAGE"
+                  "the closing line"
+
+              let result = step calls (opening @ [ ended; { blank 2 with Narration = "two" } ])
+              Expect.contains result.Arc (BookClosed 2) "closed"
+          }
+
+          test "the players' prompts hold no arc: the state slice, and the note before anything is due" {
+              let opened = Evolve.fold Evolve.empty (openingPage ()).Events
+              let slice = Slice.stateSlice opened [ openingPage () ]
+
+              for words in
+                  [ "throughline-secret-words"
+                    "ending-question-words"
+                    "turn-one-event"
+                    "node-two-event"
+                    "role-of-oriel"
+                    "lead-to" ] do
+                  Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
+
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ]
+
+              for words in
+                  [ "throughline-secret-words"
+                    "ending-question-words"
+                    "turn-one-event"
+                    "node-one-event"
+                    "act-one-question" ] do
+                  Expect.isFalse (note.Contains words) $"the note holds no '{words}'"
+          } ]

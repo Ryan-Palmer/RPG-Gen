@@ -60,6 +60,9 @@ type Engine =
         Chronicler: Llm.Agent
         /// The DM planning between pages (#30): secrets, clocks and scene questions; never part of a turn's own calls.
         Plotter: Llm.Agent
+        /// The story arc's writer and reviser (#211): before the opening, at act breaks and on code's revision
+        /// triggers; never part of a turn's own calls.
+        ArcWriter: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -85,6 +88,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ChapterTitler = Llm.agent client "chaptertitler" TablePrompts.chapterTitler 0.6f
       Chronicler = Llm.agent client "chronicler" TablePrompts.chronicler 0.0f
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
+      ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
       Http = http
       Settings = settings
       Notebook = true }

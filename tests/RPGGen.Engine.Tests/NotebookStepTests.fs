@@ -55,7 +55,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Scene =
             fun prompt _ ->
                 asked.Enqueue("scene", prompt)
-                Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene))) } }
+                Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
+          Arc = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -373,7 +374,8 @@ let tests =
               let throwing: PlotStep.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"
                     Plan = fun _ _ _ -> failwith "connection refused"
-                    Scene = fun _ _ -> failwith "connection refused" }
+                    Scene = fun _ _ -> failwith "connection refused"
+                    Arc = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)

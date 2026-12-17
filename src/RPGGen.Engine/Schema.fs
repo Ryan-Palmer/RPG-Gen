@@ -505,3 +505,152 @@ let tableIds (world: World) =
 
 /// The asker's schema for this world.
 let tableReply (world: World) = forType<TableReply>(tableIds world)
+
+// ---------- The story arc (#211, docs/design/story-arc.md §6, §8) ----------
+
+/// The node at `path` (property names; a list's step goes into its items), changed in place; the schema unchanged if
+/// the path is not there.
+let private atPath (path: string list) (change: JsonNode -> unit) (schemaJson: string) =
+    let rec walk (node: JsonNode) (path: string list) =
+        match path with
+        | [] -> change node
+        | name :: rest ->
+            let inner =
+                match node["items"] with
+                | null -> node
+                | items -> items
+
+            match inner["properties"] with
+            | null -> ()
+            | properties ->
+                match properties[name] with
+                | null -> ()
+                | child -> walk child rest
+
+    match JsonNode.Parse schemaJson with
+    | null -> schemaJson
+    | root ->
+        walk root path
+        root.ToJsonString()
+
+/// The field at `path` held to these words.
+let private enumAt (path: string list) (values: string list) =
+    atPath path (fun node ->
+        let parent = node.Parent
+
+        match parent with
+        | :? JsonObject as properties ->
+            let name = node.GetPropertyName()
+            properties[name] <- enumOf values
+        | _ -> ())
+
+/// The list at `path` held to between `least` and `most` items.
+let private sizeAt (path: string list) (least: int) (most: int) =
+    atPath path (fun node ->
+        node["minItems"] <- JsonValue.Create least
+        node["maxItems"] <- JsonValue.Create(min most maxItems))
+
+/// A top-level field left out (a reviser list that this trigger may not use).
+let private without (field: string) (schemaJson: string) =
+    match JsonNode.Parse schemaJson with
+    | null -> schemaJson
+    | root ->
+        match root["properties"] with
+        | :? JsonObject as properties ->
+            properties.Remove field |> ignore
+
+            match root["required"] with
+            | :? JsonArray as required ->
+                required
+                |> Seq.tryFindIndex (fun item ->
+                    match item with
+                    | null -> false
+                    | item -> item.GetValue<string>() = field)
+                |> Option.iter required.RemoveAt
+            | _ -> ()
+
+            root.ToJsonString()
+        | _ -> schemaJson
+
+/// Call 1, the spine: three acts, each front with 3 to 5 steps, a few cast entries.
+let arcSpine =
+    forType<ArcDraft.Spine> Ids.Empty
+    |> sizeAt [ "Acts" ] StoryArc.actCount StoryArc.actCount
+    |> sizeAt [ "Cast" ] 1 8
+    |> sizeAt [ "Opening"; "Present" ] 0 3
+    |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
+    |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
+
+/// Call 2, one act's detail: three node beats and at most four new cast entries.
+let arcDetail =
+    forType<ArcDraft.Detail> Ids.Empty
+    |> sizeAt [ "Beats" ] StoryArc.nodes StoryArc.nodes
+    |> sizeAt [ "Cast" ] 0 4
+    |> sizeAt [ "Beats"; "Needs" ] 0 3
+
+/// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
+let arcRoutes (beats: string list) (sites: string list) =
+    forType<ArcDraft.Routes> Ids.Empty
+    |> sizeAt [ "Beats" ] beats.Length beats.Length
+    |> enumAt [ "Beats"; "Beat" ] beats
+    |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
+    |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
+
+/// The words a reviser's fields may hold (§8), built by code from the arc and the world.
+type ReviseIds =
+    {
+        /// Waiting beats of the current and later acts.
+        Beats: string list
+        /// Waiting node beats of the current act and later ones (a lost turning point's replacement).
+        Nodes: string list
+        /// Every cast key.
+        Cast: string list
+        /// Unbound cast keys (ReplaceCast).
+        Unbound: string list
+        /// Ids of the living non-players, places and things in the world that are not cast.
+        World: string list
+        /// The acts from the current one on.
+        Acts: int list
+        ActBreak: bool
+    }
+
+/// The reviser's schema: one list per edit kind, every key an enum; lists with nothing to name are left out, and
+/// `Beats` and `Throughline` outside an act break.
+let arcRevision (ids: ReviseIds) =
+    let refer = ids.Cast @ ids.World
+    let capped field = sizeAt [ field ] 0 3
+
+    let keep (field: string) (values: string list) (schema: string) =
+        if values.IsEmpty then without field schema else schema
+
+    forType<ArcDraft.Revision> Ids.Empty
+    |> enumAt [ "Rewords"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Routes"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Routes"; "Via" ] (refer @ [ StoryArc.anywhere ])
+    |> enumAt [ "Recasts"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Recasts"; "From" ] (ids.Cast @ [ "none" ])
+    |> enumAt [ "Recasts"; "Toward" ] (refer @ [ "none" ])
+    |> enumAt [ "Replacements"; "Cast" ] (ids.Unbound @ [ "none" ])
+    |> enumAt [ "Owners"; "Owner" ] (refer @ [ StoryArc.nobody ])
+    |> enumAt [ "Moves"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> atPath [ "Turns" ] (fun node ->
+        match node["items"] with
+        | null -> ()
+        | _ -> node["items"] <- enumOf (ids.Nodes @ [ "none" ]))
+    |> atPath [ "Beats"; "Needs" ] (fun node -> node["items"] <- enumOf (refer @ [ "none" ]))
+    |> capped "Rewords"
+    |> capped "Routes"
+    |> capped "Recasts"
+    |> capped "Replacements"
+    |> capped "Owners"
+    |> capped "Moves"
+    |> capped "Turns"
+    |> sizeAt [ "Beats" ] 0 3
+    |> sizeAt [ "Throughline" ] 0 1
+    |> keep "Rewords" ids.Beats
+    |> keep "Routes" ids.Beats
+    |> keep "Recasts" ids.Beats
+    |> keep "Replacements" ids.Unbound
+    |> keep "Moves" ids.Beats
+    |> keep "Turns" ids.Nodes
+    |> (if ids.ActBreak then id else without "Beats" >> without "Throughline")

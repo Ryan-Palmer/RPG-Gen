@@ -74,16 +74,50 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
 let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
-/// The opening page: setup events from the spec, then the storyteller sets the scene.
-let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+/// The opening page: setup events from the spec, then the story arc drafted by `writer` (#211 §6: before the opening,
+/// which is written from the arc's opening; its people are made where the story starts), then the storyteller sets
+/// the scene. A spine that fails twice leaves the story with no arc: it is asked for after the next turn page.
+let openingWith
+    (writer: ArcStep.ArcWriter option)
+    (engine: Engine)
+    (spec: Setup.OpeningSpec)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
     taskResult {
         let total = Stopwatch.StartNew()
         use span = Telemetry.span "opening"
         span.Tag("rpggen.title", spec.Bible.Title)
-        let! events = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
-        let world = Evolve.fold Evolve.empty events
+        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
+        let setupWorld = Evolve.fold Evolve.empty setup
+        let arcClock = Stopwatch.StartNew()
+
+        let! arcEvents =
+            task {
+                match writer with
+                | None -> return Ok []
+                | Some writer ->
+                    emit (Stage "planning")
+                    let! drafted = ArcStep.draft writer setupWorld [] setupWorld.PartyLocation 0 ct
+
+                    match drafted with
+                    | Ok(events, problem) ->
+                        problem |> Option.iter (fun problem -> span.Tag("rpggen.arc_problem", problem))
+                        return Ok events
+                    | Error problem ->
+                        span.Tag("rpggen.arc_problem", problem)
+                        return Ok []
+            }
+
+        let arcSeconds = seconds arcClock
+        let arcWorld = Evolve.fold setupWorld arcEvents
+        let people = ArcStep.openingPeople arcWorld
+        let events = setup @ arcEvents @ people
+        let world = Evolve.fold arcWorld people
         emit (Stage "narrating")
-        let! narration, call = narrate engine (Prompts.openingUser (Slice.stateSlice world [])) emit ct
+
+        let! narration, call =
+            narrate engine (Prompts.openingUser (Slice.stateSlice world []) + ArcPrompts.openingBrief world) emit ct
 
         let page =
             { Number = 0
@@ -116,11 +150,18 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
                 Map
                     [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
                       "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                      if writer.IsSome then
+                          "arc", arcSeconds
                       "total", seconds total ] }
 
         emit (PageReady page)
         return page
     }
+
+/// The opening page with the story arc drafted by the model first (#211): every new story's. The arc moves in the
+/// DM's plot step, so with the notebook off (`RPGGen.Eval run --no-notebook`) there is none.
+let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    openingWith (if engine.Notebook then Some(ArcStep.writer engine) else None) engine spec emit ct
 
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.

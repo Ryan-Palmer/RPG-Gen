@@ -269,6 +269,7 @@ let playOne
                             List.rev (
                                 { last with
                                     Plotted = step.Notebook |> Option.orElse last.Plotted
+                                    Arced = (if step.Arc.IsEmpty then last.Arced else Some step.Arc)
                                     Timings = last.Timings.Add("plot", seconds) }
                                 :: earlier
                             )
@@ -328,36 +329,41 @@ let playOne
                 |> TaskSeq.foldAsync
                     (fun (progress: Progress) index ->
                         task {
-                            match! inputFor progress.Pages index with
-                            | Error error ->
-                                log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
+                            // A closed book takes no more turns (#211 §6): the story ends early, with no failure.
+                            if StoryArc.closed (Evolve.ofPages progress.Pages) then
+                                return progress
+                            else
 
-                                return
-                                    { progress with
-                                        Failures = progress.Failures + 1 }
-                            | Ok input ->
-                                let! outcome, retried = turn progress.Pages input
-
-                                let progress =
-                                    if retried then
-                                        { progress with
-                                            Retries = progress.Retries + 1 }
-                                    else
-                                        progress
-
-                                match outcome with
-                                | Ok page ->
-                                    let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
-                                    log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-                                    let! pages = chronicled (progress.Pages @ [ page ])
-                                    let! pages = plotted pages
-                                    return { progress with Pages = pages }
+                                match! inputFor progress.Pages index with
                                 | Error error ->
-                                    log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+                                    log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
 
                                     return
                                         { progress with
                                             Failures = progress.Failures + 1 }
+                                | Ok input ->
+                                    let! outcome, retried = turn progress.Pages input
+
+                                    let progress =
+                                        if retried then
+                                            { progress with
+                                                Retries = progress.Retries + 1 }
+                                        else
+                                            progress
+
+                                    match outcome with
+                                    | Ok page ->
+                                        let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
+                                        log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
+                                        let! pages = chronicled (progress.Pages @ [ page ])
+                                        let! pages = plotted pages
+                                        return { progress with Pages = pages }
+                                    | Error error ->
+                                        log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+
+                                        return
+                                            { progress with
+                                                Failures = progress.Failures + 1 }
                         })
                     { Pages = opened
                       Failures = 0
