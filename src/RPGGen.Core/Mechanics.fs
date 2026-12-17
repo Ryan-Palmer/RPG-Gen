@@ -340,7 +340,7 @@ let private act
     // A drunk SRD healing potion heals by its dice and is used up (#133).
     | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drinkWith answer rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
-    // Fight orders (model-hidden; Combat.round plays them). Outside a fight they mean nothing.
+    // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _
     | Flee _
     | Yield _ -> refuse outcome actor.Id "there is no fight"
@@ -590,7 +590,7 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
         []
 
 /// Why a round refuses the order of a party member who cannot act (#115), from their state. The combat
-/// Interpreter never offers them (`Combat.actors`); a fight's first round comes from the exploration Interpreter,
+/// Interpreter never offers them (`CombatOrders.actors`); a fight's first round comes from the exploration Interpreter,
 /// which can.
 let fallenReason (character: Character) =
     match character.Life with

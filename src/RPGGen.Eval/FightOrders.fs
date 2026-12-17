@@ -348,13 +348,13 @@ let private checkWord (check: CheckKind) =
     | SavingThrow ability -> string ability
 
 /// The orders as this set's `Answered`, after code's checks: the orders call's own (dropUnasked, object check), then
-/// the round's (`Combat.round` on fixed dice, no defaults): a member's first order is played and any later one is
+/// the round's (`Round.round` on fixed dice, no defaults): a member's first order is played and any later one is
 /// refused ("one action per round"); a played order the round refuses (a target not in the fight) is refused too.
 let answered (world: World) (actions: PlannedAction list) =
     match world.Combat with
     | None -> []
     | Some fight ->
-        let outcome = Combat.round (Combat.streams 11UL 0 fight) Set.empty world actions
+        let outcome = Round.round (Initiative.streams 11UL 0 fight) Set.empty world actions
 
         let refusals =
             outcome.Rolls

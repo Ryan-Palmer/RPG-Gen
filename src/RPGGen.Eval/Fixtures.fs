@@ -82,9 +82,9 @@ let private tamNets =
               StartQuest("Old Tam's nets", "Find out what has been tearing Old Tam's nets") ])
 
 // ---------- Mid-fight worlds for the fight orders set (#105; docs/combat-rounds.md §10) ----------
-// Built from a literal FightBegan (initiative written out, highest first), not Combat.start's dice, so a change to
+// Built from a literal FightBegan (initiative written out, highest first), not Initiative.start's dice, so a change to
 // the initiative streams cannot move a frozen fixture. Each is at round 2 (a round has been played), with a way to
-// fall back. Foes of one stat block share an initiative, as Combat.start rolls them.
+// fall back. Foes of one stat block share an initiative, as Initiative.start rolls them.
 
 let private hostile name concept statBlock : Op =
     CreateCharacter

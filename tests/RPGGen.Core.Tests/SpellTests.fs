@@ -1373,7 +1373,7 @@ let private castRound =
 
 let private roundWith (rolls: (CharacterId * int list) list) orders =
     let streams = rolls |> Map.ofList |> Map.map (fun _ values -> Rng.fixedRolls values)
-    Combat.round (fun id -> streams[id]) Set.empty castRound orders
+    Round.round (fun id -> streams[id]) Set.empty castRound orders
 
 [<Tests>]
 let castInARound =
@@ -1428,7 +1428,7 @@ let castInARound =
               let streams = Map.ofList [ wrenId, Rng.fixedRolls [ 15; 7 ]; CharacterId "cora", Rng.fixedRolls [ 1 ] ]
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (fun id -> streams[id])
                       Set.empty
                       weak
@@ -1482,7 +1482,7 @@ let castInARound =
               let streams = Map.ofList [ coraId, Rng.fixedRolls [ 1 ]; wrenId, Rng.fixedRolls [ 1 ] ]
 
               let outcome =
-                  Combat.round
+                  Round.round
                       (fun id -> streams[id])
                       Set.empty
                       weak

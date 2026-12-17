@@ -397,7 +397,7 @@ let tacticalMindContest (rng: Rng) (world: World) (kind: CheckKind) (contest: Ro
 
 /// Uncanny Metabolism (Monk 2), when the Monk rolls Initiative: "regain all expended Focus Points ... roll your Martial
 /// Arts die, and regain a number of Hit Points equal to your Monk level plus the number rolled", once per Long Rest.
-/// Code uses it when a Focus Point is spent (`Combat.atInitiative`). No events, and no dice drawn, otherwise.
+/// Code uses it when a Focus Point is spent (`Initiative.atInitiative`). No events, and no dice drawn, otherwise.
 let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
     match world.Characters.TryFind who with
     | Some monk when Sheet.hasFeature monk Features.UncannyMetabolism && Sheet.canAct monk ->

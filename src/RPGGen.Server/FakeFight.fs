@@ -178,7 +178,7 @@ let private roundOne (world: World) (number: int) (input: string) =
                     Initiative = die.Total
                     Zone = None }
               | None -> () ]
-            |> Combat.sortOrder withWolves
+            |> Initiative.sortOrder withWolves
 
         let script =
             { World = world

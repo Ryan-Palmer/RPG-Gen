@@ -186,10 +186,10 @@ let tests =
               let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
               let stable = current |> withTally miraId DeathSaves.stable
 
-              let outcome = Combat.round (dice [ miraId, [] ]) Set.empty stable []
+              let outcome = Round.round (dice [ miraId, [] ]) Set.empty stable []
               Expect.equal outcome.Rolls [ Skipped(bramId, "no order"); Skipped(miraId, "stable") ] "stable"
 
-              let woken = Combat.round (dice [ miraId, [ 20 ] ]) Set.empty current []
+              let woken = Round.round (dice [ miraId, [ 20 ] ]) Set.empty current []
               Expect.equal (mira' woken.World).Life Alive "a 20: awake with 1 HP"
               Expect.equal (mira' woken.World).Hp.Current 1 ""
           }
@@ -203,7 +203,7 @@ let tests =
               Expect.isEmpty failed.Events "a failed check does nothing"
 
               let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
-              let inFight = Combat.round (dice [ bramId, [ 15 ]; miraId, [] ]) Set.empty current [ medicine bramId ]
+              let inFight = Round.round (dice [ bramId, [ 15 ]; miraId, [] ]) Set.empty current [ medicine bramId ]
 
               Expect.equal
                   (inFight.Rolls |> List.last)
@@ -236,7 +236,7 @@ let tests =
               let current = miraDown |> fighting [ partyAt bramId 15; partyAt miraId 10 ]
 
               let inFight =
-                  Combat.round
+                  Round.round
                       (dice [ bramId, [ 10 ]; miraId, [] ])
                       Set.empty
                       current
@@ -340,7 +340,7 @@ let tests =
                   let saves = StoryDifficulty.rollsDeathSaves difficulty
                   // At Gentle her stream has no dice: drawing one fails the test.
                   let rolls = if saves then [ 12 ] else []
-                  let outcome = Combat.roundWith saves (dice [ miraId, rolls ]) Set.empty current []
+                  let outcome = Round.roundWith saves (dice [ miraId, rolls ]) Set.empty current []
 
                   match difficulty, outcome.Rolls with
                   | Some StoryDifficulty.Gentle, [ Skipped(_, "no order"); Skipped(who, "stable") ] ->

@@ -213,7 +213,7 @@ let tests =
                   Expect.isEmpty (FightOrders.problems item) item.Input
                   let world = Fixtures.world item.Fixture
                   let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight")
-                  let members = Combat.actors world fight PartySide
+                  let members = CombatOrders.actors world fight PartySide
                   let offered = offeredKeys world item.Input members
                   let labels = item.Labels |> List.map (FightOrders.parse >> Result.defaultWith failtest)
 
