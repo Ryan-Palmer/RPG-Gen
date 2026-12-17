@@ -452,6 +452,27 @@ let private safeTests =
               Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
           }
 
+          test "an opened beat whose cast is away comes to the party after openWait pages outside safe places" {
+              let arc, detailed = drafted ()
+              let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
+              // a2 needs Old Tam; he walks off, and a2 is opened on page 1.
+              let opened = pageAt 1 [ CharacterMoved(tam, LocationId "ledge-cave"); BeatOpened(BeatKey "a2", 1) ]
+              let waited count = opening :: opened :: [ for number in 2 .. count + 1 -> pageAt number [] ]
+              Expect.isNone (StoryArc.comesHome (waited (StoryArc.openWait - 1))) "not yet"
+
+              Expect.equal
+                  (StoryArc.comesHome (waited StoryArc.openWait) |> Option.map _.Key)
+                  (Some(BeatKey "a2"))
+                  "home"
+
+              let safe =
+                  waited (StoryArc.openWait - 1) @ [ pageAt (StoryArc.openWait + 1) [ PlaceJudged(here, true) ] ]
+
+              Expect.isNone (StoryArc.comesHome safe) "never on a safe page"
+              let back = waited StoryArc.openWait @ [ pageAt (StoryArc.openWait + 2) [ CharacterMoved(tam, here) ] ]
+              Expect.isNone (StoryArc.comesHome back) "its cast is here: its line is due, no push"
+          }
+
           test "in a safe place no notebook clock ticks, a long rest included" {
               let clock: ProgressClock =
                   { Name = "c"

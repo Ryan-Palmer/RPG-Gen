@@ -880,6 +880,33 @@ module StoryArc =
         |> List.takeWhile (fun (page, world) -> not (progressed world page))
         |> List.length
 
+    /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
+    /// opened beats waited at a place the party never went, and the drift push at twice `driftAfter` never came
+    /// within 24 pages). The proactive node of node-based design (§2), triggered by code.
+    let openWait = 4
+
+    /// The aim beat, opened and not yet pushed, that has waited `openWait` turn pages outside safe places since it
+    /// opened without its line being due: it now comes to the party. Never on a safe page.
+    let comesHome (pages: Page list) : Beat option =
+        let worlds = Pacing.worldsOf pages
+
+        match List.tryLast pages, List.tryLast worlds with
+        | Some last, Some now when last.Number > 0 && last.Round.IsNone && not (isSafe now) ->
+            match aim now with
+            | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
+                match beat.Opened with
+                | Some opened ->
+                    let waited =
+                        List.zip pages worlds
+                        |> List.filter (fun (page, world) ->
+                            page.Number > opened && page.Round.IsNone && not (isSafe world))
+                        |> List.length
+
+                    if waited >= openWait then Some beat else None
+                | None -> None
+            | _ -> None
+        | _ -> None
+
     /// How full a front is (§7): low, rising or close to its end.
     type Pressure =
         | Low

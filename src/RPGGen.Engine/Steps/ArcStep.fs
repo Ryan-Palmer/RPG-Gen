@@ -446,11 +446,15 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number))
                 |> Option.toList
 
-            // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast.
+            // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast. Also
+            // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
             let pushedHome =
                 match home, StoryArc.aim world with
                 | true, Some beat when beat.Pushed.IsNone -> [ BeatPushed(beat.Key, last.Number) ]
-                | _ -> []
+                | _ ->
+                    StoryArc.comesHome pages
+                    |> Option.map (fun beat -> BeatPushed(beat.Key, last.Number))
+                    |> Option.toList
 
             let opened = opened @ pushedHome
             let world = Evolve.fold world opened
