@@ -1,8 +1,7 @@
 # The story arc (#211)
 
-16 Dec. A design for Ryan's review. No code is written for it yet. It is designed against the notebook branch
-(`claude/dm-notebook-d17bfc`, #30, with fail forward deleted) and follows the code-first rule
-(`docs/design/code-vs-model.md`).
+16 Dec; Ryan's decisions of 17 Dec are folded in (§12). No code is written for it yet. It builds on the DM's
+notebook (#30, on v2, with fail forward deleted) and follows the code-first rule (`docs/design/code-vs-model.md`).
 
 ## 1. The problem
 
@@ -37,7 +36,7 @@ at a time. It never decides what the story is about.
 | **Three Clue Rule** (Alexander [5]) | Give each conclusion at least three clues, because players miss, ignore or misread clues. Mark a clue when it is found, and mark the conclusion only when the players reach it. | Each beat has at least three **routes** in. Code checks the count when the arc is written. The notebook already marks clues; a beat is marked by a narrow question. |
 | **Node-based design** (Alexander [6][7][9]) | Nodes (places, people, organisations, events) are linked by clues. In a funnel or a layer cake, free layers narrow to a fixed point, and only the current layer is prepared in detail. A skipped node does not dead-end the story, because other clues lead past it. | An act is a layer: a few node beats, any of which leads on, then one **turning point** that every route reaches. Code details only the current act. |
 | **Proactive nodes and bangs** (Alexander [5][8][17]) | When the players stall, the situation comes to them: an attack, a new victim, the villain's next step, each with new clues. | When the party ignores the arc for too long, code sends the act's turning point to the party. The notebook's stall nudge already does this for one scene. |
-| **Fronts and clocks** (Dungeon World [2], Apocalypse World [3], Blades in the Dark [4]) | A front is a set of dangers. Each has a motive, steps it takes if nobody stops it (grim portents), an outcome, and stakes questions that play answers and the GM does not decide in advance. A clock is a counter that code-like rules advance. A clock that no longer fits is crossed out. | Each act has a **front**: someone who wants something, with steps. It becomes a notebook clock when the act begins. Its pace is set so that its outcome comes near the end of the act's page budget. The act's question is the front's stakes question. |
+| **Fronts and clocks** (Dungeon World [2], Apocalypse World [3], Blades in the Dark [4]) | A front is a set of dangers. Each has a motive, steps it takes if nobody stops it (grim portents), an outcome, and stakes questions that play answers and the GM does not decide in advance. A clock is a counter that code-like rules advance. A clock that no longer fits is crossed out. | Each act has a **front**: someone who wants something, with steps. It becomes a notebook clock when the act begins. It ticks only outside safe places; when it fills, the act's turning point is rewritten to fit. The act's question is the front's stakes question. |
 | **Strong start, secrets, scenes** (Sly Flourish [10]) | Start in the middle of the action. Write about ten one-line secrets that are not tied to one place. Plan scenes loosely and drop them freely. Alternate tense and calm scenes. | The notebook already does secrets and scenes. The arc gives secrets a source and gives code a place to choose a scene kind that the last pages lacked (§7, phase 2). |
 | **Five room dungeon** (Johnn Four [12]) | Entrance, puzzle or talk, setback, climax, then a reward or twist that leads to the next adventure. | A rough shape for one act: its beats rise to the turning point, and the turning point reveals the next act's question. |
 | **Reworking between sessions** (Sly Flourish [14][16], Alexander [17]) | Plan the next adventure in detail and keep later ones loose. Between sessions, update each villain's plan to what happened. Keep a status document that holds only the changes, and archive each version. Ask whether the campaign survives the villain's early death. | Acts after the current one are sketches. At each act break the next act is detailed from what happened. Every change is a small event in the log, so the versions are the log itself. |
@@ -69,6 +68,8 @@ claims; the phrase "say yes to the player". The GDC 2024 recordings were not rea
 ```
 Throughline: one sentence. Ending question: one yes/no question the whole story answers.
 
+Opening: the strong start (place, situation, who is there) -> the opening page is written from it
+
 Act 1 (detailed)                 Act 2 (sketch)              Act 3 (sketch)
   question, front (a clock)        question, front             question, front
   node beats  n1  n2  n3           turning point                turning point = the ending
@@ -82,8 +83,13 @@ Act 1 (detailed)                 Act 2 (sketch)              Act 3 (sketch)
   The turning point is the act's bottleneck: every route of the act reaches it.
 - **The cast.** The arc names the people, places and things that its beats need, with a name and one line each.
   They do not exist in the world until a page brings them in (§6).
-- **Only the current act is detailed.** The next acts have a question, a front and a turning point. Their nodes
-  and routes are written at the act break, from what the party did.
+- **A broad arc up front; each act detailed as the party reaches it** (Ryan, 17 Dec). The next acts have a
+  question, a front and a turning point. Their nodes and routes are written at the act break, from what the party
+  did.
+- **The arc comes first, the opening page second** (Ryan, 17 Dec). The opening is act 1's strong start, as BG3's
+  tadpole story starts on a crashing ship: a start that could not be worked out from the place alone.
+- **An act ends only when its turning point happens**, never after a page count (Ryan, 17 Dec). Side quests and
+  backtracking make an act longer, and that is allowed.
 
 A sketch of a bell story (made up for this doc, not from a run):
 
@@ -95,10 +101,12 @@ A sketch of a bell story (made up for this doc, not from a run):
 - Act 2 (sketch): question "What is the guild making?". Turning point: the party learns that the metal is for a
   sea-gate that would drown the poor quarter.
 - Act 3 (sketch): the ending question.
+- Opening: the chapel at dawn, its bell frame empty, the keeper wringing his hands, a crowd at the door.
 
 How act 1's turning point comes about, page by page (§7 has the rules):
 
-1. The arc is drafted after the opening. Act 1 begins: Oriel's front becomes a notebook clock. The aim is the
+1. The arc is drafted before the opening, and the opening page shows its strong start at the chapel. Act 1 begins:
+   Oriel's front becomes a notebook clock. The aim is the
    customs ledger beat, so its lead ("the bell went out under a false entry to the guild foundry on Tallow Quay")
    becomes a notebook secret, with the routes that are sited on bound cast or anywhere as its clues.
 2. Pages 2 to 7: the party questions the keeper and searches the customs house. Two clues are found (the
@@ -107,12 +115,14 @@ How act 1's turning point comes about, page by page (§7 has the rules):
    "the guild foundry on Tallow Quay", and code binds it.
 4. With the party at the foundry, the note holds "THE STORY'S NEXT TURN, if the party's action allows it here: the
    bell lies broken up in a guild foundry, with other bells beside it". The Resolver decides how it shows.
-5. The beat question asks whether the page showed it. YES in both orders: `BeatReached`, `ActEnded TurnReached`.
+5. The beat question asks whether the page showed it. YES in both orders: `BeatReached`, `ActEnded`.
    Act 2 is detailed from what happened.
 
-If the party never goes to the foundry, the push sends the lead anywhere after 8 turn pages, and after 12 the
-turning point comes to them as the stall nudge's complication. If Oriel's clock fills first, act 1 ends
-`FrontFilled`: the bells are gone from the city, and act 2 begins from there.
+If the party never goes to the foundry, and they are out in the city (not a safe place, §7), the push sends the
+lead anywhere after 8 turn pages without progress, and after 8 more the beat comes to them as the stall nudge's
+complication. If Oriel's clock fills first, its outcome happens (the bell leaves on a guild barge), and a revision
+rewrites the turning point to fit (the party finds the barge at the foundry's dock). The act still ends only when
+that turning point happens on a page.
 
 ## 4. Types (Core)
 
@@ -134,6 +144,8 @@ type CastEntry =
       Role: string                     // one line: who or what they are to the story
       Wants: string option             // a person's aim
       Bound: (EntityRef * int) option  // the world id and the page it was bound on
+      Safe: bool                       // places only: the arc writer's choice (§7, safe places)
+      MayJoin: bool                    // people only: may become a companion (the companions ticket; unused before it)
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -159,25 +171,27 @@ type Front =
     { Name: string
       Owner: CastKey option
       Wants: string
-      Steps: string list }             // the last step is the outcome
+      Steps: string list               // the last step is the outcome
+      Pace: Plot.Pace }                // turn pages per step, as the plotter's clocks
+
+/// Act 1's strong start: the opening page is written from it.
+type Opening =
+    { Place: CastKey                   // the start place (in a scenario set: the scenario's own, bound at once)
+      Situation: string                // one or two sentences: what is going on as the book opens
+      Present: CastKey list }          // who is there
 
 type Act =
     { Number: int
       Question: string
       Front: Front
-      Budget: int                      // turn pages the act is meant to take
       Began: int option                // page
       Ended: int option
       Detailed: bool }                 // its node beats and routes are written
 
-type ActEnd =
-    | TurnReached      // the turning point happened on a page
-    | FrontFilled      // the front's clock filled: the opposition won this race
-    | Lapsed           // neither, after twice the budget: code closes the act
-
 type Arc =
     { Throughline: string
       Ending: string                   // the ending question
+      Opening: Opening
       Acts: Act list
       Beats: Beat list
       Cast: CastEntry list }
@@ -192,10 +206,12 @@ a later one. This is how Core refuses an edit that changes the past (§8).
 `NotebookUpdated`. New cases in `Events.fs`:
 
 ```fsharp
-| ArcDrafted of Arc                              // once, after the opening page
+| ArcDrafted of Arc                              // once, among the opening page's own events
 | ActDetailed of act: int * beats: Beat list * cast: CastEntry list
 | ActBegan of act: int
-| ActEnded of act: int * how: ActEnd
+| ActEnded of act: int                           // only when its turning point is reached
+| PlaceJudged of LocationId * safe: bool         // the safe-place question's answer for a new place (§7)
+| BookClosed                                     // after the last act's turning point (§6)
 | BeatReached of BeatKey
 | CastBound of CastKey * EntityRef
 | ArcEdited of edit: ArcEdit * cause: Revision
@@ -215,6 +231,7 @@ type ArcEdit =
 type Revision =
     | BeatLost of BeatKey        // a needed cast entry is dead or destroyed
     | FrontStopped of act: int   // the front's bound owner died
+    | FrontFilled of act: int    // the front's outcome happened: the turning point must fit the new situation
     | Drift of pages: int        // the party has ignored the arc
     | ActBreak of act: int
 ```
@@ -227,14 +244,17 @@ made. All of these are bookkeeping to the stuck test (`Pacing.substantive`), as 
 
 | Part | Owner |
 |---|---|
-| When the arc is written; when an act is detailed; when an act begins and ends | Code |
-| How many acts, beats and routes; act budgets; every key | Code |
+| When the arc is written; when an act is detailed; when an act begins | Code |
+| When an act ends | Code, and only on its turning point reached (the beat question) |
+| How many acts, beats and routes; every key | Code |
+| Whether a place is safe | The arc writer's choice for its own places; for a new place, one narrow yes/no question (§7) |
+| Where pacing pressure applies | Code: only outside safe places |
 | Whether a draft is usable: counts, links (every route's `Via` and every `Needs` is a cast key; every beat has 3 routes; every cast entry is used), lengths, no party member in the cast | Code |
 | Which beat the story leans toward now (the aim); when the turning point is pushed | Code |
 | Binding a cast entry to a world id | Code: the exact-name match (§6) |
 | When a revision happens, and which parts it may touch | Code (§8) |
 | Whether a revision's edits are legal | Code (Core refuses) |
-| The arc's words: throughline, questions, beats, routes, cast, fronts | Model: the **arc writer**, constrained calls, at creation and at act breaks only |
+| The arc's words: throughline, questions, opening, beats, routes, cast, fronts | Model: the **arc writer**, constrained calls, before the opening and at act breaks only |
 | "Did this page show <beat>?" | Model: one narrow yes/no side question, both option orders, odds, threshold |
 | Which edits a revision makes | Model: the **reviser**, one call that picks from a menu of legal edits (enums of keys that code allows), and writes the words |
 | How a beat shows on the page | Model: the Resolver's beat and ops, checked by `Decide` as always |
@@ -244,32 +264,39 @@ suggester, chronicler, titler, player-bot, quiz) never see the arc.
 
 ## 6. When the arc is written
 
-**After the opening page, in the first plot step**, before the plotter writes the first plan. It runs where the
-plot step runs: after the page is stored and its picture drawn, behind them. So it reads the opening's world,
-party and bible, and the plotter's first plan can already lean on it.
+**Before the opening page** (Ryan, 17 Dec). The order of a new story becomes: the world and party (today the world
+roller and the new-story form; later the quest builder, §6.1), then the arc, then the opening page written from the
+arc's opening. The arc's events (`ArcDrafted`, and `CastBound` for anything already in the world) are among the
+opening page's own events, after `StoryBegan`.
 
 **The calls** (each a small JSON schema from `Engine/Schema.fs`, each checked by code before the next):
 
-1. **Spine:** throughline, ending question, and for each act its question, its front (name, owner as a new cast
-   entry or nobody, wants, 3 to 5 steps) and its turning point (one sentence).
-2. **Act 1 in detail:** three node beats, each with what happens and the cast it needs; new cast entries with
-   name, kind, role and wants.
+1. **Spine:** throughline, ending question, the opening (start place, situation, who is there), and for each act
+   its question, its front (name, owner as a cast entry or nobody, wants, 3 to 5 steps, pace) and its turning point
+   (one sentence).
+2. **Act 1 in detail:** three node beats, each with what happens, its lead and the cast it needs; new cast entries
+   with name, kind, role, wants, and for a place whether it is safe (an enum: Safe or Dangerous).
 3. **Routes:** three for each beat of act 1, turning point included, each sited on a cast entry or anywhere.
 
-**Cast already in the world.** The opening may hold places, people and things. Calls 1 and 2 may name them as cast
-by id, from an enum of the world's non-player ids (the plotter's `OwnerId` does the same), and such entries are bound
-at once, on the page the arc is drafted after. Party members are never cast.
+**The opening page from the arc.** The opening's place becomes the start (`OpeningSpec.StartName`, its description
+and visual come from the cast entry). The opening's people are created on the opening page and bound. The opening
+page's request gains the situation as its brief. In a scenario set (bell, compass, greyhollow) the start place is
+the scenario's own: call 1 is told that the story starts there, and only the situation and the people are new. So
+the sets keep their bible, place and party, and only the opening page differs between head and new.
 
-**Companions.** Call 1 is asked to tie at least one beat of each act to a party member's concept line (BG3, §2).
-Code does not check it; step 1's read does.
+**Cast already in the world.** The world may hold places, people and things before the arc is drafted (the start
+place, and in a later book everything of the earlier one). Calls 1 and 2 may name them as cast by id, from an enum
+of the world's non-player ids (the plotter's `OwnerId` does the same), and such entries are bound at once. Party
+members are never cast.
 
-A failed or refused call is tried once more. If the spine still fails, the story has no arc and plays as the
-notebook does today; the arc is asked for again after the next turn page. If a later call fails, the arc keeps
-what passed, and the missing part is asked for after the next page.
+**Companions' stakes.** Call 1 is asked to tie at least one beat of each act to a party member's concept line (BG3,
+§2). Code does not check it; step 1's read does.
 
-**Size.** Three acts. Budgets of 8, 12 and 8 turn pages: about 28 turn pages, close to the long set (24) and a
-sitting. The 60-turn soak set therefore runs past one arc (see "After the ending" below). Budgets are a pace, not a
-limit: an act ends when its turning point is reached or its front fills, never by page count alone.
+A failed or refused call is tried once more. If the spine still fails, the story opens as today (the opening page
+from the form alone) with no arc, and the arc is asked for after the next turn page, as in the first design. If a
+later call fails, the arc keeps what passed, and the missing part is asked for after the next page.
+
+**Size.** Three acts. No page budgets: an act ends only when its turning point happens (Ryan, 17 Dec).
 
 **At each act break** the next act is detailed by calls 2 and 3, with the story so far (the chronicle) and the
 arc's fixed parts in view. This is where most change happens, as a tabletop DM reworks the next adventure between
@@ -288,13 +315,33 @@ Resolver must not decide structure. So:
 - A route sited on an unbound entry is not on offer until it is bound. So the notebook only ever holds clue sites
   that are world ids, as today.
 
-A near miss ("Oriel the Fence" for "Oriel") is the known risk. The smoke run measures the bind rate (§11 step 3).
+A near miss ("Oriel the Fence" for "Oriel") is the known risk. The smoke run measures the bind rate (§11 step 2).
 If it is poor, a narrow question ("Is <new person> the story's <name>, <role>?") is the next step, not a looser
 code match.
 
-**After the ending.** When the last act's turning point is reached, its page is the story's climax. The next plot
-step writes no new arc for 3 turn pages (an epilogue: the notebook alone), then writes a new arc whose spine is
-asked to follow from the old throughline. Whether a story should instead end there is Ryan's call (§12).
+**After the ending the book closes** (Ryan, 17 Dec). The page on which the last act's turning point is reached is
+the climax. The next turn page is the last: its Resolver note asks it to close the story by the ending question's
+answer. Then code records `BookClosed`, and the book takes no more turns. Starting a new book with the same world and
+party, gear and powers carried over, is its own ticket (§13).
+
+### 6.1 The quest builder (its own later ticket)
+
+Ryan (17 Dec): a new story begins with a question-and-answer session about the world, the main quest, the major
+people and what they are like, and places to visit. It fills gaps without saying so, steers the player away from
+what will not work, and fleshes out what was left open. The player may ask questions too. Its output is the input to
+the spine call. Only the shape is given here; the ticket designs it.
+
+| Part | Owner |
+|---|---|
+| The topics and their order (world, main quest, people, places), when a topic is covered, when the builder ends (all topics covered, or the player says "begin") | Code |
+| What is in range: the SRD 5e classes, gear and creatures. Code lists them; class and gear stay enums | Code |
+| A follow-up question, an answer to the player's question, a suggestion for a gap | Model, in words, one call a turn |
+| "Does this answer fit a fantasy world with the SRD's classes and gear?" | Model: a narrow yes/no question. On NO the builder offers the nearest fantasy form: a spaceship becomes a sailing ship of the void with a spelljammer helm, never lasers |
+| The brief: a typed record of the answers (premise, main quest, people with name and nature, places with name and whether safe), filled in where the player left gaps | Model: one constrained call at the end; code checks it |
+
+What the player says is a fixed input to the arc: the spine call must use the brief's people and places as cast and
+keep its main quest as the throughline. What the arc adds (the secrets, the fronts' steps, the turning points) the
+player is not told. Each scenario set gets a frozen brief, so evals need no dialogue.
 
 ## 7. In play: after each page
 
@@ -308,22 +355,34 @@ arc's changes.
    both orders at the threshold. Any failure changes nothing.
 3. **Code: the act.**
    - The turning point is in reach only after 2 of the act's node beats are reached (or after the push, below).
-   - The act ends when its turning point is reached (`ActEnded TurnReached`), or when its front's clock fills
-     (`ActEnded FrontFilled`: the opposition won this race, and the story goes on from there). If neither has
-     happened after twice the act's budget (a lost turning point that no revision mended, a stopped front), code
-     closes it (`ActEnded Lapsed`). So every act ends. Then the next act begins and is detailed (an act break
-     revision, §8).
-   - **The push.** When the act has run its budget, the turning point becomes the aim, and its unfound routes move
-     to anywhere, as stranded secrets do today (`Notebook.resite`). After the budget and half again, the turning
-     point comes to the party: the next stall nudge (`Complication`) carries it instead of a clock step. This is the
-     proactive node of node-based design, triggered by code.
-4. **Code: the tension level** (#211 asks code to own it) is the act's phase: early, middle or late in its budget,
-   and which act of three. It is shown to the plotter and the reviser, never to the Resolver. Nothing else in this
-   design uses a tension number.
+   - The act ends when its turning point is reached (`ActEnded`), and only then. The next act begins and is
+     detailed (an act break revision, §8). After the last act, the book closes (§6).
+   - When the front's clock fills, its outcome happens off-page (a `Meanwhile` note, as for any clock step) and a
+     `FrontFilled` revision rewrites the turning point to fit the new situation (§8). The act goes on.
+   - **The push**, outside safe places only. After `driftAfter` (8) turn pages without progress the aim's unfound
+     routes move to anywhere, as stranded secrets do today (`Notebook.resite`). After 8 more, the aim comes to the
+     party: the next stall nudge (`Complication`) carries the beat instead of a clock step. This is the proactive
+     node of node-based design, triggered by code.
+4. **Code: the tension level** (#211 asks code to own it): whether the party is in a safe place, and how full the
+   act's front is (low, rising, close). It is shown to the plotter and the reviser, never to the Resolver.
 5. **Code: the aim.** The beat the story leans toward now: the waiting node beat with the most found routes (the
    first of equals), or the turning point when it is in reach. One beat at a time.
 6. **Code: callbacks.** Every 8 turn pages, code picks one bound cast entry, or a person or place that the party
    met at least 8 pages ago, alive, and not seen in the last 5 pages. It is given to the plotter as "bring back".
+
+**Safe places** (Ryan, 17 Dec). Pacing pressure depends on the place. In a safe place (a town, an inn, a camp)
+the party can rest, explore, trade and talk with no pressure. Elsewhere the story pushes them on.
+
+- **Which places are safe.** The arc's own places carry the arc writer's choice. For any other place, when a page
+  creates it, one narrow question: "Is <place> a safe place to stop, where the party can rest, talk and trade
+  without danger, such as a town, an inn or a camp?" Both option orders, odds, as the other side questions. A YES
+  in both orders at the threshold makes it safe; anything else, a failed call included, makes it not safe. The
+  answer is stored once (`PlaceJudged`) and never asked again. The start place is asked on the opening page.
+- **In a safe place:** the front's clock does not tick (a long rest there does not tick it either); drift is not
+  counted; no push. The notebook's own side clocks and its stall nudge follow the same rule, so a party that sits
+  and talks in camp is not nudged. This changes the notebook's default play, so the stuck mark (§11 mark 7) counts
+  only pages outside safe places, and safe-place stuck pages are reported.
+- A safe place stops being safe only by a revision or a later ticket; a fight there does not change the answer.
 
 **How it feeds the notebook.** The notebook keeps its shape and its rules. Code fills it from the arc:
 
@@ -339,14 +398,15 @@ arc's changes.
   happen. It is code-gated by presence, like a clue on offer, and the Resolver decides only how it shows. A lead
   whose 3 pages pass with the beat unreached loses nothing: the beat stays open, and its line comes back whenever
   its cast is present.
-- **Clocks.** When an act begins, its front becomes a notebook clock, owned by the front's owner once bound. Code
-  sets its `Every` from the act's budget and its step count, so that its outcome comes near the end of the act.
-  It takes one of the two running slots; the plotter may write one side clock. A front whose owner dies stops, as
-  any clock does; that is a `BeatLost`-style trigger for the act (§8).
+- **Clocks.** When an act begins, its front becomes a notebook clock, owned by the front's owner once bound, with
+  `Every` from the front's pace (`Notebook.pagesPerStep`). It ticks only outside safe places. It takes one of the two
+  running slots; the plotter may write one side clock. A front whose owner dies stops, as any clock does; that
+  triggers a `FrontStopped` revision (§8).
 - **`Notebook.needs`** is then mostly met by code. The plotter is asked for a scene after every answered scene, as
   now, and for a secret or a clock only when the arc leaves a slot free.
-- **The plotter's request** gains three lines: the act's question and how far through its budget the act is
-  ("early, middle or late in act 2 of 3"); the aim beat; and the callback when one is due. Its scene questions stay
+- **The plotter's request** gains three lines: the act's question with the tension level ("act 2 of 3, a safe
+  place, the front close to its end"); the aim beat; and the callback when one is due. In a safe place the plotter
+  is asked for a calm scene (rest, talk, trade, a callback) rather than a push toward the aim. Its scene questions stay
   page-sized; the request asks that the scene move toward the aim or the act's question.
 
 **How it feeds the Resolver.** Only through the notebook's note (`Prompts.notebookNote`), which already gives clues
@@ -366,9 +426,10 @@ story has lacked. It changes the plotter's schema, so it is its own A/B.
 | Trigger | How code reads it | What may change |
 |---|---|---|
 | **Beat lost** | A beat needs a bound person who is `Dead`, or a bound thing that is destroyed (`ItemDestroyed`, the `destroyed` tag). A destroyed place has no event in Core today, so it cannot trigger; drift covers it. | That beat and the beats that need the same entry: up to 2 edits. |
-| **Front stopped** | The front's bound owner is `Dead` (its notebook clock stops, as any clock does). | `NewFrontOwner` and up to 1 more edit. With no edit, the act ends `Lapsed` in time. |
+| **Front stopped** | The front's bound owner is `Dead` (its notebook clock stops, as any clock does). | `NewFrontOwner` and up to 1 more edit. With no edit, the act goes on without a front, and the push still applies. |
+| **Front filled** | The front's notebook clock is full. | `RewordBeat` of the turning point, and up to 1 more edit, so that the turning point fits what the outcome changed. |
 | **Drift** | `driftAfter` (8) turn pages in a row with no arc progress: no route clue found, no beat reached, no cast bound. Counted like `strandedAfter`. | Up to 2 edits, most often `AddRoute` sited on someone or something present now. |
-| **Act break** | `ActEnded`. | The next act is detailed. Up to 6 edits to later acts, and the throughline and ending question may be reworded. |
+| **Act break** | `ActEnded` (the turning point was reached). | The next act is detailed. Up to 6 edits to later acts, and the throughline and ending question may be reworded. |
 
 **Slowness by code.** At most one revision that is not an act break in any 8 turn pages. A beat lost and a drift on
 the same page make one revision.
@@ -394,7 +455,9 @@ the pages showed as an enemy. Core holds no meaning for words. The reviser sees 
 avoid it; the continuity quiz and a hand read of every revision measure it (§11).
 
 **A lost beat is not deleted.** It gets `Lost` and stays in the arc as history. If it was a turning point, the
-revision must `MoveBeat` a node beat into the turn or `RecastBeat` it, or the act's front is left to end the act.
+revision must `MoveBeat` a node beat into the turn or `RecastBeat` it: Core refuses a revision that leaves the act
+with no turning point that can still happen. If no legal revision comes, the reviser is asked again after the next
+page. The act stays open meanwhile; it never ends without its turning point.
 
 **Distance**, computed by code for each revision: the number of edits; their kinds; the share of the arc's waiting
 beats that changed; whether the throughline changed. Ryan's "slow and coherent" becomes: few revisions, small
@@ -402,14 +465,19 @@ distance, and the throughline unchanged except at act breaks.
 
 ## 9. What is stored
 
-- The plot step's line in `notebook.jsonl` gains `Arc: Event list`, the arc events of that step. `Store.load`
+- `ArcDrafted` and the opening's `CastBound` events are the opening page's own events. After that, the plot step's
+  line in `notebook.jsonl` gains `Arc: Event list`, the arc events of that step. `Store.load`
   merges them onto the page, and `Evolve.pageEvents` folds them after the page's events and before
   `NotebookUpdated`. So a torn-out page takes its arc events with it, and a fork keeps the arc as it was at its
   page. A revision is undone by tearing out the page that caused it.
 - `StoryView` and `Bound` never read the arc. Leak tests as for the notebook: `PlayersViewTests`,
   `StoryViewTests`, `BoundTests`, and a prompt test that no players'-view prompt holds an arc line.
+- **The DM screen** (`docs/design/dm-screen.md`) shows the arc behind a spoiler toggle, like the notebook (Ryan, 17
+  Dec): fetched only when the reader opens it, never in the live stream; arc events read "the DM's arc changes"
+  until then.
 - No switch. Ryan's rule (16 Dec): a feature that passes its gate has no switch, and an A/B compares a head build
-  with the new build. Stories saved before the arc get one after their next turn page.
+  with the new build. Stories saved before the arc get one after their next turn page (its opening is then the
+  story's present place and situation).
 
 ## 10. Risks
 
@@ -422,8 +490,10 @@ distance, and the throughline unchanged except at act breaks.
 | **The beat question is story-sized** and never answered, as the first scene questions were. | Its labelled set; `BeatsReached` per act. | The arc writer must write page-sized beats ("the bell is found broken up in a foundry", not "the party uncovers the plot"); code checks length; the push moves the act on anyway. |
 | **Prompt size.** Gemma runs at 12288 tokens in play. | The arc writer's and the plotter's request lengths. | The plotter sees one aim and one act line; only the arc writer and reviser see the arc, and only its future part. |
 | **Leaks.** A beat or a cast line is read out before it is earned. | `ArcLeaks`, `NoteEchoes`. | Truth rule; hand reads. |
-| **Latency.** The arc calls add seconds after the opening page and at act breaks. | Plot step p50 and p95. | They run behind the picture; Ryan has said a few seconds do not matter. |
-| **A passive party.** Nothing is found, so every act ends by its front. | `ActEnded` by kind on the passive set. | That is acceptable story: the opposition wins the race, and the next act begins from there. |
+| **Latency.** The arc calls add seconds before the opening page and at act breaks. | Story-start seconds; plot step p50 and p95. | Before the opening there is nothing to hide them behind: a wait of a few calls at the start. At act breaks they run behind the picture. Ryan has said a few seconds do not matter. |
+| **An act that never ends.** A passive party finds nothing, or sits in a safe place. | Acts ended on the passive set; pages per act. | Outside safe places the push brings the aim to the party, and a filled front rewrites the turning point to come to them. In a safe place nothing pushes, by Ryan's rule. |
+| **A wrong safe-place answer.** A bandit camp judged safe stops all pressure there. | Hand read of every `PlaceJudged` in the smoke run. | YES in both orders at the threshold; a failed call means not safe. |
+| **The opening from the arc is worse** than today's opening from the form. | Hand read of the 9 openings (step 1); the judge on page 0. | The scenario's place, bible and party stay fixed; only the situation and people are new. |
 
 ## 11. Eval plan
 
@@ -443,15 +513,16 @@ doc before any counted run. Play mode, one run at a time.
 Runs to rescore: the notebook-on long runs in the main checkout's `evals/runs` (`20261212-184303-nb-long-new`, with
 fail forward on, and the `rc-long` and `rc2-long` pairs, whose arms must be checked first). No soak run exists yet
 (#32's GPU run was never made), so the soak figures wait for step 4's head run. If these show no drift on today's
-long runs, the arc's case is weaker, and Ryan decides whether to go on.
+long runs, the arc is built anyway (Ryan, 17 Dec): step 0 is the baseline that the arc must beat, not a gate.
 
 **Step 1: the arc writer (spike, `spikes/phase7/arc_draft.fsx`, the real `Prompts`).** For the 9 openings (bell,
-compass and greyhollow, 3 seeds each): the share of arcs that pass code's checks on the first try and after one
-retry, and the call times. A fresh reader reads the 9 arcs with one rule: each beat is page-sized, a situation and
-not a deed, and fits the opening. Mark: 8 of 9 pass code's checks, and 7 of 9 pass the read.
+compass and greyhollow, 3 seeds each), drafted before the opening with the scenario's start place given: the share
+of arcs that pass code's checks on the first try and after one retry, and the call times. A fresh reader reads the 9
+arcs and their opening pages with one rule: each beat is page-sized, a situation and not a deed, and the opening is a
+strong start that fits the scenario. Mark: 8 of 9 pass code's checks, and 7 of 9 pass the read.
 
-**Step 2: the smoke run** (`run long --seeds 1`, not counted). It must show an arc written, a cast entry bound, a
-beat reached, an act ended, and no turn failure. It reports the bind rate (due entries brought in with the matching
+**Step 2: the smoke run** (`run long --seeds 1`, not counted). It must show an arc written, an opening page from it, a cast entry bound, a
+beat reached, an act ended, a place judged, and no turn failure. It reports the bind rate (due entries brought in with the matching
 name, of those brought in at all). A fault is fixed in its own commit before the counted runs. Until step 3 the beat
 question uses 0.8.
 
@@ -479,9 +550,8 @@ are what triggers revisions. Without them no revision would be tested.
 
 **Marks** (draft numbers; Ryan may change them before any run):
 
-1. *Act progress, long set:* at least 4 of 6 stories end act 1 by `TurnReached` within 24 turn pages. Only
-   `TurnReached` counts: a front is paced to fill within the budget, so an act that ends at all is met by
-   construction.
+1. *Act progress, long set:* at least 4 of 6 stories end act 1 within 24 turn pages. An act ends only on its
+   turning point, so this is not met by construction; a turning point rewritten after a filled front counts.
 2. *Threads, long set:* `ThreadsClosed` as a share of `ThreadsOpened` on new above both head runs by more than
    their gap.
 3. *Callbacks, long set:* `Callbacks` on new above both head runs by more than their gap.
@@ -499,25 +569,39 @@ are what triggers revisions. Without them no revision would be tested.
 6. *Agency (the railroading guard):* 20 pages of `arc-long-new` on which a beat was the aim, read by a fresh reader
    with the judge's Agency rule (the page leaves the choices to the player). At least 18 yes. The judge's Agency
    mean is reported.
-7. *Stuck, passive set:* `StuckPages` on new no higher than the higher head run.
+7. *Stuck, passive set:* `StuckPages` on pages outside safe places, on new, no higher than the higher head run on
+   the same pages (head has no judgement of places, so its pages are judged offline by the same question, once,
+   before the runs are compared). Stuck pages in safe places are reported: Ryan's rule allows them.
 8. *Leaks:* every `ArcLeaks` hit (a 5-word window shared with an unreached beat or an unbound role line) and every
    `NoteEchoes` hit read by hand; none gives away a beat before it is reached.
 9. *Health:* `TurnFailures` 0 and no invariant violation on every run; dev `GameWords` at most 5%, `LengthOk` at
    least 80%, `OpRejectionFirst` at most 25%; long quiz from page 8 no worse than 5 points below head.
 
-**Reported, not marks:** arc counts per story (acts ended and how, beats reached, beats lost, cast bound, bind rate,
-pushes, revisions by trigger, distance); plot step and arc call p50 and p95; the judge's Coherence; the dev and soak
+**Reported, not marks:** arc counts per story (acts ended, beats reached, beats lost, cast bound, bind rate,
+pushes, revisions by trigger, distance, places judged safe, pages in safe places); story-start seconds; plot step and arc call p50 and p95; the judge's Coherence; the dev and soak
 figures that have one run each, with no noise.
 
-## 12. Ryan decides
+## 12. Decided (Ryan, 17 Dec)
 
-1. **Before or after the opening?** Recommended: after the opening page, so that the scenario sets stay comparable
-   and the arc builds on what the opening shows. Before it would let the arc shape the opening.
-2. **Three acts of 8, 12 and 8 turn pages?** Or budgets that follow a story length chosen in the new-story wizard.
-3. **After the ending:** an epilogue and then a new arc (recommended, so open play goes on), or the story ends.
-4. **Detail only the next act** (recommended, as tabletop DMs and BG3's acts do), or the whole arc up front.
-5. **Step 0's result as a gate:** if today's stories show no measurable drift, stop here or build anyway?
-6. **The arc in the DM's view.** Should a DM screen (if one is built) show the arc? The players never see it.
+Ryan's answers to the six questions of the first draft, relayed by the coordinating session. Also in DECISIONS.
+
+1. **The arc comes before the opening**, and the opening page is written from it (BG3's tadpole story starts on a
+   crashing ship, which nobody could work out from the ship). New stories get a quest builder (§6.1), its own ticket.
+2. **An act ends when its key event happens, never after a page count.** Pacing pressure depends on the place: safe
+   places add none, so the party can rest, explore, craft and talk; dangerous places push the party on (§7).
+3. **After the ending the book closes.** The player may start a new book with the same world and characters, gear
+   and powers carried over (they will max out in time). Companions are new too: some of the arc's people can join
+   and leave the party over the story, as in BG3. Both are their own tickets (§13).
+4. **A broad arc up front; each act refined and fleshed out as the party reaches it.**
+5. **Build anyway.** Step 0's counts are the baseline the arc must beat, not a gate.
+6. **The DM screen shows the arc behind a spoiler toggle**, like the notebook (§9).
+
+## 13. Proposed tickets
+
+- Quest builder: a question-and-answer session that writes the story's brief before the arc (§6.1)
+- Sequel books: start a new book with the same world and party, gear and powers carried over
+- Companions: the arc's people who can join and leave the party
+- DM screen: the arc behind the spoiler toggle
 
 ## Sources
 
