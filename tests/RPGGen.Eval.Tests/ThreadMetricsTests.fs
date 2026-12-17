@@ -129,3 +129,38 @@ let callbackTests =
               let marks = PlotMetrics.threadMarks kept (List.replicate kept.Length world)
               Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
           } ]
+
+[<Tests>]
+let unlinkedTests =
+    testList
+        "longest unlinked run"
+        [ test "the longest stretch of pages that move no open thread" {
+              let opened = book [ secret "tam" [] None ] [ clock "sale" 0 false ]
+              let clued = book [ secret "tam" [ 4 ] None ] [ clock "sale" 0 false ]
+              let ticked = book [ secret "tam" [ 4 ] None ] [ clock "sale" 1 false ]
+
+              let pages =
+                  [ page 0 "Start." (Some opened) []
+                    page 1 "a" (Some opened) []
+                    page 2 "b" (Some opened) []
+                    page 3 "c" (Some opened) []
+                    page 4 "d" (Some clued) []
+                    page 5 "e" (Some clued) []
+                    { page 6 "round" (Some clued) [] with
+                        Round = Some 1 }
+                    page 7 "f" (Some ticked) [] ]
+
+              let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length Evolve.empty)
+              Expect.equal marks.LongestUnlinkedRun 3 "pages 1 to 3"
+          }
+
+          test "a thread opened on the page does not move on it; a quest note does" {
+              let pages =
+                  [ page 0 "Start." None []
+                    page 1 "a" (Some(book [ secret "tam" [ 1 ] None ] [])) [ QuestStarted(quest "ferry") ]
+                    page 2 "b" None [ QuestNoted(QuestId "ferry", "a lead") ]
+                    page 3 "c" None [] ]
+
+              let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length Evolve.empty)
+              Expect.equal marks.LongestUnlinkedRun 1 "page 1 unlinked, 2 moved, 3 unlinked"
+          } ]

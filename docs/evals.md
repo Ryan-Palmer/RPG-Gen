@@ -542,6 +542,11 @@ notebook off has only quest threads.
   `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
   count every page, round pages included; a page counts once however many names it calls back. A calm page that only
   repeats names scores 0; a page that brings an old name back after a gap scores 1.
+- `LongestUnlinkedRun`: the longest run of consecutive turn pages (the opening and round pages skipped) on which no
+  thread opened before the page moved. A thread moves on a page when: a clue of an open secret is found or the secret
+  is earned, an open clock gains a step or is stopped, an open scene is answered (a new `SceneOver` note), or an open
+  quest is noted or ended. The notebooks are compared page to page, so a thread opened on the page itself does not
+  move on it. Per story; pooled by max. With the notebook off only quests can move, so the run is most of the story.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 

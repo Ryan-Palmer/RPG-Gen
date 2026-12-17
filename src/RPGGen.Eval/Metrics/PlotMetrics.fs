@@ -89,6 +89,8 @@ type ThreadMarks =
         /// Turn pages whose narration names a person, place or thing first named 10 or more pages earlier and not
         /// named in the 5 pages before.
         Callbacks: int
+        /// The longest run of turn pages on which no thread opened before the run moved.
+        LongestUnlinkedRun: int
     }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
@@ -403,10 +405,74 @@ let private callbacks (pages: Page list) (worlds: World list) =
     |> List.filter id
     |> List.length
 
+/// Whether each turn page (after the opening; round pages skipped) moved a thread that was open before it: a clue of
+/// an old secret found or the secret earned, a step of an old clock filled or the clock stopped, an old quest noted
+/// or ended, an old scene answered.
+let private moves (pages: Page list) =
+    let after =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+        |> List.tail
+        |> List.toArray
+
+    let found (secret: Secret) = secret.Clues |> List.filter _.FoundOn.IsSome |> List.length
+
+    let quests = Collections.Generic.HashSet<QuestId>()
+
+    [ for index, page in List.indexed pages do
+          let started = [ for event in page.Events do match event with QuestStarted quest -> quest.Id | _ -> () ]
+
+          let questMoved =
+              page.Events
+              |> List.exists (function
+                  | QuestNoted(quest, _)
+                  | QuestEnded(quest, _) -> quests.Contains quest
+                  | _ -> false)
+
+          if index > 0 && page.Round.IsNone then
+              let before, now = after[index - 1], after[index]
+
+              let secretMoved =
+                  now.Secrets
+                  |> List.exists (fun secret ->
+                      before.Secrets
+                      |> List.exists (fun old ->
+                          old.Truth = secret.Truth
+                          && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
+
+              let clockMoved =
+                  now.Clocks
+                  |> List.exists (fun clock ->
+                      before.Clocks
+                      |> List.exists (fun old ->
+                          old.Name = clock.Name && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
+
+              let sceneMoved =
+                  page.Plotted.IsSome
+                  && now.Pending
+                     |> List.exists (function
+                         | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
+                         | _ -> false)
+
+              Some(secretMoved || clockMoved || sceneMoved || questMoved)
+          else
+              None
+
+          for id in started do
+              quests.Add id |> ignore ]
+    |> List.choose id
+
+/// The longest run of `false` in `moved`.
+let private longestUnlinked (moved: bool list) =
+    moved
+    |> List.fold (fun (best, run) moved -> if moved then best, 0 else max best (run + 1), run + 1) (0, 0)
+    |> fst
+
 /// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
 let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
     let opened, closed = threadPages pages
 
     { ThreadsOpened = opened
       ThreadsClosed = closed
-      Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds }
+      Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds
+      LongestUnlinkedRun = longestUnlinked (moves pages) }

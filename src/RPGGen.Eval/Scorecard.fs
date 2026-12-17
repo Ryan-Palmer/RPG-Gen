@@ -86,7 +86,8 @@ let threads (metrics: Metrics.StoryMetrics list) =
 
     {| ThreadsOpened = total _.Threads.ThreadsOpened
        ThreadsClosed = total _.Threads.ThreadsClosed
-       Callbacks = total _.Threads.Callbacks |}
+       Callbacks = total _.Threads.Callbacks
+       LongestUnlinkedRun = metrics |> List.map _.Threads.LongestUnlinkedRun |> List.fold max 0 |}
 
 /// Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
 let sticky (metrics: Metrics.StoryMetrics list) =
