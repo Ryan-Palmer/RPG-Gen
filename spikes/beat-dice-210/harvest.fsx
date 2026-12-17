@@ -1,5 +1,5 @@
 // #210: every round page with a combatant standing at the round's start whose dice have no attack, from saved story
-// runs, as JSONL for reading by hand: the dice, the beat, the narration and what Metrics.attackWithoutDice flags.
+// runs, as JSONL for reading by hand: the dice, the beat, the narration and what FightMetrics.attackWithoutDice flags.
 // Usage: dotnet fsi spikes/beat-dice-210/harvest.fsx <out.jsonl> <run folder>...
 #load "../refs.fsx"
 
@@ -16,7 +16,7 @@ let rows =
     [ for folder in folders do
           let run = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
           let lines = File.ReadAllLines(Path.Combine(folder, "pages.jsonl")) |> Array.toList
-          let parsed = lines |> List.map Json.deserialize<Runner.SavedPage>
+          let parsed = lines |> List.map Json.deserialize<Scorecard.SavedPage>
 
           let failed = parsed |> List.filter Result.isError |> List.length
 
@@ -34,17 +34,17 @@ let rows =
               for index in 1 .. pages.Length - 1 do
                   let page = pages[index]
 
-                  match page.Round, Metrics.combatOn worlds[index - 1] worlds[index] with
+                  match page.Round, worlds[index - 1].Combat |> Option.orElse worlds[index].Combat with
                   | Some round, Some combat ->
                       let before = worlds[index - 1]
-                      let unarmed = Metrics.unarmedTurns before page combat
+                      let unarmed = FightMetrics.unarmedTurns before page combat
 
                       if not unarmed.IsEmpty then
                           let nameOf id =
                               before.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (string id)
 
                           let flagged text =
-                              Metrics.attackWithoutDice before combat page text |> List.map nameOf
+                              FightMetrics.attackWithoutDice before combat page text |> List.map nameOf
 
                           yield
                               {| Run = run
@@ -53,7 +53,13 @@ let rows =
                                  Page = page.Number
                                  Round = round
                                  Unarmed = unarmed |> List.map nameOf
-                                 Dice = Prompts.rolls worlds[index] page.Rolls
+                                 Dice = Slice.rolls worlds[index] page.Rolls
+                                 // Refused orders of combatants with no attack in the dice (#210's refused turns).
+                                 Refused =
+                                     page.Rolls
+                                     |> List.choose (function
+                                         | Refused(who, why) when List.contains who unarmed -> Some $"{nameOf who}: {why}"
+                                         | _ -> None)
                                  Said = page.Input
                                  BeatHit = flagged page.Beat
                                  NarrationHit = flagged page.Narration

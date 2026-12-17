@@ -47,3 +47,36 @@ counted per page, is at most half of head's. The metric is shown beside it.
 
 If head has fewer than 4 hits on a metric, that mark cannot be read. It is reported as inconclusive, not as a pass.
 `turnmissing` and `turnextra` are reported for information only.
+
+## Result (17 Dec): fails
+
+Runs `20261217-124019-210-head-1`, `-210-new-1`, `20261217-125518-210-head-2`, `-210-new-2`: eval mode, side by side, interleaved. Eligible round pages: head 62, new 66. Dice are the same per
+seed in both arms, so the pages pair up.
+
+| | head | new |
+|---|---|---|
+| Hand count, real pages (flagged + sample) | 3 | 10 |
+| Flagged pages read, real | 1 of 1 | 8 of 8 |
+| Refused turns read, attack told anyway | 0 of 1 | none in the runs |
+| 10 random unflagged pages, real | 2 | 2 |
+| `AttackWithoutDice` (narration) | 1/62 | 7/66 |
+| `AttackWithoutDiceBeat` | 0/62 | 3/66 |
+| `TurnFailures` | 0 | 0 |
+| `OpRejectionFirst` | 24/127 (18.9%; runs 15.2%, 23.0%) | 19/102 (18.6%) |
+| `turnmissing` / `turnextra` | n/a | 0 / 0 |
+
+Why it failed:
+- "Lands no blow" reads as a try that fails. On a Dodge or guard turn (Hilde, Bram, Fenn), or a foe turn that
+  code changed to a dodge, the Narrator wrote a swing that misses on 7 of the 8 flagged pages. The Resolver did
+  the same on 3 of them.
+- The turn line shows the order's intent. A foe whose order code changed (fallback) still reads "Goblin Cutter
+  attacks Hilde", beside "no roll needed".
+- The Resolver copied "lands no blow" onto turns that did attack ("Scarred Wolf lands no blow" for a miss) and onto
+  a death save.
+- Head's real cases are other kinds: a downed member acting, or a foe given another foe's hit. They stay at about
+  the same rate in new (2 of 10 sampled in each arm).
+
+Not iterated. A redesign would state what each turn did, from the order code played ("keeps on guard", "does not
+attack"), never what it failed to do. It would show the played order, not the intent, when code changed it. That
+is the coordinator's and Ryan's call.
+
