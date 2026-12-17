@@ -35,5 +35,15 @@ of a side, as the scorecard's rate over `UnarmedTurnPages` (eligible round pages
 | `TurnFailures` | 0 on new |
 | `OpRejectionFirst` | new pooled ≤ head pooled + max(head's spread between its two runs, 2 points) |
 
+**The hand read decides** (coordinator, 17 Dec, before any run). The approved mark was the hand count, and the
+refused-turn wording was chosen with the metric in mind, so the metric alone cannot judge it. For each arm, read by
+hand:
+- every page the metric flags (beat or narration);
+- every refused turn, and whether its page tells an attack anyway, in any words;
+- 10 random eligible pages that the metric did not flag (seeded pick, the same rule for both arms).
+
+The first two marks pass when the real hand count of attacks without dice on eligible pages, beat and narration
+counted per page, is at most half of head's. The metric is shown beside it.
+
 If head has fewer than 4 hits on a metric, that mark cannot be read. It is reported as inconclusive, not as a pass.
 `turnmissing` and `turnextra` are reported for information only.
