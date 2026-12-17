@@ -702,8 +702,18 @@ same world.
   has no front and no throughline. When the party takes up a hook, one arc-writer call (calls 2 and 3 in one) drafts
   it as `SideQuestDrafted`, tied to the `QuestId` of the quest that the page started. A side quest ends when its
   climax beat is reached, or when the quest ends by any other way (`QuestEnded`).
-- **Where hooks come from.** The arc writer seeds 2 or 3 hooks for each act when it details the act: one line each,
-  with the cast entry or place that offers it. The plotter may offer more, one at a time, as a scene. A hook reaches
+- **Where hooks come from** (Ryan, 17 Dec). A hook is one line with the place or person that holds it. It is only
+  words until the party takes it up; only then is it drafted into a side quest.
+  - **Hubs.** A place may be a hub: a notice board in the village, a tavern keeper's counter, a guild hall. A hub
+    holds 2 or 3 hooks that the party can browse; the Resolver's note lists them when the party is there and asks.
+    Whether a place is a hub is the arc writer's choice for its own places (an enum beside Safe or Dangerous), and
+    for a new place one narrow yes/no question, asked with the safe-place question and stored the same way
+    (`PlaceJudged` gains `hub: bool`). When a hub's hooks are taken or gone, the next act break seeds new ones.
+  - **People.** A non-player may hold a hook as part of who they are: a worry, a trade, a grudge. Where §14 links
+    exist, the hook may follow one (a grudge against someone they `Feels` Hostile toward). The note offers it when
+    the person is present, like a due cast entry.
+  - **Seeding.** The arc writer seeds hooks on hubs and people when it details each act (2 or 3 a hub, at most one a
+    person). The plotter may offer more, one at a time, as a scene. A hook reaches
   the Resolver as one line in the note, offered like a due cast entry. The party takes it up when a page starts a
   quest whose title matches the hook (code's word match, as for cast names); a near miss is the same known risk as
   binding (§6).
