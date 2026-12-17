@@ -321,6 +321,11 @@ type Page =
         /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
         /// load), and never shown to the players. Missing = None.
         Plotted: DmNotebook option
+        /// The story arc's events of the plot step after this page (#211, docs/design/story-arc.md §9): binds, beats,
+        /// acts, judged places, revisions. Folded after the page's events and asides, before `Plotted`
+        /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on load), never shown to the
+        /// players. Missing = None.
+        Arced: Event list option
         /// Who the picture's shot shows among the people present outside the standing party, chosen by the cast rule
         /// (#183, docs/design/picture-cast.md: the cast question with the name match, SideQuestions.castChoice), in sheet
         /// order. None: not asked (older logs, the question off, or no answer); then the picture's cast comes from the

@@ -43,6 +43,7 @@
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
+    <Compile Include="ArcTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

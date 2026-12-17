@@ -20,6 +20,7 @@ let private page number narration (plotted: DmNotebook option) (events: Event li
       ChapterTitle = None
       Chronicle = None
       Plotted = plotted
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None

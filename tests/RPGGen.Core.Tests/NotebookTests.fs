@@ -27,6 +27,7 @@ let private blank: Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -116,7 +117,7 @@ let private plan: Plot.Plan =
             Owner = OwnerId Notebook.nobody
             Wants = ""
             Steps = [ "the hull shifts"; "the mast goes under"; "the wreck is gone" ]
-            Pace = Plot.Steady } ]
+            Pace = ClockPace.Steady } ]
       Scene =
         { Question = "  Can the party get up\nto the cave? "
           Endings = [ "they climb"; "they find another way"; "" ] } }
@@ -617,7 +618,7 @@ let tests =
               Expect.equal merged.Secrets.Length 1 "the secret"
               Expect.equal merged.Secrets[0].Clues.Length 2 "both clues"
               Expect.equal merged.Clocks.Length 1 "the clock"
-              Expect.equal merged.Clocks[0].Every (Notebook.pagesPerStep Plot.Steady) "its pace"
+              Expect.equal merged.Clocks[0].Every (Notebook.pagesPerStep ClockPace.Steady) "its pace"
               Expect.equal merged.Clocks[0].Filled 0 "not started"
 
               Expect.equal
@@ -763,14 +764,14 @@ let tests =
                     Owner = OwnerId "mira"
                     Wants = "nothing"
                     Steps = [ "it breaks" ]
-                    Pace = Plot.Fast }
+                    Pace = ClockPace.Fast }
 
               let long: Plot.Clock =
                   { Name = "Tam's debt"
                     Owner = OwnerId "old-tam"
                     Wants = "to pay off the reeve"
                     Steps = [ for step in 1..9 -> $"step {step}" ]
-                    Pace = Plot.Fast }
+                    Pace = ClockPace.Fast }
 
               let byMira =
                   { long with

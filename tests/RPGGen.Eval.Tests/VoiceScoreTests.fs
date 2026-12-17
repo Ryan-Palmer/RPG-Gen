@@ -35,6 +35,7 @@ let private page number narration audio : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None

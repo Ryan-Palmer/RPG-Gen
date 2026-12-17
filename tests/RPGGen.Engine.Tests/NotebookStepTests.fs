@@ -27,7 +27,7 @@ let private plan: Plot.Plan =
             Owner = OwnerId "old-tam"
             Wants = "planned-wants"
             Steps = [ "planned-step-one"; "planned-step-two" ]
-            Pace = Plot.Fast } ]
+            Pace = ClockPace.Fast } ]
       Scene =
         { Question = "planned-question?"
           Endings = [ "planned-ending" ] } }
@@ -434,7 +434,7 @@ let tests =
 
               let read = Expect.wantOk (Json.deserialize<Plot.Plan> reply) "reads"
               Expect.equal read.Clocks[0].Owner (OwnerId "nobody") "the owner"
-              Expect.equal read.Clocks[0].Pace Plot.Steady "the pace"
+              Expect.equal read.Clocks[0].Pace ClockPace.Steady "the pace"
               Expect.equal read.Secrets[0].Clues[0].Where (AtPlace mill) "a site"
               Expect.equal read.Secrets[0].Clues[1].Where (Anywhere "a rumour") "another"
           } ]

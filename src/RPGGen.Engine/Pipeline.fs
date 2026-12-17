@@ -99,6 +99,7 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Arced = None
               Cast = None
               FirstOps = None
               FirstRejected = None
@@ -410,6 +411,7 @@ let turn
               ChapterTitle = None
               Chronicle = None
               Plotted = None
+              Arced = None
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None

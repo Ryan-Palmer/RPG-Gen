@@ -1,0 +1,1240 @@
+namespace RPGGen.Core
+
+/// The arc writer's drafts (#211, docs/design/story-arc.md §6): the words of the arc, written by the model. Code
+/// gives every key, checks every link and count, and makes the arc of the drafts that pass (StoryArc.ofSpine,
+/// StoryArc.ofDetail, StoryArc.withRoutes). Names link the parts of one draft; code turns them into keys.
+[<RequireQualifiedAccess>]
+module ArcDraft =
+    type Kind =
+        | Person
+        | Place
+        | Thing
+
+    /// A place's pacing (§7): safe places add no pressure.
+    type Safety =
+        | Safe
+        | Dangerous
+
+    type Cast =
+        {
+            Name: string
+            Kind: Kind
+            Role: string
+            /// A person's aim; "" for none.
+            Wants: string
+            /// Places only; ignored for people and things.
+            Safety: Safety
+        }
+
+    type Front =
+        {
+            Name: string
+            /// A cast name, or "nobody".
+            Owner: string
+            Wants: string
+            Steps: string list
+            Pace: ClockPace
+        }
+
+    type TurningPoint =
+        {
+            What: string
+            Lead: string
+            /// Cast names.
+            Needs: string list
+        }
+
+    type Act =
+        { Question: string
+          Front: Front
+          TurningPoint: TurningPoint }
+
+    type Opening =
+        {
+            Situation: string
+            /// Cast names of the people there as the book opens.
+            Present: string list
+        }
+
+    /// Call 1: the whole story's shape.
+    type Spine =
+        { Throughline: string
+          Ending: string
+          Cast: Cast list
+          Opening: Opening
+          Acts: Act list }
+
+    type NodeBeat =
+        { What: string
+          Lead: string
+          Needs: string list }
+
+    /// Call 2: one act's node beats and the new cast they need.
+    type Detail =
+        { Cast: Cast list
+          Beats: NodeBeat list }
+
+    type Route =
+        {
+            Text: string
+            /// A cast name, or "anywhere".
+            Via: string
+        }
+
+    type BeatRoutes = { Beat: string; Routes: Route list }
+
+    /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
+    type Routes = { Beats: BeatRoutes list }
+
+/// The story arc in motion (#211, docs/design/story-arc.md). Pure and with no dice: code decides every key, check,
+/// bind, aim, push and revision trigger; the model writes words and answers narrow questions.
+module StoryArc =
+    /// Acts in a story.
+    let actCount = 3
+
+    /// Node beats in a detailed act.
+    let nodes = 3
+
+    /// Routes each beat needs.
+    let routes = 3
+
+    /// Node beats reached before the turning point is in reach.
+    let nodesForTurn = 2
+
+    /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
+    /// revision is due; twice this and the aim comes to the party (§7, the push).
+    let driftAfter = 8
+
+    /// Turn pages between two revisions that are not act breaks (§8).
+    let revisionGap = 8
+
+    /// Turn pages between callbacks, and how long ago a callback's person or place was met and last seen (§7).
+    let callbackEvery = 8
+
+    let callbackMet = 8
+
+    let callbackUnseen = 5
+
+    /// The fewest and most steps a front may have.
+    let minSteps = 3
+
+    let maxSteps = 5
+
+    /// The longest beat (`What`): page-sized (§10).
+    let maxWhat = 200
+
+    /// The longest line the arc keeps (as the notebook's).
+    let maxLine = Notebook.maxLine
+
+    /// The most edits each trigger allows (§8).
+    let editCap (cause: Revision) =
+        match cause with
+        | BeatLost _ -> 2
+        | FrontStopped _ -> 2
+        | FrontFilled _ -> 2
+        | Drift _ -> 2
+        | ActBreak _ -> 6
+
+    // ---------- Words ----------
+
+    /// A name's words: its letters and digits in lower case (as the notebook's question words). Two names with the
+    /// same words are the same name.
+    let nameWords (name: string) =
+        let spaced =
+            name.ToLowerInvariant()
+            |> String.map (fun letter -> if System.Char.IsLetterOrDigit letter then letter else ' ')
+
+        spaced.Split([| ' ' |], System.StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+
+    let sameName (first: string) (second: string) =
+        let words = nameWords first
+        not words.IsEmpty && words = nameWords second
+
+    let private tidy = Notebook.tidy
+
+    /// The word for nobody (a front's owner) and for anywhere (a route's site).
+    let nobody = Notebook.nobody
+
+    let anywhere = "anywhere"
+
+    // ---------- Reading the arc ----------
+
+    let actLetter (number: int) = string (char (int 'a' + number - 1))
+
+    let castKey (CastKey key) = key
+
+    let beatKey (BeatKey key) = key
+
+    let tryCast (key: CastKey) (arc: Arc) = arc.Cast |> List.tryFind (fun entry -> entry.Key = key)
+
+    let tryBeat (key: BeatKey) (arc: Arc) = arc.Beats |> List.tryFind (fun beat -> beat.Key = key)
+
+    let tryAct (number: int) (arc: Arc) = arc.Acts |> List.tryFind (fun act -> act.Number = number)
+
+    /// A beat that can still happen: not reached and not lost.
+    let waiting (beat: Beat) = beat.Reached.IsNone && beat.Lost.IsNone
+
+    /// The act in play: begun and not ended.
+    let current (arc: Arc) = arc.Acts |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
+
+    let beatsOf (number: int) (arc: Arc) = arc.Beats |> List.filter (fun beat -> beat.Act = number)
+
+    /// The act's turning point that can still happen (a lost one is replaced by a revision, §8).
+    let turnOf (number: int) (arc: Arc) = beatsOf number arc |> List.tryFind (fun beat -> beat.Turn && beat.Lost.IsNone)
+
+    let reachedNodes (number: int) (arc: Arc) =
+        beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
+
+    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
+    let turnInReach (number: int) (arc: Arc) =
+        reachedNodes number arc >= nodesForTurn || turnOf number arc |> Option.exists _.Opened.IsSome
+
+    /// The party stands in a place judged safe.
+    let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
+
+    /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
+    let secretOf (notebook: DmNotebook) (beat: Beat) =
+        notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = beat.Lead)
+
+    let private foundRoutes (world: World) (beat: Beat) =
+        secretOf world.Notebook beat
+        |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+        |> Option.defaultValue 0
+
+    /// The beat the story leans toward now (§7): the turning point when it is in reach, else the waiting node beat
+    /// with the most found routes (the first of equals). One beat at a time. None outside an act, or with no arc.
+    let aim (world: World) =
+        world.Arc
+        |> Option.bind (fun arc ->
+            current arc
+            |> Option.bind (fun act ->
+                if turnInReach act.Number arc then
+                    turnOf act.Number arc |> Option.filter waiting
+                else
+                    beatsOf act.Number arc
+                    |> List.filter (fun beat -> not beat.Turn && waiting beat)
+                    |> List.indexed
+                    |> List.sortBy (fun (index, beat) -> -(foundRoutes world beat), index)
+                    |> List.tryHead
+                    |> Option.map snd))
+
+    /// The world entity a bound entry stands for.
+    let entityOf (entry: CastEntry) = entry.Bound |> Option.map fst
+
+    /// A cast entry's notebook clue site, once it is bound to something that still exists.
+    let siteOf (world: World) (entry: CastEntry) =
+        match entityOf entry with
+        | Some(Character id) when world.Characters.ContainsKey id -> Some(WithPerson id)
+        | Some(Location id) when world.Locations.ContainsKey id -> Some(AtPlace id)
+        | Some(Item id) when world.Items.ContainsKey id -> Some(OnThing id)
+        | _ -> None
+
+    /// Whether a bound entry is with the party now (the notebook's `reachable` test, but a dead person or a
+    /// destroyed thing is not here). An unbound entry is not.
+    let present (world: World) (entry: CastEntry) =
+        match entityOf entry with
+        | Some(Character id) ->
+            World.tryCharacter id world
+            |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation)
+        | Some(Location id) -> id = world.PartyLocation
+        | Some(Item id) ->
+            World.tryItem id world |> Option.exists (fun item -> not (item.Tags.Contains "destroyed"))
+            && siteOf world entry |> Option.exists (Notebook.reachable world)
+        | Some(Quest _)
+        | None -> false
+
+    /// A bound entry that is dead or destroyed.
+    let gone (world: World) (entry: CastEntry) =
+        match entityOf entry with
+        | Some(Character id) -> World.tryCharacter id world |> Option.exists (fun character -> character.Life = Dead)
+        | Some(Item id) -> World.tryItem id world |> Option.exists (fun item -> item.Tags.Contains "destroyed")
+        | _ -> false
+
+    /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
+    /// cast it needs. Unbound only.
+    let due (world: World) : CastEntry list =
+        match world.Arc, aim world with
+        | Some arc, Some beat ->
+            let keys = if beat.Opened.IsSome then beat.Needs else beat.Routes |> List.choose _.Via
+
+            keys
+            |> List.distinct
+            |> List.choose (fun key -> tryCast key arc)
+            |> List.filter (fun entry -> entry.Bound.IsNone)
+        | _ -> []
+
+    /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
+    /// the party. The only line that makes a beat happen.
+    let nextTurn (world: World) =
+        match world.Arc, aim world with
+        | Some arc, Some beat when beat.Opened.IsSome && arc.Closed.IsNone ->
+            let ready = beat.Needs |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
+
+            if ready then Some beat else None
+        | _ -> None
+
+    /// The last act's turning point was reached: the next turn page closes the book (§6).
+    let closing (world: World) =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone -> arc.Acts |> List.tryLast |> Option.exists (fun act -> act.Ended.IsSome)
+        | _ -> false
+
+    /// The book is closed: it takes no more turns.
+    let closed (world: World) = world.Arc |> Option.exists (fun arc -> arc.Closed.IsSome)
+
+    // ---------- Drafts into the arc ----------
+
+    let private castKindOf (kind: ArcDraft.Kind) =
+        match kind with
+        | ArcDraft.Person -> CastPerson
+        | ArcDraft.Place -> CastPlace
+        | ArcDraft.Thing -> CastThing
+
+    let private kindMatches (kind: CastKind) (entity: EntityRef) =
+        match kind, entity with
+        | CastPerson, Character _
+        | CastPlace, Location _
+        | CastThing, Item _ -> true
+        | _ -> false
+
+    /// A non-player, place or thing already in the world with this name and kind: the entry is bound at once (§6).
+    let private inWorld (world: World) (kind: CastKind) (name: string) =
+        match kind with
+        | CastPerson ->
+            world.Characters.Values
+            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameName character.Name name)
+            |> Option.map (fun character -> Character character.Id)
+        | CastPlace ->
+            world.Locations.Values
+            |> Seq.tryFind (fun location -> sameName location.Name name)
+            |> Option.map (fun location -> Location location.Id)
+        | CastThing ->
+            world.Items.Values
+            |> Seq.tryFind (fun item -> sameName item.Name name)
+            |> Option.map (fun item -> Item item.Id)
+
+    let private partyMember (world: World) (name: string) =
+        world.Party
+        |> List.exists (fun id -> World.tryCharacter id world |> Option.exists (fun pc -> sameName pc.Name name))
+
+    /// The next free cast keys after the arc's ("k1", "k2", ...), never reused.
+    let private castKeys (taken: CastEntry list) =
+        let next = (taken |> List.length) + 1
+        Seq.initInfinite (fun index -> CastKey $"k{next + index}")
+
+    /// New cast entries from drafts: tidy, named, not a party member, not twice, not already in `known` (a name
+    /// already there is the same entry). Each problem is a line.
+    let private castOf
+        (world: World)
+        (page: int)
+        (known: CastEntry list)
+        (drafts: ArcDraft.Cast list)
+        : CastEntry list * string list =
+        let folder (entries: CastEntry list, problems: string list) (draft: ArcDraft.Cast) =
+            let name = tidy draft.Name
+            let kind = castKindOf draft.Kind
+
+            if name = "" then
+                entries, problems @ [ "a cast entry has no name" ]
+            elif partyMember world name then
+                entries, problems @ [ $"{name} is a party member, and party members are never cast" ]
+            elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
+                entries, problems
+            elif tidy draft.Role = "" then
+                entries, problems @ [ $"{name} has no role" ]
+            else
+                let key = Seq.head (castKeys (known @ entries))
+
+                let entry =
+                    { Key = key
+                      Kind = kind
+                      Name = name
+                      Role = tidy draft.Role
+                      Wants =
+                        match kind, tidy draft.Wants with
+                        | CastPerson, wants when wants <> "" -> Some wants
+                        | _ -> None
+                      Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
+                      Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
+                      MayJoin = false }
+
+                entries @ [ entry ], problems
+
+        drafts |> List.fold folder ([], [])
+
+    let private keyOfName (cast: CastEntry list) (name: string) =
+        cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
+
+    /// Cast names into keys; each unknown name is a problem.
+    let private needsOf (cast: CastEntry list) (what: string) (names: string list) =
+        names
+        |> List.map (fun name ->
+            match keyOfName cast name with
+            | Some key -> Ok key
+            | None -> Error $"{what} needs '{name}', who is not in the cast")
+        |> List.fold
+            (fun (keys, problems) result ->
+                match result with
+                | Ok key -> (if List.contains key keys then keys else keys @ [ key ]), problems
+                | Error problem -> keys, problems @ [ problem ])
+            ([], [])
+
+    let private lineProblems (what: string) (limit: int) (text: string) =
+        match tidy text with
+        | "" -> [ $"{what} is empty" ]
+        | line when line.Length > limit -> [ $"{what} is longer than {limit} characters" ]
+        | _ -> []
+
+    let private beatLength (what: string) (text: string) =
+        if text.Trim().Length > maxWhat then
+            [ $"{what} is longer than {maxWhat} characters: write one page-sized event" ]
+        else
+            []
+
+    /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
+    /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
+    /// problem is a line, for the retry.
+    let ofSpine (world: World) (start: LocationId) (page: int) (spine: ArcDraft.Spine) : Result<Arc, string list> =
+        let startEntry =
+            World.tryLocation start world
+            |> Option.map (fun place ->
+                { Key = CastKey "k1"
+                  Kind = CastPlace
+                  Name = place.Name
+                  Role = "where the story begins"
+                  Wants = None
+                  Bound = Some(Location start, page)
+                  Safe = false
+                  MayJoin = false })
+            |> Option.toList
+
+        let drafted, castProblems = castOf world page startEntry spine.Cast
+        let cast = startEntry @ drafted
+
+        let acts, actProblems =
+            spine.Acts
+            |> List.truncate actCount
+            |> List.indexed
+            |> List.map (fun (index, draft) ->
+                let number = index + 1
+                let front = draft.Front
+                let steps = front.Steps |> List.map tidy |> List.filter ((<>) "") |> List.truncate maxSteps
+
+                let owner, ownerProblems =
+                    match tidy front.Owner with
+                    | owner when owner = "" || sameName owner nobody -> None, []
+                    | owner ->
+                        match cast |> List.tryFind (fun entry -> sameName entry.Name owner) with
+                        | Some entry when entry.Kind = CastPerson -> Some entry.Key, []
+                        | Some _ -> None, [ $"act {number}'s front belongs to {owner}, who is not a person" ]
+                        | None -> None, [ $"act {number}'s front belongs to '{owner}', who is not in the cast" ]
+
+                let needs, needProblems = needsOf cast $"act {number}'s turning point" draft.TurningPoint.Needs
+
+                let turn =
+                    { Key = BeatKey $"{actLetter number}1"
+                      Act = number
+                      What = tidy draft.TurningPoint.What
+                      Lead = tidy draft.TurningPoint.Lead
+                      Turn = true
+                      Needs = needs
+                      Routes = []
+                      Opened = None
+                      Reached = None
+                      Lost = None }
+
+                let act =
+                    { Number = number
+                      Question = tidy draft.Question
+                      Front =
+                        { Name = tidy front.Name
+                          Owner = owner
+                          Wants = tidy front.Wants
+                          Steps = steps
+                          Pace = front.Pace
+                          TimeBound = false }
+                      Began = if number = 1 then Some page else None
+                      Ended = None
+                      Detailed = false }
+
+                let problems =
+                    lineProblems $"act {number}'s question" maxLine draft.Question
+                    @ lineProblems $"act {number}'s front name" maxLine front.Name
+                    @ lineProblems $"act {number}'s front's wants" maxLine front.Wants
+                    @ (if steps.Length < minSteps then
+                           [ $"act {number}'s front has {steps.Length} steps; it needs {minSteps} to {maxSteps}" ]
+                       else
+                           [])
+                    @ lineProblems $"act {number}'s turning point" maxLine draft.TurningPoint.What
+                    @ beatLength $"act {number}'s turning point" draft.TurningPoint.What
+                    @ lineProblems $"act {number}'s turning point's lead" maxLine draft.TurningPoint.Lead
+                    @ ownerProblems
+                    @ needProblems
+
+                (act, turn), problems)
+            |> List.unzip
+
+        let present, presentProblems = needsOf cast "the opening" spine.Opening.Present
+
+        let presentKinds =
+            present
+            |> List.choose (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
+            |> List.filter (fun entry -> entry.Kind <> CastPerson)
+            |> List.map (fun entry -> $"the opening's {entry.Name} is not a person")
+
+        let problems =
+            castProblems
+            @ (if startEntry.IsEmpty then [ "the start place is not in the world" ] else [])
+            @ (if spine.Acts.Length < actCount then
+                   [ $"the spine has {spine.Acts.Length} acts; it needs {actCount}" ]
+               else
+                   [])
+            @ lineProblems "the throughline" maxLine spine.Throughline
+            @ lineProblems "the ending question" maxLine spine.Ending
+            @ lineProblems "the opening's situation" maxLine spine.Opening.Situation
+            @ presentProblems
+            @ presentKinds
+            @ List.concat actProblems
+
+        match problems with
+        | [] ->
+            Ok
+                { Throughline = tidy spine.Throughline
+                  Ending = tidy spine.Ending
+                  Opening =
+                    { Place = CastKey "k1"
+                      Situation = tidy spine.Opening.Situation
+                      Present = present }
+                  Acts = List.map fst acts
+                  Beats = List.map snd acts
+                  Cast = cast
+                  Closed = None }
+        | _ -> Error problems
+
+    /// The next free beat keys of an act ("a2", "a3", ...), never reused.
+    let private beatKeys (number: int) (arc: Arc) =
+        let next = (beatsOf number arc |> List.length) + 1
+        Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
+
+    /// An act's node beats and their new cast from call 2 (no routes yet: call 3). Each problem is a line.
+    let ofDetail
+        (world: World)
+        (page: int)
+        (number: int)
+        (arc: Arc)
+        (detail: ArcDraft.Detail)
+        : Result<Beat list * CastEntry list, string list> =
+        let added, castProblems = castOf world page arc.Cast detail.Cast
+        let cast = arc.Cast @ added
+        let drafts = detail.Beats |> List.truncate nodes
+
+        let beats, beatProblems =
+            drafts
+            |> List.zip (beatKeys number arc |> Seq.take drafts.Length |> Seq.toList)
+            |> List.mapi (fun index (key, draft) ->
+                let what = $"beat {index + 1}"
+                let needs, needProblems = needsOf cast what draft.Needs
+
+                { Key = key
+                  Act = number
+                  What = tidy draft.What
+                  Lead = tidy draft.Lead
+                  Turn = false
+                  Needs = needs
+                  Routes = []
+                  Opened = None
+                  Reached = None
+                  Lost = None },
+                lineProblems what maxLine draft.What
+                @ beatLength what draft.What
+                @ lineProblems $"{what}'s lead" maxLine draft.Lead
+                @ needProblems)
+            |> List.unzip
+
+        let problems =
+            castProblems
+            @ (if drafts.Length < nodes then
+                   [ $"the act has {drafts.Length} node beats; it needs {nodes}" ]
+               else
+                   [])
+            @ List.concat beatProblems
+
+        match problems with
+        | [] -> Ok(beats, added)
+        | _ -> Error problems
+
+    /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
+    /// beat must have that many. A route's site is a cast name or anywhere.
+    let withRoutes
+        (cast: CastEntry list)
+        (beats: Beat list)
+        (drafted: ArcDraft.Routes)
+        : Result<Beat list, string list> =
+        let routed =
+            beats
+            |> List.map (fun beat ->
+                let drafts =
+                    drafted.Beats |> List.filter (fun entry -> entry.Beat = beatKey beat.Key) |> List.collect _.Routes
+
+                let made, problems =
+                    drafts
+                    |> List.fold
+                        (fun (made: Route list, problems: string list) draft ->
+                            match tidy draft.Text with
+                            | "" -> made, problems
+                            | text ->
+                                match tidy draft.Via with
+                                | via when via = "" || sameName via anywhere ->
+                                    made @ [ { Text = text; Via = None } ], problems
+                                | via ->
+                                    match keyOfName cast via with
+                                    | Some key -> made @ [ { Text = text; Via = Some key } ], problems
+                                    | None ->
+                                        made,
+                                        problems
+                                        @ [ $"a route to {beatKey beat.Key} is at '{via}', who is not in the cast" ])
+                        ([], [])
+
+                let kept = made |> List.truncate routes
+
+                { beat with Routes = kept },
+                problems
+                @ (if kept.Length < routes then
+                       [ $"{beatKey beat.Key} has {kept.Length} usable routes; it needs {routes}" ]
+                   else
+                       []))
+
+        match routed |> List.collect snd with
+        | [] -> Ok(List.map fst routed)
+        | problems -> Error problems
+
+    /// What is wrong with an arc, by its own rules (§5): every waiting beat of a detailed, unended act has at least
+    /// `routes` routes; every need and route site is a cast key; every cast entry is used; each act from the current
+    /// one on has a turning point that can still happen.
+    let problems (arc: Arc) : string list =
+        let keys = arc.Cast |> List.map _.Key |> Set.ofList
+
+        let openActs = arc.Acts |> List.filter (fun act -> act.Ended.IsNone) |> List.map _.Number |> Set.ofList
+
+        let detailed = arc.Acts |> List.filter (fun act -> act.Detailed) |> List.map _.Number |> Set.ofList
+
+        let beatProblems =
+            arc.Beats
+            |> List.collect (fun beat ->
+                let name = beatKey beat.Key
+
+                [ if
+                      waiting beat
+                      && openActs.Contains beat.Act
+                      && detailed.Contains beat.Act
+                      && beat.Routes.Length < routes
+                  then
+                      yield $"{name} has {beat.Routes.Length} routes"
+                  for need in beat.Needs do
+                      if not (keys.Contains need) then
+                          yield $"{name} needs {castKey need}, which is not in the cast"
+                  for route in beat.Routes do
+                      match route.Via with
+                      | Some via when not (keys.Contains via) ->
+                          yield $"a route to {name} is at {castKey via}, not in the cast"
+                      | _ -> () ])
+
+        let used =
+            Set.unionMany
+                [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                  arc.Acts |> List.choose _.Front.Owner |> Set.ofList
+                  Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
+
+        let unused =
+            arc.Cast
+            |> List.filter (fun entry -> not (used.Contains entry.Key))
+            |> List.map (fun entry -> $"{entry.Name} is in the cast but nothing uses them")
+
+        let turnless =
+            openActs
+            |> Set.toList
+            |> List.filter (fun number -> (turnOf number arc |> Option.filter waiting).IsNone)
+            |> List.map (fun number -> $"act {number} has no turning point that can still happen")
+
+        beatProblems @ unused @ turnless
+
+    // ---------- After a page: binding ----------
+
+    /// The entities a page's events created, by name and kind.
+    let private created (events: Event list) =
+        events
+        |> List.choose (fun event ->
+            match event with
+            | CharacterCreated character when character.Kind = NonPlayer ->
+                Some(character.Name, Character character.Id)
+            | LocationCreated location -> Some(location.Name, Location location.Id)
+            | ItemCreated item -> Some(item.Name, Item item.Id)
+            | _ -> None)
+
+    /// The cast bound by page `page`'s events (§6): an unbound entry whose name has the same words as something the
+    /// page created, of its kind. A place of the arc's own carries the arc writer's choice of safe (`PlaceJudged`).
+    let bind (world: World) (page: int) (events: Event list) : Event list =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            created events
+            |> List.fold
+                (fun (bound: (CastKey * EntityRef) list) (name, entity) ->
+                    match
+                        arc.Cast
+                        |> List.tryFind (fun entry ->
+                            entry.Bound.IsNone
+                            && kindMatches entry.Kind entity
+                            && sameName entry.Name name
+                            && not (bound |> List.exists (fun (key, _) -> key = entry.Key)))
+                    with
+                    | Some entry -> bound @ [ entry.Key, entity ]
+                    | None -> bound)
+                []
+            |> List.collect (fun (key, entity) ->
+                CastBound(key, entity, page)
+                :: (match entity, tryCast key arc with
+                    | Location place, Some entry when not (world.Judged.ContainsKey place) ->
+                        [ PlaceJudged(place, entry.Safe) ]
+                    | _ -> []))
+
+    /// The places the safe-place question is asked about after a page (§7): the party's place and the places the page
+    /// created, never judged before.
+    let unjudged (world: World) (events: Event list) : LocationId list =
+        let made =
+            events
+            |> List.choose (fun event ->
+                match event with
+                | LocationCreated location -> Some location.Id
+                | _ -> None)
+
+        world.PartyLocation :: made
+        |> List.distinct
+        |> List.filter (fun place -> world.Locations.ContainsKey place && not (world.Judged.ContainsKey place))
+
+    // ---------- After a page: the act ----------
+
+    /// The arc events of a reached beat on page `page` (§7): `BeatReached`, and when it is the turning point,
+    /// `ActEnded` and the next act's `ActBegan` (the next act is detailed by the caller).
+    let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
+        [ yield BeatReached(beat.Key, page)
+          if beat.Turn then
+              yield ActEnded(beat.Act, page)
+
+              match tryAct (beat.Act + 1) arc with
+              | Some next -> yield ActBegan(next.Number, page)
+              | None -> () ]
+
+    /// Waiting beats of unended acts that lean on a cast entry who is dead or destroyed (§8, beat lost).
+    let lost (world: World) : Beat list =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            arc.Beats
+            |> List.filter (fun beat ->
+                waiting beat
+                && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone)
+                && beat.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world)))
+
+    /// The notebook clock made of an act's front (its name is the front's name).
+    let clockOf (notebook: DmNotebook) (front: Front) =
+        notebook.Clocks |> List.tryFind (fun clock -> clock.Name = front.Name)
+
+    /// The current act's front's state, for revisions (§8): stopped (its owner died) or filled (its outcome came).
+    type FrontState =
+        | Moving
+        | Stopped
+        | Filled
+
+    let frontState (world: World) (act: Act) =
+        match clockOf world.Notebook act.Front with
+        | Some clock when clock.Filled >= clock.Steps.Length -> Filled
+        | Some clock when clock.Stopped -> Stopped
+        | _ ->
+            match world.Arc, act.Front.Owner with
+            | Some arc, Some owner when tryCast owner arc |> Option.exists (gone world) -> Stopped
+            | _ -> Moving
+
+    // ---------- After a page: drift, the push, tension, callbacks ----------
+
+    /// The arc events of a page: its own (the opening's draft) and the plot step's.
+    let eventsOf (page: Page) =
+        page.Events @ (page.Arced |> Option.defaultValue [])
+        |> List.filter (fun event ->
+            match event with
+            | ArcDrafted _
+            | ActDetailed _
+            | ActBegan _
+            | ActEnded _
+            | BookClosed _
+            | BeatOpened _
+            | BeatReached _
+            | BeatGone _
+            | CastBound _
+            | ArcEdited _ -> true
+            | _ -> false)
+
+    /// The page moved the arc on: an arc clue found, a beat opened or reached, an act begun, a cast entry bound.
+    let private progressed (world: World) (page: Page) =
+        let arcEvent =
+            eventsOf page
+            |> List.exists (fun event ->
+                match event with
+                | ActBegan _
+                | BeatOpened _
+                | BeatReached _
+                | CastBound _ -> true
+                | _ -> false)
+
+        let arcClue =
+            match world.Arc with
+            | None -> false
+            | Some arc ->
+                arc.Beats
+                |> List.exists (fun beat ->
+                    secretOf world.Notebook beat
+                    |> Option.exists (fun secret ->
+                        secret.Clues |> List.exists (fun clue -> clue.FoundOn = Some page.Number)))
+
+        arcEvent || arcClue
+
+    /// Turn pages outside safe places in a row, at the end of `pages`, with no arc progress (§8, drift). A page in a
+    /// safe place neither adds to the run nor breaks it; a round page does not count. 0 with no arc.
+    let drift (pages: Page list) =
+        let worlds = Pacing.worldsOf pages
+
+        List.zip pages worlds
+        |> List.rev
+        |> List.filter (fun (page, world) ->
+            page.Number > 0 && page.Round.IsNone && world.Arc.IsSome && not (isSafe world))
+        |> List.takeWhile (fun (page, world) -> not (progressed world page))
+        |> List.length
+
+    /// How full a front is (§7): low, rising or close to its end.
+    type Pressure =
+        | Low
+        | Rising
+        | Close
+
+    type Tension =
+        { Act: int
+          Of: int
+          Safe: bool
+          Front: Pressure option }
+
+    /// Code's tension level, for the plotter and the reviser, never the Resolver.
+    let tension (world: World) : Tension option =
+        world.Arc
+        |> Option.bind (fun arc ->
+            current arc
+            |> Option.map (fun act ->
+                { Act = act.Number
+                  Of = arc.Acts.Length
+                  Safe = isSafe world
+                  Front =
+                    clockOf world.Notebook act.Front
+                    |> Option.filter Notebook.running
+                    |> Option.map (fun clock ->
+                        let share = float clock.Filled / float clock.Steps.Length
+
+                        if share < 1.0 / 3.0 then Low
+                        elif share < 2.0 / 3.0 then Rising
+                        else Close) }))
+
+    /// The person or place to bring back (§7), on every `callbackEvery`th turn page: a bound cast entry, or someone or
+    /// somewhere the party met at least `callbackMet` pages ago, alive, and not with the party in the last
+    /// `callbackUnseen` pages. The first by when they were met. None on other pages.
+    let callback (pages: Page list) : (string * string) option =
+        let turnPages = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+
+        if turnPages.IsEmpty || turnPages.Length % callbackEvery <> 0 then
+            None
+        else
+            let worlds = Pacing.worldsOf pages
+            let now = List.last worlds
+            let number = (List.last pages).Number
+
+            let recent =
+                List.zip pages worlds |> List.filter (fun (page, _) -> number - page.Number < callbackUnseen)
+
+            let seen (world: World) (entity: EntityRef) =
+                match entity with
+                | Character id ->
+                    World.tryCharacter id world |> Option.exists (fun who -> who.Location = world.PartyLocation)
+                | Location id -> world.PartyLocation = id
+                | _ -> false
+
+            // When the party first met each person or place: the first page after which they were together.
+            let met =
+                List.zip pages worlds
+                |> List.collect (fun (page, world) ->
+                    [ yield!
+                          world.Characters.Values
+                          |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Location = world.PartyLocation)
+                          |> Seq.map (fun who -> Character who.Id, page.Number)
+                      yield Location world.PartyLocation, page.Number ])
+                |> List.distinctBy fst
+
+            let castFirst =
+                match now.Arc with
+                | Some arc -> arc.Cast |> List.choose entityOf |> Set.ofList
+                | None -> Set.empty
+
+            let alive (entity: EntityRef) =
+                match entity with
+                | Character id -> World.tryCharacter id now |> Option.exists (fun who -> who.Life <> Dead)
+                | Location id -> now.Locations.ContainsKey id
+                | _ -> false
+
+            let describe (entity: EntityRef) =
+                match entity with
+                | Character id -> World.tryCharacter id now |> Option.map (fun who -> who.Name, who.Concept)
+                | Location id -> World.tryLocation id now |> Option.map (fun place -> place.Name, place.Description)
+                | _ -> None
+
+            met
+            |> List.filter (fun (entity, first) ->
+                number - first >= callbackMet
+                && alive entity
+                && not (recent |> List.exists (fun (_, world) -> seen world entity)))
+            |> List.sortBy (fun (entity, first) -> (if castFirst.Contains entity then 0 else 1), first)
+            |> List.tryPick (fst >> describe)
+
+    // ---------- The notebook, fed from the arc (§7) ----------
+
+    /// A route's notebook clue, once its site is bound (or anywhere).
+    let private clueOf (world: World) (arc: Arc) (route: Route) : Clue option =
+        let site =
+            match route.Via with
+            | None -> Some(Anywhere "")
+            | Some key -> tryCast key arc |> Option.bind (siteOf world)
+
+        site
+        |> Option.map (fun site ->
+            { Text = route.Text
+              Site = site
+              FoundOn = None })
+
+    /// The notebook with the arc's parts in it, after a page (§7): the aim beat as a secret (its truth the lead, its
+    /// clues the routes whose site is bound or anywhere; a route bound later joins it), and the current act's front as
+    /// a clock, owned by the front's owner once bound. Each takes one of the notebook's slots, and waits while none is
+    /// free. `pushed`: the aim's unfound clues can turn up anywhere (drift, §7).
+    let feed (world: World) (pushed: bool) (notebook: DmNotebook) : DmNotebook =
+        match world.Arc with
+        | None -> notebook
+        | Some arc ->
+            let withSecret =
+                match aim world with
+                | Some beat when beat.Opened.IsNone ->
+                    let clues = beat.Routes |> List.choose (clueOf world arc)
+
+                    let clues =
+                        if pushed then
+                            beat.Routes
+                            |> List.map (fun route ->
+                                { Text = route.Text
+                                  Site = Anywhere ""
+                                  FoundOn = None })
+                        else
+                            clues
+
+                    match secretOf notebook beat with
+                    | Some secret when Notebook.earned secret -> notebook
+                    | Some secret ->
+                        let kept =
+                            secret.Clues
+                            |> List.map (fun clue ->
+                                if pushed && clue.FoundOn.IsNone then { clue with Site = Anywhere "" } else clue)
+
+                        let added =
+                            clues
+                            |> List.filter (fun clue -> not (kept |> List.exists (fun held -> held.Text = clue.Text)))
+
+                        let updated =
+                            { secret with
+                                Clues = kept @ added |> List.truncate Notebook.maxClues }
+
+                        { notebook with
+                            Secrets =
+                                notebook.Secrets
+                                |> List.map (fun held -> if held.Truth = secret.Truth then updated else held) }
+                    | None when (Notebook.openSecrets notebook).Length < Notebook.maxOpenSecrets ->
+                        { notebook with
+                            Secrets =
+                                notebook.Secrets
+                                @ [ { Truth = beat.Lead
+                                      Clues = clues |> List.truncate Notebook.maxClues
+                                      EarnedOn = None } ] }
+                    | None -> notebook
+                | _ -> notebook
+
+            match current arc with
+            | None -> withSecret
+            | Some act ->
+                let owner =
+                    act.Front.Owner
+                    |> Option.bind (fun key -> tryCast key arc)
+                    |> Option.bind entityOf
+                    |> Option.bind (fun entity ->
+                        match entity with
+                        | Character id -> Some id
+                        | _ -> None)
+
+                match clockOf withSecret act.Front with
+                | Some clock when clock.Owner.IsNone && owner.IsSome && Notebook.running clock ->
+                    { withSecret with
+                        Clocks =
+                            withSecret.Clocks
+                            |> List.map (fun held ->
+                                if held.Name = clock.Name then { held with Owner = owner } else held)
+                        Agendas =
+                            match owner with
+                            | Some id when act.Front.Wants <> "" -> withSecret.Agendas.Add(id, act.Front.Wants)
+                            | _ -> withSecret.Agendas }
+                | Some _ -> withSecret
+                | None when (Notebook.runningClocks withSecret).Length < Notebook.maxRunningClocks ->
+                    { withSecret with
+                        Clocks =
+                            withSecret.Clocks
+                            @ [ { Name = act.Front.Name
+                                  Owner = owner
+                                  Steps = act.Front.Steps
+                                  Filled = 0
+                                  Every = Notebook.pagesPerStep act.Front.Pace
+                                  Waited = 0
+                                  Stopped = false } ]
+                        Agendas =
+                            match owner with
+                            | Some id when act.Front.Wants <> "" -> withSecret.Agendas.Add(id, act.Front.Wants)
+                            | _ -> withSecret.Agendas }
+                | None -> withSecret
+
+    /// The aim beat to open after a page (§7): its secret was earned, or the push brought it to the party.
+    let toOpen (world: World) (pushedHome: bool) : Beat option =
+        aim world
+        |> Option.filter (fun beat ->
+            beat.Opened.IsNone && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
+
+    // ---------- Revisions (§8) ----------
+
+    /// Why Core refuses an edit, or None when it is allowed. `world` holds the arc before the edit; `cause` decides
+    /// which edits are allowed at all.
+    let refusal (world: World) (cause: Revision) (edit: ArcEdit) : string option =
+        match world.Arc with
+        | None -> Some "there is no arc"
+        | Some arc ->
+            let currentNumber = current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
+            let actBreak = cause.IsActBreak
+
+            let editable (key: BeatKey) =
+                match tryBeat key arc with
+                | None -> Some $"there is no beat {beatKey key}"
+                | Some beat when beat.Reached.IsSome -> Some $"{beatKey key} has happened"
+                | Some beat when beat.Lost.IsSome -> Some $"{beatKey key} is lost"
+                | Some beat when beat.Act < currentNumber -> Some $"{beatKey key} is in an ended act"
+                | Some _ -> None
+
+            let usable (key: CastKey) =
+                match tryCast key arc with
+                | None -> Some $"there is no cast entry {castKey key}"
+                | Some entry when gone world entry -> Some $"{entry.Name} is dead or destroyed"
+                | Some _ -> None
+
+            match edit with
+            | RecastBeat(beat, from, toward) ->
+                editable beat
+                |> Option.orElse (usable toward)
+                |> Option.orElse (
+                    if
+                        tryBeat beat arc
+                        |> Option.exists (fun held ->
+                            List.contains from held.Needs
+                            || held.Routes |> List.exists (fun route -> route.Via = Some from))
+                    then
+                        None
+                    else
+                        Some $"{beatKey beat} does not lean on {castKey from}"
+                )
+            | ReplaceCast(key, name, role, _) ->
+                match tryCast key arc with
+                | None -> Some $"there is no cast entry {castKey key}"
+                | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
+                | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"
+                | Some _ when partyMember world name -> Some $"{name} is a party member"
+                | Some _ -> None
+            | NewFrontOwner(number, owner) ->
+                if number < currentNumber then
+                    Some $"act {number} has ended"
+                else
+                    owner
+                    |> Option.bind (fun key ->
+                        usable key
+                        |> Option.orElse (
+                            match tryCast key arc with
+                            | Some entry when entry.Kind <> CastPerson -> Some $"{entry.Name} is not a person"
+                            | _ -> None
+                        ))
+            | AddRoute(beat, route) ->
+                editable beat
+                |> Option.orElse (route.Via |> Option.bind usable)
+                |> Option.orElse (if tidy route.Text = "" then Some "a route needs words" else None)
+            | RewordBeat(beat, what) ->
+                editable beat
+                |> Option.orElse (
+                    if tidy what = "" then Some "a beat needs words"
+                    elif what.Trim().Length > maxWhat then Some $"a beat is at most {maxWhat} characters"
+                    else None
+                )
+            | MoveBeat(beat, number) ->
+                editable beat
+                |> Option.orElse (
+                    if number < currentNumber then Some $"act {number} has ended"
+                    elif tryAct number arc |> Option.isNone then Some $"there is no act {number}"
+                    else None
+                )
+            | AddBeat beat ->
+                if not actBreak then Some "a beat is added only at an act break"
+                elif tryBeat beat.Key arc |> Option.isSome then Some $"{beatKey beat.Key} exists"
+                elif beat.Act < currentNumber then Some $"act {beat.Act} has ended"
+                else beat.Needs |> List.tryPick usable
+            | RewordThroughline(throughline, ending) ->
+                if not actBreak then Some "the throughline changes only at an act break"
+                elif tidy throughline = "" || tidy ending = "" then Some "the throughline needs words"
+                else None
+            | MakeTurn beat ->
+                editable beat
+                |> Option.orElse (
+                    match tryBeat beat arc with
+                    | Some held when held.Turn -> Some $"{beatKey beat} is already a turning point"
+                    | Some held when (turnOf held.Act arc |> Option.filter waiting).IsSome ->
+                        Some $"act {held.Act} still has a turning point"
+                    | _ -> None
+                )
+            | AddCast entry ->
+                if tryCast entry.Key arc |> Option.isSome then
+                    Some $"{castKey entry.Key} exists"
+                elif arc.Cast |> List.exists (fun held -> sameName held.Name entry.Name) then
+                    Some $"{entry.Name} is already cast"
+                elif partyMember world entry.Name then
+                    Some $"{entry.Name} is a party member"
+                elif entry.Bound.IsSome then
+                    Some "a new cast entry is unbound"
+                else
+                    None
+
+    /// The edits Core keeps, in order: each allowed one applied before the next is judged, at most the trigger's cap
+    /// (an `AddCast` does not count), and none that leaves the arc breaking its own rules (`problems`, read only for
+    /// what the edit could have changed: a problem that was there before does not refuse it). Refused edits are
+    /// dropped; the others stand.
+    let kept (world: World) (cause: Revision) (edits: ArcEdit list) : ArcEdit list * (ArcEdit * string) list =
+        let folder (world: World, keep: ArcEdit list, refused: (ArcEdit * string) list) (edit: ArcEdit) =
+            let counted = keep |> List.filter (fun held -> not held.IsAddCast) |> List.length
+
+            let refuse reason = world, keep, refused @ [ edit, reason ]
+
+            if not edit.IsAddCast && counted >= editCap cause then
+                refuse $"more than {editCap cause} edits"
+            else
+                match refusal world cause edit with
+                | Some reason -> refuse reason
+                | None ->
+                    match world.Arc with
+                    | None -> refuse "there is no arc"
+                    | Some arc ->
+                        let after = Evolve.applyEdit edit arc
+                        let before = problems arc |> Set.ofList
+                        // An edit may leave an unused cast entry for the next edit (AddCast first); the final check is
+                        // `settled`.
+                        let fresh =
+                            problems after
+                            |> List.filter (fun problem -> not (before.Contains problem))
+                            |> List.filter (fun problem -> not (problem.EndsWith "but nothing uses them"))
+
+                        match fresh with
+                        | [] -> { world with Arc = Some after }, keep @ [ edit ], refused
+                        | problem :: _ -> refuse problem
+
+        let _, keep, refused = edits |> List.fold folder (world, [], [])
+        // A new entry that no kept edit uses is dropped.
+        let world' =
+            keep
+            |> List.fold
+                (fun (world: World) edit ->
+                    { world with
+                        Arc = world.Arc |> Option.map (Evolve.applyEdit edit) })
+                world
+
+        let unusedNew =
+            match world'.Arc with
+            | Some arc ->
+                let unused = problems arc |> Set.ofList
+
+                keep
+                |> List.filter (fun edit ->
+                    match edit with
+                    | AddCast entry -> unused.Contains $"{entry.Name} is in the cast but nothing uses them"
+                    | _ -> false)
+            | None -> []
+
+        keep |> List.filter (fun edit -> not (List.contains edit unusedNew)), refused
+
+    /// A revision has been made on one of `pages` within the last `revisionGap` turn pages, not counting act breaks.
+    let revisedLately (pages: Page list) =
+        pages
+        |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
+        |> List.rev
+        |> List.truncate revisionGap
+        |> List.exists (fun page ->
+            eventsOf page
+            |> List.exists (fun event ->
+                match event with
+                | ArcEdited(_, cause) -> not cause.IsActBreak
+                | _ -> false))
+
+    /// A trigger already answered on one of `pages`: an edit with this cause was kept.
+    let answered (pages: Page list) (cause: Revision) =
+        pages
+        |> List.exists (fun page ->
+            eventsOf page
+            |> List.exists (fun event ->
+                match event with
+                | ArcEdited(_, held) -> held = cause
+                | _ -> false))
+
+    /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
+    /// front stopped or filled, then drift. At most one that is not an act break in `revisionGap` turn pages; a
+    /// trigger answered before is not asked again (a lost turning point is, until it is replaced).
+    let trigger (pages: Page list) : Revision option =
+        let world = Evolve.ofPages pages
+
+        match world.Arc with
+        | None -> None
+        | Some arc when arc.Closed.IsSome -> None
+        | Some arc ->
+            let turnLost =
+                current arc |> Option.exists (fun act -> (turnOf act.Number arc |> Option.filter waiting).IsNone)
+
+            let lostBeat =
+                arc.Beats
+                |> List.tryFind (fun beat ->
+                    beat.Lost.IsSome && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone))
+                |> Option.filter (fun beat -> turnLost || not (answered pages (BeatLost beat.Key)))
+                |> Option.map (fun beat -> BeatLost beat.Key)
+
+            let front =
+                current arc
+                |> Option.bind (fun act ->
+                    match frontState world act with
+                    | Filled when not (answered pages (FrontFilled act.Number)) -> Some(FrontFilled act.Number)
+                    | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
+                    | _ -> None)
+
+            let drifted =
+                match drift pages with
+                | pages when pages >= driftAfter && pages % driftAfter = 0 -> Some(Drift pages)
+                | _ -> None
+
+            match lostBeat with
+            | Some cause when turnLost -> Some cause
+            | _ when revisedLately pages -> None
+            | _ -> lostBeat |> Option.orElse front |> Option.orElse drifted

@@ -251,6 +251,163 @@ type DmNotebook =
           Scene = None
           Pending = [] }
 
+/// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
+/// fronts (#211), so it sits here, before both.
+[<RequireQualifiedAccess>]
+type ClockPace =
+    | Fast
+    | Steady
+    | Slow
+
+// ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
+// Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
+// by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
+// an edit that changes the past.
+
+/// Keys are given by code ("a1", "b3", "c2"), never by the model, and never reused in a story.
+type BeatKey = BeatKey of string
+
+type CastKey = CastKey of string
+
+/// Not Person and Thing: Obstacle has those cases.
+type CastKind =
+    | CastPerson
+    | CastPlace
+    | CastThing
+
+/// Someone or something the arc needs. It is only words until a page brings it in.
+type CastEntry =
+    {
+        Key: CastKey
+        Kind: CastKind
+        /// The exact name the page must use.
+        Name: string
+        /// One line: who or what they are to the story.
+        Role: string
+        /// A person's aim.
+        Wants: string option
+        /// The world id and the page it was bound on.
+        Bound: (EntityRef * int) option
+        /// Places only: the arc writer's choice (§7, safe places).
+        Safe: bool
+        /// People only: may become a companion (the companions ticket, #224; unused before it).
+        MayJoin: bool
+    }
+
+/// A way into a beat: what the party could see, hear or be told that points them there.
+type Route =
+    {
+        Text: string
+        /// Where the clue is (None: anywhere).
+        Via: CastKey option
+    }
+
+/// Something that happens or is learned. A situation, never a deed of the party.
+type Beat =
+    {
+        Key: BeatKey
+        Act: int
+        /// What happens there: one concrete, page-sized sentence.
+        What: string
+        /// What the party learns that points them there (the routes' conclusion).
+        Lead: string
+        /// The act's turning point.
+        Turn: bool
+        Needs: CastKey list
+        Routes: Route list
+        /// The page on which its lead was earned or it was pushed to the party: from then on its "next turn" line is
+        /// offered whenever its cast is present (story-arc.md §7). Not in the design's sketch: code needs to read it.
+        Opened: int option
+        /// The page on which it happened.
+        Reached: int option
+        /// The page on which it became unreachable (it is replaced, never deleted).
+        Lost: int option
+    }
+
+type Front =
+    {
+        Name: string
+        Owner: CastKey option
+        Wants: string
+        /// The last step is the outcome.
+        Steps: string list
+        /// Turn pages per step, as the plotter's clocks.
+        Pace: ClockPace
+        /// Keeps ticking while a side quest is served (#227; unused before it).
+        TimeBound: bool
+    }
+
+/// Act 1's strong start: the opening page is written from it.
+type Opening =
+    {
+        /// The start place (in a scenario set: the scenario's own, bound at once).
+        Place: CastKey
+        /// One or two sentences: what is going on as the book opens.
+        Situation: string
+        /// Who is there.
+        Present: CastKey list
+    }
+
+type Act =
+    {
+        Number: int
+        Question: string
+        Front: Front
+        /// The page it began on.
+        Began: int option
+        Ended: int option
+        /// Its node beats and routes are written.
+        Detailed: bool
+    }
+
+type Arc =
+    {
+        Throughline: string
+        /// The ending question.
+        Ending: string
+        Opening: Opening
+        Acts: Act list
+        Beats: Beat list
+        Cast: CastEntry list
+        /// The page after which the book closed (§6): it takes no more turns.
+        Closed: int option
+    }
+
+/// A small typed change to the arc's future (§8). Core refuses any that touches what a page has shown (Arc.fs).
+type ArcEdit =
+    /// The beat leans on someone else.
+    | RecastBeat of beat: BeatKey * from: CastKey * toward: CastKey
+    /// Unbound entries only.
+    | ReplaceCast of cast: CastKey * name: string * role: string * wants: string option
+    /// The owner died: someone takes the plan on.
+    | NewFrontOwner of act: int * owner: CastKey option
+    | AddRoute of beat: BeatKey * route: Route
+    | RewordBeat of beat: BeatKey * what: string
+    /// To the current act or a later one.
+    | MoveBeat of beat: BeatKey * act: int
+    /// Only at an act break.
+    | AddBeat of Beat
+    /// Only at an act break.
+    | RewordThroughline of throughline: string * ending: string
+    /// A node beat becomes the act's turning point (a lost turning point's replacement, §8: "the revision must
+    /// MoveBeat a node beat into the turn"). Not in the design's sketch.
+    | MakeTurn of beat: BeatKey
+    /// A cast entry added with an edit that needs it (an AddRoute or RecastBeat toward someone new). Not in the
+    /// design's sketch.
+    | AddCast of CastEntry
+
+/// Why the arc was revised; code decides when (§8), never the model.
+type Revision =
+    /// A needed cast entry is dead or destroyed.
+    | BeatLost of beat: BeatKey
+    /// The front's bound owner died.
+    | FrontStopped of act: int
+    /// The front's outcome happened: the turning point must fit the new situation.
+    | FrontFilled of act: int
+    /// The party has ignored the arc.
+    | Drift of pages: int
+    | ActBreak of act: int
+
 // ---------- Combat (Phase 5, docs/combat-rounds.md §4) ----------
 // All combat state lives in events (Events.fs: FightBegan .. FightEnded), so tearing out a page or forking a story
 // mid-fight replays it exactly. One fight at a time, in the party's place; one page is one round.
@@ -365,6 +522,11 @@ type World =
         Combat: Combat option
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
+        /// The story arc (#211). None: no arc yet, and every log written before it.
+        Arc: Arc option
+        /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
+        /// not safe.
+        Judged: Map<LocationId, bool>
     }
 
 module World =
