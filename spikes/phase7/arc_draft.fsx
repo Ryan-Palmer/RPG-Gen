@@ -144,5 +144,5 @@ say summary
 
 for kind in [ "onePlace"; "situation"; "underWay" ] do
     let count word = allNotes |> Seq.filter ((=) $"{kind} {word}") |> Seq.length
-    say $"Check {kind}: fired {count "fired"}, fixed by the redraft {count "fixed"}, kept failing {count "kept"}"
+    say $"""Check {kind}: fired {count "fired"}, fixed by the redraft {count "fixed"}, kept failing {count "kept"}"""
 File.WriteAllLines(out, lines)
