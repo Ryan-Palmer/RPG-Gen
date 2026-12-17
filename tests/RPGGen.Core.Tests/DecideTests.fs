@@ -583,6 +583,7 @@ let tests =
                   { ctx [ 5 ] with
                       AttackedThisPage = Set [ CharacterId "wolf" ]
                       MayStopFighting = Set.empty
+                      RoundPage = false
                       Budget = Decide.Budget.Unchecked }
 
               Decide.decide attacked world (Damage(CharacterId "wolf", "rocks", Nuisance, Bludgeoning))

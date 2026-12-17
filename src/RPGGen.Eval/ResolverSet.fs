@@ -221,6 +221,7 @@ let rescore (outcomes: Outcome list) =
                 { Rng = rng
                   AttackedThisPage = mechanics.Attacked
                   MayStopFighting = Set.empty
+                  RoundPage = false
                   // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
                   Budget = Decide.Budget.OneOver Encounter.defaultTier }
 

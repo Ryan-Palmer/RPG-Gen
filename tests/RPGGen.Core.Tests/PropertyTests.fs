@@ -157,6 +157,7 @@ let run (ops, seed: int) =
         { Rng = rng
           AttackedThisPage = Set.empty
           MayStopFighting = Set.empty
+          RoundPage = false
           Budget = Decide.Budget.OneOver High }
         world
         ops
@@ -204,6 +205,7 @@ let tests =
                           { Rng = Rng.seeded 1UL
                             AttackedThisPage = Set.empty
                             MayStopFighting = Set.empty
+                            RoundPage = false
                             Budget = Decide.Budget.OneOver High }
                           firstHalf
                           (List.skip half ops)

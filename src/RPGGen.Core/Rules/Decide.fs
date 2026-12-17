@@ -33,6 +33,8 @@ type Context =
         AttackedThisPage: Set<CharacterId>
         /// Foes with a cause to stop fighting this round (§3.2, `Combat.stopCauses`); empty off round pages.
         MayStopFighting: Set<CharacterId>
+        /// Whether this page is a round page (#99): code played the round, so deaths and gear are settled (#220, #221).
+        RoundPage: bool
         Budget: Budget
     }
 
@@ -306,6 +308,21 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                   for name in spec.Carrying do
                       Slug.ofName name <> "", $"Carrying: '{name}' is not a name (it gives an empty id)" ]
 
+        // On a round page, code has just settled who is dead: a body here is not a new character (#220), whatever
+        // its name (a wolf the party just killed is not "Grey Wolf" again). Off a round page a name may be reused.
+        do!
+            world.Characters.Values
+            |> Seq.tryFind (fun earlier ->
+                ctx.RoundPage
+                && earlier.Life = Dead
+                && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
+            |> function
+                | Some body ->
+                    Error
+                        [ $"{body.Name} is dead here, with the id '{Id.character body.Id}': the body is not a new character, do not create them again" ]
+                | None -> Ok()
+
         // A named person who is already here is not made again (#55): the Resolver is told their id, and the
         // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
         // Figure") are crowds and may repeat; so may the dead.
@@ -531,9 +548,25 @@ let private decideTransferItem (world: World) (id, toward) : Checked<Event list>
             |> Option.defaultValue events
     }
 
-let private decideDestroyItem (world: World) (id, reason) : Checked<Event list> =
+let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Checked<Event list> =
     validation {
         let! item = findItem world id
+
+        // On a round page code settles the fight: the party's held or worn gear (a pack's contents too) is not
+        // destroyed, because a foe died or the round ended (#221). Someone's gear is lost only off a round page.
+        let owner =
+            containerChain world item.Id
+            |> List.tryPick (fun link ->
+                match world.Items.TryFind link with
+                | Some { Holder = HeldBy who } -> world.Characters.TryFind who
+                | _ -> None)
+
+        do!
+            match owner with
+            | Some wearer when ctx.RoundPage && wearer.Kind = PlayerCharacter ->
+                Error
+                    [ $"{item.Name} is {wearer.Name}'s gear and a round does not destroy it: leave it with them, do not use DestroyItem here" ]
+            | _ -> Ok()
 
         let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
         let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
@@ -888,7 +921,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
     | MoveParty toward -> decideMoveParty world toward
     | TransferItem(id, toward) -> decideTransferItem world (id, toward)
-    | DestroyItem(id, reason) -> decideDestroyItem world (id, reason)
+    | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
     | Heal(who, _, size) -> decideHeal ctx world (who, size)
