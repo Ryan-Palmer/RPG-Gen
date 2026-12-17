@@ -283,40 +283,76 @@ let tests =
                   "the round's end has an id"
           }
 
-          test "each turn's act states its dice, and a turn that struck nothing says so (#210)" {
+          test "each turn's act says what it did from the order played, never what it failed to do (#210)" {
               let medicine = Checked(bramId, SkillCheck Medicine, 10, d20 7, false)
+
+              let orderOf actor intent kind : PlannedAction =
+                  { Actor = actor
+                    Intent = intent
+                    Kind = kind }
 
               let round =
                   roundOf
-                      [ turn miraId [ attack miraId wolfId false ]
+                      [ // Mira's order named the wolf; code retargeted her onto the scout: the roll's target is told.
+                        { turn miraId [ attack miraId scoutId false ] with
+                            Orders = [ orderOf miraId "Mira stabs the wolf" (Attack(wolfId, None)) ] }
                         { turn bramId [ medicine ] with
-                            Orders = [ order bramId "Bram tends to Mira" ] } ]
+                            Orders =
+                                [ orderOf
+                                      bramId
+                                      "Bram tends to Mira."
+                                      (Check("tend", SkillCheck Medicine, Easy, Normal, None)) ] }
+                        // The wolf's Attack order rolled nothing: code's dodge, never its old intent.
+                        { turn wolfId [ Unrolled wolfId ] with
+                            Orders = [ orderOf wolfId "Wolf attacks Mira" (Attack(miraId, None)) ] }
+                        { turn scoutId [ Unrolled scoutId ] with
+                            Orders = [ orderOf scoutId "Scout guards" (Dodge "guards") ] } ]
 
               let text = Prompts.roundTurns fightWorld round
               Expect.stringStarts text "TURNS, in turn order:" "no initiative on round 2"
 
               Expect.stringContains
                   text
-                  "- mira: Mira: Mira attacks Wolf with longsword: rolled 7 + 0 = 7 against AC 12: MISS\n"
-                  "an attack, missed, and nothing more"
+                  "- mira: Mira attacks Scout with longsword: miss\n"
+                  "the roll's target, a plain miss"
+
+              Expect.isFalse (text.Contains "stabs the wolf") "never the changed order's intent"
 
               Expect.stringContains
                   text
-                  "- bram: Bram (Bram tends to Mira): Bram: Medicine check against DC 10: rolled 7 + 0 = 7: FAILURE; Bram lands no blow"
-                  "no attack in the dice: no blow"
+                  "- bram: Bram tends to Mira: Medicine check: failure; Bram does not attack\n"
+                  "a check and its result, then no attack"
+
+              Expect.stringContains text "- wolf: Wolf keeps on guard; Wolf does not attack\n" "code's dodge"
+              Expect.isFalse (text.Contains "Wolf attacks Mira") "the old intent is gone"
+              Expect.stringEnds text "- scout: Scout keeps on guard; Scout does not attack" "a Dodge"
+
+              for word in [ "miss"; "blow" ] do
+                  Expect.isFalse
+                      (text.Split('\n')
+                       |> Array.exists (fun line -> line.Contains "does not attack" && line.Contains word))
+                      $"a turn that never attacked has no {word}"
           }
 
-          test "a refused turn reads as no blow with its reason, not a try (#210)" {
+          test
+              "a refused turn does nothing, with its reason; an extra refusal beside an attack is a second order (#210)" {
               let refused = turn scoutId [ Refused(scoutId, "not holding a longbow") ]
               let text = Prompts.roundTurns fightWorld (roundOf [ refused ])
-              Expect.stringEnds text "- scout: Scout: Scout lands no blow (not holding a longbow)" "the refusal's words"
+
+              Expect.stringEnds
+                  text
+                  "- scout: Scout does nothing this turn (not holding a longbow); Scout does not attack"
+                  "the refusal's words"
+
               Expect.isFalse (text.Contains "cannot do this") "never a try"
 
-              // An extra order refused after a real attack keeps the attack's words.
               let extra = turn miraId [ attack miraId wolfId true; Refused(miraId, "one action per round") ]
               let text = Prompts.roundTurns fightWorld (roundOf [ extra ])
-              Expect.stringContains text "Mira: cannot do this (one action per round)" "the attack stands"
-              Expect.isFalse (text.Contains "lands no blow") "a turn that struck"
+
+              Expect.stringEnds
+                  text
+                  "- mira: Mira attacks Wolf with longsword: hit, 5 damage; (a second order is not carried out: one action per round)"
+                  "the attack stands"
           }
 
           test "the Narrator gets the round's dice in words, misses included, in turn order (#210)" {
@@ -335,8 +371,9 @@ let tests =
                   dice
                   [ "Mira attacks Wolf with longsword and misses"
                     "Wolf hits Bram with longsword"
-                    "Wolf resists Bram's magic"
-                    "Scout lands no blow (not holding a longbow)" ]
+                    "Wolf resists Bram's spell"
+                    "Scout does nothing this turn (not holding a longbow)"
+                    "Scout does not attack" ]
                   "every turn, in order"
 
               Expect.isFalse (dice |> List.exists (Seq.exists Char.IsDigit)) "no numbers"
