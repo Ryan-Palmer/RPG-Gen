@@ -1,0 +1,151 @@
+/// What every pipeline step shares: the events a turn emits, the Engine of agents, and the odds-question helpers.
+module RPGGen.Engine.Shared
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+
+type TurnEvent =
+    | Stage of name: string
+    | Interpreted of actions: PlannedAction list
+    | Rolled of text: string
+    | Resolved of beat: string * summary: string * rejected: int * shot: Shot option
+    | NarrationDelta of text: string
+    | PageReady of Page
+    /// The stored page's picture, drawn after its PageReady (the server's engraver; never from the pipeline itself).
+    | PictureReady of Store.Picture
+    /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
+    | ChronicleReady of Store.ChronicleLine
+    | Failed of error: string
+
+/// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
+type CopiedObject = { Actor: CharacterId; Words: string }
+
+type CopiedObjects = { Objects: CopiedObject list }
+
+/// The attack question's reply (#180, `AttackChoice`): whom, then what with; each an enum.
+type AttackReply =
+    { Target: AttackTargetId
+      Weapon: WieldId }
+
+/// The target question's answer (#135): one id of everything here, or "none" (the enum is
+/// `Obstacles.offered` plus `Obstacles.noTarget`).
+type TargetReply = { Target: ObstacleId }
+
+type Engine =
+    {
+        Interpreter: Llm.Agent
+        /// The combat Interpreter (#99): the same job for one round of a fight, with its own instructions and schema.
+        Orders: Llm.Agent
+        ObjectCopier: Llm.Agent
+        /// The attack question (#180): whom a party member's attack is aimed at, and what with.
+        Attacker: Llm.Agent
+        /// The target question (#135): what a check is made against, among the things and exits here.
+        Targeter: Llm.Agent
+        Resolver: Llm.Agent
+        Narrator: Llm.Agent
+        /// Three moves for a hesitating reader (#43); never part of a turn.
+        Suggester: Llm.Agent
+        /// A new world and party from one line (#42); never part of a story.
+        WorldRoller: Llm.Agent
+        /// The DM answering a player's question between pages (#120); never part of a turn.
+        Asker: Llm.Agent
+        /// A title for a chapter that has just begun (#113); never part of a turn's own calls.
+        ChapterTitler: Llm.Agent
+        /// The rolling chronicle (#29): the story so far re-told every few pages; never part of a turn's own calls.
+        Chronicler: Llm.Agent
+        /// The DM planning between pages (#30): secrets, clocks and scene questions; never part of a turn's own calls.
+        Plotter: Llm.Agent
+        /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
+        Http: HttpClient
+        Settings: Llm.Settings
+        /// The DM's notebook (#30): the Resolver's turn-page request carries the notebook's note (Prompts.notebookNote).
+        /// On in play and by default; `RPGGen.Eval run --no-notebook` is the head arm. With it off, or with an empty
+        /// notebook, every request is as before.
+        Notebook: bool
+    }
+
+let create (http: HttpClient) (settings: Llm.Settings) =
+    let client = Llm.chatClient http settings
+
+    { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
+      Orders = Llm.agent client "orders" Prompts.orders 0.2f
+      ObjectCopier = Llm.agent client "objects" Prompts.objectCopier 0.0f
+      Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
+      Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
+      Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      Suggester = Llm.agent client "suggester" Prompts.suggester 0.9f
+      WorldRoller = Llm.agent client "worldroller" Prompts.worldRoller 0.9f
+      Asker = Llm.agent client "asker" Prompts.asker 0.4f
+      ChapterTitler = Llm.agent client "chaptertitler" Prompts.chapterTitler 0.6f
+      Chronicler = Llm.agent client "chronicler" Prompts.chronicler 0.0f
+      Plotter = Llm.agent client "plotter" Prompts.plotter 0.8f
+      Http = http
+      Settings = settings
+      Notebook = true }
+
+/// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
+let withExtras (result, firstExtra, secondExtra) = result |> Result.map (fun value -> value, firstExtra, secondExtra)
+
+/// A zero-second call record: a name in the page timings (like "restadded", "dckept", "command") for something that
+/// was not a model call.
+let marker (agent: string) : Llm.CallRecord =
+    { Agent = agent
+      Seconds = 0.0
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false
+      Salvaged = false }
+
+/// Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
+let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
+    TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync
+
+/// A side question's odds as its span's `rpggen.odds` tag: "YES 0.82, NO 0.18".
+let private oddsText (found: Map<string, float>) =
+    found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
+
+/// A side question read from odds (Llm.firstWordOdds).
+let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
+    task {
+        // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
+        use span = Telemetry.span agent
+        span.Tag("rpggen.question", question)
+        let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
+
+        match answerOdds with
+        | Some found -> span.Tag("rpggen.odds", oddsText found)
+        | None -> span.Fail "no odds"
+
+        return answerOdds, oddsCall
+    }
+
+/// A yes/no side question in both option orders (Prompts.yesNoOrders), read from odds: the odds in each order, None
+/// where there were none.
+let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct: CancellationToken) =
+    Prompts.yesNoOrders
+    |> inOrder (fun order ->
+        task {
+            use span = Telemetry.span agent
+            let asked = question order
+            span.Tag("rpggen.question", asked)
+            let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
+
+            match odds with
+            | Some found -> span.Tag("rpggen.odds", oddsText found)
+            | None -> span.Fail "no odds"
+
+            return odds
+        })
+
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
+/// The first line of a failure, for the reader.
+let firstLine (error: string) = error.Split('\n')[0]

@@ -11,12 +11,12 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// The event's case name ("NarrationDelta"), which is also its JSON tag.
-let private eventName (event: Pipeline.TurnEvent) =
-    (fst (FSharpValue.GetUnionFields(event, typeof<Pipeline.TurnEvent>))).Name
+let private eventName (event: Shared.TurnEvent) =
+    (fst (FSharpValue.GetUnionFields(event, typeof<Shared.TurnEvent>))).Name
 
 /// What the stream carries: the pipeline's events, and the DM screen's (#212) when the request asks for them.
 type private Streamed =
-    | Turn of Pipeline.TurnEvent
+    | Turn of Shared.TurnEvent
     | Screen of DmScreen.Screen
 
 /// One SSE block. A DM screen event is `event: Screen` with the `DmScreen.Screen` (`{"Called": ...}` or
@@ -31,7 +31,7 @@ let private block (streamed: Streamed) =
 /// mid-stream: the caller's cleanup (the scribe's release) must not run while the pipeline may still append a page.
 let streamWith
     (ctx: HttpContext)
-    (run: (Pipeline.TurnEvent -> unit) -> (DmScreen.Screen -> unit) -> Task<Result<Page, string>>)
+    (run: (Shared.TurnEvent -> unit) -> (DmScreen.Screen -> unit) -> Task<Result<Page, string>>)
     =
     task {
         ctx.Response.ContentType <- "text/event-stream"
@@ -46,10 +46,10 @@ let streamWith
                     let! outcome = run (Turn >> send) (Screen >> send)
 
                     match outcome with
-                    | Error error -> send (Turn(Pipeline.Failed(Failures.ofError "a page was not written" error)))
+                    | Error error -> send (Turn(Shared.Failed(Failures.ofError "a page was not written" error)))
                     | Ok _ -> ()
                 with error ->
-                    send (Turn(Pipeline.Failed(Failures.ofException "a page was not written" error)))
+                    send (Turn(Shared.Failed(Failures.ofException "a page was not written" error)))
 
                 channel.Writer.Complete()
             }
@@ -80,5 +80,5 @@ let streamWith
     }
 
 /// `streamWith` for a run with no DM screen events.
-let stream (ctx: HttpContext) (run: (Pipeline.TurnEvent -> unit) -> Task<Result<Page, string>>) =
+let stream (ctx: HttpContext) (run: (Shared.TurnEvent -> unit) -> Task<Result<Page, string>>) =
     streamWith ctx (fun emit _ -> run emit)

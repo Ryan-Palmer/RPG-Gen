@@ -66,7 +66,7 @@ let tests =
               let! pages, failures, retries =
                   task {
                       use http = new HttpClient(handler)
-                      return! Runner.playOne (Pipeline.create http Llm.defaults) None scenario 1 ignore
+                      return! Runner.playOne (Shared.create http Llm.defaults) None scenario 1 ignore
                   }
 
               Expect.isEmpty pages "no pages"

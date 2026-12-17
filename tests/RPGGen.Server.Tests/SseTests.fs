@@ -28,7 +28,7 @@ let tests =
               // A turn that emits, then waits (ignoring cancellation, as a page append would) until told to finish.
               let streaming =
                   Sse.stream context (fun emit ->
-                      emit (Pipeline.Stage "narrating")
+                      emit (Shared.Stage "narrating")
                       started.TrySetResult() |> ignore
                       finish.Task)
 
@@ -49,7 +49,7 @@ let tests =
 
               do!
                   Sse.stream context (fun emit ->
-                      emit (Pipeline.Stage "rolling")
+                      emit (Shared.Stage "rolling")
                       Task.FromResult(Error "no model"))
 
               let text = Text.Encoding.UTF8.GetString(body.ToArray())

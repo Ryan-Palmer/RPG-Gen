@@ -1,6 +1,6 @@
 /// The DM's notebook on the server (#30, docs/design/dm-notebook.md). After a page is stored (and after its picture, its
 /// reading and its chronicle entry, so the plot step never runs beside FLUX.3 or the voice), the plot step moves the
-/// notebook on (Pipeline.plotStep) and the result is recorded in notebook.jsonl. It runs while the turn still holds the
+/// notebook on (PlotStep.plotStep) and the result is recorded in notebook.jsonl. It runs while the turn still holds the
 /// story's pen and the next turn waits for it (Pictures.settled), so the Resolver's note never depends on a race.
 /// Nothing is sent to the page: the notebook is the DM's. A step that fails never costs the page: the reason goes to
 /// the log, the notebook stays as it was, and the next page's step moves it on from there. A plotter that fails or runs
@@ -17,12 +17,12 @@ open RPGGen.Engine
 type Plotter = StoryHeader -> Page list -> Task<unit>
 
 /// How long one step may take (a few one-word questions and at most one plan), the server's own deadline. The plan
-/// has its own, shorter one inside the step (Pipeline.planDeadline, #191). Either one passing during the plan keeps
+/// has its own, shorter one inside the step (PlotStep.planDeadline, #191). Either one passing during the plan keeps
 /// the moved notebook; this one passing during the questions, before anything moved, fails the step.
 let deadline = TimeSpan.FromMinutes 3.0
 
 /// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
-let recorder (calls: Pipeline.Plotter) (root: Store.StoriesRoot) (log: string -> unit) : Plotter =
+let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string -> unit) : Plotter =
     fun header pages ->
         task {
             let number = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
@@ -32,7 +32,7 @@ let recorder (calls: Pipeline.Plotter) (root: Store.StoriesRoot) (log: string ->
                 use limit = new CancellationTokenSource(deadline)
                 // No WaitAsync here: the step keeps to the deadline itself and, once code has moved the notebook,
                 // returns it (#191) rather than throwing it away.
-                let! step = Pipeline.plotStep calls pages limit.Token
+                let! step = PlotStep.plotStep calls pages limit.Token
                 step.Problem |> Option.iter (fun problem -> trouble $"the plotter wrote nothing ({problem})")
 
                 match step.Notebook with

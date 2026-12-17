@@ -83,7 +83,7 @@ let tests =
         [ test "the Interpreter is never offered a target: its request names no against, even for a thing here" {
               let input = "Mira works her tools into the iron chest's lock."
               let slice = Prompts.stateSlice scene []
-              let schema, _ = Pipeline.interpretRequest scene slice input
+              let schema, _ = Interpret.interpretRequest scene slice input
               Expect.isFalse (schema.Contains "against") "no field"
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld scene)) "the request before #135"
           }
@@ -101,7 +101,7 @@ let tests =
               Expect.isFalse (ids |> List.contains "mira") "but not the actor"
 
               let schema =
-                  Schema.forType<Pipeline.TargetReply>
+                  Schema.forType<Shared.TargetReply>
                       { Schema.Ids.Empty with
                           Obstacles = ids @ [ Obstacles.noTarget ] }
 

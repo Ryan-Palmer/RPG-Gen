@@ -571,10 +571,10 @@ let forPlayers (page: Page) : Page =
             ) }
 
 /// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat left out.
-let eventForPlayers (event: Pipeline.TurnEvent) : Pipeline.TurnEvent =
+let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
-    | Pipeline.PageReady page -> Pipeline.PageReady(forPlayers page)
-    | Pipeline.Resolved(_, summary, rejected, shot) -> Pipeline.Resolved("", summary, rejected, shot)
+    | Shared.PageReady page -> Shared.PageReady(forPlayers page)
+    | Shared.Resolved(_, summary, rejected, shot) -> Shared.Resolved("", summary, rejected, shot)
     | other -> other
 
 /// Places the players have not found: never visited (`visited` holds here too), and every way to them hidden.

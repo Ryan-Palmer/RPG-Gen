@@ -884,7 +884,7 @@ let attackUser (world: World) (input: string) (action: PlannedAction) =
 
 /// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
 /// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,
-/// or none. Its answer is an id from a generated enum (`Pipeline.TargetReply`), so it cannot name anything that is not
+/// or none. Its answer is an id from a generated enum (`Shared.TargetReply`), so it cannot name anything that is not
 /// here. Code then keeps a thing's, way's or place's stored DC, or stores the Interpreter's; a person's or creature's
 /// DC is never stored.
 let targeter =

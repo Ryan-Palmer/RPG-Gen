@@ -1,6 +1,6 @@
 /// The rulings set (#181, docs/design/rulings-questions.md): frozen worlds and one fixed action per item, labelled
 /// with what code's ruling should do. Two arms on each item, both through the real Core rulings: the words (no
-/// answer, the rulings as before) and the question (`Pipeline.askRuling`'s answer; its words when the odds are not
+/// answer, the rulings as before) and the question (`SideQuestions.askRuling`'s answer; its words when the odds are not
 /// clear).
 module RPGGen.Eval.RulingsSet
 
@@ -162,10 +162,10 @@ let problems (items: Item list) =
         [ match ruled None item with
           | words when words.StartsWith "unscored" -> $"{item.Input}: {words}"
           | _ -> ()
-          if item.Ruling <> "cure" && (Pipeline.rulingQuestion world item.Action).IsNone then
+          if item.Ruling <> "cure" && (SideQuestions.rulingQuestion world item.Action).IsNone then
               $"{item.Input}: no question is asked" ])
 
-/// Every item, `repeats` times, in order (one model, parallel 1). `ask` is `Pipeline.askRuling` (or a stand-in).
+/// Every item, `repeats` times, in order (one model, parallel 1). `ask` is `SideQuestions.askRuling` (or a stand-in).
 let run
     (ask:
         World

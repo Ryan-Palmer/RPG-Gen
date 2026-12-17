@@ -1,5 +1,5 @@
 /// What writes pages: the real pipeline (model calls) or the fake engine (canned pages, no GPU).
-/// Both stream the same `Pipeline.TurnEvent`s, so the server's SSE, scribe and store paths are identical.
+/// Both stream the same `Shared.TurnEvent`s, so the server's SSE, scribe and store paths are identical.
 module RPGGen.Server.Backend
 
 open System.Threading
@@ -7,7 +7,7 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 
-type Emit = Pipeline.TurnEvent -> unit
+type Emit = Shared.TurnEvent -> unit
 
 /// A tale a new story can begin from (the library's "begin a new tale" cards).
 type Tale =
@@ -64,10 +64,10 @@ let private samples =
 /// The real pipeline against LM Studio, and its plot step's calls (#30: the DM's notebook, always on in play).
 let live () =
     let http = Cassette.httpClient Cassette.Live
-    let engine = Pipeline.create http Llm.defaults
+    let engine = Shared.create http Llm.defaults
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
-    let titler = Pipeline.titleChapter engine
+    let titler = TableCalls.titleChapter engine
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
       Opening =
@@ -79,8 +79,8 @@ let live () =
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'"))
       Turn = ChapterTitles.turn titler (Pipeline.turn engine)
-      Suggest = Pipeline.suggest engine
-      Ask = Pipeline.ask engine
-      RollWorld = Pipeline.rollWorld engine
-      Chronicle = Pipeline.chronicle engine },
-    Pipeline.plotter engine
+      Suggest = TableCalls.suggest engine
+      Ask = TableCalls.ask engine
+      RollWorld = TableCalls.rollWorld engine
+      Chronicle = TableCalls.chronicle engine },
+    PlotStep.plotter engine

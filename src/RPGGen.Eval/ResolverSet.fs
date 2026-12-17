@@ -25,13 +25,13 @@ type Outcome =
         Beat: string
         Ops: Op list
         FirstOps: Op list
-        SlipDropped: Op list // bludgeoning Damage the slip check dropped (Pipeline.Resolved.SlipDropped)
+        SlipDropped: Op list // bludgeoning Damage the slip check dropped (Resolve.Resolved.SlipDropped)
         Rejected: int
         Results: (string * bool) list // label -> correct
         Seconds: float
         /// The party-move questions asked (#182), first answer then repair; None in runs made before them.
-        MoveChecks: Pipeline.MoveCheck list option
-        /// The kept answer's party move was made by that question (Pipeline.Resolved.MoveMade); None in older runs.
+        MoveChecks: Settle.MoveCheck list option
+        /// The kept answer's party move was made by that question (Resolve.Resolved.MoveMade); None in older runs.
         MoveMade: bool option
         Error: string option
     }
@@ -126,7 +126,7 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
 
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
-    (engine: Pipeline.Engine)
+    (engine: Shared.Engine)
     (items: Item list)
     (repeats: int)
     (log: string -> unit)
@@ -148,7 +148,7 @@ let run
                 task {
                     try
                         return!
-                            Pipeline.resolveStep
+                            Resolve.resolveStep
                                 engine
                                 world
                                 mechanics
@@ -202,7 +202,7 @@ let run
     |> TaskSeq.toListAsync
 
 /// A saved Resolver run rescored with this build's code, no model (#133): each item's dice and actions are rolled
-/// again (`Mechanics.run`) and the saved kept answer's ops applied as the pipeline applies them (`Pipeline.attempt`,
+/// again (`Mechanics.run`) and the saved kept answer's ops applied as the pipeline applies them (`Resolve.attempt`,
 /// so this build's drops and code results count), then the labels scored. The page time is not saved, so it is taken
 /// as a few moments; the side questions' changes are already in the saved ops. Outcomes with an error are kept as
 /// they were. Returns each outcome with its rescored results.
@@ -231,7 +231,7 @@ let rescore (outcomes: Outcome list) =
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
-            let applied = Pipeline.attempt context world mechanics item.Input answer
+            let applied = Resolve.attempt context world mechanics item.Input answer
             let all = mechanics.Events @ applied.Events
             let asked = outcome.FirstOps @ applied.Resolution.Ops
 

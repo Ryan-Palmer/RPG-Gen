@@ -1,0 +1,374 @@
+/// The Resolver step: one answer, one repair pass, the rules applied, and the page's timings.
+module RPGGen.Engine.Resolve
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine.Shared
+open RPGGen.Engine.Settle
+
+let private resolve (engine: Engine) (world: World) (prompt: string) ct =
+    task {
+        let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+        let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
+        return result, raw, call
+    }
+
+/// One Resolver answer after the rest rule, applied to the world.
+type Attempt =
+    {
+        Resolution: Resolution
+        World: World
+        Events: Event list
+        Rejected: Rejection list // by the rules (Decide)
+        FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
+        ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
+        RuleDropped: Op list
+        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
+        PriceFixed: Op list
+    }
+
+/// Apply one answer: drop any bludgeoning Damage to
+/// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
+/// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
+/// not rule rejections, so the dropped ops are neither rejected nor requested. The page's time passes first (`Clock.pageTime`, #1: nothing on a
+/// rest page or in a fight), so conditions already running can end and one the page adds starts at its end. Then
+/// apply the rest.
+///
+/// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
+/// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
+/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+let attempt (context: Decide.Ctx) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+    let world, rested = mechanics.World, mechanics.Rested
+    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
+    let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
+    let priced, priceFixed = Rulings.fixPrices world input shaped
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
+    let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
+    let time = Clock.pageTime world rested raw.Time
+    let paid = Rulings.applyPaying context before (Evolve.fold world time) mechanics.Rolls ops
+    let lateDropped = paid.XpDropped |> List.map _.Op
+    let xpDropped = xpDropped @ paid.XpDropped
+
+    { Resolution =
+        { raw with
+            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
+      World = paid.World
+      Events = time @ paid.Events @ paid.OvercomeXp
+      Rejected = paid.Rejected
+      FallDropped = fallDropped |> List.map _.Op
+      ShapeDropped = shapeDropped |> List.map _.Op
+      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      PriceFixed = priceFixed }
+
+/// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
+/// valid answer); on a tie in accepted ops, fewer rejections wins.
+let better (first: Attempt) (repair: Attempt) =
+    let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
+
+    if
+        accepted repair > accepted first
+        || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
+    then
+        repair
+    else
+        first
+
+type Resolved =
+    {
+        Resolution: Resolution
+        World: World // after mechanics and the accepted ops
+        Events: Event list // the page's time and the accepted ops (mechanics events are in the Mechanics.Outcome)
+        Rejected: Rejection list
+        FallDropped: Op list // of the kept answer (Attempt.FallDropped)
+        ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
+        RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
+        PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
+        SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
+        /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
+        /// the harm); empty on other pages.
+        HarmDropped: Op list
+        /// On a round page, the kept answer's AwardXp ops, dropped (code awards the fight's XP); empty on other pages.
+        XpDropped: Op list
+        /// On a round page (#117), the kept answer's Prone on combatants who lost no contest, dropped (code owns Prone
+        /// in a fight: Combat.dropResolverProne); empty on other pages.
+        ProneDropped: Op list
+        Repaired: bool
+        FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
+        First: Attempt // the first answer applied
+        ResolveCall: Llm.CallRecord
+        RepairCall: Llm.CallRecord option // the repair call, if there was one (kept or not)
+        RepairSeconds: float
+        /// The side questions' calls (hostile check, quest check, slip check, move check), first answer and repair.
+        SettleCalls: Llm.CallRecord list
+        /// The party-move questions asked (#182), on the first answer and the repair, in that order.
+        MoveChecks: MoveCheck list
+        /// The kept answer's party move was made by the move question (#182).
+        MoveMade: bool
+    }
+
+/// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
+/// the page's, not the Resolver's (#115): it would read them as tries. The DM's notebook (#30) is on turn pages only
+/// and only when switched on: with it off (or nothing to say) the request is byte-identical.
+let private requestFor
+    (fight: Combat option)
+    (engine: Engine)
+    (world0: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (actions: PlannedAction list)
+    =
+    let slice1 = Prompts.stateSlice mechanics.World pages
+
+    let shownActions, shownRolls =
+        match fight with
+        | Some _ -> Mechanics.hideFallen world0 actions mechanics.Rolls
+        | None -> actions, mechanics.Rolls
+
+    let rollText = Prompts.rolls mechanics.World shownRolls
+    let mechanicsFacts = Prompts.facts world0 mechanics.World mechanics.Events
+
+    let note =
+        fight
+        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote world0 mechanics.World fight))
+        |> Option.defaultValue ""
+
+    let pacing =
+        match fight with
+        | Some _ -> ""
+        | None -> if engine.Notebook then Prompts.notebookNote world0 pages else ""
+
+    Prompts.resolveUser slice1 input shownActions rollText mechanicsFacts
+    + Prompts.questNote mechanics.World
+    + note
+    + pacing
+
+/// What the rules need to judge an answer.
+let private contextFor
+    (tier: XpAward)
+    (rng: Rng)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (actions: PlannedAction list)
+    : Decide.Ctx =
+    { Rng = rng
+      AttackedThisPage = mechanics.Attacked
+      // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
+      MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
+      // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
+      // The tier is the story's difficulty's (#154).
+      Budget = Decide.budgetFor tier pages }
+
+/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
+let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+    match fight with
+    | None -> resolution, ([], [], [])
+    | Some fight ->
+        let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
+        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
+        { resolution with Ops = kept }, (harm, xp, prone)
+
+/// The first answer's results as span tags.
+let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op list) =
+    span.Tag("rpggen.beat", first.Resolution.Beat)
+    span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
+    span.Tag("rpggen.rejected", Json.serialize first.Rejected)
+    span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
+    span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
+    span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
+    span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
+    span.Tag("rpggen.slipdropped", Json.serialize slipDropped)
+
+let private moved (check: MoveCheck option) = check |> Option.exists _.Moved
+
+/// The page's answer, once an attempt is kept.
+let private resolvedFrom
+    (raw1: Resolution)
+    (first: Attempt)
+    (resolveCall: Llm.CallRecord)
+    (kept: Attempt)
+    (repairCall: Llm.CallRecord option)
+    (slipDropped: Op list)
+    (settleCalls: Llm.CallRecord list)
+    (moveChecks: MoveCheck list, moveMade: bool)
+    (harm, xp, prone)
+    =
+    { Resolution = kept.Resolution
+      World = kept.World
+      Events = kept.Events
+      Rejected = kept.Rejected
+      FallDropped = kept.FallDropped
+      ShapeDropped = kept.ShapeDropped
+      RuleDropped = kept.RuleDropped
+      PriceFixed = kept.PriceFixed
+      SlipDropped = slipDropped
+      HarmDropped = harm
+      XpDropped = xp
+      ProneDropped = prone
+      Repaired = repairCall.IsSome
+      FirstOps = raw1.Ops
+      First = first
+      ResolveCall = resolveCall
+      RepairCall = repairCall
+      RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
+      SettleCalls = settleCalls
+      MoveChecks = moveChecks
+      MoveMade = moveMade }
+
+/// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
+let private repairStage
+    (fight: Combat option)
+    (engine: Engine)
+    (world0: World)
+    (mechanics: Mechanics.Outcome)
+    (actions: PlannedAction list)
+    (input: string)
+    (context: Decide.Ctx)
+    (prompt: string)
+    (first: Attempt)
+    (drops1: Op list * Op list * Op list)
+    (moveCheck1: MoveCheck option)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        emit (Stage "repairing")
+        use repairSpan = Telemetry.span "repair"
+
+        let! unsettledRepair, _, repairCall =
+            resolve engine mechanics.World (Prompts.repairUser prompt first.Rejected) ct
+
+        let! second, slipDropped2, moveCheck2, settleCalls2, drops2 =
+            match unsettledRepair with
+            | Ok repair ->
+                let undropped, drops = dropFight fight mechanics repair
+
+                settle engine mechanics.World actions input undropped ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
+            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
+
+        // A repair that fails keeps the first.
+        let kept =
+            match second with
+            | Ok repair -> better first (attempt context world0 mechanics input repair)
+            | Error _ -> first
+
+        let keptRepair = obj.ReferenceEquals(kept, first) |> not
+        repairSpan.Tag("rpggen.repair.kept", keptRepair)
+        repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
+        let drops = if keptRepair then drops2 else drops1
+        let moveMade = moved (if keptRepair then moveCheck2 else moveCheck1)
+        return kept, repairCall, slipDropped2, settleCalls2, moveCheck2, moveMade, drops
+    }
+
+/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `fight`: the
+/// fight a round page plays (#99), which adds the combat note and drops the answer's harm and XP (Combat.dropResolverOps)
+/// and Prone (Combat.dropResolverProne, #117)
+/// before the side questions; None on every other page, where nothing differs.
+let resolveWith
+    (fight: Combat option)
+    (tier: XpAward)
+    (engine: Engine)
+    (world0: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (actions: PlannedAction list)
+    (rng: Rng)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    taskResult {
+        emit (Stage "resolving")
+        use span = Telemetry.span "resolve"
+        let prompt = requestFor fight engine world0 mechanics pages input actions
+        let context = contextFor tier rng mechanics pages actions
+
+        let! unsettled, _, resolveCall = resolve engine mechanics.World prompt ct |> Task.map withExtras
+        let undropped1, drops1 = dropFight fight mechanics unsettled
+
+        let! raw1, slipDropped1, moveCheck1, settleCalls1 =
+            settle engine mechanics.World actions input undropped1 ct
+        // A dropped op does not call for a repair.
+        let first = attempt context world0 mechanics input raw1
+        tagFirst span first slipDropped1
+        let resolved = resolvedFrom raw1 first resolveCall
+
+        if first.Rejected.IsEmpty then
+            return resolved first None slipDropped1 settleCalls1 (Option.toList moveCheck1, moved moveCheck1) drops1
+        else
+            let! kept, repairCall, slipDropped2, settleCalls2, moveCheck2, moveMade, drops =
+                repairStage fight engine world0 mechanics actions input context prompt first drops1 moveCheck1 emit ct
+
+            return
+                resolved
+                    kept
+                    (Some repairCall)
+                    (slipDropped1 @ slipDropped2)
+                    (settleCalls1 @ settleCalls2)
+                    (Option.toList moveCheck1 @ Option.toList moveCheck2, moveMade)
+                    drops
+    }
+
+/// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
+/// worlds with forced dice.
+let resolveStep engine world0 mechanics pages input actions rng emit ct =
+    resolveWith None Encounter.defaultTier engine world0 mechanics pages input actions rng emit ct
+
+/// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
+/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187).
+let pageTimings
+    (interpretCall: Llm.CallRecord)
+    (extraCalls: Llm.CallRecord list)
+    (resolved: Resolved)
+    (narrateCall: Llm.CallRecord option)
+    (totalSeconds: float)
+    =
+    let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
+    let secondsOf name = byAgent name |> List.sumBy _.Seconds
+    let structured = interpretCall :: resolved.ResolveCall :: Option.toList resolved.RepairCall @ extraCalls
+
+    Map
+        [ "interpret", interpretCall.Seconds
+          "objects", secondsOf "objects"
+          "targets", secondsOf "targets"
+          "targetasked", float (byAgent "targets").Length
+          "ownercheck", secondsOf "ownercheck"
+          "rollcheck", secondsOf "rollcheck"
+          "restcheck", secondsOf "restcheck"
+          "rulingcheck", secondsOf "rulingcheck"
+          "restadded", float (byAgent "restadded").Length
+          "dckept", float (byAgent "dckept").Length
+          "dcchanged", float (byAgent "dcchanged").Length
+          "falldropped", float resolved.FallDropped.Length
+          "shapedropped", float resolved.ShapeDropped.Length
+          "ruledropped", float resolved.RuleDropped.Length
+          "pricefixed", float resolved.PriceFixed.Length
+          "resolve", resolved.ResolveCall.Seconds
+          "hostilecheck",
+          resolved.SettleCalls
+          |> List.filter (fun call -> call.Agent = "hostilecheck")
+          |> List.sumBy _.Seconds
+          "questcheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "questcheck") |> List.sumBy _.Seconds
+          "slipcheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
+          "slipdropped", float resolved.SlipDropped.Length
+          "movecheck",
+          resolved.SettleCalls
+          |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
+          |> List.sumBy _.Seconds
+          "movemade", (if resolved.MoveMade then 1.0 else 0.0)
+          "repair", resolved.RepairSeconds
+          "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
+          "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+          "resampled", structured |> List.filter _.Resampled |> List.length |> float
+          "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
+          "total", totalSeconds ]

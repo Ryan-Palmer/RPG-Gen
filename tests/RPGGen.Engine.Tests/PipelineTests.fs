@@ -34,13 +34,13 @@ let header: StoryHeader =
       Style = None
       Difficulty = None }
 
-let playAll () : Threading.Tasks.Task<Page list * Pipeline.TurnEvent list> =
+let playAll () : Threading.Tasks.Task<Page list * Shared.TurnEvent list> =
     task {
         use http = Cassette.httpClient (Cassette.Replay cassette)
-        let engine = Pipeline.create http Llm.defaults
+        let engine = Shared.create http Llm.defaults
         let ct = CancellationToken.None
         // The sink the pipeline emits into.
-        let events = ResizeArray<Pipeline.TurnEvent>()
+        let events = ResizeArray<Shared.TurnEvent>()
 
         let! opening = Pipeline.opening engine Samples.compass events.Add ct
         let first = Expect.wantOk opening "the opening replays"
@@ -93,7 +93,7 @@ let tests =
               Expect.exists
                   events
                   (function
-                  | Pipeline.NarrationDelta _ -> true
+                  | Shared.NarrationDelta _ -> true
                   | _ -> false)
                   "narration streams"
           }
@@ -139,11 +139,11 @@ let tests =
           testTask "a refused slash command fails the turn with its reason and calls no model" {
               let counting = new CountingHandler(new Cassette.Handler(Cassette.Replay cassette))
               let http = new HttpClient(counting)
-              let engine = Pipeline.create http Llm.defaults
+              let engine = Shared.create http Llm.defaults
               let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
               let first = Expect.wantOk opening "the opening replays"
               let callsBefore = counting.Requests
-              let events = ResizeArray<Pipeline.TurnEvent>()
+              let events = ResizeArray<Shared.TurnEvent>()
 
               for input, reason in
                   [ "/go north", "there is no way north from here"
@@ -160,14 +160,14 @@ let tests =
               Expect.isFalse
                   (events
                    |> Seq.exists (function
-                       | Pipeline.PageReady _ -> true
+                       | Shared.PageReady _ -> true
                        | _ -> false))
                   "no page"
 
               Expect.isFalse
                   (events
                    |> Seq.exists (function
-                       | Pipeline.Stage "interpreting" -> true
+                       | Shared.Stage "interpreting" -> true
                        | _ -> false))
                   "no interpreting"
 

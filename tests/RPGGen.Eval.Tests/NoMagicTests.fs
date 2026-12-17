@@ -35,7 +35,12 @@ let tests =
               let input = "Hilde punches through the rune door with her bare fist."
 
               let answered =
-                  (Pipeline.noMagicCheck odds world input [ act "hilde" "punches the door" door ] CancellationToken.None)
+                  (SideQuestions.noMagicCheck
+                      odds
+                      world
+                      input
+                      [ act "hilde" "punches the door" door ]
+                      CancellationToken.None)
                       .Result
 
               Expect.equal
@@ -60,7 +65,7 @@ let tests =
                     act "pip" "Pip shoots" (Attack(CharacterId "goblin-lookout", None)) ]
 
               let answered =
-                  (Pipeline.noMagicCheck
+                  (SideQuestions.noMagicCheck
                       odds
                       world
                       "Hilde shoves the door while Pip watches and shoots."

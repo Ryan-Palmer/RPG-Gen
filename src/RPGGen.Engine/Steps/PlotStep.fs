@@ -1,0 +1,211 @@
+/// The plot step (#30): the DM plans between pages.
+module RPGGen.Engine.PlotStep
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine.Shared
+
+// ---------- The plot step (#30, docs/design/dm-notebook.md §3) ----------
+
+/// The plot step's model calls, so a fake can stand in for them (the server's fake engine, the tests).
+type Plotter =
+    {
+        /// A yes/no side question about the page just written: the agent's name, the rule, and the question for an
+        /// option order. The odds in each order (Prompts.yesNoOrders); None where there were none.
+        Odds:
+            string
+                -> string
+                -> (string list -> string)
+                -> CancellationToken
+                -> Threading.Tasks.Task<Map<string, float> option list>
+        /// The plotter's whole plan for a world, from Prompts.plotUser.
+        Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
+        /// The plotter's next scene alone, from Prompts.plotUser.
+        Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
+    }
+
+/// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
+let plotter (engine: Engine) : Plotter =
+    { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
+      Plan =
+        fun world prompt ct ->
+            task {
+                use span = Telemetry.span "plot"
+                let! result, _, _ = Llm.runJson<Plot.Plan> engine.Plotter "plan" (Schema.plan world) prompt ct
+                return result |> Result.mapError firstLine
+            }
+      Scene =
+        fun prompt ct ->
+            task {
+                use span = Telemetry.span "plot"
+                let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
+                return result |> Result.mapError firstLine
+            } }
+
+/// What the plot step did after a page.
+type PlotStep =
+    {
+        /// The notebook to record after the page; None when nothing changed.
+        Notebook: DmNotebook option
+        /// Why the plotter wrote nothing, when it was asked and failed (it is asked again after the next page).
+        Problem: string option
+    }
+
+/// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
+/// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
+///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
+///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
+/// 2. Code moves the notebook (Notebook.advance): no model, no dice.
+/// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
+///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
+///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
+///    it is still recorded. So does one that is slow (#191): the plan call has its own `planDeadline`, and when that
+///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
+/// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// any other. `ct` cancels the step only during the questions, before code has moved anything.
+let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
+    task {
+        match List.tryLast pages with
+        | None -> return { Notebook = None; Problem = None }
+        | Some last ->
+            let world = Evolve.ofPages pages
+            let before = world.Notebook
+
+            let ask accepted agent rule question =
+                task {
+                    try
+                        // A model that ignores its token is left behind too: the caller's deadline holds.
+                        let! odds = (calls.Odds agent rule question ct).WaitAsync ct
+                        return accepted odds
+                    with
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
+                    | _ -> return false
+                }
+
+            let! advanced =
+                if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
+                    Threading.Tasks.Task.FromResult before
+                else
+                    task {
+                        // What the Resolver was shown when it wrote the page: the world before it.
+                        let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+
+                        let! sceneAnswered =
+                            match before.Scene with
+                            | Some scene ->
+                                ask
+                                    Notebook.yes
+                                    "scenecheck"
+                                    Prompts.sceneRule
+                                    (Prompts.sceneQuestion scene last.Input last.Beat)
+                            | None -> Threading.Tasks.Task.FromResult false
+
+                        let! found =
+                            Notebook.cluesOnOffer shown last.Number
+                            |> inOrder (fun (place, clue) ->
+                                task {
+                                    let! got =
+                                        ask
+                                            Notebook.yes
+                                            "cluecheck"
+                                            Prompts.clueRule
+                                            (Prompts.clueQuestion clue last.Input last.Beat)
+
+                                    return if got then Some place else None
+                                })
+
+                        let! hindered =
+                            Notebook.runningClocks before
+                            |> inOrder (fun (index, clock) ->
+                                task {
+                                    let! setBack =
+                                        ask
+                                            Notebook.hindered
+                                            "hindercheck"
+                                            Prompts.hinderRule
+                                            (Prompts.hinderQuestion clock last.Input last.Beat)
+
+                                    return if setBack then Some index else None
+                                })
+
+                        return
+                            Notebook.advance
+                                pages
+                                { SceneAnswered = sceneAnswered
+                                  Found = List.choose id found
+                                  Hindered = List.choose id hindered }
+                    }
+
+            let wanted = Notebook.needs advanced
+
+            let! planned, problem =
+                if not wanted.Any then
+                    Threading.Tasks.Task.FromResult(advanced, None)
+                else
+                    task {
+                        // Every question that the story has closed (#201), the newest first. A draft that repeats one
+                        // is dropped (Notebook.merge). While there is no scene the plotter is told the newest: on the
+                        // page that closed it, and on later pages if its draft was dropped or the plotter failed.
+                        let closed = Notebook.closedQuestions pages advanced
+                        let lastScene = if advanced.Scene.IsNone then List.tryHead closed else None
+
+                        let prompt =
+                            Prompts.plotUser (Evolve.fold world [ NotebookUpdated advanced ]) pages wanted lastScene
+
+                        let! plan =
+                            task {
+                                // The plan's own deadline (#191), inside the caller's: a plotter that never answers
+                                // (even one that ignores its token) is left behind, and the moved notebook is kept.
+                                // The caller's deadline passing here keeps it too: code has already moved it.
+                                use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                                limit.CancelAfter planDeadline
+
+                                try
+                                    let call =
+                                        if wanted.Secret || wanted.Clock then
+                                            calls.Plan world prompt limit.Token
+                                        else
+                                            task {
+                                                let! next = calls.Scene prompt limit.Token
+
+                                                return
+                                                    next
+                                                    |> Result.map (fun (next: Plot.NextScene) ->
+                                                        ({ Secrets = []
+                                                           Clocks = []
+                                                           Scene = next.Scene }
+                                                        : Plot.Plan))
+                                            }
+
+                                    return! call.WaitAsync limit.Token
+                                with
+                                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                                    return Error "the step was cancelled during the plan"
+                                | :? OperationCanceledException when limit.IsCancellationRequested ->
+                                    return Error $"no plan within {planDeadline.TotalSeconds} s"
+                                | error -> return Error $"transport: {error.Message}"
+                            }
+
+                        match plan with
+                        | Ok plan -> return Notebook.merge world last.Number wanted closed plan advanced, None
+                        | Error error -> return advanced, Some error
+                    }
+
+            return
+                { Notebook = (if planned = before then None else Some planned)
+                  Problem = problem }
+    }
+
+/// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step
+/// (Plots.deadline, 3 minutes), so a slow plotter still leaves time to record the moved notebook. Plot steps take
+/// p95 2.6 s (docs/design/dm-notebook.md).
+let private planDeadline = TimeSpan.FromMinutes 1.0
+
+/// The plot step with the plotter's usual deadline (`planDeadline`).
+let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct

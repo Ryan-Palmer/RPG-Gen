@@ -35,7 +35,7 @@ type Question =
     /// The second question's words: the places made, then NEW. Asked only when there is a place made.
     member question.WhereWords = (question.Created |> List.map fst) @ [ somewhereNew ]
 
-/// A new place for NEW, from its own small call (Pipeline.newPlace). Code adds the connection and the entering.
+/// A new place for NEW, from its own small call (Settle.newPlace). Code adds the connection and the entering.
 type Sketch =
     { Name: string
       Description: string

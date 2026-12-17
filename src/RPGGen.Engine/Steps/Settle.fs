@@ -1,0 +1,245 @@
+/// The side questions on a Resolver answer: the hostile, quest, slip and party-move checks.
+module RPGGen.Engine.Settle
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine.Shared
+
+
+/// The hostile check (Core/Hostility.fs): on a calm page, each character the Resolver creates Hostile is asked
+/// about from the beat; a confident NOT makes them Indifferent. Any failure keeps them Hostile.
+let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolution: Resolution) ct =
+    task {
+        if not (Hostility.calm actions) then
+            return resolution, []
+        else
+            let! settled =
+                resolution.Ops
+                |> inOrder (fun op ->
+                    task {
+                        match Hostility.createdHostile op with
+                        | None -> return op, []
+                        | Some created ->
+                            let! answers =
+                                Prompts.hostileOrders
+                                |> inOrder (fun order ->
+                                    askOdds
+                                        engine
+                                        "hostilecheck"
+                                        Prompts.hostileRule
+                                        (Prompts.hostileQuestion created.Name created.Concept resolution.Beat order)
+                                        [ "ENEMY"; "NOT" ]
+                                        ct)
+
+                            let calls = answers |> List.map snd
+
+                            return
+                                (if Hostility.notEnemy (answers |> List.map fst) then Hostility.calmDown op else op),
+                                calls
+                    })
+
+            return
+                { resolution with
+                    Ops = settled |> List.map fst },
+                settled |> List.collect snd
+    }
+
+/// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
+/// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). Any failure,
+/// or a quest the world does not hold, lets the completion stand (Decide judges it as before).
+let private settleQuests (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let! settled =
+            resolution.Ops
+            |> inOrder (fun op ->
+                task {
+                    match Completion.completes op |> Option.bind (fun (quest, _) -> World.tryQuest quest world) with
+                    | None -> return op, []
+                    | Some quest ->
+                        let! answers =
+                            Prompts.questOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "questcheck"
+                                    Prompts.questRule
+                                    (Prompts.questQuestion quest.Goal input resolution.Beat order)
+                                    [ "YES"; "NO" ]
+                                    ct)
+
+                        let calls = answers |> List.map snd
+
+                        return
+                            (if Completion.notMet (answers |> List.map fst) then Completion.keepOpen op else op), calls
+                })
+
+        return
+            { resolution with
+                Ops = settled |> List.map fst },
+            settled |> List.collect snd
+    }
+
+/// The slip check (Core/Slips.fs): for each bludgeoning Damage on someone no damaging Fall covers, ask how they were
+/// hurt from the player's words and the beat; a confident SLIP drops the op. Returns the answer without the dropped
+/// ops, and the dropped ops. Any failure keeps the Damage.
+let private settleSlips (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let askedAbout = Slips.askedAbout resolution.Ops
+
+        let! settled =
+            resolution.Ops
+            |> inOrder (fun op ->
+                task {
+                    match askedAbout op with
+                    | None -> return op, true, []
+                    | Some who ->
+                        let name =
+                            world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+
+                        let! answers =
+                            Prompts.slipOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "slipcheck"
+                                    Prompts.slipRule
+                                    (Prompts.slipQuestion name (Some input) resolution.Beat order)
+                                    Slips.answers
+                                    ct)
+
+                        return op, not (Slips.onlySlipped (answers |> List.map fst)), answers |> List.map snd
+                })
+
+        let kept, dropped = settled |> List.partition (fun (_, keep, _) -> keep)
+        let ops (entries: (Op * bool * Llm.CallRecord list) list) = entries |> List.map (fun (op, _, _) -> op)
+        return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
+    }
+
+/// The party-move questions as asked (#182): the first question's words and odds in each order (Prompts.moveOrders;
+/// None where there were none), the gone question's odds and the where question's when they were asked, what code
+/// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
+/// hold the one left question (YES: left) in Words and Odds, and no GoneOdds.
+type MoveCheck =
+    { Words: string list
+      Odds: Map<string, float> option list
+      GoneOdds: Map<string, float> option list option
+      WhereWords: string list option
+      WhereOdds: Map<string, float> option list option
+      Choice: string
+      Moved: bool }
+
+/// The new place for a NEW answer (#182): one small JSON call on the Resolver's agent, made a CreateLocation that
+/// enters by code (PartyMove.newPlace). None when the call fails or the sketch would be refused.
+let private newPlace (engine: Engine) (here: Location) (input: string) (beat: string) ct =
+    task {
+        try
+            let! result, _, call =
+                Llm.runJson<PartyMove.Sketch>
+                    engine.Resolver
+                    "newplace"
+                    Schema.newPlace
+                    (Prompts.newPlaceUser here input beat)
+                    ct
+
+            return result |> Result.toOption |> Option.bind PartyMove.newPlace, [ { call with Agent = "newplace" } ]
+        with
+        | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
+        | _ -> return None, []
+    }
+
+/// One party-move question in both option orders (Prompts.moveOrders): each order's odds and call. Public for the move
+/// set's probe.
+let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
+    Prompts.moveOrders words
+    |> inOrder (fun order -> askOdds engine agent Prompts.moveRule (prompt order) words ct)
+
+/// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
+/// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
+/// the calls. Public for the move set (Eval MoveSet), so it measures this code.
+let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+    task {
+        let ask agent words prompt = moveOdds engine agent words prompt ct
+
+        let! stillAnswers = ask "movecheck" PartyMove.stillWords (Prompts.stillHereQuestion hereName input beat)
+        let stillOdds = stillAnswers |> List.map fst
+
+        let! goneAnswers =
+            if PartyMove.allAway stillOdds then
+                ask "movecheck" PartyMove.goneWords (Prompts.goneQuestion hereName input beat)
+            else
+                Threading.Tasks.Task.FromResult []
+
+        let goneOdds = goneAnswers |> List.map fst
+        let hasLeft = PartyMove.left stillOdds goneOdds
+
+        let! whereAnswers =
+            if hasLeft && not question.Created.IsEmpty then
+                ask "movecheck" question.WhereWords (Prompts.whereQuestion hereName input beat question)
+            else
+                Threading.Tasks.Task.FromResult []
+
+        let whereOdds = whereAnswers |> List.map fst
+        let choice = PartyMove.choose question hasLeft whereOdds
+
+        let check =
+            { Words = PartyMove.stillWords
+              Odds = stillOdds
+              GoneOdds = if goneAnswers.IsEmpty then None else Some goneOdds
+              WhereWords = if whereAnswers.IsEmpty then None else Some question.WhereWords
+              WhereOdds = if whereAnswers.IsEmpty then None else Some whereOdds
+              Choice =
+                match choice with
+                | PartyMove.Stay -> "STAY"
+                | PartyMove.GoNew -> PartyMove.somewhereNew
+                | PartyMove.Enter name -> $"ENTER {name}"
+              Moved = false }
+
+        return
+            choice,
+            check,
+            (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
+    }
+
+/// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
+/// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
+/// check as asked (None when not asked) and the calls. Any failure changes nothing.
+let private settleMove (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        match PartyMove.question world resolution.Ops with
+        | None -> return resolution, None, []
+        | Some question ->
+            let here = world.Locations.TryFind question.Here
+            let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
+            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
+
+            let! made, placeCalls =
+                match choice, here with
+                | PartyMove.GoNew, Some place -> newPlace engine place input resolution.Beat ct
+                | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+            let rewritten = PartyMove.rewrite world resolution.Ops choice made
+
+            return
+                (match rewritten with
+                 | Some ops -> { resolution with Ops = ops }
+                 | None -> resolution),
+                Some { check with Moved = rewritten.IsSome },
+                calls @ placeCalls
+    }
+
+/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, then the
+/// party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// and the side questions' calls.
+let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
+    task {
+        let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
+        let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
+        let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
+        let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSlips ct
+        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ moveCalls
+    }

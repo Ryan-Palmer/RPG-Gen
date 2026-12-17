@@ -132,12 +132,12 @@ let byName: Chooser =
               Answered = false
               Seconds = 0.0 }
 
-/// The cast choice (#183, Pipeline.castChoice): `odds` asks one yes/no question in both orders
-/// (Pipeline.castOdds, or a fake).
+/// The cast choice (#183, SideQuestions.castChoice): `odds` asks one yes/no question in both orders
+/// (SideQuestions.castOdds, or a fake).
 let asking odds : Chooser =
     fun world shot ->
         task {
-            let! chosen, seconds = Pipeline.castChoice odds world shot Threading.CancellationToken.None
+            let! chosen, seconds = SideQuestions.castChoice odds world shot Threading.CancellationToken.None
 
             return
                 { Cast = Illustrate.cast world shot chosen

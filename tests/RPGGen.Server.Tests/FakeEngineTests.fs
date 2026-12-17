@@ -14,28 +14,28 @@ let private instant = FakeEngine.create Fixture.story.Header.Title canned 0.0
 /// Run one backend call and return its outcome with every event it emitted, in order.
 let private record (run: Backend.Emit -> CancellationToken -> System.Threading.Tasks.Task<Result<Page, string>>) =
     task {
-        let events = ConcurrentQueue<Pipeline.TurnEvent>()
+        let events = ConcurrentQueue<Shared.TurnEvent>()
         let! outcome = run events.Enqueue CancellationToken.None
         return outcome, List.ofSeq events
     }
 
 /// The event's shape without its payload, e.g. "Stage narrating" or "NarrationDelta".
-let private shape (event: Pipeline.TurnEvent) =
+let private shape (event: Shared.TurnEvent) =
     match event with
-    | Pipeline.Stage name -> $"Stage {name}"
-    | Pipeline.Interpreted _ -> "Interpreted"
-    | Pipeline.Rolled _ -> "Rolled"
-    | Pipeline.Resolved _ -> "Resolved"
-    | Pipeline.NarrationDelta _ -> "NarrationDelta"
-    | Pipeline.PageReady _ -> "PageReady"
-    | Pipeline.PictureReady _ -> "PictureReady"
-    | Pipeline.ChronicleReady _ -> "ChronicleReady"
-    | Pipeline.Failed _ -> "Failed"
+    | Shared.Stage name -> $"Stage {name}"
+    | Shared.Interpreted _ -> "Interpreted"
+    | Shared.Rolled _ -> "Rolled"
+    | Shared.Resolved _ -> "Resolved"
+    | Shared.NarrationDelta _ -> "NarrationDelta"
+    | Shared.PageReady _ -> "PageReady"
+    | Shared.PictureReady _ -> "PictureReady"
+    | Shared.ChronicleReady _ -> "ChronicleReady"
+    | Shared.Failed _ -> "Failed"
 
-let private narration (events: Pipeline.TurnEvent list) =
+let private narration (events: Shared.TurnEvent list) =
     events
     |> List.choose (function
-        | Pipeline.NarrationDelta text -> Some text
+        | Shared.NarrationDelta text -> Some text
         | _ -> None)
     |> String.concat ""
 
@@ -89,7 +89,7 @@ let tests =
               Expect.equal page.Number 1 "numbered after the story so far"
               Expect.equal page.Input "We walk to the landing." "carries what the player typed"
               Expect.equal page.Events canned[1].Events "replays the canned page's events"
-              Expect.equal (List.last events) (Pipeline.PageReady page) "ends with the page"
+              Expect.equal (List.last events) (Shared.PageReady page) "ends with the page"
           }
 
           testTask "an opening streams narration then the canned opening page" {

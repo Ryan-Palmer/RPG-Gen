@@ -96,7 +96,7 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
         | Error error -> problem 404 error next ctx
 
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
-let private forPlayers (emit: Pipeline.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
+let private forPlayers (emit: Shared.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
 
 /// The request asks for the DM screen's events on its stream (#212: `?screen=1`, sent while the tab is open).
 let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToString() = "1"
@@ -106,14 +106,14 @@ let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToStri
 let private forPlayersAndScreen
     (watched: bool)
     (before: Page list)
-    (emit: Pipeline.TurnEvent -> unit)
+    (emit: Shared.TurnEvent -> unit)
     (show: DmScreen.Screen -> unit)
-    (event: Pipeline.TurnEvent)
+    (event: Shared.TurnEvent)
     =
     forPlayers emit event
 
     match event with
-    | Pipeline.PageReady page when watched -> show (DmScreen.PageShown(DmScreen.ofPage (Evolve.ofPages before) page []))
+    | Shared.PageReady page when watched -> show (DmScreen.PageShown(DmScreen.ofPage (Evolve.ofPages before) page []))
     | _ -> ()
 
 /// Run a turn or an opening under the DM screen's root span (DmScreen.underPage), its calls sent to `show` if watched.

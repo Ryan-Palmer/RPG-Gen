@@ -341,7 +341,7 @@ let replayed =
                               Path.Combine(Program.repoRoot, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")
 
                           use http = Cassette.httpClient (Cassette.Replay cassette)
-                          let engine = Pipeline.create http Llm.defaults
+                          let engine = Shared.create http Llm.defaults
                           let ct = Threading.CancellationToken.None
 
                           let! opening =

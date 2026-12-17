@@ -179,7 +179,11 @@ let tests =
                   let before = tiebreaks.Count
 
                   let! chosen, _ =
-                      Pipeline.castChoice (oddsFor case) case.World case.Shot System.Threading.CancellationToken.None
+                      SideQuestions.castChoice
+                          (oddsFor case)
+                          case.World
+                          case.Shot
+                          System.Threading.CancellationToken.None
 
                   let disputed = case.Outside |> List.filter (fun character -> not (List.contains character.Id named))
 
@@ -216,7 +220,8 @@ let tests =
                   }
 
               for case in cases do
-                  let! chosen, _ = Pipeline.castChoice odds case.World case.Shot System.Threading.CancellationToken.None
+                  let! chosen, _ =
+                      SideQuestions.castChoice odds case.World case.Shot System.Threading.CancellationToken.None
 
                   Expect.equal chosen (Some(case.Outside |> List.map _.Id)) (PictureCast.key case.Item)
           }

@@ -105,7 +105,7 @@ let tests =
                       Characters = bellFight.Characters.Change(fenn, Option.map (fun fenn -> { fenn with Life = Down })) }
 
               let ids, _, prompt =
-                  Pipeline.ordersRequest fenceless (combat fenceless) "" "Ysolde casts a spell on Fenn."
+                  Interpret.ordersRequest fenceless (combat fenceless) "" "Ysolde casts a spell on Fenn."
 
               Expect.equal ids.Spells (known bell ysolde |> List.sort) "Fenn is down"
               Expect.equal ids.Fighters [ "fenn"; "bandit"; "ysolde" ] "the downed may be healed"
@@ -121,19 +121,19 @@ let tests =
 
           test "words that ask for no magic get the request as before casts" {
               let input = "Ysolde bows to the harbourmaster and asks about the missing bell."
-              let schema, prompt = Pipeline.interpretRequest bell "SLICE" input
+              let schema, prompt = Interpret.interpretRequest bell "SLICE" input
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld bell)) "no Cast"
               Expect.isFalse (schema.Contains "\"Cast\"") "no Cast case"
               Expect.equal prompt (Prompts.interpretUser "SLICE" input) "no spell note"
 
-              let ids, orders, ordersPrompt = Pipeline.ordersRequest bellFight (combat bellFight) "SLICE" input
+              let ids, orders, ordersPrompt = Interpret.ordersRequest bellFight (combat bellFight) "SLICE" input
               Expect.isEmpty ids.Spells "no spells in a fight"
               Expect.isFalse (orders.Contains "\"Cast\"") "no Cast order"
               Expect.isFalse (ordersPrompt.Contains "SPELLS:") "no spell note in a fight"
           }
 
           test "words that ask for a caster's spell offer that caster's spells only" {
-              let schema, prompt = Pipeline.interpretRequest bell "SLICE" "Fenn flicks a firebolt at the bandit."
+              let schema, prompt = Interpret.interpretRequest bell "SLICE" "Fenn flicks a firebolt at the bandit."
               Expect.stringContains schema "\"Cast\"" "Cast offered"
               Expect.stringContains prompt "- Fenn:" "Fenn's note"
               Expect.isFalse (prompt.Contains "- Ysolde:") "not Ysolde's"

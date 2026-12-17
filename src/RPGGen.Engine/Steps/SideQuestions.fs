@@ -1,0 +1,384 @@
+/// The side questions asked beside a page: the no-magic check, the picture cast, rulings, objects, target and attack.
+module RPGGen.Engine.SideQuestions
+
+open System
+open System.Diagnostics
+open System.Net.Http
+open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine.Shared
+
+/// (Mundane.settle), with the odds in each order; None for an action not asked.
+let noMagicCheck
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let rule = Prompts.noMagicRule world.Bible.Magic
+
+    actions
+    |> inOrder (fun action ->
+        task {
+            if Mundane.asked input action then
+                let text = if actions.Length = 1 then input else action.Intent
+                let! answers = odds rule (Prompts.noMagicQuestion text) ct
+
+                let name =
+                    world.Characters.TryFind action.Actor
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Id.character action.Actor)
+
+                return Mundane.settle name action answers, Some answers
+            else
+                return action, None
+        })
+
+/// The no-magic question against the engine's model.
+let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "magiccheck" rule question ct
+
+/// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
+/// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
+/// The chosen ids (Illustrate.chosenFrom; None when some odds are missing) and the seconds taken. Nobody to ask: no
+/// call, Some [].
+let private castQuestion
+    (odds:
+        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (world: World)
+    (shot: string)
+    (ct: CancellationToken)
+    =
+    task {
+        let clock = Diagnostics.Stopwatch.StartNew()
+
+        let! answers =
+            Illustrate.outsideParty world
+            |> inOrder (fun character ->
+                task {
+                    let! answers =
+                        odds
+                            Prompts.castRule
+                            (Prompts.castQuestion character.Name (Illustrate.looks character) shot)
+                            ct
+
+                    return character.Id, answers
+                })
+
+        return Illustrate.chosenFrom answers, clock.Elapsed.TotalSeconds
+    }
+
+/// The cast question against the engine's model.
+let castOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "castcheck" rule question ct
+
+/// The tiebreak (#183): for each person the question and the name match disagree on, the tiebreak question in both
+/// orders, with everyone else present listed. A person is chosen on a mean YES share of at least 0.5; with no answer
+/// the question's answer stands.
+let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list) (disputed: Character list) ct =
+    disputed
+    |> inOrder (fun (character: Character) ->
+        task {
+            let others =
+                World.present world
+                |> List.filter (fun other -> other.Id <> character.Id)
+                |> List.map (fun other -> other.Name, Illustrate.looks other)
+
+            let! answers =
+                odds
+                    Prompts.castTiebreakRule
+                    (Prompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
+                    ct
+
+            return
+                match Illustrate.chosenFrom [ character.Id, answers ] with
+                | Some chosen -> character.Id, not chosen.IsEmpty
+                | None -> character.Id, List.contains character.Id asked
+        })
+
+/// The picture's cast choice (#183): the cast question, then the name match (Illustrate.namedOutside), and where the
+/// two disagree on a person the tiebreak question decides (Prompts.castTiebreakQuestion; docs/design/picture-cast.md
+/// section 6). None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak
+/// included.
+let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
+    task {
+        let clock = Diagnostics.Stopwatch.StartNew()
+        let! asked, _ = castQuestion odds world shot ct
+        let named = Illustrate.namedOutside world shot
+
+        let! chosen =
+            match asked with
+            | None -> Threading.Tasks.Task.FromResult None
+            | Some ids ->
+                let agreed = ids |> List.filter (fun id -> List.contains id named)
+
+                task {
+                    let disputed =
+                        Illustrate.outsideParty world
+                        |> List.filter (fun character ->
+                            List.contains character.Id ids <> List.contains character.Id named)
+
+                    let! decided = tiebreak odds world shot ids disputed ct
+                    let kept = decided |> List.filter snd |> List.map fst
+
+                    return
+                        Illustrate.outsideParty world
+                        |> List.map _.Id
+                        |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
+                        |> Some
+                }
+
+        return chosen, clock.Elapsed.TotalSeconds
+    }
+
+/// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
+/// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
+/// Medicine check with two or more dying here. Its rule, its options, its wording for an option order, and how its
+/// odds (one per order) read as an answer. Lay on Hands on someone Poisoned is not asked: the words decide cure or
+/// heal.
+let rulingQuestion (world: World) (action: PlannedAction) =
+    match Rulings.contestAsked world action, Rulings.drinkAsked world action, Rulings.tendAsked world action with
+    | Some(actor, loser), _, _ ->
+        Some(
+            Prompts.contestRule,
+            Prompts.contestOptions actor.Name loser.Name,
+            Prompts.contestQuestion action.Intent actor.Name loser.Name,
+            Rulings.contestVerdict >> Option.map ContestAnswer
+        )
+    | _, Some(actor, potion), _ ->
+        Some(
+            Prompts.drinkRule,
+            Prompts.drinkOptions actor.Name potion.Name,
+            Prompts.drinkQuestion action.Intent actor.Name potion.Name,
+            Rulings.drinkVerdict >> Option.map DrinkAnswer
+        )
+    | _, _, Some(healer, dying, words) ->
+        Some(
+            Prompts.tendRule,
+            Prompts.tendOptions dying words,
+            Prompts.tendQuestion action.Intent healer.Name,
+            Rulings.tendVerdict words >> Option.map TendAnswer
+        )
+    | _ -> None
+
+/// One ruling question asked (#181): the odds in each option order ("rulingcheck", Rulings verdicts), the answer if
+/// they are clear in both, and the calls. None when no ruling reads this action.
+let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match rulingQuestion world action with
+        | None -> return None
+        | Some(rule, options, wording, read) ->
+            let! answers =
+                Prompts.rulingOrders options
+                |> inOrder (fun order -> askOdds engine "rulingcheck" rule (wording order) (List.map fst options) ct)
+
+            let odds = answers |> List.map fst
+            return Some(odds, read odds, answers |> List.map snd)
+    }
+
+/// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
+/// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
+/// Returns the answers and the calls.
+let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let! asked =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    let! found = askRuling engine world action ct
+
+                    return
+                        match found with
+                        | None -> None, []
+                        | Some(_, answer, calls) ->
+                            answer |> Option.map (fun answer -> (action.Actor, action.Intent), answer), calls
+                })
+
+        let answers: RulingAnswers = asked |> List.choose fst |> Map.ofList
+        return answers, asked |> List.collect snd
+    }
+
+/// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
+/// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
+/// actions and the calls (the copier, then the owner questions).
+let checkObjects (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
+
+        let! copied, objectsCall =
+            if open'.IsEmpty || not (Objects.mayCue input) then
+                Threading.Tasks.Task.FromResult(Map.empty, None)
+            else
+                task {
+                    use copySpan = Telemetry.span "objects"
+                    let schema = Schema.forType<CopiedObjects>(Schema.Ids.ofWorld world)
+
+                    let! copyResult, _, copyCall =
+                        Llm.runJson<CopiedObjects>
+                            engine.ObjectCopier
+                            "CopiedObjects"
+                            schema
+                            (Prompts.objectsUser world input open')
+                            ct
+
+                    // A failed copy never refuses anything.
+                    let words =
+                        match copyResult with
+                        | Ok reply ->
+                            reply.Objects |> List.rev |> List.map (fun copy -> copy.Actor, copy.Words) |> Map.ofList
+                        | Error _ -> Map.empty
+
+                    copySpan.Tag(
+                        "rpggen.objects",
+                        words
+                        |> Map.toList
+                        |> List.map (fun (actor, said) -> $"{Id.character actor}: {said}")
+                        |> String.concat "; "
+                    )
+
+                    return words, Some copyCall
+                }
+
+        let odds agent rule question answers = askOdds engine agent rule question answers ct
+
+        // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
+        // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
+        // Every other copy is checked as before. Any failure keeps the check.
+        let! owners =
+            copied
+            |> Map.toList
+            |> List.filter (fun (actor, words) -> Objects.otherOwnerNamed world actor input words)
+            |> inOrder (fun (actor, words) ->
+                task {
+                    let! answers =
+                        Prompts.ownerOrders
+                        |> inOrder (fun order ->
+                            odds
+                                "ownercheck"
+                                Prompts.ownerRule
+                                (Prompts.ownerQuestion world.Characters[actor].Name (Objects.bare words) input order)
+                                [ "OWN"; "OTHER" ])
+
+                    return actor, answers
+                })
+
+        let othersThings =
+            owners
+            |> List.filter (fun (_, answers) -> Objects.someoneElses (answers |> List.map fst))
+            |> List.map fst
+            |> Set.ofList
+
+        let ownerCalls = owners |> List.collect (snd >> List.map snd)
+        let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
+
+        let checkedActions =
+            actions
+            |> List.map (fun action ->
+                if action.Kind.IsImpossible then
+                    action
+                else
+                    match
+                        Objects.checkAction
+                            world
+                            world.Characters[action.Actor]
+                            input
+                            action
+                            (copied.TryFind action.Actor)
+                    with
+                    | Some reason -> { action with Kind = Impossible reason }
+                    | None -> action)
+
+        return checkedActions, Option.toList objectsCall @ ownerCalls
+    }
+
+/// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
+/// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
+/// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its
+/// own (with `Obstacles.settle` and `Obstacles.rolling` for the DC store), so another flow can reuse it (#178).
+let private askTarget (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Obstacles.offered world action, action.Kind with
+        | [], _ -> return action, None
+        | offered, Check(reason, check, difficulty, advantage, _) ->
+            use span = Telemetry.span "targets"
+            let ids = offered |> List.map (_.Id >> Id.obstacle)
+
+            let schema =
+                Schema.forType<TargetReply>
+                    { Schema.Ids.Empty with
+                        Obstacles = ids @ [ Obstacles.noTarget ] }
+
+            let! result, _, call =
+                Llm.runJson<TargetReply>
+                    engine.Targeter
+                    "TargetReply"
+                    schema
+                    (Prompts.targetUser world input action offered)
+                    ct
+
+            let against =
+                match result with
+                | Ok reply -> Obstacles.tie offered (Id.obstacle reply.Target)
+                | Error error ->
+                    span.Fail error
+                    None
+
+            span.Tag("rpggen.target", against |> Option.map Id.obstacle |> Option.defaultValue Obstacles.noTarget)
+
+            return
+                { action with
+                    Kind = Check(reason, check, difficulty, advantage, against) },
+                Some call
+        | _ -> return action, None
+    }
+
+/// `askTarget` for each action in order. Returns the actions and the calls.
+let askTargets (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let! answered = actions |> inOrder (fun action -> askTarget engine world input action ct)
+        return answered |> List.map fst, answered |> List.choose snd
+    }
+
+/// Only party members act on the player's word (foes act on code's orders in a round).
+let partyOnly (world: World) (action: PlannedAction) =
+    if not (world.Party |> List.contains action.Actor) then
+        { action with
+            Kind = Impossible "only the party acts on the player's word" }
+    else
+        action
+
+/// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
+/// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
+/// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
+/// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
+/// code's guards decide as before #180.
+let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        if not (AttackChoice.asks world action) then
+            return action, None
+        else
+            use span = Telemetry.span "attacker"
+            let actor = world.Characters[action.Actor]
+
+            let schema =
+                Schema.forType<AttackReply>
+                    { Schema.Ids.Empty with
+                        AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
+                        Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
+
+            let! result, _, call =
+                Llm.runJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+
+            match result with
+            | Ok reply ->
+                let (AttackTargetId target) = reply.Target
+                let (WieldId weapon) = reply.Weapon
+                span.Tag("rpggen.attack.target", target)
+                span.Tag("rpggen.attack.weapon", weapon)
+                return AttackChoice.settle world action target weapon, Some call
+            | Error error ->
+                span.Fail error
+                return action, Some call
+    }

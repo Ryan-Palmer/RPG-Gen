@@ -22,8 +22,8 @@ let private written =
 
 /// A page writer that streams a stage and then the page (or fails), as the real pipeline does.
 let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
-    emit (Pipeline.Stage "narrating")
-    outcome |> Result.iter (fun page -> emit (Pipeline.PageReady page))
+    emit (Shared.Stage "narrating")
+    outcome |> Result.iter (fun page -> emit (Shared.PageReady page))
     Task.FromResult outcome
 
 let private drawing: Illustrate.Illustration =
@@ -61,7 +61,7 @@ let private withStory (pages: Page list) (test: Store.StoriesRoot -> StoryHeader
 type private Outcome =
     {
         Result: Result<Page, string>
-        Events: Pipeline.TurnEvent list
+        Events: Shared.TurnEvent list
         Asked: (Store.Story * int) list
         Logged: string list
         /// The story as a reload sees it afterwards.
@@ -72,7 +72,7 @@ type private Outcome =
 let private turn (illustrator: Pictures.Illustrator) (outcome: Result<Page, string>) : Task<Outcome> =
     withStory before (fun stories header ->
         task {
-            let events = ConcurrentQueue<Pipeline.TurnEvent>()
+            let events = ConcurrentQueue<Shared.TurnEvent>()
             let asked = ConcurrentQueue<Store.Story * int>()
             let logged = ConcurrentQueue<string>()
 
@@ -103,25 +103,25 @@ let private turn (illustrator: Pictures.Illustrator) (outcome: Result<Page, stri
         })
 
 /// The events' shapes: the stage names, and the page and picture events by name.
-let private shapes (events: Pipeline.TurnEvent list) =
+let private shapes (events: Shared.TurnEvent list) =
     events
     |> List.choose (function
-        | Pipeline.Stage name -> Some name
-        | Pipeline.PageReady _ -> Some "PageReady"
-        | Pipeline.PictureReady _ -> Some "PictureReady"
-        | Pipeline.Failed _ -> Some "Failed"
+        | Shared.Stage name -> Some name
+        | Shared.PageReady _ -> Some "PageReady"
+        | Shared.PictureReady _ -> Some "PictureReady"
+        | Shared.Failed _ -> Some "Failed"
         | _ -> None)
 
-let private ready (events: Pipeline.TurnEvent list) =
+let private ready (events: Shared.TurnEvent list) =
     events
     |> List.choose (function
-        | Pipeline.PageReady page -> Some page
+        | Shared.PageReady page -> Some page
         | _ -> None)
 
-let private pictures (events: Pipeline.TurnEvent list) =
+let private pictures (events: Shared.TurnEvent list) =
     events
     |> List.choose (function
-        | Pipeline.PictureReady picture -> Some picture
+        | Shared.PictureReady picture -> Some picture
         | _ -> None)
 
 let private succeeds: Pictures.Illustrator = fun _ _ _ -> Task.FromResult(Ok drawing)
@@ -165,9 +165,9 @@ let tests =
                       task {
                           let storedAtPageReady = ConcurrentQueue<int>()
 
-                          let emit (event: Pipeline.TurnEvent) =
+                          let emit (event: Shared.TurnEvent) =
                               match event with
-                              | Pipeline.PageReady _ ->
+                              | Shared.PageReady _ ->
                                   storedAtPageReady.Enqueue(
                                       (Expect.wantOk (Store.load stories header.Id) "loads").Pages.Length
                                   )
@@ -323,7 +323,7 @@ let tests =
               do!
                   withStory before (fun stories header ->
                       task {
-                          let events = ConcurrentQueue<Pipeline.TurnEvent>()
+                          let events = ConcurrentQueue<Shared.TurnEvent>()
 
                           let! result =
                               Pictures.pageThenPicture
@@ -406,7 +406,7 @@ let tests =
           testTask "a page that cannot be stored is not shown, not drawn, and leaves nothing to wait for" {
               let missing = Store.StoriesRoot(Path.Combine(Path.GetTempPath(), $"rpggen-nowhere-{Guid.NewGuid():N}"))
               let asked = ConcurrentQueue<int>()
-              let events = ConcurrentQueue<Pipeline.TurnEvent>()
+              let events = ConcurrentQueue<Shared.TurnEvent>()
 
               let engraver =
                   Pictures.engraver
@@ -525,7 +525,7 @@ let tests =
                                   }
 
                           let engraver = Pictures.engraver illustrator ignore |> Pictures.withCovers artist
-                          let events = ConcurrentQueue<Pipeline.TurnEvent>()
+                          let events = ConcurrentQueue<Shared.TurnEvent>()
 
                           let first =
                               Pictures.pageThenPicture

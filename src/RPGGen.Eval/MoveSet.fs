@@ -1,5 +1,5 @@
 /// The party-move sets (#182 redesign, docs/design/party-move.md section 8): frozen (place, player's words, beat,
-/// places made, label) items, each put through the app's own questions (Pipeline.askMove). `moves.json` was harvested
+/// places made, label) items, each put through the app's own questions (Settle.askMove). `moves.json` was harvested
 /// from saved dev pages on which PartyMove.question is asked and labelled by hand; `moves-blind.json` was written by an
 /// agent that never saw the questions. The probe (`moves-probe.json`, the 182 dev pages, unlabelled) prints each
 /// question's raw odds in both orders: answer mass and order flips. The set files are frozen; change them only in their
@@ -88,7 +88,7 @@ let leftRight (label: string) (hasLeft: bool) = (label <> "stay") = hasLeft
 type Outcome =
     { Item: Item
       Repeat: int
-      Check: Pipeline.MoveCheck
+      Check: Settle.MoveCheck
       Left: bool
       Right: bool
       Seconds: float }
@@ -194,10 +194,10 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-/// Every item `repeats` times through Pipeline.askMove, guarded before each item.
+/// Every item `repeats` times through Settle.askMove, guarded before each item.
 let run
     (guard: unit -> Threading.Tasks.Task<Result<unit, string>>)
-    (engine: Pipeline.Engine)
+    (engine: Shared.Engine)
     (items: Item list)
     (repeats: int)
     (log: string -> unit)
@@ -211,7 +211,7 @@ let run
             let started = Diagnostics.Stopwatch.StartNew()
 
             let! choice, check, _ =
-                Pipeline.askMove engine item.Here item.Input item.Beat (question item) CancellationToken.None
+                Settle.askMove engine item.Here item.Input item.Beat (question item) CancellationToken.None
 
             let choiceText = check.Choice
 
@@ -246,7 +246,7 @@ type ProbeLine =
         Counted: bool
     }
 
-let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
+let probe (engine: Shared.Engine) (items: Item list) (log: string -> unit) =
     items
     |> TaskSeq.ofList
     |> TaskSeq.mapAsync (fun item ->
@@ -255,7 +255,7 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
             let ct = CancellationToken.None
 
             let! stillAnswers =
-                Pipeline.moveOdds
+                Settle.moveOdds
                     engine
                     "movecheck"
                     PartyMove.stillWords
@@ -263,7 +263,7 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                     ct
 
             let! goneAnswers =
-                Pipeline.moveOdds
+                Settle.moveOdds
                     engine
                     "movecheck"
                     PartyMove.goneWords
@@ -274,7 +274,7 @@ let probe (engine: Pipeline.Engine) (items: Item list) (log: string -> unit) =
                 if question.Created.IsEmpty then
                     Threading.Tasks.Task.FromResult []
                 else
-                    Pipeline.moveOdds
+                    Settle.moveOdds
                         engine
                         "movecheck"
                         question.WhereWords

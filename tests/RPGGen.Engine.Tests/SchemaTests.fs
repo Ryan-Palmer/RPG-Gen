@@ -147,7 +147,7 @@ let tests =
 
           test "the attack question offers its own lists, with NOBODY, IMPROVISED and UNARMED last (#180)" {
               let schema =
-                  Schema.forType<Pipeline.AttackReply>
+                  Schema.forType<Shared.AttackReply>
                       { Schema.Ids.Empty with
                           AttackTargets = [ "bram"; "wolf" ]
                           Wielded = [ "mira-shortsword" ] }
@@ -161,7 +161,7 @@ let tests =
           }
 
           test "with nobody else here and no weapons, the attack question still has an answer for each (#180)" {
-              let schema = Schema.forType<Pipeline.AttackReply> Schema.Ids.Empty
+              let schema = Schema.forType<Shared.AttackReply> Schema.Ids.Empty
               Expect.stringContains schema """"enum":["NOBODY"]""" schema
               Expect.stringContains schema """"enum":["IMPROVISED","UNARMED"]""" schema
           } ]
