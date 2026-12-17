@@ -717,6 +717,18 @@ same world.
   the Resolver as one line in the note, offered like a due cast entry. The party takes it up when a page starts a
   quest whose title matches the hook (code's word match, as for cast names); a near miss is the same known risk as
   binding (§6).
+- **Givers and hand-ins** (Ryan, 17 Dec: take a job in the village, solve it, come back for the reward). A side arc
+  has `Giver: CastKey option` (who offered the hook) and `HandIn: CastKey option` (a person or place the party
+  returns to). With a hand-in, the reward beat needs the hand-in present: after the climax the quest waits for the
+  party to return, and the reward beat's "next turn" line comes when they stand before the hand-in. The return trip
+  is the party's choice: no push, no drift and no stall while the quest waits, and safe-place rules apply as
+  anywhere. Without a hand-in the reward comes at the climax's place, as before. Not every quest has either.
+- **Varied shapes, stakes tied to people.** Fetch quests get dull. The drafter picks a `Shape` from a closed list
+  (our names, after Gnome Stew's varied forms of the five room dungeon [13]): `Rescue`, `Hunt`, `Mystery`, `Heist`,
+  `Defence` (hold a place or person), `Escort`, `Feud` (settle a quarrel), `Race` (beat a rival to it), `Fetch`.
+  Code offers an enum without the shapes of the story's last 3 side quests, so shapes vary. Each side arc names its
+  `Stakes`: a cast person and what they lose if it fails (one line), so every side quest matters to someone in the
+  world, as BG3's do. Code checks that the person is in the cast.
 - **Which quest a page serves.** Code decides, after each turn page: the side quest whose open beat's cast or place
   is present, else the main arc's aim beat when its cast or place is present, else the quest the last page served.
   Only when both quests' cast are present does a narrow question choose, with the two quests as an enum. The answer
