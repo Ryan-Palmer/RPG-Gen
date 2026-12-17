@@ -550,27 +550,6 @@ let private sizeAt (path: string list) (least: int) (most: int) =
         node["minItems"] <- JsonValue.Create least
         node["maxItems"] <- JsonValue.Create(min most maxItems))
 
-/// A top-level field left out (a reviser list that this trigger may not use).
-let private without (field: string) (schemaJson: string) =
-    match JsonNode.Parse schemaJson with
-    | null -> schemaJson
-    | root ->
-        match root["properties"] with
-        | :? JsonObject as properties ->
-            properties.Remove field |> ignore
-
-            match root["required"] with
-            | :? JsonArray as required ->
-                required
-                |> Seq.tryFindIndex (fun item ->
-                    match item with
-                    | null -> false
-                    | item -> item.GetValue<string>() = field)
-                |> Option.iter required.RemoveAt
-            | _ -> ()
-
-            root.ToJsonString()
-        | _ -> schemaJson
 
 /// Call 1, the spine: three acts, each front with 3 to 5 steps, a few cast entries.
 let arcSpine =
@@ -614,14 +593,16 @@ type ReviseIds =
         ActBreak: bool
     }
 
-/// The reviser's schema: one list per edit kind, every key an enum; lists with nothing to name are left out, and
-/// `Beats` and `Throughline` outside an act break.
+/// The reviser's schema: one list per edit kind, every key an enum; lists with nothing to name, and `Beats` and
+/// `Throughline` outside an act break, hold no items.
 let arcRevision (ids: ReviseIds) =
     let refer = ids.Cast @ ids.World
     let capped field = sizeAt [ field ] 0 3
 
+    // A list this trigger may not use, or with nothing to name, is held to no items rather than left out: the
+    // reply must still carry every field to be read (the smoke run, 17 Dec: every reply was unreadable).
     let keep (field: string) (values: string list) (schema: string) =
-        if values.IsEmpty then without field schema else schema
+        if values.IsEmpty then sizeAt [ field ] 0 0 schema else schema
 
     forType<ArcDraft.Revision> Ids.Empty
     |> enumAt [ "Rewords"; "Beat" ] (ids.Beats @ [ "none" ])
@@ -653,4 +634,4 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Replacements" ids.Unbound
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
-    |> (if ids.ActBreak then id else without "Beats" >> without "Throughline")
+    |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)

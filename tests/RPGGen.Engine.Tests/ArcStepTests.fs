@@ -234,6 +234,45 @@ let tests =
               Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
           }
 
+          test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {
+              let ids: Schema.ReviseIds =
+                  { Beats = [ "a2" ]
+                    Nodes = [ "a2" ]
+                    Cast = [ "k1" ]
+                    Unbound = []
+                    World = []
+                    Acts = [ 1; 2; 3 ]
+                    ActBreak = false }
+
+              let text = Schema.arcRevision ids
+              let root = nonNull (System.Text.Json.Nodes.JsonNode.Parse text)
+              let properties = (nonNull root["properties"]).AsObject()
+
+              let maxItems (field: string) =
+                  let list = nonNull properties[field]
+                  (nonNull list["maxItems"]).GetValue<int>()
+
+              for field in
+                  [ "Rewords"
+                    "Routes"
+                    "Recasts"
+                    "Replacements"
+                    "Owners"
+                    "Moves"
+                    "Turns"
+                    "Beats"
+                    "Throughline" ] do
+                  Expect.isTrue (properties.ContainsKey field) $"{field} is in the schema"
+
+              Expect.equal (maxItems "Beats") 0 "no new beats mid-act"
+              Expect.equal (maxItems "Replacements") 0 "nothing unbound to replace"
+
+              let reply =
+                  """{"Rewords":[{"Beat":"a2","What":"x"}],"Routes":[],"Recasts":[],"Replacements":[],"Owners":[],"Moves":[],"Turns":[],"Beats":[],"Throughline":[]}"""
+
+              Expect.isOk (Json.deserialize<ArcDraft.Revision> reply) "reads"
+          }
+
           test "a refused spine is asked again with code's problems; twice refused is an error" {
               let bad =
                   { spine with
