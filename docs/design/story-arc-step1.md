@@ -41,3 +41,16 @@ thing in one place; a node beat says what happens or what is there, never what t
 decides. Judged on fresh generations (run f, `arc_draft_20261217f.md`) by a new fresh reader with the same rule text
 who has seen no earlier set or reasoning. **Mark, written before the run: 7 of 9 pass the read** (checks 8 of 9). A
 miss stops here and goes back to Ryan.
+
+**Result, run f:** checks 9 of 9 (8 on the first try; arc calls p50 10.3 s, max 14.7 s). **Read: 6 of 9, mark 7 of
+9: misses by one.** Failures: bell 2 a3 (a beat spread from an alley to the Customs House), greyhollow 1 b1 ("the
+party discovers" a workshop: the same wording as run e, still there), greyhollow 2 opening (wind and rattling bones:
+scenery, no event under way). The three patterns shrank (run e: 4 failures of these kinds; run f: 3) but none is gone.
+Last round: stopped, back to Ryan. Cassettes compass and skirmish re-recorded on this build; `scripts/test.ps1` all
+steps pass.
+
+| Read | Pass | Main failure |
+|---|---|---|
+| run d (no prompt change) | 1 of 9 | act 3 turning point as a party choice (8) |
+| run e (iteration 1) | 5 of 9 | weak greyhollow openings (2), a spread turning point, "the party discovers" |
+| run f (iteration 2) | 6 of 9 | one each: a spread beat, "the party discovers", a weak greyhollow opening |
