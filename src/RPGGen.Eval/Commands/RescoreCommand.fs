@@ -86,6 +86,11 @@ let private printNotebook (metrics: Metrics.StoryMetrics list) =
         notebook.SecretLeaks.Of
         notebook.NoteEchoes.Hits
 
+let private printThreads (metrics: Metrics.StoryMetrics list) =
+    let threads = Scorecard.threads metrics
+
+    printfn "  threads: opened %d, closed %d" threads.ThreadsOpened threads.ThreadsClosed
+
 let private printSticky (metrics: Metrics.StoryMetrics list) =
     let sticky = Scorecard.sticky metrics
 
@@ -195,6 +200,7 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
 
     printNotebook metrics
     printSticky metrics
+    printThreads metrics
     printSoak overall.TurnFailures overall.InvariantViolations.Length metrics
 
 /// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code

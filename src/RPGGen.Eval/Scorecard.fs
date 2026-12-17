@@ -80,6 +80,13 @@ let notebook (metrics: Metrics.StoryMetrics list) =
        SecretLeaks = ratio (total _.Notebook.SecretLeakPages) (total _.Pages)
        NoteEchoes = ratio (total _.Notebook.NoteEchoPages) (total _.Pages) |}
 
+/// Story threads (docs/evals.md "Threads"): information only.
+let threads (metrics: Metrics.StoryMetrics list) =
+    let total (count: Metrics.StoryMetrics -> int) = metrics |> List.sumBy count
+
+    {| ThreadsOpened = total _.Threads.ThreadsOpened
+       ThreadsClosed = total _.Threads.ThreadsClosed |}
+
 /// Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
 let sticky (metrics: Metrics.StoryMetrics list) =
     let total (count: Metrics.StoryMetrics -> int) = metrics |> List.sumBy count
@@ -245,6 +252,7 @@ let overall (runs: StoryRun list) =
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)
        Notebook = notebook metrics
        Sticky = sticky metrics
+       Threads = threads metrics
        Soak = soak metrics
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples = metrics |> List.collect _.UnknownNames |> commonSamples

@@ -78,6 +78,16 @@ type StickyMarks =
         Retries: int
     }
 
+/// Story threads over a story (docs/evals.md "Threads"), the Step 0 counts of docs/design/story-arc.md §11. Counts, so
+/// stories pool by summing; the longest run pools by max.
+type ThreadMarks =
+    {
+        /// Secrets and clocks the notebook gained, scenes it wrote, quests started.
+        ThreadsOpened: int
+        /// Secrets earned, clocks filled or stopped, scenes answered, quests ended.
+        ThreadsClosed: int
+    }
+
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 
 // The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
@@ -289,3 +299,68 @@ let notebookMarks (pages: Page list) : NotebookMarks =
       SecretLeaks = leakPages
       NoteEchoPages = echoPages.Length
       NoteEchoes = echoPages }
+
+// ---------- Threads (docs/evals.md "Threads") ----------
+
+/// The threads of a story page by page (`opened`, `closed`: the numbers of the pages they opened and closed on, one
+/// entry per thread). A secret is keyed by its truth, a clock by its name, a scene by its question and the page it
+/// began after, a quest by its id.
+let private threadPages (pages: Page list) =
+    // after[index]: the notebook once page `index` is done (the latest one recorded up to it).
+    let after =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+        |> List.tail
+
+    let clockDone (clock: ProgressClock) = clock.Stopped || clock.Filled >= clock.Steps.Length
+
+    // Every thread seen in a notebook: its key, the index it first showed on, the first index it showed closed on.
+    let track (keys: DmNotebook -> (string * bool) list) =
+        let firsts = Collections.Generic.Dictionary<string, int * int option>()
+
+        for index, notebook in List.indexed after do
+            for key, closed in keys notebook do
+                match firsts.TryGetValue key with
+                | true, (opened, None) when closed -> firsts[key] <- (opened, Some index)
+                | true, _ -> ()
+                | _ -> firsts[key] <- (index, (if closed then Some index else None))
+
+        firsts.Values |> Seq.toList
+
+    let secrets =
+        track (fun notebook -> notebook.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn.IsSome))
+
+    let clocks =
+        track (fun notebook -> notebook.Clocks |> List.map (fun clock -> clock.Name, clockDone clock))
+
+    // A scene is answered when a SceneOver note for its question is pending after a page.
+    let answered =
+        after
+        |> List.collect (fun notebook ->
+            notebook.Pending |> List.choose (function SceneOver question -> Some question | _ -> None))
+        |> Set.ofList
+
+    let scenes =
+        track (fun notebook ->
+            notebook.Scene
+            |> Option.map (fun scene -> $"{scene.Question}|{scene.Began}", answered.Contains scene.Question)
+            |> Option.toList)
+
+    let quests =
+        [ for index, page in List.indexed pages do
+              for event in page.Events do
+                  match event with
+                  | QuestStarted quest -> quest.Id, index, false
+                  | QuestEnded(quest, _) -> quest, index, true
+                  | _ -> () ]
+
+    let questOpened = quests |> List.filter (fun (_, _, ended) -> not ended) |> List.length
+    let questClosed = quests |> List.filter (fun (_, _, ended) -> ended) |> List.map (fun (id, _, _) -> id) |> List.distinct |> List.length
+
+    let all = secrets @ clocks @ scenes
+    all.Length + questOpened, (all |> List.filter (snd >> Option.isSome) |> List.length) + questClosed
+
+/// The thread counts over `pages` (the opening first).
+let threadMarks (pages: Page list) : ThreadMarks =
+    let opened, closed = threadPages pages
+    { ThreadsOpened = opened; ThreadsClosed = closed }

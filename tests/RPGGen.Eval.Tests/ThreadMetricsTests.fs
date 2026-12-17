@@ -1,0 +1,107 @@
+/// The thread counts (docs/evals.md "Threads"), on hand-built pages.
+module RPGGen.Eval.Tests.ThreadMetricsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let private page number narration (plotted: DmNotebook option) (events: Event list) : Page =
+    { Number = number
+      Input = "We look around."
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = plotted
+      Cast = None
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = ""
+      Narration = narration
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private secret truth (found: int list) earned : Secret =
+    { Truth = truth
+      Clues =
+        [ for number in found ->
+              { Text = "a clue"
+                Site = Anywhere "a rumour"
+                FoundOn = Some number } ]
+      EarnedOn = earned }
+
+let private clock name filled stopped : ProgressClock =
+    { Name = name
+      Owner = None
+      Steps = [ "one"; "two" ]
+      Filled = filled
+      Every = 2
+      Waited = 0
+      Stopped = stopped }
+
+let private quest id : Quest =
+    { Id = QuestId id
+      Title = id
+      Goal = "find it"
+      Notes = []
+      Status = Active }
+
+let private book (secrets: Secret list) (clocks: ProgressClock list) : DmNotebook =
+    { DmNotebook.Empty with
+        Secrets = secrets
+        Clocks = clocks }
+
+[<Tests>]
+let tests =
+    testList
+        "thread marks"
+        [ test "a story with no threads scores nothing" {
+              let marks = PlotMetrics.threadMarks [ page 0 "Start." None []; page 1 "Quiet." None [] ]
+              Expect.equal marks.ThreadsOpened 0 "opened"
+              Expect.equal marks.ThreadsClosed 0 "closed"
+          }
+
+          test "secrets, clocks, scenes and quests are counted once each, opened and closed" {
+              let first =
+                  { book [ secret "tam" [] None ] [ clock "sale" 0 false ] with
+                      Scene =
+                          Some
+                              { Question = "Why?"
+                                Endings = []
+                                Began = 0 } }
+
+              let second =
+                  { book [ secret "tam" [ 2; 3 ] (Some 3) ] [ clock "sale" 2 false; clock "flood" 0 true ] with
+                      Scene = None
+                      Pending = [ SceneOver "Why?" ] }
+
+              let pages =
+                  [ page 0 "Start." (Some first) []
+                    page 1 "Axe." None [ QuestStarted(quest "ferry") ]
+                    page 2 "Clue." (Some first) [ QuestEnded(QuestId "ferry", Completed "done") ]
+                    page 3 "Tam." (Some second) []
+                    page 4 "Same." (Some second) [] ]
+
+              let marks = PlotMetrics.threadMarks pages
+              // opened: secret, clock sale, clock flood, scene, quest; closed: secret, sale (filled), flood, scene, quest
+              Expect.equal marks.ThreadsOpened 5 "opened"
+              Expect.equal marks.ThreadsClosed 5 "closed"
+          }
+
+          test "an open thread is opened but not closed" {
+              let pages = [ page 0 "Start." (Some(book [ secret "tam" [ 1 ] None ] [])) [] ]
+              let marks = PlotMetrics.threadMarks pages
+              Expect.equal (marks.ThreadsOpened, marks.ThreadsClosed) (1, 0) "open"
+          } ]

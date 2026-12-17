@@ -524,6 +524,19 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
   counted: they are meant to reach the page. Rate over turn pages; page numbers in `Notebook.NoteEchoes`. This is
   the count of what can leak (holly-lessons: instructions placed in data get read out).
 
+### Threads (Step 0 of docs/design/story-arc.md §11; written 17 Dec, before any run is scored; descriptive, no pass mark)
+
+How a story wanders today, counted offline by `rescore` (`Metrics.threadMarks`; in the scorecard under `Threads`).
+A thread is one of four things. Counts pool by summing; `LongestUnlinkedRun` pools by max. A story played with the
+notebook off has only quest threads.
+
+- `ThreadsOpened`: threads that came to exist, each counted once: a secret written (keyed by its truth), a clock
+  written (by name), a scene written (by question and the page it began after), a quest started (`QuestStarted`).
+  Secrets, clocks and scenes are read from each page's `Plotted` notebooks, the latest one up to a page standing for
+  that page, so a thread the notebook later drops still counts.
+- `ThreadsClosed`: the same threads once they end: a secret earned (`EarnedOn` set), a clock filled to its last step
+  or stopped, a scene answered (a `SceneOver` note for its question), a quest ended (`QuestEnded`).
+
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
 The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how often that came into play in a story
