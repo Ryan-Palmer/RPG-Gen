@@ -82,6 +82,7 @@ type StoryMetrics =
         Xp: XpMetrics // docs/evals.md "XP": information only
         Notebook: PlotMetrics.NotebookMarks // docs/evals.md "The DM's notebook": information only
         Sticky: PlotMetrics.StickyMarks // docs/evals.md "Sticky DCs": information only
+        Threads: PlotMetrics.ThreadMarks // docs/evals.md "Threads": information only
         /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
         Soak: SoakWindow list
         Timings: Map<string, float list>
@@ -325,6 +326,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Xp = xpOf pages worlds
       Notebook = PlotMetrics.notebookMarks pages
       Sticky = PlotMetrics.stickyMarks pages worlds
+      Threads = PlotMetrics.threadMarks pages worlds
       Soak = soakWindowsOf pages worlds echo unknown recreated
       Timings = timingsOf turns
       RoundMarks = roundMarksOf pages worlds

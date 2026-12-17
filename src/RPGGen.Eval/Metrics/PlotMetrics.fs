@@ -78,6 +78,21 @@ type StickyMarks =
         Retries: int
     }
 
+/// Story threads over a story (docs/evals.md "Threads"), the Step 0 counts of docs/design/story-arc.md §11. Counts, so
+/// stories pool by summing; the longest run pools by max.
+type ThreadMarks =
+    {
+        /// Secrets and clocks the notebook gained, scenes it wrote, quests started.
+        ThreadsOpened: int
+        /// Secrets earned, clocks filled or stopped, scenes answered, quests ended.
+        ThreadsClosed: int
+        /// Turn pages whose narration names a person, place or thing first named 10 or more pages earlier and not
+        /// named in the 5 pages before.
+        Callbacks: int
+        /// The longest run of turn pages on which no thread opened before the run moved.
+        LongestUnlinkedRun: int
+    }
+
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 
 // The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
@@ -289,3 +304,193 @@ let notebookMarks (pages: Page list) : NotebookMarks =
       SecretLeaks = leakPages
       NoteEchoPages = echoPages.Length
       NoteEchoes = echoPages }
+
+// ---------- Threads (docs/evals.md "Threads") ----------
+
+/// The threads of a story page by page (`opened`, `closed`: the numbers of the pages they opened and closed on, one
+/// entry per thread). A secret is keyed by its truth, a clock by its name, a scene by its question and the page it
+/// began after, a quest by its id.
+let private threadPages (pages: Page list) =
+    // after[index]: the notebook once page `index` is done (the latest one recorded up to it).
+    let after =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+        |> List.tail
+
+    let clockDone (clock: ProgressClock) = clock.Stopped || clock.Filled >= clock.Steps.Length
+
+    // Every thread seen in a notebook: its key, the index it first showed on, the first index it showed closed on.
+    let track (keys: DmNotebook -> (string * bool) list) =
+        let firsts = Collections.Generic.Dictionary<string, int * int option>()
+
+        for index, notebook in List.indexed after do
+            for key, closed in keys notebook do
+                match firsts.TryGetValue key with
+                | true, (opened, None) when closed -> firsts[key] <- (opened, Some index)
+                | true, _ -> ()
+                | _ -> firsts[key] <- (index, (if closed then Some index else None))
+
+        firsts.Values |> Seq.toList
+
+    let secrets =
+        track (fun notebook -> notebook.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn.IsSome))
+
+    let clocks =
+        track (fun notebook -> notebook.Clocks |> List.map (fun clock -> clock.Name, clockDone clock))
+
+    // A scene is answered when a SceneOver note for its question is pending after a page.
+    let answered =
+        after
+        |> List.collect (fun notebook ->
+            notebook.Pending
+            |> List.choose (function
+                | SceneOver question -> Some question
+                | _ -> None))
+        |> Set.ofList
+
+    let scenes =
+        track (fun notebook ->
+            notebook.Scene
+            |> Option.map (fun scene -> $"{scene.Question}|{scene.Began}", answered.Contains scene.Question)
+            |> Option.toList)
+
+    let quests =
+        [ for index, page in List.indexed pages do
+              for event in page.Events do
+                  match event with
+                  | QuestStarted quest -> quest.Id, index, false
+                  | QuestEnded(quest, _) -> quest, index, true
+                  | _ -> () ]
+
+    let questOpened = quests |> List.filter (fun (_, _, ended) -> not ended) |> List.length
+
+    let questClosed =
+        quests
+        |> List.filter (fun (_, _, ended) -> ended)
+        |> List.map (fun (id, _, _) -> id)
+        |> List.distinct
+        |> List.length
+
+    let all = secrets @ clocks @ scenes
+    all.Length + questOpened, (all |> List.filter (snd >> Option.isSome) |> List.length) + questClosed
+
+/// The fewest pages between a name's first page and a page that calls it back.
+let private callbackGap = 10
+
+/// The pages before a callback in which the name must be absent.
+let private callbackQuiet = 5
+
+/// Turn pages that call a name back (`callbackGap`, `callbackQuiet`). The names are the people (not the party), places
+/// and things of the story's last world; a name is in a narration when every word of its `Names.nameKey` is.
+let private callbacks (pages: Page list) (worlds: World list) =
+    let last = List.last worlds
+
+    let names =
+        [ yield!
+              last.Characters.Values
+              |> Seq.filter (fun character -> not (List.contains character.Id last.Party))
+              |> Seq.map _.Name
+          yield! last.Items.Values |> Seq.map _.Name
+          yield! last.Locations.Values |> Seq.map _.Name ]
+        |> List.map (fun name -> Names.nameKey name |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        |> List.filter (Array.isEmpty >> not)
+        |> List.distinct
+
+    let named = pages |> List.map (fun page -> Text.words page.Narration |> Set.ofArray) |> List.toArray
+
+    let mentions =
+        names |> List.map (fun key -> named |> Array.map (fun words -> key |> Array.forall words.Contains))
+
+    [ for index, page in List.indexed pages do
+          if index > 0 && page.Round.IsNone then
+              mentions
+              |> List.exists (fun seen ->
+                  seen[index]
+                  && (match Array.tryFindIndex id seen with
+                      | Some first -> first <= index - callbackGap
+                      | None -> false)
+                  && not (seen[max 0 (index - callbackQuiet) .. index - 1] |> Array.exists id)) ]
+    |> List.filter id
+    |> List.length
+
+/// Whether each turn page (after the opening; round pages skipped) moved a thread that was open before it: a clue of
+/// an old secret found or the secret earned, a step of an old clock filled or the clock stopped, an old quest noted
+/// or ended, an old scene answered.
+let private moves (skip: Page -> bool) (pages: Page list) =
+    let after =
+        pages
+        |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
+        |> List.tail
+        |> List.toArray
+
+    let found (secret: Secret) = secret.Clues |> List.filter _.FoundOn.IsSome |> List.length
+
+    let quests = Collections.Generic.HashSet<QuestId>()
+
+    [ for index, page in List.indexed pages do
+          let started =
+              [ for event in page.Events do
+                    match event with
+                    | QuestStarted quest -> quest.Id
+                    | _ -> () ]
+
+          let questMoved =
+              page.Events
+              |> List.exists (function
+                  | QuestNoted(quest, _)
+                  | QuestEnded(quest, _) -> quests.Contains quest
+                  | _ -> false)
+
+          if index > 0 && page.Round.IsNone && not (skip page) then
+              let before, now = after[index - 1], after[index]
+
+              let secretMoved =
+                  now.Secrets
+                  |> List.exists (fun secret ->
+                      before.Secrets
+                      |> List.exists (fun old ->
+                          old.Truth = secret.Truth
+                          && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
+
+              let clockMoved =
+                  now.Clocks
+                  |> List.exists (fun clock ->
+                      before.Clocks
+                      |> List.exists (fun old ->
+                          old.Name = clock.Name && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
+
+              let sceneMoved =
+                  page.Plotted.IsSome
+                  && now.Pending
+                     |> List.exists (function
+                         | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
+                         | _ -> false)
+
+              Some(secretMoved || clockMoved || sceneMoved || questMoved)
+          else
+              None
+
+          for id in started do
+              quests.Add id |> ignore ]
+    |> List.choose id
+
+/// The longest run of `false` in `moved`.
+let private longestUnlinked (moved: bool list) =
+    moved
+    |> List.fold (fun (best, run) moved -> if moved then best, 0 else max best (run + 1), run + 1) (0, 0)
+    |> fst
+
+/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
+/// Pages that never count for `LongestUnlinkedRun`: they neither extend nor break a run (a page in a safe place, where
+/// idling is the player's choice). Quests started on a skipped page still open.
+let threadMarksSkipping (skip: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
+    let opened, closed = threadPages pages
+
+    { ThreadsOpened = opened
+      ThreadsClosed = closed
+      Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds
+      LongestUnlinkedRun = longestUnlinked (moves skip pages) }
+
+/// The thread counts with every page counting (no safe-place data in today's runs).
+let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
+    threadMarksSkipping (fun _ -> false) pages worlds
