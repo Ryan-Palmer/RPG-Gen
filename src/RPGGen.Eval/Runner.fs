@@ -402,11 +402,24 @@ type Arm =
         Notebook: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
+        /// Turns each player-bot story plays (`--turns`, #211: a smoke run long enough for an act to end); None: the
+        /// scenario's own. Scripted scenarios keep their script.
+        Turns: int option
     }
+
+/// A scenario with the arm's turn count, for a player-bot.
+let withTurns (turns: int option) (scenario: Scenario) =
+    match turns, scenario.Player with
+    | Some count, Bot(persona, _) ->
+        { scenario with
+            Player = Bot(persona, count) }
+    | _ -> scenario
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
     task {
-        let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
+        let scenarios =
+            loadScenarios (Path.Combine(root, "evals", "scenarios", set)) |> List.map (withTurns arm.Turns)
+
         use http = Cassette.httpClient Cassette.Live
 
         let engine =

@@ -695,7 +695,7 @@ Each question is asked twice (true choice as A then B; YES or NO first), tempera
 lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
 
 The long set (`evals/scenarios/long/`, frozen 10 Dec): `bell-long`, `compass-long`, `greyhollow-long`, the
-cooperative player-bot for 24 turns each (`RPGGen.Eval run long --seeds 2 --label <name>`: 6 stories, 144 turns).
+cooperative player-bot for 24 turns each (`RPGGen.Eval run long --seeds 2 --label <name>`: 6 stories, 144 turns). `run <set> --turns N` plays every player-bot story for N turns instead (#211: a smoke run long enough for an act to end; scripted stories keep their script).
 
 Pass mark for a memory change (written before any run): on the same stories, the quiz from page 8 with the change is
 **right within 5 points** of the quiz with every page's line, while its story-so-far lines are **at most 60%** as long
