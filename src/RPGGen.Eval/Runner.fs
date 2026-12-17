@@ -135,7 +135,9 @@ let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
 /// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
 /// slice (hidden exits, facts, lore, the notebook).
 let botPrompt (pages: Page list) =
-    let world = pages |> List.fold (fun world page -> Evolve.fold world page.Events) Evolve.empty
+    let world =
+        pages |> List.fold (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+
     let named ids = ids |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
 
     let people =

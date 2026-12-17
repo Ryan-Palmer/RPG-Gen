@@ -165,7 +165,9 @@ let private rolling (page: Page) =
 
 /// The world after each page.
 let private worldsOf (pages: Page list) =
-    pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+    pages
+    |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+    |> List.tail
 
 let private violationsOf (pages: Page list) (worlds: World list) =
     List.pairwise worlds

@@ -158,6 +158,44 @@ let tests =
               Expect.equal marks.SafePages 2 "pages 3 and 4"
           }
 
+          test
+              "a story whose plot step made someone (a sited clue) scores: later pages may refer to them (smoke run 5 crash)" {
+              let oriel = person "Oriel"
+
+              let sited =
+                  { place with
+                      Id = LocationId "the-foundry"
+                      Name = "The Foundry" }
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page
+                        1
+                        "A woman waits."
+                        []
+                        [ CharacterCreated oriel
+                          CastBound(CastKey "k2", Character oriel.Id, 1)
+                          LocationCreated sited ]
+                    page
+                        2
+                        "Oriel bristles."
+                        [ AttitudeChanged(oriel.Id, Hostile)
+                          Damaged(
+                              oriel.Id,
+                              2,
+                              Slashing,
+                              "a cut",
+                              { oriel.Hp with
+                                  Current = oriel.Hp.Current - 2 }
+                          ) ]
+                        []
+                    page 3 "They go in." [ PartyMoved(sited.Id, []) ] [] ]
+
+              let metrics = Metrics.ofStory pages 0 0
+              Expect.equal metrics.InvariantViolations [] "no violation"
+              Expect.equal metrics.Arc.CastBound 1 "bound"
+          }
+
           test "a story with no arc counts nothing" {
               let pages =
                   [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place ] []; page 1 "x" [] [] ]
