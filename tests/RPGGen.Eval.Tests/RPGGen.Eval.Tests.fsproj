@@ -25,6 +25,7 @@
     <Compile Include="SoakTests.fs" />
     <Compile Include="NotebookMetricsTests.fs" />
     <Compile Include="ThreadMetricsTests.fs" />
+    <Compile Include="ArcMetricsTests.fs" />
     <Compile Include="TimingMarksTests.fs" />
     <Compile Include="PlayerBotTests.fs" />
     <Compile Include="AdversarialSetTests.fs" />

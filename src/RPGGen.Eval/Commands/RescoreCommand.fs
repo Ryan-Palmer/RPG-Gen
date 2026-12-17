@@ -97,6 +97,32 @@ let private printThreads (metrics: Metrics.StoryMetrics list) =
         (metrics |> List.sumBy _.Pages)
         threads.LongestUnlinkedRun
 
+let private printArc (metrics: Metrics.StoryMetrics list) =
+    let arc = Scorecard.arc metrics
+
+    printfn
+        "  arc: %d arcs, acts ended %d (at turn pages %A), beats reached %d, opened %d, lost %d, cast due %d, bound %d, near misses %d, pushes %d, revisions %A (mean edits %.1f), throughline mid-act %d, places judged %d (safe %d), safe pages %d, closed %d, leak pages %A"
+        arc.Arcs
+        arc.ActsEnded
+        arc.ActEnds
+        arc.BeatsReached
+        arc.BeatsOpened
+        arc.BeatsLost
+        arc.CastDue
+        arc.CastBound
+        arc.NearMisses.Length
+        arc.Pushes
+        arc.Revisions
+        arc.MeanEdits
+        arc.ThroughlineMidAct
+        arc.PlacesJudged
+        arc.PlacesSafe
+        arc.SafePages
+        arc.Closed
+        arc.ArcLeakPages
+
+    arc.NearMisses |> List.iter (printfn "    near miss %s")
+
 let private printSticky (metrics: Metrics.StoryMetrics list) =
     let sticky = Scorecard.sticky metrics
 
@@ -207,6 +233,7 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
     printNotebook metrics
     printSticky metrics
     printThreads metrics
+    printArc metrics
     printSoak overall.TurnFailures overall.InvariantViolations.Length metrics
 
 /// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code

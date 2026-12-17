@@ -551,6 +551,19 @@ notebook off has only quest threads.
   (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
   `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
 
+### The story arc (#211; docs/design/story-arc.md §11; written 17 Dec, before any run with an arc; reported, the marks are §11's)
+
+`PlotMetrics.arcMarks`, from the arc events on the pages (`StoryArc.eventsOf`), all 0 in a story with no arc:
+arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
+unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
+word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
+rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
+trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
+construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
+(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event or lead, or an
+unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
+was given is expected to show).
+
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
 The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how often that came into play in a story
