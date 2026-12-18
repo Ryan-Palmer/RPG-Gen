@@ -118,6 +118,87 @@ let tests =
                   Expect.equal (File.ReadAllLines path).Length 2 "two whole lines")
           }
 
+          test "a tear-out that dies after pages.jsonl leaves the next page none of the torn page's lines (#240)" {
+              withStory 3 (fun stories ->
+                  let folder = Store.folder stories header.Id
+                  let place = (load stories header.Id).World.PartyLocation
+
+                  Expect.isOk
+                      (Store.appendPlot stories header.Id 1 (notebook "after-1") [ PlaceJudged(place, true) ])
+                      "1"
+
+                  Expect.isOk
+                      (Store.appendPlot stories header.Id 2 (notebook "after-2") [ PlaceJudged(place, false) ])
+                      "2"
+
+                  Expect.isOk
+                      (Store.appendPicture
+                          stories
+                          header.Id
+                          { Number = 2
+                            Image = "pages/2.png"
+                            ImagePrompt = "torn"
+                            Timings = Map.empty })
+                      "a picture of page 2"
+
+                  // The crash, built by hand: pages.jsonl rewritten without page 2, every side file not yet.
+                  let pagesFile = Path.Combine(folder, "pages.jsonl")
+                  File.WriteAllLines(pagesFile, File.ReadAllLines pagesFile |> Array.take 2)
+                  let crashed = load stories header.Id
+                  Expect.equal crashed.Pages.Length 2 "page 2 is gone"
+                  Expect.equal crashed.World.Notebook (notebook "after-1") "the plan as it stood after page 1"
+                  Expect.equal (crashed.World.Judged.TryFind place) (Some true) "page 1 keeps its arc's events"
+
+                  // Page 2 written again takes nothing of the torn page.
+                  Expect.isOk (Store.append stories header.Id (page 2)) "written again"
+                  let story = load stories header.Id
+                  Expect.isNone story.Pages[2].Plotted "no notebook of the torn page"
+                  Expect.isNone story.Pages[2].Arced "no arc events of the torn page"
+                  Expect.isNone story.Pages[2].Image "no picture of the torn page"
+                  Expect.equal (story.World.Judged.TryFind place) (Some true) "the world as page 1 left it"
+
+                  Expect.isFalse
+                      (File.ReadAllText(Path.Combine(folder, "notebook.jsonl")).Contains "after-2")
+                      "forgotten")
+          }
+
+          test "a tear-out whose side files cannot be rewritten still tears the page out, and logs why (#240)" {
+              withStory 3 (fun stories ->
+                  let folder = Store.folder stories header.Id
+                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+                  // The notebook's temp file cannot be written.
+                  Directory.CreateDirectory(Path.Combine(folder, "notebook.jsonl.tmp")) |> ignore
+                  let logged = Collections.Concurrent.ConcurrentQueue<string>()
+                  Expect.isOk (Store.tearOutWith logged.Enqueue stories header.Id) "torn out"
+                  Expect.exists logged (fun line -> line.Contains "notebook.jsonl") "the file is named in the log"
+                  Expect.equal (load stories header.Id).Pages.Length 2 "the page is gone"
+                  Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "and its notebook is not read"
+                  // While the line cannot be forgotten, no page is stored under its number.
+                  Expect.isError (Store.append stories header.Id (page 2)) "refused, never paired with the torn line"
+                  Directory.Delete(Path.Combine(folder, "notebook.jsonl.tmp"))
+                  Expect.isOk (Store.append stories header.Id (page 2)) "written once it can be"
+                  Expect.isNone (load stories header.Id).Pages[2].Plotted "without the torn page's notebook")
+          }
+
+          test "a notebook line that no longer reads fails the load loudly and is never deleted (#240)" {
+              withStory 3 (fun stories ->
+                  let path = Path.Combine(Store.folder stories header.Id, "notebook.jsonl")
+                  // An older or newer shape of the line: its number reads, its notebook does not.
+                  let unreadable = """{"Number":0,"Notebook":"a shape this build does not know"}"""
+                  File.WriteAllText(path, unreadable + "\n")
+                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "after-1")) "recorded"
+                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+
+                  match Store.load stories header.Id with
+                  | Ok _ -> failtest "a line of the world that does not read must not be skipped"
+                  | Error error -> Expect.stringContains error "notebook.jsonl line 1" "the line is named"
+
+                  Expect.isOk (Store.tearOut stories header.Id) "torn out"
+                  let lines = File.ReadAllLines path
+                  Expect.equal lines[0] unreadable "the unreadable line is kept as written"
+                  Expect.equal lines.Length 2 "only page 2's line went")
+          }
+
           test "a story that is not there records nothing" {
               withStory 1 (fun stories ->
                   Expect.isError (Store.appendNotebook stories "no-such-story" 0 DmNotebook.Empty) "refused")

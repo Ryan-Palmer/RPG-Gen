@@ -638,6 +638,101 @@ let tests =
                       })
           }
 
+          testTask "a step that throws after the page is stored never fails it, and the steps after it still run (#241)" {
+              do!
+                  withStory [] (fun stories header ->
+                      task {
+                          let events = ConcurrentQueue<Shared.TurnEvent>()
+                          let logged = ConcurrentQueue<string>()
+                          let plotted = ConcurrentQueue<int>()
+                          let opening = { written with Number = 0 }
+
+                          // Showing the page throws (as the DM screen's view of it could), and so does the chronicler.
+                          let emit (event: Shared.TurnEvent) =
+                              match event with
+                              | Shared.PageReady _ -> failwith "the screen broke"
+                              | other -> events.Enqueue other
+
+                          let engraver =
+                              Pictures.engraver succeeds logged.Enqueue
+                              |> Pictures.withChronicler (fun _ _ -> failwith "the chronicler broke")
+                              |> Pictures.withPlotter (fun _ pages ->
+                                  task { plotted.Enqueue (List.last pages).Number })
+
+                          let! result =
+                              Pictures.pageThenPicture
+                                  engraver
+                                  stories
+                                  header
+                                  []
+                                  (writer (Ok opening))
+                                  ignore
+                                  emit
+                                  CancellationToken.None
+
+                          let settled = Pictures.settled engraver
+                          Expect.isTrue (settled.Wait(TimeSpan.FromSeconds 10.0)) "nothing is left to wait for"
+                          Expect.equal (result |> Result.map _.Number) (Ok 0) "the stored page, not a failure"
+                          Expect.equal (pictures (List.ofSeq events) |> List.length) 1 "the picture is drawn"
+                          Expect.equal (List.ofSeq plotted) [ 0 ] "the plot step runs"
+                          Expect.exists logged (fun line -> line.Contains "the screen broke") "the throw is logged"
+                          Expect.exists logged (fun line -> line.Contains "the chronicler broke") "this one too"
+                          Expect.isError (Store.discard stories header.Id) "an opening shown is never discarded"
+                          let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.equal loaded.Pages.Length 1 "the opening is kept"
+                      })
+          }
+
+          testTask "with nothing to do after a page, a throw while showing it still never fails it (#241)" {
+              do!
+                  withStory before (fun stories header ->
+                      task {
+                          let! result =
+                              Pictures.pageThenPicture
+                                  (Pictures.none ())
+                                  stories
+                                  header
+                                  before
+                                  (writer (Ok written))
+                                  ignore
+                                  (function
+                                  | Shared.PageReady _ -> failwith "the screen broke"
+                                  | _ -> ())
+                                  CancellationToken.None
+
+                          Expect.isOk result "the stored page"
+                      })
+          }
+
+          test "a cover counts as drawn only when it is a whole PNG (#240)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-cover-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+              let cover = Path.Combine(root, "story", Illustrate.coverPath)
+
+              try
+                  Expect.isFalse (Pictures.hasCover stories "story") "none"
+                  Directory.CreateDirectory(Path.GetDirectoryName cover |> nonNull) |> ignore
+                  File.WriteAllBytes(cover, [||])
+                  Expect.isFalse (Pictures.hasCover stories "story") "a 0-byte cover is drawn again"
+
+                  let story: Store.Story =
+                      { Fixture.story with
+                          Header =
+                              { Fixture.story.Header with
+                                  Id = "story" } }
+
+                  let fake = (Pictures.fakeCover stories TimeSpan.Zero story CancellationToken.None).Result
+                  Expect.isOk fake "the fake cover is written"
+                  Expect.isTrue (Pictures.hasCover stories "story") "a whole one is drawn"
+                  let whole = File.ReadAllBytes cover
+                  File.WriteAllBytes(cover, whole[.. whole.Length - 5])
+                  Expect.isFalse (Pictures.hasCover stories "story") "a cut-short cover is drawn again"
+                  Expect.isFalse (File.Exists(cover + ".part")) "no part file left behind"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
           test "a header shows its cover only once drawn (#38)" {
               let header = Fixture.story.Header
               Expect.isNone (StoryView.headerDrawn (fun _ -> false) header).Cover "not drawn"

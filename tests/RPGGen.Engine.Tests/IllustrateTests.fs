@@ -105,7 +105,8 @@ let linksResolve (graph: Graph) =
 /// A GPU that is always at 18,000 MiB (so every free settles at once).
 let idleGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Ok 18000)
 
-/// A PNG header saying width x height (all pngSize reads).
+/// A PNG header saying width x height (all pngSize reads), and the end chunk, so it counts as a whole PNG on disk
+/// (Store.isWholePng, #240).
 let pngHeader (width: int) (height: int) =
     let bigEndian (value: int) = BitConverter.GetBytes value |> Array.rev
 
@@ -115,7 +116,8 @@ let pngHeader (width: int) (height: int) =
           Encoding.ASCII.GetBytes "IHDR"
           bigEndian width
           bigEndian height
-          [| 8uy; 2uy; 0uy; 0uy; 0uy |] ]
+          [| 8uy; 2uy; 0uy; 0uy; 0uy |]
+          [| 0uy; 0uy; 0uy; 0uy; 0x49uy; 0x45uy; 0x4Euy; 0x44uy; 0xAEuy; 0x42uy; 0x60uy; 0x82uy |] ]
 
 [<Tests>]
 let tests =

@@ -261,7 +261,13 @@ let createStory (services: Services) : HttpHandler =
                             underScreen watched header.Id 0 show (fun () ->
                                 task {
                                     // A failed opening leaves no story behind (a header with no pages cannot be played).
-                                    // Only this request's own story: createUnique made it. Once stored, its picture never fails it.
+                                    // Only this request's own story: createUnique made it. Once stored, nothing after
+                                    // fails it (pageThenPicture), and discard never removes a story with a page (#241).
+                                    let discard () =
+                                        match Store.discard services.Stories header.Id with
+                                        | Ok() -> ()
+                                        | Error error -> eprintfn $"Opening: {error}"
+
                                     try
                                         let! stored =
                                             Pictures.pageThenPicture
@@ -275,11 +281,11 @@ let createStory (services: Services) : HttpHandler =
                                                 ctx.RequestAborted
 
                                         if stored.IsError then
-                                            Store.discard services.Stories header.Id
+                                            discard ()
 
                                         return stored
                                     with error ->
-                                        Store.discard services.Stories header.Id
+                                        discard ()
                                         return Error(Failures.ofException "an opening failed" error)
                                 }))
 
@@ -358,9 +364,9 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
-/// After a tear-out, the torn page's picture and the portraits of characters and looks it made go too, and its line in
-/// pictures.jsonl, so a page or character made again under the same number or id gets its own picture. A picture
-/// that cannot be deleted never fails the tear-out; it is logged.
+/// After a tear-out, the torn page's picture and audio and the portraits of characters and looks it made go too (its
+/// lines in pictures.jsonl and voice.jsonl went with the page, Store.tearOut), so a page or character made again under
+/// the same number or id gets its own picture. A file that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =
     match Store.load services.Stories id with
     | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}"
@@ -383,9 +389,8 @@ let private pruneAfterTearOut (services: Services) (id: string) =
             with error ->
                 Error $"the torn-out page's audio could not be deleted ({error.Message})"
 
+        // Its lines in pictures.jsonl and voice.jsonl went with the page (Store.tearOut, #240).
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
-          Store.keepPicturesUpTo services.Stories id lastPage
-          Store.keepVoicesUpTo services.Stories id lastPage
           tornAudio () ]
         |> List.iter (function
             | Ok() -> ()

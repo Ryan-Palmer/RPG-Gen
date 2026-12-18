@@ -342,10 +342,19 @@ let tests =
               withStories (fun stories ->
                   let story = header "failed-opening" (day 1)
                   create stories story
-                  Store.discard stories story.Id
+                  Expect.wantOk (Store.discard stories story.Id) "discarded"
                   Expect.isError (Store.load stories story.Id) "gone"
                   Expect.isEmpty (Store.list stories) "not listed"
-                  Store.discard stories story.Id)
+                  Expect.wantOk (Store.discard stories story.Id) "a missing one is fine")
+          }
+
+          test "discard never removes a story with a page: a page shown is never thrown away (#241)" {
+              withStories (fun stories ->
+                  let story = header "shown" (day 1)
+                  create stories story
+                  append stories story.Id (page 0)
+                  Expect.isError (Store.discard stories story.Id) "refused"
+                  Expect.wantOk (Store.load stories story.Id) "the story is kept" |> ignore)
           }
 
           test "only ids of the shape Store gives are story ids" {
@@ -522,7 +531,6 @@ let tests =
                           "recorded"
 
                   Expect.wantOk (Store.tearOut stories "torn") "torn out"
-                  Expect.wantOk (Store.keepPicturesUpTo stories "torn" 1) "trimmed"
                   // Page 2 written again: until its own picture is drawn it has none, never the torn page's.
                   append
                       stories
@@ -538,7 +546,8 @@ let tests =
                       "only kept pictures"
 
                   create stories (header "plain" (day 2))
-                  Expect.wantOk (Store.keepPicturesUpTo stories "plain" 0) "nothing to trim is fine"
+                  [ 0..1 ] |> List.iter (page >> append stories "plain")
+                  Expect.wantOk (Store.tearOut stories "plain") "nothing to forget is fine"
 
                   Expect.isFalse
                       (File.Exists(Path.Combine(Store.folder stories "plain", "pictures.jsonl")))
@@ -679,7 +688,7 @@ let tests =
 
                   // A stale temp file from a crash is overwritten, not read.
                   File.WriteAllText(Path.Combine(folder, "pictures.jsonl.tmp"), "junk")
-                  Expect.wantOk (Store.keepPicturesUpTo stories "rewritten" 1) "trimmed"
+                  Expect.wantOk (Store.tearOut stories "rewritten") "torn out"
                   Expect.isFalse (File.Exists(Path.Combine(folder, "pictures.jsonl.tmp"))) "no temp file left"
 
                   Expect.equal

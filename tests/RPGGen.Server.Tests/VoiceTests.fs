@@ -174,7 +174,6 @@ let tests =
           testTask "a tear-out forgets the torn page's audio" {
               let tearOutAndWriteAgain (stories: Store.StoriesRoot) (header: StoryHeader) =
                   Expect.isOk (Store.tearOut stories header.Id) "torn out"
-                  Expect.isOk (Store.keepVoicesUpTo stories header.Id 0) "kept up to the opening"
                   Expect.isOk (Store.append stories header.Id written) "written again"
 
               let! outcome = turnThen tearOutAndWriteAgain false (Ok written)
@@ -237,6 +236,28 @@ let tests =
               Expect.isEmpty quiet "a worker that ends cleanly logs nothing"
 
               do! Voice.watch (fun _ -> failwith "the log broke") (Task.FromException<int>(exn "the queue broke"))
+          }
+
+          testTask "a voice whose worker stops lets every page go: no reading is waited on for ever (#241)" {
+              let failing: Speech.Speaker =
+                  { Speak = fun _ _ _ -> Task.FromResult(Error "the voice is not answering")
+                    Park = fun _ -> Task.FromResult(Ok())
+                    Unpark = fun _ -> Task.FromResult(Ok()) }
+
+              let root = Store.StoriesRoot(Path.Combine(Path.GetTempPath(), $"rpggen-voice-{Guid.NewGuid():N}"))
+              // A log that throws: the worker's own handler is the one place left that can stop it.
+              let voice = Voice.start failing root (fun _ -> failwith "the log broke")
+
+              let read (page: int) =
+                  let pageVoice = Voice.forPage voice "stopped" page
+                  FakeEngine.deltas written.Narration |> List.iter pageVoice.Hear
+                  pageVoice.Speak()
+
+              let within (label: string) (reading: Task) = Expect.isTrue (reading.Wait(TimeSpan.FromSeconds 10.0)) label
+
+              within "the page whose save stopped the worker is let go" (read 1)
+              within "a page read after the worker stopped is let go" (read 2)
+              within "and so is a page dropped after it stopped" ((Voice.forPage voice "stopped" 3).Drop())
           }
 
           testTask "a page dropped mid-reading is not read to its end" {

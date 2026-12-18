@@ -206,11 +206,6 @@ let createUnique root (makeHeader: string -> StoryHeader) (baseId: string) =
     |> Seq.tryFind (create root >> Result.isOk)
     |> Result.requireSome $"no free story id for '{baseId}'"
 
-/// Remove a story that never got its opening page (the opening failed). Nothing else is ever deleted.
-let discard root (id: string) =
-    if Directory.Exists(folder root id) then
-        Directory.Delete(folder root id, true)
-
 /// Ok if `id` is a story id with a story.json (errors name the id, never a path).
 let private requireStory root (id: string) =
     result {
@@ -227,23 +222,88 @@ let private wholeLine<'T> (line: string) = line.Trim() = "" || (Json.deserialize
 
 let private wholeOrBlank = wholeLine<Page>
 
-/// pages.jsonl's text as its page lines (blank lines skipped; "\r\n" from older builds is read too) and, apart, a
-/// torn last line: one with no newline after it that is not a page, half a page from a write cut short. An unended
-/// last line that is a whole page is a page. A bad line that ends in a newline is a page line (load fails on it).
-let private pageLines (text: string) =
+/// A JSON-lines text as its lines (blank lines skipped; "\r\n" from older builds is read too) and, apart, a torn last
+/// line: one with no newline after it that `whole` refuses, half a line from a write cut short. An unended last line
+/// that `whole` accepts is a line. A bad line that ends in a newline is a line (its reader decides what it means).
+let private splitLines (whole: string -> bool) (text: string) =
     let parts = text.Split '\n' |> Array.map _.TrimEnd('\r') |> Array.toList
     // Split ends with "" exactly when the text ends in "\n" (or is empty); every other part ended in a newline.
     let ended = parts |> List.take (parts.Length - 1) |> List.filter (fun line -> line.Trim() <> "")
 
     match List.last parts with
     | last when last.Trim() = "" -> ended, None
-    | last when wholeOrBlank last -> ended @ [ last ], None
+    | last when whole last -> ended @ [ last ], None
     | torn -> ended, Some torn
+
+/// pages.jsonl's text as its page lines and, apart, a torn last line (splitLines). A bad line that ends in a newline is
+/// a page line (load fails on it).
+let private pageLines = splitLines wholeOrBlank
+
+/// A side file's lines read as 'a (or why not), in order, for `load`. A torn last line (splitLines) is left out and told
+/// to `report`. No file: none.
+let private sideLinesOf<'a> (report: string -> unit) (path: string) =
+    let name = Path.GetFileName path
+
+    if not (File.Exists path) then
+        Ok []
+    else
+        tryReadText path
+        |> Result.requireSome $"{name} cannot be read"
+        |> Result.map (fun text ->
+            let lines, torn = splitLines wholeLine<'a> text
+
+            torn
+            |> Option.iter (fun line ->
+                report $"left out a torn last line of {name} ({line.Length} characters; a write was cut short)")
+
+            lines
+            |> List.mapi (fun index line ->
+                Json.deserialize<'a> line |> Result.mapError (fun error -> $"{name} line {index + 1}: {error}")))
+
+/// A side file that only adds to its pages (pictures, audio, chronicle): the lines that read as 'a. Each other line
+/// is left out and told to `report`; it stays on disk (a tear-out keeps it, forgetFrom). A file that cannot be read
+/// counts as none, told to `report`: a picture or a chronicle entry never costs the story.
+let private recordedReporting<'a> (report: string -> unit) (path: string) =
+    match sideLinesOf<'a> report path with
+    | Error error ->
+        report error
+        []
+    | Ok lines ->
+        lines
+        |> List.choose (function
+            | Ok line -> Some line
+            | Error error ->
+                report $"left out {error} (kept on disk)"
+                None)
+
+/// A side file whose lines fold into the world (asides #120; the plot step's notebook and story-arc events, #30, #211):
+/// as with pages, a line that does not read, or a file that cannot be read, is an Error, never skipped, since leaving it
+/// out would change the world without a word (#240). A torn last line is left out and reported.
+let private recordedStrictly<'a> (report: string -> unit) (path: string) =
+    sideLinesOf<'a> report path |> Result.bind List.sequenceResultM
 
 let private readPageLines root id =
     tryReadText (pagesPath root id)
     |> Option.map pageLines
     |> Result.requireSome "pages.jsonl cannot be read"
+
+/// Remove a story that never got its opening page (its opening or fork failed in this process). A story with a whole
+/// page is never removed (an Error): a page shown is never thrown away (#241). The delete is tried again for about a
+/// second while another handle holds a file in the folder (#240). Nothing else is ever deleted.
+let discard root (id: string) : Result<unit, string> =
+    let storyFolder = folder root id
+
+    if not (Directory.Exists storyFolder) then
+        Ok()
+    else
+        match tryReadText (pagesPath root id) |> Option.map (pageLines >> fst) with
+        | Some(_ :: _) -> Error $"story '{id}' has a page: it is kept"
+        | _ ->
+            try
+                retrying isMoveRefused writeWaits (fun () -> Directory.Delete(storyFolder, true))
+                Ok()
+            with error ->
+                Error $"story '{id}' could not be removed ({error.Message})"
 
 let private newline = byte '\n'
 
@@ -284,6 +344,110 @@ let private appendLine (whole: string -> bool) (line: string) (path: string) =
         stream.Write(bytes, 0, bytes.Length)
         stream.Flush true)
 
+/// Write `bytes` to `temporary`, flushed to disk, then move it over `path` in one move. Windows refuses the move while a
+/// reader has `path` open (even one that shares a delete), so it is tried again for about a second (#141). If the write
+/// fails, `path` is untouched and the temp file is removed (best effort: one someone else holds open stays, and the next
+/// write overwrites it). Throws on failure.
+let private replaceBytes (temporary: string) (bytes: byte array) (path: string) =
+    try
+        do
+            use stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)
+            stream.Write(bytes, 0, bytes.Length)
+            stream.Flush true
+
+        retrying isMoveRefused writeWaits (fun () -> File.Move(temporary, path, true))
+    with _ ->
+        (try
+            File.Delete temporary
+         with _ ->
+             ())
+
+        reraise ()
+
+/// Write a picture or a recording whole (#240): to `path.part` first, flushed, then moved into place (replaceBytes), so
+/// a crash or a failed write never leaves a cut-short file at `path`. Its folder is made if missing. Throws on failure.
+let writeWhole (path: string) (bytes: byte array) =
+    Path.GetDirectoryName path
+    |> Option.ofObj
+    |> Option.iter (fun directory -> Directory.CreateDirectory directory |> ignore)
+
+    replaceBytes (path + ".part") bytes path
+
+/// The eight bytes every PNG begins with, and the IEND chunk (no data, its type, its CRC) every whole one ends with.
+let private pngStart = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 0x0Duy; 0x0Auy; 0x1Auy; 0x0Auy |]
+
+let private pngEnd =
+    [| 0uy; 0uy; 0uy; 0uy; 0x49uy; 0x45uy; 0x4Euy; 0x44uy; 0xAEuy; 0x42uy; 0x60uy; 0x82uy |]
+
+/// True if a whole PNG is at `path`: its signature first and its end chunk last. A 0-byte or cut-short picture (a
+/// crash mid-write, before pictures were written whole) is not one, so it counts as missing and is drawn again (#240).
+let isWholePng (path: string) =
+    try
+        use stream =
+            new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite ||| FileShare.Delete)
+
+        if stream.Length < int64 (pngStart.Length + pngEnd.Length) then
+            false
+        else
+            let head = Array.zeroCreate<byte> pngStart.Length
+            stream.ReadExactly head
+            stream.Seek(int64 -pngEnd.Length, SeekOrigin.End) |> ignore
+            let tail = Array.zeroCreate<byte> pngEnd.Length
+            stream.ReadExactly tail
+            head = pngStart && tail = pngEnd
+    with _ ->
+        false
+
+/// Replace the file at `path` with `text`, without ever leaving it half-written: through `path.tmp` (a stale one from a
+/// crash is overwritten), replaceBytes. Throws on failure (callers wrap it in tryRead).
+let private replaceText (text: string) (path: string) =
+    replaceBytes (path + ".tmp") (Text.UTF8Encoding(false).GetBytes text) path
+
+/// Replace the file at `path` with `lines`, each ending in "\n" (as `append` writes them), in one move (replaceText).
+let private replaceLines (lines: string seq) (path: string) =
+    replaceText (lines |> Seq.map (fun line -> line + "\n") |> String.concat "") path
+
+/// The page a side file's line is recorded against, read alone: a line whose other fields no longer read (an older or
+/// newer shape) still has its number.
+type private Numbered = { Number: int }
+
+let private numberOf (line: string) = Json.deserialize<Numbered> line |> Result.toOption |> Option.map _.Number
+
+/// The side files whose lines are recorded against a page, each with its test of a whole line (wholeLine).
+let private sideFiles root id : (string * (string -> bool)) list =
+    [ picturesPath root id, wholeLine<Picture>
+      voicesPath root id, wholeLine<Voice>
+      asidesPath root id, wholeLine<AsideLine>
+      chroniclePath root id, wholeLine<ChronicleLine>
+      notebookPath root id, wholeLine<NotebookLine> ]
+
+/// Forget every side file's lines recorded against page `first` or later (pages that are not, or no longer, stored):
+/// each file that has one is rewritten in one move (replaceLines) with its other lines exactly as written. A line with
+/// no number that reads is kept: nothing is deleted that cannot be read (#240). A torn last line is dropped, as the
+/// next append would cut it off. Why each file that could not be rewritten was not (no path), or none.
+let private forgetFrom root id (first: int) : string list =
+    sideFiles root id
+    |> List.choose (fun (path, whole) ->
+        let name = Path.GetFileName path
+
+        if not (File.Exists path) then
+            None
+        else
+            match tryReadText path with
+            | None -> Some $"{name} cannot be read"
+            | Some text ->
+                let lines, _ = splitLines whole text
+
+                let kept =
+                    lines |> List.filter (fun line -> numberOf line |> Option.forall (fun number -> number < first))
+
+                if kept.Length = lines.Length then
+                    None
+                else
+                    match tryRead (replaceLines kept) path with
+                    | Some() -> None
+                    | None -> Some $"{name} could not be rewritten")
+
 /// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
 /// write flushed to disk. `failure` is the error's text; it names no path.
 let private appendRecord<'T>
@@ -309,10 +473,17 @@ let private latestByNumber (number: 'T -> int) (lines: 'T list) =
 /// holds exactly the pages `load` read, then this one.
 let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Json.serialize page) path
 
-/// Add a page to a story. The error names no path (it reaches the browser in the turn's Failed event).
+/// Add a page to a story. Side-file lines recorded against its number or later belong to a torn-out page (a tear-out
+/// that crashed or failed after rewriting pages.jsonl): they are forgotten first, so the page never takes them, and it
+/// is not stored if they cannot be (#240). The error names no path (it reaches the browser in the turn's Failed event).
 let append root (id: string) (page: Page) =
     result {
         do! requireStory root id
+
+        do!
+            forgetFrom root id page.Number
+            |> List.isEmpty
+            |> Result.requireTrue "the page could not be stored (a torn-out page's lines could not be forgotten)"
 
         return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
     }
@@ -361,10 +532,6 @@ let private withVoices (voices: Voice list) (pages: Page list) =
 let appendAside root (id: string) (number: int) (aside: Aside) =
     appendRecord asidesPath root id { Number = number; Aside = aside } "the answer could not be recorded"
 
-/// The asides.jsonl lines that read as asides, in order. A torn line (a write cut short) is skipped: the aside's facts
-/// were never shown as kept. No file: none.
-let private recordedAsides root (id: string) = recorded<AsideLine>(asidesPath root id)
-
 /// Each page with its asides, oldest first; an aside with no page is ignored.
 let private withAsides (asides: AsideLine list) (pages: Page list) =
     let byPage = asides |> List.groupBy _.Number |> Map.ofList
@@ -387,10 +554,6 @@ let appendChronicle root (id: string) (number: int) (chronicle: Chronicle) =
         { Number = number
           Chronicle = chronicle }
         "the chronicle could not be recorded"
-
-/// The chronicle.jsonl lines that read as entries, in order. A torn line (a write cut short) is skipped: the entry is
-/// written again after a later page. No file: none.
-let private recordedChronicles root (id: string) = recorded<ChronicleLine>(chroniclePath root id)
 
 /// Each page with its latest recorded chronicle entry; an entry with no page is ignored.
 let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
@@ -427,10 +590,6 @@ let appendPlot root (id: string) (number: int) (notebook: DmNotebook) (arc: Even
           Notebook = notebook
           Arc = (if arc.IsEmpty then None else Some arc) }
         "the notebook could not be recorded"
-
-/// The notebook.jsonl lines that read as notebooks, in order. A torn line (a write cut short) is skipped: the notebook
-/// stays as the line before left it, and the next plot step moves it on from there. No file: none.
-let private recordedNotebooks root (id: string) = recorded<NotebookLine>(notebookPath root id)
 
 /// Each page with the latest notebook recorded after it; a line with no page is ignored.
 let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
@@ -497,15 +656,19 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
                 Json.deserialize<Page> line |> Result.mapError (fun error -> $"page line {index + 1}: {error}"))
             |> List.sequenceResultM
 
+        let side (message: string) = report $"story '{id}': {message}"
+        let! asides = recordedStrictly<AsideLine> side (asidesPath root id)
+        let! notebooks = recordedStrictly<NotebookLine> side (notebookPath root id)
+
         return
             { Header = header
               Pages =
                 pages
-                |> withPictures (recordedPictures root id)
-                |> withVoices (recordedVoices root id)
-                |> withAsides (recordedAsides root id)
-                |> withChronicles (recordedChronicles root id)
-                |> withNotebooks (recordedNotebooks root id) }
+                |> withPictures (recordedReporting<Picture> side (picturesPath root id))
+                |> withVoices (recordedReporting<Voice> side (voicesPath root id))
+                |> withAsides asides
+                |> withChronicles (recordedReporting<ChronicleLine> side (chroniclePath root id))
+                |> withNotebooks notebooks }
     }
 
 /// The story (loadWith), a torn last line reported on stderr.
@@ -530,64 +693,13 @@ let list (StoriesRoot root) =
         |> Array.sortByDescending _.Created
         |> Array.toList
 
-/// Replace the file at `path` with `text`, without ever leaving it half-written: the text goes to `path.tmp` (a stale
-/// one from a crash is overwritten) and is flushed to disk, then that file replaces `path` in one move. Windows refuses
-/// the move while a reader has `path` open (even one that shares a delete), so it is tried again for about a second
-/// (#141). If the write fails, `path` is untouched and the temp file is removed. Throws on failure (callers wrap it in
-/// tryRead).
-let private replaceText (text: string) (path: string) =
-    let temporary = path + ".tmp"
-
-    try
-        let bytes = Text.UTF8Encoding(false).GetBytes text
-
-        do
-            use stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)
-            stream.Write(bytes, 0, bytes.Length)
-            stream.Flush true
-
-        retrying isMoveRefused writeWaits (fun () -> File.Move(temporary, path, true))
-    with _ ->
-        // Best effort: a temp file someone else holds open stays, and the next tear-out overwrites it.
-        (try
-            File.Delete temporary
-         with _ ->
-             ())
-
-        reraise ()
-
-/// Replace the file at `path` with `lines`, each ending in "\n" (as `append` writes them), in one move (replaceText).
-let private replaceLines (lines: string seq) (path: string) =
-    replaceText (lines |> Seq.map (fun line -> line + "\n") |> String.concat "") path
-
-/// One file a tear-out rewrites: its text before, its lines after, and the error if it cannot be rewritten.
-type private Rewrite =
-    { Path: string
-      Before: string
-      After: string list
-      Failure: string }
-
-/// Rewrite the files in order. If one cannot be rewritten, the ones already rewritten get their text back (best
-/// effort, each tried as replaceText tries), so a tear-out that fails part-way leaves the story as it was (#141). A
-/// file that cannot be put back is logged (#193).
-[<TailCall>]
-let rec private rewriteAll (log: string -> unit) (rewritten: Rewrite list) (pending: Rewrite list) =
-    match pending with
-    | [] -> Ok()
-    | rewrite :: rest ->
-        match tryRead (replaceLines rewrite.After) rewrite.Path with
-        | Some() -> rewriteAll log (rewrite :: rewritten) rest
-        | None ->
-            rewritten
-            |> List.iter (fun earlier ->
-                if (tryRead (replaceText earlier.Before) earlier.Path).IsNone then
-                    log $"{earlier.Path} could not be put back after a failed tear-out ({rewrite.Failure})")
-
-            Error rewrite.Failure
-
-/// Tear out the last page (never the opening page). Its assets stay on disk.
-/// Only a story with a story.json: never a folder of something else. Errors name no path; `log` hears a file a failed
-/// tear-out could not put back (with its path: a log, not a reply).
+/// Tear out the last page (never the opening page). Its assets stay on disk. pages.jsonl is rewritten first, in one
+/// move: if that fails nothing has changed (an Error). Then the torn page's lines go from every side file (forgetFrom):
+/// its picture, audio, asides (#120), chronicle entry (#29), and the notebook and story-arc events the plot step wrote
+/// after it (#30, #211). A crash or failure between the two leaves only lines with no page, which `load` leaves out and
+/// `append` forgets before a page is stored under that number again, so no page ever takes another page's lines, and
+/// no kept page loses its own (#240). Only a story with a story.json: never a folder of something else. Errors name no
+/// path; `log` hears a side file that could not be rewritten.
 let tearOutWith (log: string -> unit) root (id: string) =
     result {
         do! requireStory root id
@@ -597,90 +709,19 @@ let tearOutWith (log: string -> unit) root (id: string) =
         do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
         let torn = lines.Length - 1
 
-        // A side file's rewrite: its lines that `keep` keeps. None without the file. Every file is read before any is
-        // written, so a failed rewrite can put each back as it was.
-        let side (path: string) (keep: string -> string list) (failure: string) =
-            if File.Exists path then
-                tryReadText path
-                |> Option.map (fun before ->
-                    Some
-                        { Path = path
-                          Before = before
-                          After = keep before
-                          Failure = failure })
-                |> Result.requireSome failure
-            else
-                Ok None
+        do!
+            tryRead (replaceLines (List.take torn lines)) (pagesPath root id)
+            |> Result.requireSome "the page could not be torn out"
 
-        // The torn page's asides (#120), its chronicle entry (#29) and its notebook (#30) go first: if the page rewrite then fails and
-        // they cannot be put back, the page stays without them (a lost answer), never a later page written under its
-        // number with the torn page's asides.
-        let! asides =
-            side
-                (asidesPath root id)
-                (linesOf<AsideLine> >> List.filter (fun line -> line.Number < torn) >> List.map Json.serialize)
-                "the torn-out page's answers could not be forgotten"
-
-        let! chronicles =
-            side
-                (chroniclePath root id)
-                (linesOf<ChronicleLine> >> List.filter (fun line -> line.Number < torn) >> List.map Json.serialize)
-                "the torn-out page's chronicle could not be forgotten"
-
-        // And the notebook written after it (#30): the DM's plan goes back to where it stood before the page.
-        let! notebooks =
-            side
-                (notebookPath root id)
-                (linesOf<NotebookLine> >> List.filter (fun line -> line.Number < torn) >> List.map Json.serialize)
-                "the torn-out page's notebook could not be forgotten"
-
-        let pages =
-            { Path = pagesPath root id
-              Before = pagesText
-              After = List.take torn lines
-              Failure = "the page could not be torn out" }
-
-        return!
-            rewriteAll log [] (Option.toList asides @ Option.toList chronicles @ Option.toList notebooks @ [ pages ])
+        forgetFrom root id torn
+        |> List.iter (fun failure ->
+            log
+                $"story '{id}': after tearing out page {torn}, {failure} (its lines are forgotten before the next page)")
     }
 
 /// Tear out the last page (`tearOutWith`), logging to stderr.
 let tearOut root (id: string) = tearOutWith (eprintfn "Store: %s") root id
 
-/// After a tear-out: keep only the recorded pictures of pages up to `lastPage`, so a page written again under a
-/// torn-out number never shows the torn page's picture. Unreadable lines go too. The file is replaced in one move
-/// (replaceLines), never left half-written. Errors name no path.
-let keepPicturesUpTo root (id: string) (lastPage: int) =
-    result {
-        do! requireStory root id
-
-        if File.Exists(picturesPath root id) then
-            let kept =
-                recordedPictures root id
-                |> List.filter (fun picture -> picture.Number <= lastPage)
-                |> List.map Json.serialize
-
-            return!
-                tryRead (replaceLines kept) (picturesPath root id)
-                |> Result.requireSome "the torn-out page's picture could not be forgotten"
-    }
-
-/// After a tear-out: keep only the recorded audio of pages up to `lastPage` (keepPicturesUpTo's twin), so a page
-/// written again under a torn-out number is never read in the torn page's words. Errors name no path.
-let keepVoicesUpTo root (id: string) (lastPage: int) =
-    result {
-        do! requireStory root id
-
-        if File.Exists(voicesPath root id) then
-            let kept =
-                recordedVoices root id
-                |> List.filter (fun voice -> voice.Number <= lastPage)
-                |> List.map Json.serialize
-
-            return!
-                tryRead (replaceLines kept) (voicesPath root id)
-                |> Result.requireSome "the torn-out page's audio could not be forgotten"
-    }
 
 let newStoryId (title: string) (now: DateTimeOffset) =
     // Cut so the id stays well inside maxIdLength (isStoryId).
@@ -721,12 +762,6 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
         let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
         let voices = recordedVoices root parentId |> List.filter (fun voice -> voice.Number <= page)
-        // The answers given at the table up to the page (#120): their facts are part of the world forked.
-        let asides = recordedAsides root parentId |> List.filter (fun line -> line.Number <= page)
-        // The chronicle entries up to the page (#29): the story so far is the same story.
-        let chronicles = recordedChronicles root parentId |> List.filter (fun line -> line.Number <= page)
-        // The DM's notebook up to the page (#30): the same plan, which the new telling then moves its own way.
-        let notebooks = recordedNotebooks root parentId |> List.filter (fun line -> line.Number <= page)
 
         // Every look's portrait up to the page (#44); the parent's page pictures are the latest recorded ones (load).
         let characters = Portraits.allPaths kept
@@ -758,17 +793,31 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             tryRead
                 (fun _ ->
                     files |> List.iter (copyFile (folder root parentId) (folder root header.Id))
-                    replaceLines (pictures |> List.map Json.serialize) (picturesPath root header.Id)
-                    replaceLines (voices |> List.map Json.serialize) (voicesPath root header.Id)
-                    replaceLines (asides |> List.map Json.serialize) (asidesPath root header.Id)
-                    replaceLines (chronicles |> List.map Json.serialize) (chroniclePath root header.Id)
-                    replaceLines (notebooks |> List.map Json.serialize) (notebookPath root header.Id)
+
+                    // Every side file's lines of pages 0..page as written (#240: a line that no longer reads is
+                    // copied, never dropped): pictures, audio, the answers given at the table (#120), the chronicle
+                    // (#29), and the DM's notebook and story-arc events (#30, #211), which the new telling then moves
+                    // its own way. A parent file that cannot be read fails the fork.
+                    List.zip (sideFiles root parentId) (sideFiles root header.Id)
+                    |> List.iter (fun ((parentPath, whole), (childPath, _)) ->
+                        let lines =
+                            if File.Exists parentPath then
+                                splitLines whole (readShared parentPath)
+                                |> fst
+                                |> List.filter (fun line ->
+                                    numberOf line |> Option.forall (fun number -> number <= page))
+                            else
+                                []
+
+                        replaceLines lines childPath)
+
                     replaceLines (List.take (page + 1) lines) (pagesPath root header.Id))
                 ""
 
         match written with
         | Some() -> return header
         | None ->
-            discard root header.Id
+            // A fork has no page until its pages.jsonl is moved in last, so discard never refuses it.
+            discard root header.Id |> ignore
             return! Error "the story could not be forked"
     }

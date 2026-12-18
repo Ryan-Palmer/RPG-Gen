@@ -171,21 +171,15 @@ let private say
             voice.Lane.Release() |> ignore
     }
 
-/// Write the page's audio whole (a temporary file moved into place), then its voice.jsonl line.
+/// Write the page's audio whole (Store.writeWhole: a temporary file moved into place, the move tried again while a
+/// reader holds the old file), then its voice.jsonl line.
 let private save (root: Store.StoriesRoot) story page (recording: Recording) =
     try
         let pcm = recording.Pcm |> List.rev |> Array.concat
         let relative = Store.voicePath page
         let path = Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar))
 
-        Directory.CreateDirectory(
-            Path.GetDirectoryName path |> Option.ofObj |> Option.defaultValue (Store.folder root story)
-        )
-        |> ignore
-
-        let partial = path + ".part"
-        File.WriteAllBytes(partial, Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm)
-        File.Move(partial, path, true)
+        Store.writeWhole path (Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm)
 
         let timings =
             [ yield "voice", Math.Round(recording.Speaking, 2)
@@ -276,13 +270,13 @@ let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRo
                         finished.TrySetResult() |> ignore
                         return recordings.Remove((story, page))
                 with error ->
-                    log $"the voice's worker: {error.Message}"
-
+                    // The page goes first: a log that throws here stops the worker (closed, below), never the page.
                     match job with
                     | Save(_, _, finished)
                     | Forget(_, _, finished) -> finished.TrySetResult() |> ignore
                     | Say _ -> ()
 
+                    log $"the voice's worker: {error.Message}"
                     return recordings
             })
         Map.empty
@@ -301,11 +295,31 @@ let watch (log: string -> unit) (worker: Task<'result>) : Task =
                 eprintfn $"Voice: the voice's worker stopped: {error.Message}"
     }
 
+/// Once the worker has stopped, no one takes a job (#241): the queue is closed, so a page that queues a sentence or its
+/// save from now on lets its reading go at once (forPage), and each page whose save or drop was still queued is let go
+/// too. Its pages stay silent, and no turn waits on them for ever.
+let private closed (voice: Voice) =
+    voice.Jobs.Writer.TryComplete() |> ignore
+
+    Seq.initInfinite ignore
+    |> Seq.map (fun () ->
+        match voice.Jobs.Reader.TryRead() with
+        | true, job -> Some job
+        | _ -> None)
+    |> Seq.takeWhile Option.isSome
+    |> Seq.choose id
+    |> Seq.iter (function
+        | Save(_, _, finished)
+        | Forget(_, _, finished) -> finished.TrySetResult() |> ignore
+        | Say _ -> ())
+
 /// A voice speaking with `speaker`, saving into `root`; `log` hears why a page was left silent. Its one
-/// worker runs for the server's life (`watch`ed).
+/// worker runs for the server's life (`watch`ed); if it ever stops, the queue is `closed`.
 let start (speaker: Speech.Speaker) (root: Store.StoriesRoot) (log: string -> unit) =
     let voice = newVoice (Some speaker) (relay ())
-    work voice speaker root log |> watch log |> ignore
+
+    (work voice speaker root log |> watch log).ContinueWith(fun (_: Task) -> closed voice) |> ignore
+
     voice
 
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).

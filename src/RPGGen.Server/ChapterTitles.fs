@@ -16,6 +16,10 @@ open RPGGen.Engine
 /// The chapter titler: its prompt (`TablePrompts.chapterTitleUser`) in, the model's words (or why not) out.
 type Titler = string -> CancellationToken -> Task<Result<string, string>>
 
+/// How long the titler may take (one short call to the model, as a chronicle entry's: Chronicles.deadline), the
+/// server's own deadline. The page is already written when it is asked, so a reader who leaves never cancels it (#241).
+let deadline = TimeSpan.FromMinutes 2.0
+
 /// How many of the pages just before the chapter the titler is told about.
 let recentPages = 6
 
@@ -66,14 +70,17 @@ let promptFor (story: string) (before: Page list) (page: Page) : (string list * 
         TablePrompts.chapterTitleUser story chapter.Title lines recent page.Summary page.Narration)
 
 /// `page` with its chapter's model-written title, when it begins a chapter and `titler` gave a usable one that no
-/// earlier chapter has; otherwise as it was.
-let titled (titler: Titler) (story: string) (before: Page list) (page: Page) (ct: CancellationToken) : Task<Page> =
+/// earlier chapter has within `limit`; otherwise as it was. The titler runs on the server's own time, never the
+/// reader's: the page is written, and nothing here loses it (#241).
+let titledWithin (limit: TimeSpan) (titler: Titler) (story: string) (before: Page list) (page: Page) : Task<Page> =
     task {
         match promptFor story before page with
         | None -> return page
         | Some(earlierTitles, prompt) ->
             try
-                match! titler prompt ct with
+                use own = new CancellationTokenSource(limit)
+
+                match! (titler prompt own.Token).WaitAsync own.Token with
                 | Ok words ->
                     match TablePrompts.tidyChapterTitle words with
                     | Some title when
@@ -86,9 +93,13 @@ let titled (titler: Titler) (story: string) (before: Page list) (page: Page) (ct
                         return { page with ChapterTitle = Some title }
                     | _ -> return page
                 | Error _ -> return page
-            with _ when not ct.IsCancellationRequested ->
+            with _ ->
                 return page
     }
+
+/// `titledWithin` the server's `deadline`.
+let titled (titler: Titler) (story: string) (before: Page list) (page: Page) =
+    titledWithin deadline titler story before page
 
 /// A backend's way of writing an opening, with each chapter-beginning page titled.
 let opening
@@ -99,7 +110,7 @@ let opening
         task {
             match! write beginning header emit ct with
             | Ok page ->
-                let! page = titled titler header.Title [] page ct
+                let! page = titled titler header.Title [] page
                 return Ok page
             | Error error -> return Error error
         }
@@ -113,7 +124,7 @@ let turn
         task {
             match! write header pages input emit ct with
             | Ok page ->
-                let! page = titled titler header.Title pages page ct
+                let! page = titled titler header.Title pages page
                 return Ok page
             | Error error -> return Error error
         }

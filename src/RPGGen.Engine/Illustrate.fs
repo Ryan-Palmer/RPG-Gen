@@ -464,14 +464,11 @@ let private readFile (path: string) =
             return Error $"cannot read {path}: {error.Message}"
     }
 
+/// Write a picture whole: through `path.part`, moved into place (Store.writeWhole, #240).
 let private writeFile (path: string) (bytes: byte array) =
     task {
         try
-            Path.GetDirectoryName path
-            |> Option.ofObj
-            |> Option.iter (fun directory -> Directory.CreateDirectory directory |> ignore)
-
-            do! File.WriteAllBytesAsync(path, bytes)
+            Store.writeWhole path bytes
             return Ok()
         with error ->
             return Error $"cannot write {path}: {error.Message}"
@@ -552,7 +549,8 @@ let private ensurePortrait
     taskResult {
         let path = absolute folder relative
 
-        if File.Exists path then
+        // A 0-byte or cut-short portrait (a crash mid-write) is missing, and drawn again (#240).
+        if Store.isWholePng path then
             return None
         else
             let width, height = portraitSize
