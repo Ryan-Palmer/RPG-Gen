@@ -26,6 +26,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
     <Compile Include="Runner.fs" />
+    <Compile Include="ExploitFixtures.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
