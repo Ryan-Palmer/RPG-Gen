@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>RPGGen: a storybook you write by playing</title>
+<style>
+@font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond[wght].ttf") format("truetype"); font-weight: 400 800; font-style: normal; }
+@font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond-Italic[wght].ttf") format("truetype"); font-weight: 400 800; font-style: italic; }
+@font-face { font-family: "IM Fell English"; src: url("fonts/IMFeENrm28P.ttf") format("truetype"); font-style: normal; }
+@font-face { font-family: "IM Fell English"; src: url("fonts/IMFeENit28P.ttf") format("truetype"); font-style: italic; }
+
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #2b1d12;
+  --soft: #5a4632;
+  --red: #8e2a1c;
+  --gold: #a8802f;
+  --paper: #f6eedb;
+  --paper2: #efe3c6;
+  --night: #241811;
+  --rule: #cdb98d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "EB Garamond", Georgia, serif;
+  color: var(--ink);
+  font-size: 11.6pt;
+  line-height: 1.45;
+  background: #888;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 17mm 18mm 15mm;
+  margin: 0 auto 8mm;
+  background: radial-gradient(ellipse at 50% 40%, #fbf5e6 0%, var(--paper) 55%, var(--paper2) 100%);
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+}
+.sheet:last-child { page-break-after: auto; break-after: auto; }
+@media print { body { background: none; } .sheet { margin: 0; } }
+
+.folio {
+  position: absolute; bottom: 8mm; left: 0; right: 0; text-align: center;
+  font-family: "IM Fell English", serif; font-size: 9pt; color: var(--soft); letter-spacing: 0.08em;
+}
+h1, h2, h3 { font-family: "IM Fell English", serif; font-weight: normal; color: var(--ink); margin: 0; }
+h2 { font-size: 25pt; line-height: 1.1; margin-bottom: 2mm; }
+h2 .num { color: var(--red); font-size: 13pt; display: block; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1mm; }
+h3 { font-size: 14pt; color: var(--red); margin: 4mm 0 1.2mm; }
+p { margin: 0 0 2.4mm; }
+.lede { font-size: 13pt; font-style: italic; color: var(--soft); margin-bottom: 4mm; }
+.ornament { text-align: center; color: var(--gold); letter-spacing: 0.6em; margin: 3mm 0; font-size: 10pt; }
+.rule { border: 0; border-top: 1px solid var(--rule); margin: 3mm 0; }
+
+figure { margin: 0 0 3mm; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #6b5030; box-shadow: 0 1.2mm 3mm rgba(40, 25, 10, 0.28); border-radius: 1mm; }
+figcaption { font-size: 9.4pt; font-style: italic; color: var(--soft); margin-top: 1.4mm; line-height: 1.3; }
+figcaption b { font-style: normal; color: var(--red); font-family: "IM Fell English", serif; font-weight: normal; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.side { display: grid; grid-template-columns: 1.05fr 1fr; gap: 6mm; align-items: start; }
+.side.flip { grid-template-columns: 1fr 1.05fr; }
+
+ul { margin: 0 0 2.4mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+li::marker { color: var(--red); }
+
+.card {
+  background: rgba(255, 252, 242, 0.7); border: 1px solid var(--rule); border-radius: 1.5mm;
+  padding: 3mm 4mm; break-inside: avoid;
+}
+.card h3 { margin-top: 0; }
+.planned {
+  display: inline-block; font-family: "IM Fell English", serif; font-size: 8.4pt; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #fff; background: var(--gold); border-radius: 1mm; padding: 0.2mm 1.6mm; vertical-align: 1px;
+}
+.new {
+  display: inline-block; font-family: "IM Fell English", serif; font-size: 8.4pt; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #fff; background: var(--red); border-radius: 1mm; padding: 0.2mm 1.6mm; vertical-align: 1px;
+}
+table.cuts { width: 100%; border-collapse: collapse; font-size: 10.2pt; }
+table.cuts th { font-family: "IM Fell English", serif; font-weight: normal; color: var(--red); text-align: left; border-bottom: 1px solid var(--rule); padding: 1mm 2mm; }
+table.cuts td { border-bottom: 1px solid rgba(205, 185, 141, 0.55); padding: 1.2mm 2mm; vertical-align: top; }
+table.cuts td:first-child { width: 52%; }
+
+svg { display: block; width: 100%; height: auto; break-inside: avoid; }
+svg text { font-family: "EB Garamond", Georgia, serif; }
+svg .fell { font-family: "IM Fell English", serif; }
+
+/* Cover */
+.cover { background: var(--night); color: #f1e4c4; padding: 0; }
+.cover .art { position: absolute; inset: 0 0 auto 0; height: 182mm; overflow: hidden; }
+.cover .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: saturate(0.95); }
+.cover .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36,24,17,0) 55%, rgba(36,24,17,1) 100%); }
+.cover .words { position: absolute; left: 18mm; right: 18mm; top: 172mm; text-align: center; }
+.cover h1 { font-size: 54pt; color: #f6e8c6; letter-spacing: 0.04em; line-height: 1; }
+.cover .sub { font-family: "IM Fell English", serif; font-style: italic; font-size: 20pt; color: #e0c98f; margin-top: 3mm; }
+.cover .blurb { font-size: 12.5pt; color: #e8dcc0; max-width: 150mm; margin: 7mm auto 0; line-height: 1.5; }
+.cover .made { position: absolute; bottom: 12mm; left: 0; right: 0; text-align: center; font-size: 9.5pt; color: #b9a47a; letter-spacing: 0.1em; }
+.cover .made span { color: #e0c98f; }
+
+.portraits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin-top: 2mm; }
+.portraits figure { margin: 0; }
+.portraits img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 12%; }
+.portraits figcaption { text-align: center; font-style: normal; font-family: "IM Fell English", serif; color: var(--ink); font-size: 10pt; }
+
+.ribbons { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
+.ribbons figure img { aspect-ratio: 16 / 9.4; object-fit: cover; object-position: 50% 30%; }
+.crop-book img { aspect-ratio: 16 / 9.6; object-fit: cover; object-position: 50% 45%; }
+.quote { font-family: "IM Fell English", serif; font-style: italic; font-size: 13pt; color: var(--red); text-align: center; margin: 3mm 6mm; }
+.small { font-size: 9.6pt; color: var(--soft); }
+.topcrop img { aspect-ratio: 1 / 0.92; object-fit: cover; object-position: 50% 0; }
+.wide img { aspect-ratio: 16 / 7.4; object-fit: cover; object-position: 50% 45%; }
+table.cuts td { padding: 0.9mm 2mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="sheet cover">
+  <div class="art"><img src="shots/art-grey-9.jpg" alt="Hilde and Pip face the Skittering Shadow in the hold beneath Greyhollow"></div>
+  <div class="words">
+    <h1>RPGGen</h1>
+    <div class="sub">a storybook you write by playing</div>
+    <p class="blurb">You tell the party what to do. The dice decide how it goes. A storyteller writes the page, an illustrator draws it, and a voice reads it aloud. Turn by turn, your game becomes a book.</p>
+  </div>
+  <div class="made">A tour of <span>version 2</span> · December 2026 · made by Ryan Palmer</div>
+</section>
+
+<!-- 2. What it is -->
+<section class="sheet">
+  <h2><span class="num">Chapter I</span>What is it?</h2>
+  <p class="lede">A tabletop fantasy adventure that turns into an illustrated, narrated book as you play it.</p>
+  <figure>
+    <img src="shots/spread-compass-woods-3.jpg" alt="An open page of The Silver Compass">
+    <figcaption><b>A page of “The Silver Compass”.</b> The picture is on the left. On the right are the player’s words as the heading, the two dice rolls they caused, and the page of story that followed. Both checks failed, so the rain has washed the tracks away.</figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>One move, one page</h3>
+      <p>You type what the party does, in plain English: “We look for tracks”, “Mira picks the lock while Bram keeps watch”. That is one turn, and each turn becomes one page of the book.</p>
+      <p>The game plays by the rules of Dungeons &amp; Dragons (5th edition, from the free System Reference Document). The dice are real dice, rolled by the game and shown on the page.</p>
+    </div>
+    <div>
+      <h3>Everything at home</h3>
+      <p>It all runs on one PC, with no online service. One AI model writes the words, a second draws the pictures in a woodcut style, and a third reads each page aloud in the voice of an old storyteller.</p>
+      <p>The game’s own code keeps the rules and the record. The AI never decides whether you hit the troll; the dice do.</p>
+    </div>
+  </div>
+  <div class="folio">2</div>
+</section>
+
+<!-- 3. The shelf -->
+<section class="sheet">
+  <h2><span class="num">Chapter II</span>The shelf and the cast</h2>
+  <p class="lede">Three ready-made tales to start, or a world of your own.</p>
+  <figure class="crop-book">
+    <img src="shots/library.jpg" alt="The Library">
+    <figcaption><b>The Library.</b> Each story is a volume with a painted cover. “Begin this tale” starts one of the ready-made stories; “Write your own” opens the new-story wizard.</figcaption>
+  </figure>
+  <div class="three" style="margin-top:2mm">
+    <div class="card"><h3>The Silver Compass</h3><p class="small">A cold northern coast. Mira, a wary halfling rogue in debt to the thieves’ guild, and Bram, an old soldier.</p></div>
+    <div class="card"><h3>The Drowned Bell</h3><p class="small">A city of canals and fog. Ysolde, a cleric of the drowned saints, and Fenn, a wizard thrown out of the Academy.</p></div>
+    <div class="card"><h3>Under Greyhollow</h3><p class="small">A delve under a ruined dwarf-hold. Hilde, a paladin, and Pip, a ranger who maps every step.</p></div>
+  </div>
+  <h3>Every character has a portrait</h3>
+  <p>The illustrator draws each hero once, in full, and then draws every page from those portraits. That is how Mira keeps her copper hair and green cloak from page 1 to page 40.</p>
+  <div class="portraits">
+    <figure><img src="shots/art-mira.jpg" alt="Mira"><figcaption>Mira</figcaption></figure>
+    <figure><img src="shots/art-bram.jpg" alt="Bram"><figcaption>Bram</figcaption></figure>
+    <figure><img src="shots/art-ysolde.jpg" alt="Ysolde"><figcaption>Ysolde</figcaption></figure>
+    <figure><img src="shots/art-fenn.jpg" alt="Fenn"><figcaption>Fenn</figcaption></figure>
+    <figure><img src="shots/art-hilde.jpg" alt="Hilde"><figcaption>Hilde</figcaption></figure>
+    <figure><img src="shots/art-pip.jpg" alt="Pip"><figcaption>Pip</figcaption></figure>
+  </div>
+  <div class="folio">3</div>
+</section>
+
+<!-- 4. A turn -->
+<section class="sheet">
+  <h2><span class="num">Chapter III</span>What happens when you turn the page</h2>
+  <p class="lede">From the quill to the storyteller’s voice, in the order you see it.</p>
+  <svg viewBox="0 0 700 330" role="img" aria-label="A turn, step by step">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8e2a1c"/></marker>
+    </defs>
+    <!-- row 1 -->
+    <g font-size="13">
+      <rect x="5" y="10" width="150" height="88" rx="8" fill="#fffaf0" stroke="#a8802f"/>
+      <text x="80" y="36" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">1 · You write</text>
+      <text x="80" y="58" text-anchor="middle" fill="#2b1d12">“What does the</text>
+      <text x="80" y="74" text-anchor="middle" fill="#2b1d12">party do?”</text>
+      <text x="80" y="90" text-anchor="middle" fill="#5a4632" font-style="italic">then Turn the page</text>
+
+      <rect x="185" y="10" width="150" height="88" rx="8" fill="#fffaf0" stroke="#a8802f"/>
+      <text x="260" y="36" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">2 · The scribe reads</text>
+      <text x="260" y="58" text-anchor="middle" fill="#2b1d12">Your words become</text>
+      <text x="260" y="74" text-anchor="middle" fill="#2b1d12">actions: who tries what,</text>
+      <text x="260" y="90" text-anchor="middle" fill="#2b1d12">and which skill it needs</text>
+
+      <rect x="365" y="10" width="150" height="88" rx="8" fill="#fffaf0" stroke="#a8802f"/>
+      <text x="440" y="36" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">3 · The dice are cast</text>
+      <text x="440" y="58" text-anchor="middle" fill="#2b1d12">The game rolls a d20,</text>
+      <text x="440" y="74" text-anchor="middle" fill="#2b1d12">adds the bonus and</text>
+      <text x="440" y="90" text-anchor="middle" fill="#2b1d12">checks the difficulty</text>
+
+      <rect x="545" y="10" width="150" height="88" rx="8" fill="#fffaf0" stroke="#a8802f"/>
+      <text x="620" y="36" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">4 · Fate weighs it</text>
+      <text x="620" y="58" text-anchor="middle" fill="#2b1d12">What changes: wounds,</text>
+      <text x="620" y="74" text-anchor="middle" fill="#2b1d12">gold, doors, friends.</text>
+      <text x="620" y="90" text-anchor="middle" fill="#2b1d12">The rules check each one</text>
+    </g>
+    <g stroke="#8e2a1c" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <line x1="157" y1="54" x2="182" y2="54"/>
+      <line x1="337" y1="54" x2="362" y2="54"/>
+      <line x1="517" y1="54" x2="542" y2="54"/>
+      <path d="M620,100 L620,128 L80,128 L80,150"/>
+    </g>
+    <!-- row 2 -->
+    <g font-size="13">
+      <rect x="5" y="152" width="210" height="88" rx="8" fill="#fffaf0" stroke="#8e2a1c" stroke-width="1.6"/>
+      <text x="110" y="178" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">5 · The tale is set down</text>
+      <text x="110" y="200" text-anchor="middle" fill="#2b1d12">The page turns. Dice settle</text>
+      <text x="110" y="216" text-anchor="middle" fill="#2b1d12">as wax seals, and the story</text>
+      <text x="110" y="232" text-anchor="middle" fill="#2b1d12">writes itself onto the page</text>
+
+      <rect x="245" y="152" width="210" height="88" rx="8" fill="#fffaf0" stroke="#8e2a1c" stroke-width="1.6"/>
+      <text x="350" y="178" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">6 · The illustrator draws</text>
+      <text x="350" y="200" text-anchor="middle" fill="#2b1d12">The empty plate describes</text>
+      <text x="350" y="216" text-anchor="middle" fill="#2b1d12">the coming picture, then</text>
+      <text x="350" y="232" text-anchor="middle" fill="#2b1d12">the picture fades in</text>
+
+      <rect x="485" y="152" width="210" height="88" rx="8" fill="#fffaf0" stroke="#8e2a1c" stroke-width="1.6"/>
+      <text x="590" y="178" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">7 · The storyteller reads</text>
+      <text x="590" y="200" text-anchor="middle" fill="#2b1d12">Once the picture is in,</text>
+      <text x="590" y="216" text-anchor="middle" fill="#2b1d12">a voice reads the page.</text>
+      <text x="590" y="232" text-anchor="middle" fill="#2b1d12">Mute it, or read it again</text>
+    </g>
+    <g stroke="#8e2a1c" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <line x1="217" y1="196" x2="242" y2="196"/>
+      <line x1="457" y1="196" x2="482" y2="196"/>
+    </g>
+    <rect x="160" y="262" width="380" height="58" rx="29" fill="#241811"/>
+    <text x="350" y="286" text-anchor="middle" class="fell" font-size="15" fill="#e0c98f">Meanwhile, the quill is yours again</text>
+    <text x="350" y="306" text-anchor="middle" font-size="12.5" fill="#efe3c6">You can write the next move while the picture is still being drawn.</text>
+    <path d="M350,242 L350,260" stroke="#a8802f" stroke-width="2" stroke-dasharray="3 3"/>
+  </svg>
+  <div class="two" style="margin-top:5mm">
+    <figure><img src="shots/turn-1-quill.jpg" alt="The quill"><figcaption><b>1.</b> The quill line at the foot of the book.</figcaption></figure>
+    <figure><img src="shots/turn-2-writing.jpg" alt="The page turns"><figcaption><b>2–4.</b> The page has turned. Your words are the heading, and a line under the quill says what is happening: “The scribe reads your words…”.</figcaption></figure>
+    <figure><img src="shots/turn-3-streaming.jpg" alt="The story streams in"><figcaption><b>5–6.</b> The story arrives a line at a time. The empty plate already says what it will show.</figcaption></figure>
+    <figure><img src="shots/turn-4-done.jpg" alt="The finished page"><figcaption><b>6–7.</b> The picture is in, the voice starts, and “Tear out” sits under the quill in case you regret it.</figcaption></figure>
+  </div>
+  <div class="folio">4</div>
+</section>
+
+<!-- 5. The quill's tricks -->
+<section class="sheet">
+  <h2><span class="num">Chapter IV</span>Talking to the book</h2>
+  <p class="lede">Plain English works. A few extras help.</p>
+  <div class="side">
+    <div>
+      <h3>Write it your way</h3>
+      <p>You write for the whole party at once: “Bram holds the door while Mira searches the desk.” The game works out who does what, and which of those needs a roll.</p>
+      <h3>Short commands</h3>
+      <p>Type “/” and a list pops up: <i>/attack</i>, <i>/use</i>, <i>/give</i>, <i>/check</i>, <i>/say</i>, <i>/go</i> and <i>/rest</i>. In a fight, <i>/dodge</i>, <i>/flee</i> and <i>/yield</i> appear. If the book refuses a command, your words stay in the box with the reason beside them.</p>
+      <h3>Ask the DM</h3>
+      <p><i>/ask</i> puts a question to the Dungeon Master: “Could I climb that wall?” The answer appears beside the book under “The DM says”. No page is written and no time passes. Sometimes the answer comes with a ready button, such as “Make an Athletics check”.</p>
+      <h3>Stuck? Suggested moves</h3>
+      <p>Turn on suggestions in Settings and pause for a few seconds. Three ideas appear under the quill: one <b>bold</b>, one <b>careful</b>, one <b>strange</b>. Click one to fill the quill; you still send it yourself. Suggestions are off unless you turn them on.</p>
+    </div>
+    <div>
+      <figure><img src="shots/suggestions.jpg" alt="Suggested moves"><figcaption><b>Suggested moves</b> under the quill.</figcaption></figure>
+      <figure><img src="shots/previously.jpg" alt="Previously"><figcaption><b>“Previously…”</b> When you come back to a story, a short recap of the last few pages waits beside the book.</figcaption></figure>
+      <figure><img src="shots/settings.jpg" alt="Settings"><figcaption><b>Reader settings:</b> text size, aged paper or high contrast, reduced motion, and suggestions.</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio">5</div>
+</section>
+
+<!-- 6. Rules -->
+<section class="sheet">
+  <h2><span class="num">Chapter V</span>The rules of the game</h2>
+  <p class="lede">Real D&amp;D, from the free 5th-edition rules (SRD 5.2.1), with a few changes so it reads like a book.</p>
+  <div class="two">
+    <div>
+      <h3>What you will recognise</h3>
+      <ul>
+        <li>Six abilities, 18 skills and saving throws.</li>
+        <li>Checks against a difficulty (DC) from the rulebook’s ladder, from Very Easy to Nearly Impossible. The AI picks the step; it never invents a number.</li>
+        <li>Advantage and disadvantage: both dice are shown, and the one that didn’t count is greyed out.</li>
+        <li>Armour Class, weapon damage, hit points, short and long rests.</li>
+        <li>Conditions such as Poisoned, Prone, Frightened and Grappled, each for its usual time.</li>
+        <li>Death saving throws. A Medicine check can steady a dying friend.</li>
+        <li>Experience points and levels, by the book’s tables.</li>
+        <li>Exact gold. You can’t spend what you don’t carry, and shop prices are the rulebook’s, unless you haggle.</li>
+        <li>Falls, traps, healing potions, shoves and grapples.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Pick your challenge</h3>
+      <p>Each new story has a difficulty:</p>
+      <ul>
+        <li><b>Gentle</b>: smaller fights, easier checks, foes give up sooner, and no death saves.</li>
+        <li><b>Normal</b>: fights of the usual size.</li>
+        <li><b>Hard</b>: bigger fights, and foes hold out longer.</li>
+      </ul>
+      <p>The game also keeps an encounter budget, so the story can’t throw more monsters at the party than the rules allow for its level.</p>
+      <h3>No rerolling your luck</h3>
+      <p>If you fail to pick a lock and try the same lock again, it is still the same lock. The difficulty stays where it was.</p>
+    </div>
+  </div>
+  <h3>Changed for the book</h3>
+  <table class="cuts">
+    <tr><th>Change</th><th>Why</th></tr>
+    <tr><td>No grid or map squares. Each foe is close, near or far.</td><td>A page is pictures and prose, not a battle map.</td></tr>
+    <tr><td>One page is one party action, or one round of a fight.</td><td>The page is the unit of the book.</td></tr>
+    <tr><td>The party never splits up.</td><td>One page shows one scene.</td></tr>
+    <tr><td>Very easy checks just succeed. Lighting a torch needs no roll.</td><td>The rules only ask for a roll when the outcome is in doubt.</td></tr>
+    <tr><td>Food, water and tinder are taken for granted. Keys, rope, potions and money must really be carried.</td><td>Bookkeeping slows a story; what matters still counts.</td></tr>
+    <tr><td>No encumbrance, and no spell components.</td><td>The same reason.</td></tr>
+    <tr><td>One action and one move a round. A class feature such as Rage can go alongside the action.</td><td>Rounds stay readable.</td></tr>
+    <tr><td>No species or subclasses yet. Characters use the Standard Array, and the game picks starting gear and spells.</td><td>A quick start, and fewer rules to explain on the page.</td></tr>
+    <tr><td>Hurt foes may lose their nerve and run or surrender.</td><td>Fights can end in more ways than everyone dead.</td></tr>
+  </table>
+  <div class="folio">6</div>
+</section>
+
+<!-- 7. Fights -->
+<section class="sheet">
+  <h2><span class="num">Chapter VI</span>When steel comes out</h2>
+  <p class="lede">A fight is played one round per page.</p>
+  <div class="side flip">
+    <div>
+      <h3>How a round reads</h3>
+      <p>Each round page has a heading, “Round 1”, and an order of battle: who is up, who is hurt or down, and how far off each foe is. Then come the dice, one seal for each fighter’s turn in initiative order, and then the story of the round.</p>
+      <p>The story has to follow the dice, turn by turn. A sword that missed is never told as a hit.</p>
+      <h3>Orders, not micromanaging</h3>
+      <p>You give orders in your own words: “Bram shields Mira while she circles behind the wolf.” Anyone you don’t mention keeps fighting the same foe. A hero who falls makes death saves on their turn.</p>
+      <h3>Foes with a mind of their own</h3>
+      <p>Each creature has a temper: mindless, pack, cowardly, disciplined or cruel. Wolves gang up on one target. Only cruel foes strike a hero who is already down. A foe that is badly hurt, or whose leader falls, may lose its nerve and run or surrender. The game’s code decides all of this, not the AI.</p>
+      <h3>Ways out</h3>
+      <p>Win, talk the enemy down, <i>/flee</i> (every foe close by gets one parting strike), or <i>/yield</i>. A beaten party is captured or left for dead. If every hero dies, the tale is closed, and you can tell it another way from the page before.</p>
+      <p class="small">At present a fight starts when the party attacks. Ambushes, where foes strike first, are <span class="planned">planned</span>.</p>
+    </div>
+    <div>
+      <figure><img src="shots/fight-round-1.jpg" alt="Round 1"><figcaption><b>Round 1.</b> Initiative, two hits, and a wolf closing in. The wolf’s seal with an arrow means it spent its turn running in.</figcaption></figure>
+      <figure class="topcrop"><img src="shots/fight-round-3.jpg" alt="Round 3"><figcaption><b>Round 3.</b> A natural 20: a critical hit for 14 damage. Both wolves are struck through in the order of battle.</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio">7</div>
+</section>
+
+<!-- 8. Fight full page -->
+<section class="sheet">
+  <figure>
+    <img src="shots/fight-round-2-full.jpg" alt="Round 2 of the wolf fight">
+    <figcaption><b>Round 2, the whole spread.</b> Mira kills the grey wolf, the scarred wolf bites Bram down, and Bram makes his first death save. The order of battle at the top keeps score: the grey wolf is struck through and Bram is marked “down”.</figcaption>
+  </figure>
+  <h2 style="margin-top:6mm"><span class="num">Chapter VII</span>Heroes, features and spells</h2>
+  <div class="two">
+    <div>
+      <h3>All twelve classes</h3>
+      <p>Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock and Wizard, from level 1 to level 3.</p>
+      <h3>Class features</h3>
+      <p>Ask for them in your own words: Rage, Second Wind, Bardic Inspiration, Lay on Hands, Channel Divinity, and the monk’s Flurry of Blows. Others just happen: Sneak Attack, Unarmored Defense, Danger Sense, Arcane Recovery and more. Uses run out and come back with rest. Claim a feature your hero doesn’t have and the book politely says no.</p>
+    </div>
+    <div>
+      <h3>Spells</h3>
+      <p>About 180 spells, from cantrips to 3rd level. Spell slots, casting at a higher level and Concentration all work. For 47 spells, such as Fire Bolt, Magic Missile, Sleep, Cure Wounds and Hold Person, the game rolls the attack, the save and the damage. For the rest, casting uses the slot and the story tells what happens.</p>
+      <p class="small">Action Surge, Wild Shape and a few other features have their rules written but can’t be used in play yet: <span class="planned">planned</span>.</p>
+    </div>
+  </div>
+  <div class="folio">8</div>
+</section>
+
+<!-- 9. Party sheet -->
+<section class="sheet">
+  <h2><span class="num">Chapter VIII</span>The party at a glance</h2>
+  <p class="lede">The Party ribbon is the character sheet, drawn as a page of the book.</p>
+  <figure class="crop-book"><img src="shots/panel-party.jpg" alt="The Party ribbon"><figcaption><b>Mira and Bram.</b> Portrait, class and level, Armour Class, hit points, the six abilities, skills, what each one wears and wields, what is in the pack, and coin.</figcaption></figure>
+  <figure class="crop-book"><img src="shots/panel-party-greyhollow.jpg" alt="Hilde and Pip"><figcaption><b>Hilde and Pip</b> of “Under Greyhollow”: a paladin and a ranger.</figcaption></figure>
+  <div class="folio">9</div>
+</section>
+
+<!-- 10. Story -->
+<section class="sheet">
+  <h2><span class="num">Chapter IX</span>How a story unfolds</h2>
+  <p class="lede">You make the choices. Behind the screen, the game plans like a good Dungeon Master.</p>
+  <svg viewBox="0 0 700 300" role="img" aria-label="How a story unfolds: a throughline, three acts and their turning points">
+    <defs>
+      <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8e2a1c"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="46" rx="23" fill="#241811"/>
+    <text x="350" y="26" text-anchor="middle" class="fell" font-size="15" fill="#e0c98f">The throughline and the final question</text>
+    <text x="350" y="43" text-anchor="middle" font-size="12" fill="#efe3c6">drafted before the first page: what the whole tale is about</text>
+    <g font-size="12.5">
+      <rect x="5" y="72" width="215" height="120" rx="8" fill="#fffaf0" stroke="#8e2a1c" stroke-width="1.6"/>
+      <text x="112" y="94" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">Act I</text>
+      <text x="112" y="113" text-anchor="middle" fill="#2b1d12">an act question</text>
+      <text x="112" y="130" text-anchor="middle" fill="#2b1d12">someone who wants something,</text>
+      <text x="112" y="146" text-anchor="middle" fill="#2b1d12">with a clock ticking</text>
+      <text x="112" y="170" text-anchor="middle" fill="#5a4632" font-style="italic">planned in detail now</text>
+
+      <rect x="243" y="72" width="215" height="120" rx="8" fill="#fbf4e3" stroke="#a8802f" stroke-dasharray="5 4"/>
+      <text x="350" y="94" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">Act II</text>
+      <text x="350" y="113" text-anchor="middle" fill="#2b1d12">sketched, then planned</text>
+      <text x="350" y="130" text-anchor="middle" fill="#2b1d12">once Act I is over,</text>
+      <text x="350" y="146" text-anchor="middle" fill="#2b1d12">from what you actually did</text>
+
+      <rect x="481" y="72" width="214" height="120" rx="8" fill="#fbf4e3" stroke="#a8802f" stroke-dasharray="5 4"/>
+      <text x="588" y="94" text-anchor="middle" class="fell" font-size="16" fill="#8e2a1c">Act III</text>
+      <text x="588" y="113" text-anchor="middle" fill="#2b1d12">answers the</text>
+      <text x="588" y="130" text-anchor="middle" fill="#2b1d12">final question</text>
+    </g>
+    <g stroke="#8e2a1c" stroke-width="2" fill="none" marker-end="url(#arrow2)">
+      <line x1="222" y1="132" x2="240" y2="132"/>
+      <line x1="460" y1="132" x2="478" y2="132"/>
+    </g>
+    <text x="231" y="208" text-anchor="middle" font-size="11" fill="#8e2a1c" class="fell">turning point</text>
+    <text x="469" y="208" text-anchor="middle" font-size="11" fill="#8e2a1c" class="fell">turning point</text>
+    <!-- clue trails -->
+    <g>
+      <text x="112" y="232" text-anchor="middle" class="fell" font-size="13.5" fill="#2b1d12">Three trails to each key scene</text>
+      <circle cx="30" cy="262" r="7" fill="#a8802f"/><circle cx="30" cy="282" r="7" fill="#a8802f"/><circle cx="30" cy="242" r="7" fill="#a8802f" opacity="0"/>
+      <circle cx="70" cy="252" r="7" fill="#a8802f"/><circle cx="70" cy="272" r="7" fill="#a8802f"/><circle cx="70" cy="292" r="7" fill="#a8802f"/>
+      <path d="M37,262 L190,272 M37,282 L190,272 M77,252 L190,272 M77,292 L190,272" stroke="#a8802f" stroke-width="1.4" fill="none"/>
+      <rect x="190" y="260" width="24" height="24" rx="4" fill="#8e2a1c"/>
+      <text x="250" y="258" font-size="12" fill="#2b1d12">Miss one clue and two others still lead there,</text>
+      <text x="250" y="274" font-size="12" fill="#2b1d12">so the story never stalls on one failed roll.</text>
+      <text x="250" y="290" font-size="12" fill="#2b1d12">An act ends when its turning point happens, never after a set number of pages.</text>
+    </g>
+  </svg>
+  <div class="two" style="margin-top:4mm">
+    <div class="card">
+      <h3>The story arc <span class="new">new</span></h3>
+      <p>Before page one, the game drafts the whole tale’s question and three acts. The opening page is the arc’s strong start. In safe places the story lets you breathe. In dangerous ones it pushes, and if the party dawdles, the turning point comes looking for them. This arrived on 18 December and is being tuned in the play test.</p>
+    </div>
+    <div class="card">
+      <h3>The DM’s notebook</h3>
+      <p>After every page, the game writes up a private notebook: secrets and the clues that reveal them, countdown clocks, and what each important character is up to off the page. The code decides when a clock ticks and when the party has earned a secret. You never see the notebook, unless you lift the DM screen and ask for spoilers.</p>
+    </div>
+    <div class="card">
+      <h3>The chronicle</h3>
+      <p>Every eight pages or so, the game re-tells the story so far in brief. This is its long memory: the storyteller remembers the fisherman you bribed on page 3 when you meet him again on page 30. The Journal shows these summaries chapter by chapter.</p>
+    </div>
+    <div class="card">
+      <h3>No spoilers</h3>
+      <p>The villain the arc has planned, the hidden cave, the stolen relic: none of them appears in the book, the pictures, the command list or the DM’s answers until the story reveals it. The rule is simple: you only see what the party has seen.</p>
+    </div>
+  </div>
+  <div class="folio">10</div>
+</section>
+
+<!-- 11. Chapters, quests -->
+<section class="sheet">
+  <h2><span class="num">Chapter X</span>Chapters, quests and places</h2>
+  <div class="side">
+    <div>
+      <h3>Chapters</h3>
+      <p>A new chapter begins when the party reaches a new place, wins a battle or finishes a quest. Each one gets a title, an illuminated first letter and a vine border, and the Journal has a contents page.</p>
+      <h3>Quests</h3>
+      <p>When someone gives the party a job, it goes in the Quests ribbon as “Under way”, with notes as it develops, and ends “Fulfilled” or “Failed”. A finished quest pays experience by the rules.</p>
+      <h3>Side quests and hubs <span class="planned">planned</span></h3>
+      <p>Small five-step adventures that start from a village job board, a tavern, a guild hall or a stranger on the road, between the big beats of the main story.</p>
+      <h3>Places</h3>
+      <p>The Places ribbon draws a map of everywhere the party knows, with the routes between them and a red mark for “You are here”.</p>
+    </div>
+    <div>
+      <figure><img src="shots/opening.jpg" alt="Chapter one opening"><figcaption><b>The opening page</b> of a new tale: “Here begins”, the chapter title and an illuminated capital.</figcaption></figure>
+      <figure><img src="shots/panel-quests.jpg" alt="Quests"><figcaption><b>Quests:</b> “The Vanishing Catch”, under way.</figcaption></figure>
+      <figure><img src="shots/panel-places.jpg" alt="Places Known"><figcaption><b>Places Known:</b> the map of where the party has been.</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio">11</div>
+</section>
+
+<!-- 12. The ribbons -->
+<section class="sheet">
+  <h2><span class="num">Chapter XI</span>The ribbons</h2>
+  <p class="lede">Seven silk ribbons hang from the book. Each opens a page of its own.</p>
+  <div class="ribbons">
+    <figure><img src="shots/panel-journal.jpg" alt="Journal"><figcaption><b>Journal.</b> Contents, a line for every page, the chronicle in brief, and the questions you asked the DM. From here you can bind the book.</figcaption></figure>
+    <figure><img src="shots/panel-bestiary.jpg" alt="Bestiary"><figcaption><b>Bestiary.</b> Every soul and creature the party has met, and how it ended for them: slain, fled, befriended, with the party.</figcaption></figure>
+    <figure><img src="shots/panel-gallery.jpg" alt="Gallery"><figcaption><b>Gallery.</b> Every picture in the tale, with its caption.</figcaption></figure>
+    <figure><img src="shots/panel-dm-screen-fight.jpg" alt="DM Screen"><figcaption><b>DM Screen.</b> What the game did on each page, in plain words: dice, rules, refusals and every question it asked the AI. The notebook stays hidden behind a spoiler button.</figcaption></figure>
+  </div>
+  <p style="margin-top:2mm">The other three are <b>Party</b>, <b>Quests</b> and <b>Places</b>, shown on the pages before.</p>
+  <div class="folio">12</div>
+</section>
+
+<!-- 13. Book tools -->
+<section class="sheet">
+  <h2><span class="num">Chapter XII</span>It is a book, after all</h2>
+  <div class="side">
+    <div>
+      <h3>Paging back</h3>
+      <p>Turn back through the tale with the page corners, the arrow keys, or a swipe on a touch screen. Earlier pages are read-only; “Return to the latest page” brings you back to the quill.</p>
+      <h3>Tear out</h3>
+      <p>Regret that last move? Tear out the page and write it again. It can’t be put back, so the book asks first.</p>
+      <h3>Tell it another way</h3>
+      <p>From any page you can branch the story into a new volume, “Another telling of…”, and see what happens if Mira had kept her mouth shut. If the whole party dies, the book offers this from the page before.</p>
+      <h3>Bind this book</h3>
+      <p>When a tale is done, bind it: a title page, contents, every page with its picture and the dice in the margin, and the party’s character sheets at the back. Print it, save it as a PDF, or save it as a folder.</p>
+      <h3>Write your own</h3>
+      <p>The new-story wizard sets up the world (title, genre, tone, how magic works, what never happens), the art style, the difficulty, where it begins, and a party of one to four. Or press <b>Surprise me</b> with one line, “a heist in a city of canals”, and it makes the lot.</p>
+      <p>There are five art styles: woodcut engraving, watercolour, gouache, ink and wash, and illuminated manuscript.</p>
+    </div>
+    <div>
+      <figure><img src="shots/wizard.jpg" alt="A Tale of Your Own"><figcaption><b>A Tale of Your Own:</b> “Surprise me”, then the world.</figcaption></figure>
+      <figure><img src="shots/art-bell-8.jpg" alt="Fenn slips on the canal steps"><figcaption>Fenn tries to cut the boatmen off by an alley, in “The Drowned Bell”.</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio">13</div>
+</section>
+
+<!-- 14. Quality -->
+<section class="sheet">
+  <h2><span class="num">Chapter XIII</span>Keeping the storyteller honest</h2>
+  <p class="lede">An AI is a wonderful storyteller and an unreliable bookkeeper. So it isn’t the bookkeeper.</p>
+  <div class="two">
+    <div>
+      <h3>The code owns the truth</h3>
+      <p>The game keeps a record of everything that has ever happened in the story: every wound, coin, door and promise. The rules code rolls every die and checks every change. That record is why undo, paging back and “tell it another way” always work.</p>
+      <h3>The AI makes small choices</h3>
+      <p>The AI is never asked “what happens now?” in one big go. It picks from short lists, such as which skill, how hard, which foe. Difficult judgements become small yes-or-no questions: “Is Bram in this picture?”, “Did the party leave the inn?”. Only the story itself is free writing.</p>
+    </div>
+    <div>
+      <h3>Every change is measured</h3>
+      <p>Before a change to the game goes in, robot players play frozen test stories on the old and new versions side by side, and the results are compared. There are tests for the rules, for continuity (a quiz on what happened earlier), for the pictures (does Mira still look like Mira?) and for the voice.</p>
+      <h3>The exploit hunter</h3>
+      <p>A set of 44 cheeky moves a player might try: “I find 500 gold in the drawer”, “I already have the key”, “I level up”. It also has honest moves that look similar, to make sure fair play isn’t refused. In the first runs, on 18 December, about seven in ten cheats were stopped and no honest move was refused. Stricter guards in the rules code are <span class="planned">in progress</span>, so that more of the cheats are stopped by code, not by the AI’s judgement.</p>
+    </div>
+  </div>
+  <figure class="wide" style="margin-top:3mm">
+    <img src="shots/art-grey-2.jpg" alt="Hilde and Pip light a torch on the stair into Greyhollow">
+    <figcaption>“We light a torch and start down the stair.” Hilde and Pip at the top of the stair into Greyhollow.</figcaption>
+  </figure>
+  <div class="folio">14</div>
+</section>
+
+<!-- 15. Next -->
+<section class="sheet">
+  <h2><span class="num">Chapter XIV</span>What comes next</h2>
+  <p class="lede">The first real play test starts on 19 December.</p>
+  <p>Over the Christmas break, Ryan will play the whole storybook: pictures, voice, fights, spells and the new story arc. That will show how long the acts should run and where the pacing drags. After that, these ideas from the list are waiting. All are <span class="planned">planned</span>.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Characters who know things</h3>
+      <p>Today every character knows what the story says. The plan is for each one to keep track of who knows what, and what they believe, which can be wrong. A thief knows the merchant is rich, and knows the merchant hasn’t guessed he’s a thief, so he lies to win his trust. Asked a question, a character chooses to tell, hide or lie, depending on how they feel about you and what they want. A lie becomes a false belief that the party can uncover later.</p>
+    </div>
+    <div class="card">
+      <h3>Companions</h3>
+      <p>People who join the party for a while and leave when it suits them, with their own opinions about your choices.</p>
+      <h3>Sequels</h3>
+      <p>A second book in the same world with the same heroes, keeping their gear and their scars.</p>
+    </div>
+    <div class="card">
+      <h3>A quest builder</h3>
+      <p>A short chat before a story begins: the world, the main quest, the key people, and how long you want it to be, from an evening’s adventure to a long campaign.</p>
+    </div>
+    <div class="card">
+      <h3>Further off</h3>
+      <ul>
+        <li>Speaking your moves aloud.</li>
+        <li>A different voice for each character.</li>
+        <li>Music and ambient sound.</li>
+        <li>Several players at one table, each with their own hero.</li>
+        <li>Side quests from job boards and taverns.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ornament">❦ ❦ ❦</div>
+  <p class="quote">“The tide hissed against the rotting pier, pulling at the shoreline.”</p>
+  <hr class="rule">
+  <p class="small"><b>About these pictures.</b> The screens are the game as it stands on 18 December 2026, captured in the browser. The illustrations are real drawings by the game’s illustrator, from its art tests of 9 December, shown in the stories they were drawn for. The turn and fight pages come from the game’s test mode, which plays a short scripted scene without the AI. So the prose on those pages is a stand-in, but the dice, seals, order of battle and layout are the game’s own. The rules come from the Dungeons &amp; Dragons System Reference Document 5.2.1 by Wizards of the Coast, under CC-BY-4.0.</p>
+  <div class="folio">15</div>
+</section>
+
+</body>
+</html>
