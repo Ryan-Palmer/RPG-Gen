@@ -164,7 +164,11 @@ let running =
 
           test "a recorded Settings omits an unknown runtime and carries a known one (#230)" {
               let options = Runner.reportOptions
-              let known = { ...(recorded Play); Runtime = Some "llama.cpp-x 2.87.1" }
+
+              let known =
+                  { ...(recorded Play)
+                    Runtime = Some "llama.cpp-x 2.87.1" }
+
               let unknown = { ...(recorded Play); Runtime = None }
 
               Expect.stringContains
