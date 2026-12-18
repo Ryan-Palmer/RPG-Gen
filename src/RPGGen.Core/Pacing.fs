@@ -124,6 +124,7 @@ let substantive (event: Event) =
     | BeatGone _
     | CastBound _
     | ArcEdited _
+    | ArcRevised _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
@@ -199,9 +200,12 @@ let stuckRun (pages: Page list) =
     let worlds = worldsOf pages
     let safe (world: World) = world.Judged.TryFind world.PartyLocation = Some true
 
-    List.zip (turnFlags pages worlds) (List.tail worlds)
-    |> List.filter (fun (_, world) -> not (safe world))
-    |> List.map fst
-    |> List.rev
-    |> List.takeWhile (Option.exists _.Stuck)
-    |> List.length
+    match worlds with
+    | [] -> 0
+    | _ :: later ->
+        List.zip (turnFlags pages worlds) later
+        |> List.filter (fun (_, world) -> not (safe world))
+        |> List.map fst
+        |> List.rev
+        |> List.takeWhile (Option.exists _.Stuck)
+        |> List.length

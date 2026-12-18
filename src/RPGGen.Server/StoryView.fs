@@ -596,6 +596,21 @@ let private undiscovered (world: World) (visited: Set<LocationId>) =
     |> Seq.map _.Id
     |> Set.ofSeq
 
+/// The people and places the DM's arc made (#211, `ArcStep.siteRoutes`) that no page has named yet: the players do not
+/// know them, so the book hides them, and every way to them, until a page does.
+let private unnamedArcMade (pages: Page list) =
+    let named (name: string) =
+        pages |> List.exists (fun page -> page.Narration.Contains(name, StringComparison.OrdinalIgnoreCase))
+
+    pages
+    |> List.collect (fun page -> page.Arced |> Option.defaultValue [])
+    |> List.choose (fun event ->
+        match event with
+        | CharacterCreated character when not (named character.Name) -> Some(Id.character character.Id)
+        | LocationCreated location when not (named location.Name) -> Some(Id.location location.Id)
+        | _ -> None)
+    |> Set.ofList
+
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
@@ -670,9 +685,13 @@ let playersSheet
 let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
     let world = story.World
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
+    let unnamed = unnamedArcMade story.Pages
     let hiddenPlaces = undiscovered world visited
     let chapters = Chapters.ofPages story.Pages
-    let people = Bestiary.people (portraitsOf >> List.tryLast) story.Pages
+
+    let people =
+        Bestiary.people (portraitsOf >> List.tryLast) story.Pages
+        |> List.filter (fun person -> not (unnamed.Contains person.Id))
 
     let party =
         world.Party
@@ -687,8 +706,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
 
     let places =
         world.Locations.Values
-        |> Seq.filter (fun location -> not (hiddenPlaces.Contains location.Id))
+        |> Seq.filter (fun location ->
+            not (hiddenPlaces.Contains location.Id)
+            && (visited.Contains location.Id || not (unnamed.Contains(Id.location location.Id))))
         |> Seq.map (placeView world visited)
+        |> Seq.map (fun place ->
+            { place with
+                Exits = place.Exits |> List.filter (fun exit -> not (unnamed.Contains exit.To)) })
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 

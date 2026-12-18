@@ -420,6 +420,7 @@ let evolve (world: World) (event: Event) : World =
                     Bound = Some(entity, page) })
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
+    | ArcRevised _ -> world
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

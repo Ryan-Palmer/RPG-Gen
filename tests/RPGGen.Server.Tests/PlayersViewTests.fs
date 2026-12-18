@@ -183,6 +183,64 @@ let tests =
               Expect.isSome story.World.Arc "the arc is in the world (#211)"
           }
 
+          test "people and places the arc made stay hidden until a page names them (#211)" {
+              let world = Fixture.story.World
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, made, rejected =
+                  Decide.applyOps
+                      context
+                      world
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Concept = "a smuggler"
+                              Visual = "a smuggler"
+                              Description = "a smuggler"
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] }
+                        CreateLocation
+                            { Name = "Tallow Foundry"
+                              Description = "where the bell is broken up"
+                              Visual = "a foundry"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "the way to Tallow Foundry"
+                              WayBack = "the way back"
+                              PartyEntersNow = false } ]
+
+              Expect.isEmpty rejected "made"
+              let last = List.last Fixture.story.Pages
+
+              let withPage narration =
+                  { Fixture.story with
+                      Pages =
+                          Fixture.story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Narration = narration
+                                  Arced = Some made } ] }
+
+              let shows (view: StoryView.StoryView) =
+                  view.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
+                  view.Places
+                  |> List.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
+                  view.People |> List.exists (fun person -> person.Name = "Wenna Saltgrave")
+
+              Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (false, false, false) "hidden"
+
+              Expect.equal
+                  (shows (StoryView.ofStory (withPage "Wenna Saltgrave points toward the Tallow Foundry.")))
+                  (true, true, true)
+                  "named"
+          }
+
           test "the text page's sheet is the players' summary" {
               let sheet = (StoryView.ofStory story).Sheet
               Expect.stringContains sheet "PARTY:" "the party heading (the text page's e2e test looks for it)"

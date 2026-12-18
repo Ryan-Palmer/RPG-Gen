@@ -95,3 +95,6 @@ type Event =
     | BeatGone of beat: BeatKey * page: int
     | CastBound of cast: CastKey * entity: EntityRef * page: int
     | ArcEdited of edit: ArcEdit * cause: Revision
+    /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
+    /// answered and the gap between revisions starts.
+    | ArcRevised of cause: Revision * page: int

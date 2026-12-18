@@ -98,7 +98,16 @@ let openingWith
                 | None -> return Ok []
                 | Some writer ->
                     emit (Stage "planning")
-                    let! drafted = ArcStep.draft writer setupWorld [] setupWorld.PartyLocation 0 ct
+                    // A failed arc leaves the story without one; it never fails the opening page.
+                    let! drafted =
+                        task {
+                            try
+                                return! ArcStep.draft writer setupWorld [] setupWorld.PartyLocation 0 ct
+                            with
+                            | :? OperationCanceledException when ct.IsCancellationRequested ->
+                                return raise (OperationCanceledException ct)
+                            | error -> return Error $"the arc writer failed: {error.Message}"
+                        }
 
                     match drafted with
                     | Ok(events, problem) ->

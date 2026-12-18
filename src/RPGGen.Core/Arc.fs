@@ -377,9 +377,18 @@ module StoryArc =
         world.Party
         |> List.exists (fun id -> World.tryCharacter id world |> Option.exists (fun pc -> sameName pc.Name name))
 
+    /// The highest number among `keys` that are `prefix` and a number ("k3", "a2"); 0 when none is.
+    let private highest (prefix: string) (keys: string list) =
+        keys
+        |> List.choose (fun key ->
+            match key.StartsWith prefix, System.Int32.TryParse(key.Substring(min prefix.Length key.Length)) with
+            | true, (true, number) -> Some number
+            | _ -> None)
+        |> List.fold max 0
+
     /// The next free cast keys after the arc's ("k1", "k2", ...), never reused.
     let private castKeys (taken: CastEntry list) =
-        let next = (taken |> List.length) + 1
+        let next = 1 + highest "k" (taken |> List.map (_.Key >> castKey))
         Seq.initInfinite (fun index -> CastKey $"k{next + index}")
 
     /// New cast entries from drafts: tidy, named, not a party member, not twice, not already in `known` (a name
@@ -566,7 +575,8 @@ module StoryArc =
 
     /// The next free beat keys of an act ("a2", "a3", ...), never reused.
     let private beatKeys (number: int) (arc: Arc) =
-        let next = (beatsOf number arc |> List.length) + 1
+        // Over every beat, a moved one too: it keeps its key in its new act.
+        let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
 
     /// An act's node beats and their new cast from call 2 (no routes yet: call 3). Each problem is a line.
@@ -856,7 +866,8 @@ module StoryArc =
             | BeatReached _
             | BeatGone _
             | CastBound _
-            | ArcEdited _ -> true
+            | ArcEdited _
+            | ArcRevised _ -> true
             | _ -> false)
 
     /// The page moved the arc on: an arc clue found, a beat opened or reached, an act begun, a cast entry bound.
@@ -1235,10 +1246,14 @@ module StoryArc =
                     Some $"{entry.Name} is already cast"
                 elif partyMember world entry.Name then
                     Some $"{entry.Name} is a party member"
-                elif entry.Bound.IsSome then
-                    Some "a new cast entry is unbound"
                 else
-                    None
+                    // Code binds a new entry made from a world id (`editsOf`); it must be something the arc does not
+                    // cast yet, still there.
+                    match entityOf entry with
+                    | Some entity when arc.Cast |> List.exists (fun held -> entityOf held = Some entity) ->
+                        Some $"{entry.Name} is already cast"
+                    | Some _ when gone world entry -> Some $"{entry.Name} is dead or destroyed"
+                    | _ -> None
 
     /// The edits Core keeps, in order: each allowed one applied before the next is judged, at most the trigger's cap
     /// (an `AddCast` does not count), and none that leaves the arc breaking its own rules (`problems`, read only for
@@ -1429,7 +1444,22 @@ module StoryArc =
                   for line in revision.Throughline ->
                       fun _ -> Some([ RewordThroughline(tidy line.Throughline, tidy line.Ending) ], []) ]
 
-            makers |> List.fold step ([], []) |> snd
+            // Each new beat takes the next key after the arc's and the ones before it in this draft.
+            makers
+            |> List.fold step ([], [])
+            |> snd
+            |> List.mapFold
+                (fun (taken: Beat list) edit ->
+                    match edit with
+                    | AddBeat drafted ->
+                        let keyed =
+                            { drafted with
+                                Key = Seq.head (beatKeys drafted.Act { arc with Beats = taken }) }
+
+                        AddBeat keyed, taken @ [ keyed ]
+                    | other -> other, taken)
+                arc.Beats
+            |> fst
 
     /// A revision has been made on one of `pages` within the last `revisionGap` turn pages, not counting act breaks.
     let revisedLately (pages: Page list) =
@@ -1441,17 +1471,19 @@ module StoryArc =
             eventsOf page
             |> List.exists (fun event ->
                 match event with
-                | ArcEdited(_, cause) -> not cause.IsActBreak
+                | ArcEdited(_, cause)
+                | ArcRevised(cause, _) -> not cause.IsActBreak
                 | _ -> false))
 
-    /// A trigger already answered on one of `pages`: an edit with this cause was kept.
+    /// A trigger already answered on one of `pages`: the reviser was asked for it, or an edit with this cause was kept.
     let answered (pages: Page list) (cause: Revision) =
         pages
         |> List.exists (fun page ->
             eventsOf page
             |> List.exists (fun event ->
                 match event with
-                | ArcEdited(_, held) -> held = cause
+                | ArcEdited(_, held)
+                | ArcRevised(held, _) -> held = cause
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
@@ -1460,10 +1492,13 @@ module StoryArc =
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
 
-        match world.Arc with
-        | None -> None
-        | Some arc when arc.Closed.IsSome -> None
-        | Some arc ->
+        match world.Arc, List.tryLast pages with
+        | None, _ -> None
+        | Some arc, _ when arc.Closed.IsSome -> None
+        // Only after a turn page: never after the opening or a fight round.
+        | _, Some last when last.Number = 0 || last.Round.IsSome -> None
+        | _, None -> None
+        | Some arc, Some _ ->
             let turnLost =
                 current arc |> Option.exists (fun act -> (turnOf act.Number arc |> Option.filter waiting).IsNone)
 

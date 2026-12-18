@@ -30,7 +30,17 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
     task {
         use span = Telemetry.span "arc"
         span.Tag("rpggen.call", name)
-        let! result, _, _ = Llm.runJson<'T> engine.ArcWriter name schema prompt ct
+        // A transport error or the step's deadline is the call's failure, not the step's (#191): the step goes on
+        // without this part of the arc.
+        let! result =
+            task {
+                try
+                    let! result, _, _ = Llm.runJson<'T> engine.ArcWriter name schema prompt ct
+                    return result
+                with
+                | :? OperationCanceledException -> return Error "the call was cancelled"
+                | error -> return Error $"transport: {error.Message}"
+            }
 
         match result with
         | Error error -> span.Fail error
@@ -46,8 +56,20 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
-      Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
-      Noted = fun line -> Telemetry.span("arccheck").Tag("rpggen.check", line) }
+      Odds =
+        fun agent rule question ct ->
+            task {
+                // A failed question has no odds in either order, so nothing is accepted.
+                try
+                    return! yesNoOdds engine agent rule question ct
+                with _ ->
+                    return QuestionPrompts.yesNoOrders |> List.map (fun _ -> None)
+            }
+      Noted =
+        fun line ->
+            // A point span: ended at once, so later spans do not nest under it.
+            use span = Telemetry.span "arccheck"
+            span.Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let private twice
@@ -499,10 +521,13 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 /// brought it to the party, then the notebook fed from the arc (the aim's secret, the front's clock, the aim's clues
 /// anywhere after drift). `pages`: with this step's arc events on the last page; `notebook`: as `advance` left it.
 let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
-    match List.tryLast pages with
-    | None -> [], notebook
-    | Some last ->
-        let world = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated notebook ]
+    match List.rev pages with
+    | [] -> [], notebook
+    | last :: earlier ->
+        // The moved notebook on the last page, so a clue found on it counts as progress (drift, comesHome).
+        let last = { last with Plotted = Some notebook }
+        let pages = List.rev (last :: earlier)
+        let world = Evolve.ofPages pages
 
         if world.Arc.IsNone || not (turnPage last || last.Number = 0) then
             [], notebook
@@ -600,12 +625,16 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
             | Some arc, Some ids ->
                 let! drafted = calls.Revise ids (ArcPrompts.reviseUser world pages arc cause) ct
 
+                // Asked is answered (`StoryArc.answered`), whatever is kept: a draft Core refuses is not asked for again
+                // on the next page.
+                let asked = ArcRevised(cause, last.Number)
+
                 match drafted with
-                | Error error -> return [], Some $"the reviser ({error})"
+                | Error error -> return [ asked ], Some $"the reviser ({error})"
                 | Ok revision ->
                     let edits = StoryArc.editsOf world last.Number revision
                     let kept, _ = StoryArc.kept world cause edits
-                    return kept |> List.map (fun edit -> ArcEdited(edit, cause)), None
+                    return asked :: (kept |> List.map (fun edit -> ArcEdited(edit, cause))), None
             | _ -> return [], None
         | _ -> return [], None
     }

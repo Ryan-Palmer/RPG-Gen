@@ -141,6 +141,7 @@ let words (world: World) (event: Event) : string =
     | BeatGone _
     | CastBound _
     | ArcEdited _ -> "the DM's arc changes"
+    | ArcRevised _ -> "the DM looks over the arc"
     | FightBegan combat ->
         let order =
             combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")

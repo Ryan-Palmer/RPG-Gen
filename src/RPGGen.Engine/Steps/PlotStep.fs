@@ -118,7 +118,14 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let! arcBefore, arcProblems =
                 match arcCalls with
-                | Some arcCalls -> ArcStep.before arcCalls pages ct
+                | Some arcCalls ->
+                    // A fault in the arc is recorded and the step goes on: the notebook still moves (#191).
+                    task {
+                        try
+                            return! ArcStep.before arcCalls pages ct
+                        with error ->
+                            return [], [ $"the arc failed: {error.Message}" ]
+                    }
                 | None -> Threading.Tasks.Task.FromResult([], [])
 
             let pages = withArc arcBefore pages
@@ -194,7 +201,17 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let! revised, reviseProblem =
                 match calls.Arc, List.rev pages with
                 | Some writer, last :: earlier ->
-                    ArcStep.revise writer (List.rev ({ last with Plotted = Some advanced } :: earlier)) actEnded ct
+                    task {
+                        try
+                            return!
+                                ArcStep.revise
+                                    writer
+                                    (List.rev ({ last with Plotted = Some advanced } :: earlier))
+                                    actEnded
+                                    ct
+                        with error ->
+                            return [], Some $"the reviser failed: {error.Message}"
+                    }
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc revised pages

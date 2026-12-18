@@ -452,6 +452,27 @@ let private safeTests =
               Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
           }
 
+          test "a trigger fires only after a turn page, and once asked it is not asked again" {
+              let arc, detailed = drafted ()
+              let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
+              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
+              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift on a turn page"
+              let round = eight @ [ { pageAt 9 [] with Round = Some 1 } ]
+              Expect.isNone (StoryArc.trigger round) "none after a fight round"
+              // A lost beat stays lost. The reviser was asked on page 2 and Core kept nothing: it is not asked again.
+              let lost = [ opening; pageAt 1 []; pageAt 2 [ BeatGone(BeatKey "a2", 2) ] ]
+              Expect.equal (StoryArc.trigger lost) (Some(BeatLost(BeatKey "a2"))) "asked for"
+
+              let asked =
+                  [ opening
+                    pageAt 1 []
+                    { pageAt 2 [ BeatGone(BeatKey "a2", 2) ] with
+                        Arced = Some [ ArcRevised(BeatLost(BeatKey "a2"), 2) ] }
+                    pageAt 3 [] ]
+
+              Expect.isNone (StoryArc.trigger asked) "not again on the next page"
+          }
+
           test "an opened beat whose cast is away comes to the party after openWait pages outside safe places" {
               let arc, detailed = drafted ()
               let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
@@ -511,6 +532,7 @@ let private safeTests =
               Expect.equal (Pacing.stuckRun safe) 1 "a safe page neither adds nor breaks"
               let after = safe @ [ stuck 4 [ PlaceJudged(here, false) ] ]
               Expect.equal (Pacing.stuckRun after) 2 "counted again"
+              Expect.equal (Pacing.stuckRun []) 0 "no pages"
           } ]
 
 let private editTests =
@@ -573,6 +595,74 @@ let private editTests =
               Expect.equal used.Length 2 "used"
               let unused, _ = StoryArc.kept start (Drift 8) [ AddCast entry; RewordBeat(BeatKey "a3", "x") ]
               Expect.equal unused [ RewordBeat(BeatKey "a3", "x") ] "dropped"
+          }
+
+          test "a reviser route through a world id makes a bound entry, and both edits are kept" {
+              let start = arcWorld ()
+
+              let cave =
+                  start.Locations |> Map.toList |> List.map snd |> List.find (fun place -> place.Name = "Ledge Cave")
+
+              let (LocationId caveId) = cave.Id
+
+              let revision: ArcDraft.Revision =
+                  { Rewords = []
+                    Routes =
+                      [ { Beat = "a3"
+                          Text = "scratches lead up to the cave"
+                          Via = caveId } ]
+                    Recasts = []
+                    Replacements = []
+                    Owners = []
+                    Moves = []
+                    Turns = []
+                    Beats = []
+                    Throughline = [] }
+
+              let edits = StoryArc.editsOf start 7 revision
+              let kept, refused = StoryArc.kept start (Drift 8) edits
+              Expect.isEmpty refused "nothing refused"
+              Expect.equal kept.Length 2 "the new entry and the route"
+
+              match kept with
+              | [ AddCast entry; AddRoute(_, route) ] ->
+                  Expect.equal entry.Bound (Some(Location cave.Id, 7)) "bound to the cave"
+                  Expect.equal route.Via (Some entry.Key) "the route goes through it"
+              | other -> failtestf "unexpected %A" other
+
+              let again = Evolve.fold start [ for edit in kept -> ArcEdited(edit, Drift 8) ]
+              let twice, _ = StoryArc.kept again (Drift 8) (StoryArc.editsOf again 9 revision)
+              Expect.isFalse (twice |> List.exists _.IsAddCast) "the cave is cast once"
+          }
+
+          test "new beat keys are never reused: not after a move, not twice in one draft" {
+              let moved = Evolve.fold (arcWorld ()) [ ArcEdited(MoveBeat(BeatKey "a3", 2), Drift 8) ]
+
+              let newBeat what : ArcDraft.NewBeat =
+                  { Act = 1
+                    What = what
+                    Lead = $"lead to {what}"
+                    Needs = [] }
+
+              let revision: ArcDraft.Revision =
+                  { Rewords = []
+                    Routes = []
+                    Recasts = []
+                    Replacements = []
+                    Owners = []
+                    Moves = []
+                    Turns = []
+                    Beats = [ newBeat "one"; newBeat "two" ]
+                    Throughline = [] }
+
+              let keys =
+                  StoryArc.editsOf moved 9 revision
+                  |> List.choose (fun edit ->
+                      match edit with
+                      | AddBeat beat -> Some(StoryArc.beatKey beat.Key)
+                      | _ -> None)
+
+              Expect.equal keys [ "a5"; "a6" ] "after a1 to a4, the moved a3 included"
           }
 
           test "a lost turning point must be replaced: MakeTurn on a waiting node beat" {
