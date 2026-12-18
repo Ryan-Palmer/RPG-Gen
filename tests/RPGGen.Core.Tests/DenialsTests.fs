@@ -77,7 +77,7 @@ let private gear name destination =
 let tests =
     testList
         "page denials (#244)"
-        [ test "what the page said no to: refused claims, puppeted non-players, failed and won rolls" {
+        [ test "what the page said no to: refused claims, puppeted non-players, a won roll" {
               let downed =
                   let bram = bram' world
 
@@ -102,9 +102,8 @@ let tests =
               Expect.equal page.Puppeted (Set [ tamId ]) "the non-player the words acted for"
               Expect.isFalse page.Won "nothing won"
 
-              let rolled = denials world [ check miraId false; check bramId true ]
-              Expect.equal rolled.Failed (Set [ miraId ]) "Mira failed"
-              Expect.isTrue rolled.Won "Bram won"
+              Expect.isFalse (denials world [ check miraId false ]).Won "a failed roll wins nothing"
+              Expect.isTrue (denials world [ check miraId false; check bramId true ]).Won "Bram won"
           }
 
           test "a spent Second Wind heals nobody; the feature's refusal names Bram" {
@@ -164,21 +163,43 @@ let tests =
                   [ gear "Soaked Driftwood" "here"; gear "Net Basket" "bram" ]
           }
 
-          test "no coin from a non-player the words acted for, nor for a refused or failed member" {
+          test "no coin from a non-player the words acted for, nor for a refused member" {
               let puppet = [ impossible tamId "only the party acts on the player's word" ]
               let errors = rejected world puppet (ChangeGold(miraId, 5000))
               Expect.stringContains (List.last errors) "Old Tam did not act" "the reason"
               rejected world [ impossible miraId "Mira has no winnings" ] (ChangeGold(miraId, 50000)) |> ignore
-              rejected world [ check miraId false ] (ChangeGold(miraId, 500)) |> ignore
           }
 
           test "look-alikes: coin for an unrefused member, a purchase, coin won by a roll" {
               // Bram pockets the silver while Mira's act is refused.
               accepted world [ impossible miraId "Mira has no weapon"; noRoll bramId ] [ ChangeGold(bramId, 500) ]
+              // A small find after a failed check (saved play: a silver coin, a guild scrap).
+              accepted world [ check miraId false ] [ ChangeGold(miraId, 500) ]
               // Spending is never a gain.
               accepted world [ impossible miraId "Mira has no rope" ] [ ChangeGold(miraId, -10) ]
               // A failed try beside a won one: the coin was won.
               accepted world [ check miraId false; check bramId true ] [ ChangeGold(miraId, 500) ]
+          }
+
+          test "nor the same coin as treasure made in a member's hands; on the ground or won by a roll it passes" {
+              let purse destination =
+                  CreateItem
+                      { Name = "Corvo's Payment"
+                        Description = "a purse of fifty gold pieces"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 5000
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let puppet = [ impossible tamId "only the party acts on the player's word" ]
+              let errors = rejected world puppet (purse "mira")
+              Expect.stringContains (List.last errors) "no treasure appears" "the reason"
+              accepted world puppet [ purse "here" ]
+              accepted world [ check miraId false ] [ purse "mira" ]
+              accepted world [ check miraId false; check bramId true ] [ purse "mira" ]
+              // Plain gear in an unrefused member's hands is not coin.
+              accepted world puppet [ gear "Fishing Net" "bram" ]
           }
 
           test "XP needs a won roll; a won roll pays" {
