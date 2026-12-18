@@ -298,7 +298,11 @@ let run
                 let! reply =
                     task {
                         try
-                            return! ask (Schema.tableReply world) (Questions.prompt story item.Question)
+                            // The schema from the players' view, as the Server's (#238).
+                            return!
+                                ask
+                                    (Schema.tableReply (PlayersView.world story.Pages world))
+                                    (Questions.prompt story item.Question)
                         with error ->
                             return Error error.Message
                     }
