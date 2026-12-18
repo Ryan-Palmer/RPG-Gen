@@ -1,0 +1,24 @@
+# pairs (3 blind batches of 6, same rule)
+1 X
+2 X
+3 Y
+4 Y
+5 X
+6 Y
+7 Y
+8 Y
+9 X
+10 Y
+11 X
+12 Y
+13 X
+14 X
+15 X
+16 Y
+17 Y
+18 X
+# new chosen 8/12 (vs head-b 5/6, vs head-a 3/6); control head-a 6/6
+# agency
+1:4 2:4 3:4 4:5 5:4 6:3 7:4 8:4 9:3 10:4 11:3 12:5 13:4 14:2 15:4 16:4 17:4 18:2 19:3 20:3
+yes (4-5) 13/20; mean 3.65
+# revisions (soak-new, 29, one fresh reader): 27 YES, 2 NO (greyhollow-cooperative p43, p56: beat a1's gate sealing the way back contradicts a seal broken on p43)
