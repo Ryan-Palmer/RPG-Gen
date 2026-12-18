@@ -234,12 +234,16 @@ let underWayFailed =
 
 /// The beat question (§7): did the page show the beat happening? Asked only about the beat whose "next turn" line
 /// was in the page's note. YES in both orders at the threshold (StoryArc.beatThreshold).
+/// Step 3 wording round (18 Dec, tune half only): the first wording accepted pages that showed part of the event or
+/// something like it (a crate but not what was in it, the right thing in the wrong place).
 let beatRule =
-    "You help run a D&D storybook game. An event has happened only when the story plainly shows it happening; plans, hints, a chance for it to happen, or talk about it are not enough."
+    "You help run a D&D storybook game. An event has happened only when the story plainly shows all of it happening as written: the same thing, in the same place. Part of it, something like it, a sign of it, plans, hints or talk about it are not enough."
 
 let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list) =
     let options =
-        Map [ "YES", "what happened plainly shows this event happening"; "NO", "it has not happened yet" ]
+        Map
+            [ "YES", "what happened plainly shows all of this event, as written"
+              "NO", "only part of it, something like it, or not yet" ]
 
     String.concat
         "\n"

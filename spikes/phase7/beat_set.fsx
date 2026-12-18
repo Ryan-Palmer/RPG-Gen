@@ -94,8 +94,11 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
               yield item.Narration
               yield "" ]
     )
-| [ "ask"; set; out ] ->
-    let items = (read<BeatSet> set).items
+| "ask" :: set :: out :: only ->
+    // An optional half: only its items are asked (a wording round on the tune half).
+    let items =
+        (read<BeatSet> set).items
+        |> List.filter (fun item -> only |> List.forall (fun half -> item.Half = half))
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 2.0)
     let engine = Shared.create http Llm.defaults
 

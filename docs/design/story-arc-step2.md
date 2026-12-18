@@ -98,3 +98,15 @@ Seed 2 run: 0 turn failures, beats reached 5, pushes 4, no act ended in 45 pages
 The notebook's rule (0.8 unless a NO is accepted; then no threshold that accepts one) cannot be met on the tune half:
 at 0.99 one NO is still accepted and half the reached pages are lost. Stopped for a decision (wording on the tune half
 and a check on the confirm half, or 0.95 with its error rate). Nothing changed in the code (play still uses 0.8).
+
+### The wording round (coordinator's decision (a), one round only, 18 Dec)
+
+The tune half's accepted NO pages all showed part of the event, or something like it (a crate but not what was in it;
+the right thing in the wrong place). New wording (`ArcPrompts.beatRule`, `beatQuestion`): an event has happened only
+when the page shows all of it as written, the same thing in the same place; part of it, something like it or a sign of
+it is not enough. Tune half (`beat_odds_20261218_w2_tune.json`): at 0.5 and 0.7, 4 of 6 reached and 1 of 22 NO; **at
+0.8, 3 of 6 reached and 0 of 22 NO**; at 0.95, 2 of 6 and 0. Threshold 0.8 by the notebook's rule (the play threshold,
+`Notebook.yes`). Confirm half, checked once (`beat_odds_20261218_w2_confirm.json`): **2 of 3 reached, 0 of 24 NO**.
+The decision rule written beforehand (0 NO and at least 2 of 3) is met: the new wording is taken. The confirm half has
+now been used once for selection. Recall is low and its n is small (5 of 9 over both halves): a beat the question
+misses waits for a later page, or for the push.
