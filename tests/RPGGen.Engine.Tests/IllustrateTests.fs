@@ -915,6 +915,19 @@ let tests =
                       1
                       "only the page"
 
+                  // A portrait cut short on disk (a crash mid-write) is missing: it is drawn again, whole (#240).
+                  let mira = Path.Combine(root, storyId, "portraits", "mira.png")
+                  let whole = File.ReadAllBytes mira
+                  File.WriteAllBytes(mira, whole[.. whole.Length - 5])
+                  let redraw = new FakeComfy(comfy)
+
+                  let! third =
+                      Illustrate.page (clientOf redraw) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+
+                  Expect.equal (Expect.wantOk third "a third time").Portraits [ "portraits/mira.png" ] "Mira's again"
+                  Expect.equal (File.ReadAllBytes mira) whole "written whole"
+                  Expect.isFalse (File.Exists(mira + ".part")) "no part file left"
+
                   let! missing =
                       Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 7 CancellationToken.None
 

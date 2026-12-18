@@ -215,7 +215,7 @@ let tests =
               withStory 4 (fun stories folder ->
                   let files = [ "pages.jsonl"; "asides.jsonl"; "chronicle.jsonl"; "notebook.jsonl" ]
                   let before = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))
-                  // The pages' temp file cannot be written: the side files are rewritten first, then pages.jsonl fails.
+                  // The pages' temp file cannot be written: pages.jsonl is rewritten first (#240), so nothing changes.
                   Directory.CreateDirectory(Path.Combine(folder, "pages.jsonl.tmp")) |> ignore
                   Expect.isError (Store.tearOut stories storyId) "the tear-out fails"
                   let after = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))
