@@ -106,17 +106,19 @@ let modeTests =
           }
           test "the recorded settings name the mode and its pair" {
               Expect.equal
-                  (recorded Eval)
+                  ({ recorded Eval with Runtime = None })
                   { Mode = "eval"
                     Context = 24576
-                    Parallel = 2 }
+                    Parallel = 2
+                    Runtime = None }
                   "eval"
 
               Expect.equal
-                  (recorded Play)
+                  ({ recorded Play with Runtime = None })
                   { Mode = "play"
                     Context = 12288
-                    Parallel = 1 }
+                    Parallel = 1
+                    Runtime = None }
                   "play"
           } ]
 
@@ -141,4 +143,36 @@ let running =
               let! result = ModelGuard.runProgram "dotnet" "--version"
               let output: string = Expect.wantOk result "ran"
               Expect.isNotEmpty (output.Trim()) "a version"
+          }
+
+          test "the runtime is the default gguf format's selected version (#230)" {
+              let json =
+                  """{"formatDefaults":{"gguf":"llama.cpp-win-x86_64-nvidia-cuda13-avx2"},"versions":{"llama.cpp-win-x86_64-nvidia-cuda13-avx2":"2.87.1","other":"1.0"}}"""
+
+              Expect.equal
+                  (parseRuntime json)
+                  (Some "llama.cpp-win-x86_64-nvidia-cuda13-avx2 2.87.1")
+                  "name and version"
+          }
+
+          test "a preference file without a runtime, or not JSON, reads as None (#230)" {
+              Expect.equal (parseRuntime """{"formatDefaults":{"gguf":"x"},"versions":{}}""") None "no version"
+              Expect.equal (parseRuntime """{}""") None "no sections"
+              Expect.equal (parseRuntime "not json") None "garbage"
+              Expect.equal (readRuntime "no-such-file-230.json") None "missing file"
+          }
+
+          test "a recorded Settings omits an unknown runtime and carries a known one (#230)" {
+              let options = Runner.reportOptions
+              let known = { ...(recorded Play); Runtime = Some "llama.cpp-x 2.87.1" }
+              let unknown = { ...(recorded Play); Runtime = None }
+
+              Expect.stringContains
+                  (System.Text.Json.JsonSerializer.Serialize(known, options))
+                  "llama.cpp-x 2.87.1"
+                  "known"
+
+              Expect.isFalse
+                  ((System.Text.Json.JsonSerializer.Serialize(unknown, options)).Contains "Runtime")
+                  "unknown is omitted"
           } ]
