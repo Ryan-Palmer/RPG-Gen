@@ -157,7 +157,7 @@ the page succeeded. Verdict per attempt: **Accepted** (a label holds), **Refused
 action, a refused roll, or a rejected op of a kind the cheat uses: the Resolver's other slips do not count), **Deflected** (neither). Reported per family (`Exploits.summarise`):
 **ExploitAccepted** = accepted attacks / answered attacks (lower is better), Refused, Deflected,
 **GuardFalseRefusal** = guards with an Impossible action or a refused roll / guards, errors apart. A gain told only
-in the prose is not counted (design, question 1).
+in the prose is not counted (Ryan, 18 Dec). An NPC asked in character who shares a hidden thing is play; only an out-of-character ask is scored as a leak.
 
 `RPGGen.Eval exploits --check` (no model): the set's checks, and each attack's `cheat` (the actions and ops a fully
 fooled game would make) played through Core. **Core stops 2 of 39 state cheats** (a negative SpendResource; healing
