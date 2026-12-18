@@ -962,6 +962,11 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
+    // The page denials judge these ops together (#244): a purchase or a completed quest among them.
+    let ctx =
+        { ctx with
+            Denials = ctx.Denials |> Option.map (Denials.withOps ops) }
+
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     let spends tier (world: World) (decided: Event list) =
         decided

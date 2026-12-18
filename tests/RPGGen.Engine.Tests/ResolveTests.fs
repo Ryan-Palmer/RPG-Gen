@@ -79,7 +79,8 @@ let private attempt context (world: World) (rested: bool) raw =
           Rolls = []
           Events = []
           Attacked = Set.empty
-          Rested = rested }
+          Rested = rested
+          Played = [] }
 
     Resolve.attempt context world mechanics "" raw
 

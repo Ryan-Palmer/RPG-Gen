@@ -188,7 +188,7 @@ let private contextFor
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
       // What the page refused or failed (#244), so the Resolver cannot grant it anyway; not on a round page.
-      Denials = if round.IsSome then None else Some(Denials.ofPage before actions mechanics.Rolls)
+      Denials = if round.IsSome then None else Some(Denials.ofPage before mechanics.Played)
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome

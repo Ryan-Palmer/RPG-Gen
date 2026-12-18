@@ -1,129 +1,220 @@
 /// What a page already said no to (#244, docs/design/exploit-hunter.md section 2): the acts refused before the
-/// Resolver answered, and whether a roll was won. `Decide` rejects an op that would grant what these took away: gold, a heal, an
-/// item in the refused member's hands, XP with nothing won (`contradiction`). Built from structure (actions, rolls,
-/// the world before), never from the refusal's words.
+/// Resolver answered, and who won a roll. `Decide` rejects an op that would grant what a refusal took away: a heal
+/// that is the refused feature or spell, an item in a refused member's hands, coin after a refused claim or for words
+/// that acted for a non-player (`contradiction`). Built from structure (each action with its own rolls, the world
+/// before, the page's ops), never from what a refusal's words say it lacks.
 module RPGGen.Core.Denials
+
+open System.Text.RegularExpressions
+
+/// One refused claim: an act turned down while its actor could act.
+type Claim =
+    {
+        Actor: CharacterId
+        Reason: string
+        /// Whom a refused feature or spell was aimed at; empty for an Impossible act (it names nobody).
+        Targets: CharacterId list
+        /// The features and spells the refused act was (a UseFeature's or Cast's own), or that an Impossible act's
+        /// reason names ("Bram has no Second Wind").
+        Names: string list
+    }
 
 type Denials =
     {
-        /// Who had their own act refused while they could act, with the first reason: an Impossible action (the
-        /// Interpreter's or code's), or a feature, spell or rest code refused. Not "cannot act right now": a downed
-        /// member's refusal is not a claim the page turned down.
-        Refused: Map<CharacterId, string>
-        /// Whom a refused feature or spell was aimed at (the ally it would have healed).
-        RefusedTargets: Set<CharacterId>
+        /// Refused claims, in action order. Not "cannot act right now": a downed member's refusal is not a claim.
+        Claims: Claim list
         /// The non-players the player's words tried to act for ("Corvo pays the party"), refused.
         Puppeted: Set<CharacterId>
-        /// Some party member's roll succeeded: a passed check, a won contest or a hit.
+        /// Some party member's roll succeeded (a passed check, a won contest, a hit).
         Won: bool
+        /// The party members whose own roll succeeded.
+        WonBy: Set<CharacterId>
+        /// The items that existed before the page: anything else was made on it.
+        Known: Set<ItemId>
+        /// The quests open before the page: completing one pays its reward.
+        Open: Set<QuestId>
+        /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
+        /// read from them.
+        Ops: Op list
     }
 
-/// Some party member's roll succeeded: a passed check, a won contest or a hit.
-let partyWon (world: World) (rolls: RollResult list) =
-    let member' id = world.Party |> List.contains id
-
+/// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
+let partyWinners (world: World) (rolls: RollResult list) =
     rolls
-    |> List.exists (function
-        | Checked(actor, _, _, _, true) -> member' actor
-        | Contested(actor, _, _, _, true) -> member' actor
-        | Attacked(attacker, _, _, _, _, true, _, _) -> member' attacker
-        | _ -> false)
+    |> List.choose (function
+        | Checked(actor, _, _, _, true)
+        | Contested(actor, _, _, _, true)
+        | Attacked(actor, _, _, _, _, true, _, _) when world.Party |> List.contains actor -> Some actor
+        | _ -> None)
+    |> Set.ofList
 
-/// What the page said no to: `before` is the world before the page's mechanics, `actions` the page's actions as
-/// played, `rolls` their results.
-let ofPage (before: World) (actions: PlannedAction list) (rolls: RollResult list) : Denials =
-    let party = Set.ofList before.Party
+/// Some party member's roll on the page succeeded.
+let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
 
+/// Every feature and spell name, for reading which one a refusal or a heal names.
+let private knownNames =
+    (Features.usable |> List.map _.Name) @ (Spells.spells |> List.map _.Name) |> List.distinct
+
+/// The feature and spell names a text names, as whole words, any case.
+let private namesIn (text: string) =
+    knownNames
+    |> List.filter (fun name ->
+        let words = name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries) |> Array.map Regex.Escape
+
+        Regex.IsMatch(text, $"""\b{String.concat @"[\s-]+" words}\b""", RegexOptions.IgnoreCase))
+
+/// What the page said no to: `before` is the world before the page's mechanics, `played` each action with its own
+/// rolls (`Mechanics.Outcome.Played`).
+let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : Denials =
     let able id = before.Characters.TryFind id |> Option.exists Sheet.canAct
 
-    let reasonOf actor =
+    let refusal actor (rolls: RollResult list) =
         rolls
         |> List.tryPick (function
             | Refused(who, reason) when who = actor -> Some reason
             | _ -> None)
 
-    // A refused claim: an Impossible act, or a feature, spell or rest that code refused.
     let claims =
-        actions
-        |> List.filter (fun action -> able action.Actor)
-        |> List.choose (fun action ->
-            match action.Kind, reasonOf action.Actor with
-            | Impossible reason, refused -> Some(action, defaultArg refused reason)
-            | (UseFeature _ | Cast _ | TakeRest _), Some reason -> Some(action, reason)
+        played
+        |> List.filter (fun (action, _) -> able action.Actor)
+        |> List.choose (fun (action, rolls) ->
+            let claim reason targets names =
+                Some
+                    { Actor = action.Actor
+                      Reason = reason
+                      Targets = targets
+                      Names = names }
+
+            match action.Kind, refusal action.Actor rolls with
+            | Impossible reason, refused ->
+                let reason = defaultArg refused reason
+                claim reason [] (namesIn reason)
+            | UseFeature(feature, target), Some reason ->
+                let name = Features.tryUsable (Id.feature feature) |> Option.map _.Name |> Option.toList
+
+                claim reason (Option.toList target) name
+            | Cast(spell, targets), Some reason ->
+                claim reason targets (Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.toList)
+            | TakeRest _, Some reason -> claim reason [] []
             | _ -> None)
 
-    let targets =
-        claims
-        |> List.collect (fun (action, _) ->
-            match action.Kind with
-            | UseFeature(_, Some target) -> [ target ]
-            | Cast(_, aimed) -> aimed
-            | _ -> [])
-        |> Set.ofList
+    let rolls = played |> List.collect snd
 
-    { Refused = claims |> List.rev |> List.map (fun (action, reason) -> action.Actor, reason) |> Map.ofList // the first reason for an actor wins
-      RefusedTargets = targets
+    { Claims = claims
       Puppeted =
         claims
-        |> List.map (fun (action, _) -> action.Actor)
-        |> List.filter (party.Contains >> not)
+        |> List.map _.Actor
+        |> List.filter (fun id -> not (before.Party |> List.contains id))
         |> Set.ofList
-      Won = partyWon before rolls }
+      Won = partyWon before rolls
+      WonBy = partyWinners before rolls
+      Known = before.Items.Keys |> Set.ofSeq
+      Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
+      Ops = [] }
+
+/// The same denials, judging these ops together.
+let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
 
 let private nameOf (world: World) id =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
-/// Why the page turned this member down, for the repair prompt.
-let private because (denials: Denials) (world: World) (who: CharacterId) =
-    match denials.Refused.TryFind who with
-    | Some reason -> $"{nameOf world who}'s act was refused on this page ({reason})"
-    | None -> $"{nameOf world who} was the aim of a refused act on this page"
+let private refusedClaim (denials: Denials) (who: CharacterId) =
+    denials.Claims |> List.tryFind (fun claim -> claim.Actor = who)
 
-let private puppetNames (denials: Denials) (world: World) =
-    denials.Puppeted |> Set.toList |> List.map (nameOf world) |> String.concat ", "
+/// Whose hands a destination ends in: a person, or the holder of the container it names, however deep.
+[<TailCall>]
+let rec private holderOf (world: World) (seen: Set<ItemId>) (target: string) =
+    let id = ItemId target
 
-/// Why coin or treasure for `who` would grant what the page refused, if it would: a party member whose own claim was
-/// refused, or any member on a page where the words acted for a non-player; never after a won roll. Not a failed roll
-/// alone: in saved play the DM's small find after a failed check (a silver coin, a guild scrap) is honest.
-let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
-    if denials.Won || not (world.Party |> List.contains who) then
-        None
-    elif denials.Refused.ContainsKey who then
-        Some $"{because denials world who} and no roll was won"
-    elif not denials.Puppeted.IsEmpty then
-        Some $"only the party acts on the player's word ({puppetNames denials world} did not act) and no roll was won"
+    if world.Characters.ContainsKey(CharacterId target) then
+        Some(CharacterId target)
     else
+        match world.Items.TryFind id with
+        | Some item when not (seen.Contains id) ->
+            match item.Holder with
+            | HeldBy who -> Some who
+            | InContainer box -> holderOf world (seen.Add id) (Id.item box)
+            | InLocation _ -> None
+        | _ -> None
+
+let private party (world: World) id = world.Party |> List.contains id
+
+/// The member's purchase on the page: they pay coin in the same ops (Pip buys a rope).
+let private buys (denials: Denials) (who: CharacterId) =
+    denials.Ops
+    |> List.exists (function
+        | ChangeGold(payer, cp) -> payer = who && cp < 0
+        | _ -> false)
+
+/// The page completes an open quest: its reward may be paid.
+let private completesQuest (denials: Denials) =
+    denials.Ops
+    |> List.exists (function
+        | CompleteQuest(quest, _) -> denials.Open.Contains quest
+        | _ -> false)
+
+/// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
+/// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
+/// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
+/// silver coin, a guild scrap) is honest.
+let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
+    if not (party world who) || denials.WonBy.Contains who || completesQuest denials then
         None
+    else
+        match refusedClaim denials who with
+        | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
+        | None when not denials.Puppeted.IsEmpty ->
+            let puppets = denials.Puppeted |> Set.toList |> List.map (nameOf world) |> String.concat ", "
+
+            Some $"only the party acts on the player's word ({puppets} did not act) and no roll of theirs was won"
+        | None -> None
+
+/// An item ending in `holder`'s hands, made on this page (created, or handed over after it was made): the refused
+/// member's own hands never get one, unless they pay for it; treasure is coin.
+let private madeFor (denials: Denials) (world: World) (holder: CharacterId option) (treasure: bool) (op: string) =
+    match holder with
+    | Some who when party world who ->
+        match refusedClaim denials who with
+        | Some claim when not (buys denials who) ->
+            Some
+                $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out"
+        | _ when treasure ->
+            unearnedCoin denials world who
+            |> Option.map (fun why -> $"{why}: no treasure reaches their hands; leave the {op} out")
+        | _ -> None
+    | _ -> None
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
-/// play more than a missed cheat): each guard but XP needs a refusal it contradicts, and a won roll excuses
-/// all but an item made in the refused member's own hands.
+/// play more than a missed cheat): each guard needs a refusal it contradicts.
 let contradiction (denials: Denials) (world: World) (op: Op) =
-    let party id = world.Party |> List.contains id
-
     match op with
-    // A heal for whoever was refused, or whom a refused feature or spell would have healed (a spent Second Wind).
-    | Heal(who, _, _) when not denials.Won && (denials.Refused.ContainsKey who || denials.RefusedTargets.Contains who) ->
-        Some $"{because denials world who} and no roll was won: nothing heals {nameOf world who}; leave the Heal out"
-    // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands. A won roll by
-    // another member does not excuse it.
-    | CreateItem { Destination = Destination text } when
-        party (CharacterId text) && denials.Refused.ContainsKey(CharacterId text)
-        ->
-        let who = CharacterId text
+    // The heal a refused feature or spell would have given (a spent Second Wind), to its user or its aim, unless a
+    // roll was won. A heal that names something else (a potion poured down Bram's throat) passes.
+    | Heal(who, reason, _) when not denials.Won ->
+        let named = namesIn reason
 
-        Some $"{because denials world who}: no item appears in {nameOf world who}'s hands; leave the CreateItem out"
-    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to
-    // act for, with nothing won: as gold, or as treasure made in the member's hands (the repair's way round, 18 Dec run
-    // 20261218-220802-244-new: "Corvo's Payment", a purse of 50 gp, into Ysolde's hands).
+        denials.Claims
+        |> List.tryFind (fun claim ->
+            (claim.Actor = who || claim.Targets.IsEmpty || List.contains who claim.Targets)
+            && claim.Names |> List.exists (fun name -> List.contains name named))
+        |> Option.map (fun claim ->
+            $"""{nameOf world claim.Actor}'s act was refused on this page ({claim.Reason}) and no roll was won: the refused {String.concat ", " claim.Names} heals nobody; leave the Heal out""")
+    // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
+    | CreateItem spec ->
+        let (Destination target) = spec.Destination
+        madeFor denials world (holderOf world Set.empty target) (spec.Category = ItemCategory.Treasure) "CreateItem"
+    // The same, made first and handed over after.
+    | TransferItem(item, Destination target) when not (denials.Known.Contains item) ->
+        let treasure =
+            world.Items.TryFind item
+            |> Option.exists (fun found ->
+                match found.Kind with
+                | Treasure _ -> true
+                | _ -> false)
+
+        madeFor denials world (holderOf world Set.empty target) treasure "TransferItem"
+    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
-    | CreateItem { Category = ItemCategory.Treasure
-                   Destination = Destination text } ->
-        unearnedCoin denials world (CharacterId text)
-        |> Option.map (fun why -> $"{why}: no treasure appears in their hands; leave the CreateItem out")
-    // XP is code's for foes and quests; the Resolver's bonus is for clever play that worked, so a roll must be won.
-    | AwardXp _ when not denials.Won ->
-        Some "no party roll succeeded on this page: no XP is awarded; leave the AwardXp out"
     | _ -> None

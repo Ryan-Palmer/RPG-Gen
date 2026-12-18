@@ -45,11 +45,43 @@ let private storyWorlds (pages: Page list) =
     |> List.pairwise
     |> List.choose (fun ((before, _), (_, page)) -> page |> Option.map (fun page -> before, page))
 
+let private rollActor (roll: RollResult) =
+    match roll with
+    | Checked(actor, _, _, _, _)
+    | Contested(actor, _, _, _, _)
+    | Attacked(actor, _, _, _, _, _, _, _)
+    | Unrolled actor
+    | Refused(actor, _)
+    | DeathSave(actor, _, _)
+    | Skipped(actor, _)
+    | Closed(actor, _, _) -> Some actor
+    | Initiative _ -> None
+
+/// A saved page keeps its rolls in action order but not which action made each (the live pipeline has
+/// `Mechanics.Outcome.Played`). An approximation: each action takes the next roll and the run of its actor's rolls
+/// after it.
+let private pairRolls (actions: PlannedAction list) (rolls: RollResult list) =
+    let paired, _ =
+        actions
+        |> List.mapFold
+            (fun (rest: RollResult list) (action: PlannedAction) ->
+                match rest with
+                | [] -> (action, []), []
+                | first :: more ->
+                    let own =
+                        more |> List.takeWhile (fun roll -> rollActor roll = Some action.Actor)
+
+                    (action, first :: own), List.skip own.Length more)
+            rolls
+
+    paired
+
 let private checkPage (label: string) (before: World) (page: Page) =
     if page.Number = 0 || page.Round.IsSome then
         []
     else
-        let denials = Denials.ofPage before page.Actions page.Rolls
+        let denials =
+            Denials.ofPage before (pairRolls page.Actions page.Rolls) |> Denials.withOps page.Requested
         let rejected = page.Rejected |> List.map _.Op |> Set.ofList
 
         page.Requested
