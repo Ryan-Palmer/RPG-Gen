@@ -68,11 +68,19 @@ let rec isTransportFailure (error: exn) : bool =
         | null -> false
         | inner -> isTransportFailure inner
 
-/// Whether `GET /models` lists the model.
-let private modelListed (http: HttpClient) (settings: Settings) (ct: CancellationToken) =
+/// LM Studio's REST address for the model list with each model's state: the endpoint without its `/v1`.
+let private modelStateUrl (settings: Settings) =
+    let endpoint = settings.Endpoint.TrimEnd('/')
+    let root = if endpoint.EndsWith "/v1" then endpoint.Substring(0, endpoint.Length - 3) else endpoint
+    root + "/api/v0/models"
+
+/// Whether LM Studio reports the model as loaded (`GET /api/v0/models`, `state` = "loaded"). The plain `/v1/models`
+/// also lists models that are only downloaded, and a call then makes LM Studio load one with its default settings.
+/// False on any failure, a missing endpoint included: the model is then taken as not back, and nothing triggers a load.
+let private modelLoaded (http: HttpClient) (settings: Settings) (ct: CancellationToken) =
     task {
         try
-            use! response = http.GetAsync(settings.Endpoint.TrimEnd('/') + "/models", ct)
+            use! response = http.GetAsync(modelStateUrl settings, ct)
 
             if not response.IsSuccessStatusCode then
                 return false
@@ -80,14 +88,16 @@ let private modelListed (http: HttpClient) (settings: Settings) (ct: Cancellatio
                 let! text = response.Content.ReadAsStringAsync ct
                 use document = JsonDocument.Parse text
 
+                let field (model: JsonElement) (name: string) =
+                    match model.TryGetProperty name with
+                    | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                    | _ -> null
+
                 return
                     match document.RootElement.TryGetProperty "data" with
                     | true, data when data.ValueKind = JsonValueKind.Array ->
                         data.EnumerateArray()
-                        |> Seq.exists (fun model ->
-                            match model.TryGetProperty "id" with
-                            | true, id -> id.GetString() = settings.Model
-                            | _ -> false)
+                        |> Seq.exists (fun model -> field model "id" = settings.Model && field model "state" = "loaded")
                     | _ -> false
         with
         | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
@@ -102,7 +112,7 @@ let rec private pollForModel
     (ct: CancellationToken)
     : Task<bool> =
     task {
-        let! listed = modelListed http settings ct
+        let! listed = modelLoaded http settings ct
 
         if listed then
             return true
@@ -113,11 +123,11 @@ let rec private pollForModel
             return! pollForModel http settings wait deadline ct
     }
 
-/// Waits until `GET /models` lists the model, asking every `wait.Poll`; false when `wait.Limit` passes first.
+/// Waits until LM Studio reports the model loaded (`modelLoaded`), asking every `wait.Poll`; false when `wait.Limit` passes first.
 let waitForModel (http: HttpClient) (settings: Settings) (wait: ReloadWait) (ct: CancellationToken) : Task<bool> =
     pollForModel http settings wait (Stopwatch.StartNew()) ct
 
-/// Runs `call`; after a transport failure, waits for the model (`waitForModel`) and runs it once more. The second
+/// Runs `call`; after a transport failure, waits for the model to be loaded (`waitForModel`) and runs it once more. The second
 /// run's failure, or the first failure when the model does not come back in time, is raised as it was. The bool says
 /// whether the call was retried.
 let private retryOnce
@@ -225,6 +235,20 @@ type private RetryingChatClient(inner: IChatClient, http: HttpClient, settings: 
             yield! streamFrom live firstMore
         }
 
+/// The OpenAI client's retry policy without its retries of transport failures (an exception and no reply).
+type private NoTransportRetry() =
+    inherit ClientRetryPolicy()
+
+    override _.ShouldRetry(message, error) =
+        match error with
+        | null -> base.ShouldRetry(message, error)
+        | _ -> false
+
+    override _.ShouldRetryAsync(message, error) =
+        match error with
+        | null -> base.ShouldRetryAsync(message, error)
+        | _ -> ValueTask<bool>(false)
+
 let chatClientWith (wait: ReloadWait) (http: HttpClient) (settings: Settings) : IChatClient =
     let openAi =
         OpenAIClient(
@@ -232,9 +256,10 @@ let chatClientWith (wait: ReloadWait) (http: HttpClient) (settings: Settings) : 
             OpenAIClientOptions(
                 Endpoint = Uri settings.Endpoint,
                 Transport = new HttpClientPipelineTransport(http),
-                // The client's own quick retries (three, a second or so apart) are off: the retry below waits for the
-                // model to be back, which is what a dead server needs (#231).
-                RetryPolicy = ClientRetryPolicy(0)
+                // The client keeps its retries for replies (429, 5xx), but not for transport failures: its quick ones
+                // (three, a second or so apart) are no use against a dead server, and the retry below waits for the
+                // model to be loaded again (#231).
+                RetryPolicy = NoTransportRetry()
             )
         )
 
@@ -668,16 +693,14 @@ let jsonWithLogprobs
         let! reply =
             task {
                 try
-                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-                    let! text = response.Content.ReadAsStringAsync(ct)
+                    let! (success, text), _ = postChat http settings body ct
                     let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
 
                     return
-                        if response.IsSuccessStatusCode then
+                        if success then
                             parseJsonReply text |> Result.mapError (fun error -> $"{error}: {shown}")
                         else
-                            Error $"HTTP {int response.StatusCode}: {shown}"
+                            Error $"HTTP {shown}"
                 with
                 | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
                 | error -> return Error error.Message

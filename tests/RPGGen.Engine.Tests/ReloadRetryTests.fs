@@ -19,14 +19,15 @@ let private quick =
 let private completion =
     """{"id":"x","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"hello"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1,"total_tokens":4}}"""
 
-let private models (listed: bool) =
-    let ids = if listed then $"""{{"id":"{settings.Model}"}}""" else ""
-    $"""{{"data":[{ids}]}}"""
+/// `/api/v0/models`: the model is always downloaded, and loaded only when `loaded`.
+let private models (loaded: bool) =
+    let state = if loaded then "loaded" else "not-loaded"
+    $"""{{"data":[{{"id":"{settings.Model}","state":"{state}"}}]}}"""
 
 let private isModels (request: HttpRequestMessage) =
     match request.RequestUri with
     | null -> false
-    | uri -> uri.AbsolutePath.EndsWith "/models"
+    | uri -> uri.AbsolutePath.EndsWith "/api/v0/models"
 
 /// A fake server. Chat requests fail with a connection error for the first `failures`, then answer. `/models` lists
 /// the model only from the `modelBack`th ask on (1 = always). Counts both.
@@ -70,7 +71,7 @@ type Script(respond: HttpRequestMessage -> HttpResponseMessage) =
         let models =
             match request.RequestUri with
             | null -> false
-            | uri -> uri.AbsolutePath.EndsWith "/models"
+            | uri -> uri.AbsolutePath.EndsWith "/api/v0/models"
 
         if models then
             Task.FromResult(respond request)
@@ -112,7 +113,7 @@ let tests =
               let! (response: ChatResponse) = ask server
               Expect.equal response.Text "hello" "the second try's reply"
               Expect.equal server.Chats 2 "two tries"
-              Expect.equal server.Asks 3 "waited until /models listed the model"
+              Expect.equal server.Asks 3 "waited until /api/v0/models reported the model loaded"
               Expect.isTrue (retriedTag response) "recorded on the reply"
           }
 
@@ -154,6 +155,75 @@ let tests =
 
               Expect.isFalse (Llm.isTransportFailure outcome) "a 400 is an answer"
               Expect.equal handler.Calls 1 "not retried"
+          }
+
+          testTask "no /api/v0/models endpoint: the model is taken as not back and the first failure is raised" {
+              let handler =
+                  new Script(fun request ->
+                      if isModels request then
+                          new HttpResponseMessage(HttpStatusCode.NotFound)
+                      else
+                          new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
+
+              handler.Failing <- [ 1 ]
+              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+
+              let! outcome =
+                  failureOf (
+                      client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
+                      :> Task
+                  )
+
+              Expect.isTrue (Llm.isTransportFailure outcome) "the first failure"
+              Expect.equal handler.Calls 1 "no second try, no load triggered"
+          }
+
+          testTask "the client still retries a 429 reply itself" {
+              let mutable limited = true // a test fake's flag
+
+              let handler =
+                  new Script(fun _ ->
+                      if limited then
+                          limited <- false
+                          new HttpResponseMessage(HttpStatusCode.TooManyRequests, Content = new StringContent("{}"))
+                      else
+                          new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
+
+              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+
+              let! (response: ChatResponse) =
+                  client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
+
+              Expect.equal response.Text "hello" "answered"
+              Expect.equal handler.Calls 2 "the SDK's retry"
+              Expect.isFalse (retriedTag response) "not our retry"
+          }
+
+          testTask "jsonWithLogprobs retries after a transport failure" {
+              let reply = """{"choices":[{"message":{"content":"{}"}}]}"""
+
+              let handler =
+                  new Script(fun request ->
+                      new HttpResponseMessage(
+                          HttpStatusCode.OK,
+                          Content = new StringContent(if isModels request then models true else reply)
+                      ))
+
+              handler.Failing <- [ 1 ]
+
+              let! (outcome: Result<Llm.JsonReply, string>), (_: float) =
+                  Llm.jsonWithLogprobs
+                      (new HttpClient(handler))
+                      settings
+                      "s"
+                      "u"
+                      "n"
+                      """{"type":"object"}"""
+                      10
+                      CancellationToken.None
+
+              Expect.isOk outcome "answered after the retry"
+              Expect.equal handler.Calls 2 "one retry"
           }
 
           test "which errors count as the server going away" {
