@@ -106,7 +106,7 @@ let marker (agent: string) : Llm.CallRecord =
       OutputTokens = None
       Resampled = false
       Salvaged = false
-      Retried = false }
+      Retried = None }
 
 /// Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
 let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =

@@ -13,7 +13,7 @@ let private call agent resampled : Llm.CallRecord =
       OutputTokens = None
       Resampled = resampled
       Salvaged = false
-      Retried = false }
+      Retried = None }
 
 let private resolution: Resolution =
     { Beat = "beat"

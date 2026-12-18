@@ -98,6 +98,14 @@ let private retriedTag (response: ChatResponse) =
     | null -> false
     | properties -> properties.ContainsKey Llm.retriedKey
 
+let private retriedPath (response: ChatResponse) =
+    match response.AdditionalProperties with
+    | null -> None
+    | properties ->
+        match properties.TryGetValue Llm.retriedKey with
+        | true, (:? string as path) -> Some path
+        | _ -> None
+
 let private ask (server: FakeServer) : Task<ChatResponse> =
     let client = Llm.chatClientWith quick (new HttpClient(server)) settings
     client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
@@ -226,6 +234,98 @@ let tests =
               Expect.equal handler.Calls 2 "one retry"
           }
 
+          testTask "a 400 while the model is not loaded, then loaded: waits, retries once, records the path" {
+              let asks = ref 0
+              let chats = ref 0
+
+              let handler =
+                  new Script(fun request ->
+                      if isModels request then
+                          asks.Value <- asks.Value + 1
+                          // asks 1 and 2 (the check after the 400, the first poll): unloading; the third: loaded.
+                          new HttpResponseMessage(
+                              HttpStatusCode.OK,
+                              Content = new StringContent(models (asks.Value >= 3))
+                          )
+                      else
+                          chats.Value <- chats.Value + 1
+
+                          if chats.Value = 1 then
+                              new HttpResponseMessage(
+                                  HttpStatusCode.BadRequest,
+                                  Content = new StringContent("{\"error\":\"no model\"}")
+                              )
+                          else
+                              new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
+
+              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+
+              let! (response: ChatResponse) =
+                  client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
+
+              Expect.equal response.Text "hello" "the retry's reply"
+              Expect.equal chats.Value 2 "one retry"
+              Expect.equal (retriedPath response) (Some "400-while-unloaded") "the path"
+          }
+
+          testTask "a 400 while the model is loaded is a plain error: not retried" {
+              let handler =
+                  new Script(fun request ->
+                      if isModels request then
+                          new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(models true))
+                      else
+                          new HttpResponseMessage(HttpStatusCode.BadRequest, Content = new StringContent("{}")))
+
+              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+
+              let! _ =
+                  failureOf (
+                      client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
+                      :> Task
+                  )
+
+              Expect.equal handler.Calls 1 "not retried"
+          }
+
+          testTask "a direct call's 400 while the model is not loaded is retried too" {
+              let asks = ref 0
+              let chats = ref 0
+
+              let handler =
+                  new Script(fun request ->
+                      if isModels request then
+                          asks.Value <- asks.Value + 1
+
+                          new HttpResponseMessage(
+                              HttpStatusCode.OK,
+                              Content = new StringContent(models (asks.Value >= 2))
+                          )
+                      else
+                          chats.Value <- chats.Value + 1
+
+                          if chats.Value = 1 then
+                              new HttpResponseMessage(HttpStatusCode.BadRequest, Content = new StringContent("{}"))
+                          else
+                              new HttpResponseMessage(
+                                  HttpStatusCode.OK,
+                                  Content = new StringContent("""{"choices":[{"message":{"content":"{}"}}]}""")
+                              ))
+
+              let! (outcome: Result<Llm.JsonReply, string>), (_: float) =
+                  Llm.jsonWithLogprobs
+                      (new HttpClient(handler))
+                      settings
+                      "s"
+                      "u"
+                      "n"
+                      """{"type":"object"}"""
+                      10
+                      CancellationToken.None
+
+              Expect.isOk outcome "answered after the retry"
+              Expect.equal chats.Value 2 "one retry"
+          }
+
           test "which errors count as the server going away" {
               Expect.isTrue (Llm.isTransportFailure (new HttpRequestException "x")) "connection"
               Expect.isTrue (Llm.isTransportFailure (IO.IOException "reset")) "io"
@@ -256,7 +356,7 @@ let tests =
                   Llm.runJson<Answer> agent "answer" """{"type":"object"}""" "q" CancellationToken.None
 
               Expect.equal result (Ok { X = 7 }) "the retried call's reply"
-              Expect.isTrue record.Retried "the call record says so"
+              Expect.equal record.Retried (Some "transport") "the call record says which way"
               Expect.equal handler.Calls 2 "one failure, one retry"
           }
 
@@ -285,5 +385,5 @@ let tests =
                       CancellationToken.None
 
               Expect.isSome odds "answered after the retry"
-              Expect.isTrue record.Retried "recorded"
+              Expect.equal record.Retried (Some "transport") "recorded"
           } ]

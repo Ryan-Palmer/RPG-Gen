@@ -435,5 +435,5 @@ let pageTimings
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
           "resampled", structured |> List.filter _.Resampled |> List.length |> float
           "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
-          "retried", structured |> List.filter _.Retried |> List.length |> float
+          "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds ]
