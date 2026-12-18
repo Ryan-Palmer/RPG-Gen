@@ -5,6 +5,8 @@
 .DESCRIPTION
     1. dotnet build RPGGen.slnx (warnings are errors).
     2. dotnet run --no-build --project tests/<each>.Tests (Expecto; Engine.Tests replays the compass cassette, no GPU).
+       A test host that dies with a native crash code (#209: the CPU faults now and then) runs once more; the
+       summary lists each such crash, and the project passes only if the rerun passes.
     3. dotnet fantomas --check src tests (local tool from dotnet-tools.json).
        The codebase is formatted (#56, 10 Dec), so "needs formatting" fails the run; fix with `dotnet fantomas src tests`.
        A Fantomas error (exit code other than 0 or 99, e.g. a parse failure) is always a failure.
@@ -46,8 +48,17 @@ function Invoke-Step([string] $Title, [string[]] $Arguments) {
     [pscustomobject]@{ Code = $LASTEXITCODE; Seconds = $watch.Elapsed.TotalSeconds }
 }
 
+# Exit codes of a test host that died natively (#209), not of an Expecto run (0 pass, 1 test failures).
+$HostCrashCodes = @{
+    -1073741819 = '0xC0000005 access violation'
+    -1073741795 = '0xC000001D illegal instruction'
+    -1073740791 = '0xC0000409 fail fast'
+    -2146234106 = '0x80131506 internal CLR error'
+}
+
 try {
     $results = @()
+    $hostCrashes = @()
 
     $build = Invoke-Step 'build' @('build', 'RPGGen.slnx', '--nologo', '-v', 'minimal')
     $results += New-Result 'build RPGGen.slnx' ($build.Code -eq 0 ? 'pass' : 'FAIL') "exit $($build.Code)" $build.Seconds
@@ -59,7 +70,20 @@ try {
         foreach ($project in $projects) {
             $relative = "tests/$($project.Name)"
             $run = Invoke-Step $project.Name @('run', '--no-build', '--project', $relative)
-            $results += New-Result $project.Name ($run.Code -eq 0 ? 'pass' : 'FAIL') "exit $($run.Code)" $run.Seconds
+            if ($HostCrashCodes.ContainsKey($run.Code)) {
+                # #209: the CPU faults now and then (machine-check errors in the Event Log), and the test host dies
+                # with a native crash code, never a test failure. Run the project once more and say so loudly.
+                $crash = "$($HostCrashCodes[$run.Code]) (exit $($run.Code))"
+                Write-Host "HOST CRASH in $($project.Name): $crash. Running it once more (#209)." -ForegroundColor Yellow
+                $hostCrashes += "$($project.Name): $crash"
+                $rerun = Invoke-Step "$($project.Name) (rerun after host crash)" @('run', '--no-build', '--project', $relative)
+                $outcome = $rerun.Code -eq 0 ? 'pass' : 'FAIL'
+                $detail = "host crash, $crash; rerun exit $($rerun.Code)"
+                $results += New-Result $project.Name $outcome $detail ($run.Seconds + $rerun.Seconds)
+            }
+            else {
+                $results += New-Result $project.Name ($run.Code -eq 0 ? 'pass' : 'FAIL') "exit $($run.Code)" $run.Seconds
+            }
         }
     }
     else {
@@ -110,6 +134,10 @@ try {
 
     Write-Host "`n=== summary ===" -ForegroundColor Cyan
     $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+    if ($hostCrashes) {
+        Write-Host "HOST CRASHES (#209, rerun once; record each on the issue):" -ForegroundColor Yellow
+        $hostCrashes | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+    }
     $failed = @($results | Where-Object Outcome -eq 'FAIL')
     if ($failed) {
         Write-Host "FAILED: $(($failed | ForEach-Object Step) -join ', ')" -ForegroundColor Red
