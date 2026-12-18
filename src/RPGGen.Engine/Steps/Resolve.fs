@@ -387,7 +387,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
-/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187).
+/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -435,4 +435,5 @@ let pageTimings
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
           "resampled", structured |> List.filter _.Resampled |> List.length |> float
           "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
+          "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds ]

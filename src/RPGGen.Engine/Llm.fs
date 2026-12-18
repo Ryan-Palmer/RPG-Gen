@@ -39,17 +39,298 @@ type CallRecord =
         Resampled: bool
         /// Both replies were repetition loops, and the kept one is the second with its repeats dropped (#187).
         Salvaged: bool
+        /// The call failed because LM Studio's model went away, waited for it to be loaded and ran again (#231): which way
+        /// it failed, "transport" (no reply) or "400-while-unloaded" (a 400 reply while the model was not loaded).
+        Retried: string option
     }
 
-let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
+/// How long a call waits for LM Studio to list the model again after a transport failure, and how often it asks.
+type ReloadWait = { Limit: TimeSpan; Poll: TimeSpan }
+
+let defaultReloadWait =
+    { Limit = TimeSpan.FromMinutes 5.0
+      Poll = TimeSpan.FromSeconds 2.0 }
+
+/// The tag a retried call leaves on its reply (`ChatResponse.AdditionalProperties`) and on its trace span (#231).
+let retriedKey = "rpggen.retried"
+
+/// Whether an error is the server going away (llama-server aborted: connection reset or refused, "Service request
+/// failed" with no HTTP status) rather than an answer: a reply with a status (a 400, say) is not retried.
+let rec isTransportFailure (error: exn) : bool =
+    match error with
+    | :? OperationCanceledException -> false
+    | :? HttpRequestException
+    | :? IO.IOException
+    | :? Net.Sockets.SocketException -> true
+    | :? ClientResultException as failed when failed.Status = 0 -> true
+    | :? AggregateException as many -> many.InnerExceptions |> Seq.exists isTransportFailure
+    | _ ->
+        match error.InnerException with
+        | null -> false
+        | inner -> isTransportFailure inner
+
+/// LM Studio's REST address for the model list with each model's state: the endpoint without its `/v1`.
+let private modelStateUrl (settings: Settings) =
+    let endpoint = settings.Endpoint.TrimEnd('/')
+    let root = if endpoint.EndsWith "/v1" then endpoint.Substring(0, endpoint.Length - 3) else endpoint
+    root + "/api/v0/models"
+
+/// What LM Studio says about the model: `Unknown` when it cannot be told (the state endpoint is missing, does not
+/// answer, or does not list the model).
+type private ModelState =
+    | Loaded
+    | NotLoaded
+    | Unknown
+
+/// The model's state from `GET /api/v0/models` (`state` = "loaded"). The plain `/v1/models` also lists models that are
+/// only downloaded, and a call then makes LM Studio load one with its default settings (JIT loading is on), so this
+/// never sends a chat request. LM Studio's server stays up when its engine aborts, so an answer is expected during a
+/// reload; no answer means it cannot be told, and callers then give up at once instead of waiting.
+let private modelState (http: HttpClient) (settings: Settings) (ct: CancellationToken) =
+    task {
+        try
+            use! response = http.GetAsync(modelStateUrl settings, ct)
+
+            if not response.IsSuccessStatusCode then
+                return Unknown
+            else
+                let! text = response.Content.ReadAsStringAsync ct
+                use document = JsonDocument.Parse text
+
+                let field (model: JsonElement) (name: string) =
+                    match model.TryGetProperty name with
+                    | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                    | _ -> null
+
+                let states =
+                    match document.RootElement.TryGetProperty "data" with
+                    | true, data when data.ValueKind = JsonValueKind.Array ->
+                        data.EnumerateArray()
+                        |> Seq.filter (fun model -> field model "id" = settings.Model)
+                        |> Seq.map (fun model -> field model "state")
+                        |> Seq.toList
+                    | _ -> []
+
+                return
+                    match states with
+                    | [] -> Unknown
+                    | states when states |> List.contains "loaded" -> Loaded
+                    | _ -> NotLoaded
+        with
+        | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
+        | _ -> return Unknown
+    }
+
+let rec private pollForModel
+    (http: HttpClient)
+    (settings: Settings)
+    (wait: ReloadWait)
+    (deadline: Stopwatch)
+    (ct: CancellationToken)
+    : Task<bool> =
+    task {
+        match! modelState http settings ct with
+        | Loaded -> return true
+        | Unknown -> return false
+        | NotLoaded ->
+            if deadline.Elapsed + wait.Poll > wait.Limit then
+                return false
+            else
+                do! Task.Delay(wait.Poll, ct)
+                return! pollForModel http settings wait deadline ct
+    }
+
+/// Waits until LM Studio reports the model loaded (`modelState`), asking every `wait.Poll`; false when `wait.Limit` passes first or the state cannot be told.
+let waitForModel (http: HttpClient) (settings: Settings) (wait: ReloadWait) (ct: CancellationToken) : Task<bool> =
+    pollForModel http settings wait (Stopwatch.StartNew()) ct
+
+/// A 400 reply read by hand (the direct HTTP calls); the chat client's own is a `ClientResultException`.
+type private BadRequestReply(text: string) =
+    inherit Exception($"HTTP 400: {text}")
+
+let rec private isBadRequest (error: exn) : bool =
+    match error with
+    | :? BadRequestReply -> true
+    | :? ClientResultException as failed -> failed.Status = 400
+    | :? AggregateException as many -> many.InnerExceptions |> Seq.exists isBadRequest
+    | _ ->
+        match error.InnerException with
+        | null -> false
+        | inner -> isBadRequest inner
+
+/// Why a failed call is worth a retry, or None. "transport": the server went away. "400-while-unloaded": LM Studio
+/// answered 400 while its model was being unloaded or reloaded, which `/api/v0/models` shows as a model that is not
+/// loaded; a 400 while the model is loaded is a real error and stays one.
+let private retryPath
+    (http: HttpClient)
+    (settings: Settings)
+    (ct: CancellationToken)
+    (error: exn)
+    : Task<string option> =
+    task {
+        if ct.IsCancellationRequested then
+            return None
+        elif isTransportFailure error then
+            return Some "transport"
+        elif isBadRequest error then
+            match! modelState http settings ct with
+            | NotLoaded -> return Some "400-while-unloaded"
+            | Loaded
+            | Unknown -> return None
+        else
+            return None
+    }
+
+/// Runs `call`; after a failure `retryPath` accepts, waits for the model to be loaded (`waitForModel`) and runs it once more. The second
+/// run's failure, or the first failure when the model does not come back in time, is raised as it was. The bool says
+/// why the call was retried (`retryPath`), if it was.
+let private retryOnce
+    (http: HttpClient)
+    (settings: Settings)
+    (wait: ReloadWait)
+    (ct: CancellationToken)
+    (call: unit -> Task<'T>)
+    : Task<'T * string option> =
+    task {
+        let! first =
+            task {
+                try
+                    let! value = call ()
+                    return Ok value
+                with error ->
+                    return Error error
+            }
+
+        match first with
+        | Ok value -> return value, None
+        | Error failure ->
+            match! retryPath http settings ct failure with
+            | None -> return raise failure
+            | Some path ->
+                let! back = waitForModel http settings wait ct
+
+                if not back then
+                    return raise failure
+                else
+                    match Activity.Current with
+                    | null -> ()
+                    | span ->
+                        span.AddEvent(
+                            ActivityEvent(
+                                "llm.retry",
+                                tags = ActivityTagsCollection [ KeyValuePair(retriedKey, box path) ]
+                            )
+                        )
+                        |> ignore
+
+                    let! value = call ()
+                    return value, Some path
+    }
+
+/// The updates of a stream already opened and advanced once (`firstMore` is that first MoveNext's answer).
+let private streamFrom (live: IAsyncEnumerator<ChatResponseUpdate>) (firstMore: bool) =
+    TaskSeq.unfoldAsync
+        (fun (more: bool option) ->
+            task {
+                let! more =
+                    match more with
+                    | Some known -> Task.FromResult known
+                    | None -> live.MoveNextAsync().AsTask()
+
+                if more then
+                    return Some(live.Current, None)
+                else
+                    do! live.DisposeAsync()
+                    return None
+            })
+        (Some firstMore)
+
+/// An `IChatClient` that retries a call once after the server went away and came back (#231). A stream is retried
+/// only when it failed before its first update.
+type private RetryingChatClient(inner: IChatClient, http: HttpClient, settings: Settings, wait: ReloadWait) =
+    inherit DelegatingChatClient(inner)
+
+    override _.GetResponseAsync(messages, options, ct) =
+        task {
+            let messages = Seq.toList messages
+
+            let! response, retried =
+                retryOnce http settings wait ct (fun () -> inner.GetResponseAsync(messages, options, ct))
+
+            match retried with
+            | Some path ->
+                let properties = AdditionalPropertiesDictionary()
+                properties[retriedKey] <- box path
+                response.AdditionalProperties <- properties
+            | None -> ()
+
+            return response
+        }
+
+    override _.GetStreamingResponseAsync(messages, options, ct) =
+        let messages = Seq.toList messages
+
+        let open' () =
+            let live = inner.GetStreamingResponseAsync(messages, options, ct).GetAsyncEnumerator ct
+            live, live.MoveNextAsync().AsTask()
+
+        taskSeq {
+            let! live, firstMore =
+                task {
+                    let first, pending = open' ()
+
+                    try
+                        let! more = pending
+                        return first, more
+                    with error ->
+                        match! retryPath http settings ct error with
+                        | None -> return raise error
+                        | Some _ ->
+                            do! first.DisposeAsync()
+                            let! back = waitForModel http settings wait ct
+
+                            if not back then
+                                return raise error
+                            else
+                                let again, pending = open' ()
+                                let! more = pending
+                                return again, more
+                }
+
+            yield! streamFrom live firstMore
+        }
+
+/// The OpenAI client's retry policy without its retries of transport failures (an exception and no reply).
+type private NoTransportRetry() =
+    inherit ClientRetryPolicy()
+
+    override _.ShouldRetry(message, error) =
+        match error with
+        | null -> base.ShouldRetry(message, error)
+        | _ -> false
+
+    override _.ShouldRetryAsync(message, error) =
+        match error with
+        | null -> base.ShouldRetryAsync(message, error)
+        | _ -> ValueTask<bool>(false)
+
+let chatClientWith (wait: ReloadWait) (http: HttpClient) (settings: Settings) : IChatClient =
     let openAi =
         OpenAIClient(
             ApiKeyCredential "lm-studio",
-            OpenAIClientOptions(Endpoint = Uri settings.Endpoint, Transport = new HttpClientPipelineTransport(http))
+            OpenAIClientOptions(
+                Endpoint = Uri settings.Endpoint,
+                Transport = new HttpClientPipelineTransport(http),
+                // The client keeps its retries for replies (429, 5xx), but not for transport failures: its quick ones
+                // (three, a second or so apart) are no use against a dead server, and the retry below waits for the
+                // model to be loaded again (#231).
+                RetryPolicy = NoTransportRetry()
+            )
         )
 
     // GenAI spans and metrics for every model call (prompt and reply included: local only). They cost nothing
-    // unless Telemetry.export is listening, and they do not change the request.
+    // unless Telemetry.export is listening, and they do not change the request. The retry sits inside the span
+    // (added last, so innermost): one span covers both tries and carries an `llm.retry` event (#231).
     openAi
         .GetChatClient(settings.Model)
         .AsIChatClient()
@@ -58,7 +339,10 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient =
             sourceName = Telemetry.chatSourceName,
             configure = fun telemetry -> telemetry.EnableSensitiveData <- true
         )
+        .Use(fun inner -> new RetryingChatClient(inner, http, settings, wait) :> IChatClient)
         .Build()
+
+let chatClient (http: HttpClient) (settings: Settings) : IChatClient = chatClientWith defaultReloadWait http settings
 
 /// Thinking is always off (see the top of this file).
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
@@ -211,15 +495,24 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                     |> Result.mapError (fun error ->
                         $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
 
-                return parsed, text, response.Usage
+                let retried =
+                    match response.AdditionalProperties with
+                    | null -> None
+                    | properties ->
+                        match properties.TryGetValue retriedKey with
+                        | true, (:? string as path) -> Some path
+                        | _ -> None
+
+                return parsed, text, response.Usage, retried
             }
 
         let! first = once ()
 
-        let firstResult, firstText, firstUsage = first
+        let firstResult, firstText, firstUsage, firstRetried = first
         let resampled = Result.isError firstResult
 
-        let! secondResult, secondText, usageDetails = if resampled then once () else Task.FromResult first
+        let! secondResult, secondText, usageDetails, secondRetried =
+            if resampled then once () else Task.FromResult first
 
         let salvaged =
             match secondResult with
@@ -246,7 +539,8 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
               InputTokens = inputTokens
               OutputTokens = outputTokens
               Resampled = resampled
-              Salvaged = salvaged.IsSome }
+              Salvaged = salvaged.IsSome
+              Retried = Option.orElse secondRetried firstRetried }
 
         return result, text, record
     }
@@ -277,6 +571,23 @@ let parseOdds (answers: string list) (completion: string) =
         | _ -> None
     | _ -> None
 
+/// POSTs a chat completion body: whether it succeeded, the reply text, and whether the call was retried after the
+/// server went away (#231; `retryOnce`, the same wait as the chat client's).
+let private postChat (http: HttpClient) (settings: Settings) (body: string) (ct: CancellationToken) =
+    retryOnce http settings defaultReloadWait ct (fun () ->
+        task {
+            use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
+            use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
+            let! text = response.Content.ReadAsStringAsync(ct)
+
+            if response.StatusCode = Net.HttpStatusCode.BadRequest then
+                return raise (BadRequestReply text)
+            else
+                return
+                    response.IsSuccessStatusCode,
+                    (if response.IsSuccessStatusCode then text else $"{int response.StatusCode}: {text}")
+        })
+
 /// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
 /// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
 /// Error says why there are no odds (the HTTP status and reply, or the exception).
@@ -305,25 +616,23 @@ let private oddsOfFirstWord
                           content = (system :> obj) |}
                        {| role = "user"; content = user |} |] |}
 
-        let! odds =
+        let! odds, retried =
             task {
                 try
-                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-                    let! text = response.Content.ReadAsStringAsync(ct)
-
+                    let! (success, text), wasRetried = postChat http settings body ct
                     let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
 
                     return
-                        if not response.IsSuccessStatusCode then
-                            Error $"HTTP {int response.StatusCode}: {shown}"
-                        else
-                            match parseOdds answers text with
-                            | Some odds -> Ok odds
-                            | None -> Error $"no logprobs in the reply: {shown}"
+                        (if not success then
+                             Error $"HTTP {shown}"
+                         else
+                             match parseOdds answers text with
+                             | Some odds -> Ok odds
+                             | None -> Error $"no logprobs in the reply: {shown}"),
+                        wasRetried
                 with
                 | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
-                | error -> return Error error.Message
+                | error -> return Error error.Message, None
             }
 
         let record =
@@ -333,7 +642,8 @@ let private oddsOfFirstWord
               InputTokens = None
               OutputTokens = None
               Resampled = false
-              Salvaged = false }
+              Salvaged = false
+              Retried = retried }
 
         return odds, record
     }
@@ -454,16 +764,14 @@ let jsonWithLogprobs
         let! reply =
             task {
                 try
-                    use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-                    use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-                    let! text = response.Content.ReadAsStringAsync(ct)
+                    let! (success, text), _ = postChat http settings body ct
                     let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
 
                     return
-                        if response.IsSuccessStatusCode then
+                        if success then
                             parseJsonReply text |> Result.mapError (fun error -> $"{error}: {shown}")
                         else
-                            Error $"HTTP {int response.StatusCode}: {shown}"
+                            Error $"HTTP {shown}"
                 with
                 | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
                 | error -> return Error error.Message
@@ -541,4 +849,5 @@ let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds:
       InputTokens = None
       OutputTokens = None
       Resampled = false
-      Salvaged = false }
+      Salvaged = false
+      Retried = None }
