@@ -65,6 +65,7 @@ let private world =
 let private context () : Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
+      Denials = None
       MayStopFighting = Set.empty
       RoundPage = false
       Budget = Decide.Budget.Unchecked }

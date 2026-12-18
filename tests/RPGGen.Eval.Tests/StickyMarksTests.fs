@@ -75,6 +75,7 @@ let private story (later: Page list) =
         Decide.applyOps
             { Rng = Rng.fixedRolls [ 4 ]
               AttackedThisPage = Set.empty
+              Denials = None
               MayStopFighting = Set.empty
               RoundPage = false
               Budget = Decide.Budget.Unchecked }

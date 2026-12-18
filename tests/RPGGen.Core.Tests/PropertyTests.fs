@@ -156,6 +156,7 @@ let run (ops, seed: int) =
     Decide.applyOps
         { Rng = rng
           AttackedThisPage = Set.empty
+          Denials = None
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.OneOver High }
@@ -204,6 +205,7 @@ let tests =
                       Decide.applyOps
                           { Rng = Rng.seeded 1UL
                             AttackedThisPage = Set.empty
+                            Denials = None
                             MayStopFighting = Set.empty
                             RoundPage = false
                             Budget = Decide.Budget.OneOver High }
