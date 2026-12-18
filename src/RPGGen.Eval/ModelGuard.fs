@@ -4,8 +4,10 @@ module RPGGen.Eval.ModelGuard
 
 open System
 open System.Diagnostics
+open System.IO
 open System.Text.Json
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open RPGGen.Engine
 
 /// The settings a run depends on (the same ones scripts/dev.ps1 loads Gemma with).
@@ -36,18 +38,64 @@ let modeName mode =
     | Play -> "play"
     | Eval -> "eval"
 
-/// What a run's summary or scorecard records as `Settings`: the mode it ran under, and that mode's context and parallel.
+/// The llama.cpp runtime LM Studio has selected for GGUF models, as "<name> <version>" (#230). Pure: the text of
+/// `backend-preferences-v2.json`. None when the file lacks the default format or its version.
+let parseRuntime (json: string) : string option =
+    try
+        use doc = JsonDocument.Parse json
+        let root = doc.RootElement
+
+        let text (element: JsonElement) (name: string) =
+            match element.TryGetProperty name with
+            | true, value when value.ValueKind = JsonValueKind.String -> Option.ofObj (value.GetString())
+            | _ -> None
+
+        let section (name: string) =
+            match root.TryGetProperty name with
+            | true, value when value.ValueKind = JsonValueKind.Object -> Some value
+            | _ -> None
+
+        option {
+            let! defaults = section "formatDefaults"
+            let! versions = section "versions"
+            let! name = text defaults "gguf"
+            let! version = text versions name
+            return $"{name} {version}"
+        }
+    with _ ->
+        None
+
+/// LM Studio's runtime preference file. It is read from disk, never through the model or the server.
+let runtimePreferencesPath () =
+    Path.Combine(
+        Environment.GetFolderPath Environment.SpecialFolder.UserProfile,
+        ".lmstudio",
+        ".internal",
+        "backend-preferences-v2.json"
+    )
+
+/// The runtime LM Studio has selected, read at the edge; None when the file is missing or unreadable.
+let readRuntime (path: string) : string option =
+    try
+        if File.Exists path then parseRuntime (File.ReadAllText path) else None
+    with _ ->
+        None
+
+/// What a run's summary or scorecard records as `Settings`: the mode it ran under, that mode's context and parallel,
+/// and the LM Studio runtime in use (#230; omitted from the JSON when unknown).
 type Recorded =
     { Mode: string
       Context: int
-      Parallel: int }
+      Parallel: int
+      Runtime: string option }
 
 let recorded mode =
     let wanted = settings mode
 
     { Mode = modeName mode
       Context = wanted.Context
-      Parallel = wanted.Parallel }
+      Parallel = wanted.Parallel
+      Runtime = readRuntime (runtimePreferencesPath ()) }
 
 /// Raised by `ensure` when the loaded model differs from the expected settings; the message names what changed.
 exception ModelChanged of string
