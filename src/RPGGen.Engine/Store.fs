@@ -276,12 +276,6 @@ let private recordedReporting<'a> (report: string -> unit) (path: string) =
                 report $"left out {error} (kept on disk)"
                 None)
 
-/// A side file whose lines fold into the world (asides #120; the plot step's notebook and story-arc events, #30, #211):
-/// as with pages, a line that does not read, or a file that cannot be read, is an Error, never skipped, since leaving it
-/// out would change the world without a word (#240). A torn last line is left out and reported.
-let private recordedStrictly<'a> (report: string -> unit) (path: string) =
-    sideLinesOf<'a> report path |> Result.bind List.sequenceResultM
-
 let private readPageLines root id =
     tryReadText (pagesPath root id)
     |> Option.map pageLines
@@ -296,9 +290,16 @@ let discard root (id: string) : Result<unit, string> =
     if not (Directory.Exists storyFolder) then
         Ok()
     else
-        match tryReadText (pagesPath root id) |> Option.map (pageLines >> fst) with
+        let pagesFile = pagesPath root id
+
+        let pages =
+            if File.Exists pagesFile then tryReadText pagesFile |> Option.map (pageLines >> fst) else Some []
+
+        match pages with
         | Some(_ :: _) -> Error $"story '{id}' has a page: it is kept"
-        | _ ->
+        // Unreadable now (a lock, a scan): it may hold a page, so the story is kept.
+        | None -> Error $"story '{id}': pages.jsonl cannot be read, so it is kept"
+        | Some [] ->
             try
                 retrying isMoveRefused writeWaits (fun () -> Directory.Delete(storyFolder, true))
                 Ok()
@@ -421,11 +422,22 @@ let private sideFiles root id : (string * (string -> bool)) list =
       chroniclePath root id, wholeLine<ChronicleLine>
       notebookPath root id, wholeLine<NotebookLine> ]
 
+/// Why a side file's stray lines were not forgotten: the file could not be read just now (a lock, a scan), so whether
+/// it holds any is not known; or it holds some and could not be rewritten.
+type private Unforgotten =
+    | Unread of string
+    | NotRewritten of string
+
+    member unforgotten.Text =
+        match unforgotten with
+        | Unread text
+        | NotRewritten text -> text
+
 /// Forget every side file's lines recorded against page `first` or later (pages that are not, or no longer, stored):
 /// each file that has one is rewritten in one move (replaceLines) with its other lines exactly as written. A line with
 /// no number that reads is kept: nothing is deleted that cannot be read (#240). A torn last line is dropped, as the
-/// next append would cut it off. Why each file that could not be rewritten was not (no path), or none.
-let private forgetFrom root id (first: int) : string list =
+/// next append would cut it off. Why each file was not done (no path), or none.
+let private forgetFrom root id (first: int) : Unforgotten list =
     sideFiles root id
     |> List.choose (fun (path, whole) ->
         let name = Path.GetFileName path
@@ -434,7 +446,7 @@ let private forgetFrom root id (first: int) : string list =
             None
         else
             match tryReadText path with
-            | None -> Some $"{name} cannot be read"
+            | None -> Some(Unread $"{name} cannot be read")
             | Some text ->
                 let lines, _ = splitLines whole text
 
@@ -446,7 +458,47 @@ let private forgetFrom root id (first: int) : string list =
                 else
                     match tryRead (replaceLines kept) path with
                     | Some() -> None
-                    | None -> Some $"{name} could not be rewritten")
+                    | None -> Some(NotRewritten $"{name} could not be rewritten"))
+
+/// A line of the world's side files (asides #120; the plot step's notebook and story-arc events, #30, #211) that does
+/// not read (an older or newer shape): where it is, the page it is recorded against when that much reads, and why.
+type private UnreadLine =
+    { Place: string
+      Number: int option
+      Why: string }
+
+/// The lines of the side file at `path` that do not read as 'a. A file that cannot be read just now counts as none.
+let private unreadLines<'a> (path: string) : UnreadLine list =
+    let name = Path.GetFileName path
+
+    if not (File.Exists path) then
+        []
+    else
+        tryReadText path
+        |> Option.map (fun text ->
+            splitLines wholeLine<'a> text
+            |> fst
+            |> List.indexed
+            |> List.choose (fun (index, line) ->
+                match Json.deserialize<'a> line with
+                | Ok _ -> None
+                | Error why ->
+                    Some
+                        { Place = $"{name} line {index + 1}"
+                          Number = numberOf line
+                          Why = why }))
+        |> Option.defaultValue []
+
+/// The world's side-file lines that do not read. Leaving one out changes the world, so `load` reports each loudly and
+/// `append` writes no page after one (#240); the story still opens, to read, tear out or fork from before it.
+let private unreadWorldLines root id =
+    unreadLines<AsideLine>(asidesPath root id) @ unreadLines<NotebookLine>(notebookPath root id)
+
+/// How a reader goes on past an unreadable line of the world: a fork from before its page leaves it behind.
+let private wayOut (line: UnreadLine) =
+    match line.Number with
+    | Some number when number > 0 -> $"fork the story at a page before page {number} to go on"
+    | _ -> "fork the story at an earlier page to go on"
 
 /// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
 /// write flushed to disk. `failure` is the error's text; it names no path.
@@ -475,18 +527,37 @@ let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Js
 
 /// Add a page to a story. Side-file lines recorded against its number or later belong to a torn-out page (a tear-out
 /// that crashed or failed after rewriting pages.jsonl): they are forgotten first, so the page never takes them, and it
-/// is not stored if they cannot be (#240). The error names no path (it reaches the browser in the turn's Failed event).
-let append root (id: string) (page: Page) =
+/// is not stored while one is known and cannot be (#240). A side file that cannot be read just now (a lock, a scan) is
+/// told to `log` and does not cost the turn. No page is written after a line of the world that does not read
+/// (unreadWorldLines): the error names it. Errors name no path (they reach the browser in the turn's Failed event).
+let appendWith (log: string -> unit) root (id: string) (page: Page) =
     result {
         do! requireStory root id
 
+        let unforgotten = forgetFrom root id page.Number
+
+        unforgotten
+        |> List.iter (fun reason -> log $"story '{id}': before page {page.Number}, {reason.Text}")
+
         do!
-            forgetFrom root id page.Number
-            |> List.isEmpty
+            unforgotten
+            |> List.exists _.IsNotRewritten
+            |> not
             |> Result.requireTrue "the page could not be stored (a torn-out page's lines could not be forgotten)"
+
+        match
+            unreadWorldLines root id
+            |> List.filter (fun line -> line.Number |> Option.forall (fun number -> number < page.Number))
+        with
+        | line :: _ ->
+            return! Error $"no new page is written while {line.Place} (the story's world) cannot be read; {wayOut line}"
+        | [] -> ()
 
         return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
     }
+
+/// Add a page to a story (`appendWith`), logging to stderr.
+let append root (id: string) (page: Page) = appendWith (eprintfn "Store: %s") root id page
 
 /// Record a stored page's picture: a line in pictures.jsonl, one write flushed to disk (appendLine). The error
 /// names no path.
@@ -657,8 +728,24 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
             |> List.sequenceResultM
 
         let side (message: string) = report $"story '{id}': {message}"
-        let! asides = recordedStrictly<AsideLine> side (asidesPath root id)
-        let! notebooks = recordedStrictly<NotebookLine> side (notebookPath root id)
+
+        // A line of the world that does not read is reported loudly: the story opens (to read, tear out or fork) with
+        // the world read without it, and no new page is written (append).
+        unreadWorldLines root id
+        |> List.iter (fun line ->
+            report
+                $"story '{id}': {line.Place} does not read ({line.Why}); the world is read without it and no new page is written until it is fixed; {wayOut line}")
+
+        // Their lines that read (a torn last line or an unreadable file is reported; an unreadable line just was).
+        let world (lines: Result<Result<'a, string> list, string>) =
+            match lines with
+            | Error error ->
+                side error
+                []
+            | Ok lines -> lines |> List.choose Result.toOption
+
+        let asides = world (sideLinesOf<AsideLine> side (asidesPath root id))
+        let notebooks = world (sideLinesOf<NotebookLine> side (notebookPath root id))
 
         return
             { Header = header
@@ -716,7 +803,7 @@ let tearOutWith (log: string -> unit) root (id: string) =
         forgetFrom root id torn
         |> List.iter (fun failure ->
             log
-                $"story '{id}': after tearing out page {torn}, {failure} (its lines are forgotten before the next page)")
+                $"story '{id}': after tearing out page {torn}, {failure.Text} (its lines are forgotten before the next page)")
     }
 
 /// Tear out the last page (`tearOutWith`), logging to stderr.

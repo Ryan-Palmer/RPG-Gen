@@ -159,6 +159,48 @@ let tests =
                   Expect.equal (File.ReadAllLines path) [| unreadable |] "kept as written; the torn page's entry went")
           }
 
+          test "a side file locked for longer than a read waits costs no page: it is logged (#240)" {
+              withStory 3 (fun stories folder ->
+                  // Shut out every reader, as a backup or a virus scanner might, while the page is stored.
+                  use held =
+                      new FileStream(
+                          Path.Combine(folder, "chronicle.jsonl"),
+                          FileMode.Open,
+                          FileAccess.Read,
+                          FileShare.None
+                      )
+
+                  let logged = Collections.Concurrent.ConcurrentQueue<string>()
+                  Expect.wantOk (Store.appendWith logged.Enqueue stories storyId (page 3)) "the page is stored"
+                  held.Dispose()
+                  Expect.equal (loaded stories).Pages.Length 4 "four pages"
+
+                  if OperatingSystem.IsWindows() then
+                      Expect.exists logged (fun line -> line.Contains "chronicle.jsonl cannot be read") "logged")
+          }
+
+          test "discard keeps a story whose pages.jsonl cannot be read just now (#240)" {
+              withStory 1 (fun stories folder ->
+                  let bare = header "bare"
+                  Expect.wantOk (Store.create stories bare) "a story with no page yet"
+                  let pages = Path.Combine(Store.folder stories bare.Id, "pages.jsonl")
+
+                  do
+                      use _ = new FileStream(pages, FileMode.Open, FileAccess.Read, FileShare.None)
+
+                      if OperatingSystem.IsWindows() then
+                          match Store.discard stories bare.Id with
+                          | Ok() -> failtest "a log that cannot be read may hold a page"
+                          | Error error -> Expect.stringContains error "cannot be read" "kept, and why"
+
+                  Expect.isTrue
+                      (Directory.Exists(Store.folder stories bare.Id) || not (OperatingSystem.IsWindows()))
+                      "kept"
+
+                  Expect.wantOk (Store.discard stories bare.Id) "discarded once it reads as empty"
+                  Expect.isTrue (Directory.Exists folder) "the other story is untouched")
+          }
+
           test "a page is stored while another reader holds pages.jsonl for a moment" {
               withStory 3 (fun stories folder ->
                   let closed = holdForAMoment 150 (Path.Combine(folder, "pages.jsonl"))

@@ -180,22 +180,40 @@ let tests =
                   Expect.isNone (load stories header.Id).Pages[2].Plotted "without the torn page's notebook")
           }
 
-          test "a notebook line that no longer reads fails the load loudly and is never deleted (#240)" {
+          test
+              "a notebook line that no longer reads is told loudly, the story still opens, and no page follows it (#240)" {
               withStory 3 (fun stories ->
                   let path = Path.Combine(Store.folder stories header.Id, "notebook.jsonl")
                   // An older or newer shape of the line: its number reads, its notebook does not.
-                  let unreadable = """{"Number":0,"Notebook":"a shape this build does not know"}"""
-                  File.WriteAllText(path, unreadable + "\n")
-                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "after-1")) "recorded"
+                  let unreadable = """{"Number":1,"Notebook":"a shape this build does not know"}"""
+                  Expect.isOk (Store.appendNotebook stories header.Id 0 (notebook "after-0")) "recorded"
+                  File.AppendAllText(path, unreadable + "\n")
                   Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
 
-                  match Store.load stories header.Id with
-                  | Ok _ -> failtest "a line of the world that does not read must not be skipped"
-                  | Error error -> Expect.stringContains error "notebook.jsonl line 1" "the line is named"
+                  let reported = Collections.Concurrent.ConcurrentQueue<string>()
+                  let story = Expect.wantOk (Store.loadWith reported.Enqueue stories header.Id) "the story opens"
+                  Expect.equal story.Pages.Length 3 "every page, to read"
+                  Expect.isNone story.Pages[1].Plotted "read without the line"
 
+                  Expect.exists
+                      reported
+                      (fun line -> line.Contains "notebook.jsonl line 2" && line.Contains "no new page")
+                      "told loudly, by file and line"
+
+                  match Store.append stories header.Id (page 3) with
+                  | Ok() -> failtest "no page is written on a world read without one of its lines"
+                  | Error error ->
+                      Expect.stringContains error "notebook.jsonl line 2" "the line is named"
+                      Expect.stringContains error "before page 1" "and the way on"
+
+                  // The way on: a fork from before the line's page leaves it behind, and plays on.
+                  let fork = Expect.wantOk (Store.fork stories header.Id 0 7UL DateTimeOffset.UnixEpoch) "forked"
+                  Expect.isOk (Store.append stories fork.Id (page 1)) "the fork goes on"
+
+                  // A tear-out keeps the line exactly as written.
                   Expect.isOk (Store.tearOut stories header.Id) "torn out"
                   let lines = File.ReadAllLines path
-                  Expect.equal lines[0] unreadable "the unreadable line is kept as written"
+                  Expect.equal lines[1] unreadable "the unreadable line is kept as written"
                   Expect.equal lines.Length 2 "only page 2's line went")
           }
 
