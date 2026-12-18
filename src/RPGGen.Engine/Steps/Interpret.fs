@@ -43,6 +43,32 @@ let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string)
     + Prompts.spellNote world offered
     + Prompts.featureNote true features
 
+/// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
+/// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
+/// named-target check (#132) and the party only. `Labelled.recheck` applies the same checks to a saved answer.
+let answerChecks (world: World) (slice: string) (input: string) (actions: PlannedAction list) =
+    actions
+    |> Mechanics.dropUnasked world input
+    |> Spellcasting.refuseUnknown world input
+    |> Spellcasting.refuseMismatch world input
+    |> ClassFeatures.refuseLacking world input
+    |> Jumps.refuseBeyond world input
+    |> Targets.refuseAbsent world slice input
+    |> List.map (partyOnly world)
+
+/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
+/// `dropUnasked` and `settleTrivial` last.
+let orderChecks (world: World) (slice: string) (input: string) (actions: PlannedAction list) =
+    actions
+    |> Mechanics.dropUnasked world input
+    |> Mechanics.dropForTheFallen world input
+    |> Spellcasting.refuseUnknown world input
+    |> Spellcasting.refuseMismatch world input
+    |> ClassFeatures.refuseLacking world input
+    |> Jumps.refuseBeyond world input
+    |> Targets.refuseAbsent world slice input
+    |> List.map (partyOnly world >> Mechanics.settleTrivial world)
+
 let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
@@ -51,17 +77,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match
-            result
-            |> Result.map (fun interpretation ->
-                interpretation.Actions
-                |> Mechanics.dropUnasked world input
-                |> Spellcasting.refuseUnknown world input
-                |> Spellcasting.refuseMismatch world input
-                |> Jumps.refuseBeyond world input
-                |> Targets.refuseAbsent world slice input
-                |> List.map (partyOnly world))
-        with
+        match result |> Result.map (fun interpretation -> answerChecks world slice input interpretation.Actions) with
         | Error error ->
             span.Fail error
             return Error error, call, []
@@ -156,8 +172,9 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `dropUnasked` (and `dropForTheFallen`, #116), the spell checks (#119), the jump check (#129), the named-target check (#132), the party only, `settleTrivial` and the object check. No roll or rest check: a round has no
-/// rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
+/// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell checks #119, the feature check #177, the jump
+/// check #129, the named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest
+/// check: a round has no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
     task {
         use span = Telemetry.span "orders"
@@ -176,15 +193,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     answer.Orders
                     // A feature order that names a foe to strike as well is two actions (#27).
                     |> List.collect Orders.toActions
-                    |> Mechanics.dropUnasked world input
-                    |> Mechanics.dropForTheFallen world input
-                    // The spell checks, as outside a fight (#119): an unknown spell, or a cast the words ask for
-                    // by another name.
-                    |> Spellcasting.refuseUnknown world input
-                    |> Spellcasting.refuseMismatch world input
-                    |> Jumps.refuseBeyond world input
-                    |> Targets.refuseAbsent world slice input
-                    |> List.map (partyOnly world >> Mechanics.settleTrivial world))
+                    |> orderChecks world slice input)
             with
             | Error error ->
                 span.Fail error

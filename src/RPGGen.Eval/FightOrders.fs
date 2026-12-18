@@ -283,21 +283,27 @@ let readable (outcomes: Outcome list) =
        ByClass = summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
 
 /// The orders call's code checks that read only the player's words and the state, applied again to a saved answer:
-/// the jump check (#129: every order of a member the words make jump past any roll) and the named-target check (#132, on
-/// the slice the run sent: an attack, shove or grapple it refuses). What they refuse becomes Impossible, as the live
-/// call's order would. A run's answers are already after the checks of the build that made it.
+/// the feature check (#177: every order of a member the words make use a class feature their class lacks), the jump
+/// check (#129: every order of a member the words make jump past any roll) and the named-target check (#132, on the
+/// slice the run sent: an attack, shove or grapple it refuses). What they refuse becomes Impossible, as the live call's
+/// order would. A run's answers are already after the checks of the build that made it.
 let recheck (item: Item) (answers: Answered list) =
     let world = Fixtures.world item.Fixture
     let story = RPGGen.Engine.Slice.stateSlice world []
+    let actors = answers |> List.map (_.Member >> CharacterId)
 
-    let jumpers =
-        Jumps.beyondReach world item.Input (answers |> List.map (_.Member >> CharacterId))
+    let lackers =
+        ClassFeatures.lacking world item.Input actors |> List.map (fun (user, _, _) -> Id.character user.Id)
+
+    let refused =
+        Jumps.beyondReach world item.Input actors
         |> List.map (fst >> Id.character)
+        |> List.append lackers
         |> Set.ofList
 
     answers
     |> List.map (fun answer ->
-        if jumpers.Contains answer.Member && not answer.Refused then
+        if refused.Contains answer.Member && not answer.Refused then
             { answer with
                 Kind = "impossible"
                 Target = None

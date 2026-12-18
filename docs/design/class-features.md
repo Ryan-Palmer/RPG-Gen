@@ -111,7 +111,7 @@ charges the wolf", the feature first.
 | Bardic die on a failed check | `Mechanics.rollCheck`, used by the page and the round |
 | Sneak Attack on a hit | `Mechanics.strike` |
 | The Resolver cannot spend a feature pool | `Decide` `SpendResource` |
-| A feature named for a member whose class lacks it is refused (#177) | `ClassFeatures.refuseLacking`, on the Interpreter's and the orders' actions (wiring in `Pipeline` pending) |
+| A feature named for a member whose class lacks it is refused (#177) | `ClassFeatures.refuseLacking`, on the Interpreter's and the orders' actions (`Interpret.answerChecks` and `orderChecks`; rescored by both `recheck`s, 18 Dec) |
 | Schema enum, request, note | `Schema.Ids.Features`, `Pipeline.interpretRequest`, `Pipeline.ordersRequest`, `Prompts.featureNote` |
 | What the Resolver and Narrator are told | `Prompts.facts` (a Rage starts or ends, a die is given or spent) |
 
@@ -169,7 +169,7 @@ picks `UseFeature`.
   Metabolism as initiative is rolled (`Combat.atInitiative`). The page text does not name either yet (only the heal
   and the turned check show).
 - Slash commands for features; uses on the character sheet in the web page.
-- A feature named by a member who lacks it (#177, 13 Dec, Core only): `ClassFeatures.refuseLacking` turns that
+- A feature named by a member who lacks it (#177, 13 Dec; live since 18 Dec in `Interpret.answerChecks` and `orderChecks`, after the spell checks): `ClassFeatures.refuseLacking` turns that
   member's actions into a refusal ("no Lay on Hands is used: Shen has no Lay on Hands"), shaped like
   `Spellcasting.refuseUnknown`. Only a feature's unmistakable names count (`Features.Usable.Unmistakable`): "bardic
   inspiration", "lays on hands" (any tense, not "on hands and knees") or hands laid on someone "by faith" in one
