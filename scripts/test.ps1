@@ -7,6 +7,8 @@
     2. dotnet run --no-build --project tests/<each>.Tests (Expecto; Engine.Tests replays the compass cassette, no GPU).
        A test host that dies with a native crash code (#209: the CPU faults now and then) runs once more; the
        summary lists each such crash, and the project passes only if the rerun passes.
+       $env:RPGGEN_TEST_AFFINITY = 'FFFF0000' pins the whole run to those logical processors (the E-cores here),
+       where the host did not crash in 150 runs. A stopgap until the BIOS update (#209): to be removed.
     3. dotnet fantomas --check src tests (local tool from dotnet-tools.json).
        The codebase is formatted (#56, 10 Dec), so "needs formatting" fails the run; fix with `dotnet fantomas src tests`.
        A Fantomas error (exit code other than 0 or 99, e.g. a parse failure) is always a failure.
@@ -54,6 +56,17 @@ $HostCrashCodes = @{
     -1073741795 = '0xC000001D illegal instruction'
     -1073740791 = '0xC0000409 fail fast'
     -2146234106 = '0x80131506 internal CLR error'
+    -2146232797 = '0x80131623 .NET fail fast'
+}
+
+# #209 STOPGAP until Ryan's BIOS update (19 Dec): remove this block (and its line in the help above) once the
+# P-core check in docs/DECISIONS.md (18 Dec, #209) passes on the new BIOS. RPGGEN_TEST_AFFINITY (a hex mask of
+# logical processors, e.g. FFFF0000 for the i9-14900K's E-cores) pins this script, and so the build and every test
+# host it starts, to those processors. Unset: no pinning.
+if ($env:RPGGEN_TEST_AFFINITY) {
+    $mask = [Convert]::ToInt64($env:RPGGEN_TEST_AFFINITY, 16)
+    [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr] $mask
+    Write-Host "Pinned to processors 0x$($mask.ToString('X')) (RPGGEN_TEST_AFFINITY, #209)." -ForegroundColor Yellow
 }
 
 try {
