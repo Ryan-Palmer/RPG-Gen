@@ -113,7 +113,95 @@ let private loaded stories = Expect.wantOk (Store.load stories storyId) "the sto
 let tests =
     testList
         "store sharing (#141)"
-        [ test "a page is stored while another reader holds pages.jsonl for a moment" {
+        [ test "a picture or recording is written whole, moved in while a reader holds the old one (#240)" {
+              withStory 1 (fun _ folder ->
+                  let path = Path.Combine(folder, "pages", "1.png")
+                  Store.writeWhole path [| 1uy; 2uy |]
+                  let closed = holdForAMoment 150 path
+                  Store.writeWhole path [| 3uy; 4uy; 5uy |]
+                  closed.Wait()
+                  Expect.equal (File.ReadAllBytes path) [| 3uy; 4uy; 5uy |] "the new bytes, the move tried again"
+                  Expect.isFalse (File.Exists(path + ".part")) "no part file left"
+
+                  // A write that fails leaves the old file whole.
+                  Directory.CreateDirectory(path + ".part") |> ignore
+                  Expect.throws (fun () -> Store.writeWhole path [| 6uy |]) "the write fails"
+                  Expect.equal (File.ReadAllBytes path) [| 3uy; 4uy; 5uy |] "the old file is untouched")
+          }
+
+          test "only a whole PNG counts as drawn: a missing, 0-byte or cut-short one does not (#240)" {
+              withStory 1 (fun _ folder ->
+                  let start = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 0x0Duy; 0x0Auy; 0x1Auy; 0x0Auy |]
+
+                  let finish = [| 0uy; 0uy; 0uy; 0uy; 0x49uy; 0x45uy; 0x4Euy; 0x44uy; 0xAEuy; 0x42uy; 0x60uy; 0x82uy |]
+
+                  let whole = Array.concat [ start; Array.create 40 7uy; finish ]
+                  let path = Path.Combine(folder, "cover.png")
+                  Expect.isFalse (Store.isWholePng path) "missing"
+                  File.WriteAllBytes(path, [||])
+                  Expect.isFalse (Store.isWholePng path) "0 bytes"
+                  File.WriteAllBytes(path, whole[.. whole.Length - 4])
+                  Expect.isFalse (Store.isWholePng path) "cut short"
+                  File.WriteAllBytes(path, whole)
+                  Expect.isTrue (Store.isWholePng path) "whole")
+          }
+
+          test "a chronicle line that does not read is reported on load and kept by a tear-out (#240)" {
+              withStory 3 (fun stories folder ->
+                  let path = Path.Combine(folder, "chronicle.jsonl")
+                  let unreadable = """{"Number":0,"Chronicle":"a shape this build does not know"}"""
+                  File.WriteAllText(path, unreadable + "\n" + File.ReadAllText path)
+                  let reported = Collections.Concurrent.ConcurrentQueue<string>()
+                  let story = Expect.wantOk (Store.loadWith reported.Enqueue stories storyId) "the story loads"
+                  Expect.isSome story.Pages[2].Chronicle "the readable entry is on its page"
+                  Expect.exists reported (fun line -> line.Contains "chronicle.jsonl line 1") "the bad line is told"
+                  Expect.wantOk (Store.tearOut stories storyId) "torn out"
+                  Expect.equal (File.ReadAllLines path) [| unreadable |] "kept as written; the torn page's entry went")
+          }
+
+          test "a side file locked for longer than a read waits costs no page: it is logged (#240)" {
+              withStory 3 (fun stories folder ->
+                  // Shut out every reader, as a backup or a virus scanner might, while the page is stored.
+                  use held =
+                      new FileStream(
+                          Path.Combine(folder, "chronicle.jsonl"),
+                          FileMode.Open,
+                          FileAccess.Read,
+                          FileShare.None
+                      )
+
+                  let logged = Collections.Concurrent.ConcurrentQueue<string>()
+                  Expect.wantOk (Store.appendWith logged.Enqueue stories storyId (page 3)) "the page is stored"
+                  held.Dispose()
+                  Expect.equal (loaded stories).Pages.Length 4 "four pages"
+
+                  if OperatingSystem.IsWindows() then
+                      Expect.exists logged (fun line -> line.Contains "chronicle.jsonl cannot be read") "logged")
+          }
+
+          test "discard keeps a story whose pages.jsonl cannot be read just now (#240)" {
+              withStory 1 (fun stories folder ->
+                  let bare = header "bare"
+                  Expect.wantOk (Store.create stories bare) "a story with no page yet"
+                  let pages = Path.Combine(Store.folder stories bare.Id, "pages.jsonl")
+
+                  do
+                      use _ = new FileStream(pages, FileMode.Open, FileAccess.Read, FileShare.None)
+
+                      if OperatingSystem.IsWindows() then
+                          match Store.discard stories bare.Id with
+                          | Ok() -> failtest "a log that cannot be read may hold a page"
+                          | Error error -> Expect.stringContains error "cannot be read" "kept, and why"
+
+                  Expect.isTrue
+                      (Directory.Exists(Store.folder stories bare.Id) || not (OperatingSystem.IsWindows()))
+                      "kept"
+
+                  Expect.wantOk (Store.discard stories bare.Id) "discarded once it reads as empty"
+                  Expect.isTrue (Directory.Exists folder) "the other story is untouched")
+          }
+
+          test "a page is stored while another reader holds pages.jsonl for a moment" {
               withStory 3 (fun stories folder ->
                   let closed = holdForAMoment 150 (Path.Combine(folder, "pages.jsonl"))
                   Expect.wantOk (Store.append stories storyId (page 3)) "the page is stored, not lost"
@@ -169,7 +257,7 @@ let tests =
               withStory 4 (fun stories folder ->
                   let files = [ "pages.jsonl"; "asides.jsonl"; "chronicle.jsonl"; "notebook.jsonl" ]
                   let before = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))
-                  // The pages' temp file cannot be written: the side files are rewritten first, then pages.jsonl fails.
+                  // The pages' temp file cannot be written: pages.jsonl is rewritten first (#240), so nothing changes.
                   Directory.CreateDirectory(Path.Combine(folder, "pages.jsonl.tmp")) |> ignore
                   Expect.isError (Store.tearOut stories storyId) "the tear-out fails"
                   let after = files |> List.map (fun name -> File.ReadAllText(Path.Combine(folder, name)))

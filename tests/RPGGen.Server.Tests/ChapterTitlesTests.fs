@@ -2,6 +2,7 @@
 /// fallback to the code-made name whenever the model gives nothing usable.
 module RPGGen.Server.Tests.ChapterTitlesTests
 
+open System
 open System.Threading
 open System.Threading.Tasks
 open Expecto
@@ -19,7 +20,7 @@ let private before = List.take 7 pages
 let private answering (words: string) : ChapterTitles.Titler = fun _ _ -> Task.FromResult(Ok words)
 
 let private titledWith (titler: ChapterTitles.Titler) (earlier: Page list) (page: Page) =
-    (ChapterTitles.titled titler "The Silver Compass" earlier page CancellationToken.None).Result
+    (ChapterTitles.titled titler "The Silver Compass" earlier page).Result
 
 [<Tests>]
 let tests =
@@ -89,14 +90,28 @@ let tests =
               Expect.equal (List.last chapters).Title "After the Vanishing Catch" "the code-made name"
           }
 
-          test "a cancelled request is not swallowed" {
-              use source = new CancellationTokenSource()
-              source.Cancel()
-              let throwing: ChapterTitles.Titler = fun _ ct -> Task.FromCanceled<Result<string, string>> ct
+          test "a reader who leaves keeps the written page: the titler runs on the server's own time (#241)" {
+              let write _ _ (_: string) (_: unit) (_: CancellationToken) : Task<Result<Page, string>> =
+                  Task.FromResult(Ok beginning)
 
-              Expect.throws
-                  (fun () -> ChapterTitles.titled throwing "T" before beginning source.Token |> _.Result |> ignore)
-                  "cancelled"
+              // The titler sees the server's token, never the reader's, so it answers though the reader has gone.
+              let titler: ChapterTitles.Titler =
+                  fun _ ct ->
+                      Task.FromResult(if ct.IsCancellationRequested then Error "cancelled" else Ok "The Vanishing Tide")
+
+              use left = new CancellationTokenSource()
+              left.Cancel()
+              let turn = ChapterTitles.turn titler write
+              let written = (turn fixture.Header before "we go on" () left.Token).Result
+              Expect.equal (written |> Result.map _.ChapterTitle) (Ok(Some "The Vanishing Tide")) "stored, and titled"
+          }
+
+          test "a titler that never answers is given up at its deadline; the page keeps its code-made name (#241)" {
+              let hung: ChapterTitles.Titler = fun _ _ -> TaskCompletionSource<Result<string, string>>().Task
+
+              let titling = ChapterTitles.titledWithin (TimeSpan.FromMilliseconds 100.0) hung "T" before beginning
+              Expect.isTrue (titling.Wait(TimeSpan.FromSeconds 10.0)) "given up, not waited on for ever"
+              Expect.isNone titling.Result.ChapterTitle "the code-made name"
           }
 
           test "the book shows a page's title for its chapter; a blank one falls back; no chapter moves" {
@@ -203,8 +218,7 @@ let tests =
 
               Expect.equal (opened |> Result.map _.ChapterTitle) (Ok(Some FakeEngine.chapterTitles[0])) "chapter I"
 
-              let second =
-                  (ChapterTitles.titled FakeEngine.chapterTitler "T" before beginning CancellationToken.None).Result
+              let second = (ChapterTitles.titled FakeEngine.chapterTitler "T" before beginning).Result
 
               Expect.equal second.ChapterTitle (Some FakeEngine.chapterTitles[1]) "chapter II"
           }

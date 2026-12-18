@@ -157,7 +157,30 @@ let tests =
                         "portraits/nobody.png"
                         Illustrate.coverPath ] do
                       Directory.CreateDirectory(Path.GetDirectoryName(file header.Id relative) |> string) |> ignore
-                      File.WriteAllBytes(file header.Id relative, [| 1uy |])
+                      // A whole PNG's first and last bytes: only a whole cover counts as drawn (#240).
+                      File.WriteAllBytes(
+                          file header.Id relative,
+                          [| 0x89uy
+                             0x50uy
+                             0x4Euy
+                             0x47uy
+                             0x0Duy
+                             0x0Auy
+                             0x1Auy
+                             0x0Auy
+                             0uy
+                             0uy
+                             0uy
+                             0uy
+                             0x49uy
+                             0x45uy
+                             0x4Euy
+                             0x44uy
+                             0xAEuy
+                             0x42uy
+                             0x60uy
+                             0x82uy |]
+                      )
 
                   let pictures =
                       [ Illustrate.pagePath 0; Illustrate.pagePath 1; Illustrate.pagePath 3 ]
