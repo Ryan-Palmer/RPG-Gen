@@ -341,19 +341,28 @@ let tests =
               let opened = Evolve.fold Evolve.empty first.Events
               let mira = World.tryCharacter opened.Party.Head opened |> Option.get
 
-              let netta =
+              let person id name =
                   CharacterCreated
                       { mira with
-                          Id = CharacterId "netta-crane"
-                          Name = "Netta Crane"
+                          Id = CharacterId id
+                          Name = name
                           Kind = NonPlayer
                           Tags = Set.empty }
+
+              // Netta is the arc's (bound on page 0); the foe is a scenario's setup op (Samples.withSetup), unbound.
+              let netta = person "netta-crane" "Netta Crane"
+              let foe = person "setup-foe" "Setup Foe"
 
               let withOpening narration : Store.Story =
                   { Fixture.story with
                       Pages =
                           { first with
-                              Events = first.Events @ [ ArcDrafted arc; netta ]
+                              Events =
+                                  first.Events
+                                  @ [ ArcDrafted arc
+                                      netta
+                                      CastBound(CastKey "k1", EntityRef.Character(CharacterId "netta-crane"), 0)
+                                      foe ]
                               Narration = narration }
                           :: List.tail Fixture.story.Pages }
 
@@ -361,6 +370,12 @@ let tests =
                   (StoryView.ofStory story).People |> List.exists (fun person -> person.Name = "Netta Crane")
 
               Expect.isFalse (met (withOpening first.Narration)) "not named: hidden"
+
+              Expect.isTrue
+                  ((StoryView.ofStory (withOpening first.Narration)).People
+                   |> List.exists (fun person -> person.Name = "Setup Foe"))
+                  "a scenario's setup is not the arc's"
+
               Expect.isTrue (met (withOpening (first.Narration + " Netta Crane waves."))) "named: met"
           }
 

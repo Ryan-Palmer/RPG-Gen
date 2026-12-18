@@ -430,7 +430,8 @@ let tests =
                   { npc "lurker" "Sable Quill" "a figure in a soot-black cloak" with
                       Tags = set [ "hidden" ] }
 
-              let world = opened |> withCharacters [ tam; lurker ]
+              let sneaking = { bram with Tags = set [ "hidden" ] }
+              let world = opened |> withCharacters [ tam; lurker; sneaking ]
               let shot = "Sable Quill watches Old Tam and Mira from the dark"
               Expect.equal (outsideParty world |> List.map _.Name) [ "Old Tam" ] "only the people the players can see"
               Expect.isEmpty (namedOutside world shot |> List.filter ((=) lurker.Id)) "not by the name match"
@@ -451,6 +452,7 @@ let tests =
               Expect.isFalse (asked |> Seq.exists (fun question -> question.Contains "soot-black")) "never asked about"
               let drawn = cast world shot chosen
               Expect.isFalse (drawn |> List.exists (fun character -> character.Id = lurker.Id)) "not drawn"
+              Expect.isTrue (drawn |> List.exists (fun character -> character.Id = bram.Id)) "a hiding member is drawn"
               let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } None drawn
               Expect.isFalse (prompt.Contains "soot-black") "their looks are not in the prompt"
           }
