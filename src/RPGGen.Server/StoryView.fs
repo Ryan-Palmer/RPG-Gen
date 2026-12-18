@@ -596,20 +596,16 @@ let private undiscovered (world: World) (visited: Set<LocationId>) =
     |> Seq.map _.Id
     |> Set.ofSeq
 
-/// The people and places the DM's arc made (#211, `ArcStep.siteRoutes`) that no page has named yet: the players do not
-/// know them, so the book hides them, and every way to them, until a page does.
+/// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
+/// not know them, so the book hides them, and every way to them, until a page does.
 let private unnamedArcMade (pages: Page list) =
-    let named (name: string) =
-        pages |> List.exists (fun page -> page.Narration.Contains(name, StringComparison.OrdinalIgnoreCase))
-
-    pages
-    |> List.collect (fun page -> page.Arced |> Option.defaultValue [])
-    |> List.choose (fun event ->
-        match event with
-        | CharacterCreated character when not (named character.Name) -> Some(Id.character character.Id)
-        | LocationCreated location when not (named location.Name) -> Some(Id.location location.Id)
-        | _ -> None)
-    |> Set.ofList
+    PlayersView.unrevealed pages ""
+    |> Set.map (fun entity ->
+        match entity with
+        | EntityRef.Character id -> Id.character id
+        | EntityRef.Location id -> Id.location id
+        | EntityRef.Item id -> Id.item id
+        | EntityRef.Quest id -> Id.quest id)
 
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).

@@ -75,6 +75,9 @@ type PlotStep =
 /// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
+        // Every call of the step is under this span: the DM screen blanks their questions (#238).
+        use _plotStep = Telemetry.spoilerSpan "plotstep"
+
         match List.tryLast pages with
         | None ->
             return

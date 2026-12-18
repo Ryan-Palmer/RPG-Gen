@@ -329,6 +329,40 @@ let tests =
               Expect.equal secret.Clues.Length 3 "all three routes are clues now"
           }
 
+          test "what the arc makes shows the players no role, and stays hidden until a page names it (#238)" {
+              let fake = fakeWriter [ spine ]
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+              let after = Evolve.ofPages pages
+              let netta = after.Characters.Values |> Seq.find (fun character -> character.Name = "Netta Crane")
+              let ledger = after.Items.Values |> Seq.find (fun item -> item.Name = "Salt Ledger")
+
+              for text in [ netta.Description; netta.Visual; ledger.Description ] do
+                  Expect.isFalse (text.Contains "role-of") $"no role in '{text}'"
+
+              Expect.equal netta.Concept "role-of-netta" "the role stays on the DM's side"
+
+              // The opening's people are page 0's own events, the sited ledger the plot step's.
+              let hidden = PlayersView.unrevealed pages ""
+              Expect.contains hidden (EntityRef.Character netta.Id) "Netta, made on the opening page"
+              Expect.contains hidden (EntityRef.Item ledger.Id) "the ledger, a thing"
+
+              let named narration = PlayersView.unrevealed (pages @ [ { blank 1 with Narration = narration } ]) ""
+
+              Expect.contains
+                  (named "Nettacrane and the Salt Ledgers wait.")
+                  (EntityRef.Character netta.Id)
+                  "whole words"
+
+              let shown = named "Netta Crane holds out the salt ledger."
+              Expect.isFalse (shown.Contains(EntityRef.Character netta.Id)) "Netta, named on a page"
+              Expect.isFalse (shown.Contains(EntityRef.Item ledger.Id)) "the ledger, named on a page"
+
+              let players = PlayersView.world pages after
+              Expect.isTrue (players.Items[ledger.Id].Tags.Contains "hidden") "hidden in the players' world"
+              Expect.isFalse (after.Items[ledger.Id].Tags.Contains "hidden") "never in the world itself"
+          }
+
           test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake

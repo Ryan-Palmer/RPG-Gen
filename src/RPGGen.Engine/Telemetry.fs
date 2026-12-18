@@ -41,6 +41,16 @@ type Span(activity: Activity | null) =
 /// Start a span named `name`, a child of whatever span is current.
 let span (name: string) = new Span(source.StartActivity name)
 
+/// The tag that marks a span of the DM's plans (#238): it and every span under it name hidden state in their questions
+/// and failures, so the DM screen blanks them unless the spoilers are asked for.
+let spoilerTag = "rpggen.spoiler"
+
+/// A span of the DM's plans (the plot step, the arc writer): `span`, tagged `spoilerTag`.
+let spoilerSpan (name: string) =
+    let made = span name
+    made.Tag(spoilerTag, "true")
+    made
+
 /// Send our spans and the model-call spans to an OTLP endpoint (the Aspire Dashboard listens on
 /// http://127.0.0.1:4317). Dispose the result to flush and stop.
 /// Metrics too: the model calls' token usage and duration (Microsoft.Extensions.AI's GenAI metrics).

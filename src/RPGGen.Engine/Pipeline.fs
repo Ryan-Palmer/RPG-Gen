@@ -186,6 +186,7 @@ let private interpretStage
     (engine: Engine)
     (header: StoryHeader)
     (before: World)
+    (players: World)
     (interpreterSlice: string)
     (input: string)
     (span: Telemetry.Span)
@@ -194,7 +195,8 @@ let private interpretStage
     =
     let biased = List.map (Mechanics.biasDc header.Difficulty before)
 
-    match Commands.ofInput before input, before.Combat with
+    // A command names only what the players can see (`players`: PlayersView.world), as the quill offers and checks.
+    match Commands.ofInput players input, before.Combat with
     | None, None ->
         task {
             emit (Stage "interpreting")
@@ -222,9 +224,16 @@ let private interpretStage
         |> Threading.Tasks.Task.FromResult
 
 /// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
-let private rulingsStage (engine: Engine) (before: World) (input: string) (actions: PlannedAction list) ct =
+let private rulingsStage
+    (engine: Engine)
+    (before: World)
+    (players: World)
+    (input: string)
+    (actions: PlannedAction list)
+    ct
+    =
     task {
-        if (Commands.ofInput before input).IsSome then
+        if (Commands.ofInput players input).IsSome then
             return RulingAnswers.none, []
         else
             return! askRulings engine before actions ct
@@ -393,13 +402,14 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
         let before = Evolve.ofPages pages
+        let players = PlayersView.world pages before
         let interpreterSlice = Slice.stateSlice before pages
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said =
-            interpretStage engine header before interpreterSlice input span emit ct
+            interpretStage engine header before players interpreterSlice input span emit ct
 
-        let! answers, rulingCalls = rulingsStage engine before input actions ct
+        let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
         emit (Interpreted actions)
@@ -442,7 +452,10 @@ let turn
             narrate engine (narrationRequest before after pages said resolution.Beat allEvents play) emit ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
-        let! chosen, castSeconds = castChoice (castOdds engine) after resolution.Illustration.Shot ct
+        // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238).
+        let seen = PlayersView.worldWith pages narration after
+
+        let! chosen, castSeconds = castChoice (castOdds engine) seen resolution.Illustration.Shot ct
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play

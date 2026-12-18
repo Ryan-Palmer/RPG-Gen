@@ -82,7 +82,7 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
     |> inOrder (fun (character: Character) ->
         task {
             let others =
-                World.present world
+                PlayersView.present world
                 |> List.filter (fun other -> other.Id <> character.Id)
                 |> List.map (fun other -> other.Name, Illustrate.looks other)
 

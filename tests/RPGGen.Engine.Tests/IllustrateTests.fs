@@ -425,6 +425,36 @@ let tests =
               Expect.equal (crowd |> List.take 2 |> List.map _.Name) [ "Mira"; "Bram" ] "party first among the named"
           }
 
+          test "cast: someone hidden is never drawn, asked about or named in the prompt (#238)" {
+              let lurker =
+                  { npc "lurker" "Sable Quill" "a figure in a soot-black cloak" with
+                      Tags = set [ "hidden" ] }
+
+              let world = opened |> withCharacters [ tam; lurker ]
+              let shot = "Sable Quill watches Old Tam and Mira from the dark"
+              Expect.equal (outsideParty world |> List.map _.Name) [ "Old Tam" ] "only the people the players can see"
+              Expect.isEmpty (namedOutside world shot |> List.filter ((=) lurker.Id)) "not by the name match"
+
+              let asked = Collections.Concurrent.ConcurrentQueue<string>()
+
+              let odds =
+                  fun _ (question: string list -> string) _ ->
+                      asked.Enqueue(question [ "YES"; "NO" ])
+                      let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
+                      Threading.Tasks.Task.FromResult [ yes; yes ]
+
+              let chosen, _ =
+                  (SideQuestions.castChoice odds world shot CancellationToken.None).GetAwaiter().GetResult()
+
+              // Each question holds the shot; only the people asked about bring their looks.
+              Expect.isNonEmpty asked "Old Tam is asked about"
+              Expect.isFalse (asked |> Seq.exists (fun question -> question.Contains "soot-black")) "never asked about"
+              let drawn = cast world shot chosen
+              Expect.isFalse (drawn |> List.exists (fun character -> character.Id = lurker.Id)) "not drawn"
+              let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } None drawn
+              Expect.isFalse (prompt.Contains "soot-black") "their looks are not in the prompt"
+          }
+
           test "cast: a common word of a name does not name the person (#153)" {
               let guard = npc "guard" "Customs Guard" "a guard"
               let world = opened |> withCharacters [ tam; guard ]
