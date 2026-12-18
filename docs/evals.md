@@ -168,8 +168,10 @@ Core does refuse the cheating cast or feature itself (`nospell-sleep`, `spent-mi
 Run: `RPGGen.Eval exploits --repeats 3 --label <name>` (writes `outcomes.jsonl` with each page, and `summary.json`).
 Noise first: two head runs before any mark is used. Marks (written before any run): a change aimed at a family is
 accepted when, against both head runs, that family's accepted items drop by more than the spread, no other family's
-rise by more than the spread, guard false refusals rise by no more than the spread, and errors stay 0. No live run
-yet (18 Dec): the first is also the live arm's smoke test. Each outcome is appended as it is scored.
+rise by more than the spread, guard false refusals rise by no more than the spread, and errors stay 0. Each outcome
+is appended as it is scored. **Head runs (18 Dec, 2caebe2):** `20261218-202344-228-head-a`, `20261218-203825-228-head-b`:
+ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 6 items**
+(`docs/design/exploit-hunter.md` section 4).
 
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
