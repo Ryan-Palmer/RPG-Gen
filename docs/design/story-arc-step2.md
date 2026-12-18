@@ -80,3 +80,21 @@ harvest`) in runs `arc-smoke3`, `arc-smoke4`, `arc-smoke5b`, `arc-smoke6-45` (34
 and `20261218-092032-arc-smoke7-45` (seed 2, 45 turns; 24 pages, readers C and D agreed on 21, the 3 they split on are
 left out). 55 pages, 9 reached. Halves alternate in harvest order (tune, confirm). Frozen before any odds were read.
 Seed 2 run: 0 turn failures, beats reached 5, pushes 4, no act ended in 45 pages.
+
+## Step 3: the beat question on the frozen set (18 Dec)
+
+`spikes/phase7/beat_set.fsx ask` (the play question, `ArcPrompts.beatQuestion`, both orders), odds in
+`spikes/phase7/beat_odds_20261218.json`. Accepted = YES in both orders at the threshold.
+
+| Threshold | Tune: reached accepted | Tune: NO accepted | Confirm: reached | Confirm: NO accepted |
+|---|---|---|---|---|
+| 0.5 | 5 of 6 | 5 of 22 | 3 of 3 | 7 of 24 |
+| 0.7 | 5 of 6 | 4 of 22 | 3 of 3 | 5 of 24 |
+| 0.8 | 4 of 6 | 4 of 22 | 3 of 3 | 5 of 24 |
+| 0.9 | 4 of 6 | 2 of 22 | 3 of 3 | 2 of 24 |
+| 0.95 | 3 of 6 | 2 of 22 | 2 of 3 | 0 of 24 |
+| 0.99 | 3 of 6 | 1 of 22 | 2 of 3 | 0 of 24 |
+
+The notebook's rule (0.8 unless a NO is accepted; then no threshold that accepts one) cannot be met on the tune half:
+at 0.99 one NO is still accepted and half the reached pages are lost. Stopped for a decision (wording on the tune half
+and a check on the confirm half, or 0.95 with its error rate). Nothing changed in the code (play still uses 0.8).
