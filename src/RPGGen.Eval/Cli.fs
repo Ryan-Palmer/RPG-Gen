@@ -82,6 +82,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    | [ "exploits" ], [] ->
+        // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
+        let check = has "--check"
+        let label = text "--label" |> Option.defaultValue "exploits"
+
+        if check && (Args.number "--repeats" parsed).IsSome then
+            Error "--check plays nothing: no --repeats"
+        else
+            Ok(fun () -> Context.wait (ExploitsCommand.run "scripted.json" check (count "--repeats" 3) label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->

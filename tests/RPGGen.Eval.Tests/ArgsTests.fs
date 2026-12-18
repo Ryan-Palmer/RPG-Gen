@@ -54,6 +54,8 @@ let documented =
       "rulings --words"
       "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
+      "exploits --check"
+      "exploits --repeats 3 --label 228-head-a"
       "run dev --seeds 3 --label base"
       "run dev --no-notebook"
       "run long --seeds 2 --label long"
