@@ -265,8 +265,9 @@ let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
         |> List.sortBy _.Started
         |> List.map (call spoilers)
 
-/// Page `page` on the screen, after the world `before` it, with its calls.
-let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
+/// Page `page` on the screen, after the world `before` it, with its calls. What the page makes for the DM's arc (the
+/// opening's people, #238) reads as the arc's neutral line unless `spoilers`.
+let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : PageScreen =
     let after = Evolve.fold before page.Events
 
     let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -295,7 +296,13 @@ let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
       Repaired = page.Repaired
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
-      Events = page.Events |> List.map (words after)
+      Events =
+        page.Events
+        |> List.map (fun event ->
+            if not spoilers && PlayersView.makesForArc page event then
+                "the DM's arc changes"
+            else
+                words after event)
       Asides =
         page.Asides
         |> Option.defaultValue []
@@ -316,7 +323,8 @@ let ofStory (spoilers: bool) (story: Store.Story) (lines: Store.CallLine list) :
         story.Pages
         |> List.mapFold
             (fun before page ->
-                ofPage before page (callsOf spoilers lines page.Number), Evolve.fold before (Evolve.pageEvents page))
+                ofPage spoilers before page (callsOf spoilers lines page.Number),
+                Evolve.fold before (Evolve.pageEvents page))
             Evolve.empty
         |> fst
 

@@ -343,18 +343,18 @@ let tests =
               Expect.equal netta.Concept "role-of-netta" "the role stays on the DM's side"
 
               // The opening's people are page 0's own events, the sited ledger the plot step's.
-              let hidden = PlayersView.unrevealed pages ""
+              let hidden = PlayersView.unrevealed pages "" after
               Expect.contains hidden (EntityRef.Character netta.Id) "Netta, made on the opening page"
               Expect.contains hidden (EntityRef.Item ledger.Id) "the ledger, a thing"
 
-              let named narration = PlayersView.unrevealed (pages @ [ { blank 1 with Narration = narration } ]) ""
+              let named narration = PlayersView.unrevealed (pages @ [ { blank 1 with Narration = narration } ]) "" after
 
               Expect.contains
                   (named "Nettacrane and the Salt Ledgers wait.")
                   (EntityRef.Character netta.Id)
                   "whole words"
 
-              let shown = named "Netta Crane holds out the salt ledger."
+              let shown = named "Netta Crane holds out the Salt Ledger."
               Expect.isFalse (shown.Contains(EntityRef.Character netta.Id)) "Netta, named on a page"
               Expect.isFalse (shown.Contains(EntityRef.Item ledger.Id)) "the ledger, named on a page"
 

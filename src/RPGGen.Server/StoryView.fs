@@ -598,8 +598,8 @@ let private undiscovered (world: World) (visited: Set<LocationId>) =
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
 /// not know them, so the book hides them, and every way to them, until a page does.
-let private unnamedArcMade (pages: Page list) =
-    PlayersView.unrevealed pages ""
+let private unnamedArcMade (pages: Page list) (world: World) =
+    PlayersView.unrevealed pages "" world
     |> Set.map (fun entity ->
         match entity with
         | EntityRef.Character id -> Id.character id
@@ -681,7 +681,7 @@ let playersSheet
 let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
     let world = story.World
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
-    let unnamed = unnamedArcMade story.Pages
+    let unnamed = unnamedArcMade story.Pages story.World
     let hiddenPlaces = undiscovered world visited
     let chapters = Chapters.ofPages story.Pages
 

@@ -452,8 +452,13 @@ let turn
             narrate engine (narrationRequest before after pages said resolution.Beat allEvents play) emit ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
-        // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238).
-        let seen = PlayersView.worldWith pages narration after
+        // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
+        // summary and shot.
+        let seen =
+            PlayersView.worldWith
+                pages
+                (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
+                after
 
         let! chosen, castSeconds = castChoice (castOdds engine) seen resolution.Illustration.Shot ct
 
