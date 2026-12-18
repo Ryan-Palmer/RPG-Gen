@@ -5,10 +5,10 @@
 .DESCRIPTION
     1. dotnet build RPGGen.slnx (warnings are errors).
     2. dotnet run --no-build --project tests/<each>.Tests (Expecto; Engine.Tests replays the compass cassette, no GPU).
-       A test host that dies with a native crash code (#209: the CPU faults now and then) runs once more; the
-       summary lists each such crash, and the project passes only if the rerun passes.
-       $env:RPGGEN_TEST_AFFINITY = 'FFFF0000' pins the whole run to those logical processors (the E-cores here),
-       where the host did not crash in 150 runs. A stopgap until the BIOS update (#209): to be removed.
+       #209 STOPGAP, both parts to be removed once scripts/cpu-check.ps1 passes (docs/DECISIONS.md, 18 Dec):
+       a test host that dies with a native crash code (this machine faults on logical processor 0) runs once
+       more; the summary lists each such crash, and the project passes only if the rerun passes.
+       $env:RPGGEN_TEST_AFFINITY = 'FFFFFFFE' (all but processor 0) or 'FFFF0000' (E-cores) pins the whole run.
     3. dotnet fantomas --check src tests (local tool from dotnet-tools.json).
        The codebase is formatted (#56, 10 Dec), so "needs formatting" fails the run; fix with `dotnet fantomas src tests`.
        A Fantomas error (exit code other than 0 or 99, e.g. a parse failure) is always a failure.
@@ -59,10 +59,9 @@ $HostCrashCodes = @{
     -2146232797 = '0x80131623 .NET fail fast'
 }
 
-# #209 STOPGAP until Ryan's BIOS update (19 Dec): remove this block (and its line in the help above) once the
-# P-core check in docs/DECISIONS.md (18 Dec, #209) passes on the new BIOS. RPGGEN_TEST_AFFINITY (a hex mask of
-# logical processors, e.g. FFFF0000 for the i9-14900K's E-cores) pins this script, and so the build and every test
-# host it starts, to those processors. Unset: no pinning.
+# #209 STOPGAP: remove this block, the rerun below and scripts/cpu-check.ps1 once that check passes after the BIOS
+# update (docs/DECISIONS.md, 18 Dec). RPGGEN_TEST_AFFINITY (a hex mask of logical processors, e.g. FFFFFFFE for
+# all but processor 0) pins this script, and so the build and every test host it starts. Unset: no pinning.
 if ($env:RPGGEN_TEST_AFFINITY) {
     $mask = [Convert]::ToInt64($env:RPGGEN_TEST_AFFINITY, 16)
     [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr] $mask
@@ -84,7 +83,7 @@ try {
             $relative = "tests/$($project.Name)"
             $run = Invoke-Step $project.Name @('run', '--no-build', '--project', $relative)
             if ($HostCrashCodes.ContainsKey($run.Code)) {
-                # #209: the CPU faults now and then (machine-check errors in the Event Log), and the test host dies
+                # #209 STOPGAP: the machine faults now and then on logical processor 0, and the test host dies
                 # with a native crash code, never a test failure. Run the project once more and say so loudly.
                 $crash = "$($HostCrashCodes[$run.Code]) (exit $($run.Code))"
                 Write-Host "HOST CRASH in $($project.Name): $crash. Running it once more (#209)." -ForegroundColor Yellow
