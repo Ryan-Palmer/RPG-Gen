@@ -130,7 +130,13 @@ let tests =
                       | FightEnded how -> Some how
                       | _ -> None)
 
-              let fightXp = pages |> List.filter _.Round.IsSome |> List.collect _.Events |> List.filter _.IsXpGained
+              // The first fight's XP only: the play may start a second, smaller fight later (#238's recording did).
+              let fightXp =
+                  pages
+                  |> List.filter _.Round.IsSome
+                  |> List.find (fun page -> page.Events |> List.exists _.IsFightEnded)
+                  |> _.Events
+                  |> List.filter _.IsXpGained
 
               if ending = FightEnd.Won then
                   Expect.isNonEmpty fightXp "XP for the won fight"

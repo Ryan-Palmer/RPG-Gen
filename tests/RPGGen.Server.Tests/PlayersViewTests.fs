@@ -241,6 +241,332 @@ let tests =
                   "named"
           }
 
+          testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
+              let world = Fixture.story.World
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, made, rejected =
+                  Decide.applyOps
+                      context
+                      world
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Concept = "a smuggler"
+                              Visual = "a smuggler"
+                              Description = "a smuggler"
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] }
+                        CreateLocation
+                            { Name = "Tallow Foundry"
+                              Description = "where the bell is broken up"
+                              Visual = "a foundry"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "the way to Tallow Foundry"
+                              WayBack = "the way back"
+                              PartyEntersNow = false }
+                        CreateItem
+                            { Name = "Brass Seal"
+                              Description = "the guild's seal"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "here"
+                              Quantity = 1 } ]
+
+              Expect.isEmpty rejected "made"
+              let last = List.last Fixture.story.Pages
+              let names = [ "Wenna"; "Saltgrave"; "Tallow"; "Brass Seal"; "smuggler"; "guild's seal" ]
+
+              let storyWith narration : Store.Story =
+                  { Fixture.story with
+                      Header =
+                          { Fixture.story.Header with
+                              Id = $"arc-made-{Guid.NewGuid():N}" }
+                      Pages =
+                          Fixture.story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Narration = narration
+                                  Arced = Some made } ] }
+
+              let served (story: Store.Story) : Task<string * int> =
+                  task {
+                      let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
+                      let stories = Store.StoriesRoot root
+                      let id = story.Header.Id
+                      Expect.isOk (Store.create stories story.Header) "created"
+
+                      for page in story.Pages do
+                          Expect.isOk (Store.append stories id page) $"page {page.Number}"
+
+                      try
+                          let commands = contextWith ""
+                          let! _ = Quill.commands stories id finish commands
+                          let checking = contextWith """{"Input":"/go the way to Tallow Foundry"}"""
+                          let! _ = Quill.check stories id finish checking
+                          return body commands, checking.Response.StatusCode
+                      finally
+                          Directory.Delete(root, true)
+                  }
+
+              let unnamed = storyWith "Two strangers argue by the old forge."
+              let! (commands: string), (check: int) = served unnamed
+              let asker: string = Questions.prompt unnamed "who else is here?"
+              let book = RPGGen.Engine.Json.serialize (StoryView.ofStory unnamed)
+
+              for name in names do
+                  Expect.isFalse (commands.Contains name) $"the quill offers no '{name}'"
+                  Expect.isFalse (asker.Contains name) $"the asker is told no '{name}'"
+                  Expect.isFalse (book.Contains name) $"the book holds no '{name}'"
+
+              Expect.equal check 400 "the quill refuses the way there"
+
+              let named = storyWith "Wenna Saltgrave shows the Brass Seal and points down the way to Tallow Foundry."
+              let! (commands: string), (check: int) = served named
+              Expect.stringContains commands "Wenna Saltgrave" "offered once named"
+              Expect.stringContains commands "the way to Tallow Foundry" "the way, once named"
+              Expect.equal check 200 "and the quill takes it"
+          }
+
+          test "the opening's people, made on page 0 after the arc is drafted, stay hidden until named (#238)" {
+              let first = List.head Fixture.story.Pages
+              let opened = Evolve.fold Evolve.empty first.Events
+              let mira = World.tryCharacter opened.Party.Head opened |> Option.get
+
+              let person id name =
+                  CharacterCreated
+                      { mira with
+                          Id = CharacterId id
+                          Name = name
+                          Kind = NonPlayer
+                          Tags = Set.empty }
+
+              // Netta is the arc's (bound on page 0); the foe is a scenario's setup op (Samples.withSetup), unbound.
+              let netta = person "netta-crane" "Netta Crane"
+              let foe = person "setup-foe" "Setup Foe"
+
+              let withOpening narration : Store.Story =
+                  { Fixture.story with
+                      Pages =
+                          { first with
+                              Events =
+                                  first.Events
+                                  @ [ ArcDrafted arc
+                                      netta
+                                      CastBound(CastKey "k1", EntityRef.Character(CharacterId "netta-crane"), 0)
+                                      foe ]
+                              Narration = narration }
+                          :: List.tail Fixture.story.Pages }
+
+              let met (story: Store.Story) =
+                  (StoryView.ofStory story).People |> List.exists (fun person -> person.Name = "Netta Crane")
+
+              Expect.isFalse (met (withOpening first.Narration)) "not named: hidden"
+
+              Expect.isTrue
+                  ((StoryView.ofStory (withOpening first.Narration)).People
+                   |> List.exists (fun person -> person.Name = "Setup Foe"))
+                  "a scenario's setup is not the arc's"
+
+              Expect.isTrue (met (withOpening (first.Narration + " Netta Crane waves."))) "named: met"
+          }
+
+          test
+              "what the arc made is revealed by any words the players read, a distinctive word of its name, or the party's hands (#238)" {
+              let world = Fixture.story.World
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, made, rejected =
+                  Decide.applyOps
+                      context
+                      world
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Concept = "a smuggler"
+                              Visual = "a smuggler"
+                              Description = "a smuggler"
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] }
+                        CreateLocation
+                            { Name = "Tallow Foundry"
+                              Description = "where the bell is broken up"
+                              Visual = "a foundry"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "the way to Tallow Foundry"
+                              WayBack = "the way back"
+                              PartyEntersNow = false }
+                        CreateItem
+                            { Name = "Brass Seal"
+                              Description = "the guild's seal"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "here"
+                              Quantity = 1 } ]
+
+              Expect.isEmpty rejected "made"
+
+              let pick chooser = made |> List.pick chooser
+
+              let wenna =
+                  pick (function
+                      | CharacterCreated character -> Some(EntityRef.Character character.Id)
+                      | _ -> None)
+
+              let foundry =
+                  pick (function
+                      | LocationCreated location -> Some(EntityRef.Location location.Id)
+                      | _ -> None)
+
+              let sealId =
+                  pick (function
+                      | ItemCreated item when item.Name = "Brass Seal" -> Some item.Id
+                      | _ -> None)
+
+              let seal = EntityRef.Item sealId
+              let last = List.last Fixture.story.Pages
+
+              let quiet =
+                  { last with
+                      Number = last.Number + 1
+                      Narration = "The rain goes on."
+                      Summary = "It rains."
+                      Shot = None
+                      Asides = None
+                      Arced = Some made }
+
+              let hiddenAfter (page: Page) (events: Event list) (changeWorld: World -> World) =
+                  // On a later page: `Arced` folds after its page's own events.
+                  let later =
+                      { quiet with
+                          Number = page.Number + 1
+                          Narration = ""
+                          Summary = ""
+                          Arced = None
+                          Events = events }
+
+                  let pages = Fixture.story.Pages @ [ page; later ]
+
+                  PlayersView.unrevealed pages "" (changeWorld (Evolve.ofPages pages))
+
+              let hidden page = hiddenAfter page [] id
+              Expect.isTrue (Set.isSubset (set [ wenna; foundry; seal ]) (hidden quiet)) "nothing named: all hidden"
+
+              // 2: the summary, the shot and the table's answers reach the players too.
+              Expect.isFalse
+                  ((hidden
+                      { quiet with
+                          Summary = "Wenna Saltgrave waits." })
+                      .Contains
+                      wenna)
+                  "the summary"
+
+              Expect.isFalse
+                  ((hidden
+                      { quiet with
+                          Shot =
+                              Some
+                                  { Shot = "Wenna Saltgrave by the forge"
+                                    Mood = "grim" } })
+                      .Contains
+                      wenna)
+                  "the shot (the picture's prompt)"
+
+              Expect.isFalse
+                  ((hidden
+                      { quiet with
+                          Asides =
+                              Some
+                                  [ { Question = "who is she?"
+                                      Answer = "Wenna Saltgrave, they say."
+                                      Requested = []
+                                      Rejected = []
+                                      Events = [] } ] })
+                      .Contains
+                      wenna)
+                  "an answer at the table"
+
+              // 4: one distinctive word, as the shot rule reads a name.
+              let narrated text = hidden { quiet with Narration = text }
+              Expect.isFalse ((narrated "Wenna laughs.").Contains wenna) "a first name"
+              Expect.isFalse ((narrated "Saltgrave laughs.").Contains wenna) "a family name"
+              Expect.isTrue ((narrated "Saltgraves laugh, wennas weep.").Contains wenna) "whole words, as written"
+              Expect.isFalse ((narrated "Smoke rises from the Foundry.").Contains foundry) "the last word"
+
+              Expect.isTrue
+                  ((narrated "Smoke rises from an old foundry.").Contains foundry)
+                  "a common noun names nothing"
+
+              Expect.isTrue
+                  ((narrated "She drops a brass key, then a common seal.").Contains seal)
+                  "only as the name writes it"
+
+              // 1: what the party holds, or carries in something they hold, and who is in the party.
+              let mira = world.Party.Head
+
+              let pack = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira) |> _.Id
+
+              Expect.isFalse ((hiddenAfter quiet [ ItemTransferred(sealId, HeldBy mira) ] id).Contains seal) "in hand"
+
+              Expect.isFalse
+                  ((hiddenAfter quiet [ ItemTransferred(sealId, InContainer pack) ] id).Contains seal)
+                  "in something carried"
+
+              let joined =
+                  hiddenAfter quiet [] (fun after ->
+                      match wenna with
+                      | EntityRef.Character id ->
+                          { after with
+                              Party = after.Party @ [ id ] }
+                      | _ -> after)
+
+              Expect.isFalse (joined.Contains wenna) "in the party"
+          }
+
+          test "the DM screen shows the opening's arc-made people only behind the spoiler toggle (#238)" {
+              let first = List.head Fixture.story.Pages
+              let opened = Evolve.fold Evolve.empty first.Events
+              let mira = World.tryCharacter opened.Party.Head opened |> Option.get
+
+              let page =
+                  { first with
+                      Events =
+                          first.Events
+                          @ [ ArcDrafted arc
+                              CharacterCreated
+                                  { mira with
+                                      Id = CharacterId "netta-crane"
+                                      Name = "Netta Crane"
+                                      Kind = NonPlayer }
+                              CastBound(CastKey "k1", EntityRef.Character(CharacterId "netta-crane"), 0) ] }
+
+              let events spoilers = (DmScreen.ofPage spoilers Evolve.empty page []).Events |> String.concat "\n"
+
+              Expect.isFalse ((events false).Contains "Netta") "no name without spoilers"
+              Expect.stringContains (events true) "Netta Crane is made" "named with spoilers"
+
+              Expect.stringContains
+                  (events false)
+                  ((events true).Split('\n') |> Array.head)
+                  "the party's own events still show"
+          }
+
           test "the text page's sheet is the players' summary" {
               let sheet = (StoryView.ofStory story).Sheet
               Expect.stringContains sheet "PARTY:" "the party heading (the text page's e2e test looks for it)"

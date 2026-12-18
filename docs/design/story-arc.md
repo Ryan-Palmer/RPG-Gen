@@ -484,6 +484,15 @@ distance, and the throughline unchanged except at act breaks.
   page. A revision is undone by tearing out the page that caused it.
 - `StoryView` and `Bound` never read the arc. Leak tests as for the notebook: `PlayersViewTests`,
   `StoryViewTests`, `BoundTests`, and a prompt test that no players'-view prompt holds an arc line.
+- **What the arc makes** (#238). A cast entry's role is written in secret, so it stays on the DM's side: in the cast
+  entry and a person's `Concept` (read only by the DM's prompts). A person the arc makes looks and is described as "an
+  ordinary-looking person in everyday clothes"; a place or thing is described by its name. Until the words the players read
+  name it (a page's narration, summary, picture shot or a table answer; one identifying word of the name, as the name
+  writes it), the party has been there, or it is in the party or their hands, everything the arc made, the opening's people
+  included, is hidden from the players by one rule, `Core.PlayersView`: the book, the quill's commands and checks, the
+  turn's own command parse, the asker's prompt and schema, the picture's cast, and the eval player-bot. The DM screen
+  shows the opening's arc-made people as "the DM's arc changes" unless spoilers are on. Follow-up #243: the plain look
+  stays after the reveal.
 - **The DM screen** (`docs/design/dm-screen.md`) shows the arc behind a spoiler toggle, like the notebook (Ryan, 17
   Dec): fetched only when the reader opens it, never in the live stream; arc events read "the DM's arc changes"
   until then.

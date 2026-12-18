@@ -7,11 +7,13 @@ open RPGGen.Engine
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 /// GET /api/stories/{id}/commands: the verbs and their arguments' choices from the players' view of the world
-/// (Commands.completions: exits from here but never hidden ones, live items, people present, the party, skills).
+/// (Commands.completions: exits from here but never hidden ones, live items, people present, the party, skills), and
+/// never what the DM's arc made before a page names it (PlayersView.world, #238).
 let commands (stories: Store.StoriesRoot) (id: string) : HttpHandler =
     fun next ctx ->
         match Store.load stories id with
-        | Ok story when not story.Pages.IsEmpty -> json (Commands.completions story.World) next ctx
+        | Ok story when not story.Pages.IsEmpty ->
+            json (Commands.completions (PlayersView.world story.Pages story.World)) next ctx
         | Ok _ -> problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
         | Error error -> problem 404 error next ctx
 
@@ -44,7 +46,7 @@ let check (stories: Store.StoriesRoot) (id: string) : HttpHandler =
                 return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
             | Ok _, None -> return! problem 400 "say what the party does" next ctx
             | Ok story, Some input ->
-                match Commands.ofInput story.World input with
+                match Commands.ofInput (PlayersView.world story.Pages story.World) input with
                 | Some(Error reason) -> return! problem 400 reason next ctx
                 | _ -> return! json {| ok = true |} next ctx
         }

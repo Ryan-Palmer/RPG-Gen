@@ -141,7 +141,8 @@ let botPrompt (pages: Page list) =
     let named ids = ids |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
 
     let people =
-        World.present world
+        // The people the players can see (#238): never what the DM's arc made before a page names it.
+        PlayersView.present (PlayersView.world pages world)
         |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
         |> List.map _.Name
 

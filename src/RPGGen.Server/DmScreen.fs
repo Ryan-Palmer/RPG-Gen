@@ -19,8 +19,11 @@ let dashboard = "http://127.0.0.1:18888"
 let traceLink (trace: string) (span: string) =
     $"{dashboard}/traces/detail/{Uri.EscapeDataString trace}?spanId={Uri.EscapeDataString span}"
 
-/// The plot step's calls (#30): their questions name the DM's secrets, so they are spoilers like the notebook.
-let spoilerStages = set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck" ]
+/// The plot step's and the arc's calls (#30, #211) by name: their questions name the DM's secrets, so they are spoilers
+/// like the notebook. Since #238 the rule is the span's place (`Store.CallLine.Spoiler`: under the plot step or the arc
+/// writer, so a new question there is blanked by default); the names cover lines recorded before it.
+let spoilerStages =
+    set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck"; "arc"; "arccheck"; "beatcheck"; "safecheck" ]
 
 /// The root span of a page's run, and its tags.
 let rootName = "page"
@@ -234,16 +237,16 @@ let private rejected (rejections: Rejection list) =
         { Op = Json.serialize rejection.Op
           Reasons = rejection.Errors })
 
-/// A recorded span as the screen shows it; a spoiler's question and odds are left out unless `spoilers`.
+/// A recorded span as the screen shows it; a spoiler's question, odds and failure are left out unless `spoilers`.
 let call (spoilers: bool) (line: Store.CallLine) : Call =
-    let hidden = not spoilers && spoilerStages.Contains line.Stage
+    let hidden = not spoilers && (line.Spoiler = Some true || spoilerStages.Contains line.Stage)
 
     { Stage = line.Stage
       Started = line.Started
       Seconds = line.Seconds
       Question = if hidden then None else line.Question
       Odds = if hidden then None else line.Odds
-      Failed = line.Failed
+      Failed = if hidden then line.Failed |> Option.map (fun _ -> "failed") else line.Failed
       Trace = traceLink line.Trace line.Span }
 
 /// The calls of page `number`'s latest run (a page written again after a tear-out has a later one), in start order.
@@ -262,8 +265,9 @@ let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
         |> List.sortBy _.Started
         |> List.map (call spoilers)
 
-/// Page `page` on the screen, after the world `before` it, with its calls.
-let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
+/// Page `page` on the screen, after the world `before` it, with its calls. What the page makes for the DM's arc (the
+/// opening's people, #238) reads as the arc's neutral line unless `spoilers`.
+let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : PageScreen =
     let after = Evolve.fold before page.Events
 
     let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -292,7 +296,13 @@ let ofPage (before: World) (page: Page) (calls: Call list) : PageScreen =
       Repaired = page.Repaired
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
-      Events = page.Events |> List.map (words after)
+      Events =
+        page.Events
+        |> List.map (fun event ->
+            if not spoilers && PlayersView.makesForArc page event then
+                "the DM's arc changes"
+            else
+                words after event)
       Asides =
         page.Asides
         |> Option.defaultValue []
@@ -313,7 +323,8 @@ let ofStory (spoilers: bool) (story: Store.Story) (lines: Store.CallLine list) :
         story.Pages
         |> List.mapFold
             (fun before page ->
-                ofPage before page (callsOf spoilers lines page.Number), Evolve.fold before (Evolve.pageEvents page))
+                ofPage spoilers before page (callsOf spoilers lines page.Number),
+                Evolve.fold before (Evolve.pageEvents page))
             Evolve.empty
         |> fst
 
@@ -345,6 +356,14 @@ let private tag (activity: Activity) (key: string) =
     | null -> None
     | value -> Some(string value)
 
+/// Is `activity`, or a span above it below the run's root, one of the DM's plans (Telemetry.spoilerTag)?
+let rec private spoiler (activity: Activity | null) =
+    match activity with
+    | null -> false
+    | activity when activity.OperationName = rootName -> false
+    | activity when tag activity Telemetry.spoilerTag = Some "true" -> true
+    | activity -> spoiler activity.Parent
+
 /// The run's root span above `activity`, with its story and page.
 let rec private rootOf (activity: Activity | null) =
     match activity with
@@ -373,7 +392,8 @@ let private lineOf (root: Activity) (number: int) (activity: Activity) : Store.C
         if activity.Status = ActivityStatusCode.Error then
             Some(activity.StatusDescription |> Option.ofObj |> Option.defaultValue "failed")
         else
-            None }
+            None
+      Spoiler = if spoiler activity then Some true else None }
 
 /// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. Listens to
 /// our spans only (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never

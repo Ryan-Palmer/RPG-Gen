@@ -57,7 +57,7 @@ let told (pages: Page list) =
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
-/// as the asker's schema (Schema.tableIds).
+/// as the asker's schema (Schema.tableIds). `world` is the players' view (PlayersView.world), as the schema's is.
 let describable (world: World) =
     let characters, items, quests = Ask.visible world
 
@@ -88,7 +88,7 @@ let prompt (story: Store.Story) (question: string) =
         (view.Journal |> List.map _.Summary)
         latestPage
         (told story.Pages)
-        (describable story.World)
+        (describable (PlayersView.world story.Pages story.World))
         question
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
@@ -197,7 +197,7 @@ let ask
                                         | Error error -> return! problem 404 error next ctx
                                         | Ok latest ->
                                             let page = latest.Pages.Length - 1
-                                            let schema = Schema.tableReply latest.World
+                                            let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
 
                                             match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                                             | Error error ->

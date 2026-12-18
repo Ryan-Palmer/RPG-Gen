@@ -26,7 +26,8 @@ let private line (number: int) (run: string) (stage: string) (started: int) : St
       Span = $"{stage}-{started}"
       Question = Some $"the {stage} question"
       Odds = Some "YES 0.90, NO 0.10"
-      Failed = None }
+      Failed = None
+      Spoiler = None }
 
 /// A fresh stories folder holding the canned story under `id`, removed after `test`.
 let private withStory (id: string) (test: Store.StoriesRoot -> Task<unit>) =
@@ -190,6 +191,51 @@ let recording =
                           let live = List.ofSeq heard
                           Expect.equal (live |> List.map _.Stage) [ "cluecheck"; "rulingcheck" ] "heard live"
                           Expect.equal live[0].Question None "a spoiler is never sent live"
+                      })
+          }
+
+          testTask "every call under the DM's plans is a spoiler, whatever its stage, and so is its failure (#238)" {
+              do!
+                  withStory "plans" (fun stories ->
+                      task {
+                          use _listening = DmScreen.listen stories ignore
+                          let heard = Collections.Concurrent.ConcurrentQueue<DmScreen.Call>()
+
+                          let! _ =
+                              DmScreen.underPage "plans" 9 (Some heard.Enqueue) (fun () ->
+                                  task {
+                                      use _plans = Telemetry.spoilerSpan "plotstep"
+                                      // A question no list names yet: blanked by where it runs.
+                                      use question = Telemetry.span "newcheck-238"
+                                      question.Tag("rpggen.question", "Is the customs official corrupt?")
+                                      question.Tag("rpggen.odds", "YES 0.90, NO 0.10")
+                                      question.Fail "the customs official was not found"
+                                      return 0
+                                  })
+
+                          let lines = Store.recordedCalls stories "plans"
+                          let asked = lines |> List.find (fun line -> line.Stage = "newcheck-238")
+                          Expect.equal asked.Spoiler (Some true) "recorded as a spoiler"
+
+                          for shown in (heard |> List.ofSeq) @ DmScreen.callsOf false lines 9 do
+                              Expect.equal shown.Question None $"{shown.Stage}: no question"
+                              Expect.equal shown.Odds None $"{shown.Stage}: no odds"
+
+                              Expect.isFalse
+                                  (shown.Failed |> Option.exists _.Contains("customs"))
+                                  $"{shown.Stage}: no failure words"
+
+                          let withSpoilers =
+                              DmScreen.callsOf true lines 9 |> List.find (fun call -> call.Stage = "newcheck-238")
+
+                          Expect.equal
+                              withSpoilers.Question
+                              (Some "Is the customs official corrupt?")
+                              "behind the toggle"
+
+                          // Lines recorded before #238 carry no mark: the arc's questions are blanked by name.
+                          for stage in [ "beatcheck"; "arccheck"; "safecheck" ] do
+                              Expect.equal (DmScreen.call false (line 1 "old" stage 0)).Question None stage
                       })
           }
 

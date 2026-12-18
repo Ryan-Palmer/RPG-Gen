@@ -279,6 +279,9 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
 /// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
 let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationId) (page: int) (ct: CancellationToken) =
     task {
+        // The opening's arc is written outside the plot step: its calls are the DM's too (#238).
+        use _draft = Telemetry.spoilerSpan "arcdraft"
+
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
@@ -326,6 +329,43 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Error error -> return Ok([ ArcDrafted arc ], Some error)
     }
 
+/// How an arc-made person looks to the players until a page describes them (#238).
+let publicLook = "an ordinary-looking person in everyday clothes"
+
+/// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
+/// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
+/// and its look, is built from what is safe to show: its name, and for a person a plain look.
+let private creation (entry: CastEntry) : Op =
+    match entry.Kind with
+    | CastPerson ->
+        CreateCharacter
+            { Name = entry.Name
+              Concept = entry.Role
+              Visual = publicLook
+              Description = publicLook
+              StatBlock = None
+              Attitude = Indifferent
+              Place = Place "here"
+              Carrying = [] }
+    | CastPlace ->
+        CreateLocation
+            { Name = entry.Name
+              Description = entry.Name
+              Visual = entry.Name
+              ConnectTo = Some(Place "here")
+              WayThere = $"the way to {entry.Name}"
+              WayBack = "the way back"
+              PartyEntersNow = false }
+    | CastThing ->
+        CreateItem
+            { Name = entry.Name
+              Description = entry.Name
+              Category = ItemCategory.Gear
+              SrdKey = None
+              ValueCp = None
+              Destination = Destination "here"
+              Quantity = 1 }
+
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
 /// setup's. Only cast people who are not in the world yet.
 let openingPeople (world: World) : Event list =
@@ -336,16 +376,7 @@ let openingPeople (world: World) : Event list =
             arc.Opening.Present
             |> List.choose (fun key -> StoryArc.tryCast key arc)
             |> List.filter (fun entry -> entry.Bound.IsNone && entry.Kind = CastPerson)
-            |> List.map (fun entry ->
-                CreateCharacter
-                    { Name = entry.Name
-                      Concept = entry.Role
-                      Visual = entry.Role
-                      Description = entry.Role
-                      StatBlock = None
-                      Attitude = Indifferent
-                      Place = Place "here"
-                      Carrying = [] })
+            |> List.map creation
 
         if ops.IsEmpty then
             []
@@ -374,38 +405,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         entries
         |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
 
-    let ops =
-        made
-        |> List.map (fun entry ->
-            match entry.Kind with
-            | CastPerson ->
-                CreateCharacter
-                    { Name = entry.Name
-                      Concept = entry.Role
-                      Visual = entry.Role
-                      Description = entry.Role
-                      StatBlock = None
-                      Attitude = Indifferent
-                      Place = Place "here"
-                      Carrying = [] }
-            | CastPlace ->
-                CreateLocation
-                    { Name = entry.Name
-                      Description = entry.Role
-                      Visual = entry.Role
-                      ConnectTo = Some(Place "here")
-                      WayThere = $"the way to {entry.Name}"
-                      WayBack = "the way back"
-                      PartyEntersNow = false }
-            | CastThing ->
-                CreateItem
-                    { Name = entry.Name
-                      Description = entry.Role
-                      Category = ItemCategory.Gear
-                      SrdKey = None
-                      ValueCp = None
-                      Destination = Destination "here"
-                      Quantity = 1 })
+    let ops = made |> List.map creation
 
     let created =
         if ops.IsEmpty then

@@ -25,6 +25,7 @@
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
+    <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />

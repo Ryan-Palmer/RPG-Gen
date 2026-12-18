@@ -244,7 +244,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Commands.ofInput world input with
+                match Commands.ofInput (PlayersView.world pages world) input with
                 | Some(Error reason) -> return Error reason
                 | command ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays

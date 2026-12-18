@@ -693,6 +693,9 @@ type CallLine =
         Odds: string option
         /// Why the span failed, if it did.
         Failed: string option
+        /// Some true: a span of the DM's plans or under one (Telemetry.spoilerTag, #238): its question, odds and
+        /// failure are spoilers. Missing (lines recorded before #238): the DM screen reads it from the stage's name.
+        Spoiler: bool option
     }
 
 /// Record a span of a page's run (#212): a line in calls.jsonl, one write flushed to disk (appendLine). The file is

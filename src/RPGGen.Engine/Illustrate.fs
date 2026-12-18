@@ -361,12 +361,13 @@ let private namedInShot (shot: string) (character: Character) =
 let private standing (world: World) (character: Character) =
     List.contains character.Id world.Party && character.Life = Alive
 
-/// The people present, party members first in sheet order, then everyone else (List.sortBy is stable).
+/// The people present whom the players can see (never anyone hidden, #238: their name and looks would reach the
+/// served `ImagePrompt`), party members first in sheet order, then everyone else (List.sortBy is stable).
 let private presentInOrder (world: World) =
     let sheetOrder (character: Character) =
         world.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue
 
-    World.present world |> List.sortBy sheetOrder
+    PlayersView.present world |> List.sortBy sheetOrder
 
 /// The people present outside the standing party (a fallen member included), in sheet order: those a shot may or
 /// may not show (docs/design/picture-cast.md, #183).
@@ -654,7 +655,9 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
             |> List.tryFind (fun page -> page.Number = number)
             |> Result.requireSome $"story {story.Header.Id} has no page {number}"
 
-        let world = worldAt story.Pages number
+        // As the players saw it then: what the arc made and no page had named is hidden (PlayersView, #238).
+        let shown = story.Pages |> List.filter (fun page -> page.Number <= number)
+        let world = PlayersView.world shown (worldAt story.Pages number)
         let style = styleFor story.Header.Style world.Bible
         let shot = shotOf page world
 

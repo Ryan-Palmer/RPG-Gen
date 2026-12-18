@@ -72,8 +72,12 @@ The DM screen is the first route that sends hidden state to the browser. It stay
 
 - The notebook is fetched only when the reader opens the toggle (`GET /api/stories/{id}/screen/notebook`); it is not
   in the page JSON and not hidden by CSS.
-- The plot step's calls (`plot`, `scenecheck`, `cluecheck`, `hindercheck`) name secrets in their questions: their
-  question and odds are blanked unless the notebook is asked for (`?notebook=1`), and the live stream never carries them.
+- The plot step's calls (`plot`, `scenecheck`, `cluecheck`, `hindercheck`) and the arc's (`arc`, `arccheck`,
+  `beatcheck`, `safecheck`) name secrets in their questions: their question, odds and failure words are blanked unless
+  the notebook is asked for (`?notebook=1`), and the live stream never carries them. Since #238 the rule is where a
+  call runs, not its name: the plot step and the arc writer run under a span tagged `rpggen.spoiler`
+  (`Telemetry.spoilerSpan`), and every call under one is recorded with `Spoiler: true` in `calls.jsonl`, so a new
+  question there is blanked by default. The names cover lines recorded before #238.
 - `NotebookUpdated` events read "the DM's notebook changes".
 - The rest (hidden exits, attitudes, HP of foes, the beat) is shown: that is what the tab is for.
 

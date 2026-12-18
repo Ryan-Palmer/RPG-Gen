@@ -113,7 +113,8 @@ let private forPlayersAndScreen
     forPlayers emit event
 
     match event with
-    | Shared.PageReady page when watched -> show (DmScreen.PageShown(DmScreen.ofPage (Evolve.ofPages before) page []))
+    | Shared.PageReady page when watched ->
+        show (DmScreen.PageShown(DmScreen.ofPage false (Evolve.ofPages before) page []))
     | _ -> ()
 
 /// Run a turn or an opening under the DM screen's root span (DmScreen.underPage), its calls sent to `show` if watched.

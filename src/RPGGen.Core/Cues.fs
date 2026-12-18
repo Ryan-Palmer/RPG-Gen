@@ -134,6 +134,19 @@ let wordPattern (word: string) = boundedPattern "a-z0-9-" word
 /// The text (lower case) holds `word` as a whole token.
 let hasWord (word: string) (lower: string) = Regex.IsMatch(lower, wordPattern word)
 
+/// The words of a name that identify it, as the name writes them: 3+ letters, not "the", "and" or "of", and not a
+/// describing word ("Old" Tam) unless the name has nothing else ("Salt Ledger" gives "Salt" and "Ledger").
+let namingWords (name: string) =
+    let written =
+        Regex.Matches(name, "[A-Za-z0-9]+")
+        |> Seq.map _.Value
+        |> Seq.filter (fun word -> word.Length >= 3 && not (notNaming.Contains(word.ToLowerInvariant())))
+        |> List.ofSeq
+
+    let distinctive = written |> List.filter (fun word -> not (modifiers.Contains(word.ToLowerInvariant())))
+
+    if distinctive.IsEmpty then written else distinctive
+
 /// Does the text name someone with this name and id: the id, or a name word of 3+ letters as a whole word, or
 /// its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate" names
 /// nobody (8 Dec: Old Tam, attacked by a forced target). A describing word ("old") does not name someone while
