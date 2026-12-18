@@ -72,3 +72,11 @@ a clue on offer is found on few pages (compass: on offer pages 11 to 22, found o
 pages 15 to 24, found on 24), and clues sited on a new place are on offer only once the party goes there. Each beat
 took 10 to 13 turn pages, so act 1 would take about 35. Ryan has said the act length is a placeholder until he play
 tests (DECISIONS). Step 3's source: 20 next-turn pages over runs 3 to 5.
+
+## Step 3's labelled set (frozen 18 Dec)
+
+`evals/labelled/beats.json`: every turn page whose Resolver note held a "next turn" line (`spikes/phase7/beat_set.fsx
+harvest`) in runs `arc-smoke3`, `arc-smoke4`, `arc-smoke5b`, `arc-smoke6-45` (34 pages; readers A and B agreed on all)
+and `20261218-092032-arc-smoke7-45` (seed 2, 45 turns; 24 pages, readers C and D agreed on 21, the 3 they split on are
+left out). 55 pages, 9 reached. Halves alternate in harvest order (tune, confirm). Frozen before any odds were read.
+Seed 2 run: 0 turn failures, beats reached 5, pushes 4, no act ended in 45 pages.
