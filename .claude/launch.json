@@ -4,45 +4,16 @@
     {
       "name": "storybook",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": [
-        "run",
-        "--project",
-        "src/RPGGen.Server"
-      ],
+      "runtimeArgs": ["run", "--project", "src/RPGGen.Server"],
       "port": 5080,
       "url": "http://127.0.0.1:5080"
     },
     {
       "name": "storybook-fake",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": [
-        "run",
-        "--project",
-        "src/RPGGen.Server",
-        "--",
-        "--urls",
-        "http://127.0.0.1:5081",
-        "--fake"
-      ],
+      "runtimeArgs": ["run", "--project", "src/RPGGen.Server", "--", "--urls", "http://127.0.0.1:5081", "--fake"],
       "port": 5081,
       "url": "http://127.0.0.1:5081"
-    },
-    {
-      "name": "wizard-fake",
-      "runtimeExecutable": "dotnet",
-      "runtimeArgs": [
-        "run",
-        "--project",
-        "I:/Repos/RPGGen/.run/wizard/src/RPGGen.Server",
-        "--",
-        "--urls",
-        "http://127.0.0.1:5082",
-        "--fake",
-        "--stories",
-        "I:/Repos/RPGGen/.run/wizard/.run/fake-stories"
-      ],
-      "port": 5082,
-      "url": "http://127.0.0.1:5082"
     }
   ]
 }
