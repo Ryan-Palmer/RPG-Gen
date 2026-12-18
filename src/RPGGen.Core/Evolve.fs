@@ -26,7 +26,9 @@ let empty: World =
       Weather = ""
       Notebook = DmNotebook.Empty
       Combat = None
-      Dcs = [] }
+      Dcs = []
+      Arc = None
+      Judged = Map.empty }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -80,6 +82,65 @@ let private tags target update (world: World) =
             { location with
                 Tags = update location.Tags })
     | Quest _ -> world // quests carry no tags
+
+// ---------- The story arc (#211): copied in with no checks (Arc.fs checks every change before its event is made) ----------
+
+let private updateArc update (world: World) =
+    { world with
+        Arc = world.Arc |> Option.map update }
+
+let private updateBeat key update (arc: Arc) =
+    { arc with
+        Beats = arc.Beats |> List.map (fun beat -> if beat.Key = key then update beat else beat) }
+
+let private updateAct number update (arc: Arc) =
+    { arc with
+        Acts = arc.Acts |> List.map (fun act -> if act.Number = number then update act else act) }
+
+let private updateCast key update (arc: Arc) =
+    { arc with
+        Cast = arc.Cast |> List.map (fun entry -> if entry.Key = key then update entry else entry) }
+
+/// The arc after an edit, copied in. Arc.fs decides whether the edit is allowed before any event carries it.
+let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
+    match edit with
+    | RecastBeat(key, from, toward) ->
+        arc
+        |> updateBeat key (fun beat ->
+            { beat with
+                Needs = beat.Needs |> List.map (fun need -> if need = from then toward else need)
+                Routes =
+                    beat.Routes
+                    |> List.map (fun route ->
+                        if route.Via = Some from then { route with Via = Some toward } else route) })
+    | ReplaceCast(key, name, role, wants) ->
+        arc
+        |> updateCast key (fun entry ->
+            { entry with
+                Name = name
+                Role = role
+                Wants = wants })
+    | NewFrontOwner(number, owner) ->
+        arc
+        |> updateAct number (fun act ->
+            { act with
+                Front = { act.Front with Owner = owner } })
+    | AddRoute(key, route) ->
+        arc
+        |> updateBeat key (fun beat ->
+            { beat with
+                Routes = beat.Routes @ [ route ] })
+    | RewordBeat(key, what) -> arc |> updateBeat key (fun beat -> { beat with What = what })
+    | MoveBeat(key, number) -> arc |> updateBeat key (fun beat -> { beat with Act = number })
+    | AddBeat beat ->
+        { arc with
+            Beats = arc.Beats @ [ beat ] }
+    | RewordThroughline(throughline, ending) ->
+        { arc with
+            Throughline = throughline
+            Ending = ending }
+    | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true })
+    | AddCast entry -> { arc with Cast = arc.Cast @ [ entry ] }
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -331,14 +392,45 @@ let evolve (world: World) (event: Event) : World =
     | DcsForgotten against ->
         { world with
             Dcs = world.Dcs |> List.filter (fun held -> held.Against <> against) }
+    | ArcDrafted arc -> { world with Arc = Some arc }
+    | ActDetailed(number, beats, cast) ->
+        world
+        |> updateArc (fun arc ->
+            // A beat already in the arc (the act's turning point, drafted with the spine) is replaced by its routed form.
+            let keys = beats |> List.map _.Key
+
+            { (updateAct number (fun act -> { act with Detailed = true }) arc) with
+                Beats = (arc.Beats |> List.filter (fun beat -> not (List.contains beat.Key keys))) @ beats
+                Cast = arc.Cast @ cast })
+    | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))
+    | ActEnded(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))
+    | PlaceJudged(place, safe) ->
+        { world with
+            Judged = world.Judged.Add(place, safe) }
+    | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
+    | BeatOpened(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Opened = Some page }))
+    | BeatPushed(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Pushed = Some page }))
+    | BeatReached(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Reached = Some page }))
+    | BeatGone(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Lost = Some page }))
+    | CastBound(key, entity, page) ->
+        world
+        |> updateArc (
+            updateCast key (fun entry ->
+                { entry with
+                    Bound = Some(entity, page) })
+        )
+    | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
+    | ArcRevised _ -> world
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
 /// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
-/// while it was the latest page), then the DM's notebook as the plot step left it (#30).
+/// while it was the latest page), then the story arc's events of the plot step (#211), then the DM's notebook as the plot
+/// step left it (#30).
 let pageEvents (page: Page) =
     page.Events
     @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+    @ (page.Arced |> Option.defaultValue [])
     @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).

@@ -27,6 +27,8 @@ type Plotter =
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
+        /// The story arc's writer (#211). None: the step moves no arc (fakes and tests that predate it).
+        Arc: ArcStep.ArcWriter option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -45,13 +47,16 @@ let plotter (engine: Engine) : Plotter =
                 use span = Telemetry.span "plot"
                 let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
                 return result |> Result.mapError firstLine
-            } }
+            }
+      Arc = Some(ArcStep.writer engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
     {
-        /// The notebook to record after the page; None when nothing changed.
+        /// The notebook to record after the page; None when nothing changed (and the arc did not move).
         Notebook: DmNotebook option
+        /// The story arc's events of this step (#211): recorded with the notebook, folded before it.
+        Arc: Event list
         /// Why the plotter wrote nothing, when it was asked and failed (it is asked again after the next page).
         Problem: string option
     }
@@ -71,10 +76,13 @@ type PlotStep =
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
         match List.tryLast pages with
-        | None -> return { Notebook = None; Problem = None }
+        | None ->
+            return
+                { Notebook = None
+                  Arc = []
+                  Problem = None }
         | Some last ->
-            let world = Evolve.ofPages pages
-            let before = world.Notebook
+            let before = (Evolve.ofPages pages).Notebook
 
             let ask accepted agent rule question =
                 task {
@@ -87,6 +95,41 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         return raise (OperationCanceledException ct)
                     | _ -> return false
                 }
+
+            // The story arc (#211 §7), before the notebook moves: drafted if missing, binds, judged places, the beat
+            // question, the act's end, lost beats, the current act detailed. Its events go on the last page, so the
+            // notebook's advance and the plotter see them.
+            let withArc (events: Event list) (pages: Page list) =
+                match List.rev pages, events with
+                | _, [] -> pages
+                | last :: earlier, _ ->
+                    List.rev (
+                        { last with
+                            Arced = Some((last.Arced |> Option.defaultValue []) @ events) }
+                        :: earlier
+                    )
+                | [], _ -> pages
+
+            let arcCalls: ArcStep.Calls option =
+                calls.Arc
+                |> Option.map (fun writer ->
+                    { Ask = fun agent rule question -> ask Notebook.yes agent rule question
+                      Writer = writer })
+
+            let! arcBefore, arcProblems =
+                match arcCalls with
+                | Some arcCalls ->
+                    // A fault in the arc is recorded and the step goes on: the notebook still moves (#191).
+                    task {
+                        try
+                            return! ArcStep.before arcCalls pages ct
+                        with error ->
+                            return [], [ $"the arc failed: {error.Message}" ]
+                    }
+                | None -> Threading.Tasks.Task.FromResult([], [])
+
+            let pages = withArc arcBefore pages
+            let world = Evolve.ofPages pages
 
             let! advanced =
                 if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
@@ -142,6 +185,38 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                   Hindered = List.choose id hindered }
                     }
 
+            // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls
+            // for (§8), made by the reviser and kept by Core.
+            let arcAfter, advanced = if calls.Arc.IsSome then ArcStep.after pages advanced else [], advanced
+
+            let pages = withArc arcAfter pages
+
+            let actEnded =
+                arcBefore
+                |> List.tryPick (fun event ->
+                    match event with
+                    | ActBegan(number, _) -> Some(number - 1)
+                    | _ -> None)
+
+            let! revised, reviseProblem =
+                match calls.Arc, List.rev pages with
+                | Some writer, last :: earlier ->
+                    task {
+                        try
+                            return!
+                                ArcStep.revise
+                                    writer
+                                    (List.rev ({ last with Plotted = Some advanced } :: earlier))
+                                    actEnded
+                                    ct
+                        with error ->
+                            return [], Some $"the reviser failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc revised pages
+            let arcEvents = arcBefore @ arcAfter @ revised
+            let world = Evolve.ofPages pages
             let wanted = Notebook.needs advanced
 
             let! planned, problem =
@@ -201,9 +276,12 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         | Error error -> return advanced, Some error
                     }
 
+            let problems = arcProblems @ Option.toList reviseProblem @ Option.toList problem
+
             return
-                { Notebook = (if planned = before then None else Some planned)
-                  Problem = problem }
+                { Notebook = (if planned = before && arcEvents.IsEmpty then None else Some planned)
+                  Arc = arcEvents
+                  Problem = if problems.IsEmpty then None else Some(String.concat "; " problems) }
     }
 
 /// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step

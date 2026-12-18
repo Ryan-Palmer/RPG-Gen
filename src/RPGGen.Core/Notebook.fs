@@ -5,12 +5,6 @@ namespace RPGGen.Core
 /// names repeat the notebook's.
 [<RequireQualifiedAccess>]
 module Plot =
-    /// How fast a clock moves: turn pages per step (Notebook.pagesPerStep).
-    type Pace =
-        | Fast
-        | Steady
-        | Slow
-
     type Clue = { Clue: string; Where: ClueSite }
 
     /// Field order is the reasoning order: the truth, then the ways to it.
@@ -22,7 +16,7 @@ module Plot =
           Owner: OwnerId
           Wants: string
           Steps: string list
-          Pace: Pace }
+          Pace: ClockPace }
 
     type Scene =
         { Question: string
@@ -91,11 +85,11 @@ module Notebook =
     /// the story.
     let pastShown = 3
 
-    let pagesPerStep (pace: Plot.Pace) =
+    let pagesPerStep (pace: ClockPace) =
         match pace with
-        | Plot.Fast -> 2
-        | Plot.Steady -> 3
-        | Plot.Slow -> 5
+        | ClockPace.Fast -> 2
+        | ClockPace.Steady -> 3
+        | ClockPace.Slow -> 5
 
     // ---------- Reading the notebook ----------
 
@@ -338,6 +332,7 @@ module Notebook =
     ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
+    /// - In a safe place (#211 §7) no clock ticks or waits, a long rest there included, and no nudge comes.
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
     /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
@@ -359,12 +354,16 @@ module Notebook =
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
 
-            let nudged = if Pacing.stuckRun pages = nudgeAfter then Some(fullest stopped) else None
+            // In a safe place (#211 §7: a town, an inn, a camp) nothing presses the party: no clock ticks or waits,
+            // and no stall nudge comes.
+            let safe = world.Judged.TryFind world.PartyLocation = Some true
+
+            let nudged = if not safe && Pacing.stuckRun pages = nudgeAfter then Some(fullest stopped) else None
 
             let clocks, notes =
                 stopped
                 |> List.mapi (fun index clock ->
-                    if not (running clock) then
+                    if not (running clock) || safe then
                         clock, None
                     elif nudged = Some(Some index) then
                         let step, after = tick clock

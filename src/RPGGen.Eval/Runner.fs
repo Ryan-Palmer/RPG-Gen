@@ -135,7 +135,9 @@ let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
 /// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
 /// slice (hidden exits, facts, lore, the notebook).
 let botPrompt (pages: Page list) =
-    let world = pages |> List.fold (fun world page -> Evolve.fold world page.Events) Evolve.empty
+    let world =
+        pages |> List.fold (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+
     let named ids = ids |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
 
     let people =
@@ -269,6 +271,7 @@ let playOne
                             List.rev (
                                 { last with
                                     Plotted = step.Notebook |> Option.orElse last.Plotted
+                                    Arced = (if step.Arc.IsEmpty then last.Arced else Some step.Arc)
                                     Timings = last.Timings.Add("plot", seconds) }
                                 :: earlier
                             )
@@ -328,36 +331,41 @@ let playOne
                 |> TaskSeq.foldAsync
                     (fun (progress: Progress) index ->
                         task {
-                            match! inputFor progress.Pages index with
-                            | Error error ->
-                                log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
+                            // A closed book takes no more turns (#211 §6): the story ends early, with no failure.
+                            if StoryArc.closed (Evolve.ofPages progress.Pages) then
+                                return progress
+                            else
 
-                                return
-                                    { progress with
-                                        Failures = progress.Failures + 1 }
-                            | Ok input ->
-                                let! outcome, retried = turn progress.Pages input
-
-                                let progress =
-                                    if retried then
-                                        { progress with
-                                            Retries = progress.Retries + 1 }
-                                    else
-                                        progress
-
-                                match outcome with
-                                | Ok page ->
-                                    let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
-                                    log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-                                    let! pages = chronicled (progress.Pages @ [ page ])
-                                    let! pages = plotted pages
-                                    return { progress with Pages = pages }
+                                match! inputFor progress.Pages index with
                                 | Error error ->
-                                    log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+                                    log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
 
                                     return
                                         { progress with
                                             Failures = progress.Failures + 1 }
+                                | Ok input ->
+                                    let! outcome, retried = turn progress.Pages input
+
+                                    let progress =
+                                        if retried then
+                                            { progress with
+                                                Retries = progress.Retries + 1 }
+                                        else
+                                            progress
+
+                                    match outcome with
+                                    | Ok page ->
+                                        let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
+                                        log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
+                                        let! pages = chronicled (progress.Pages @ [ page ])
+                                        let! pages = plotted pages
+                                        return { progress with Pages = pages }
+                                    | Error error ->
+                                        log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
+
+                                        return
+                                            { progress with
+                                                Failures = progress.Failures + 1 }
                         })
                     { Pages = opened
                       Failures = 0
@@ -394,11 +402,26 @@ type Arm =
         Notebook: bool
         /// The story difficulty every story is played at (#154): None unless `--difficulty` is given.
         Difficulty: StoryDifficulty option
+        /// Turns each player-bot story plays (`--turns`, #211: a smoke run long enough for an act to end); None: the
+        /// scenario's own. Scripted scenarios keep their script.
+        Turns: int option
+        /// The first seed played (`--from-seed`, default 1): seeds run from it, `seeds` of them.
+        FirstSeed: int
     }
+
+/// A scenario with the arm's turn count, for a player-bot.
+let withTurns (turns: int option) (scenario: Scenario) =
+    match turns, scenario.Player with
+    | Some count, Bot(persona, _) ->
+        { scenario with
+            Player = Bot(persona, count) }
+    | _ -> scenario
 
 let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
     task {
-        let scenarios = loadScenarios (Path.Combine(root, "evals", "scenarios", set))
+        let scenarios =
+            loadScenarios (Path.Combine(root, "evals", "scenarios", set)) |> List.map (withTurns arm.Turns)
+
         use http = Cassette.httpClient Cassette.Live
 
         let engine =
@@ -440,7 +463,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         let! played =
             TaskSeq.ofList
                 [ for scenario in scenarios do
-                      for seed in 1..seeds -> scenario, seed ]
+                      for seed in arm.FirstSeed .. arm.FirstSeed + seeds - 1 -> scenario, seed ]
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"

@@ -95,8 +95,13 @@ let commands =
       spec
           [ "run" ]
           [ "<set>" ]
-          [ "--seeds", Count; label; "--no-notebook", Switch; "--difficulty", Text ]
-          "[--seeds N] [--label L] [--no-notebook] [--difficulty gentle|normal|hard]"
+          [ "--seeds", Count
+            label
+            "--no-notebook", Switch
+            "--difficulty", Text
+            "--turns", Count
+            "--from-seed", Count ]
+          "[--seeds N] [--label L] [--no-notebook] [--difficulty gentle|normal|hard] [--turns N] [--from-seed N]"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""

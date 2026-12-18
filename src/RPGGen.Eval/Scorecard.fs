@@ -89,6 +89,31 @@ let threads (metrics: Metrics.StoryMetrics list) =
        Callbacks = total _.Threads.Callbacks
        LongestUnlinkedRun = metrics |> List.map _.Threads.LongestUnlinkedRun |> List.fold max 0 |}
 
+/// The story arc (#211; docs/evals.md "The story arc"): information only; all 0 without an arc.
+let arc (metrics: Metrics.StoryMetrics list) =
+    let total (count: Metrics.StoryMetrics -> int) = metrics |> List.sumBy count
+    let revisions = metrics |> List.collect _.Arc.Revisions
+
+    {| Arcs = total _.Arc.Arcs
+       ActsEnded = total _.Arc.ActsEnded
+       ActEnds = metrics |> List.map _.Arc.ActEnds
+       BeatsReached = total _.Arc.BeatsReached
+       BeatsLost = total _.Arc.BeatsLost
+       BeatsOpened = total _.Arc.BeatsOpened
+       CastDue = total _.Arc.CastDue
+       CastBound = total _.Arc.CastBound
+       NearMisses = metrics |> List.collect _.Arc.NearMisses
+       Pushes = total _.Arc.Pushes
+       Revisions = revisions |> List.countBy fst
+       MeanEdits = if revisions.IsEmpty then 0.0 else revisions |> List.averageBy (snd >> float)
+       ThroughlineMidAct = total _.Arc.ThroughlineMidAct
+       PlacesJudged = total _.Arc.PlacesJudged
+       PlacesSafe = total _.Arc.PlacesSafe
+       SafePages = total _.Arc.SafePages
+       ArcLeaks = ratio (total _.Arc.ArcLeakPages) (total _.Pages)
+       ArcLeakPages = metrics |> List.map _.Arc.ArcLeaks
+       Closed = total _.Arc.Closed |}
+
 /// Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
 let sticky (metrics: Metrics.StoryMetrics list) =
     let total (count: Metrics.StoryMetrics -> int) = metrics |> List.sumBy count
@@ -245,6 +270,7 @@ let overall (runs: StoryRun list) =
        StallNoNews = ratio (total _.Stalls.NoNewsPages) (total _.Pages)
        StallRepeated = ratio (total _.Stalls.RepeatedPages) (total _.Pages)
        StuckPages = ratio (total _.Stalls.StuckPages) (total _.Pages)
+       SafeStuckPages = total _.Stalls.SafeStuckPages
        Stalls = total _.Stalls.Runs.Length
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
@@ -255,6 +281,7 @@ let overall (runs: StoryRun list) =
        Notebook = notebook metrics
        Sticky = sticky metrics
        Threads = threads metrics
+       Arc = arc metrics
        Soak = soak metrics
        UnknownNames = ratio (total _.UnknownNamePages) (total _.Pages)
        UnknownNameSamples = metrics |> List.collect _.UnknownNames |> commonSamples

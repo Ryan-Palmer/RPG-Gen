@@ -27,7 +27,7 @@ let private plan: Plot.Plan =
             Owner = OwnerId "old-tam"
             Wants = "planned-wants"
             Steps = [ "planned-step-one"; "planned-step-two" ]
-            Pace = Plot.Fast } ]
+            Pace = ClockPace.Fast } ]
       Scene =
         { Question = "planned-question?"
           Endings = [ "planned-ending" ] } }
@@ -55,7 +55,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Scene =
             fun prompt _ ->
                 asked.Enqueue("scene", prompt)
-                Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene))) } }
+                Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
+          Arc = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -373,7 +374,8 @@ let tests =
               let throwing: PlotStep.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"
                     Plan = fun _ _ _ -> failwith "connection refused"
-                    Scene = fun _ _ -> failwith "connection refused" }
+                    Scene = fun _ _ -> failwith "connection refused"
+                    Arc = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
@@ -434,7 +436,7 @@ let tests =
 
               let read = Expect.wantOk (Json.deserialize<Plot.Plan> reply) "reads"
               Expect.equal read.Clocks[0].Owner (OwnerId "nobody") "the owner"
-              Expect.equal read.Clocks[0].Pace Plot.Steady "the pace"
+              Expect.equal read.Clocks[0].Pace ClockPace.Steady "the pace"
               Expect.equal read.Secrets[0].Clues[0].Where (AtPlace mill) "a site"
               Expect.equal read.Secrets[0].Clues[1].Where (Anywhere "a rumour") "another"
           } ]

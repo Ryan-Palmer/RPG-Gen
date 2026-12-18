@@ -59,6 +59,8 @@ let suggestions
                         // The tale has ended (#126): no move is left to suggest, so no model call.
                         | Ok story when RPGGen.Core.World.partyDead story.World ->
                             return! problem 409 tellEnded next ctx
+                        | Ok story when RPGGen.Core.StoryArc.closed story.World ->
+                            return! problem 409 tellClosed next ctx
                         | Ok story ->
                             match! backend.Suggest (prompt (StoryView.ofStory story)) ctx.RequestAborted with
                             | Ok moves ->

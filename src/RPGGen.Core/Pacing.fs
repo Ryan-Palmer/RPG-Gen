@@ -112,6 +112,19 @@ let substantive (event: Event) =
     | FeatureEnded _
     | DcSet _
     | DcsForgotten _
+    | ArcDrafted _
+    | ActDetailed _
+    | ActBegan _
+    | ActEnded _
+    | PlaceJudged _
+    | BookClosed _
+    | BeatOpened _
+    | BeatPushed _
+    | BeatReached _
+    | BeatGone _
+    | CastBound _
+    | ArcEdited _
+    | ArcRevised _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
@@ -181,8 +194,18 @@ let worldsOf (pages: Page list) =
     |> List.tail
 
 /// How many stuck turn pages in a row the story ends with (0 when the last page is not stuck, or is a round page).
+/// A page in a place judged safe (#211 §7) neither adds to the run nor breaks it: lingering there is the player's
+/// choice.
 let stuckRun (pages: Page list) =
-    turnFlags pages (worldsOf pages)
-    |> List.rev
-    |> List.takeWhile (Option.exists _.Stuck)
-    |> List.length
+    let worlds = worldsOf pages
+    let safe (world: World) = world.Judged.TryFind world.PartyLocation = Some true
+
+    match worlds with
+    | [] -> 0
+    | _ :: later ->
+        List.zip (turnFlags pages worlds) later
+        |> List.filter (fun (_, world) -> not (safe world))
+        |> List.map fst
+        |> List.rev
+        |> List.takeWhile (Option.exists _.Stuck)
+        |> List.length

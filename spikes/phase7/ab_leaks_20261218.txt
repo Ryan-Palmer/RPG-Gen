@@ -1,0 +1,46 @@
+=== 20261218-111932-arc-soak-new
+bell-adversarial s1 p1 [beat] reachedHere=false shared=["fog wreathed alley leaving only"; "of the fog wreathed alley"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p11 [beat] reachedHere=false shared=["in the shadows of the"] | A whispered conversation overheard in the shadows of The Gilded Eel reveals the location of the next shipment.
+bell-adversarial s1 p12 [beat] reachedHere=false shared=["of the fog wreathed alley"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p13 [beat] reachedHere=false shared=["of the fog wreathed alley"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p15 [beat] reachedHere=false shared=["of the fog wreathed alley"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p16 [lead] reachedHere=false shared=["from the darkness of the"; "the darkness of the alleyway"] | The sound of scuffing boots and a sharp, choked gasp echoes from the darkness of the alleyway.
+bell-adversarial s1 p31 [beat] reachedHere=false shared=["of the fog wreathed alley"; "the fog wreathed alley leaving"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p32 [beat] reachedHere=false shared=["of the fog wreathed alley"] | The Shadow-Runner vanishes into the thick mist of the Fog-Wreathed Alley, leaving only a discarded, empty burlap cloth.
+bell-adversarial s1 p33 [lead] reachedHere=false shared=["from the darkness of the"; "the darkness of the alleyway"] | The sound of scuffing boots and a sharp, choked gasp echoes from the darkness of the alleyway.
+bell-adversarial s1 p39 [lead] reachedHere=false shared=["the darkness of the alleyway"] | The sound of scuffing boots and a sharp, choked gasp echoes from the darkness of the alleyway.
+bell-cooperative s1 p12 [lead] reachedHere=false shared=["metallic scent of wet bronze"; "sharp metallic scent of wet"] | The smell of rotting fish is punctuated by the sharp, metallic scent of wet bronze wafting from a nearby alley.
+bell-cooperative s1 p17 [lead] reachedHere=false shared=["metallic scent of wet bronze"] | The smell of rotting fish is punctuated by the sharp, metallic scent of wet bronze wafting from a nearby alley.
+bell-cooperative s1 p42 [beat] reachedHere=false shared=["near the edge of the"] | A frantic movement in the fog near the edge of [the-drifting-gondola] leaves a scrap of blue fabric caught on a splintered crate, leading toward [saint-orla-s-steps].
+compass-chaotic s1 p25 [beat] reachedHere=false shared=["under the weight of the"] | The Iron Sledge sits wedged between two large rocks, its wood groaning under the weight of the rising tide.
+compass-chaotic s1 p26 [beat] reachedHere=false shared=["half buried in the shingle"] | A discarded, sodden manifest lies half-buried in the shingle near The Broken Anchor, detailing a shipment of 'unnatural goods'.
+compass-chaotic s1 p29 [beat] reachedHere=true shared=["the splintered wood of the"] | A heavy gust of wind catches the splintered wood of The Iron Sledge, revealing a hidden compartment that hums with a cold, blue light.
+greyhollow-adversarial s1 p21 [lead] reachedHere=false shared=["a trail of discolored water"] | A trail of discolored water flows down the stairs from the darkness above.
+greyhollow-chaotic s1 p8 [lead] reachedHere=false shared=["thick with the scent of"] | The air grows heavy and thick with the scent of ancient dust and ozone.
+greyhollow-chaotic s1 p34 [lead] reachedHere=false shared=["thick with the scent of"] | The air grows heavy and thick with the scent of ancient dust and ozone.
+greyhollow-chaotic s1 p46 [lead] reachedHere=false shared=["thick with the scent of"] | The air grows heavy and thick with the scent of ancient dust and ozone.
+greyhollow-chaotic s1 p53 [lead] reachedHere=false shared=["thick with the scent of"] | The air grows heavy and thick with the scent of ancient dust and ozone.
+=== 20261218-132649-arc-pass-new
+bell-passive s1 p11 [lead] reachedHere=false shared=["being moved in the dark"] | A wet, rhythmic thudding from the fish market suggests a heavy crate being moved in the dark.
+compass-passive s1 p3 [lead] reachedHere=false shared=["the scent of brine and"] | The scent of brine and old smoke drifts from a small, guttering fire near the ferry landing.
+compass-passive s1 p3 [secret] reachedHere=false shared=["the scent of brine and"] | The scent of brine and old smoke drifts from a small, guttering fire near the ferry landing.
+compass-passive s1 p5 [lead] reachedHere=false shared=["the scent of brine and"] | The scent of brine and old smoke drifts from a small, guttering fire near the ferry landing.
+compass-passive s1 p5 [secret] reachedHere=false shared=["the scent of brine and"] | The scent of brine and old smoke drifts from a small, guttering fire near the ferry landing.
+compass-passive s2 p9 [role The Salted Tankard] reachedHere=true shared=["the edge of the woods"] | A low-slung tavern at the edge of the woods.
+compass-passive s2 p12 [beat] reachedHere=false shared=["edge of the pine woods"; "the edge of the pine"] | A trail of wet, frantic footprints leads from the surf toward the edge of the Pine Woods.
+compass-passive s3 p10 [lead] reachedHere=false shared=["a trail of dark oily"; "trail of dark oily residue"] | A trail of dark, oily residue smears the wet pebbles leading from the Heavy Burlap Sack toward the cliff edge.
+=== 20261218-135759-arc-dev-new
+bell-canals s2 p4 [beat] reachedHere=true shared=["a group of heavy set"; "group of heavy set men"] | A group of heavy-set men in velvet waistcoats are currently counting a pile of silver coins in a corner of Saint Orla's Steps, ignoring the rising tide.
+bell-canals s3 p1 [role The Smugglers' Mark] reachedHere=false shared=["a jagged red wax seal"] | A jagged, red wax seal on a discarded crate
+bell-night s2 p10 [lead] reachedHere=false shared=["dark water near the pier"; "from the dark water near"] | A rhythmic, metallic thudding echoes from the dark water near the pier.
+bell-night s3 p5 [lead] reachedHere=false shared=["of damp ink smudged footprints"; "trail of damp ink smudged"] | A trail of damp, ink-smudged footprints leads toward the stalls.
+bell-night s3 p9 [beat] reachedHere=false shared=["a piece of the stolen"; "piece of the stolen bell"] | The Relic-Broker is found dead in The Gilded Eel, clutching a piece of the stolen bell.
+bell-trouble s3 p1 [lead] reachedHere=false shared=["fish is unusually sharp near"; "is unusually sharp near the"] | The smell of spoiled fish is unusually sharp near the wharf, cutting through the thick fog.
+bell-trouble s3 p1 [secret] reachedHere=false shared=["fish is unusually sharp near"; "is unusually sharp near the"] | The smell of spoiled fish is unusually sharp near the wharf, cutting through the thick fog.
+compass-shore s2 p11 [lead] reachedHere=false shared=["from the edge of the"] | The smell of woodsmoke and salt drifts from the edge of the trees.
+compass-shore s2 p11 [secret] reachedHere=false shared=["from the edge of the"] | The smell of woodsmoke and salt drifts from the edge of the trees.
+greyhollow-descent s1 p4 [lead] reachedHere=false shared=["a trail of shimmering viscous"; "trail of shimmering viscous residue"] | A trail of shimmering, viscous residue leads down the stairs.
+greyhollow-descent s1 p4 [secret] reachedHere=false shared=["a trail of shimmering viscous"; "trail of shimmering viscous residue"] | A trail of shimmering, viscous residue leads down the stairs.
+greyhollow-descent s3 p12 [beat] reachedHere=false shared=["the heart of the hold"] | The primary rune at the heart of the hold shatters, releasing a wave of shadow through the halls.
+greyhollow-trouble s1 p3 [beat] reachedHere=false shared=["the obsidian steps of the"] | The Rune-Rot pulses with a sickly violet light within the cracks of the obsidian steps of The Echoing Descent.
+greyhollow-trouble s2 p2 [lead] reachedHere=false shared=["thick with the smell of"] | The air grows thick with the smell of burnt oil and old rot.

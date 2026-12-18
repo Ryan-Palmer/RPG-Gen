@@ -75,3 +75,26 @@ type Event =
     | DcSet of SetDc
     /// The obstacle changed (Obstacles.forgotten decides when): every DC set on it is dropped.
     | DcsForgotten of against: Obstacle
+    // The story arc (#211, docs/design/story-arc.md §4). Small typed edits, each checked by Arc.fs before it is made.
+    /// Once, among the opening page's own events (or after the first turn page of a story begun without one).
+    | ArcDrafted of Arc
+    | ActDetailed of act: int * beats: Beat list * cast: CastEntry list
+    | ActBegan of act: int * page: int
+    /// Only when its turning point is reached.
+    | ActEnded of act: int * page: int
+    /// The safe-place question's answer for a place, or the arc writer's choice for its own (§7).
+    | PlaceJudged of place: LocationId * safe: bool
+    /// After the last act's turning point and the closing page (§6).
+    | BookClosed of page: int
+    /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.
+    | BeatOpened of beat: BeatKey * page: int
+    /// The push brought the aim to the party (§7): its line no longer waits for its cast.
+    | BeatPushed of beat: BeatKey * page: int
+    | BeatReached of beat: BeatKey * page: int
+    /// A needed cast entry died or was destroyed: the beat stays as history.
+    | BeatGone of beat: BeatKey * page: int
+    | CastBound of cast: CastKey * entity: EntityRef * page: int
+    | ArcEdited of edit: ArcEdit * cause: Revision
+    /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
+    /// answered and the gap between revisions starts.
+    | ArcRevised of cause: Revision * page: int

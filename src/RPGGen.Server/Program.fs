@@ -335,6 +335,8 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         // The tale is over when every player character is dead (#126): no new page, no model call.
                         // Tear-out and fork are not refused, so the reader can go back.
                         | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
+                        // The book closed after the story's ending (#211 §6): no more turns.
+                        | Ok story when StoryArc.closed story.World -> return! problem 409 tellClosed next ctx
                         | Ok story ->
                             let watched = screenWanted ctx
 

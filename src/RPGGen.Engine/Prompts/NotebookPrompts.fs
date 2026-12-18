@@ -123,6 +123,8 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
           yield ""
           yield "YOUR NOTEBOOK:"
           yield notebookText world
+          // The story arc's direction (#211 §7): nothing without an arc.
+          yield! ArcPrompts.plotLines world pages
           yield ""
           yield "WRITE NOW:"
           yield! asks ]
@@ -212,7 +214,10 @@ let notebookNote (world: World) (pages: Page list) =
     let notebook = world.Notebook
     let number = pages.Length
 
-    if world.Combat.IsSome || Notebook.isEmpty notebook then
+    // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
+    let arcLines = ArcPrompts.noteLines world
+
+    if world.Combat.IsSome || (Notebook.isEmpty notebook && arcLines.IsEmpty) then
         ""
     else
         let sceneLines =
@@ -263,7 +268,7 @@ let notebookNote (world: World) (pages: Page list) =
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ clues @ earned @ wants with
+        match sceneLines @ pending @ clues @ earned @ wants @ arcLines with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"

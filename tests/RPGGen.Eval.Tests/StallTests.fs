@@ -20,6 +20,7 @@ let private page number events narration : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -74,6 +75,17 @@ let tests =
               Expect.equal stalls.StuckPages 3 "stuck"
               Expect.equal stalls.Runs [ 3 ] "one stall of three"
               Expect.equal stalls.LongestRun 3 "longest"
+          }
+
+          test "stuck pages in a place judged safe are reported apart and neither add to a run nor break it (#211)" {
+              let opened = Evolve.ofPages [ opening.Value ]
+              let safe = [ PlaceJudged(opened.PartyLocation, true) ], loop
+              let unsafe = [ PlaceJudged(opened.PartyLocation, false) ], loop
+              // Page 1 tells it first; 2 is stuck outside; 3 and 4 stuck in safety; 5 and 6 stuck outside again.
+              let stalls = (metricsOf [ [], loop; [], loop; safe; [], loop; unsafe; [], loop ]).Stalls
+              Expect.equal stalls.StuckPages 3 "outside: pages 2, 5 and 6"
+              Expect.equal stalls.SafeStuckPages 2 "pages 3 and 4"
+              Expect.equal stalls.Runs [ 3 ] "one stall across the safe pages"
           }
 
           test "two stuck pages are not a stall" {

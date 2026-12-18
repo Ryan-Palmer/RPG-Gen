@@ -158,7 +158,11 @@ type AsideLine = { Number: int; Aside: Aside }
 type ChronicleLine = { Number: int; Chronicle: Chronicle }
 
 /// The DM's notebook after page `Number` (#30), recorded in notebook.jsonl by the plot step. Never the players'.
-type NotebookLine = { Number: int; Notebook: DmNotebook }
+/// The plot step's line: the notebook it left, and the story arc's events of the step (#211; missing = None).
+type NotebookLine =
+    { Number: int
+      Notebook: DmNotebook
+      Arc: Event list option }
 
 /// Write a file that must not exist yet (FileMode.CreateNew, so of two racing writers only one succeeds).
 let private writeNew (path: string) (text: string) =
@@ -402,7 +406,27 @@ let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
 /// flushed to disk (appendLine). It folds after that page's events and asides (Evolve.pageEvents). The caller holds the
 /// story's pen, so no page is written or torn out meanwhile. The error names no path.
 let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
-    appendRecord notebookPath root id { Number = number; Notebook = notebook } "the notebook could not be recorded"
+    appendRecord
+        notebookPath
+        root
+        id
+        { Number = number
+          Notebook = notebook
+          Arc = None }
+        "the notebook could not be recorded"
+
+/// Record the plot step after page `number` with the story arc's events of the step (#211, docs/design/story-arc.md
+/// §9): one line in notebook.jsonl, as `appendNotebook`. They fold after the page's events and asides, before the
+/// notebook (Evolve.pageEvents), so a torn-out page takes them with it.
+let appendPlot root (id: string) (number: int) (notebook: DmNotebook) (arc: Event list) =
+    appendRecord
+        notebookPath
+        root
+        id
+        { Number = number
+          Notebook = notebook
+          Arc = (if arc.IsEmpty then None else Some arc) }
+        "the notebook could not be recorded"
 
 /// The notebook.jsonl lines that read as notebooks, in order. A torn line (a write cut short) is skipped: the notebook
 /// stays as the line before left it, and the next plot step moves it on from there. No file: none.
@@ -410,12 +434,15 @@ let private recordedNotebooks root (id: string) = recorded<NotebookLine>(noteboo
 
 /// Each page with the latest notebook recorded after it; a line with no page is ignored.
 let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
-    let latest = lines |> List.map (fun line -> line.Number, line.Notebook) |> Map.ofList
+    let latest = lines |> List.map (fun line -> line.Number, line) |> Map.ofList
 
     pages
     |> List.map (fun page ->
         match latest.TryFind page.Number with
-        | Some notebook -> { page with Plotted = Some notebook }
+        | Some line ->
+            { page with
+                Plotted = Some line.Notebook
+                Arced = line.Arc }
         | None -> page)
 
 /// One span of a page's run (#212, docs/design/dm-screen.md): a stage or a model call, recorded in calls.jsonl by the

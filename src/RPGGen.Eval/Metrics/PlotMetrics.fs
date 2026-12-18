@@ -12,7 +12,10 @@ type Stalls =
         SamePlacePages: int // the party is where it was before the page
         NoNewsPages: int // no substantive event
         RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-        StuckPages: int // all three
+        StuckPages: int // all three, outside places judged safe (#211 §7)
+        /// Stuck pages that ended in a place judged safe (#211): lingering there is the player's choice, so they are
+        /// reported apart and never counted in `StuckPages` or a run.
+        SafeStuckPages: int
         Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
         LongestRun: int // the longest run of consecutive stuck turn pages, any length
         /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
@@ -138,6 +141,11 @@ let stalls (pages: Page list) (worlds: World list) =
                   && not (pages[index].Events |> List.exists substantive)
                   && not (pages[index].Events |> List.exists (cost worlds[index - 1].Party)) ]
 
+    // A turn page that ended in a place judged safe (#211 §7). The judgement is on the plot step's line (`Arced`), so it
+    // is read from every page's events, not only the page's own.
+    let judged = Pacing.worldsOf pages
+    let safe index = StoryArc.isSafe judged[index]
+
     // Per turn page: same place, no news, repeated prose. None for round pages (they end a run).
     let flags =
         [ for index in 1 .. pages.Length - 1 ->
@@ -152,16 +160,27 @@ let stalls (pages: Page list) (worlds: World list) =
 
     let turns = flags |> List.choose id
     let count test = turns |> List.filter test |> List.length
+    let stuck (same, quiet, repeated) = same && quiet && repeated
 
+    let safeStuck =
+        flags
+        |> List.indexed
+        |> List.filter (fun (offset, flag) -> safe (offset + 1) && flag |> Option.exists stuck)
+        |> List.length
+
+    // Safe pages neither add to a run nor break it.
     let runs =
         flags
-        |> List.map (Option.map (fun (same, quiet, repeated) -> same && quiet && repeated))
+        |> List.indexed
+        |> List.filter (fun (offset, _) -> not (safe (offset + 1)))
+        |> List.map (snd >> Option.map stuck)
         |> stuckRuns
 
     { SamePlacePages = count (fun (same, _, _) -> same)
       NoNewsPages = count (fun (_, quiet, _) -> quiet)
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
-      StuckPages = count (fun (same, quiet, repeated) -> same && quiet && repeated)
+      StuckPages = count stuck - safeStuck
+      SafeStuckPages = safeStuck
       Runs = runs |> List.filter (fun length -> length >= stallLength)
       LongestRun = if runs.IsEmpty then 0 else List.max runs
       FailedPages = failed.Length
@@ -494,3 +513,162 @@ let threadMarksSkipping (skip: Page -> bool) (pages: Page list) (worlds: World l
 /// The thread counts with every page counting (no safe-place data in today's runs).
 let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
     threadMarksSkipping (fun _ -> false) pages worlds
+
+// ---------- The story arc (#211; docs/evals.md "The story arc") ----------
+
+/// The story arc over a story (#211, docs/design/story-arc.md §11), from the arc events on its pages. Counts, so
+/// stories pool by summing. All 0 in a story played without an arc.
+type ArcMarks =
+    {
+        /// 1 when the story has an arc.
+        Arcs: int
+        ActsEnded: int
+        /// For each ended act, the turn pages played when it ended (counted from the opening).
+        ActEnds: int list
+        BeatsReached: int
+        BeatsLost: int
+        BeatsOpened: int
+        /// Cast entries ever due (the aim's route sites or needs, unbound), and of them, the ones bound.
+        CastDue: int
+        CastBound: int
+        /// Things a page made whose name shares a word with a due entry's name but not every word ("Oriel the
+        /// Fence" for "Oriel"): bind misses, for the bind rate.
+        NearMisses: string list
+        /// Beats the push brought to the party (`BeatPushed`: drift of twice `driftAfter`, or an opened beat that waited
+        /// `openWait` pages for its cast).
+        Pushes: int
+        /// Each revision: its trigger's name and the edits kept.
+        Revisions: (string * int) list
+        /// Throughline rewordings outside an act break (0 by construction).
+        ThroughlineMidAct: int
+        PlacesJudged: int
+        PlacesSafe: int
+        /// Turn pages that ended with the party in a place judged safe.
+        SafePages: int
+        /// Turn pages whose narration shares a 5-word run with an unreached beat (its event or its lead) or an
+        /// unbound cast entry's role, as the arc stood before the page.
+        ArcLeakPages: int
+        ArcLeaks: int list
+        /// 1 when the book closed.
+        Closed: int
+    }
+
+let private revisionName (cause: Revision) =
+    match cause with
+    | BeatLost _ -> "beat lost"
+    | FrontStopped _ -> "front stopped"
+    | FrontFilled _ -> "front filled"
+    | Drift _ -> "drift"
+    | ActBreak _ -> "act break"
+
+/// The arc marks over `pages` (the opening first); `worlds[index]` is the world after page `index`.
+/// `worlds` is ignored: the arc's events are on each page's `Arced` (the plot step's line), which a world of the page's
+/// own events does not hold; the marks fold every page's events (Pacing.worldsOf).
+let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
+    let worlds = Pacing.worldsOf pages
+    let indexed = List.zip pages worlds
+    let arcEvents = pages |> List.collect StoryArc.eventsOf
+    let final = List.tryLast worlds |> Option.bind _.Arc
+    let isTurn (page: Page) = page.Number > 0 && page.Round.IsNone
+
+    let count (wanted: Event -> bool) = arcEvents |> List.filter wanted |> List.length
+
+    // The turn pages played by each page.
+    let turnsBy =
+        pages |> List.scan (fun turns page -> if isTurn page then turns + 1 else turns) 0 |> List.tail
+
+    let actEnds =
+        List.zip pages turnsBy
+        |> List.collect (fun (page, turns) ->
+            StoryArc.eventsOf page
+            |> List.choose (fun event ->
+                match event with
+                | ActEnded _ -> Some turns
+                | _ -> None))
+
+    // The world before each page.
+    let before = Evolve.empty :: worlds |> List.truncate pages.Length
+
+    let dueKeys = worlds |> List.collect (StoryArc.due >> List.map _.Key) |> List.distinct
+
+    let nearMisses =
+        List.zip pages before
+        |> List.collect (fun (page, world) ->
+            let due = StoryArc.due world
+
+            page.Events
+            |> List.choose (fun event ->
+                match event with
+                | CharacterCreated character -> Some character.Name
+                | LocationCreated location -> Some location.Name
+                | ItemCreated item -> Some item.Name
+                | _ -> None)
+            |> List.collect (fun name ->
+                let words = StoryArc.nameWords name |> Set.ofList |> Set.filter (Pacing.stopWords.Contains >> not)
+
+                due
+                |> List.filter (fun entry ->
+                    not (StoryArc.sameName entry.Name name)
+                    && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
+                |> List.map (fun entry -> $"p{page.Number}: {name} for {entry.Name}")))
+
+    let pushes = count _.IsBeatPushed
+
+    let revisions =
+        pages
+        |> List.collect (fun page ->
+            StoryArc.eventsOf page
+            |> List.choose (fun event ->
+                match event with
+                | ArcEdited(_, cause) -> Some(page.Number, cause)
+                | _ -> None)
+            |> List.countBy id
+            |> List.map (fun ((_, cause), edits) -> revisionName cause, edits))
+
+    let leakPages =
+        List.zip pages before
+        |> List.filter (fun (page, _) -> isTurn page)
+        |> List.choose (fun (page, world) ->
+            match world.Arc with
+            | None -> None
+            | Some arc ->
+                let hidden =
+                    (arc.Beats
+                     |> List.filter (fun beat -> beat.Reached.IsNone)
+                     |> List.collect (fun beat -> [ beat.What; beat.Lead ]))
+                    @ (arc.Cast |> List.filter (fun entry -> entry.Bound.IsNone) |> List.map _.Role)
+
+                if hidden |> List.exists (fun line -> leaks line page.Narration) then Some page.Number else None)
+
+    let judged = List.tryLast worlds |> Option.map _.Judged |> Option.defaultValue Map.empty
+
+    { Arcs = if final.IsSome then 1 else 0
+      ActsEnded = actEnds.Length
+      ActEnds = actEnds
+      BeatsReached = count _.IsBeatReached
+      BeatsLost = count _.IsBeatGone
+      BeatsOpened = count _.IsBeatOpened
+      CastDue = dueKeys.Length
+      CastBound =
+        match final with
+        | Some arc ->
+            arc.Cast
+            |> List.filter (fun entry -> List.contains entry.Key dueKeys && entry.Bound.IsSome)
+            |> List.length
+        | None -> 0
+      NearMisses = nearMisses
+      Pushes = pushes
+      Revisions = revisions
+      ThroughlineMidAct =
+        arcEvents
+        |> List.filter (fun event ->
+            match event with
+            | ArcEdited(RewordThroughline _, cause) -> not cause.IsActBreak
+            | _ -> false)
+        |> List.length
+      PlacesJudged = judged.Count
+      PlacesSafe = judged |> Map.filter (fun _ safe -> safe) |> Map.count
+      SafePages = indexed |> List.filter (fun (page, world) -> isTurn page && StoryArc.isSafe world) |> List.length
+      ArcLeakPages = leakPages.Length
+      ArcLeaks = leakPages
+      Closed = if final |> Option.exists _.Closed.IsSome then 1 else 0 }

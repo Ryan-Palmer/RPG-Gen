@@ -21,6 +21,7 @@ let private page number events : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None

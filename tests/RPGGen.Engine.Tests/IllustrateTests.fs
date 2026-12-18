@@ -61,6 +61,7 @@ let pageOf number events shot : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None

@@ -476,6 +476,9 @@ changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
   `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
 - **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
   (`Metrics.stallLength`); any page that is not stuck ends it.
+- **Safe places** (#211 §7, 17 Dec): a turn page that ends in a place judged safe is never a stuck page and neither
+  adds to a run nor breaks it; such pages are reported as `SafeStuckPages`. `LongestUnlinkedRun` skips them the
+  same way. Stories with no judged places (every run before #211) are unchanged.
 - **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
   meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
   (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates
@@ -581,6 +584,19 @@ notebook off has only quest threads.
   `threadMarksSkipping` takes a page predicate for pages that do not count: they neither extend nor break a run
   (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
   `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
+
+### The story arc (#211; docs/design/story-arc.md §11; written 17 Dec, before any run with an arc; reported, the marks are §11's)
+
+`PlotMetrics.arcMarks`, from the arc events on the pages (`StoryArc.eventsOf`), all 0 in a story with no arc:
+arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
+unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
+word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
+rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
+trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
+construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
+(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event or lead, or an
+unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
+was given is expected to show).
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
@@ -710,7 +726,7 @@ Each question is asked twice (true choice as A then B; YES or NO first), tempera
 lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
 
 The long set (`evals/scenarios/long/`, frozen 10 Dec): `bell-long`, `compass-long`, `greyhollow-long`, the
-cooperative player-bot for 24 turns each (`RPGGen.Eval run long --seeds 2 --label <name>`: 6 stories, 144 turns).
+cooperative player-bot for 24 turns each (`RPGGen.Eval run long --seeds 2 --label <name>`: 6 stories, 144 turns). `run <set> --turns N` plays every player-bot story for N turns instead (#211: a smoke run long enough for an act to end; scripted stories keep their script). `--from-seed N` starts the seeds at N (default 1), so one new seed is `--seeds 1 --from-seed 2`.
 
 Pass mark for a memory change (written before any run): on the same stories, the quiz from page 8 with the change is
 **right within 5 points** of the quiz with every page's line, while its story-so-far lines are **at most 60%** as long

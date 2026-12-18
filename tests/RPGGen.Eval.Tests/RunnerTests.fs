@@ -43,6 +43,7 @@ let private opening events : Page =
       ChapterTitle = None
       Chronicle = None
       Plotted = None
+      Arced = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -60,7 +61,23 @@ let private opening events : Page =
 let tests =
     testList
         "runner"
-        [ testTask "an opening that fails twice is a failed story, not a crashed run" {
+        [ test "--turns sets a player-bot story's turns and leaves a script alone (#211)" {
+              let bot: Runner.Scenario =
+                  { Name = "b"
+                    Opening = "bell"
+                    Setup = []
+                    Player = Runner.Bot(EvalPrompts.Cooperative, 24) }
+
+              let scripted =
+                  { bot with
+                      Player = Runner.Scripted [ "a"; "b" ] }
+
+              Expect.equal (Runner.withTurns (Some 45) bot).Player.Turns 45 "the bot plays 45"
+              Expect.equal (Runner.withTurns None bot).Player.Turns 24 "its own"
+              Expect.equal (Runner.withTurns (Some 45) scripted).Player.Turns 2 "the script stays"
+          }
+
+          testTask "an opening that fails twice is a failed story, not a crashed run" {
               let handler = new Unreachable()
 
               let! pages, failures, retries =
@@ -169,6 +186,7 @@ let tests =
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
+                    Arced = None
                     Cast = None
                     FirstOps = None
                     FirstRejected = None
@@ -231,6 +249,7 @@ let tests =
                         ChapterTitle = None
                         Chronicle = None
                         Plotted = None
+                        Arced = None
                         Cast = None
                         FirstOps = None
                         FirstRejected = None

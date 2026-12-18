@@ -29,12 +29,68 @@ let private secrets =
       "rejected-op-reason"
       "first-op-reason"
       "the-beat-the-reader-has-not-seen"
+      "arc-throughline-hidden"
+      "arc-ending-hidden"
+      "arc-situation-hidden"
+      "arc-question-hidden"
+      "arc-front-hidden"
+      "arc-beat-hidden"
+      "arc-lead-hidden"
+      "arc-route-hidden"
+      "arc-cast-name-hidden"
+      "arc-role-hidden"
       string seed ]
 
 let private vault = LocationId "secret-vault"
 
 /// A notebook whose every line is marked, and its lines.
 let private notebook, notebookLines = Fixture.hiddenNotebook "notebook-hidden"
+
+/// A story arc (#211) whose every line is marked.
+let private arc: Arc =
+    { Throughline = "arc-throughline-hidden"
+      Ending = "arc-ending-hidden"
+      Opening =
+        { Place = CastKey "k1"
+          Situation = "arc-situation-hidden"
+          Present = [] }
+      Acts =
+        [ { Number = 1
+            Question = "arc-question-hidden"
+            Front =
+              { Name = "arc-front-hidden"
+                Owner = None
+                Wants = "arc-front-hidden wants"
+                Steps = [ "arc-front-hidden step" ]
+                Pace = ClockPace.Fast
+                TimeBound = false }
+            Began = Some 0
+            Ended = None
+            Detailed = true } ]
+      Beats =
+        [ { Key = BeatKey "a1"
+            Act = 1
+            What = "arc-beat-hidden"
+            Lead = "arc-lead-hidden"
+            Turn = true
+            Needs = [ CastKey "k1" ]
+            Routes =
+              [ { Text = "arc-route-hidden"
+                  Via = None } ]
+            Opened = None
+            Pushed = None
+            Reached = None
+            Lost = None } ]
+      Cast =
+        [ { Key = CastKey "k1"
+            Kind = CastPerson
+            Name = "arc-cast-name-hidden"
+            Role = "arc-role-hidden"
+            Wants = None
+            Bound = None
+            Safe = false
+            MayJoin = false } ]
+      Closed = None }
 
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
 /// lore, and whose Resolver answer carries ops, rejections and a beat.
@@ -56,6 +112,7 @@ let private story: Store.Story =
                         Errors = [] } ]
             Beat = "the-beat-the-reader-has-not-seen"
             Plotted = Some notebook
+            Arced = Some [ ArcEdited(RewordBeat(BeatKey "a1", "arc-beat-hidden again"), Drift 8) ]
             Events =
                 [ LocationCreated
                       { Id = vault
@@ -71,6 +128,7 @@ let private story: Store.Story =
                         Tags = set [ "hidden" ] }
                   )
                   NotebookUpdated notebook
+                  ArcDrafted arc
                   FactSet("fact-key-hidden", "fact-value-hidden")
                   LoreAdded "lore-hidden-entry" ] }
 
@@ -122,6 +180,65 @@ let tests =
               // The secrets did reach the world: the test would pass vacuously otherwise.
               Expect.isTrue (story.World.Locations.ContainsKey vault) "the hidden room is in the world"
               Expect.isTrue (story.World.Facts.ContainsKey "fact-key-hidden") "the fact is in the world"
+              Expect.isSome story.World.Arc "the arc is in the world (#211)"
+          }
+
+          test "people and places the arc made stay hidden until a page names them (#211)" {
+              let world = Fixture.story.World
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, made, rejected =
+                  Decide.applyOps
+                      context
+                      world
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Concept = "a smuggler"
+                              Visual = "a smuggler"
+                              Description = "a smuggler"
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] }
+                        CreateLocation
+                            { Name = "Tallow Foundry"
+                              Description = "where the bell is broken up"
+                              Visual = "a foundry"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "the way to Tallow Foundry"
+                              WayBack = "the way back"
+                              PartyEntersNow = false } ]
+
+              Expect.isEmpty rejected "made"
+              let last = List.last Fixture.story.Pages
+
+              let withPage narration =
+                  { Fixture.story with
+                      Pages =
+                          Fixture.story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Narration = narration
+                                  Arced = Some made } ] }
+
+              let shows (view: StoryView.StoryView) =
+                  view.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
+                  view.Places
+                  |> List.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
+                  view.People |> List.exists (fun person -> person.Name = "Wenna Saltgrave")
+
+              Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (false, false, false) "hidden"
+
+              Expect.equal
+                  (shows (StoryView.ofStory (withPage "Wenna Saltgrave points toward the Tallow Foundry.")))
+                  (true, true, true)
+                  "named"
           }
 
           test "the text page's sheet is the players' summary" {

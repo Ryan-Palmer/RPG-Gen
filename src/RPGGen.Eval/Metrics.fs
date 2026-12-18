@@ -83,6 +83,7 @@ type StoryMetrics =
         Notebook: PlotMetrics.NotebookMarks // docs/evals.md "The DM's notebook": information only
         Sticky: PlotMetrics.StickyMarks // docs/evals.md "Sticky DCs": information only
         Threads: PlotMetrics.ThreadMarks // docs/evals.md "Threads": information only
+        Arc: PlotMetrics.ArcMarks // docs/evals.md "The story arc" (#211): information only
         /// docs/evals.md "Soak" (#32): the story in windows of soakWindow turn pages, oldest first. Information only.
         Soak: SoakWindow list
         Timings: Map<string, float list>
@@ -164,7 +165,9 @@ let private rolling (page: Page) =
 
 /// The world after each page.
 let private worldsOf (pages: Page list) =
-    pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty |> List.tail
+    pages
+    |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+    |> List.tail
 
 let private violationsOf (pages: Page list) (worlds: World list) =
     List.pairwise worlds
@@ -326,7 +329,16 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Xp = xpOf pages worlds
       Notebook = PlotMetrics.notebookMarks pages
       Sticky = PlotMetrics.stickyMarks pages worlds
-      Threads = PlotMetrics.threadMarks pages worlds
+      Threads =
+        // Safe pages (#211 §7) neither extend nor break an unlinked run.
+        let safePages =
+            List.zip pages (Pacing.worldsOf pages)
+            |> List.filter (fun (_, world) -> StoryArc.isSafe world)
+            |> List.map (fun (page, _) -> page.Number)
+            |> Set.ofList
+
+        PlotMetrics.threadMarksSkipping (fun page -> safePages.Contains page.Number) pages worlds
+      Arc = PlotMetrics.arcMarks pages worlds
       Soak = soakWindowsOf pages worlds echo unknown recreated
       Timings = timingsOf turns
       RoundMarks = roundMarksOf pages worlds

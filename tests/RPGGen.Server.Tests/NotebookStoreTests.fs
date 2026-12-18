@@ -46,7 +46,19 @@ let private load stories id = Expect.wantOk (Store.load stories id) "loads"
 let tests =
     testList
         "notebook store"
-        [ test "a recorded notebook is on its page and in the world; the latest line for a page wins" {
+        [ test "the arc's events recorded with a plot step are on its page, folded before the notebook (#211)" {
+              withStory 3 (fun stories ->
+                  let place = (load stories header.Id).World.PartyLocation
+                  let arc = [ PlaceJudged(place, true) ]
+                  Expect.isOk (Store.appendPlot stories header.Id 1 (notebook "after-1") arc) "recorded"
+                  let story = load stories header.Id
+                  Expect.equal (story.Pages |> List.map _.Arced) [ None; Some arc; None ] "on page 1"
+                  Expect.equal (story.World.Judged.TryFind place) (Some true) "in the world"
+                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "again")) "a later line"
+                  Expect.equal (load stories header.Id).Pages[1].Arced None "the latest line for a page wins")
+          }
+
+          test "a recorded notebook is on its page and in the world; the latest line for a page wins" {
               withStory 3 (fun stories ->
                   Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "empty before any plot step"
                   Expect.isOk (Store.appendNotebook stories header.Id 0 (notebook "after-0")) "recorded"
@@ -197,7 +209,8 @@ let stepTests =
                   let broken: PlotStep.Plotter =
                       { Odds = fun _ _ _ _ -> failwith "the model is away"
                         Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
-                        Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away") }
+                        Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
+                        Arc = None }
 
                   let! opened = written stories broken logged.Enqueue [] (page 0) ignore
                   Expect.isOk opened "the page is written all the same"

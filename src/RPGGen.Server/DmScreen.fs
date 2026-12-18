@@ -128,6 +128,20 @@ let words (world: World) (event: Event) : string =
     | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"
     // The notebook is a spoiler (served apart, behind the toggle).
     | NotebookUpdated _ -> "the DM's notebook changes"
+    // The arc is behind the spoiler toggle (#211 §9, the DM screen ticket #225): one neutral line until then.
+    | ArcDrafted _
+    | ActDetailed _
+    | ActBegan _
+    | ActEnded _
+    | PlaceJudged _
+    | BookClosed _
+    | BeatOpened _
+    | BeatPushed _
+    | BeatReached _
+    | BeatGone _
+    | CastBound _
+    | ArcEdited _ -> "the DM's arc changes"
+    | ArcRevised _ -> "the DM looks over the arc"
     | FightBegan combat ->
         let order =
             combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")
