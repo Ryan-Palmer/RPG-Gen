@@ -73,4 +73,13 @@ filled 7 / drift 22, places judged 33 (8 safe), 113 pages in safe places. Passiv
 Soak, head against new (one run each, no noise): stalls 20 (147 pages) against 18 (90 pages), stuck pages 224 against
 160, longest stuck run 19 against 12, callbacks 65 of 519 against 72 of 493, threads closed 105/132 against 90/116.
 
-Judge (Qwen, report only): see below.
+Judge (Qwen `qwen3.8-27b` alone, one repeat, report only; Coherence and Responsiveness are marked NOT USABLE by their controls on most runs). Every turn page of the long runs:
+
+| Quality | Head-a | Head-b | New |
+|---|---|---|---|
+| Coherence | 3.88 | 3.56 | 3.82 |
+| Responsiveness | 4.63 | 4.59 | 4.80 |
+| Agency | 4.18 | 3.90 | 4.34 |
+| Prose | 4.25 | 4.25 | 4.29 |
+
+On all pages, the judge puts new's Agency above both heads, which suggests mark 6's 13 of 20 is about the Storyteller's liberties and not the arc. Mark 6 has no head comparison, so this stays a reading.
