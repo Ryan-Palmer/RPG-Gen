@@ -145,6 +145,14 @@ let private chosen (filter: string option) (scenario: string) =
 // ---------- Sheets ----------
 
 /// Every scenario's contact sheet and the index, from the stories, drawn.jsonl and the judged answers on disk.
+/// A planted-faults run (`images faults draw` copies faults.json into its folder, `Faults.runSetFile`) asks no control
+/// by design; every other set asks them (#236).
+let designOf (source: Source) =
+    if File.Exists(Path.Combine(source.Folder, "faults.json")) then
+        Vision.NoControlsByDesign
+    else
+        Vision.WithControls
+
 let writeSheets (source: Source) (judgedName: string option) =
     result {
         let! drawn = readDrawn source.Folder
@@ -174,13 +182,17 @@ let writeSheets (source: Source) (judgedName: string option) =
                                 |> Map.ofList
                               Answers = storyAnswers
                               Flipped = flipped
-                              HasImage = hasImage source.Root entry.Story }
+                              HasImage = hasImage source.Root entry.Story
+                              Design = designOf source }
 
                     File.WriteAllText(Path.Combine(source.SheetsFolder, $"{entry.Scenario}.html"), html)
-                    return entry.Scenario, (if storyAnswers.IsEmpty then None else Some(Vision.score storyAnswers))
+
+                    return
+                        entry.Scenario,
+                        (if storyAnswers.IsEmpty then None else Some(Vision.scoreWith (designOf source) storyAnswers))
                 })
 
-        let overall = if answers.IsEmpty then None else Some(Vision.score answers)
+        let overall = if answers.IsEmpty then None else Some(Vision.scoreWith (designOf source) answers)
         let path = Path.Combine(source.SheetsFolder, "index.html")
         File.WriteAllText(path, ImageSheets.index $"RPGGen pictures {source.RunId}" perScenario overall)
         return path
@@ -411,6 +423,7 @@ let report
     (model: obj)
     =
     let answers = Vision.majorities judged
+    let score = Vision.scoreWith (designOf source)
     let repeats = judged |> List.map _.Repeat |> List.distinct |> List.sort
 
     let byRepeat =
@@ -419,7 +432,7 @@ let report
             judged
             |> List.filter (fun line -> line.Repeat = repeat)
             |> List.map (fun line -> line.Question, Vision.answerOf line)
-            |> Vision.score)
+            |> score)
 
     let noise = Vision.judgeNoise judged
 
@@ -447,9 +460,9 @@ let report
        SecondsPerQuestion =
         {| P50 = Stats.median (judged |> List.map _.Seconds)
            P95 = Stats.percentile 0.95 (judged |> List.map _.Seconds) |}
-       Majority = Vision.score answers
+       Majority = score answers
        Readable =
-        ImageSheets.metricRows (Vision.score answers)
+        ImageSheets.metricRows (score answers)
         |> List.map (fun (name, ratio) -> $"{name}: {Stats.format ratio}")
        ByRepeat = byRepeat
        Range = ranges byRepeat
@@ -458,7 +471,7 @@ let report
         |> List.groupBy (fun (question, _) -> question.Scenario)
         |> List.map (fun (scenario, rows) ->
             {| Scenario = scenario
-               Metrics = Vision.score rows |})
+               Metrics = score rows |})
        Noise =
         {| Flips = noise.Flips
            LargestSpread = noise.LargestSpread |}
@@ -474,8 +487,8 @@ let report
        Calibration = calibration |}
 
 /// `images judge`: every question of every drawn picture, `repeats` times, through LM Studio's Gemma 4 with vision.
-/// `images judge`'s exit code: 1 when the run stopped or its numbers are not usable; a set with no controls
-/// (the planted-faults set) reads n/a and exits 0 (#236).
+/// `images judge`'s exit code: 1 when the run stopped or its numbers are not usable; a set with no controls by
+/// design (the planted-faults set) reads n/a and exits 0 (#236).
 let judgeExit (usable: Vision.Usability) (stopped: string option) =
     if usable = Vision.NotUsable || stopped.IsSome then 1 else 0
 

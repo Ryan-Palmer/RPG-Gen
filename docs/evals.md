@@ -1355,8 +1355,10 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
 
 A run's checklist numbers are not used when `Unanswered` is above 5%, when the Present control's false-yes rate
 is above 10%, or when no Present control asked was answered (#236: an unscored control means not usable, and
-`images judge` exits 1). A set that asks no Present control at all (the planted-faults set) reads `Usable: n/a (no
-controls in this set)` (`NoControls` in `images.json`) and exits 0; `Unanswered` above 5% still makes it not usable.
+`images judge` exits 1). Only a set with no controls by design, a planted-faults run (`faults.json` in its folder),
+reads `Usable: n/a (no controls in this set)` (`NoControls` in `images.json`) and exits 0; `Unanswered` above 5% still
+makes it not usable. Any other run that asks no Present control (a `--scenarios` or `--pages` subset with no
+portrait, a story with one character) is not usable.
 
 ### Noise
 

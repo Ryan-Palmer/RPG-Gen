@@ -207,14 +207,23 @@ let tests =
               Expect.equal metrics.Usable NotUsable "no control answered"
 
               let noControls = padded |> List.filter (fun (question, _) -> not question.Control)
-              Expect.equal (score noControls).Usable NoControls "no control in the set: n/a, as the planted-faults set"
+              Expect.equal (score noControls).Usable NotUsable "a set with controls that asked none"
+
+              Expect.equal
+                  (scoreWith NoControlsByDesign noControls).Usable
+                  NoControls
+                  "no control by design (the planted-faults set): n/a"
+
               Expect.equal (score []).Usable NotUsable "nothing asked"
 
               let silentNoControls =
                   noControls
                   |> List.mapi (fun index (question, answer) -> question, (if index < 5 then none else answer))
 
-              Expect.equal (score silentNoControls).Usable NotUsable "no controls, but too many unanswered"
+              Expect.equal
+                  (scoreWith NoControlsByDesign silentNoControls).Usable
+                  NotUsable
+                  "none by design, but too many unanswered"
 
               // images judge: n/a exits 0 (the planted-faults set), not usable exits 1.
               Expect.equal (Images.judgeExit NoControls None) 0 "no controls in the set: exit 0"

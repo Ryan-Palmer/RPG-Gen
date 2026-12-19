@@ -43,6 +43,8 @@ type StorySheet =
         /// Questions whose verdict differed between repeats.
         Flipped: Set<Vision.Key>
         HasImage: string -> bool
+        /// Whether the set asks controls (every set but the planted faults, #236).
+        Design: Vision.ControlDesign
     }
 
 let private encode (text: string) = WebUtility.HtmlEncode text
@@ -212,7 +214,10 @@ let storySheet (sheet: StorySheet) =
         world.Characters.Values |> Seq.sortBy (fun character -> Id.character character.Id) |> List.ofSeq
 
     let summary =
-        if sheet.Answers.IsEmpty then "<p>Not judged yet.</p>" else metricTable (Vision.score sheet.Answers)
+        if sheet.Answers.IsEmpty then
+            "<p>Not judged yet.</p>"
+        else
+            metricTable (Vision.scoreWith sheet.Design sheet.Answers)
 
     String.concat
         ""

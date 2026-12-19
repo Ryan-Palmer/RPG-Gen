@@ -422,8 +422,13 @@ type Usability =
     | Usable
     /// Too many unanswered, the control says yes too often, or no Present control asked was answered.
     | NotUsable
-    /// The set asks no Present control (the planted-faults set): the control cannot be read, so n/a.
+    /// The set asks no Present control by design (the planted-faults set): the control cannot be read, so n/a.
     | NoControls
+
+/// Whether a run's set asks controls (every set but the planted faults) or none by design.
+type ControlDesign =
+    | WithControls
+    | NoControlsByDesign
 
 type ImageMetrics =
     {
@@ -466,8 +471,10 @@ let private slots (answers: (Question * Answer) list) =
     |> List.filter (fun (question, _) -> onPage question && not question.Control && question.Kind <> Figures)
     |> List.groupBy (fun (question, _) -> question.Story, question.Page, question.Character)
 
-/// The metrics of docs/evals.md § 3 from one answer per question (one repeat, or the majority).
-let score (answers: (Question * Answer) list) : ImageMetrics =
+/// The metrics of docs/evals.md § 3 from one answer per question (one repeat, or the majority), for a set of this
+/// design: a set with controls that asks none (a subset with no portrait, a one-character story) is not usable; only a
+/// set without controls by design reads n/a (#236).
+let scoreWith (design: ControlDesign) (answers: (Question * Answer) list) : ImageMetrics =
     let shownOnPortraits =
         answers |> List.filter (fun (question, _) -> onPortrait question && question.Kind = Shown)
 
@@ -533,9 +540,12 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
       Unanswered = unansweredRate
       Usable =
         if unansweredRate.Of = 0 || unansweredRate.Rate > 0.05 then NotUsable
-        elif presentControlsAsked = 0 then NoControls
+        elif presentControlsAsked = 0 && design = NoControlsByDesign then NoControls
         elif falseYesPresent.Of > 0 && falseYesPresent.Rate <= 0.10 then Usable
         else NotUsable }
+
+/// The metrics of a set with controls (every set but the planted faults).
+let score (answers: (Question * Answer) list) : ImageMetrics = scoreWith WithControls answers
 
 /// Per character: portrait checklist, page checklist and recognisable slots.
 let characters (answers: (Question * Answer) list) =
