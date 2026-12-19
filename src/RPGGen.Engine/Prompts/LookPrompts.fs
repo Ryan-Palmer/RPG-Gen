@@ -1,6 +1,6 @@
 /// The look writer (#243, docs/design/revealed-look.md): how a person, place or thing that the DM's arc made looks, in
 /// place of the plain look it was made with. It reads only what the players may know (PlayersView.lookAsk): the world's
-/// genre and tone, the kind and name, and the page words that named it. Never the role, so it cannot leak it. A new
+/// genre and tone, the kind and name, a person's sex and people, and the page words that named it. Never the role, so it cannot leak it. A new
 /// prompt, unmeasured. No example phrasings (docs/holly-lessons.md).
 module RPGGen.Engine.LookPrompts
 
@@ -23,6 +23,8 @@ let user (bible: WorldBible) (ask: PlayersView.LookAsk) =
         [ yield $"THE WORLD: {bible.Genre}. {bible.Tone}"
           yield ""
           yield $"THE {ask.Kind.ToUpperInvariant()}: {ask.Name}"
+          if not ask.Plainly.IsEmpty then
+              yield $"""AT A GLANCE: {String.concat ", " ask.Plainly}"""
           yield ""
           match ask.Words with
           | [] -> yield "THE STORY'S WORDS: none yet."

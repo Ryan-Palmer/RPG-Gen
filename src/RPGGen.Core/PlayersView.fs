@@ -297,12 +297,18 @@ let plain (pages: Page list) (world: World) : EntityRef list =
 let lookPages = 2
 
 /// What the look writer may read about an arc-made entity (#243): only what the players may know. Its kind ("person",
-/// "place" or "thing"), its name, and the words of the newest `lookPages` pages that name it (none while no page has).
-/// Never its role: the writer cannot leak what it is never told.
+/// "place" or "thing"), its name, a person's `Plainly`, and the words of the newest `lookPages` pages that name it (none
+/// while no page has). Never its role: the writer cannot leak what it is never told.
 type LookAsk =
-    { Kind: string
-      Name: string
-      Words: string list }
+    {
+        Kind: string
+        Name: string
+        /// What anyone sees of a person at a glance, read from their secret lines: their sex and their people
+        /// (Cues.sexWords, Cues.kindWords), as the portrait's lead reads them from the Concept anyway (Illustrate.lead).
+        /// Told to the writer, so its look agrees with the role, and never refused as the role's words.
+        Plainly: string list
+        Words: string list
+    }
 
 let private kindAndName (world: World) (entity: EntityRef) =
     match entity with
@@ -310,22 +316,6 @@ let private kindAndName (world: World) (entity: EntityRef) =
     | EntityRef.Location id -> world.Locations.TryFind id |> Option.map (fun location -> "place", location.Name)
     | EntityRef.Item id -> world.Items.TryFind id |> Option.map (fun item -> "thing", item.Name)
     | EntityRef.Quest _ -> None
-
-/// The look writer's `LookAsk` for an entity, None if it is not in the world.
-let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk option =
-    kindAndName world entity
-    |> Option.map (fun (kind, name) ->
-        let words =
-            pages
-            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
-            |> List.filter (String.IsNullOrWhiteSpace >> not)
-            |> List.rev
-            |> List.truncate lookPages
-            |> List.rev
-
-        { Kind = kind
-          Name = name
-          Words = words })
 
 /// The secret lines about an entity: the roles and aims of the cast entries bound to it, and a person's Concept (the
 /// arc writes the role there, #238).
@@ -344,8 +334,40 @@ let private secretsOf (world: World) (entity: EntityRef) =
 
     cast @ concept
 
+/// A person's sex and people, the first of each in their secret lines (`LookAsk.Plainly`).
+let private plainly (world: World) (entity: EntityRef) =
+    match entity with
+    | EntityRef.Character _ ->
+        let secrets = secretsOf world entity
+
+        [ Cues.sexWords; Cues.kindWords ]
+        |> List.choose (fun words ->
+            secrets
+            |> List.tryPick (fun text ->
+                let found = words.Match text
+                if found.Success then Some(found.Value.ToLowerInvariant()) else None))
+    | _ -> []
+
+/// The look writer's `LookAsk` for an entity, None if it is not in the world.
+let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk option =
+    kindAndName world entity
+    |> Option.map (fun (kind, name) ->
+        let words =
+            pages
+            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
+            |> List.filter (String.IsNullOrWhiteSpace >> not)
+            |> List.rev
+            |> List.truncate lookPages
+            |> List.rev
+
+        { Kind = kind
+          Name = name
+          Plainly = plainly world entity
+          Words = words })
+
 /// The words of a secret line a look may not use (#243): words of five letters or more (a word or one that begins with
-/// it, so "smugglers" is "smuggler"), unless the players have read them (`known`: the name and the pages' words).
+/// it, so "smugglers" is "smuggler"), unless the players have read them or may see them (`known`: the name, the pages'
+/// words and a person's `Plainly`).
 let leaks (secrets: string list) (known: string list) (look: string) : string list =
     let knownWords = known |> List.map Cues.words |> Set.unionMany
     let lookWords = Cues.words look
@@ -371,7 +393,7 @@ let lookWritten (pages: Page list) (world: World) (entity: EntityRef) (look: str
     | Some _ when look = "" -> Error "the look is blank"
     | Some _ when not (wearsPlain world entity) -> Error "it has a look already"
     | Some ask ->
-        match leaks (secretsOf world entity) (ask.Name :: ask.Words) look with
+        match leaks (secretsOf world entity) (ask.Name :: ask.Plainly @ ask.Words) look with
         | [] ->
             match entity with
             | EntityRef.Character id ->

@@ -567,8 +567,18 @@ let lookTests =
                   (prompts |> Seq.exists (fun prompt -> prompt.Contains "THE THING: Salt Ledger"))
                   "the ledger's"
 
-              // Still hidden until a page names her (#238); once named, the Narrator sees her look.
+              // Still hidden until a page names her (#238): no players' prompt holds her or the look (Netta's and the
+              // ledger's); once named, the Narrator sees her look.
               Expect.contains (PlayersView.unrevealed pages "" after) (EntityRef.Character netta.Id) "still unnamed"
+              let seen = PlayersView.seen pages "" after
+              let unnamed = Slice.playersSlice seen pages
+              Expect.isFalse (unnamed.Contains look) "the Narrator's slice holds no look before a page names them"
+              Expect.isFalse (unnamed.Contains "Netta Crane") "nor her name"
+              let facts = Slice.playersFacts seen Evolve.empty after (Evolve.pageEvents (List.last pages))
+
+              for fact in facts do
+                  Expect.isFalse (fact.Contains look) $"no fact holds the look: '{fact}'"
+
               let named = Slice.playersSlice (PlayersView.seen pages "Netta Crane waits." after) pages
               Expect.stringContains named look "the Narrator sees her look once a page names her"
           }

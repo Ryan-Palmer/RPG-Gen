@@ -183,6 +183,41 @@ let tests =
                   "short words are free"
           }
 
+          test "a person's sex and people are told to the writer and never refused: the portrait reads them anyway" {
+              let pages = made ()
+              let world = Evolve.ofPages pages
+              let wennaId, _, _ = ids world
+              let wenna = EntityRef.Character wennaId
+
+              let smith =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.add
+                              wennaId
+                              { world.Characters[wennaId] with
+                                  Concept = "a dwarf woman who forges seals for smugglers" } }
+
+              let ask = Expect.wantSome (PlayersView.lookAsk pages smith wenna) "asked"
+              Expect.equal ask.Plainly [ "woman"; "dwarf" ] "her sex, then her people"
+
+              Expect.isOk
+                  (PlayersView.lookWritten pages smith wenna "a stocky dwarf woman, soot on her leather apron")
+                  "a look that agrees with the role is kept"
+
+              Expect.isError
+                  (PlayersView.lookWritten pages smith wenna "a dwarf woman who smells of the smugglers' cove")
+                  "the rest of the role is still refused"
+
+              let _, tower, _ = find world
+              let towerAsk = Expect.wantSome (PlayersView.lookAsk pages world tower) "asked"
+              Expect.isEmpty towerAsk.Plainly "a place has none"
+
+              Expect.isEmpty
+                  (Expect.wantSome (PlayersView.lookAsk pages world wenna) "asked").Plainly
+                  "nor a role without"
+          }
+
           test "the event: a person's look and description, a place's too, a thing's description" {
               let pages = made ()
               let world = Evolve.ofPages pages
