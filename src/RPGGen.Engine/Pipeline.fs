@@ -364,7 +364,7 @@ let private narrationRequest
     =
     let beat = resolution.Beat
     let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seen pages writing after
+    let seen = PlayersView.seenOn pages allEvents writing after
 
     // The next round's start is the next page's business, not a fact of this one.
     let facts =
