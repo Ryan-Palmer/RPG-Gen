@@ -631,6 +631,9 @@ construction), places judged and safe, turn pages ending in a safe place, whethe
 unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
 was given is expected to show). A beat's lead is not hidden (#233, 19 Dec): it is the clue the party is meant to find,
 so it is shown; until 19 Dec leads were counted, and #211 step 4's mark 8 read those hits by hand as no give-away.
+**LooksWritten** and **LooksRefused** (#243, 19 Dec, `docs/design/revealed-look.md`): the `LookWritten` and
+`LookRefused` events on the pages' `Arced` (Core's own looks after three refusals count as written). Information only;
+0 in runs built before #243, so story runs across #243 differ.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 

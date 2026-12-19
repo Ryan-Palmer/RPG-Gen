@@ -118,7 +118,9 @@ let arc (metrics: Metrics.StoryMetrics list) =
        SafePages = total _.Arc.SafePages
        ArcLeaks = ratio (total _.Arc.ArcLeakPages) (total _.Pages)
        ArcLeakPages = metrics |> List.map _.Arc.ArcLeaks
-       Closed = total _.Arc.Closed |}
+       Closed = total _.Arc.Closed
+       LooksWritten = total _.Arc.LooksWritten
+       LooksRefused = total _.Arc.LooksRefused |}
 
 /// Sticky DCs (#135; docs/evals.md "Sticky DCs"): information only; all 0 before #135.
 let sticky (metrics: Metrics.StoryMetrics list) =

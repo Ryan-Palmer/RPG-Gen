@@ -206,6 +206,18 @@ let tests =
               Expect.equal marks.ArcLeaks [] "a lead is not hidden"
           }
 
+          test "looks written and refused are counted from the pages' arc events (#243)" {
+              let target = EntityRef.Location place.Id
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "a" [] [ LookRefused(target, "away") ]
+                    page 2 "b" [] [ LookWritten(target, "a squat stone hut", "a squat stone hut") ] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal (marks.LooksWritten, marks.LooksRefused) (1, 1) "one each"
+          }
+
           test "revisions are the ArcRevised events, with no kept edit too; old runs' edits make inferred ones (#234)" {
               let reword = ArcEdited(RewordBeat(BeatKey "a2", "the keeper sold the key twice"), FrontFilled 1)
 
