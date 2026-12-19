@@ -176,7 +176,7 @@ let tests =
               Expect.equal (metrics.JudgeFalseYesPresent.Hits, metrics.JudgeFalseYesPresent.Of) (0, 1) "control present"
               Expect.equal (metrics.JudgeFalseYesShown.Hits, metrics.JudgeFalseYesShown.Of) (1, 1) "control shown"
               Expect.equal metrics.Unanswered.Hits 0 "all answered"
-              Expect.isTrue metrics.Usable "usable"
+              Expect.equal metrics.Usable Usable "usable"
           }
 
           test "a run with too many unanswered questions or a lenient control is not usable" {
@@ -184,12 +184,53 @@ let tests =
                   sample
                   |> List.map (fun (question, answer) -> question, (if question.Kind = Shown then none else answer))
 
-              Expect.isFalse (score silent).Usable "unanswered"
+              Expect.equal (score silent).Usable NotUsable "unanswered"
 
               let lenient =
                   sample |> List.map (fun (question, answer) -> question, (if question.Control then yes else answer))
 
-              Expect.isFalse (score lenient).Usable "the control says yes"
+              Expect.equal (score lenient).Usable NotUsable "the control says yes"
+          }
+
+          test "an unscored control means not usable, and is no NO in the false-yes rate (#236)" {
+              // Forty more answered questions, so two unanswered stay under the 5% mark.
+              let padded = sample @ [ for index in 1..40 -> shownOnPortrait $"c{index}" "hat", yes ]
+
+              Expect.equal (score padded).Usable Usable "answered controls: usable"
+
+              let silentControls =
+                  padded |> List.map (fun (question, answer) -> question, (if question.Control then none else answer))
+
+              let metrics = score silentControls
+              Expect.equal (metrics.Unanswered.Hits, metrics.Unanswered.Of) (2, 60) "only the two controls unanswered"
+              Expect.equal metrics.JudgeFalseYesPresent.Of 0 "no answered Present control"
+              Expect.equal metrics.Usable NotUsable "no control answered"
+
+              let noControls = padded |> List.filter (fun (question, _) -> not question.Control)
+              Expect.equal (score noControls).Usable NotUsable "a set with controls that asked none"
+
+              Expect.equal
+                  (scoreWith NoControlsByDesign noControls).Usable
+                  NoControls
+                  "no control by design (the planted-faults set): n/a"
+
+              Expect.equal (score []).Usable NotUsable "nothing asked"
+
+              let silentNoControls =
+                  noControls
+                  |> List.mapi (fun index (question, answer) -> question, (if index < 5 then none else answer))
+
+              Expect.equal
+                  (scoreWith NoControlsByDesign silentNoControls).Usable
+                  NotUsable
+                  "none by design, but too many unanswered"
+
+              // images judge: n/a exits 0 (the planted-faults set), not usable exits 1.
+              Expect.equal (Images.judgeExit NoControls None) 0 "no controls in the set: exit 0"
+              Expect.equal (Images.judgeExit NotUsable None) 1 "not usable: exit 1"
+              Expect.equal (Images.judgeExit Usable None) 0 "usable: exit 0"
+              Expect.equal (Images.judgeExit NoControls (Some "stopped")) 1 "a stopped run: exit 1"
+              Expect.equal (Images.usableLine NoControls) "Usable: n/a (no controls in this set)" "says n/a"
           }
 
           test "the majority over repeats" {
@@ -257,10 +298,15 @@ let tests =
                   "slots: Bram on page 1 is still not present"
 
               Expect.equal (pairs[CastAccurate].Paired, pairs[CastAccurate].Gained) (2, 0) "pages"
-              Expect.equal (call [ 3; 4 ] 1 1) Better "beats the baselines' spread"
-              Expect.equal (call [ 3; 1 ] 1 1) Noise "not against both"
-              Expect.equal (call [ -5; -3 ] 1 1) Worse "worse"
-              Expect.equal (call [ 2 ] 1 1) Noise "equal to the bar is noise"
+              Expect.equal (call [ 3; 4 ] (Some 1) (Some 1)) Better "beats the baselines' spread"
+              Expect.equal (call [ 3; 1 ] (Some 1) (Some 1)) Noise "not against both"
+              Expect.equal (call [ -5; -3 ] (Some 1) (Some 1)) Worse "worse"
+              Expect.equal (call [ 2 ] (Some 1) (Some 1)) Noise "equal to the bar is noise"
+              // #236: an unmeasured noise term is no call, never a bar of 0.
+              Expect.equal (call [ 1 ] None (Some 0)) Unmeasured "one baseline: no drawing noise"
+              Expect.equal (call [ 1; 1 ] (Some 0) None) Unmeasured "no run judged twice: no judge noise"
+              Expect.equal (call [ 5; 5 ] (Some 0) (Some 0)) Better "both measured as zero"
+              Expect.equal (call [] (Some 0) (Some 0)) Unmeasured "no baseline"
           }
 
           test "calibration: a blind, balanced sample and agreement" {

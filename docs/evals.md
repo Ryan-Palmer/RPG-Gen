@@ -47,13 +47,17 @@ rerun differed by 3 items, and two 8 Dec runs at the same commit (`20261208-1115
 shift between sessions.
 
 Each variant runs in the same session as two baselines at its parent commit. Items are compared with
-`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; comma-joined runs are pooled); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
+`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; each comma-joined baseline is compared on its own, with GAINED and LOST against each and the spread between them, and comma-joined new runs are pooled: #236, 19 Dec, so the code matches "against both" below); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
 hold, against **both** baselines:
 1. Refuse items right: at least 7 of 8 (the 80% mark). No-roll items right: at least 14 of 16 (the 15% mark).
 2. Roll, skill, attack and rest items: at most 2 lost (within the same-session spread).
 3. Missed-roll at most 4%, errors 0, false-refusal at most 4 of 156 answers.
 4. On the confirmation set, no class worse by item than the parent commit, after its refuse items are
    refreshed (the 8 Dec object-words wording was chosen while reading them).
+
+**Ties (#236, 19 Dec):** pooled new runs with an even repeat count (two runs of 3) can tie (3/6). A change to or from a
+tie is listed as **TIED**, never as GAINED or LOST, so the counts the rule above reads hold only real changes; a TIED
+item is no evidence either way. The class table still counts only items right in a majority.
 
 **Amended 8 Dec, after the object-check result** (`20261208-114702-object-check` failed clause 1's no-roll half,
 which the parent already failed at 13/16, so no change aimed only at refusals could pass it). From now on, clause
@@ -395,12 +399,16 @@ swapped; the right score is 1 or 2.
   above the control's. A judge that reads the page shows here even when both are high.
 
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
-the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
-taken, which biases scores down).
+the median of its repeats, and only when every repeat answered (#236, 19 Dec: with one unanswered the rest may be an
+even count, and their lower middle biases scores down; such a page has no score). `--repeats` must be odd (with an
+even number the lower middle one would be taken, which biases scores down). **Known limit (#236 note, not fixed):** a
+judging stopped part-way leaves a page's later repeats missing, not unanswered, so a page with 2 of 3 repeats still
+takes the lower middle of the two; judge such a run again rather than read it.
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
-- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart), `Unscored` (pages left with no score because a
+  repeat was unanswered / pages asked; #236) and `QuoteOnPage`: answered calls whose
   quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
   ellipsis passes when every part is on the page). A judge that does not read the page shows here.
 - `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
@@ -409,9 +417,12 @@ taken, which biases scores down).
 - Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
   the longest prompt in characters.
 
-A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+A quality's numbers are not used when its `Unanswered` or its `Unscored` is above 5%, and, for a controlled quality, when its
 `ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
-fails", and the other qualities stand. The report marks each quality `Usable`.
+fails", and the other qualities stand. A controlled quality (Responsiveness, Coherence) is also not used without an
+answered control (#236, 19 Dec): when its controls all came back unanswered, or none could be built (a run with one
+seed per scenario has no Coherence control), nothing shows the judge reads the page. The report marks each quality
+`Usable`.
 
 **Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
 the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
@@ -744,7 +755,8 @@ the state cannot answer for the memory. Questions (`Quiz.questions`; at most 2 o
 - `QuestDone`: YES for the oldest completed quest, NO for the oldest still open.
 
 Each question is asked twice (true choice as A then B; YES or NO first), temperature 0, scored by the first word's odds
-(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. **Right** = score above
+(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. A question with either
+asking unanswered is unanswered (#236, 19 Dec: one order alone keeps its order bias). **Right** = score above
 0.5. Reported overall, by kind, and before and from page 8 (`quiz.json`), with the mean length of the story-so-far
 lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
 
@@ -1086,7 +1098,7 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   `sheets/index.html`; draw and judge write them too. Where `drawn.jsonl` is missing (a story drawn by the
   server or by `illustrate`), the prompt, seed and cast are recomputed from `Illustrate`'s pure functions and
   marked "recomputed".
-- `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
+- `images compare <base>[,<base>...] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
 - `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
   a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
@@ -1356,14 +1368,19 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   character of the same story that has a portrait, a different name (ignoring numbers) and no attribute in
   common with the portrait's character (in id order, wrapping round; none if there is no such character) are
   asked on it; the right answer is NO. Reported:
-  Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
+  Present passes / answered (headline) and Shown passes / answered (inflated by attributes the two share). An
+  unanswered control is left out (#236, 19 Dec: it used to count as a NO).
 - `Unanswered`: unanswered questions / questions asked.
 - Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
   judge seconds per question, drawing timings and GPU memory before and after each page from
   `drawn.jsonl` (nvidia-smi; the peak while sampling is not read here).
 
-A run's checklist numbers are not used when `Unanswered` is above 5% or the Present control's false-yes rate
-is above 10%.
+A run's checklist numbers are not used when `Unanswered` is above 5%, when the Present control's false-yes rate
+is above 10%, or when no Present control asked was answered (#236: an unscored control means not usable, and
+`images judge` exits 1). Only a set with no controls by design, a planted-faults run (`faults.json` in its folder),
+reads `Usable: n/a (no controls in this set)` (`NoControls` in `images.json`) and exits 0; `Unanswered` above 5% still
+makes it not usable. Any other run that asks no Present control (a `--scenarios` or `--pages` subset with no
+portrait, a story with one character) is not usable.
 
 ### Noise
 
@@ -1394,7 +1411,13 @@ Shown on portraits, Figures at least the cast size (per page), Recognisable (per
 page). A picture
 change counts on a metric only if its net gain against **each** baseline draw is larger than the absolute net
 gain between the two baseline draws plus the number of that metric's questions whose verdict flipped between
-the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets.
+the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets. Both terms must
+be measured (#236, 19 Dec): with one baseline draw the drawing noise is unknown, and with no run judged more than
+once the judge's flips are unknown, so the call reads `n/a`, never Better or Worse on a bar of 0. With three or more
+baselines the drawing noise is the largest net between any two of them. **Thin spots (#236 review, 19 Dec):** the judge's flips
+come from whichever runs were judged more than once, often a single run (the docs' protocol judges only the first
+baseline three times), so the flip term is one run's noise, not a spread. And `Vision.majority` still takes the median
+over the repeats that answered, leaving unanswered repeats out, unlike the story judge and the quiz (#246).
 
 ### Calibration (before any pass mark)
 
@@ -1528,7 +1551,9 @@ cannot alter the set.
 - `images faults draw --label <name>` (ComfyUI): one story folder per portrait (`<scenario>-fNN` planted,
   `<scenario>-<character>-clean` twin) holding that scenario's frozen pages and only that portrait, so `images judge`,
   `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
-- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait.
+- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait. A fault
+  run asks no control, so its Usable reads n/a ("no controls in this set") and the command exits 0 (#236); the
+  fault measures below do not read Usable.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
   the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers
   blind: the page does not say which question is planted.
