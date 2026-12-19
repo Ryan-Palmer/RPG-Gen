@@ -83,3 +83,27 @@ Judge (Qwen `qwen3.8-27b` alone, one repeat, report only; Coherence and Responsi
 | Prose | 4.25 | 4.25 | 4.29 |
 
 On all pages, the judge puts new's Agency above both heads, which suggests mark 6's 13 of 20 is about the Storyteller's liberties and not the arc. Mark 6 has no head comparison, so this stays a reading.
+
+## Rescored after the metric fixes (19 Dec; #233, #234, #235, #237)
+
+`rescore` of the ten runs above, offline (no model), before the fixes (v2 e2f597c) and after them (branch
+`claude/angry-edison-73af35`). The "before" column is e2f597c, not the 18 Dec scorecards: later commits had already
+moved some counts (pass-new leaks 8 -> 6, dev-new 14 -> 11, before any fix here).
+
+| Mark | Before | After | Verdict |
+|---|---|---|---|
+| 2 Threads closed / opened, long | head-a 50/68, head-b 24/42, new 43/64 | same | unchanged (inside the head noise) |
+| 3 Callbacks, long (#237: ordinary gear left out) | head-a 6, head-b 12 (gap 6), new 14 | head-a 2, head-b 5 (gap 3), new 9 | **changes: fails -> passes** (new is 4 above the higher head, more than the gap of 3) |
+| 5 Revisions, soak (#234) | 29 revisions, most 1.00 per 10 turn pages, mean edits 1.52 | same, and all 29 inferred (these builds recorded no `ArcRevised`) | unverifiable on the rate: a revision with no kept edit left no trace, so 1.00 is a lower bound at the mark's limit; mean edits 1.52 is an upper bound (a 0-edit revision lowers it), so that part holds |
+| 7 Stuck, passive (#235) | new 11 stuck, unlinked run 4 | same: pass-new judged no place safe | unchanged (passes against the offline-judged heads, 10 and 16) |
+| 8 Leaks (#233: leads are shown) | long 5, soak 21, passive 6, dev 11 pages | 3, 11, 2, 5 | unchanged (read by hand: no give-away); the dropped hits are the lead hits the hand read already cleared |
+
+Reported, not marks: drift pushes long 2 -> 0, soak 10 -> 3, passive 3 -> 0, dev 3 -> 0 (the rest are `WaitPushes`:
+2, 7, 3, 3; every push checked against drift recomputed on its page). Bind rate in cast entries: long 2/3, soak 3/8 ->
+3/5, passive 1/1, dev 5/6 -> 5/5. Stuck pages on every turn page (#235): soak-new 160 -> 183 and dev-new 10 -> 12,
+long-new 11 -> 13 (the pages in safe places now count; 113, 37 and 11 safe pages); heads unchanged. UnknownNames:
+long-head-a 0 -> 1, long-head-b 1 -> 2 (sound words "Clang", "Thud", "Each" no longer hidden inside longer words).
+
+Mark 3 caveats: one run per arm and a gap from two head runs; marks 2 and 3 are partly met by construction (the
+plotter is asked for a callback, and the arc sites clue things that count as names); and the definition changed after
+these runs were read (filed by the 18 Dec audit). Mark 4 (blind, fails) and mark 6 (fails) are unchanged.
