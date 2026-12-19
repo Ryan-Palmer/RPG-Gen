@@ -47,7 +47,7 @@ rerun differed by 3 items, and two 8 Dec runs at the same commit (`20261208-1115
 shift between sessions.
 
 Each variant runs in the same session as two baselines at its parent commit. Items are compared with
-`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; comma-joined runs are pooled); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
+`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; each comma-joined baseline is compared on its own, with GAINED and LOST against each and the spread between them, and comma-joined new runs are pooled: #236, 19 Dec, so the code matches "against both" below); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
 hold, against **both** baselines:
 1. Refuse items right: at least 7 of 8 (the 80% mark). No-roll items right: at least 14 of 16 (the 15% mark).
 2. Roll, skill, attack and rest items: at most 2 lost (within the same-session spread).

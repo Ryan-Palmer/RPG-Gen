@@ -213,7 +213,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok(fun () ->
                 ImagesCommand.labelPortraits (RunsRoot.resolve Context.repoRoot run) faults all out port openPage)
     | [ "compare" ], [ baseRuns; newRuns ] ->
-        // Per-item comparison of labelled runs (Interpreter or Resolver); comma-joined runs are pooled per side.
+        // Per-item comparison of labelled runs (Interpreter or Resolver); each baseline on its own (#236), new runs pooled.
         let all = has "--all"
         Ok(fun () -> Compare.run (RunsRoot.searched Context.repoRoot) baseRuns newRuns all)
     | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
