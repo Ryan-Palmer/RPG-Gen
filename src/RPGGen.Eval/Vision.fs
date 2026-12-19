@@ -417,6 +417,19 @@ type CharacterRow =
       Pages: Stats.Ratio
       Recognisable: Stats.Ratio }
 
+/// Whether a run's checklist numbers are used (docs/evals.md; #236).
+type Usability =
+    | Usable
+    /// Too many unanswered, the control says yes too often, or no Present control asked was answered.
+    | NotUsable
+    /// The set asks no Present control by design (the planted-faults set): the control cannot be read, so n/a.
+    | NoControls
+
+/// Whether a run's set asks controls (every set but the planted faults) or none by design.
+type ControlDesign =
+    | WithControls
+    | NoControlsByDesign
+
 type ImageMetrics =
     {
         Questions: int
@@ -431,8 +444,9 @@ type ImageMetrics =
         JudgeFalseYesPresent: Stats.Ratio
         JudgeFalseYesShown: Stats.Ratio
         Unanswered: Stats.Ratio
-        /// Unanswered at most 5% and the Present control's false yes at most 10% (docs/evals.md).
-        Usable: bool
+        /// Unanswered at most 5%, and the Present control answered at least once with false yes at most 10% (docs/evals.md).
+        /// NoControls for a set that asks no Present control (the planted-faults set).
+        Usable: Usability
     }
 
 let private ratioOf (isHit: 'a -> bool) (items: 'a list) =
@@ -457,8 +471,10 @@ let private slots (answers: (Question * Answer) list) =
     |> List.filter (fun (question, _) -> onPage question && not question.Control && question.Kind <> Figures)
     |> List.groupBy (fun (question, _) -> question.Story, question.Page, question.Character)
 
-/// The metrics of docs/evals.md § 3 from one answer per question (one repeat, or the majority).
-let score (answers: (Question * Answer) list) : ImageMetrics =
+/// The metrics of docs/evals.md § 3 from one answer per question (one repeat, or the majority), for a set of this
+/// design: a set with controls that asks none (a subset with no portrait, a one-character story) is not usable; only a
+/// set without controls by design reads n/a (#236).
+let scoreWith (design: ControlDesign) (answers: (Question * Answer) list) : ImageMetrics =
     let shownOnPortraits =
         answers |> List.filter (fun (question, _) -> onPortrait question && question.Kind = Shown)
 
@@ -495,7 +511,15 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
         |> List.filter (fun (question, _) ->
             portraitPasses.Contains(question.Story, question.Character, question.Attribute))
 
-    let controls kind = answers |> List.filter (fun (question, _) -> question.Control && question.Kind = kind)
+    // Answered controls only: an unanswered control is no evidence, not an honest NO (#236).
+    let controls kind =
+        answers
+        |> List.filter (fun (question, answer) -> question.Control && question.Kind = kind && not (unanswered answer))
+
+    let presentControlsAsked =
+        answers
+        |> List.filter (fun (question, _) -> question.Control && question.Kind = Present)
+        |> List.length
 
     let unansweredRate = ratioOf (snd >> unanswered) answers
     let falseYesPresent = ratioOf (snd >> passes) (controls Present)
@@ -515,8 +539,13 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
       JudgeFalseYesShown = ratioOf (snd >> passes) (controls Shown)
       Unanswered = unansweredRate
       Usable =
-        (unansweredRate.Of = 0 || unansweredRate.Rate <= 0.05)
-        && (falseYesPresent.Of = 0 || falseYesPresent.Rate <= 0.10) }
+        if unansweredRate.Of = 0 || unansweredRate.Rate > 0.05 then NotUsable
+        elif presentControlsAsked = 0 && design = NoControlsByDesign then NoControls
+        elif falseYesPresent.Of > 0 && falseYesPresent.Rate <= 0.10 then Usable
+        else NotUsable }
+
+/// The metrics of a set with controls (every set but the planted faults).
+let score (answers: (Question * Answer) list) : ImageMetrics = scoreWith WithControls answers
 
 /// Per character: portrait checklist, page checklist and recognisable slots.
 let characters (answers: (Question * Answer) list) =
@@ -655,15 +684,21 @@ type Call =
     | Better
     | Worse
     | Noise
+    /// A noise term was not measured (one baseline draw, or no run judged more than once): no call (#236).
+    | Unmeasured
 
 /// docs/evals.md "Decisions": a change counts on a class only if its net gain against each baseline draw is larger
 /// (in the same direction) than the absolute net gain between the baseline draws plus the judge's flips there.
-let call (againstEach: int list) (betweenBaselines: int) (judgeFlips: int) =
-    let bar = abs betweenBaselines + judgeFlips
+/// Either term None (not measured) gives no call: a bar of 0 would call a single gained question Better (#236).
+let call (againstEach: int list) (betweenBaselines: int option) (judgeFlips: int option) =
+    match betweenBaselines, judgeFlips with
+    | Some between, Some flips when not againstEach.IsEmpty ->
+        let bar = abs between + flips
 
-    if not againstEach.IsEmpty && againstEach |> List.forall (fun net -> net > bar) then Better
-    elif not againstEach.IsEmpty && againstEach |> List.forall (fun net -> net < -bar) then Worse
-    else Noise
+        if againstEach |> List.forall (fun net -> net > bar) then Better
+        elif againstEach |> List.forall (fun net -> net < -bar) then Worse
+        else Noise
+    | _ -> Unmeasured
 
 /// Flips between a run's repeats, per class (questions whose verdict differs between repeats).
 let flipsByClass (judged: Judged list) =

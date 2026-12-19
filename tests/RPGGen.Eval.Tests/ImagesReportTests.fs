@@ -103,4 +103,19 @@ let tests =
               Expect.isSome (report "20261209-161932-img-base-a").Calibration "calibrated run"
           }
 
+          test "no control asked: n/a only in a planted-faults run, not usable elsewhere (#236)" {
+              let folder = Capture.tempFolder "images-report-design"
+
+              let atFolder =
+                  { source "20991231-000000-no-such-run" with
+                      Folder = folder }
+
+              let usable () = (Images.report Context.repoRoot atFolder None lines drawing "gemma").Majority.Usable
+              Expect.equal (usable ()) NotUsable "an ordinary set (a subset, a one-character story) that asked none"
+              Expect.equal (Images.judgeExit (usable ()) None) 1 "exits 1"
+              IO.File.WriteAllText(IO.Path.Combine(folder, "faults.json"), "{}")
+              Expect.equal (usable ()) NoControls "faults.json in the run folder: none by design"
+              Expect.equal (Images.judgeExit (usable ()) None) 0 "exits 0"
+          }
+
           test "no repeats: no ranges" { Expect.isEmpty (Images.ranges []) "empty" } ]

@@ -1,7 +1,8 @@
 /// Per-item comparison of labelled runs (docs/evals.md), in place of scripts/compare-labelled.py and
 /// compare-resolver.py. Works on both kinds of run: Interpreter runs (one label per item, `Correct`) and Resolver runs
-/// (`Results`: label/passed pairs). Several runs per side, joined with commas, are pooled per item and label. An item
-/// (or a Resolver label on an item) counts as right if it is right in more than half of its pooled repeats.
+/// (`Results`: label/passed pairs). Several baseline runs, joined with commas, are each compared on their own (#236:
+/// "against both baselines"); several new runs are pooled per item and label. An item (or a Resolver label on an
+/// item) counts as right if it is right in more than half of its (pooled) repeats.
 module RPGGen.Eval.Compare
 
 open System
@@ -93,21 +94,73 @@ let private falseRefusals (outcomes: JsonElement list) =
     let refusedCount = others |> List.filter refused |> List.length
     $"{refusedCount}/{others.Length}"
 
+/// The runs named on one side, comma-joined.
+let private names (joined: string) = joined.Split(',', StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
+
+/// An item's standing on one side: right in more than half its repeats, wrong in more than half, or a tie (pooled runs
+/// with an even repeat count, 3/6), which is evidence neither way (#236).
+type private Standing =
+    | Right
+    | Wrong
+    | Tied
+
+let private standing (tally: Tally) =
+    if tally.Right * 2 > tally.Total then Right
+    elif tally.Right * 2 = tally.Total then Tied
+    else Wrong
+
+/// Over items both sides have: gained (wrong -> right), lost (right -> wrong) and tied (a tie on either side and a
+/// change), so a tie is never counted as LOST or GAINED.
+let private changesBetween (before: Map<string * string, Tally>) (after: Map<string * string, Tally>) =
+    let both =
+        before
+        |> Map.toList
+        |> List.choose (fun (key, was) -> after.TryFind key |> Option.map (fun now -> key, standing was, standing now))
+
+    let where (pick: Standing * Standing -> bool) =
+        both |> List.filter (fun (_, was, now) -> pick (was, now)) |> List.map (fun (key, _, _) -> key)
+
+    where (fun (was, now) -> was = Wrong && now = Right),
+    where (fun (was, now) -> was = Right && now = Wrong),
+    where (fun (was, now) -> was <> now && (was = Tied || now = Tied))
+
+/// Each baseline run is compared on its own (docs/evals.md: accept only against **both** baselines, #236); the new
+/// side's runs are pooled per item and label.
 let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: bool) =
-    let baseOutcomes, newOutcomes = outcomes runsDirs baseNames, outcomes runsDirs newNames
-    let baseTallies, newTallies = results baseOutcomes, results newOutcomes
-    let resolver = baseOutcomes |> List.exists isResolver
+    let baseRuns = names baseNames |> List.map (fun name -> name, outcomes runsDirs name)
+    let newOutcomes = outcomes runsDirs newNames
+    let baseTallies = baseRuns |> List.map (fun (name, runOutcomes) -> name, results runOutcomes)
+    let newTallies = results newOutcomes
+    let resolver = baseRuns |> List.exists (snd >> List.exists isResolver)
     let kind (label: string) = label.Split(':')[0]
-    let keys = Set.union (baseTallies.Keys |> Set.ofSeq) (newTallies.Keys |> Set.ofSeq)
+    let single = baseRuns.Length = 1
+
+    // "base" with one baseline (as before #236), "base 1", "base 2" ... with several.
+    let title index = if single then "base" else $"base {index + 1}"
+
+    let keys =
+        baseTallies
+        |> List.map (snd >> _.Keys >> Set.ofSeq)
+        |> List.fold Set.union (newTallies.Keys |> Set.ofSeq)
+
+    if not single then
+        for index, (name, _) in List.indexed baseRuns do
+            printfn $"{title index} = {name}"
 
     if not resolver then
-        printfn
-            $"false refusals (non-refuse answers refused): base {falseRefusals baseOutcomes}, new {falseRefusals newOutcomes}"
+        let bases =
+            baseRuns
+            |> List.mapi (fun index (_, runOutcomes) -> $"{title index} {falseRefusals runOutcomes}")
+            |> String.concat ", "
+
+        printfn $"false refusals (non-refuse answers refused): {bases}, new {falseRefusals newOutcomes}"
+
+    let header = baseTallies |> List.mapi (fun index _ -> sprintf "%8s" (title index)) |> String.concat " "
 
     printfn
-        "%-14s %8s %8s  (items right in a majority of repeats)"
+        "%-14s %s %8s  (items right in a majority of repeats)"
         (if resolver then "label kind" else "class")
-        "base"
+        header
         "new"
 
     for labelKind, kindKeys in keys |> Seq.groupBy (snd >> kind) |> Seq.sortBy fst do
@@ -115,36 +168,49 @@ let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: boo
             let present = kindKeys |> Seq.choose tallies.TryFind |> Seq.toList
             $"{present |> List.filter majority |> List.length}/{present.Length}"
 
-        printfn "%-14s %8s %8s" labelKind (count baseTallies) (count newTallies)
+        let bases =
+            baseTallies |> List.map (fun (_, tallies) -> sprintf "%8s" (count tallies)) |> String.concat " "
+
+        printfn "%-14s %s %8s" labelKind bases (count newTallies)
 
     let show (tally: Tally option) =
         tally |> Option.map (fun tally -> $"{tally.Right}/{tally.Total}") |> Option.defaultValue "-"
 
-    let changes =
-        [ for key in keys do
-              let baseTally, newTally = baseTallies.TryFind key, newTallies.TryFind key
-              let baseRight, newRight = baseTally |> Option.exists majority, newTally |> Option.exists majority
+    let line (baseTally: Tally option) ((input, label): string * string) =
+        let newTally = newTallies.TryFind(input, label)
+        printfn $"  [{label}] {input}  {show baseTally} -> {show newTally}"
 
-              let tag =
-                  if baseTally.IsNone || newTally.IsNone then ""
-                  elif newRight && not baseRight then "GAINED"
-                  elif baseRight && not newRight then "LOST"
-                  else ""
+    for index, (_, tallies) in List.indexed baseTallies do
+        let gained, lost, tied = changesBetween tallies newTallies
+        let against = if single then "" else $" vs {title index}"
 
-              if tag <> "" || all then
-                  yield tag, key, baseTally, newTally ]
+        for heading, changed in [ "GAINED", gained; "LOST", lost; "TIED", tied ] do
+            printfn $"\n{heading}{against} ({changed.Length}):"
 
-    for title in [ "GAINED"; "LOST" ] do
-        let titled = changes |> List.filter (fun (tag, _, _, _) -> tag = title)
-        printfn $"\n{title} ({titled.Length}):"
+            for key in changed do
+                line (tallies.TryFind key) key
 
-        for _, (input, label), baseTally, newTally in titled do
-            printfn $"  [{label}] {input}  {show baseTally} -> {show newTally}"
+    // The baselines' own spread: what an unchanged build moves by (docs/evals.md "Accepting an Interpreter change").
+    if not single then
+        printfn ""
+
+        for first in 0 .. baseTallies.Length - 2 do
+            for second in first + 1 .. baseTallies.Length - 1 do
+                let gained, lost, _ = changesBetween (snd baseTallies[first]) (snd baseTallies[second])
+
+                printfn
+                    $"between {title first} and {title second}: +{gained.Length} -{lost.Length} ({gained.Length + lost.Length} items differ)"
 
     if all then
+        let changedAgainst (tallies: Map<_, Tally>) =
+            let gained, lost, tied = changesBetween tallies newTallies
+            Set.ofList (gained @ lost @ tied)
+
+        let changed = baseTallies |> List.map (snd >> changedAgainst) |> Set.unionMany
+
         printfn "\nUNCHANGED:"
 
-        for _, (input, label), baseTally, newTally in changes |> List.filter (fun (tag, _, _, _) -> tag = "") do
-            printfn $"  [{label}] {input}  {show baseTally} -> {show newTally}"
+        for key in keys |> Set.filter (changed.Contains >> not) do
+            line (snd baseTallies.Head |> Map.tryFind key) key
 
     0

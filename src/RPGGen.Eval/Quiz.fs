@@ -199,11 +199,13 @@ let share (asking: Asking) (odds: Map<string, float>) : float option =
 
     if total <= 0.0 then None else Some((odds.TryFind asking.Truth |> Option.defaultValue 0.0) / total)
 
-/// A question's score: the mean share of the true answer over the askings that were answered; None when none was.
+/// A question's score: the mean share of the true answer over its askings (both orders), only when every asking was
+/// answered (#236): one order alone keeps its order bias, so a question with an unanswered asking is unanswered.
 let score (shares: float option list) : float option =
-    match List.choose id shares with
+    match shares with
     | [] -> None
-    | answered -> Some(List.average answered)
+    | _ when shares |> List.exists _.IsNone -> None
+    | _ -> Some(shares |> List.choose id |> List.average)
 
 /// One question asked at one checkpoint of one story.
 type Asked =

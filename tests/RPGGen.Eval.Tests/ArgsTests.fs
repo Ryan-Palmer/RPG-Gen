@@ -193,6 +193,10 @@ let tests =
               refused "run dev --difficulty brutal" "unknown difficulty 'brutal'"
               refused "play --record folder --script lines.txt" "do not go together"
               refused "images draw --from run --set dev" "do not go together"
+              // #236: "," names no run; refused with exit 2 and the usage line.
+              refused "compare , new" "no baseline run named"
+              refused "compare base ," "no new run named"
+              refused "images compare , new" "no baseline run named"
               refused "images draw --seed 2" "--seed needs --from"
               refused "images calibrate run --sweep --threshold 0.6" "do not go together"
               refused "images label run --faults --all" "do not go together"
