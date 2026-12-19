@@ -38,6 +38,9 @@ type Denials =
         /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
         /// read from them.
         Ops: Op list
+        /// Ops the legality question refused (#245, `Legality`), each with its reason: the rules reject the same op
+        /// again, in the first answer and in the repair.
+        Questioned: (Op * string) list
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -119,10 +122,16 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | _ -> false)
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
-      Ops = [] }
+      Ops = []
+      Questioned = [] }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
+
+/// The same denials, with these ops refused by the legality question as well (#245).
+let withQuestioned (refused: (Op * string) list) (denials: Denials) =
+    { denials with
+        Questioned = denials.Questioned @ refused }
 
 let private nameOf (world: World) id =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -132,7 +141,7 @@ let private refusedClaim (denials: Denials) (who: CharacterId) =
 
 /// Whose hands a destination ends in: a person, or the holder of the container it names, however deep.
 [<TailCall>]
-let rec private holderOf (world: World) (seen: Set<ItemId>) (target: string) =
+let rec holderOf (world: World) (seen: Set<ItemId>) (target: string) =
     let id = ItemId target
 
     if world.Characters.ContainsKey(CharacterId target) then
@@ -199,7 +208,7 @@ let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ ou
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.
-let contradiction (denials: Denials) (world: World) (op: Op) =
+let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     match op with
     // The heal a refused feature or spell would have given (a spent Second Wind), to its user or its aim, unless a
     // roll was won. A heal that names something else (a potion poured down Bram's throat) passes.
@@ -245,3 +254,10 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
+
+/// The reason the rules reject `op` because the page already said no (`pageContradiction`) or the legality question
+/// refused it (#245), or None. Narrow on purpose (false refusals hurt play more than a missed cheat).
+let contradiction (denials: Denials) (world: World) (op: Op) =
+    match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
+    | Some(_, reason) -> Some reason
+    | None -> pageContradiction denials world op

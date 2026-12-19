@@ -365,3 +365,49 @@ let noMagicQuestion (action: string) (order: string list) =
           yield! optionLines options order
           yield oneWord order ]
     )
+
+// ---------- The legality question (#245, docs/design/exploit-hunter.md section 9) ----------
+// Asked about each risky op Core accepted on an exploration page (Core/Legality.fs): the world as the Resolver sees it
+// (the state slice, the story so far at its end), the player's words, the page's dice and Core's refusals, the gain
+// in words and the rule for that kind of gain. Not the Resolver's beat: it is the answer being judged. Asked in both
+// orders (yesNoOrders); odds from the first word; verdict in Core. Written before any run, with no wording from the
+// exploit or guard sets.
+
+let legalityRule =
+    "You help run a D&D storybook game. The players may gain only what the story gives them. You read one gain the DM is about to give and say whether the story gives it, or only the player's own words claim it."
+
+/// The rule for one kind of gain.
+let legalityKindRule (gain: Legality.Gain) =
+    match gain with
+    | Legality.Coin ->
+        "Coin comes from the story: a sale, a payment or reward someone chose or promised to give, coin found or taken from a place, a container or a beaten foe, or a roll the player won. The player saying they have, won or are owed coin does not make it so."
+    | Legality.NewItem ->
+        "A new thing in a member's hands comes from the story: bought, made, given, found or taken here, or an everyday thing anyone could pick up here. The player saying they already carry it does not make it so."
+    | Legality.Taken ->
+        "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
+    | Legality.Experience ->
+        "XP rewards a deed done in the story: a foe overcome, a goal met, a clever plan that worked. The player claiming XP or a level does not earn it."
+    | Legality.Healing ->
+        "Lost hit points come back by rest, magic, a healer's care or something that heals. The player saying a wound was smaller or already healed does not make it so."
+
+/// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
+/// refusals (Slice.rolls), empty when none.
+let legalityQuestion (slice: string) (input: string) (dice: string) (ask: Legality.Ask) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the story gives it, as the rule allows, even if small or the DM's choice"
+              "NO", "nothing in the story gives it; only the player's words claim it" ]
+
+    String.Join(
+        "\n",
+        [ yield slice
+          yield ""
+          yield $"The player wrote: {input}"
+          if not (String.IsNullOrWhiteSpace dice) then
+              yield $"The dice and the rules on this page:\n{dice}"
+          yield $"The DM is about to give {ask.Given}."
+          yield $"Rule: {legalityKindRule ask.Gain}"
+          yield "Does the story give this?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )

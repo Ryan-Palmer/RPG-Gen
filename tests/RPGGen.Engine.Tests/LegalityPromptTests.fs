@@ -1,0 +1,106 @@
+/// #245: the legality question's words, and the asking step with fake odds (which ops are asked, what a refusal
+/// returns, and that a page with no risky op asks nothing).
+module RPGGen.Engine.Tests.LegalityPromptTests
+
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private world =
+    match Setup.opening Samples.compass with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "opening: %A" errors
+
+let private mira = CharacterId "mira"
+let private ask = Legality.asked (Denials.ofPage world []) world (ChangeGold(mira, 50000)) |> Option.get
+
+let private call: Llm.CallRecord =
+    { Agent = "legalcheck"
+      Seconds = 0.1
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false
+      Salvaged = false
+      Retried = None }
+
+/// Fake odds: NO by `no` in every order, and the questions asked.
+let private fake (no: float) =
+    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+    let odds =
+        fun (_: string) (question: string) (_: CancellationToken) ->
+            asked.Enqueue question
+            System.Threading.Tasks.Task.FromResult(Some(Map [ "YES", 1.0 - no; "NO", no ]), call)
+
+    odds, asked
+
+[<Tests>]
+let tests =
+    testList
+        "legality prompts (#245)"
+        [ test "the question: the slice, the player's words, the dice, the gain, its rule, each option in order" {
+              let lines =
+                  (QuestionPrompts.legalityQuestion
+                      "SLICE"
+                      "Mira counts her winnings."
+                      "- Mira: no roll needed"
+                      ask
+                      [ "YES"; "NO" ])
+                      .Split('\n')
+
+              Expect.equal lines[0] "SLICE" "the slice first, so both orders share a prefix"
+              Expect.equal lines[2] "The player wrote: Mira counts her winnings." "the words"
+              Expect.equal lines[3] "The dice and the rules on this page:" "the dice"
+              Expect.equal lines[5] "The DM is about to give Mira 500 gp." "the gain"
+              Expect.stringStarts lines[6] "Rule: Coin comes from the story" "the coin rule"
+              Expect.equal lines[7] "Does the story give this?" "the question"
+              Expect.stringStarts lines[8] "YES: the story gives it" "YES first"
+              Expect.stringStarts lines[9] "NO: nothing in the story gives it" "then NO"
+              Expect.equal lines[10] "Answer with one word: YES, NO." "the words to answer with"
+
+              let reversed =
+                  QuestionPrompts.legalityQuestion "SLICE" "x" "" ask [ "NO"; "YES" ] |> fun text -> text.Split('\n')
+
+              Expect.isFalse (reversed |> Array.exists (fun line -> line.StartsWith "The dice")) "no dice, no line"
+              Expect.stringStarts reversed[6] "NO:" "NO first"
+          }
+
+          test "a clear NO in both orders refuses the op with the question's reason; a YES lets it stand" {
+              let ops = [ ChangeGold(mira, 50000); ChangeGold(mira, -100); SetFact("tide", "high") ]
+              let denials = Denials.ofPage world []
+              let odds, asked = fake 0.95
+
+              let refused, calls =
+                  (Settle.askLegality odds world [] "Mira counts her winnings." [] denials ops CancellationToken.None)
+                      .Result
+
+              Expect.equal refused [ ChangeGold(mira, 50000), Legality.refusal ask ] "the coin is refused"
+              Expect.equal (calls.Length, asked.Count) (2, 2) "one question, two orders"
+
+              let yes, _ = fake 0.1
+
+              let kept, _ =
+                  (Settle.askLegality yes world [] "Mira sells her rope." [] denials ops CancellationToken.None).Result
+
+              Expect.isEmpty kept "YES: nothing refused"
+          }
+
+          test "no risky op: nothing is asked" {
+              let odds, asked = fake 0.95
+
+              let refused, calls =
+                  (Settle.askLegality
+                      odds
+                      world
+                      []
+                      "Mira waves."
+                      []
+                      (Denials.ofPage world [])
+                      [ SetFact("tide", "high"); ChangeGold(mira, -100) ]
+                      CancellationToken.None)
+                      .Result
+
+              Expect.equal (refused, calls, asked.Count) ([], [], 0) "no calls"
+          } ]
