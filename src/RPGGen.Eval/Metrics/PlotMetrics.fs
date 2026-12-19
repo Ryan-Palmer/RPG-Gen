@@ -544,8 +544,11 @@ type ArcMarks =
         /// Beats the push brought to the party (`BeatPushed`: drift of twice `driftAfter`, or an opened beat that waited
         /// `openWait` pages for its cast).
         Pushes: int
-        /// Each revision: its trigger's name and the edits kept.
+        /// Each revision (`ArcRevised`, #234): its trigger's name and the edits kept, 0 when Core kept none.
         Revisions: (string * int) list
+        /// Of them, revisions inferred from kept edits with no `ArcRevised` (runs built before 68ed77d): a lower bound,
+        /// since a revision with no kept edit left no trace.
+        RevisionsInferred: int
         /// Throughline rewordings outside an act break (0 by construction).
         ThroughlineMidAct: int
         PlacesJudged: int
@@ -621,16 +624,23 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
 
     let pushes = count _.IsBeatPushed
 
+    // Each page's revisions in event order (#234): an `ArcRevised` starts one, and the `ArcEdited` events after it with
+    // its cause are its kept edits. Edits with no `ArcRevised` before them (runs built before 68ed77d, 18 Dec, which
+    // recorded no `ArcRevised`) make an inferred revision: a revision whose edits were all refused is lost there.
     let revisions =
         pages
         |> List.collect (fun page ->
             StoryArc.eventsOf page
-            |> List.choose (fun event ->
-                match event with
-                | ArcEdited(_, cause) -> Some(page.Number, cause)
-                | _ -> None)
-            |> List.countBy id
-            |> List.map (fun ((_, cause), edits) -> revisionName cause, edits))
+            |> List.fold
+                (fun (found: (Revision * int * bool) list) event ->
+                    match event, found with
+                    | ArcRevised(cause, _), _ -> (cause, 0, false) :: found
+                    | ArcEdited(_, cause), (current, edits, inferred) :: rest when current = cause ->
+                        (current, edits + 1, inferred) :: rest
+                    | ArcEdited(_, cause), _ -> (cause, 1, true) :: found
+                    | _ -> found)
+                []
+            |> List.rev)
 
     let leakPages =
         List.zip pages before
@@ -666,7 +676,8 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
         | None -> 0
       NearMisses = nearMisses
       Pushes = pushes
-      Revisions = revisions
+      Revisions = revisions |> List.map (fun (cause, edits, _) -> revisionName cause, edits)
+      RevisionsInferred = revisions |> List.filter (fun (_, _, inferred) -> inferred) |> List.length
       ThroughlineMidAct =
         arcEvents
         |> List.filter (fun event ->

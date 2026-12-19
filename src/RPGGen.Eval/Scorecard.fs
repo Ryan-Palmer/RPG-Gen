@@ -105,6 +105,7 @@ let arc (metrics: Metrics.StoryMetrics list) =
        NearMisses = metrics |> List.collect _.Arc.NearMisses
        Pushes = total _.Arc.Pushes
        Revisions = revisions |> List.countBy fst
+       RevisionsInferred = total _.Arc.RevisionsInferred
        MeanEdits = if revisions.IsEmpty then 0.0 else revisions |> List.averageBy (snd >> float)
        ThroughlineMidAct = total _.Arc.ThroughlineMidAct
        PlacesJudged = total _.Arc.PlacesJudged

@@ -206,6 +206,26 @@ let tests =
               Expect.equal marks.ArcLeaks [] "a lead is not hidden"
           }
 
+          test "revisions are the ArcRevised events, with no kept edit too; old runs' edits make inferred ones (#234)" {
+              let reword = ArcEdited(RewordBeat(BeatKey "a2", "the keeper sold the key twice"), FrontFilled 1)
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "a" [] [ ArcRevised(Drift 8, 1) ]
+                    page 2 "b" [] [ ArcRevised(FrontFilled 1, 2); reword; reword ]
+                    // As recorded before 68ed77d: edits with no ArcRevised.
+                    page 3 "c" [] [ reword ] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+
+              Expect.equal
+                  marks.Revisions
+                  [ "drift", 0; "front filled", 2; "front filled", 1 ]
+                  "a revision with no kept edit counts, with 0 edits"
+
+              Expect.equal marks.RevisionsInferred 1 "page 3's revision is inferred"
+          }
+
           test "a story with no arc counts nothing" {
               let pages =
                   [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place ] []; page 1 "x" [] [] ]

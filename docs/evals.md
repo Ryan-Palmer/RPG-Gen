@@ -594,7 +594,9 @@ arcs, acts ended and the turn pages at which each ended, beats reached, opened a
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
 word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
 rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
-trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
+trigger with their kept edits (mean edits is §11's distance; a revision is an `ArcRevised` event, so one whose edits
+Core refused all counts with 0 edits (#234, 19 Dec); runs built before 68ed77d recorded no `ArcRevised`, so there a
+revision is inferred from its kept edits and counted in `RevisionsInferred`, a lower bound), throughline rewordings outside an act break (0 by
 construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
 (§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event, or an
 unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
