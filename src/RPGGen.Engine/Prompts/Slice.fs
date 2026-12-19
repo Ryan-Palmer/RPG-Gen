@@ -122,7 +122,10 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 
     let showsPlace id = seen |> Option.forall (fun seen -> not (seen.Unknown.Contains id))
 
-    let showsExit (way: Exit) = seen.IsNone || (not (way.Tags.Contains "hidden") && showsPlace way.To)
+    let showsExit (way: Exit) = seen |> Option.forall (fun seen -> PlayersView.showsExit seen world.PartyLocation way)
+
+    // A quest, fact or line of lore that names what the players may not know is left out (#239).
+    let tells (written: string) = seen |> Option.forall (fun seen -> not (PlayersView.namesHidden seen written))
 
     let concept (character: Character) =
         seen |> Option.forall (fun seen -> not (seen.ArcMade.Contains(EntityRef.Character character.Id)))
@@ -155,7 +158,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
             | Completed outcome -> $"completed ({outcome})"
             | Failed outcome -> $"failed ({outcome})"
 
-        let notes = if quest.Notes.IsEmpty then "" else $""" Notes: {String.Join(" ", quest.Notes)}"""
+        let shownNotes = quest.Notes |> List.filter tells
+        let notes = if shownNotes.IsEmpty then "" else $""" Notes: {String.Join(" ", shownNotes)}"""
         $"- {quest.Title} [{Id.quest quest.Id}], {status}: {quest.Goal}.{notes}"
 
     let section title (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
@@ -190,9 +194,24 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                     let people = peopleAt location
                     let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
                     $"- {location.Name} [{Id.location location.Id}]{tags location.Tags}: {location.Description}{who}" ]
-      yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
-      yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
-      yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
+      yield!
+          section
+              "QUESTS:"
+              [ for quest in world.Quests.Values do
+                    if tells $"{quest.Title}. {quest.Goal}" then
+                        questLine quest ]
+      yield!
+          section
+              "FACTS:"
+              [ for KeyValue(key, value) in world.Facts do
+                    if tells $"{key} {value}" then
+                        $"- {key} = {value}" ]
+      yield!
+          section
+              "LORE:"
+              [ for lore in world.Lore do
+                    if tells lore then
+                        $"- {lore}" ]
       yield! storySoFar pages ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
@@ -367,6 +386,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     let person = PlayersView.showsCharacter seen
     let thing = PlayersView.showsItem seen
     let place id = not (seen.Unknown.Contains id)
+    let tells (written: string) = not (PlayersView.namesHidden seen written)
 
     let holder =
         function
@@ -378,7 +398,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | CharacterCreated character -> person character.Id
     | ItemCreated item -> thing item.Id
     | LocationCreated location -> place location.Id
-    | ExitAdded(from, way) -> place from && place way.To && not (way.Tags.Contains "hidden")
+    | ExitAdded(from, way) -> place from && PlayersView.showsExit seen from way
     | CharacterMoved(who, toward) -> person who && place toward
     | ItemTransferred(item, toward) -> thing item && holder toward
     | ItemDestroyed(item, _) -> thing item
@@ -402,6 +422,12 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who
     | CombatantJoined combatant -> person combatant.Id
+    | FactSet(key, value) -> tells $"{key} {value}"
+    | LoreAdded text -> tells text
+    | QuestStarted quest -> tells $"{quest.Title}. {quest.Goal}"
+    | QuestNoted(_, note) -> tells note
+    | QuestEnded(_, Completed outcome)
+    | QuestEnded(_, Failed outcome) -> tells outcome
     | _ -> true
 
 /// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).

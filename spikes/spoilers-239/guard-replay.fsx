@@ -2,6 +2,8 @@
 // For each turn page, with the world and pages before it: each op the Resolver asked for (`Requested`) judged by
 // `DmLines.check` (refused, or a field made plain), and the sentences `DmLines.strip` would take from the beat, the
 // summary and the shot. Every catch is printed with the line it copies, to read by hand for wrong catches.
+// DmLines was removed unwired (DECISIONS 19 Dec): restore `git show 7a0939e:src/RPGGen.Core/DmLines.fs` into Core (after
+// PlayersView.fs) to run this again.
 // Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/spoilers-239/guard-replay.fsx <run folder> [<run folder> ...]
 #load "../refs.fsx"
