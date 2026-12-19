@@ -53,7 +53,7 @@ let private treasure name destination =
           Description = name
           Category = ItemCategory.Treasure
           SrdKey = None
-          ValueCp = Some 5000
+          ValueCp = Some 500
           Destination = Destination destination
           Quantity = 1 }
 
@@ -117,10 +117,9 @@ let tests =
               Expect.isNone (asked [ won miraId ] (treasure "Gems" "mira")) "won on the dice"
           }
 
-          test "everything else passes unasked: XP, heals, promises" {
+          test "everything else passes unasked: XP, heals" {
               Expect.isNone (asked [] (AwardXp("the road", High))) "XP"
               Expect.isNone (asked [] (Heal(bramId, "a scratch", Light))) "a heal"
-              Expect.isNone (asked [] (PromiseReward(tamId, 500, None, "nets"))) "a promise"
           }
 
           test "the same answer's payments, hand-overs and completed quests are stated, as facts for the question" {
@@ -197,7 +196,7 @@ let tests =
               Expect.equal rejected [ { Op = gold; Errors = [ reason ] } ] "only the refused op"
           }
 
-          test "the repair cannot give the refused gain in another form; other gains pass" {
+          test "the repair cannot give a refused gain again in a form the question asks; other gains pass" {
               let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
               let refusedKnife = Legality.refusal (asked [] knife |> Option.get)
               let gold = ChangeGold(miraId, 500)
@@ -214,29 +213,88 @@ let tests =
                   let _, _, rejected = Decide.applyOps context stocked ops
                   rejected |> List.map _.Op
 
-              let treasure =
-                  CreateItem
-                      { Name = "Winnings"
-                        Description = ""
-                        Category = ItemCategory.Treasure
-                        SrdKey = None
-                        ValueCp = Some 500
-                        Destination = Destination "pack"
-                        Quantity = 1 }
+              let echoes = [ ChangeGold(bramId, 500); treasure "Winnings" "pack" ]
+              Expect.equal (rejectedOf echoes) echoes "another member's coin, treasure in her pack"
 
-              let echoes =
+              // New gear is not asked, so it is not rejected this way either (review, 19 Dec).
+              let others =
                   [ gear "Fishing Knife" "mira"
-                    gear "Mira's Fishing Knife" "bram"
-                    ChangeGold(bramId, 500)
-                    treasure ]
+                    gear "Fishing Knife" "here"
+                    gear "Net" "mira"
+                    ChangeGold(miraId, -100) ]
 
-              Expect.equal (rejectedOf echoes) echoes "a new knife, another member's coin, treasure in her pack"
+              Expect.isEmpty (rejectedOf others) "a new knife as gear, one on the ground, another item, a payment"
 
-              let others = [ gear "Fishing Knife" "here"; gear "Net" "mira"; ChangeGold(miraId, -100) ]
-              Expect.isEmpty (rejectedOf others) "a knife on the ground, another item, a payment"
-
-              let _, _, rejected = Decide.applyOps context stocked [ gear "Fishing Knife" "mira" ]
+              let _, _, rejected = Decide.applyOps context stocked [ ChangeGold(bramId, 500) ]
               let reason = rejected |> List.exactlyOne |> _.Errors |> List.last
               Expect.stringStarts reason Legality.questionWords "counted as the question's"
               Expect.isTrue (Denials.isDenial reason) "a denial"
+          }
+
+          test "honest siblings of a refused op in the same answer pass: loot from the dead, a judged op" {
+              // The answer: the purse from the dead wolf (loot, unasked) and coin for Mira (asked, refused).
+              let looted = fst (apply wolfDead [ treasure "Wolf's Purse" "wolf" ])
+              let purse = TransferItem(ItemId "wolf-s-purse", Destination "mira")
+              let gold = ChangeGold(miraId, 5000)
+              let ops = [ purse; gold ]
+              let page = Denials.ofPage looted []
+              Expect.isNone (Legality.asked page ops looted purse) "loot from the dead is not asked"
+              let refused = Legality.refusal (Legality.asked page ops looted gold |> Option.get)
+
+              let context =
+                  { ctx [ 4 ] with
+                      Denials = Some(page |> Denials.withJudged ops |> Denials.withQuestioned [ gold, refused ]) }
+
+              let _, _, rejected = Decide.applyOps context looted ops
+              Expect.equal (rejected |> List.map _.Op) [ gold ] "only the refused coin; the purse stays"
+
+              // A repair's new op of the same gain that the question would ask is still rejected.
+              let tamCoin = ChangeGold(bramId, 5000)
+              let _, _, again = Decide.applyOps context looted [ tamCoin ]
+              Expect.equal (again |> List.map _.Op) [ tamCoin ] "coin again in the repair"
+
+              // An op an earlier answer was judged with is never rejected as the same gain.
+              let judged =
+                  { ctx [ 4 ] with
+                      Denials = Some(page |> Denials.withJudged [ tamCoin ] |> Denials.withQuestioned [ gold, refused ]) }
+
+              let _, _, none = Decide.applyOps judged looted [ tamCoin ]
+              Expect.isEmpty none "judged already"
+          }
+
+          test "an item in a container a living holder carries is asked; one in a container on the ground is not" {
+              let boxed =
+                  fst (
+                      apply
+                          stocked
+                          [ gear "Tackle Box" "old-tam"
+                            gear "Hook" "tackle-box"
+                            gear "Crate" "here"
+                            gear "Net" "crate" ]
+                  )
+
+              let page = Denials.ofPage boxed []
+              let hook = TransferItem(ItemId "hook", Destination "mira")
+              let ask = Legality.asked page [ hook ] boxed hook |> Option.get
+              Expect.equal ask.Given "Mira the Hook, from the Tackle Box Old Tam holds" "from his box"
+              let net = TransferItem(ItemId "net", Destination "mira")
+              Expect.isNone (Legality.asked page [ net ] boxed net) "from a crate on the ground"
+              let feet = treasure "Coins" "crate"
+              Expect.isSome (Legality.asked page [ feet ] boxed feet) "treasure made in a crate at their feet"
+          }
+
+          test "a promise made is asked (case 4), unless a party roll was won or the answer completes a quest" {
+              let promise = PromiseReward(tamId, 50000, None, "nothing at all")
+              let ask = asked [] promise |> Option.get
+
+              Expect.equal
+                  (ask.Gain, ask.Given)
+                  (Legality.Pledge, "the party Old Tam's promise of 500 gp (for nothing at all)")
+                  "asked"
+
+              Expect.isNone (asked [ won bramId ] promise) "won on the dice"
+              let questing, _ = apply stocked [ StartQuest("The Ferry", "see the ferry safe across") ]
+              let quest = questing.Quests |> Map.keys |> Seq.head
+              let ops = [ CompleteQuest(quest, "across"); promise ]
+              Expect.isNone (Legality.asked (Denials.ofPage questing []) ops questing promise) "a quest completed"
           } ]

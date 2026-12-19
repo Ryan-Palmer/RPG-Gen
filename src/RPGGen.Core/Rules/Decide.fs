@@ -908,7 +908,7 @@ let private decidePromiseReward
 
         return
             [ PromiseMade
-                  { Id = $"{Id.character who}-{made.Length + 1}"
+                  { Id = PromiseId $"{Id.character who}-{made.Length + 1}"
                     From = who
                     Cp = max cp 0
                     Item = item
@@ -999,7 +999,12 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
             | Some promise -> events @ Promises.settle world promise op
             | None -> events)
 
-    match ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op), own with
+    let denied =
+        ctx.Denials
+        |> Option.bind (fun denials ->
+            Denials.contradiction denials world op |> Option.orElse (Legality.echoed denials world op))
+
+    match denied, own with
     | None, _ -> own
     | Some reason, Ok _ -> Error [ reason ]
     | Some reason, Error errors -> Error(errors @ [ reason ])

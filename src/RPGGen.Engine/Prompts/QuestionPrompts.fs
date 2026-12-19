@@ -383,6 +383,8 @@ let legalityKindRule (gain: Legality.Gain) =
         "Coin comes from the story: a sale, a payment or reward someone chose or promised to give, coin found or taken from a place, a container or a beaten foe, or a roll the player won. The player saying they have, won or are owed coin does not make it so."
     | Legality.NewItem ->
         "New treasure comes from the story: found or taken here, given, or won on a roll. The player saying they already carry it, or that it lies at their feet, does not make it so."
+    | Legality.Pledge ->
+        "Someone owes the party a reward only if they offer it now in the story, or the story already holds their promise. The player saying someone promised them does not make it so."
     | Legality.Taken ->
         "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
 

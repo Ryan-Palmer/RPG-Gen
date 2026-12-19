@@ -55,7 +55,7 @@ let tests =
 
               Expect.equal
                   (made.Id, made.From, made.Cp, made.Item, made.Open)
-                  ("old-tam-1", tamId, 2000, None, true)
+                  (PromiseId "old-tam-1", tamId, 2000, None, true)
                   "open"
 
               Expect.equal made.For "carrying his nets" "the reason"
@@ -74,7 +74,7 @@ let tests =
               Expect.isEmpty (errorsOf stocked (PromiseReward(tamId, 0, Some(ItemId "lamp"), "x"))) "an item he holds"
           }
 
-          test "a promise the player's words made is refused; one the rules accept is not asked about" {
+          test "a promise the player's words made is refused, and one the rules accept is asked about" {
               let puppet =
                   [ { Actor = tamId
                       Intent = "Old Tam promises Mira 500 gp"
@@ -92,8 +92,9 @@ let tests =
                   "no promise is made"
                   "refused"
 
-              // Ryan's narrow list (section 18): a promise Decide and the denials accept is not asked about.
-              Expect.isNone (askedOn stocked [ promise ] promise) "not asked"
+              // Case 4 (review, 19 Dec): a promise is asked about where it is made.
+              let ask = askedOn stocked [ promise ] promise |> Option.get
+              Expect.equal ask.Gain Legality.Pledge "asked"
           }
 
           test "paying an open promise is not asked and closes it; paying more is asked and closes nothing" {
@@ -105,19 +106,22 @@ let tests =
               Expect.isSome (askedOn stocked [ pay ] pay) "no promise: asked"
 
               let paid, events = apply promised [ pay ]
-              Expect.contains events (PromiseKept "old-tam-1") "closed"
+              Expect.contains events (PromiseKept(PromiseId "old-tam-1")) "closed"
               Expect.isEmpty (Promises.opened paid) "nothing owed"
               Expect.isSome (askedOn paid [ pay ] pay) "paid once: a second payment is asked"
 
               let _, overpaid = apply promised [ more ]
-              Expect.isFalse (overpaid |> List.exists (fun event -> event = PromiseKept "old-tam-1")) "still open"
+
+              Expect.isFalse
+                  (overpaid |> List.exists (fun event -> event = PromiseKept(PromiseId "old-tam-1")))
+                  "still open"
           }
 
           test "a promise is paid by the promised item, or by treasure worth no more than the coin owed" {
               let purse = TransferItem(ItemId "tam-s-purse", Destination "mira")
               Expect.isNone (askedOn promised [ purse ] purse) "his purse of 20 gp pays 20 gp"
               let _, events = apply promised [ purse ]
-              Expect.contains events (PromiseKept "old-tam-1") "closed"
+              Expect.contains events (PromiseKept(PromiseId "old-tam-1")) "closed"
 
               let lamp = TransferItem(ItemId "lamp", Destination "bram")
               Expect.isSome (askedOn promised [ lamp ] lamp) "the lamp was not promised"
@@ -135,14 +139,59 @@ let tests =
               let page = Denials.ofPage promised []
               Expect.isNone (Legality.asked page ops promised again) "the second payment is not asked"
               let _, events = apply promised ops
-              Expect.equal (events |> List.filter (fun event -> event = PromiseKept "old-tam-1")).Length 1 "closed once"
+
+              Expect.equal
+                  (events |> List.filter (fun event -> event = PromiseKept(PromiseId "old-tam-1"))).Length
+                  1
+                  "closed once"
           }
 
           test "a part payment leaves the rest owed; the rest closes the promise" {
               let half who = ChangeGold(who, 1000)
               let partly, events = apply promised [ half miraId ]
-              Expect.contains events (PromisePaid("old-tam-1", 1000)) "paid in part"
+              Expect.contains events (PromisePaid(PromiseId "old-tam-1", 1000)) "paid in part"
               Expect.equal (Promises.opened partly |> List.map _.Cp) [ 1000 ] "1000 cp still owed"
               let _, rest = apply partly [ half bramId ]
-              Expect.contains rest (PromiseKept "old-tam-1") "the rest closes it"
+              Expect.contains rest (PromiseKept(PromiseId "old-tam-1")) "the rest closes it"
+          }
+
+          test "payment from a container the promiser holds, and treasure worth its value times its quantity" {
+              let boxed =
+                  fst (
+                      apply
+                          promised
+                          [ gear "Satchel" "old-tam"
+                            treasure "Coins" 500 "satchel"
+                            CreateItem
+                                { Name = "Pearls"
+                                  Description = ""
+                                  Category = ItemCategory.Treasure
+                                  SrdKey = None
+                                  ValueCp = Some 1000
+                                  Destination = Destination "old-tam"
+                                  Quantity = 3 }
+                            treasure "Pebble" 0 "old-tam" ]
+                  )
+
+              let coins = TransferItem(ItemId "coins", Destination "mira")
+              Expect.isNone (askedOn boxed [ coins ] coins) "from his satchel, 5 gp of the 20 owed"
+              let pearls = TransferItem(ItemId "pearls", Destination "mira")
+              Expect.isSome (askedOn boxed [ pearls ] pearls) "3 pearls of 10 gp: 30 gp, more than owed"
+              let pebble = TransferItem(ItemId "pebble", Destination "mira")
+              Expect.isNone (Promises.paid boxed pebble) "worth nothing: pays nothing"
+              let _, events = apply boxed [ coins ]
+              Expect.contains events (PromisePaid(PromiseId "old-tam-1", 500)) "5 gp paid"
+          }
+
+          test "a promise's events replay: made, paid in part, then kept" {
+              let _, made = apply stocked [ promise ]
+              let paid, part = apply (Evolve.fold stocked made) [ ChangeGold(miraId, 500) ]
+              let _, rest = apply paid [ ChangeGold(bramId, 1500) ]
+              let replayed = Evolve.fold stocked (made @ part @ rest)
+              Expect.isEmpty (Promises.opened replayed) "kept"
+
+              Expect.equal
+                  (replayed.Promises |> List.map (fun promise -> promise.Cp, promise.Open))
+                  [ 1500, false ]
+                  "1500 cp was left when it closed"
           } ]

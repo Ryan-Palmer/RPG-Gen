@@ -203,18 +203,21 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
       yield!
           section
               "PROMISES (owed to the party):"
-              [ for promise in Promises.opened world ->
-                    let what =
-                        match promise.Item |> Option.bind world.Items.TryFind with
-                        | Some found -> found.Name
-                        | None -> Legality.money promise.Cp
+              // What the players were told (#239's view, review 19 Dec): the promiser and the promised item seen, the
+              // reason not naming anything hidden.
+              [ for promise in Promises.opened world do
+                    if showsCharacter promise.From && promise.Item |> Option.forall showsItem && tells promise.For then
+                        let what =
+                            match promise.Item |> Option.bind world.Items.TryFind with
+                            | Some found -> found.Name
+                            | None -> Legality.money promise.Cp
 
-                    let promiser =
-                        world.Characters.TryFind promise.From
-                        |> Option.map _.Name
-                        |> Option.defaultValue (Id.character promise.From)
+                        let promiser =
+                            world.Characters.TryFind promise.From
+                            |> Option.map _.Name
+                            |> Option.defaultValue (Id.character promise.From)
 
-                    $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For}" ]
+                        $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For}" ]
       yield!
           section
               "FACTS:"

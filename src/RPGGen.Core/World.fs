@@ -164,7 +164,7 @@ type Quest =
 /// they hold, for a reason. Paying it while it is open is not asked about by the legality question, and closes it.
 type Promise =
     {
-        Id: string
+        Id: PromiseId
         From: CharacterId
         /// Coin owed, in copper (0 when an item is promised).
         Cp: int

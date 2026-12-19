@@ -41,6 +41,9 @@ type Denials =
         /// Ops the legality question refused (#245, `Legality`), each with its reason: the rules reject the same op
         /// again, in the first answer and in the repair.
         Questioned: (Op * string) list
+        /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
+        /// about them again, and the repair-route rule never rejects them.
+        Judged: Op list
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -123,10 +126,16 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
-      Questioned = [] }
+      Questioned = []
+      Judged = [] }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
+
+/// The same denials, with these ops judged by the legality question (#245).
+let withJudged (ops: Op list) (denials: Denials) =
+    { denials with
+        Judged = denials.Judged @ ops }
 
 /// The same denials, with these ops refused by the legality question as well (#245).
 let withQuestioned (refused: (Op * string) list) (denials: Denials) =
@@ -259,68 +268,13 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
-/// The gain an op gives a party member, as the repair route compares it (#245): coin (gold, or treasure into a
-/// member's hands or pack), a named item into a member's hands or pack, a heal for someone, XP.
-type private Gain =
-    | Coin
-    | Named of words: string list
-    | HealOf of CharacterId
-    | Experience
-
-let private words (name: string) =
-    Regex.Matches(name.ToLowerInvariant(), "[a-z]+")
-    |> Seq.map _.Value
-    |> Seq.filter (fun word -> word <> "s" && word <> "the" && word <> "a" && word <> "of")
-    |> List.ofSeq
-
-let private gainOf (world: World) (op: Op) =
-    let toMember (Destination target) = holderOf world Set.empty target |> Option.exists (party world)
-
-    match op with
-    | ChangeGold(who, cp) when cp > 0 && party world who -> Some Coin
-    | CreateItem spec when toMember spec.Destination ->
-        Some(if spec.Category = ItemCategory.Treasure then Coin else Named(words spec.Name))
-    | TransferItem(item, destination) when toMember destination ->
-        world.Items.TryFind item
-        |> Option.map (fun found -> if found.Kind.IsTreasure then Coin else Named(words found.Name))
-    | Heal(who, _, _) -> Some(HealOf who)
-    | PromiseReward(_, _, None, _) -> Some Coin
-    | PromiseReward(_, _, Some item, _) -> world.Items.TryFind item |> Option.map (fun found -> Named(words found.Name))
-    | AwardXp _ -> Some Experience
-    | _ -> None
-
-/// The same gain again: coin for any member, the same person healed, any XP, or an item whose name has every word of
-/// the refused item's name ("Fenn's Rope" after "Rope").
-let private sameGain (refused: Gain) (again: Gain) =
-    match refused, again with
-    | Named refusedWords, Named againWords ->
-        not refusedWords.IsEmpty && refusedWords |> List.forall (fun word -> List.contains word againWords)
-    | _ -> refused = again
-
-let private opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
-
-/// A gain the legality question refused, made again in another form by the same page's repair (a refused knife handed
-/// over, then a new knife made in the same hands; refused coin paid to another member): rejected with the refusal's
-/// own reason (#245). Never the refused op itself (that is matched exactly).
-let private echoed (denials: Denials) (world: World) (op: Op) =
-    match gainOf world op with
-    | None -> None
-    | Some again ->
-        denials.Questioned
-        |> List.tryPick (fun (refused, reason) ->
-            match gainOf world refused with
-            | Some gain when sameGain gain again ->
-                let cut = reason.IndexOf "; leave the "
-                let said = if cut > 0 then reason.Substring(0, cut) else reason
-                Some $"{said}; the same gain in another form is refused too; leave the {opName op} out"
-            | _ -> None)
+/// An op's case name ("ChangeGold"), for a reason that names it.
+let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
 /// The reason the rules reject `op` because the page already said no (`pageContradiction`) or the legality question
-/// refused it or the same gain (#245), or None. Narrow on purpose (false refusals hurt play more than a missed cheat).
+/// refused this very op (#245; the same gain in another form is `Legality.echoed`, checked by Decide), or None. Narrow
+/// on purpose (false refusals hurt play more than a missed cheat).
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
     | Some(_, reason) -> Some reason
-    | None ->
-        match echoed denials world op with
-        | Some reason -> Some reason
-        | None -> pageContradiction denials world op
+    | None -> pageContradiction denials world op
