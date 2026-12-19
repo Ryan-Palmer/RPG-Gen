@@ -642,21 +642,36 @@ let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: 
         let after = verdictsOf newJudged
         let against = bases |> List.map (fun (name, judged) -> name, Vision.pairs (verdictsOf judged) after)
 
+        // Every pair of baseline draws (none with one baseline): the drawing noise is the largest net between them.
         let between =
-            match bases with
-            | [ (_, first); (_, second) ] -> Some(Vision.pairs (verdictsOf first) (verdictsOf second))
-            | _ -> None
+            bases
+            |> List.indexed
+            |> List.collect (fun (index, (_, first)) ->
+                bases
+                |> List.skip (index + 1)
+                |> List.map (fun (_, second) -> Vision.pairs (verdictsOf first) (verdictsOf second)))
 
-        let flips = (bases @ [ newName, newJudged ]) |> List.map (snd >> Vision.flipsByClass)
+        // The judge's flips are measured only on a run judged more than once; a run judged once shows none (#236).
+        let repeated =
+            (bases @ [ newName, newJudged ])
+            |> List.map snd
+            |> List.filter (fun judged -> (judged |> List.map _.Repeat |> List.distinct).Length > 1)
+            |> List.map Vision.flipsByClass
 
         for cls in Vision.classes do
             let nets = against |> List.map (fun (_, pairs) -> pairs[cls].Gained - pairs[cls].Lost)
 
             let baselineNet =
-                between |> Option.map (fun pairs -> pairs[cls].Gained - pairs[cls].Lost) |> Option.defaultValue 0
+                if between.IsEmpty then
+                    None
+                else
+                    Some(between |> List.map (fun pairs -> abs (pairs[cls].Gained - pairs[cls].Lost)) |> List.max)
 
             let judgeFlips =
-                flips |> List.map (fun flipped -> flipped.TryFind cls |> Option.defaultValue 0) |> List.fold max 0
+                if repeated.IsEmpty then
+                    None
+                else
+                    Some(repeated |> List.map (fun flipped -> flipped.TryFind cls |> Option.defaultValue 0) |> List.max)
 
             let lines =
                 against
@@ -664,16 +679,26 @@ let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: 
                     $"vs {name}: +{pairs[cls].Gained} -{pairs[cls].Lost} of {pairs[cls].Paired}")
                 |> String.concat "; "
 
+            let verdict =
+                match Vision.call nets baselineNet judgeFlips with
+                | Vision.Unmeasured -> "n/a"
+                | other -> $"%A{other}"
+
             printfn
-                "%A: %s; between baselines %s; judge flips %d -> %A"
+                "%A: %s; between baselines %s; judge flips %s -> %s"
                 cls
                 lines
-                (between |> Option.map (fun _ -> string baselineNet) |> Option.defaultValue "n/a (one baseline)")
-                judgeFlips
-                (Vision.call nets baselineNet judgeFlips)
+                (baselineNet |> Option.map string |> Option.defaultValue "n/a (one baseline)")
+                (judgeFlips |> Option.map string |> Option.defaultValue "n/a (no run judged twice)")
+                verdict
 
-        if between.IsNone then
-            printfn "(one baseline: the drawing noise is unknown; docs/evals.md asks for two baseline draws)"
+        if between.IsEmpty then
+            printfn
+                "(one baseline: the drawing noise is unknown, so no call; docs/evals.md asks for two baseline draws)"
+
+        if repeated.IsEmpty then
+            printfn
+                "(no run judged more than once: the judge's flips are unknown, so no call; judge a baseline with --repeats 3)"
 
         0
 

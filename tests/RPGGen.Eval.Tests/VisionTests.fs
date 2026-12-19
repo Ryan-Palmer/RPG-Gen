@@ -257,10 +257,15 @@ let tests =
                   "slots: Bram on page 1 is still not present"
 
               Expect.equal (pairs[CastAccurate].Paired, pairs[CastAccurate].Gained) (2, 0) "pages"
-              Expect.equal (call [ 3; 4 ] 1 1) Better "beats the baselines' spread"
-              Expect.equal (call [ 3; 1 ] 1 1) Noise "not against both"
-              Expect.equal (call [ -5; -3 ] 1 1) Worse "worse"
-              Expect.equal (call [ 2 ] 1 1) Noise "equal to the bar is noise"
+              Expect.equal (call [ 3; 4 ] (Some 1) (Some 1)) Better "beats the baselines' spread"
+              Expect.equal (call [ 3; 1 ] (Some 1) (Some 1)) Noise "not against both"
+              Expect.equal (call [ -5; -3 ] (Some 1) (Some 1)) Worse "worse"
+              Expect.equal (call [ 2 ] (Some 1) (Some 1)) Noise "equal to the bar is noise"
+              // #236: an unmeasured noise term is no call, never a bar of 0.
+              Expect.equal (call [ 1 ] None (Some 0)) Unmeasured "one baseline: no drawing noise"
+              Expect.equal (call [ 1; 1 ] (Some 0) None) Unmeasured "no run judged twice: no judge noise"
+              Expect.equal (call [ 5; 5 ] (Some 0) (Some 0)) Better "both measured as zero"
+              Expect.equal (call [] (Some 0) (Some 0)) Unmeasured "no baseline"
           }
 
           test "calibration: a blind, balanced sample and agreement" {

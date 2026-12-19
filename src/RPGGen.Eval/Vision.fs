@@ -655,15 +655,21 @@ type Call =
     | Better
     | Worse
     | Noise
+    /// A noise term was not measured (one baseline draw, or no run judged more than once): no call (#236).
+    | Unmeasured
 
 /// docs/evals.md "Decisions": a change counts on a class only if its net gain against each baseline draw is larger
 /// (in the same direction) than the absolute net gain between the baseline draws plus the judge's flips there.
-let call (againstEach: int list) (betweenBaselines: int) (judgeFlips: int) =
-    let bar = abs betweenBaselines + judgeFlips
+/// Either term None (not measured) gives no call: a bar of 0 would call a single gained question Better (#236).
+let call (againstEach: int list) (betweenBaselines: int option) (judgeFlips: int option) =
+    match betweenBaselines, judgeFlips with
+    | Some between, Some flips when not againstEach.IsEmpty ->
+        let bar = abs between + flips
 
-    if not againstEach.IsEmpty && againstEach |> List.forall (fun net -> net > bar) then Better
-    elif not againstEach.IsEmpty && againstEach |> List.forall (fun net -> net < -bar) then Worse
-    else Noise
+        if againstEach |> List.forall (fun net -> net > bar) then Better
+        elif againstEach |> List.forall (fun net -> net < -bar) then Worse
+        else Noise
+    | _ -> Unmeasured
 
 /// Flips between a run's repeats, per class (questions whose verdict differs between repeats).
 let flipsByClass (judged: Judged list) =

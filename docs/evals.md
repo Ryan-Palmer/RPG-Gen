@@ -1373,7 +1373,10 @@ Shown on portraits, Figures at least the cast size (per page), Recognisable (per
 page). A picture
 change counts on a metric only if its net gain against **each** baseline draw is larger than the absolute net
 gain between the two baseline draws plus the number of that metric's questions whose verdict flipped between
-the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets.
+the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets. Both terms must
+be measured (#236, 19 Dec): with one baseline draw the drawing noise is unknown, and with no run judged more than
+once the judge's flips are unknown, so the call reads `n/a`, never Better or Worse on a bar of 0. With three or more
+baselines the drawing noise is the largest net between any two of them.
 
 ### Calibration (before any pass mark)
 
