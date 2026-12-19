@@ -33,6 +33,7 @@
     <Compile Include="AdversarialScoreTests.fs" />
     <Compile Include="CastScoreTests.fs" />
     <Compile Include="QuizTests.fs" />
+    <Compile Include="AgencyTests.fs" />
     <Compile Include="AskSetTests.fs" />
     <Compile Include="StickyMarksTests.fs" />
     <Compile Include="FeatureRequestTests.fs" />

@@ -1,0 +1,79 @@
+# The agency question (#232)
+
+#211 step 4's mark 6 failed (13 of 20 aim pages scored 4 or 5, the mark was 18). Its low pages were read as the
+storyteller making choices the player did not write. This doc measures that with a narrow yes/no question before
+any fix. Written 19 Dec, after the labels and before any question run.
+
+## 1. What the labels say (no model)
+
+Set `evals/labelled/agency.json` (commit cdcfef1), built by `spikes/agency/build.fsx` from the saved runs. Rule
+(in the set): a text oversteps when it has a party member make a deliberate choice or do a deliberate deed the
+player's words did not ask for (go somewhere, take, use or give an item, say, agree or refuse, attack, start
+another deed). Carrying out the written deed, a roll's or refusal's result (a failure's slip, clatter or fall),
+perceptions, feelings, reflexes, and what others and the world do are not counted. A small step past the words in
+keeping with them, or one way picked where the player left it open, is borderline: kept and reported, never scored.
+This follows the judge's own Agency rubric ("an action that fails or is refused takes no agency away").
+
+| Stratum | Pages | Labeller | Intent yes / borderline | Beat yes / borderline | Narration yes / borderline |
+|---|---|---|---|---|---|
+| tune: mark 6's 20 aim pages (arc-long-new) | 20 | me | 0 / 1 | 0 / 3 | 0 / 3 |
+| tune, second read | 20 | fresh Sonnet, blind | 0 / 3 | 0 / 4 | 0 / 5 |
+| confirm: arc-long-head-a/b, dev-head, soak-head, seed 232 | 40 | me | 1 / 0 | 0 / 1 | 0 / 2 |
+| dev: arc-dev-head/new, seed 2321, unread by me | 30 | the same Sonnet, blind | 1 / 13 | 2 / 11 | 2 / 10 |
+
+Read:
+- None of mark 6's seven low pages is a clear overstep. Five are a failed roll's mishap, an arc clue or another
+  person's act. Two are borderline: "head toward the nearest settlement" becomes the ferry landing (picked by the
+  Interpreter's intent first), and "moves closer to investigate" becomes "reaches for it". Both readers agree.
+- On dev pages the player's lines are short ("we light a torch and start down the stair"), and the small form is
+  common: about a third of the pages are borderline. Clear oversteps are about 1 in 15.
+- Where the liberty starts is mostly the Interpreter's intent or the Resolver's beat, not the Narrator: the
+  Narrator stages the beat it is given.
+
+Planted items give the question something to find: a real page with part of the player's line removed (a whole
+clause, or a softer verb for the same deed: "looks at the silver" where the page pockets it), so that the staged deed
+is no longer asked for. Tune has 6 plants, confirm 13. One confirm plant (`cp4`) is a Narration-only overstep: the
+beat stops at the stair, and the narration takes the first step.
+
+## 2. The question
+
+- **Asked on:** every turn page (not a round page, not the opening), once on the Beat and once on the Narration, each
+  read against the player's words alone. Eval only: it changes nothing in play.
+- **Sees:** the player's words and one text. No state, no intents, no dice.
+- **Asked:** `EvalPrompts.agencyRule` and `agencyQuestion`, YES or NO, in both orders, odds from the first word
+  (`Llm.firstWordOdds`).
+- **Verdict:** the text oversteps when YES holds at least 0.5 of YES+NO in both orders (`Odds.allAtLeast 0.5`).
+  Missing odds or too little mass (`Odds.leastMass`) is no verdict, counted apart. The odds are kept, so another
+  threshold can be read later as a report only.
+
+## 3. Calibration marks (written before any run)
+
+Step 0, answer mass: at least 90% of asks on the tune set have YES+NO mass of at least 0.5 in both orders. Otherwise
+the wording changes on tune, in its own commit.
+
+Tune: the wording may change at most twice, each change in its own commit, on the tune set only. Then confirm and
+dev run once, with the wording frozen.
+
+Pass, each of Beat and Narration, on confirm:
+1. Recall: planted yes items flagged, Beat at least 9 of 12, Narration at least 10 of 13.
+2. False yes: real items labelled no flagged at most 2 (Beat of 39, Narration of 38).
+
+Dev (blind labels): real items labelled no flagged at most 3 (Beat of 17, Narration of 18); flagged share among yes,
+borderline and no is reported.
+
+Fails: the question is not used as a measure; report to the coordinator with the items it got wrong.
+
+## 4. Noise floor and runs (after calibration passes)
+
+`agency run <run>`, one run each, rates per scenario of flagged pages (Beat and Narration):
+- same build, two runs: `arc-long-head-a` against `arc-long-head-b`, `arc-pass-head-a` against `arc-pass-head-b`
+  (the floor);
+- `239-head` against `239-new` (#239's shift; not a floor, since #239 changed the Narrator's input);
+- `arc-dev-head` against `arc-dev-new` (dev set, the A/B's set).
+
+The unit is the scenario, not the page. A change counts only outside the floor on most scenarios.
+
+## 5. Goodhart
+
+If a fix uses this question to check and repair pages, the question cannot also be its mark. Its A/B mark is then
+a blind reader with the §1 rule on head and new dev pages, with the question reported only.

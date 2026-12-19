@@ -140,6 +140,24 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         Ok(fun () ->
             Context.wait (Quiz.run Context.repoRoot (RunsRoot.resolve Context.repoRoot run) label every withChronicle))
+    | [ "agency"; "set" ], [] ->
+        // The agency question (#232, docs/design/agency-question.md) on its frozen set; needs LM Studio.
+        let set = text "--set" |> Option.defaultValue "all"
+
+        let label = text "--label" |> Option.defaultValue ("agency-" + set)
+
+        if List.contains set Agency.setNames then
+            Ok(fun () -> Context.wait (Agency.runSet Context.repoRoot set label))
+        else
+            Error $"unknown --set {set}"
+    | [ "agency"; "run" ], [ runs ] ->
+        // The agency question on every turn page of saved story runs, one output per run; needs LM Studio.
+        let names =
+            runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+            |> Array.toList
+
+        Ok(fun () ->
+            Context.wait (Agency.runRuns Context.repoRoot names (text "--label" |> Option.defaultValue "agency")))
     | [ "judge-story" ], [ run ] ->
         // The story-quality judge (docs/evals.md "Story-quality judge"): needs qwen/qwen3.8-27b loaded alone.
         let repeats = count "--repeats" 1

@@ -112,6 +112,8 @@ let commands =
           [ "<run>" ]
           [ label; "--every", Count; "--without-chronicle", Switch ]
           "[--label L] [--every N] [--without-chronicle]"
+      spec [ "agency"; "set" ] [] [ set; label ] "[--set tune|confirm|dev|all] [--label L]"
+      spec [ "agency"; "run" ] [ "<run>[,<run>...]" ] [ label ] "[--label L]"
       spec
           [ "judge-story" ]
           [ "<run>" ]

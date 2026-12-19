@@ -29,6 +29,7 @@
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="Quiz.fs" />
+    <Compile Include="Agency.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />

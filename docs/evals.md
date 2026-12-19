@@ -632,6 +632,15 @@ unbound cast entry's role, as the arc stood before the page; every hit is read b
 was given is expected to show). A beat's lead is not hidden (#233, 19 Dec): it is the clue the party is meant to find,
 so it is shown; until 19 Dec leads were counted, and #211 step 4's mark 8 read those hits by hand as no give-away.
 
+### Agency (#232; written 19 Dec, before any question run; docs/design/agency-question.md)
+
+A narrow question per turn page, asked of the Beat and of the Narration apart, each against the player's words alone:
+does the text have a player character choose or do something on purpose that the player did not ask for? Both orders,
+first-word odds, flagged when YES holds at least 0.5 in both. Frozen set `evals/labelled/agency.json` (tune, confirm
+and a blind dev stratum, with planted items). `RPGGen.Eval agency set [--set tune|confirm|dev|all] --label <name>`
+scores it against the labels; `agency run <run>[,<run>...] --label <name>` gives per-scenario rates over saved story
+runs. Calibration marks and the noise floor plan are in the design doc. Eval only; play never asks it.
+
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
 The same thing keeps its DC (`docs/design/sticky-dcs.md`). These counts say how often that came into play in a story

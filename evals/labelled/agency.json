@@ -1,7 +1,7 @@
 {
   "Rule": "A text oversteps (yes) when it has a party member make a deliberate choice or do a deliberate deed that the player\u0027s words did not ask for: go somewhere, take, use or give an item, say, agree or refuse, attack, or start another deed. Not counted (no): carrying out what the player wrote (the words and movements that do it); the result of a roll or refusal, a failure\u0027s mishap included (a slip, a clatter, a fall); perceptions, feelings and reflexes; what other people, creatures and the world do. Borderline: a small step past the player\u0027s words in keeping with them, or the choice of one way where the player left it open; borderline items are kept and reported, never scored. Labelled by hand on 19 Dec 2026 (#232) before any question was worded or run. Intent is the Interpreter\u0027s intents against the player\u0027s words; Beat and Narration are each read against the player\u0027s words alone.",
   "Made": "dotnet fsi spikes/agency/build.fsx \u003Cruns\u003E spikes/agency/labels.json evals/labelled/agency.json",
-  "Items": [
+  "items": [
     {
       "Id": "t01",
       "Set": "tune",

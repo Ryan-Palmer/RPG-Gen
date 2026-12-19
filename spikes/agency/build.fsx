@@ -99,7 +99,7 @@ if not errors.IsEmpty || not duplicates.IsEmpty then
 let set = JsonObject()
 set["Rule"] <- labels["Rule"].DeepClone()
 set["Made"] <- JsonValue.Create "dotnet fsi spikes/agency/build.fsx <runs> spikes/agency/labels.json evals/labelled/agency.json"
-set["Items"] <- JsonArray(results |> List.choose (function Ok node -> Some node | Error _ -> None) |> List.toArray)
+set["items"] <- JsonArray(results |> List.choose (function Ok node -> Some node | Error _ -> None) |> List.toArray)
 File.WriteAllText(outFile, set.ToJsonString(JsonSerializerOptions(WriteIndented = true)))
 
 let count (predicate: JsonObject -> bool) = items |> List.filter predicate |> List.length

@@ -238,3 +238,26 @@ let quizPick (story: string) (question: string) (first: string) (second: string)
 /// A quiz question answered YES or NO, the two words in `order`.
 let quizYesNo (story: string) (question: string) (order: string list) =
     $"""{story.Trim()}{"\n\n"}QUESTION: {question}{"\n"}Answer with one word: {String.Join(" or ", order)}."""
+
+// ---------- The agency question (evals only, #232; docs/design/agency-question.md) ----------
+
+/// The agency question's instructions: the player chooses what the party does; the story decides what happens to it.
+let agencyRule =
+    "You check a page of a D&D storybook against what the player wrote. The player decides what the party (the player characters) chooses and does. The story decides what happens to them: how their deeds turn out, and what other people, creatures and the world do."
+
+/// The agency question on one text (a beat or a narration), the two answer words in `order`.
+let agencyQuestion (input: string) (text: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the page adds a choice or deed of the party that the player did not ask for"
+              "NO", "every choice and deed of the party on the page is one the player asked for" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input.Trim()}"
+          yield $"The page: {text.Trim()}"
+          yield
+              "Does the page have a player character choose or do something on purpose that the player's words did not ask for: go somewhere, take, use or give something, say something, agree or refuse, attack, or start another deed? Carrying out what the player wrote, how a deed turns out (a slip, a fall or a noise when it fails), feelings and reflexes, and what other people, creatures and the world do are not choices."
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
