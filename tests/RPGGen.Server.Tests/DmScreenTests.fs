@@ -218,6 +218,79 @@ let recording =
                       })
           }
 
+          testTask "a throwing log and a failing write never hang a turn, and a throwing turn's lines are on disk" {
+              do!
+                  withStory "hardy" (fun stories ->
+                      task {
+                          // Lines for a story that does not exist fail in appendCall; the log throws about it.
+                          use _listening = DmScreen.listen stories (fun _ -> failwith "log is broken")
+
+                          let! answer =
+                              DmScreen.underPage "no-such-story" 1 None (fun () ->
+                                  task {
+                                      use _ = Telemetry.span "lost"
+                                      return 7
+                                  })
+
+                          Expect.equal answer 7 "the turn returns"
+
+                          let! thrown =
+                              DmScreen.underPage "hardy" 2 None (fun () ->
+                                  task {
+                                      do
+                                          use _ = Telemetry.span "before-failure"
+                                          ()
+
+                                      failwith "the turn failed"
+                                      return 0
+                                  })
+                              |> Task.map Ok
+                              |> fun work ->
+                                  task {
+                                      try
+                                          return! work
+                                      with error ->
+                                          return Error error.Message
+                                  }
+
+                          Expect.equal thrown (Error "the turn failed") "the failure goes on"
+
+                          Expect.equal
+                              (Store.recordedCalls stories "hardy" |> List.map _.Stage)
+                              [ "before-failure" ]
+                              "its lines are on disk"
+                      })
+          }
+
+          testTask "two listeners at once each record the run, and disposing one leaves the other's turns whole" {
+              do!
+                  withStory "pair" (fun stories ->
+                      task {
+                          let first = DmScreen.listen stories ignore
+                          use _second = DmScreen.listen stories ignore
+
+                          let! _ =
+                              DmScreen.underPage "pair" 1 None (fun () ->
+                                  task {
+                                      use _ = Telemetry.span "one"
+                                      return 0
+                                  })
+
+                          first.Dispose()
+
+                          let! _ =
+                              DmScreen.underPage "pair" 2 None (fun () ->
+                                  task {
+                                      use _ = Telemetry.span "two"
+                                      return 0
+                                  })
+
+                          let stages = Store.recordedCalls stories "pair" |> List.map _.Stage
+                          Expect.contains stages "one" "recorded"
+                          Expect.contains stages "two" "recorded after the other listener went"
+                      })
+          }
+
           testTask "every call under the DM's plans is a spoiler, whatever its stage, and so is its failure (#238)" {
               do!
                   withStory "plans" (fun stories ->

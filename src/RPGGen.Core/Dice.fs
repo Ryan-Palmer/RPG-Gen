@@ -40,7 +40,8 @@ type Rng = { Next: int -> int } // Next sides -> 1..sides
 
 module Rng =
     /// SplitMix64: small, fast, and identical on every platform (System.Random's algorithm is not a contract).
-    /// The one deliberate piece of mutable state in Core: the generator's counter, hidden behind `Next`, so the rules
+    /// An Rng is stateful by nature, and its two generators hold the only mutable state in Core: this counter and the
+    /// cursor of `fixedRolls` below, each hidden behind `Next`, so the rules
     /// can take an `Rng` instead of threading generator state through every function.
     let seeded (seed: uint64) =
         let mutable state = seed
@@ -91,17 +92,15 @@ module Rng =
     /// with no dice, which normally never roll) but drawing from it raises a clear error, not a division by zero.
     let fixedRolls (values: int list) =
         let rolls = List.toArray values
-
-        // The cycle's position lives in an enumerator, so no `let mutable` is needed.
-        let cycle = (Seq.initInfinite (fun index -> index % max 1 rolls.Length)).GetEnumerator()
+        let mutable index = -1
 
         { Next =
             fun _ ->
                 if rolls.Length = 0 then
                     invalidArg (nameof values) "fixedRolls was given no values, and a roll was drawn"
 
-                cycle.MoveNext() |> ignore
-                rolls[cycle.Current] }
+                index <- index + 1
+                rolls[index % rolls.Length] }
 
     let roll (rng: Rng) (dice: Dice) =
         let faces = List.init dice.Count (fun _ -> rng.Next dice.Sides)
