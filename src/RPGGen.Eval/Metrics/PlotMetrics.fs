@@ -430,8 +430,7 @@ let private callbacks (pages: Page list) (worlds: World list) =
         | InContainer container -> opened.Items.TryFind container |> Option.exists kit
         | InLocation _ -> false
 
-    let inKit (item: Item) =
-        opened.Items.TryFind item.Id |> Option.exists kit
+    let inKit (item: Item) = opened.Items.TryFind item.Id |> Option.exists kit
 
     // A weapon or armour found later is ordinary only under its plain SRD name ("Longsword"), not a name of its own
     // ("Moonblade", a longsword).
@@ -447,6 +446,14 @@ let private callbacks (pages: Page list) (worlds: World list) =
 
     let ordinary (item: Item) = inKit item || srdNamed item
 
+    // Names that are ordinary gear wherever they appear (#237 review): a kit item's name and an SRD item's name, so a
+    // second plain "Rope" made later does not bring the name back.
+    let generic =
+        [ yield! opened.Items.Values |> Seq.filter inKit |> Seq.map _.Name
+          yield! Srd.prices |> List.map fst ]
+        |> List.map Names.nameKey
+        |> Set.ofList
+
     let names =
         [ yield!
               last.Characters.Values
@@ -454,7 +461,9 @@ let private callbacks (pages: Page list) (worlds: World list) =
               |> Seq.map _.Name
           yield! last.Items.Values |> Seq.filter (ordinary >> not) |> Seq.map _.Name
           yield! last.Locations.Values |> Seq.map _.Name ]
-        |> List.map (fun name -> Names.nameKey name |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        |> List.map Names.nameKey
+        |> List.filter (generic.Contains >> not)
+        |> List.map _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> List.filter (Array.isEmpty >> not)
         |> List.distinct
 

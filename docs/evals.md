@@ -584,7 +584,7 @@ notebook off has only quest threads.
   **10 pages** earlier and is not named on any of the **5 pages** just before. The names are those of the story's last
   world: its characters outside the party, its items and its places. Ordinary gear is left out (#237, 19 Dec, before
   which naming a rope or a torch again scored): the kit the party holds
-  after the opening (with what is packed in it), and a weapon or armour piece found later under its plain SRD name ("Longsword"); one with a name of its own ("Moonblade") counts. Gear found later counts, a plain one too ("Lit Torch"). A name is in a narration when every word of its
+  after the opening (with what is packed in it), and a weapon or armour piece found later under its plain SRD name ("Longsword"); one with a name of its own ("Moonblade") counts. A name equal (`Names.nameKey`) to a kit item's name or to an SRD item's name (`Srd.prices`) is never a callback, so a second plain "Rope" made later does not count. Gear found later under a name of its own counts ("Lit Torch", "Waterlogged Rope"). A name is in a narration when every word of its
   `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
   count every page, round pages included; a page counts once however many names it calls back. A calm page that only
   repeats names scores 0; a page that brings an old name back after a gap scores 1.

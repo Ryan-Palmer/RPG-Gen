@@ -168,6 +168,12 @@ let callbackTests =
           test "a weapon found later is ordinary under its SRD name only: a named blade is a thread (#237 review)" {
               Expect.equal (gearCallbacks [ found "Moonblade" (Weapon "longsword") ] "moonblade") 1 "its own name"
               Expect.equal (gearCallbacks [ found "Warhammer" (Weapon "warhammer") ] "warhammer") 0 "the SRD name"
+          }
+
+          test "a kit or SRD name stays ordinary when a plain thing of that name is made later (#237 review)" {
+              Expect.equal (gearCallbacks [ found "Rope" Gear ] "rope") 0 "a second Rope: the kit's name"
+              Expect.equal (gearCallbacks [ found "Torch" Gear ] "torch") 0 "an SRD gear name"
+              Expect.equal (gearCallbacks [ found "Waterlogged Rope" Gear ] "waterlogged rope") 1 "a name of its own"
           } ]
 
 [<Tests>]
