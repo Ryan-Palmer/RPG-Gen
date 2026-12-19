@@ -1393,7 +1393,10 @@ gain between the two baseline draws plus the number of that metric's questions w
 the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets. Both terms must
 be measured (#236, 19 Dec): with one baseline draw the drawing noise is unknown, and with no run judged more than
 once the judge's flips are unknown, so the call reads `n/a`, never Better or Worse on a bar of 0. With three or more
-baselines the drawing noise is the largest net between any two of them.
+baselines the drawing noise is the largest net between any two of them. **Thin spots (#236 review, 19 Dec):** the judge's flips
+come from whichever runs were judged more than once, often a single run (the docs' protocol judges only the first
+baseline three times), so the flip term is one run's noise, not a spread. And `Vision.majority` still takes the median
+over the repeats that answered, leaving unanswered repeats out, unlike the story judge and the quiz (#246).
 
 ### Calibration (before any pass mark)
 
