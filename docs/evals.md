@@ -1517,7 +1517,9 @@ cannot alter the set.
 - `images faults draw --label <name>` (ComfyUI): one story folder per portrait (`<scenario>-fNN` planted,
   `<scenario>-<character>-clean` twin) holding that scenario's frozen pages and only that portrait, so `images judge`,
   `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
-- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait.
+- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait. A fault
+  run asks no control, so since #236 (19 Dec) its `images.json` reads not usable and the command exits 1; the
+  fault measures below do not read Usable.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
   the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers
   blind: the page does not say which question is planted.
