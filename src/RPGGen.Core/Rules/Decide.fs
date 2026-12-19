@@ -880,6 +880,41 @@ let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
         return [ GoldChanged(character.Id, cp) ]
     }
 
+/// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and
+/// not Hostile; coin above 0 or an item they hold, not both; a reason; no promise of theirs still open.
+let private decidePromiseReward
+    (world: World)
+    (who: CharacterId, cp: int, item: ItemId option, reason: string)
+    : Checked<Event list> =
+    validation {
+        let! promiser = findCharacter world who
+        let made = world.Promises |> List.filter (fun promise -> promise.From = who)
+
+        do!
+            require
+                [ promiser.Location = world.PartyLocation && Sheet.canAct promiser,
+                  $"{promiser.Name} is not here and able to promise anything"
+                  not (world.Party |> List.contains who), "the party does not promise itself rewards"
+                  promiser.Attitude <> Hostile, $"{promiser.Name} is hostile and promises nothing"
+                  (cp > 0) <> item.IsSome, "promise coin (cp above 0) or an item they hold (cp 0), not both or neither"
+                  item
+                  |> Option.forall (fun id ->
+                      world.Items.TryFind id |> Option.exists (fun found -> found.Holder = HeldBy who)),
+                  $"{promiser.Name} can promise only an item they hold"
+                  notBlank "reason" reason
+                  not (made |> List.exists _.Open), $"{promiser.Name} has a promise to the party not yet paid" ]
+
+        return
+            [ PromiseMade
+                  { Id = $"{Id.character who}-{made.Length + 1}"
+                    From = who
+                    Cp = max cp 0
+                    Item = item
+                    For = reason
+                    Made = world.Clock
+                    Open = true } ]
+    }
+
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -950,10 +985,17 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | ChangeGold(who, cp) -> decideChangeGold world (who, cp)
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
+    | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
-    let own = decideOp ctx world op
+    // A payment of an open promise closes it (#245).
+    let own =
+        decideOp ctx world op
+        |> Result.map (fun events ->
+            match Promises.paid world op with
+            | Some promise -> events @ [ PromiseKept promise.Id ]
+            | None -> events)
 
     match ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op), own with
     | None, _ -> own

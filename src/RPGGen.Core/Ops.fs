@@ -90,6 +90,9 @@ type Op =
     | Unequip of who: CharacterId * item: ItemId
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * cp: int // negative spends
+    /// Someone here promises the party a reward now (#245): coin in copper, or an item they hold (cp 0), for a reason.
+    /// Paying it later is a ChangeGold or TransferItem.
+    | PromiseReward of who: CharacterId * cp: int * item: ItemId option * reason: string
     | UpdateDescription of target: EntityRef * text: string
     /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the

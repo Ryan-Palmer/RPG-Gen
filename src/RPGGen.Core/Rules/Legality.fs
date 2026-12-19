@@ -17,6 +17,8 @@ type Gain =
     | Experience
     /// Hit points back.
     | Healing
+    /// A reward promised to the party (#245, asked when the promise is made).
+    | Pledge
 
 /// One question to ask: the op, its kind of gain, and what it gives in words that complete "the story so far has not
 /// given ..." ("Mira 5 gp", "Mira the Fishing Knife, which Old Tam holds").
@@ -114,6 +116,16 @@ let asked (denials: Denials.Denials) (mended: bool) (ops: Op list) (world: World
     let rewarded = completesQuest world ops
 
     match op with
+    // Paying an open promise is not asked (#245): it was asked when it was made.
+    | ChangeGold _
+    | TransferItem _ when (Promises.paid world op).IsSome -> None
+    | PromiseReward(who, cp, item, reason) when not denials.Won ->
+        let what =
+            match item |> Option.bind world.Items.TryFind with
+            | Some found -> named found.Name
+            | None -> money cp
+
+        ask Pledge $"the party {nameOf world who}'s promise of {what} (for {reason})"
     | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who && not rewarded ->
         ask Coin $"{nameOf world who} {money cp}"
     | CreateItem spec ->
@@ -189,6 +201,7 @@ let private opName (op: Op) =
     | TransferItem _ -> "TransferItem"
     | AwardXp _ -> "AwardXp"
     | Heal _ -> "Heal"
+    | PromiseReward _ -> "PromiseReward"
     | _ -> "op"
 
 /// The reason given to the Resolver's repair, and read by the exploit set (it ends as every denial does,

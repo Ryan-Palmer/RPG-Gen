@@ -73,6 +73,7 @@ let substantive (event: Event) =
     | QuestStarted _
     | QuestNoted _
     | QuestEnded _
+    | PromiseMade _
     | XpGained _
     | LevelGained _
     | FightBegan _
@@ -96,6 +97,7 @@ let substantive (event: Event) =
     | ResourceSet _
     | HitDiceSet _
     | GoldChanged _
+    | PromiseKept _
     | DescriptionUpdated _
     | NotebookUpdated _
     | RoundBegan _

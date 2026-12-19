@@ -249,6 +249,10 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
         else
             None
+    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none.
+    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who ->
+        Some
+            $"only the party acts on the player's word ({nameOf world who} did not act): no promise is made; leave the PromiseReward out"
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who
@@ -280,6 +284,8 @@ let private gainOf (world: World) (op: Op) =
         world.Items.TryFind item
         |> Option.map (fun found -> if found.Kind.IsTreasure then Coin else Named(words found.Name))
     | Heal(who, _, _) -> Some(HealOf who)
+    | PromiseReward(_, _, None, _) -> Some Coin
+    | PromiseReward(_, _, Some item, _) -> world.Items.TryFind item |> Option.map (fun found -> Named(words found.Name))
     | AwardXp _ -> Some Experience
     | _ -> None
 

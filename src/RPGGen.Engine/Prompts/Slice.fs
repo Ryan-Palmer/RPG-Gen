@@ -166,6 +166,21 @@ let stateSlice (world: World) (pages: Page list) =
                     let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
                     $"- {location.Name} [{Id.location location.Id}]{tags location.Tags}: {location.Description}{who}" ]
       yield! section "QUESTS:" [ for quest in world.Quests.Values -> questLine quest ]
+      yield!
+          section
+              "PROMISES (owed to the party):"
+              [ for promise in Promises.opened world ->
+                    let what =
+                        match promise.Item |> Option.bind world.Items.TryFind with
+                        | Some found -> found.Name
+                        | None -> Legality.money promise.Cp
+
+                    let promiser =
+                        world.Characters.TryFind promise.From
+                        |> Option.map _.Name
+                        |> Option.defaultValue (Id.character promise.From)
+
+                    $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For}" ]
       yield! section "FACTS:" [ for KeyValue(key, value) in world.Facts -> $"- {key} = {value}" ]
       yield! section "LORE:" [ for lore in world.Lore -> $"- {lore}" ]
       yield! storySoFar pages ]

@@ -10,6 +10,7 @@
     <Compile Include="DecideTests.fs" />
     <Compile Include="DenialsTests.fs" />
     <Compile Include="LegalityTests.fs" />
+    <Compile Include="PromisesTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="TimeTests.fs" />
     <Compile Include="LongRestTests.fs" />

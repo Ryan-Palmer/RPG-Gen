@@ -115,6 +115,14 @@ let words (world: World) (event: Event) : string =
     | QuestEnded(id, Completed outcome) -> $"quest {quest id} is done: {outcome}"
     | QuestEnded(id, Failed outcome) -> $"quest {quest id} has failed: {outcome}"
     | QuestEnded(id, Active) -> $"quest {quest id} is open again"
+    | PromiseMade promise ->
+        let what =
+            promise.Item
+            |> Option.map (fun item -> $"item {Id.item item}")
+            |> Option.defaultValue $"{promise.Cp} cp"
+
+        $"{character promise.From} promises the party {what}, for {promise.For}"
+    | PromiseKept id -> $"promise {id} is paid"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
     | LongRestEnded at -> $"the long rest ends at {time at}"
