@@ -28,7 +28,8 @@ let empty: World =
       Combat = None
       Dcs = []
       Arc = None
-      Judged = Map.empty }
+      Judged = Map.empty
+      Promises = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -240,6 +241,24 @@ let evolve (world: World) (event: Event) : World =
             { quest with
                 Notes = quest.Notes @ [ note ] })
     | QuestEnded(id, status) -> world |> updateQuest id (fun quest -> { quest with Status = status })
+    | PromiseMade promise ->
+        { world with
+            Promises = world.Promises @ [ promise ] }
+    | PromisePaid(id, cp) ->
+        { world with
+            Promises =
+                world.Promises
+                |> List.map (fun promise ->
+                    if promise.Id = id then
+                        { promise with
+                            Cp = max 0 (promise.Cp - cp) }
+                    else
+                        promise) }
+    | PromiseKept id ->
+        { world with
+            Promises =
+                world.Promises
+                |> List.map (fun promise -> if promise.Id = id then { promise with Open = false } else promise) }
     | TimeAdvanced minutes ->
         { world with
             Clock = GameTime(World.minutes world.Clock + minutes) }

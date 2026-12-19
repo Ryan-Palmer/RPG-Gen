@@ -85,6 +85,8 @@ Op rules:
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest
   completed or a dangerous foe overcome).
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
+- PromiseReward when someone here offers the party a reward now: Cp in copper, or an Item they hold (Cp 0), and a
+  short Reason. Paying it later is ChangeGold or TransferItem.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
   words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.
   Not for a question answered or an errand finished on this page.

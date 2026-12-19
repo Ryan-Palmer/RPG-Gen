@@ -15,6 +15,10 @@ type LocationId = LocationId of string
 [<Struct>]
 type QuestId = QuestId of string
 
+/// A promise to the party (#245): "<promiser id>-<n>".
+[<Struct>]
+type PromiseId = PromiseId of string
+
 /// Where a new character or place goes: "here" (the party's location after earlier ops) or a location id.
 /// A plain string in JSON, so the model writes it as naturally as it writes any id (Phase 1 finding: a mixed
 /// string-or-object union biased Gemma toward the bare string under grammar-constrained decoding).
@@ -144,6 +148,7 @@ module Id =
     let item (ItemId id) = id
     let location (LocationId id) = id
     let quest (QuestId id) = id
+    let promise (PromiseId id) = id
     let ofMember (MemberId id) = CharacterId id
     let turn (TurnId id) = id
     let ofTarget (TargetId id) = CharacterId id

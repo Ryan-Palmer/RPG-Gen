@@ -208,4 +208,48 @@ let gaps =
               let thisPage = PlayersView.seenOn pages gone "" back
               Expect.isFalse (thisPage.Unknown.Contains cellar.Id) "entered on the page being written"
               Expect.isTrue (thisPage.Used.Contains(here, cellar.Id)) "the way they went on it"
+          }
+
+          test "a promise from someone hidden, or for a hidden reason, never reaches the Narrator's slice (#245)" {
+              let promise from (reason: string) =
+                  PromiseMade
+                      { Id = PromiseId $"{Id.character from}-1"
+                        From = from
+                        Cp = 2000
+                        Item = None
+                        For = reason
+                        Made = hidden.Clock
+                        Open = true }
+
+              let promised =
+                  Evolve.fold hidden [ promise lurker.Id "keeping quiet"; promise tam "mending the Grey Lurker's nets" ]
+
+              let full = Slice.stateSlice promised pages
+              Expect.stringContains full "keeping quiet" "the Resolver sees the lurker's promise"
+              Expect.stringContains full "mending the Grey Lurker's nets" "and Tam's"
+              let narrator = Slice.playersSlice (PlayersView.seen pages "" promised) pages
+              Expect.isFalse (narrator.Contains "keeping quiet") "a hidden promiser"
+
+              // The reason is filtered by the same rule as a quest's words.
+              let quested =
+                  Evolve.fold
+                      promised
+                      [ QuestStarted
+                            { Id = QuestId "nets"
+                              Title = "Nets"
+                              Goal = "mending the Grey Lurker's nets"
+                              Notes = []
+                              Status = Active } ]
+
+              let both = Slice.playersSlice (PlayersView.seen pages "" quested) pages
+
+              Expect.equal
+                  (both.Contains "for mending the Grey Lurker's nets")
+                  (both.Contains "Nets [nets]")
+                  "a promise's reason is shown exactly when a quest with those words is"
+
+              let open' = Evolve.fold hidden [ promise tam "carrying his nets" ]
+
+              let shown = Slice.playersSlice (PlayersView.seen pages "" open') pages
+              Expect.stringContains shown "carrying his nets" "a promise the players know of"
           } ]

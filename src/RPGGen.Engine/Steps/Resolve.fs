@@ -132,6 +132,8 @@ type Resolved =
         /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
         /// on other pages.
         TurnGaps: int * int
+        /// The legality questions asked (#245), on the first answer and the repair, in that order.
+        LegalChecks: Legality.Checked list
     }
 
 /// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
@@ -205,6 +207,51 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
         let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
         { resolution with Ops = kept }, (harm, xp, prone)
 
+/// The legality question on an applied answer (#245, Core/Legality.fs): ask about the risky ops Core accepted; when
+/// any is refused, apply the same answer again with those refused (`Denials.withQuestioned`), so they are rejected and
+/// the repair sees why. Off a Resolver's exploration page (no denials) nothing is asked. A page with nothing refused
+/// is applied once, as before. Returns the attempt, the context the repair is judged with, and the calls.
+let private judged
+    (engine: Engine)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (context: Decide.Context)
+    (raw: Resolution)
+    (applied: Attempt)
+    ct
+    =
+    task {
+        match context.Denials with
+        | None -> return applied, context, [], []
+        | Some denials ->
+            let rejected = applied.Rejected |> List.map _.Op
+            let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
+
+            let! refused, checks, calls =
+                askLegality (legalityOdds engine) mechanics.World pages input mechanics.Rolls denials accepted ct
+
+            // Only what the question asked and let pass is judged for the repair (review, 19 Dec).
+            let judgedDenials =
+                denials
+                |> Denials.withJudged (Legality.passed denials accepted mechanics.World (List.map fst refused))
+
+            if refused.IsEmpty then
+                return
+                    applied,
+                    { context with
+                        Denials = Some judgedDenials },
+                    checks,
+                    calls
+            else
+                let context =
+                    { context with
+                        Denials = Some(Denials.withQuestioned refused judgedDenials) }
+
+                return attempt context before mechanics input raw, context, checks, calls
+    }
+
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op list) =
     span.Tag("rpggen.beat", first.Resolution.Beat)
@@ -230,6 +277,7 @@ let private resolvedFrom
     (moveChecks: MoveCheck list, moveMade: bool)
     (harm, xp, prone)
     (turnGaps: int * int)
+    (legalChecks: Legality.Checked list)
     =
     { Resolution = kept.Resolution
       World = kept.World
@@ -252,7 +300,8 @@ let private resolvedFrom
       SettleCalls = settleCalls
       MoveChecks = moveChecks
       MoveMade = moveMade
-      TurnGaps = turnGaps }
+      TurnGaps = turnGaps
+      LegalChecks = legalChecks }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -261,6 +310,7 @@ let private repairStage
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
+    (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
     (context: Decide.Context)
@@ -287,18 +337,40 @@ let private repairStage
                 |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
 
-        // A repair that fails keeps the first.
-        let kept =
+        // A repair that fails keeps the first. The repair's own risky ops are asked about too (#245).
+        let! judgedRepair, legalChecks, legalCalls =
             match second with
-            | Ok repair -> better first (attempt context before mechanics input repair)
-            | Error _ -> first
+            | Ok repair ->
+                task {
+                    let applied = attempt context before mechanics input repair
+
+                    let! repaired, _, checks, calls =
+                        judged engine before mechanics pages input context repair applied ct
+
+                    return Some repaired, checks, calls
+                }
+            | Error _ -> Threading.Tasks.Task.FromResult(None, [], [])
+
+        let kept =
+            match judgedRepair with
+            | Some repair -> better first repair
+            | None -> first
 
         let keptRepair = obj.ReferenceEquals(kept, first) |> not
         repairSpan.Tag("rpggen.repair.kept", keptRepair)
         repairSpan.Tag("rpggen.rejected", Json.serialize kept.Rejected)
         let drops = if keptRepair then repairDrops else firstDrops
         let moveMade = moved (if keptRepair then repairMoveCheck else moveCheck)
-        return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops
+
+        return
+            kept,
+            repairCall,
+            repairSlipDropped,
+            repairSettleCalls @ legalCalls,
+            repairMoveCheck,
+            moveMade,
+            drops,
+            legalChecks
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
@@ -339,8 +411,20 @@ let resolveWith
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
             settle engine mechanics.World actions input undropped ct
-        // A dropped op does not call for a repair.
-        let first = attempt context before mechanics input firstRaw
+        // A dropped op does not call for a repair. The legality question (#245) may reject risky ops.
+        let! first, context, firstChecks, legalCalls =
+            judged
+                engine
+                before
+                mechanics
+                pages
+                input
+                context
+                firstRaw
+                (attempt context before mechanics input firstRaw)
+                ct
+
+        let settleCalls = settleCalls @ legalCalls
         tagFirst span first slipDropped
         let resolved = resolvedFrom firstRaw first resolveCall
 
@@ -354,14 +438,16 @@ let resolveWith
                     (Option.toList moveCheck, moved moveCheck)
                     firstDrops
                     turnGaps
+                    firstChecks
         else
-            let! kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops =
+            let! kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, repairChecks =
                 repairStage
                     fight
                     told
                     engine
                     before
                     mechanics
+                    pages
                     actions
                     input
                     context
@@ -381,6 +467,7 @@ let resolveWith
                     (Option.toList moveCheck @ Option.toList repairMoveCheck, moveMade)
                     drops
                     turnGaps
+                    (firstChecks @ repairChecks)
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
@@ -389,7 +476,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
 let pageTimings
     (interpretCall: Llm.CallRecord)
@@ -428,6 +515,12 @@ let pageTimings
           "slipcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
           "slipdropped", float resolved.SlipDropped.Length
+          "legalcheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds
+          "legalasked", float resolved.LegalChecks.Length
+          "legalrefused", resolved.LegalChecks |> List.filter _.Refused |> List.length |> float
+          "legalunclear", resolved.LegalChecks |> List.filter Legality.unclear |> List.length |> float
+          "legalnear", resolved.LegalChecks |> List.filter Legality.near |> List.length |> float
           "movecheck",
           resolved.SettleCalls
           |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")

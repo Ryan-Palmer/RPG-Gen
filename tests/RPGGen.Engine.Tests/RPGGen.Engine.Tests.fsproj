@@ -36,6 +36,7 @@
     <Compile Include="NarratorViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
+    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />

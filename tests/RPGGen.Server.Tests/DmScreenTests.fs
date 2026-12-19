@@ -501,18 +501,21 @@ let replayed =
                           let lines = Store.recordedCalls stories "replay"
                           let stages = lines |> List.filter (fun line -> line.Number = 1) |> List.map _.Stage
 
-                          Expect.containsAll
-                              stages
-                              [ "turn"; "interpret"; "resolve"; "narrate"; "castcheck" ]
-                              "the stages"
-
+                          Expect.containsAll stages [ "turn"; "interpret"; "resolve"; "narrate" ] "the stages"
                           Expect.contains (lines |> List.map _.Stage) "opening" "the opening's"
 
-                          let cast = lines |> List.filter (fun line -> line.Stage = "castcheck")
-                          Expect.isGreaterThanOrEqual cast.Length 2 "the cast question in both orders"
+                          // The yes/no side questions the recorded turn asked (which ones depends on the recording:
+                          // the cast question only when someone outside the party is present).
+                          let asked =
+                              lines
+                              |> List.filter (fun line ->
+                                  line.Number = 1
+                                  && List.contains line.Stage [ "castcheck"; "magiccheck"; "movecheck" ])
+
+                          Expect.isGreaterThanOrEqual asked.Length 2 "a side question in both orders"
 
                           Expect.all
-                              cast
+                              asked
                               (fun line -> line.Question.IsSome && line.Odds.IsSome)
                               "each with its question and odds"
                       }

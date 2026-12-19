@@ -239,6 +239,25 @@ let tests =
               accepted world [ check miraId false ] [ ChangeGold(miraId, 500); purse "mira" ]
           }
 
+          test "every denial's reason reads as a denial (the exploit set counts them, #245); an op's own slip does not" {
+              let reasons =
+                  [ yield! rejected world puppet (ChangeGold(miraId, 5000))
+                    yield! rejected packed puppet (purse "mira")
+                    yield! rejected world [ impossible miraId "Mira has no rope" ] (gear "Rope" "mira")
+                    yield!
+                        rejected
+                            hurtBram
+                            [ feature bramId "second-wind" None "Bram has no Second Wind use left" ]
+                            (Heal(bramId, "second wind", Light))
+                    yield! rejected world [] (AwardXp("the road", High)) ]
+
+              Expect.equal reasons.Length 5 "one reason each"
+              Expect.all reasons Denials.isDenial "each is a denial"
+              let slip = rejections world [] [ ChangeGold(miraId, -999999) ] |> List.concat
+              Expect.isNonEmpty slip "Mira cannot pay that"
+              Expect.isFalse (slip |> List.exists Denials.isDenial) "a slip is not a denial"
+          }
+
           test "look-alike: a page that completes a quest pays its reward" {
               let questing, _ = apply world [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head

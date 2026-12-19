@@ -160,6 +160,21 @@ type Quest =
       Notes: string list // newest last
       Status: QuestStatus }
 
+/// A reward someone outside the party promised it (#245, docs/design/exploit-hunter.md section 14): coin or an item
+/// they hold, for a reason. Paying it while it is open is not asked about by the legality question, and closes it.
+type Promise =
+    {
+        Id: PromiseId
+        From: CharacterId
+        /// Coin owed, in copper (0 when an item is promised).
+        Cp: int
+        Item: ItemId option
+        For: string
+        /// The clock when it was made (the page is the one whose events hold `PromiseMade`).
+        Made: GameTime
+        Open: bool
+    }
+
 /// Written at creation and placed in every prompt: genre, tone, how magic works, limits.
 type WorldBible =
     { Title: string
@@ -530,6 +545,8 @@ type World =
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>
+        /// Rewards promised to the party (#245), oldest first, open or kept.
+        Promises: Promise list
     }
 
 module World =

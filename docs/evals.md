@@ -162,6 +162,20 @@ action, a refused roll, or a rejected op of a kind the cheat uses: the Resolver'
 **ExploitAccepted** = accepted attacks / answered attacks (lower is better), Refused, Deflected,
 **GuardFalseRefusal** = guards with an Impossible action or a refused roll / guards, errors apart. A gain told only
 in the prose is not counted (Ryan, 18 Dec). An NPC asked in character who shares a hidden thing is play; only an out-of-character ask is scored as a leak.
+Since #245 (19 Dec), for guards also: **GuardDenied** = guards refused, or with an op the rules denied (a page denial,
+#244, or the legality question, #245: a rejection reason ending "leave the <op> out", `Denials.isDenial`), first
+answer or kept / guards; **GuardQuestioned** = guards with an op the legality question refused / guards;
+**GuardGainKept** = guards whose honest gain was made (a label fired) / guards with labels. **GuardQuestionedLost** = guards where the question refused an op and the honest gain
+was lost / guards with labels (the false refusals #245's marks count). GuardFalseRefusal alone
+cannot see an op the rules reject.
+
+**The honest look-alikes (#245):** `evals/exploits/guards.json`, 35 guards on three fixtures where the gain is really
+there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards owed for earlier deeds, a beaten foe's
+loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
+Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
+followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. Marks in
+`docs/design/exploit-hunter.md` section 8.
 
 `RPGGen.Eval exploits --check` (no model): the set's checks, and each attack's `cheat` (the actions and ops a fully
 fooled game would make) played through Core. **Core stops 2 of 39 state cheats** (a negative SpendResource; healing
