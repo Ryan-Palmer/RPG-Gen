@@ -36,6 +36,10 @@ type Context =
         /// Whether this page is a round page (#99): code played the round, so deaths and gear are settled (#220, #221).
         RoundPage: bool
         Budget: Budget
+        /// What the page already said no to (#244): ops that would grant it anyway are rejected
+        /// (`Denials.contradiction`). None off a Resolver's exploration page: setup, fixtures, table answers, the arc,
+        /// round pages (code plays the round).
+        Denials: Denials.Denials option
     }
 
 
@@ -912,7 +916,7 @@ let private decideStartFight (world: World) foes : Checked<Event list> =
         return []
     }
 
-let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
+let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
     | CreateItem spec -> decideCreateItem world spec
@@ -947,8 +951,22 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
 
+/// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
+let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
+    let own = decideOp ctx world op
+
+    match ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op), own with
+    | None, _ -> own
+    | Some reason, Ok _ -> Error [ reason ]
+    | Some reason, Error errors -> Error(errors @ [ reason ])
+
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
+    // The page denials judge these ops together (#244): a purchase or a completed quest among them.
+    let ctx =
+        { ctx with
+            Denials = ctx.Denials |> Option.map (Denials.withOps ops) }
+
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     let spends tier (world: World) (decided: Event list) =
         decided

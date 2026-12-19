@@ -5,11 +5,16 @@ module RPGGen.Core.Mechanics
 open FsToolkit.ErrorHandling
 
 type Outcome =
-    { World: World // after this step's events
-      Rolls: RollResult list
-      Events: Event list
-      Attacked: Set<CharacterId>
-      Rested: bool }
+    {
+        World: World // after this step's events
+        Rolls: RollResult list
+        Events: Event list
+        Attacked: Set<CharacterId>
+        Rested: bool
+        /// Each action with the rolls it made, in order (#244: a refusal belongs to the act that drew it). Empty on a
+        /// round page, which code plays elsewhere.
+        Played: (PlannedAction * RollResult list) list
+    }
 
 let private refuse (outcome: Outcome) actor reason =
     { outcome with
@@ -791,12 +796,19 @@ let runAnswered
     =
     actions
     |> List.fold
-        (step story answers rng)
+        (fun (outcome: Outcome) action ->
+            let after = step story answers rng outcome action
+            // Rolls are only ever appended, so this action's are the ones after the earlier actions'.
+            let own = after.Rolls |> List.skip (min outcome.Rolls.Length after.Rolls.Length)
+
+            { after with
+                Played = outcome.Played @ [ action, own ] })
         { World = world
           Rolls = []
           Events = []
           Attacked = Set.empty
-          Rested = false }
+          Rested = false
+          Played = [] }
 
 /// `runAnswered` with no ruling answers.
 let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =

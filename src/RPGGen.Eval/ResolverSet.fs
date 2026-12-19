@@ -220,6 +220,8 @@ let rescore (outcomes: Outcome list) =
             let context: Decide.Context =
                 { Rng = rng
                   AttackedThisPage = mechanics.Attacked
+                  // As the pipeline decides an exploration page (#244).
+                  Denials = Some(Denials.ofPage world mechanics.Played)
                   MayStopFighting = Set.empty
                   RoundPage = false
                   // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.

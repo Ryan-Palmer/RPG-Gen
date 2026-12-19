@@ -81,6 +81,7 @@ let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening i
 let ctx rolls : Decide.Context =
     { Rng = Rng.fixedRolls rolls
       AttackedThisPage = Set.empty
+      Denials = None
       MayStopFighting = Set.empty
       RoundPage = false
       Budget = Decide.Budget.Unchecked }

@@ -286,7 +286,8 @@ let private mechanicsStage
                     | Attacked(_, target, _, _, _, _, _, _) -> Some target
                     | _ -> None)
                 |> Set.ofList
-              Rested = false }
+              Rested = false
+              Played = [] }
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)

@@ -179,6 +179,7 @@ let private requestFor
 let private contextFor
     (tier: XpAward)
     (rng: Rng)
+    (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
     (actions: PlannedAction list)
@@ -186,6 +187,8 @@ let private contextFor
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
+      // What the page refused or failed (#244), so the Resolver cannot grant it anyway; not on a round page.
+      Denials = if round.IsSome then None else Some(Denials.ofPage before mechanics.Played)
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome
@@ -326,7 +329,7 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         let prompt = requestFor fight told engine before mechanics pages input actions
-        let context = contextFor tier rng mechanics pages actions round
+        let context = contextFor tier rng before mechanics pages actions round
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras

@@ -37,6 +37,7 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
+          Denials = None
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.Unchecked }

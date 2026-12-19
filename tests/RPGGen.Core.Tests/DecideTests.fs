@@ -582,6 +582,7 @@ let tests =
               let attacked =
                   { ctx [ 5 ] with
                       AttackedThisPage = Set [ CharacterId "wolf" ]
+                      Denials = None
                       MayStopFighting = Set.empty
                       RoundPage = false
                       Budget = Decide.Budget.Unchecked }

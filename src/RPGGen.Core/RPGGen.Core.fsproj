@@ -37,6 +37,7 @@
     <Compile Include="Rules/Clock.fs" />
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
+    <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
