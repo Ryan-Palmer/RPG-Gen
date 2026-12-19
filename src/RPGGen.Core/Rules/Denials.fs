@@ -193,6 +193,10 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
         | _ -> None
     | _ -> None
 
+/// Whether a rejection's reason is the rules saying no to a gain (a page denial, or the legality question, #245),
+/// rather than an op's own slip: every such reason ends "leave the <op> out".
+let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
+
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.
 let contradiction (denials: Denials) (world: World) (op: Op) =
