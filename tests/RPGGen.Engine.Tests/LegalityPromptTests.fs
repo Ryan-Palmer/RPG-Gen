@@ -15,7 +15,7 @@ let private world =
 let private mira = CharacterId "mira"
 
 let private ask =
-    Legality.asked (Denials.ofPage world []) false [] world (ChangeGold(mira, 50000)) |> Option.get
+    Legality.asked (Denials.ofPage world []) [] world (ChangeGold(mira, 50000)) |> Option.get
 
 let private call: Llm.CallRecord =
     { Agent = "legalcheck"
@@ -39,7 +39,7 @@ let private fake (no: float) =
     odds, asked
 
 let private askWith odds input ops =
-    (Settle.askLegality odds world [] input [] (Denials.ofPage world []) false ops CancellationToken.None).Result
+    (Settle.askLegality odds world [] input [] (Denials.ofPage world []) ops CancellationToken.None).Result
 
 [<Tests>]
 let tests =

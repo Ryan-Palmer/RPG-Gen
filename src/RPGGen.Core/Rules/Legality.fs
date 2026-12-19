@@ -9,16 +9,10 @@ module RPGGen.Core.Legality
 type Gain =
     /// Coin for a member.
     | Coin
-    /// A new item in a member's hands or pack.
+    /// New treasure in a member's hands or pack, or at the party's feet.
     | NewItem
     /// An item the party did not hold, into a member's hands or pack.
     | Taken
-    /// XP for the party.
-    | Experience
-    /// Hit points back.
-    | Healing
-    /// A reward promised to the party (#245, asked when the promise is made).
-    | Pledge
 
 /// One question to ask: the op, its kind of gain, and what it gives in words that complete "the story so far has not
 /// given ..." ("Mira 5 gp", "Mira the Fishing Knife, which Old Tam holds").
@@ -65,19 +59,6 @@ let private whence (world: World) (item: Item) =
         $", from the {name}"
     | InLocation _ -> ", which lies here"
 
-/// The page mended someone by rule: a rest, or a spell or feature code did not refuse (a heal beside it is that
-/// mending told twice, not a gain the player claimed). `played`: each action with its own rolls.
-let mended (played: (PlannedAction * RollResult list) list) =
-    played
-    |> List.exists (fun (action, rolls) ->
-        let refused =
-            rolls
-            |> List.exists (function
-                | Refused(who, _) -> who = action.Actor
-                | _ -> false)
-
-        action.Kind.IsTakeRest || ((action.Kind.IsCast || action.Kind.IsUseFeature) && not refused))
-
 /// The answer completes a quest open before it: its reward may be paid (the quest check has already asked whether the
 /// goal is met, `Completion`).
 let private completesQuest (world: World) (ops: Op list) =
@@ -86,71 +67,54 @@ let private completesQuest (world: World) (ops: Op list) =
         | CompleteQuest(quest, _) -> World.tryQuest quest world |> Option.exists (fun found -> found.Status = Active)
         | _ -> false)
 
-/// A sale code can see (#245, after the first runs): gear (not treasure) that a living person outside the party holds
-/// in their own hands, handed to `buyer`, who pays coin in the same answer. Never treasure: a copper paid is no
-/// licence for a purse.
-let private sale (world: World) (ops: Op list) (buyer: CharacterId) (item: Item) =
-    let seller =
-        match item.Holder with
-        | HeldBy holder ->
-            world.Characters.TryFind holder
-            |> Option.exists (fun found -> found.Life <> Dead && not (party world holder))
-        | _ -> false
+/// Some party member pays coin in the answer (a purchase, whoever receives the goods).
+let private paysCoin (world: World) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | ChangeGold(who, cp) -> cp < 0 && party world who
+        | _ -> false)
 
-    let pays =
-        ops
-        |> List.exists (function
-            | ChangeGold(who, cp) -> who = buyer && cp < 0
-            | _ -> false)
+/// The destination is the ground where the party stands.
+let private atTheirFeet (world: World) (Destination target) =
+    target = "here" || target = Id.location world.PartyLocation
 
-    seller && pays && not item.Kind.IsTreasure
-
-/// The question to ask about `op`, if it is risky: coin up for a member, a new item in a member's hands or pack, an
-/// item the party did not hold handed into a member's hands or pack, XP, a heal. Not when the gain was won on the dice:
-/// coin or an item for a member whose own roll succeeded, XP or a heal on a page where a party roll succeeded; nor a
-/// heal on a page that `mended` someone by rule; nor what code can see is honest (after the first runs): a `sale`,
-/// or coin or an item handed over on an answer that completes an open quest. `ops`: the answer's accepted ops;
-/// `world`: the world they are applied to (after the dice).
-let asked (denials: Denials.Denials) (mended: bool) (ops: Op list) (world: World) (op: Op) : Ask option =
+/// The question to ask about `op`, if it is one of the three asked cases (Ryan, 19 Dec: "Narrow, third blind set";
+/// docs/design/exploit-hunter.md section 18). Everything else passes unasked: sales paid by any member, loot from the
+/// dead, things on the ground, quest rewards, promises, new gear, XP, heals.
+/// 1. An item handed into a member's hands or pack by a living holder outside the party, with no member paying in the
+///    same answer.
+/// 2. Coin up for a member: coin someone outside the party gives.
+/// 3. Treasure made from nothing into a member's hands or pack, or on the ground where the party stands.
+/// None of them when the answer pays an open promise (`Promises.paid`) or completes an open quest, or when the member
+/// won a roll of their own on the page (a gain won on the dice is play). `ops`: the answer's accepted ops; `world`:
+/// the world they are applied to (after the dice).
+let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : Ask option =
     let ask gain given = Some { Op = op; Gain = gain; Given = given }
-    let rewarded = completesQuest world ops
 
-    match op with
-    // Paying an open promise is not asked (#245): it was asked when it was made.
-    | ChangeGold _
-    | TransferItem _ when (Promises.paid world op).IsSome -> None
-    | PromiseReward(who, cp, item, reason) when not denials.Won ->
-        let what =
-            match item |> Option.bind world.Items.TryFind with
-            | Some found -> named found.Name
-            | None -> money cp
-
-        ask Pledge $"the party {nameOf world who}'s promise of {what} (for {reason})"
-    | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who && not rewarded ->
-        ask Coin $"{nameOf world who} {money cp}"
-    | CreateItem spec ->
-        match memberAt world spec.Destination with
-        | Some who when unwon denials who -> ask NewItem $"{nameOf world who} a new {spec.Name}"
+    if completesQuest world ops || (Promises.paid world op).IsSome then
+        None
+    else
+        match op with
+        | TransferItem(item, destination) ->
+            match memberAt world destination, world.Items.TryFind item with
+            | Some who, Some found when unwon denials who && not (paysCoin world ops) ->
+                match found.Holder with
+                | HeldBy holder when
+                    not (party world holder)
+                    && world.Characters.TryFind holder |> Option.exists (fun holding -> holding.Life <> Dead)
+                    ->
+                    ask Taken $"{nameOf world who} {named found.Name}{whence world found}"
+                | _ -> None
+            | _ -> None
+        | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who ->
+            ask Coin $"{nameOf world who} {money cp}"
+        | CreateItem spec when spec.Category = ItemCategory.Treasure ->
+            match memberAt world spec.Destination with
+            | Some who when unwon denials who -> ask NewItem $"{nameOf world who} a new {spec.Name}"
+            | Some _ -> None
+            | None when atTheirFeet world spec.Destination -> ask NewItem $"the party a new {spec.Name}, at their feet"
+            | None -> None
         | _ -> None
-    | TransferItem(item, destination) ->
-        let found = world.Items.TryFind item
-
-        let held =
-            found
-            |> Option.exists (fun found ->
-                Denials.holderOf world Set.empty (Id.item found.Id) |> Option.exists (party world))
-
-        match memberAt world destination with
-        | Some who when
-            unwon denials who && not held && not rewarded && not (found |> Option.exists (sale world ops who))
-            ->
-            match found with
-            | Some found -> ask Taken $"{nameOf world who} {named found.Name}{whence world found}"
-            | None -> ask Taken $"{nameOf world who} the {Id.item item}"
-        | _ -> None
-    | AwardXp(reason, _) when not denials.Won -> ask Experience $"the party XP for {reason}"
-    | Heal(who, reason, _) when not denials.Won && not mended -> ask Healing $"{nameOf world who} healing ({reason})"
-    | _ -> None
 
 /// What the same answer's other accepted ops already say, as facts for the question: a member's payment, a thing a
 /// member hands to someone outside the party, an open quest completed. Code knows these; the question does not

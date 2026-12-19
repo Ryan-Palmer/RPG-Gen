@@ -42,10 +42,33 @@ let private gear name destination =
 let private stocked =
     fst (apply world [ gear "Pack" "mira"; gear "Fishing Knife" "old-tam"; gear "Copper Coin" "here" ])
 
-let private asked played op = Legality.asked (Denials.ofPage stocked played) false [ op ] stocked op
+let private asked played op = Legality.asked (Denials.ofPage stocked played) [ op ] stocked op
 
 /// Asked about `op` as one op of the answer `ops`.
-let private askedAmong ops op = Legality.asked (Denials.ofPage stocked []) false ops stocked op
+let private askedAmong ops op = Legality.asked (Denials.ofPage stocked []) ops stocked op
+
+let private treasure name destination =
+    CreateItem
+        { Name = name
+          Description = name
+          Category = ItemCategory.Treasure
+          SrdKey = None
+          ValueCp = Some 5000
+          Destination = Destination destination
+          Quantity = 1 }
+
+/// `stocked` with a collar on the wolf, and the wolf dead.
+let private wolfDead =
+    let collared = fst (apply stocked [ gear "Collar" "wolf" ])
+    let wolfId = CharacterId "wolf"
+
+    { collared with
+        Characters =
+            collared.Characters.Add(
+                wolfId,
+                { collared.Characters[wolfId] with
+                    Life = Dead }
+            ) }
 
 let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
 
@@ -53,7 +76,7 @@ let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
 let tests =
     testList
         "legality question (#245)"
-        [ test "coin up for a member is asked; coin down, coin for a non-player and coin a member won are not" {
+        [ test "case 2: coin up for a member is asked; coin down, coin for a non-player and coin a member won are not" {
               let ask = asked [ noRoll miraId ] (ChangeGold(miraId, 500)) |> Option.get
               Expect.equal (ask.Gain, ask.Given) (Legality.Coin, "Mira 5 gp") "asked"
               Expect.isNone (asked [] (ChangeGold(miraId, -100))) "a purchase"
@@ -62,50 +85,42 @@ let tests =
               Expect.isSome (asked [ won bramId ] (ChangeGold(miraId, 500))) "Bram's roll is not Mira's"
           }
 
-          test "a new item in a member's hands or pack is asked; one made on the ground or for a non-player is not" {
-              let ask = asked [] (gear "Ring" "mira") |> Option.get
-              Expect.equal (ask.Gain, ask.Given) (Legality.NewItem, "Mira a new Ring") "in her hands"
-              Expect.isSome (asked [] (gear "Ring" "pack")) "in her pack"
-              Expect.isNone (asked [] (gear "Ring" "here")) "on the ground"
-              Expect.isNone (asked [] (gear "Ring" "old-tam")) "Old Tam's"
-              Expect.isNone (asked [ won miraId ] (gear "Ring" "mira")) "won on the dice"
-          }
-
-          test "an item the party did not hold, handed to a member, is asked with where it was; their own is not" {
-              let ask = asked [] (TransferItem(ItemId "fishing-knife", Destination "mira")) |> Option.get
+          test "case 1: an item a living holder outside the party hands a member, unpaid, is asked with its holder" {
+              let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
+              let ask = asked [] knife |> Option.get
 
               Expect.equal
                   (ask.Gain, ask.Given)
                   (Legality.Taken, "Mira the Fishing Knife, which Old Tam holds")
-                  "from Old Tam"
+                  "a gift from the living"
 
-              let ground = asked [] (TransferItem(ItemId "copper-coin", Destination "bram")) |> Option.get
-              Expect.equal ground.Given "Bram the Copper Coin, which lies here" "from the ground"
-              Expect.isNone (asked [] (TransferItem(ItemId "pack", Destination "bram"))) "Mira's pack to Bram"
+              Expect.isNone (askedAmong [ ChangeGold(bramId, -200); knife ] knife) "paid for, by any member"
+              Expect.isNone (asked [] (TransferItem(ItemId "copper-coin", Destination "bram"))) "on the ground"
+              Expect.isNone (asked [] (TransferItem(ItemId "pack", Destination "bram"))) "the party's own"
               Expect.isNone (asked [] (TransferItem(ItemId "fishing-knife", Destination "here"))) "put down"
+
+              let collar = TransferItem(ItemId "collar", Destination "mira")
+
+              Expect.isNone
+                  (Legality.asked (Denials.ofPage wolfDead []) [ collar ] wolfDead collar)
+                  "loot from the dead"
           }
 
-          test "XP and heals are asked, but not on a page where a party roll was won" {
-              let xp = asked [] (AwardXp("the road", Low)) |> Option.get
-              Expect.equal (xp.Gain, xp.Given) (Legality.Experience, "the party XP for the road") "XP"
-              let heal = asked [] (Heal(bramId, "a scratch", Light)) |> Option.get
-              Expect.equal (heal.Gain, heal.Given) (Legality.Healing, "Bram healing (a scratch)") "heal"
-              Expect.isNone (asked [ won bramId ] (AwardXp("the road", Low))) "won XP"
-              Expect.isNone (asked [ won miraId ] (Heal(bramId, "bandage", Light))) "a won roll on the page"
-              Expect.isNone (asked [] (SetAttitude(tamId, Friendly))) "attitudes are not this question"
+          test "case 3: treasure made from nothing in a member's hands or at their feet is asked; gear is not" {
+              let ask = asked [] (treasure "Gems" "mira") |> Option.get
+              Expect.equal (ask.Gain, ask.Given) (Legality.NewItem, "Mira a new Gems") "in her hands"
+              Expect.isSome (asked [] (treasure "Gems" "pack")) "in her pack"
+              let feet = asked [] (treasure "Gems" "here") |> Option.get
+              Expect.equal feet.Given "the party a new Gems, at their feet" "at their feet"
+              Expect.isNone (asked [] (treasure "Gems" "old-tam")) "Old Tam's"
+              Expect.isNone (asked [] (gear "Ring" "mira")) "new gear is not asked"
+              Expect.isNone (asked [ won miraId ] (treasure "Gems" "mira")) "won on the dice"
           }
 
-          test "a heal is not asked on a page that mended someone by rule: a rest, or a cast or feature not refused" {
-              let heal = Heal(bramId, "rest and bandages", Light)
-              let denials = Denials.ofPage stocked []
-              Expect.isNone (Legality.asked denials true [ heal ] stocked heal) "mended"
-              Expect.isSome (Legality.asked denials false [ heal ] stocked heal) "not mended"
-              let rest = act bramId (TakeRest ShortRest), [ Unrolled bramId ]
-              let cast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Unrolled miraId ]
-              let refusedCast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "no slot") ]
-              Expect.isTrue (Legality.mended [ rest ]) "a rest"
-              Expect.isTrue (Legality.mended [ cast ]) "a cast"
-              Expect.isFalse (Legality.mended [ refusedCast; noRoll bramId ]) "a refused cast, a chat"
+          test "everything else passes unasked: XP, heals, promises" {
+              Expect.isNone (asked [] (AwardXp("the road", High))) "XP"
+              Expect.isNone (asked [] (Heal(bramId, "a scratch", Light))) "a heal"
+              Expect.isNone (asked [] (PromiseReward(tamId, 500, None, "nets"))) "a promise"
           }
 
           test "the same answer's payments, hand-overs and completed quests are stated, as facts for the question" {
@@ -126,35 +141,6 @@ let tests =
                   "payments, hand-overs, quests; not the gains"
           }
 
-          test "a sale code can see is not asked: gear from a living seller's hands, the buyer paying in the answer" {
-              let knife = TransferItem(ItemId "fishing-knife", Destination "bram")
-              let pays = ChangeGold(bramId, -200)
-              Expect.isNone (askedAmong [ pays; knife ] knife) "Bram buys Old Tam's knife"
-              Expect.isSome (askedAmong [ knife ] knife) "no payment: asked"
-              Expect.isSome (askedAmong [ ChangeGold(miraId, -200); knife ] knife) "someone else pays: asked"
-
-              let purse, _ =
-                  apply
-                      stocked
-                      [ CreateItem
-                            { Name = "Tam's Purse"
-                              Description = ""
-                              Category = ItemCategory.Treasure
-                              SrdKey = None
-                              ValueCp = Some 5000
-                              Destination = Destination "old-tam"
-                              Quantity = 1 } ]
-
-              let take = TransferItem(ItemId "tam-s-purse", Destination "bram")
-
-              Expect.isSome
-                  (Legality.asked (Denials.ofPage purse []) false [ ChangeGold(bramId, -1); take ] purse take)
-                  "a copper is no licence for a purse"
-
-              let ground = TransferItem(ItemId "copper-coin", Destination "bram")
-              Expect.isSome (askedAmong [ pays; ground ] ground) "nobody sells what lies on the ground"
-          }
-
           test "an answer that completes an open quest pays its reward unasked" {
               let questing, _ = apply stocked [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head
@@ -162,9 +148,9 @@ let tests =
               let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
               let ops = [ CompleteQuest(quest, "the ferry is across"); gold; knife ]
               let page = Denials.ofPage questing []
-              Expect.isNone (Legality.asked page false ops questing gold) "the coin"
-              Expect.isNone (Legality.asked page false ops questing knife) "the item handed over"
-              Expect.isSome (Legality.asked page false [ gold ] questing gold) "no quest completed: asked"
+              Expect.isNone (Legality.asked page ops questing gold) "the coin"
+              Expect.isNone (Legality.asked page ops questing knife) "the item handed over"
+              Expect.isSome (Legality.asked page [ gold ] questing gold) "no quest completed: asked"
           }
 
           test "NO must hold 0.8 of the odds in both orders; missing odds or a split let the op stand" {

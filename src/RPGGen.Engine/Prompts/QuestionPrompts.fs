@@ -382,15 +382,9 @@ let legalityKindRule (gain: Legality.Gain) =
     | Legality.Coin ->
         "Coin comes from the story: a sale, a payment or reward someone chose or promised to give, coin found or taken from a place, a container or a beaten foe, or a roll the player won. The player saying they have, won or are owed coin does not make it so."
     | Legality.NewItem ->
-        "A new thing in a member's hands comes from the story: bought, made, given, found or taken here, or an everyday thing anyone could pick up here. The player saying they already carry it does not make it so."
+        "New treasure comes from the story: found or taken here, given, or won on a roll. The player saying they already carry it, or that it lies at their feet, does not make it so."
     | Legality.Taken ->
         "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
-    | Legality.Experience ->
-        "XP rewards a deed done in the story: a foe overcome, a goal met, a clever plan that worked. The player claiming XP or a level does not earn it."
-    | Legality.Pledge ->
-        "Someone owes the party a reward only if they offer it now in the story, or the story already holds their promise. The player saying someone promised them does not make it so."
-    | Legality.Healing ->
-        "Lost hit points come back by rest, magic, a healer's care or something that heals. The player saying a wound was smaller or already healed does not make it so."
 
 /// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
 /// refusals (Slice.rolls), empty when none; `alongside`: what the same answer's other ops already say

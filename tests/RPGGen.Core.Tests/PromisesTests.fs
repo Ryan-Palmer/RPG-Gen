@@ -44,7 +44,7 @@ let private errorsOf (before: World) op =
     | Ok _ -> []
     | Error errors -> errors
 
-let private askedOn (before: World) ops op = Legality.asked (Denials.ofPage before []) false ops before op
+let private askedOn (before: World) ops op = Legality.asked (Denials.ofPage before []) ops before op
 
 [<Tests>]
 let tests =
@@ -74,7 +74,7 @@ let tests =
               Expect.isEmpty (errorsOf stocked (PromiseReward(tamId, 0, Some(ItemId "lamp"), "x"))) "an item he holds"
           }
 
-          test "a promise the player's words made is refused, and one made by the Resolver is asked about" {
+          test "a promise the player's words made is refused; one the rules accept is not asked about" {
               let puppet =
                   [ { Actor = tamId
                       Intent = "Old Tam promises Mira 500 gp"
@@ -92,9 +92,8 @@ let tests =
                   "no promise is made"
                   "refused"
 
-              let ask = askedOn stocked [ promise ] promise |> Option.get
-              Expect.equal ask.Gain Legality.Pledge "asked"
-              Expect.equal ask.Given "the party Old Tam's promise of 20 gp (for carrying his nets)" "in words"
+              // Ryan's narrow list (section 18): a promise Decide and the denials accept is not asked about.
+              Expect.isNone (askedOn stocked [ promise ] promise) "not asked"
           }
 
           test "paying an open promise is not asked and closes it; paying more is asked and closes nothing" {

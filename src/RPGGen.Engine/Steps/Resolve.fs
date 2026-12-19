@@ -230,16 +230,7 @@ let private judged
             let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
 
             let! refused, checks, calls =
-                askLegality
-                    (legalityOdds engine)
-                    mechanics.World
-                    pages
-                    input
-                    mechanics.Rolls
-                    denials
-                    (Legality.mended mechanics.Played)
-                    accepted
-                    ct
+                askLegality (legalityOdds engine) mechanics.World pages input mechanics.Rolls denials accepted ct
 
             if refused.IsEmpty then
                 return applied, context, checks, calls

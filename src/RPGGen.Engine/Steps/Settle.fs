@@ -255,7 +255,7 @@ let legalityOdds (engine: Engine) = fun rule question ct -> askOdds engine "lega
 
 /// The legality question (#245, Core/Legality.fs) on ops Core accepted: for each risky one (`Legality.asked`), "does
 /// the story give this?" in both orders ("legalcheck"). Returns the ops refused (NO clear in both orders) with their
-/// reasons, each question as asked, and the calls. `mended`: the page mended someone by rule (`Legality.mended`). Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
+/// reasons, each question as asked, and the calls. Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
 /// order (`legalityOdds`, or a fake in tests); `world`: after the page's dice; `pages`: the story before this page.
 let askLegality
     (odds: string -> string -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
@@ -264,12 +264,11 @@ let askLegality
     (input: string)
     (rolls: RollResult list)
     (denials: Denials.Denials)
-    (mended: bool)
     (ops: Op list)
     ct
     =
     task {
-        let asks = ops |> List.choose (Legality.asked denials mended ops world)
+        let asks = ops |> List.choose (Legality.asked denials ops world)
 
         if asks.IsEmpty then
             return [], [], []
