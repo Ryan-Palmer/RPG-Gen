@@ -130,9 +130,10 @@ let private allow =
           "Sir"
           "Mister" ]
 
-/// Capitalised words not at a sentence start and not found anywhere in the state slice: invented names.
+/// Capitalised words not at a sentence start and not a word of the state slice: invented names. Whole words (#237):
+/// "Ash" is not known from "splash". The slice's words are its runs of letters, so "Bram's" holds "Bram".
 let unknownNames (sliceText: string) (text: string) =
-    let known = sliceText.ToLowerInvariant()
+    let known = Regex.Matches(sliceText.ToLowerInvariant(), @"\p{L}+") |> Seq.map _.Value |> Set.ofSeq
 
     // Not after a sentence end, an opening quote or a line break: those capitals are ordinary.
     Regex.Matches(text, @"(?<![.!?]\s)(?<![.!?][""”’]\s)(?<![""“‘'\n—-])(?<![""“‘']\s)(?<!^)\b[A-Z][a-z]{2,}\b")

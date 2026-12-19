@@ -58,4 +58,10 @@ let tests =
                   "page 1 only: its own summary is not in the slice it was told from"
 
               Expect.equal metrics.UnknownNames [ "Quillon" ] "the name"
+          }
+
+          test "a name is known only as a whole word of the slice (#237)" {
+              let slice = "A splash of cold water. Bram's lantern [bram]."
+              Expect.equal (ProseMetrics.unknownNames slice "They follow Ash downstream.") [ "Ash" ] "not from splash"
+              Expect.equal (ProseMetrics.unknownNames slice "They follow Bram downstream.") [] "Bram's holds Bram"
           } ]
