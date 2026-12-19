@@ -64,4 +64,11 @@ let tests =
               let slice = "A splash of cold water. Bram's lantern [bram]."
               Expect.equal (ProseMetrics.unknownNames slice "They follow Ash downstream.") [ "Ash" ] "not from splash"
               Expect.equal (ProseMetrics.unknownNames slice "They follow Bram downstream.") [] "Bram's holds Bram"
+          }
+
+          test "a simple plural or singular of a slice word is known (#237 review)" {
+              let slice = "Two Kobolds [kobold-1] guard the Witch's door."
+              Expect.equal (ProseMetrics.unknownNames slice "A lone Kobold waits.") [] "singular of Kobolds"
+              Expect.equal (ProseMetrics.unknownNames slice "The Witches laugh.") [] "plural in -es of Witch"
+              Expect.equal (ProseMetrics.unknownNames slice "The Kobra hisses.") [ "Kobra" ] "still whole words"
           } ]

@@ -238,7 +238,8 @@ Metrics:
 - `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the narrator's slice (the
   state after the page, with its story so far over the pages before: #237, 19 Dec, before which the story so far was
   left out) or the player's input, as a whole word (#237, 19 Dec: before, any substring counted, so "Ash" was known
-  from "splash" and a longer slice lowered the mark). A cheap proxy for invented people and places; capitalised
+  from "splash" and a longer slice lowered the mark; a simple plural or singular in -s or -es is known, so "Kobold" is
+  known from "Kobolds"). A cheap proxy for invented people and places; capitalised
   sound words ("Clang", "Thud") count too.
 - Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
