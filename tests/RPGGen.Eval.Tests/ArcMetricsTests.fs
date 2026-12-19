@@ -57,7 +57,7 @@ let private beat key turn what (routes: Route list) : Beat =
     { Key = BeatKey key
       Act = 1
       What = what
-      Lead = $"the lead to {key}"
+      Lead = $"the lead to {key} lies under the old quay"
       Turn = turn
       Needs = [ CastKey "k2" ]
       Routes = routes
@@ -195,6 +195,15 @@ let tests =
               let metrics = Metrics.ofStory pages 0 0
               Expect.equal metrics.InvariantViolations [] "no violation"
               Expect.equal metrics.Arc.CastBound 1 "bound"
+          }
+
+          test "an unreached beat's lead read out is no leak: leads are meant to be shown (#233)" {
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "Pip learns the lead to a2 lies under the old quay." [] [] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.ArcLeaks [] "a lead is not hidden"
           }
 
           test "a story with no arc counts nothing" {

@@ -552,7 +552,7 @@ type ArcMarks =
         PlacesSafe: int
         /// Turn pages that ended with the party in a place judged safe.
         SafePages: int
-        /// Turn pages whose narration shares a 5-word run with an unreached beat (its event or its lead) or an
+        /// Turn pages whose narration shares a 5-word run with an unreached beat's event (not its lead: #233) or an
         /// unbound cast entry's role, as the arc stood before the page.
         ArcLeakPages: int
         ArcLeaks: int list
@@ -642,7 +642,8 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                 let hidden =
                     (arc.Beats
                      |> List.filter (fun beat -> beat.Reached.IsNone)
-                     |> List.collect (fun beat -> [ beat.What; beat.Lead ]))
+                     // Not its lead: a lead is the clue the party is meant to find, so it is shown (#233).
+                     |> List.map _.What)
                     @ (arc.Cast |> List.filter (fun entry -> entry.Bound.IsNone) |> List.map _.Role)
 
                 if hidden |> List.exists (fun line -> leaks line page.Narration) then Some page.Number else None)

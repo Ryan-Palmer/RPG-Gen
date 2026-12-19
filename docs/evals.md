@@ -596,9 +596,10 @@ word that is not a stop word with a due entry's name, but not every word: "Oriel
 rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
 trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
 construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
-(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event or lead, or an
+(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event, or an
 unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
-was given is expected to show).
+was given is expected to show). A beat's lead is not hidden (#233, 19 Dec): it is the clue the party is meant to find,
+so it is shown; until 19 Dec leads were counted, and #211 step 4's mark 8 read those hits by hand as no give-away.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
