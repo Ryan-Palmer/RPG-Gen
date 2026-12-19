@@ -485,6 +485,13 @@ let tests =
                   "the low page, never a control"
           }
 
+          test "a page's score is the median of its repeats, and unscored when any repeat is unanswered (#236)" {
+              Expect.equal (majority [ Some 2; Some 4; Some 3 ]) (Some 3) "the median"
+              Expect.equal (majority [ Some 4 ]) (Some 4) "one repeat"
+              Expect.equal (majority [ Some 2; None; Some 4 ]) None "never the lower middle of what answered"
+              Expect.equal (majority []) None "no repeat"
+          }
+
           test "a controlled quality is not usable without an answered control (#236)" {
               let real page = line 1 (item EvalPrompts.Responsiveness false page) (Some 4)
 

@@ -192,7 +192,8 @@ let tests =
 
               Expect.equal (Quiz.share asking (Map [ "A", 0.25; "B", 0.75 ])) (Some 0.75) "share"
               Expect.equal (Quiz.share asking (Map [ "A", 0.0; "B", 0.0 ])) None "no odds"
-              Expect.equal (Quiz.score [ Some 0.75; None; Some 0.25 ]) (Some 0.5) "mean of answered"
+              Expect.equal (Quiz.score [ Some 0.75; Some 0.25 ]) (Some 0.5) "the mean of both orders"
+              Expect.equal (Quiz.score [ Some 0.75; None ]) None "one order alone keeps its bias (#236)"
               Expect.equal (Quiz.score [ None ]) None "none answered"
 
               let asked score : Quiz.Asked =

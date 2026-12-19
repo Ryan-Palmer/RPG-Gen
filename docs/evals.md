@@ -391,8 +391,9 @@ swapped; the right score is 1 or 2.
   above the control's. A judge that reads the page shows here even when both are high.
 
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
-the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
-taken, which biases scores down).
+the median of its repeats, and only when every repeat answered (#236, 19 Dec: with one unanswered the rest may be an
+even count, and their lower middle biases scores down; such a page has no score). `--repeats` must be odd (with an
+even number the lower middle one would be taken, which biases scores down).
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
@@ -726,7 +727,8 @@ the state cannot answer for the memory. Questions (`Quiz.questions`; at most 2 o
 - `QuestDone`: YES for the oldest completed quest, NO for the oldest still open.
 
 Each question is asked twice (true choice as A then B; YES or NO first), temperature 0, scored by the first word's odds
-(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. **Right** = score above
+(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. A question with either
+asking unanswered is unanswered (#236, 19 Dec: one order alone keeps its order bias). **Right** = score above
 0.5. Reported overall, by kind, and before and from page 8 (`quiz.json`), with the mean length of the story-so-far
 lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
 

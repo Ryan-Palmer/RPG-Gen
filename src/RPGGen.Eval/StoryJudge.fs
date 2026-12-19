@@ -357,11 +357,15 @@ let judgeAll
 
 // ---------- Metrics ----------
 
-/// A page's score over its answered repeats: the lower middle one (the median for an odd count).
-let majority (scores: int list) =
-    match List.sort scores with
+/// A page's score over its repeats: the median, only when every repeat answered (#236). With one unanswered the
+/// answered ones may be an even count, whose lower middle would bias scores down; the page is then unscored.
+let majority (scores: int option list) =
+    match scores with
     | [] -> None
-    | sorted -> Some sorted[(sorted.Length - 1) / 2]
+    | _ when scores |> List.exists _.IsNone -> None
+    | _ ->
+        let sorted = scores |> List.choose id |> List.sort
+        Some sorted[(sorted.Length - 1) / 2]
 
 /// A quality's numbers are not used above these (docs/evals.md "Story-quality judge").
 let maxUnanswered = 0.05
@@ -450,7 +454,7 @@ let private realOf (item: Item) =
 let private majorities (lines: Judged list) =
     lines
     |> List.groupBy keyOf
-    |> List.map (fun (item, repeats) -> item, majority (repeats |> List.choose _.Score))
+    |> List.map (fun (item, repeats) -> item, majority (repeats |> List.map _.Score))
 
 let private controlOf (quality: EvalPrompts.Quality) (lines: Judged list) =
     let all = majorities lines |> Map.ofList
@@ -543,7 +547,7 @@ let score (beatOf: Item -> string) (lines: Judged list) =
         |> List.filter (fun line -> not line.Item.Control)
         |> List.groupBy keyOf
         |> List.choose (fun (item, repeats) ->
-            majority (repeats |> List.choose _.Score)
+            majority (repeats |> List.map _.Score)
             |> Option.filter (fun score -> score <= 2)
             |> Option.bind (fun score ->
                 repeats
