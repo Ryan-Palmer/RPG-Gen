@@ -12,12 +12,18 @@ type Stalls =
         SamePlacePages: int // the party is where it was before the page
         NoNewsPages: int // no substantive event
         RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-        StuckPages: int // all three, outside places judged safe (#211 §7)
-        /// Stuck pages that ended in a place judged safe (#211): lingering there is the player's choice, so they are
-        /// reported apart and never counted in `StuckPages` or a run.
+        /// All three, on every turn page (#235): the same pages for an arm whose places are judged and one whose are not,
+        /// so a judge that calls more places safe cannot lower it.
+        StuckPages: int
+        /// Of them, stuck pages that ended in a place judged safe (#211 §7: lingering there is the player's choice).
         SafeStuckPages: int
+        /// Turn pages that ended in a place judged safe: the share of pages the outside-safe marks leave out.
+        SafePages: int
         Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
         LongestRun: int // the longest run of consecutive stuck turn pages, any length
+        /// Runs and the longest run outside safe places (#211 §7): safe pages neither add to a run nor break it.
+        RunsOutsideSafe: int list
+        LongestRunOutsideSafe: int
         /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
         FailedPages: int
         /// Of them, pages that left the party in the same place with no substantive event.
@@ -92,8 +98,10 @@ type ThreadMarks =
         /// Turn pages whose narration names a person, place or thing first named 10 or more pages earlier and not
         /// named in the 5 pages before.
         Callbacks: int
-        /// The longest run of turn pages on which no thread opened before the run moved.
+        /// The longest run of turn pages on which no thread opened before the run moved, every turn page counting (#235).
         LongestUnlinkedRun: int
+        /// The same with pages in safe places skipped (#211 §7).
+        LongestUnlinkedOutsideSafe: int
     }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
@@ -162,27 +170,33 @@ let stalls (pages: Page list) (worlds: World list) =
     let count test = turns |> List.filter test |> List.length
     let stuck (same, quiet, repeated) = same && quiet && repeated
 
-    let safeStuck =
-        flags
-        |> List.indexed
-        |> List.filter (fun (offset, flag) -> safe (offset + 1) && flag |> Option.exists stuck)
-        |> List.length
+    let turnSafe =
+        flags |> List.indexed |> List.filter (fun (offset, flag) -> flag.IsSome && safe (offset + 1))
 
-    // Safe pages neither add to a run nor break it.
-    let runs =
+    let safeStuck = turnSafe |> List.filter (fun (_, flag) -> flag |> Option.exists stuck) |> List.length
+
+    let runs = flags |> List.map (Option.map stuck) |> stuckRuns
+
+    // Outside safe places: safe pages neither add to a run nor break it.
+    let runsOutside =
         flags
         |> List.indexed
         |> List.filter (fun (offset, _) -> not (safe (offset + 1)))
         |> List.map (snd >> Option.map stuck)
         |> stuckRuns
 
+    let longest (runs: int list) = if runs.IsEmpty then 0 else List.max runs
+
     { SamePlacePages = count (fun (same, _, _) -> same)
       NoNewsPages = count (fun (_, quiet, _) -> quiet)
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
-      StuckPages = count stuck - safeStuck
+      StuckPages = count stuck
       SafeStuckPages = safeStuck
+      SafePages = turnSafe.Length
       Runs = runs |> List.filter (fun length -> length >= stallLength)
-      LongestRun = if runs.IsEmpty then 0 else List.max runs
+      LongestRun = longest runs
+      RunsOutsideSafe = runsOutside |> List.filter (fun length -> length >= stallLength)
+      LongestRunOutsideSafe = longest runsOutside
       FailedPages = failed.Length
       FailedUnchanged = failed |> List.filter id |> List.length }
 
@@ -506,20 +520,21 @@ let private longestUnlinked (moved: bool list) =
     |> List.fold (fun (best, run) moved -> if moved then best, 0 else max best (run + 1), run + 1) (0, 0)
     |> fst
 
-/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
-/// Pages that never count for `LongestUnlinkedRun`: they neither extend nor break a run (a page in a safe place, where
-/// idling is the player's choice). Quests started on a skipped page still open.
-let threadMarksSkipping (skip: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
+/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`. `safe`: pages
+/// that `LongestUnlinkedOutsideSafe` skips (a page in a safe place, where idling is the player's choice, #211 §7): they
+/// neither extend nor break its run. `LongestUnlinkedRun` counts every page (#235). Quests started on a safe page
+/// still open.
+let threadMarksWith (safe: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
     let opened, closed = threadPages pages
 
     { ThreadsOpened = opened
       ThreadsClosed = closed
       Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds
-      LongestUnlinkedRun = longestUnlinked (moves skip pages) }
+      LongestUnlinkedRun = longestUnlinked (moves (fun _ -> false) pages)
+      LongestUnlinkedOutsideSafe = longestUnlinked (moves safe pages) }
 
-/// The thread counts with every page counting (no safe-place data in today's runs).
-let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
-    threadMarksSkipping (fun _ -> false) pages worlds
+/// The thread counts with no page judged safe.
+let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks = threadMarksWith (fun _ -> false) pages worlds
 
 // ---------- The story arc (#211; docs/evals.md "The story arc") ----------
 

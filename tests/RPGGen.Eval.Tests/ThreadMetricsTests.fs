@@ -189,6 +189,7 @@ let skipTests =
               let worlds = List.replicate pages.Length Evolve.empty
               Expect.equal (PlotMetrics.threadMarks pages worlds).LongestUnlinkedRun 4 "every page counts"
 
-              let marks = PlotMetrics.threadMarksSkipping (fun p -> p.Narration = "rest") pages worlds
-              Expect.equal marks.LongestUnlinkedRun 2 "pages 1 and 4"
+              let marks = PlotMetrics.threadMarksWith (fun p -> p.Narration = "rest") pages worlds
+              Expect.equal marks.LongestUnlinkedRun 4 "#235: every page still counts in the run"
+              Expect.equal marks.LongestUnlinkedOutsideSafe 2 "outside safe places: pages 1 and 4"
           } ]

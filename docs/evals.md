@@ -478,9 +478,14 @@ changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
   `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
 - **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
   (`Metrics.stallLength`); any page that is not stuck ends it.
-- **Safe places** (#211 §7, 17 Dec): a turn page that ends in a place judged safe is never a stuck page and neither
-  adds to a run nor breaks it; such pages are reported as `SafeStuckPages`. `LongestUnlinkedRun` skips them the
-  same way. Stories with no judged places (every run before #211) are unchanged.
+- **Safe places** (#211 §7, 17 Dec; reworked by #235, 19 Dec): the marks below count every turn page, so an arm
+  whose places are judged and an arm whose are not (every build before #211) are scored on the same pages, and a
+  place judge that calls more places safe cannot lower them (Goodhart). Beside them: `SafePageShare` (turn pages that
+  ended in a place judged safe), `SafeStuckPages` (stuck pages among them), and the outside-safe view of §7, where a
+  safe page is never stuck and neither adds to a run nor breaks it: `StuckOutsideSafe` (over the turn pages outside
+  safe places), `StallsOutsideSafe`, `LongestStuckRunOutsideSafe`. The outside-safe view moves with the judge as well
+  as with the stalls: compare arms on it only when both judged the same places, and read it with `SafePageShare`.
+  From 17 to 19 Dec `StuckPages`, the runs and `LongestUnlinkedRun` were the outside-safe view.
 - **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
   meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
   (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates
@@ -583,9 +588,10 @@ notebook off has only quest threads.
   is earned, an open clock gains a step or is stopped, an open scene is answered (a new `SceneOver` note), or an open
   quest is noted or ended. The notebooks are compared page to page, so a thread opened on the page itself does not
   move on it. Per story; pooled by max. With the notebook off only quests can move, so the run is most of the story.
-  `threadMarksSkipping` takes a page predicate for pages that do not count: they neither extend nor break a run
-  (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
-  `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
+  Every turn page counts (#235, 19 Dec), so arms with and without judged places are scored on the same pages.
+  Beside it, `LongestUnlinkedOutsideSafe` skips the pages that ended in a place the arc's `PlaceJudged` called safe:
+  they neither extend nor break its run (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not
+  drift). It moves with the place judge as well (see "Stalled scenes", Safe places).
 
 ### The story arc (#211; docs/design/story-arc.md §11; written 17 Dec, before any run with an arc; reported, the marks are §11's)
 

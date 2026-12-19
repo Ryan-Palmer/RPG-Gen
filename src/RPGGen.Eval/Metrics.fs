@@ -330,14 +330,14 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Notebook = PlotMetrics.notebookMarks pages
       Sticky = PlotMetrics.stickyMarks pages worlds
       Threads =
-        // Safe pages (#211 §7) neither extend nor break an unlinked run.
+        // Safe pages (#211 §7) neither extend nor break the outside-safe unlinked run.
         let safePages =
             List.zip pages (Pacing.worldsOf pages)
             |> List.filter (fun (_, world) -> StoryArc.isSafe world)
             |> List.map (fun (page, _) -> page.Number)
             |> Set.ofList
 
-        PlotMetrics.threadMarksSkipping (fun page -> safePages.Contains page.Number) pages worlds
+        PlotMetrics.threadMarksWith (fun page -> safePages.Contains page.Number) pages worlds
       Arc = PlotMetrics.arcMarks pages worlds
       Soak = soakWindowsOf pages worlds echo unknown recreated
       Timings = timingsOf turns
