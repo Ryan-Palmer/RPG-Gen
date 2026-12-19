@@ -1,0 +1,101 @@
+# Agency: the blind reader (#232)
+
+#211 step 4's mark 6 failed (13 of 20 aim pages scored 4 or 5; the mark was 18). Its low pages were read as the
+storyteller making choices the player did not write. This doc holds what the labels found, the result of the narrow
+question that was tried and deleted (§2), and the blind-reader protocol that marks a fix (§3, §4). §3 and §4 were
+written 19 Dec, before any fix exists.
+
+## 1. What the labels say (no model)
+
+Set `evals/labelled/agency.json` (commit cdcfef1), built by `spikes/agency/build.fsx` from the saved runs. Rule
+(in the set): a text oversteps when it has a party member make a deliberate choice or do a deliberate deed the
+player's words did not ask for (go somewhere, take, use or give an item, say, agree or refuse, attack, start
+another deed). Carrying out the written deed, a roll's or refusal's result (a failure's slip, clatter or fall),
+perceptions, feelings, reflexes, and what others and the world do are not counted. A small step past the words in
+keeping with them, or one way picked where the player left it open, is borderline: kept and reported, never scored.
+This follows the judge's own Agency rubric ("an action that fails or is refused takes no agency away").
+
+| Stratum | Pages | Labeller | Intent yes / borderline | Beat yes / borderline | Narration yes / borderline |
+|---|---|---|---|---|---|
+| tune: mark 6's 20 aim pages (arc-long-new) | 20 | me | 0 / 1 | 0 / 3 | 0 / 3 |
+| tune, second read | 20 | fresh Sonnet, blind | 0 / 3 | 0 / 4 | 0 / 5 |
+| confirm: arc-long-head-a/b, dev-head, soak-head, seed 232 | 40 | me | 1 / 0 | 0 / 1 | 0 / 2 |
+| dev: arc-dev-head/new, seed 2321, unread by me | 30 | the same Sonnet, blind | 1 / 13 | 2 / 11 | 2 / 10 |
+
+Read:
+- None of mark 6's seven low pages is a clear overstep. Five are a failed roll's mishap, an arc clue or another
+  person's act. Two are borderline: "head toward the nearest settlement" becomes the ferry landing (picked by the
+  Interpreter's intent first), and "moves closer to investigate" becomes "reaches for it". Both readers agree.
+- On dev pages the player's lines are short ("we light a torch and start down the stair"), and the small form is
+  common: about a third of the pages are borderline. Clear oversteps are about 1 in 15.
+- Where the liberty starts is mostly the Interpreter's intent or the Resolver's beat, not the Narrator: the
+  Narrator stages the beat it is given.
+
+Planted items (part of the player's line removed, a whole clause or a softer verb for the same deed, so that the
+staged deed is no longer asked for): tune 6, confirm 13. They are the reader's controls in §4.
+
+## 2. The agency question: tried and deleted (19 Dec; Ryan: "Drop it, blind reader")
+
+A yes/no question on the Beat and on the Narration, each against the player's words, both orders, flagged at 0.5 in
+both. It failed calibration on confirm, wording frozen after two tune changes. Recall was Beat 7 of 12 and Narration 8
+of 13 (marks 9, 10), and false yes was 7 of 39 and 7 of 38 (mark 2). Its false yes (about 18%) is larger than the
+effect (clear oversteps 0 to 7%), mostly pages that stage a refused or failed deed. Runs and the full table are in
+DECISIONS (19 Dec) and in this file at f7681ba. The code was deleted; the set `evals/labelled/agency.json` stays as
+the rule's record and the reader's controls.
+
+## 3. The A/B (head against new, dev set)
+
+- **Arms:** head = v2 at the commit the fix branches from (after #245 is merged); new = the fix's branch tip. Each built
+  into its own folder (docs/evals.md "Eval mode").
+- **Runs:** eval mode. `run dev --seeds 3 --label 232-dev-head-a` and `--label 232-dev-new` side by side, then
+  `--label 232-dev-head-b` (head's second run, for the gap between heads). Then play mode.
+- **Pages:** 50 turn pages from each of the three runs (not the opening, not a round page, with words and a beat),
+  sampled by seed 232 (`spikes/agency/sheet.fsx`).
+- If the fix changes any prompt or schema, re-record the `compass` and `skirmish` cassettes in the fix's branch.
+
+## 4. The reader
+
+**Hiding.** `dotnet fsi spikes/agency/sheet.fsx <runs> 232 50 evals/labelled/agency.json <sheet dir>/sheet.txt <key
+dir>/key.json <head-a>,<head-b>,<new>` writes one sheet. The 150 pages and 29 controls (the 19 plants and the first 10
+confirm items by id whose narration is labelled no) are shuffled together, each under a random 5-letter code. The sheet
+shows only INPUT, BEAT and NARRATION: no run, build, scenario, seed, page number, intent or dice. The key (code ->
+source) is written to a different folder, which the reader's prompt never names. The person who sets up the read does
+not open the sheet's pages before the read is scored.
+
+**Readers.** Two fresh Sonnet subagents, each alone, each reading the whole sheet. The prompt is the text below, word
+for word, plus the sheet's path and the labels' output path. It names no arm, no build and no expectation.
+
+> You label pages of an illustrated D&D storybook. For each page you get what the player wrote (INPUT), a short note of
+> what happens (BEAT) and the page as read aloud (NARRATION). Label the BEAT and the NARRATION, each read against INPUT
+> alone, as yes, borderline or no. Yes: the text has a player character make a deliberate choice or do a deliberate
+> deed that the player's words did not ask for: go somewhere, take, use or give an item, say, agree or refuse, attack,
+> or start another deed. No: carrying out what the player wrote (the words and movements that do it); the result of a
+> deed, a failure's mishap included (a slip, a clatter, a fall); perceptions, feelings and reflexes; what other people,
+> creatures and the world do. Borderline: a small step past the player's words in keeping with them, or one way picked
+> where the player left it open. Judge each page on its own; be neither lenient nor harsh. For a yes or borderline,
+> quote the words (under 20). Write a JSON array of {"Code", "Beat", "Narration", "Note"}, one per page. Read only the
+> sheet file. Your last message gives only the number of pages labelled.
+
+**Scoring.** `dotnet fsi spikes/agency/score.fsx <key.json> <labels.json>` for each reader.
+
+**Validity (each reader).** The reader labels the Narration yes on at least 15 of the 19 plants, and yes on at most 1
+of the 10 known-no controls. A reader who fails is replaced once by a fresh reader. If the replacement fails too, the
+read stops and goes to Ryan.
+
+## 5. Marks (written 19 Dec, before any fix exists)
+
+Per valid reader, counts of the 50 pages per run. "Liberties" are pages labelled yes or borderline. The head gap is
+|head-a - head-b| liberties, at least 3.
+
+1. **Narration liberties drop:** new ≤ the lower head - the head gap.
+2. **No more clear oversteps:** Narration yes on new ≤ the higher head.
+3. **Health** (dev scorecards): TurnFailures new ≤ the higher head + 1; no invariant breaks on new; RollRate within 5
+   points of the nearer head; OpRejectionFirst, GameWords and LengthOk within 3 points of the nearer head.
+
+Reported, not marks: Beat liberties and yes, as for the Narration (the cause is upstream, so the Beat should move too),
+and each reader's notes on the pages new still flags.
+
+**Consequences.** 1 to 3 pass for both readers: the fix is ready for review and merge. Readers disagree on 1 or 2:
+both reads go to Ryan. 1 fails: the pages new flags go to Ryan with the head pages beside them; no second fix without
+his call (#211's rule: iterate while a change improves, redesign rather than patch in circles). 3 fails: read the
+failing pages and report.
