@@ -91,15 +91,17 @@ module Rng =
     /// with no dice, which normally never roll) but drawing from it raises a clear error, not a division by zero.
     let fixedRolls (values: int list) =
         let rolls = List.toArray values
-        let mutable index = -1
+
+        // The cycle's position lives in an enumerator, so no `let mutable` is needed.
+        let cycle = (Seq.initInfinite (fun index -> index % max 1 rolls.Length)).GetEnumerator()
 
         { Next =
             fun _ ->
                 if rolls.Length = 0 then
                     invalidArg (nameof values) "fixedRolls was given no values, and a roll was drawn"
 
-                index <- index + 1
-                rolls[index % rolls.Length] }
+                cycle.MoveNext() |> ignore
+                rolls[cycle.Current] }
 
     let roll (rng: Rng) (dice: Dice) =
         let faces = List.init dice.Count (fun _ -> rng.Next dice.Sides)

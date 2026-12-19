@@ -8,7 +8,9 @@ module RPGGen.Server.DmScreen
 open System
 open System.Collections.Concurrent
 open System.Diagnostics
+open System.Threading.Channels
 open System.Threading.Tasks
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -395,10 +397,61 @@ let private lineOf (root: Activity) (number: int) (activity: Activity) : Store.C
             None
       Spoiler = if spoiler activity then Some true else None }
 
-/// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. Listens to
-/// our spans only (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never
-/// throws into the span's code: a failure goes to `log`. Dispose to stop.
+/// What the disk writer is fed: a line for a story's calls.jsonl, or a barrier that completes once every line fed
+/// before it is written.
+type private Write =
+    | Line of story: string * number: int * line: Store.CallLine
+    | Barrier of TaskCompletionSource
+
+/// The disk writer of one `listen`: a single reader of a channel, so lines are written in the order the spans
+/// stopped and no span's thread waits on the disk (or on the store's retry sleeps). A shared concurrent sink.
+type private Writer = { Feed: Channel<Write>; Done: Task }
+
+let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
+    let feed = Channel.CreateUnbounded<Write>(UnboundedChannelOptions(SingleReader = true))
+
+    let write item =
+        match item with
+        | Barrier gate -> gate.TrySetResult() |> ignore
+        | Line(story, number, line) ->
+            try
+                match Store.appendCall root story line with
+                | Ok() -> ()
+                | Error error -> log $"story {story}, page {number}: {error}"
+            with error ->
+                log $"a call was not recorded ({error.Message})"
+
+    let drain () = feed.Reader.ReadAllAsync() |> TaskSeq.iter write
+
+    { Feed = feed
+      Done = Task.Factory.StartNew((fun () -> drain () :> Task), TaskCreationOptions.LongRunning).Unwrap() }
+
+/// The live writers (one per `listen`, normally one), so a run can wait for its lines to reach the disk.
+let private writers = ConcurrentDictionary<Guid, Writer>()
+
+/// Complete once every line fed to the writers so far is on disk.
+let private flushed () =
+    task {
+        let gates =
+            [ for writer in writers.Values do
+                  let gate = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+                  if writer.Feed.Writer.TryWrite(Barrier gate) then
+                      yield gate.Task ]
+
+        do! Task.WhenAll gates
+    }
+
+/// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. The line
+/// is handed to a writer (a channel with one reader), so the thread that ends a span never waits on the disk; a
+/// run's `underPage` waits for its lines, and disposing waits for the rest. Listens to our spans only
+/// (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never throws into the
+/// span's code: a failure goes to `log`. Dispose to stop.
 let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
+    let writer = startWriter root log
+    let id = Guid.NewGuid()
+    writers[id] <- writer
+
     let stopped (activity: Activity) =
         try
             if activity.OperationName <> rootName then
@@ -406,10 +459,7 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
                 | None -> ()
                 | Some(runRoot, story, number) ->
                     let line = lineOf runRoot number activity
-
-                    match Store.appendCall root story line with
-                    | Ok() -> ()
-                    | Error error -> log $"story {story}, page {number}: {error}"
+                    writer.Feed.Writer.TryWrite(Line(story, number, line)) |> ignore
 
                     match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
                     | true, watch -> watch (call false line)
@@ -425,7 +475,16 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
         )
 
     ActivitySource.AddActivityListener listener
-    listener
+
+    { new IDisposable with
+        member _.Dispose() =
+            listener.Dispose()
+            writers.TryRemove id |> ignore
+            writer.Feed.Writer.TryComplete() |> ignore
+
+            // Nothing is lost at shutdown: the rest of the queue is written before this returns.
+            if not (writer.Done.Wait(TimeSpan.FromSeconds 15.0)) then
+                log "DM screen: calls.jsonl writes were still pending after 15 s" }
 
 /// Run `work` (a turn or an opening writing page `number` of `story`) under the run's root span, so its spans are
 /// recorded against the page; while it runs, `watch` (the DM screen's live stream) hears each as it stops.
@@ -448,3 +507,10 @@ let underPage (story: string) (number: int) (watch: (Call -> unit) option) (work
         finally
             key |> Option.iter (fun key -> watchers.TryRemove key |> ignore)
     }
+    |> fun run ->
+        task {
+            let! result = run
+            // The run's lines are on disk before its turn goes on (and before anything reads them back).
+            do! flushed ()
+            return result
+        }

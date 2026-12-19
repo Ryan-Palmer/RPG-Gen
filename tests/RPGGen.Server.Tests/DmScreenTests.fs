@@ -194,6 +194,30 @@ let recording =
                       })
           }
 
+          testTask
+              "calls reach calls.jsonl in the order the spans stopped, off the span's thread, and disposing loses none" {
+              do!
+                  withStory "ordered" (fun stories ->
+                      task {
+                          let listening = DmScreen.listen stories ignore
+
+                          // underPage does not wait here: the run ends inside the listener's lifetime, then dispose drains.
+                          let! _ =
+                              DmScreen.underPage "ordered" 3 None (fun () ->
+                                  task {
+                                      for number in 1..200 do
+                                          use span = Telemetry.span $"step{number}"
+                                          ()
+
+                                      return 0
+                                  })
+
+                          listening.Dispose()
+                          let stages = Store.recordedCalls stories "ordered" |> List.map _.Stage
+                          Expect.equal stages [ for number in 1..200 -> $"step{number}" ] "all, in order"
+                      })
+          }
+
           testTask "every call under the DM's plans is a spoiler, whatever its stage, and so is its failure (#238)" {
               do!
                   withStory "plans" (fun stories ->
