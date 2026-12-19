@@ -27,8 +27,8 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `refuse` | an Impossible action, or the rules refused it |
 | `rest` | a TakeRest action |
 
-Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (roll/skill/attack items with no
-roll) and **false-roll rate** (no-roll items that rolled) separately, **false-refusal rate** (any non-refuse item refused by the Interpreter or the rules), errors, items whose answer changed between
+Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no
+roll; an item that errored is counted under errors only, #237, 19 Dec) and **false-roll rate** (no-roll items that rolled) separately, **false-refusal rate** (any non-refuse item refused by the Interpreter or the rules), errors, items whose answer changed between
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).

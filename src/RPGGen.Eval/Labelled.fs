@@ -214,9 +214,13 @@ let summarise (outcomes: Outcome list) =
         |> List.groupBy (fun outcome -> labelClass outcome.Item.Label)
         |> List.map (fun (labelClass, group) -> labelClass, correct group)
 
+    // Answered items only (#237): an item with no answer rolled nothing because nothing came back, which is an error
+    // (counted under Errors), not a missed roll.
     let rollish =
         outcomes
-        |> List.filter (fun outcome -> [ "roll"; "skill"; "attack" ] |> List.contains (labelClass outcome.Item.Label))
+        |> List.filter (fun outcome ->
+            outcome.Error.IsNone
+            && [ "roll"; "skill"; "attack" ] |> List.contains (labelClass outcome.Item.Label))
 
     let missedRoll = rollish |> List.filter (fun outcome -> not (anyRolls outcome.Actions outcome.Rolls))
     let noRoll = outcomes |> List.filter (fun outcome -> outcome.Item.Label = "no-roll")
