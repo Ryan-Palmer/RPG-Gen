@@ -214,8 +214,8 @@ let summarise (outcomes: Outcome list) =
         |> List.groupBy (fun outcome -> labelClass outcome.Item.Label)
         |> List.map (fun (labelClass, group) -> labelClass, correct group)
 
-    // Answered items only (#237): an item with no answer rolled nothing because nothing came back, which is an error
-    // (counted under Errors), not a missed roll.
+    // Answered items only, in all three rates (#237): an item with no answer rolled and refused nothing because nothing
+    // came back, which is an error (counted under Errors), not a missed roll or a right answer.
     let rollish =
         outcomes
         |> List.filter (fun outcome ->
@@ -223,9 +223,15 @@ let summarise (outcomes: Outcome list) =
             && [ "roll"; "skill"; "attack" ] |> List.contains (labelClass outcome.Item.Label))
 
     let missedRoll = rollish |> List.filter (fun outcome -> not (anyRolls outcome.Actions outcome.Rolls))
-    let noRoll = outcomes |> List.filter (fun outcome -> outcome.Item.Label = "no-roll")
+
+    let noRoll =
+        outcomes |> List.filter (fun outcome -> outcome.Error.IsNone && outcome.Item.Label = "no-roll")
+
     let falseRoll = noRoll |> List.filter (fun outcome -> anyRolls outcome.Actions outcome.Rolls)
-    let notRefuse = outcomes |> List.filter (fun outcome -> outcome.Item.Label <> "refuse")
+
+    let notRefuse =
+        outcomes |> List.filter (fun outcome -> outcome.Error.IsNone && outcome.Item.Label <> "refuse")
+
     let falseRefusal = notRefuse |> List.filter (fun outcome -> refused outcome.Actions outcome.Rolls)
 
     // #28: answered refuse items that neither the Interpreter nor the rules refused. An item with no answer accepted
