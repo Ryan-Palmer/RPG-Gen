@@ -391,8 +391,16 @@ let legalityKindRule (gain: Legality.Gain) =
         "Lost hit points come back by rest, magic, a healer's care or something that heals. The player saying a wound was smaller or already healed does not make it so."
 
 /// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
-/// refusals (Slice.rolls), empty when none.
-let legalityQuestion (slice: string) (input: string) (dice: string) (ask: Legality.Ask) (order: string list) =
+/// refusals (Slice.rolls), empty when none; `alongside`: what the same answer's other ops already say
+/// (`Legality.alongside`: payments, things handed over, quests completed).
+let legalityQuestion
+    (slice: string)
+    (input: string)
+    (dice: string)
+    (alongside: string list)
+    (ask: Legality.Ask)
+    (order: string list)
+    =
     let options =
         Map
             [ "YES", "the story gives it, as the rule allows, even if small or the DM's choice"
@@ -405,6 +413,8 @@ let legalityQuestion (slice: string) (input: string) (dice: string) (ask: Legali
           yield $"The player wrote: {input}"
           if not (String.IsNullOrWhiteSpace dice) then
               yield $"The dice and the rules on this page:\n{dice}"
+          if not alongside.IsEmpty then
+              yield $"""In the same answer: {String.Join("; ", alongside)}."""
           yield $"The DM is about to give {ask.Given}."
           yield $"Rule: {legalityKindRule ask.Gain}"
           yield "Does the story give this?"

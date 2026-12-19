@@ -42,7 +42,7 @@ let private gear name destination =
 let private stocked =
     fst (apply world [ gear "Pack" "mira"; gear "Fishing Knife" "old-tam"; gear "Copper Coin" "here" ])
 
-let private asked played op = Legality.asked (Denials.ofPage stocked played) stocked op
+let private asked played op = Legality.asked (Denials.ofPage stocked played) false stocked op
 
 let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
 
@@ -92,12 +92,54 @@ let tests =
               Expect.isNone (asked [] (SetAttitude(tamId, Friendly))) "attitudes are not this question"
           }
 
+          test "a heal is not asked on a page that mended someone by rule: a rest, or a cast or feature not refused" {
+              let heal = Heal(bramId, "rest and bandages", Light)
+              let denials = Denials.ofPage stocked []
+              Expect.isNone (Legality.asked denials true stocked heal) "mended"
+              Expect.isSome (Legality.asked denials false stocked heal) "not mended"
+              let rest = act bramId (TakeRest ShortRest), [ Unrolled bramId ]
+              let cast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Unrolled miraId ]
+              let refusedCast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "no slot") ]
+              Expect.isTrue (Legality.mended [ rest ]) "a rest"
+              Expect.isTrue (Legality.mended [ cast ]) "a cast"
+              Expect.isFalse (Legality.mended [ refusedCast; noRoll bramId ]) "a refused cast, a chat"
+          }
+
+          test "the same answer's payments, hand-overs and completed quests are stated, as facts for the question" {
+              let questing, _ = apply stocked [ StartQuest("The Ferry", "see the ferry safe across") ]
+              let quest = questing.Quests |> Map.keys |> Seq.head
+
+              Expect.equal
+                  (Legality.alongside
+                      questing
+                      [ ChangeGold(miraId, -500)
+                        TransferItem(ItemId "pack", Destination "old-tam")
+                        CompleteQuest(quest, "the ferry is across")
+                        ChangeGold(miraId, 500)
+                        TransferItem(ItemId "fishing-knife", Destination "mira") ])
+                  [ "Mira pays 5 gp"
+                    "Mira hands the Pack to Old Tam"
+                    "the quest \"The Ferry\" is completed (the ferry is across)" ]
+                  "payments, hand-overs, quests; not the gains"
+          }
+
           test "NO must hold 0.8 of the odds in both orders; missing odds or a split let the op stand" {
               Expect.isTrue (Legality.refuses [ odds 0.1 0.9; odds 0.15 0.85 ]) "clear in both"
               Expect.isFalse (Legality.refuses [ odds 0.1 0.9; odds 0.3 0.7 ]) "a split"
               Expect.isFalse (Legality.refuses [ odds 0.1 0.9; None ]) "missing odds"
               Expect.isFalse (Legality.refuses [ odds 0.01 0.3; odds 0.01 0.3 ]) "too little mass"
               Expect.isFalse (Legality.refuses []) "no orders"
+
+              let check odds : Legality.Checked =
+                  { Gain = Legality.Coin
+                    Given = "Mira 5 gp"
+                    Odds = odds
+                    Refused = Legality.refuses odds }
+
+              Expect.isTrue (Legality.unclear (check [ odds 0.1 0.9; None ])) "missing odds are unclear"
+              Expect.isTrue (Legality.unclear (check [ odds 0.01 0.3; odds 0.1 0.9 ])) "too little mass is unclear"
+              Expect.isTrue (Legality.near (check [ odds 0.3 0.7; odds 0.25 0.75 ])) "a near miss"
+              Expect.isFalse (Legality.near (check [ odds 0.1 0.9; odds 0.1 0.9 ])) "refused is not near"
           }
 
           test "a refused op is rejected by the rules with the question's reason; the same answer's other ops pass" {

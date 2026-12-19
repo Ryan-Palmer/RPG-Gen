@@ -49,20 +49,38 @@ let private memberAt (world: World) (Destination target) =
 /// The member did not win a roll of their own on the page (a gain won on the dice is play: section 7, item 3).
 let private unwon (denials: Denials.Denials) (who: CharacterId) = not (denials.WonBy.Contains who)
 
+/// An item's name with "the", unless the name already says whose it is ("Marta's Reward").
+let private named (name: string) = if name.Contains "'" then name else $"the {name}"
+
 /// Where an item is now, in words for the question.
 let private whence (world: World) (item: Item) =
     match item.Holder with
+    | HeldBy holder when world.Characters.TryFind holder |> Option.exists (fun found -> found.Life = Dead) ->
+        $", which the dead {nameOf world holder} carried"
     | HeldBy holder -> $", which {nameOf world holder} holds"
     | InContainer box ->
         let name = world.Items.TryFind box |> Option.map _.Name |> Option.defaultValue (Id.item box)
         $", from the {name}"
     | InLocation _ -> ", which lies here"
 
+/// The page mended someone by rule: a rest, or a spell or feature code did not refuse (a heal beside it is that
+/// mending told twice, not a gain the player claimed). `played`: each action with its own rolls.
+let mended (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.exists (fun (action, rolls) ->
+        let refused =
+            rolls
+            |> List.exists (function
+                | Refused(who, _) -> who = action.Actor
+                | _ -> false)
+
+        action.Kind.IsTakeRest || ((action.Kind.IsCast || action.Kind.IsUseFeature) && not refused))
+
 /// The question to ask about `op`, if it is risky: coin up for a member, a new item in a member's hands or pack, an
 /// item the party did not hold handed into a member's hands or pack, XP, a heal. Not when the gain was won on the dice:
-/// coin or an item for a member whose own roll succeeded, XP or a heal on a page where a party roll succeeded. `world`:
-/// the world the page's ops are applied to (after the dice).
-let asked (denials: Denials.Denials) (world: World) (op: Op) : Ask option =
+/// coin or an item for a member whose own roll succeeded, XP or a heal on a page where a party roll succeeded; nor a
+/// heal on a page that `mended` someone by rule. `world`: the world the page's ops are applied to (after the dice).
+let asked (denials: Denials.Denials) (mended: bool) (world: World) (op: Op) : Ask option =
     let ask gain given = Some { Op = op; Gain = gain; Given = given }
 
     match op with
@@ -83,12 +101,51 @@ let asked (denials: Denials.Denials) (world: World) (op: Op) : Ask option =
         match memberAt world destination with
         | Some who when unwon denials who && not held ->
             match found with
-            | Some found -> ask Taken $"{nameOf world who} the {found.Name}{whence world found}"
+            | Some found -> ask Taken $"{nameOf world who} {named found.Name}{whence world found}"
             | None -> ask Taken $"{nameOf world who} the {Id.item item}"
         | _ -> None
     | AwardXp(reason, _) when not denials.Won -> ask Experience $"the party XP for {reason}"
-    | Heal(who, reason, _) when not denials.Won -> ask Healing $"{nameOf world who} healing ({reason})"
+    | Heal(who, reason, _) when not denials.Won && not mended -> ask Healing $"{nameOf world who} healing ({reason})"
     | _ -> None
+
+/// What the same answer's other accepted ops already say, as facts for the question: a member's payment, a thing a
+/// member hands to someone outside the party, an open quest completed. Code knows these; the question does not
+/// exempt them (a copper paid is no licence for a purse), it states them.
+let alongside (world: World) (ops: Op list) =
+    ops
+    |> List.choose (fun op ->
+        match op with
+        | ChangeGold(who, cp) when cp < 0 && party world who -> Some $"{nameOf world who} pays {money -cp}"
+        | TransferItem(item, destination) ->
+            match world.Items.TryFind item with
+            | Some found ->
+                let giver = Denials.holderOf world Set.empty (Id.item found.Id) |> Option.filter (party world)
+                let (Destination target) = destination
+                let taker = Denials.holderOf world Set.empty target
+
+                match giver, taker with
+                | Some giver, Some taker when not (party world taker) ->
+                    Some $"{nameOf world giver} hands the {found.Name} to {nameOf world taker}"
+                | _ -> None
+            | None -> None
+        | CompleteQuest(quest, outcome) ->
+            World.tryQuest quest world
+            |> Option.filter (fun found -> found.Status = Active)
+            |> Option.map (fun found -> $"the quest \"{found.Title}\" is completed ({outcome})")
+        | _ -> None)
+
+/// One question as asked: what it asked about, the odds in each order, and whether it refused.
+type Checked =
+    { Gain: Gain
+      Given: string
+      Odds: Map<string, float> option list
+      Refused: bool }
+
+/// Some order's odds are missing or hold too little mass on the answer words.
+let unclear (check: Checked) = (Odds.sharesInEveryOrder words check.Odds).IsNone
+
+/// Not refused, but NO holds at least half the odds in every order: a near miss, for the reader.
+let near (check: Checked) = not check.Refused && Odds.allAtLeast 0.5 words "NO" check.Odds
 
 /// Both orders say only the player's words claim it. False on any missing odds, too little mass or a split.
 let refuses (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds

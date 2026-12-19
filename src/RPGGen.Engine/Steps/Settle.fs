@@ -255,7 +255,7 @@ let legalityOdds (engine: Engine) = fun rule question ct -> askOdds engine "lega
 
 /// The legality question (#245, Core/Legality.fs) on ops Core accepted: for each risky one (`Legality.asked`), "does
 /// the story give this?" in both orders ("legalcheck"). Returns the ops refused (NO clear in both orders) with their
-/// reasons, and the calls. Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
+/// reasons, each question as asked, and the calls. `mended`: the page mended someone by rule (`Legality.mended`). Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
 /// order (`legalityOdds`, or a fake in tests); `world`: after the page's dice; `pages`: the story before this page.
 let askLegality
     (odds: string -> string -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
@@ -264,17 +264,19 @@ let askLegality
     (input: string)
     (rolls: RollResult list)
     (denials: Denials.Denials)
+    (mended: bool)
     (ops: Op list)
     ct
     =
     task {
-        let asks = ops |> List.choose (Legality.asked denials world)
+        let asks = ops |> List.choose (Legality.asked denials mended world)
 
         if asks.IsEmpty then
-            return [], []
+            return [], [], []
         else
             let slice = Slice.stateSlice world pages
             let dice = Slice.rolls world rolls
+            let alongside = Legality.alongside world ops
 
             let! answered =
                 asks
@@ -285,16 +287,26 @@ let askLegality
                             |> inOrder (fun order ->
                                 odds
                                     QuestionPrompts.legalityRule
-                                    (QuestionPrompts.legalityQuestion slice input dice ask order)
+                                    (QuestionPrompts.legalityQuestion slice input dice alongside ask order)
                                     ct)
 
                         return ask, answers
                     })
+
+            let checks: Legality.Checked list =
+                answered
+                |> List.map (fun (ask, answers) ->
+                    let odds = answers |> List.map fst
+
+                    { Gain = ask.Gain
+                      Given = ask.Given
+                      Odds = odds
+                      Refused = Legality.refuses odds })
 
             let refused =
                 answered
                 |> List.filter (fun (_, answers) -> Legality.refuses (answers |> List.map fst))
                 |> List.map (fun (ask, _) -> ask.Op, Legality.refusal ask)
 
-            return refused, answered |> List.collect (snd >> List.map snd)
+            return refused, checks, answered |> List.collect (snd >> List.map snd)
     }
