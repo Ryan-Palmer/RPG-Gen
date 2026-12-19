@@ -179,9 +179,10 @@ let private violationsOf (pages: Page list) (worlds: World list) =
                 yield! Invariants.checkPage worlds[index - 1] pages[index] ]
     |> List.distinct
 
-/// The state the narrator saw: after this page's events, plus the player's own words.
+/// The state the narrator saw (Pipeline's narrator slice): after this page's events, with the story so far over the
+/// pages before it (#237), plus the player's own words.
 let private unknownOn (pages: Page list) (worlds: World list) index =
-    let slice = Slice.stateSlice worlds[index] [] + " " + pages[index].Input
+    let slice = Slice.stateSlice worlds[index] (List.take index pages) + " " + pages[index].Input
     ProseMetrics.unknownNames slice pages[index].Narration
 
 /// Each turn page's first-attempt rejections by kind, against the world after it (worlds[index]).

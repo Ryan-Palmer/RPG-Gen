@@ -1,0 +1,61 @@
+/// The UnknownNames mark (docs/evals.md § 2): capitalised words the narrator's slice does not hold.
+module RPGGen.Eval.Tests.UnknownNamesTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let private page number events summary narration : Page =
+    { Number = number
+      Input = "We look around."
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = None
+      Cast = None
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = summary
+      Narration = narration
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+let private opening =
+    lazy
+        (Setup.opening Samples.compass
+         |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+         |> fun events -> page 0 events "" "The tide hisses over cold sand below the cliffs.")
+
+[<Tests>]
+let tests =
+    testList
+        "unknown names"
+        [ test "a name told on an earlier page is in the narrator's slice: its story so far (#237)" {
+              let pages =
+                  [ opening.Value
+                    page 1 [] "They hear of Quillon, the harbour bell-ringer." "Someone mutters about Quillon."
+                    page 2 [] "" "They think again of Quillon and the bell." ]
+
+              let metrics = Metrics.ofStory pages 0 0
+
+              Expect.equal
+                  metrics.UnknownNamePages
+                  1
+                  "page 1 only: its own summary is not in the slice it was told from"
+
+              Expect.equal metrics.UnknownNames [ "Quillon" ] "the name"
+          } ]
