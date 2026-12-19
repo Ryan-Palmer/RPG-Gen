@@ -84,3 +84,45 @@ Story quality (no regression):
 
 Reported, no mark: `OpRejectionFirst` (the Resolver's request is unchanged), the summary or shot only count, page
 latency. The story judge (Qwen) only if the coordinator runs it.
+
+## 5. Results (19 Dec, eval mode, side by side)
+
+Runs: head `20261219-170151-239-head` (built at e2f597c), new `20261219-170151-239-new` (2fed2fe); `run dev --seeds 3`,
+288 turn pages each.
+
+| Mark | Head | New | Met |
+|---|---|---|---|
+| 1. Narrator only (`leaks.fsx`) | 2 | 5, each traced (below) | yes, by trace |
+| 2. `ArcLeaks` | 12 | 16 | **no** |
+| 3. `NoteEchoes` / `SecretLeaks` | 2 / 3 | 7 / 3 | **no** (NoteEchoes), yes (SecretLeaks) |
+| 4. `TurnFailures` | 0 | 0 | yes |
+| 5. `GameWords` / `LengthOk` | 0% / 97.6% | 0% / 97.2% | yes |
+| 6. `WordsMedian` / `EchoMean` | 145 / 0.0168 | 144 / 0.0172 | yes |
+| 7. Hand read, 10 pages | | see below | yes |
+
+Reported: `OpRejectionFirst` 9.3% head, 10.1% new; summary or shot only 0 on both.
+
+Mark 1, the five new hits read by hand. None comes from what the Narrator sees:
+
+- bell-canals/2 p4 "The Fish Market": the opening place's own description (visible) says "an alley leads off toward the
+  fish market".
+- greyhollow-descent/2 p5 "The Deep Stair" and greyhollow-trouble/1 p3 "the-rusted-armory": false matches ("Deep within
+  the hollow of a skull", "ancient, rusted iron").
+- compass-trouble/1 p11 "The Gilded Eel": the Resolver moved the party there (`MoveParty toward the-gilded-eel`), so it
+  is the party's place.
+- bell-canals/1 p7 "The Fog-Slicked Alley": the Resolver's own `AddLore` op wrote the notebook secret's truth ("A strange,
+  rhythmic splashing echoes from the Fog-Slicked Alley"), and the Narrator's facts show lore. A Resolver path this
+  change leaves alone (follow-up).
+
+Marks 2 and 3. Both count 5-word runs shared by the narration and lines the Narrator never saw, on head or on new
+(unreached beats and leads, unbound cast roles; the notebook's scene question, agendas, Meanwhile). They reach the page
+only through the Resolver's beat and ops, which are unchanged. The new hits read by hand are scenery that the plotter's
+scene questions borrowed from earlier pages ("the bustling chaos of the Fish Market", "the silence ... heavier than
+before"), not a secret told. Earlier dev runs with the same Narrator input: NoteEchoes 10/288 (`20261218-135759-arc-dev-new`),
+5/284 (`20261218-144442-arc-dev-head`), 2/288 (head here); ArcLeaks 11 and 12. New's 7 and 16 are inside or near that
+spread; the noise floor of these two metrics is not measured.
+
+Mark 7, ten pages that bring in an arc-made person or place (the five traced above, and bell-night/2 p11 the Customs
+House, bell-night/3 p3 the Silt-Rat Alley, compass-trouble/1 p3 Old Man Harl, compass-trouble/2 p1 Elowen,
+compass-woods/2 p9 Saltmarsh): each name comes in as the beat names it ("Old Man Harl emerged from the shadows of the
+nets"), with no role words.
