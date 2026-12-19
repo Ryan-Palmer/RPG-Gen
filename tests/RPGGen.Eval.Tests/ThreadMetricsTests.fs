@@ -133,6 +133,35 @@ let callbackTests =
               let kept = pages |> List.map (fun p -> if p.Number = 10 then { p with Narration = place } else p)
               let marks = PlotMetrics.threadMarks kept (List.replicate kept.Length world)
               Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
+          }
+
+          test "ordinary gear is no callback: SRD arms and the opening's kit; a thing found later is (#237)" {
+              let world = worldWith ()
+
+              let locket: Item =
+                  { Id = ItemId "silver-locket"
+                    Name = "Silver Locket"
+                    Kind = Gear
+                    Description = ""
+                    Holder = InLocation world.PartyLocation
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let found = Evolve.fold world [ ItemCreated locket ]
+              // Rope and Lantern are the compass party's kit; Longsword is an SRD weapon.
+              let named text =
+                  [ page 0 $"Mira coils the {text}." None [] ]
+                  @ [ for number in 1..12 -> page number "Quiet rain falls." None [] ]
+                  @ [ page 13 $"Again the {text}." None [] ]
+
+              let callbacks text =
+                  let pages = named text
+                  (PlotMetrics.threadMarks pages (world :: List.replicate (pages.Length - 1) found)).Callbacks
+
+              Expect.equal (callbacks "rope") 0 "kit"
+              Expect.equal (callbacks "lantern") 0 "kit"
+              Expect.equal (callbacks "longsword") 0 "an SRD weapon"
+              Expect.equal (callbacks "silver locket") 1 "a thing found in the story"
           } ]
 
 [<Tests>]

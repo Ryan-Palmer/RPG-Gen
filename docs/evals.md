@@ -582,7 +582,9 @@ notebook off has only quest threads.
   or stopped, a scene answered (a `SceneOver` note for its question), a quest ended (`QuestEnded`).
 - `Callbacks`: turn pages whose narration names a person, place or thing that was first named on a page at least
   **10 pages** earlier and is not named on any of the **5 pages** just before. The names are those of the story's last
-  world: its characters outside the party, its items and its places. A name is in a narration when every word of its
+  world: its characters outside the party, its items and its places. Ordinary gear is left out (#237, 19 Dec, before
+  which naming a rope or a torch again scored): items with an SRD weapon or armour key, and the kit the party holds
+  after the opening (with what is packed in it). Gear found later counts, a plain one too ("Lit Torch"). A name is in a narration when every word of its
   `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
   count every page, round pages included; a page counts once however many names it calls back. A calm page that only
   repeats names scores 0; a page that brings an old name back after a gap scores 1.
