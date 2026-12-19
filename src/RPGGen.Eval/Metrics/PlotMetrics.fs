@@ -340,16 +340,18 @@ let private threadPages (pages: Page list) =
 
     // Every thread seen in a notebook: its key, the index it first showed on, the first index it showed closed on.
     let track (keys: DmNotebook -> (string * bool) list) =
-        let firsts = Collections.Generic.Dictionary<string, int * int option>()
-
-        for index, notebook in List.indexed after do
-            for key, closed in keys notebook do
-                match firsts.TryGetValue key with
-                | true, (opened, None) when closed -> firsts[key] <- (opened, Some index)
-                | true, _ -> ()
-                | _ -> firsts[key] <- (index, (if closed then Some index else None))
-
-        firsts.Values |> Seq.toList
+        after
+        |> List.indexed
+        |> List.collect (fun (index, notebook) -> keys notebook |> List.map (fun (key, closed) -> index, key, closed))
+        |> List.fold
+            (fun (firsts: Map<string, int * int option>) (index, key, closed) ->
+                match firsts.TryFind key with
+                | Some(opened, None) when closed -> firsts.Add(key, (opened, Some index))
+                | Some _ -> firsts
+                | None -> firsts.Add(key, (index, (if closed then Some index else None))))
+            Map.empty
+        |> Map.values
+        |> Seq.toList
 
     let secrets =
         track (fun notebook -> notebook.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn.IsSome))
@@ -444,53 +446,58 @@ let private moves (skip: Page -> bool) (pages: Page list) =
 
     let found (secret: Secret) = secret.Clues |> List.filter _.FoundOn.IsSome |> List.length
 
-    let quests = Collections.Generic.HashSet<QuestId>()
+    // The fold carries the quests started on the pages before; a quest started on a page does not move on it.
+    pages
+    |> List.indexed
+    |> List.mapFold
+        (fun (quests: Set<QuestId>) (index, page) ->
+            let started =
+                page.Events
+                |> List.choose (function
+                    | QuestStarted quest -> Some quest.Id
+                    | _ -> None)
 
-    [ for index, page in List.indexed pages do
-          let started =
-              [ for event in page.Events do
-                    match event with
-                    | QuestStarted quest -> quest.Id
-                    | _ -> () ]
+            let questMoved =
+                page.Events
+                |> List.exists (function
+                    | QuestNoted(quest, _)
+                    | QuestEnded(quest, _) -> quests.Contains quest
+                    | _ -> false)
 
-          let questMoved =
-              page.Events
-              |> List.exists (function
-                  | QuestNoted(quest, _)
-                  | QuestEnded(quest, _) -> quests.Contains quest
-                  | _ -> false)
+            let moved =
+                if index > 0 && page.Round.IsNone && not (skip page) then
+                    let before, now = after[index - 1], after[index]
 
-          if index > 0 && page.Round.IsNone && not (skip page) then
-              let before, now = after[index - 1], after[index]
+                    let secretMoved =
+                        now.Secrets
+                        |> List.exists (fun secret ->
+                            before.Secrets
+                            |> List.exists (fun old ->
+                                old.Truth = secret.Truth
+                                && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
 
-              let secretMoved =
-                  now.Secrets
-                  |> List.exists (fun secret ->
-                      before.Secrets
-                      |> List.exists (fun old ->
-                          old.Truth = secret.Truth
-                          && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
+                    let clockMoved =
+                        now.Clocks
+                        |> List.exists (fun clock ->
+                            before.Clocks
+                            |> List.exists (fun old ->
+                                old.Name = clock.Name
+                                && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
 
-              let clockMoved =
-                  now.Clocks
-                  |> List.exists (fun clock ->
-                      before.Clocks
-                      |> List.exists (fun old ->
-                          old.Name = clock.Name && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
+                    let sceneMoved =
+                        page.Plotted.IsSome
+                        && now.Pending
+                           |> List.exists (function
+                               | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
+                               | _ -> false)
 
-              let sceneMoved =
-                  page.Plotted.IsSome
-                  && now.Pending
-                     |> List.exists (function
-                         | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
-                         | _ -> false)
+                    Some(secretMoved || clockMoved || sceneMoved || questMoved)
+                else
+                    None
 
-              Some(secretMoved || clockMoved || sceneMoved || questMoved)
-          else
-              None
-
-          for id in started do
-              quests.Add id |> ignore ]
+            moved, Set.union quests (Set.ofList started))
+        Set.empty
+    |> fst
     |> List.choose id
 
 /// The longest run of `false` in `moved`.
