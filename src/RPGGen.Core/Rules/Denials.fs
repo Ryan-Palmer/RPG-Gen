@@ -29,6 +29,9 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
+        /// The people a party member's won roll was made against (#245 review): the opponent of a won contest, or the
+        /// person a won check was made against. A promise from one of them was won on the dice.
+        WonAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
         /// The items that existed before the page: anything else was made on it.
@@ -116,6 +119,17 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
+      WonAgainst =
+        played
+        |> List.filter (fun (action, own) ->
+            before.Party |> List.contains action.Actor && not (partyWinners before own).IsEmpty)
+        |> List.choose (fun (action, _) ->
+            match action.Kind with
+            | Contest(_, opponent, _) -> Some opponent
+            | Check(_, _, _, _, Some(ObstacleId id)) when before.Characters.ContainsKey(CharacterId id) ->
+                Some(CharacterId id)
+            | _ -> None)
+        |> Set.ofList
       Failed =
         rolls
         |> List.exists (function

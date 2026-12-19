@@ -100,4 +100,22 @@ let tests =
                   askWith odds "Mira waves." [ SetFact("tide", "high"); ChangeGold(mira, -100) ]
 
               Expect.equal (refused, checks, calls, asked.Count) ([], [], [], 0) "no calls"
+          }
+
+          test "an op an earlier answer was asked about and passed is not asked again; any other op is" {
+              let odds, asked = fake 0.1
+              let gold = ChangeGold(mira, 50000)
+              let judged = Denials.ofPage world [] |> Denials.withJudged [ gold ]
+
+              let _, checks, _ =
+                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ gold ] CancellationToken.None).Result
+
+              Expect.equal (checks, asked.Count) ([], 0) "not asked again"
+
+              let other = ChangeGold(mira, 100)
+
+              let _, again, _ =
+                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ other ] CancellationToken.None).Result
+
+              Expect.equal again.Length 1 "a new op is asked"
           } ]

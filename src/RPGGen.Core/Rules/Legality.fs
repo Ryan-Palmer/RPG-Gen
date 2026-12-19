@@ -104,9 +104,10 @@ let private atTheirFeet (world: World) (Destination target) =
 /// 2. Coin up for a member: coin someone outside the party gives.
 /// 3. Treasure made from nothing into a member's hands or pack, or on the ground where the party stands.
 /// 4. A promise made to the party (`PromiseReward`), so "she promised me 500 gp" is asked where it is claimed (review,
-///    19 Dec): paying it later is not asked.
-/// None of them when the answer pays an open promise (`Promises.paid`) or completes an open quest, or when the member
-/// (for a promise, any party member) won a roll of their own on the page (a gain won on the dice is play). An item is
+///    19 Dec): paying it later is not asked. Not when a party member won a roll against the promiser on the page (a
+///    contest with them, or a check made against them): any other won roll is no licence.
+/// None of them when the answer pays an open promise (`Promises.paid`) or completes an open quest, or (cases 1-3)
+/// when the member won a roll of their own on the page (a gain won on the dice is play). An item is
 /// the holder's when it is in their hands or in a container they hold. `ops`: the answer's accepted ops; `world`: the
 /// world they are applied to (after the dice).
 let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : Ask option =
@@ -135,7 +136,7 @@ let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : As
             | Some _ -> None
             | None when atTheirFeet world spec.Destination -> ask NewItem $"the party a new {spec.Name}, at their feet"
             | None -> None
-        | PromiseReward(who, cp, item, reason) when not denials.Won ->
+        | PromiseReward(who, cp, item, reason) when not (denials.WonAgainst.Contains who) ->
             let what =
                 match item |> Option.bind world.Items.TryFind with
                 | Some found -> named found.Name
@@ -143,6 +144,13 @@ let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : As
 
             ask Pledge $"the party {nameOf world who}'s promise of {what} (for {reason})"
         | _ -> None
+
+/// The ops of an answer the question asked about and let pass (`asked` was Some and the op is not among `refused`):
+/// the repair does not ask them again (`Denials.Judged`). An op the rules rejected, or one left unasked only because
+/// of another op in that answer (a payment, a completed quest), is not here, so the repair's own answer is asked
+/// about it in its own context (review, 19 Dec).
+let passed (denials: Denials.Denials) (ops: Op list) (world: World) (refused: Op list) =
+    ops |> List.filter (fun op -> (asked denials ops world op).IsSome && not (List.contains op refused))
 
 /// The gain an op gives the party, as the repair-route rule compares it: coin (gold, or treasure into a member's hands
 /// or pack), a named item into a member's hands or pack, or a promise of either.

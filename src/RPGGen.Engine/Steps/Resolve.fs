@@ -227,15 +227,15 @@ let private judged
         | None -> return applied, context, [], []
         | Some denials ->
             let rejected = applied.Rejected |> List.map _.Op
-            // An op an earlier answer on this page was already judged with is not asked again (#245 review).
-            let accepted =
-                applied.Resolution.Ops
-                |> List.filter (fun op -> not (List.contains op rejected) && not (List.contains op denials.Judged))
+            let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
 
             let! refused, checks, calls =
                 askLegality (legalityOdds engine) mechanics.World pages input mechanics.Rolls denials accepted ct
 
-            let judgedDenials = denials |> Denials.withJudged applied.Resolution.Ops
+            // Only what the question asked and let pass is judged for the repair (review, 19 Dec).
+            let judgedDenials =
+                denials
+                |> Denials.withJudged (Legality.passed denials accepted mechanics.World (List.map fst refused))
 
             if refused.IsEmpty then
                 return

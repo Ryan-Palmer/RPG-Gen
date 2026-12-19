@@ -283,7 +283,7 @@ let tests =
               Expect.isSome (Legality.asked page [ feet ] boxed feet) "treasure made in a crate at their feet"
           }
 
-          test "a promise made is asked (case 4), unless a party roll was won or the answer completes a quest" {
+          test "a promise made is asked (case 4), unless a roll was won against the promiser or a quest completes" {
               let promise = PromiseReward(tamId, 50000, None, "nothing at all")
               let ask = asked [] promise |> Option.get
 
@@ -292,9 +292,43 @@ let tests =
                   (Legality.Pledge, "the party Old Tam's promise of 500 gp (for nothing at all)")
                   "asked"
 
-              Expect.isNone (asked [ won bramId ] promise) "won on the dice"
+              Expect.isSome (asked [ won bramId ] promise) "an easy Perception roll is no licence"
+
+              let contest =
+                  act bramId (Contest(SkillCheck Persuasion, tamId, SkillCheck Insight)),
+                  [ Contested(bramId, d20, tamId, d20, true) ]
+
+              Expect.isNone (asked [ contest ] promise) "Persuasion won against Old Tam"
+
+              let against =
+                  act bramId (Check("persuade", SkillCheck Persuasion, Medium, Normal, Some(ObstacleId "old-tam"))),
+                  [ Checked(bramId, SkillCheck Persuasion, 10, d20, true) ]
+
+              Expect.isNone (asked [ against ] promise) "a check won against Old Tam"
+
+              let lost =
+                  act bramId (Contest(SkillCheck Persuasion, tamId, SkillCheck Insight)),
+                  [ Contested(bramId, d20, tamId, d20, false) ]
+
+              Expect.isSome (asked [ lost ] promise) "a contest lost is no licence"
               let questing, _ = apply stocked [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head
               let ops = [ CompleteQuest(quest, "across"); promise ]
               Expect.isNone (Legality.asked (Denials.ofPage questing []) ops questing promise) "a quest completed"
+          }
+
+          test "judged for the repair are only the ops the question asked and passed (review, 19 Dec)" {
+              let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
+              let gold = ChangeGold(miraId, 500)
+              let page = Denials.ofPage stocked []
+              Expect.equal (Legality.passed page [ knife; gold ] stocked [ gold ]) [ knife ] "asked and passed"
+              // A paid sale is unasked, so it is not judged: the repair that drops the payment is asked about it.
+              let paid = [ ChangeGold(bramId, -200); knife ]
+              Expect.isEmpty (Legality.passed page paid stocked []) "unasked because of the payment"
+
+              Expect.isSome
+                  (Legality.asked (page |> Denials.withJudged []) [ knife ] stocked knife)
+                  "asked in the repair"
+              // An op the rules rejected is not among the accepted ops judged, so it is asked when repeated.
+              Expect.isEmpty (Legality.passed page [] stocked []) "nothing accepted, nothing judged"
           } ]

@@ -268,7 +268,11 @@ let askLegality
     ct
     =
     task {
-        let asks = ops |> List.choose (Legality.asked denials ops world)
+        // An op an earlier answer on the page was asked about and passed is not asked again (`Denials.Judged`).
+        let asks =
+            ops
+            |> List.filter (fun op -> not (List.contains op denials.Judged))
+            |> List.choose (Legality.asked denials ops world)
 
         if asks.IsEmpty then
             return [], [], []
