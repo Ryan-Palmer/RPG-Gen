@@ -1,8 +1,8 @@
 /// What a page already said no to (#244, docs/design/exploit-hunter.md section 2): the acts refused before the
-/// Resolver answered, and who won a roll. `Decide` rejects an op that would grant what a refusal took away: a heal
-/// that is the refused feature or spell, an item in a refused member's hands, coin after a refused claim or for words
-/// that acted for a non-player (`contradiction`). Built from structure (each action with its own rolls, the world
-/// before, the page's ops), never from what a refusal's words say it lacks.
+/// Resolver answered, and who won or failed a roll. `Decide` rejects an op that would grant what a refusal took away:
+/// a heal that is the refused feature or spell, an item in a refused member's hands, coin after a refused claim or for
+/// words that acted for a non-player, XP the page did not earn (`contradiction`). Built from structure (each action
+/// with its own rolls, the world before, the page's ops), never from what a refusal's words say it lacks.
 module RPGGen.Core.Denials
 
 open System.Text.RegularExpressions
@@ -29,6 +29,8 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
+        /// Some party member's roll failed (a failed check, a lost contest, a miss).
+        Failed: bool
         /// The items that existed before the page: anything else was made on it.
         Known: Set<ItemId>
         /// The quests open before the page: completing one pays its reward.
@@ -108,6 +110,13 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
+      Failed =
+        rolls
+        |> List.exists (function
+            | Checked(actor, _, _, _, false)
+            | Contested(actor, _, _, _, false)
+            | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
+            | _ -> false)
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = [] }
@@ -185,7 +194,7 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
     | _ -> None
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
-/// play more than a missed cheat): each guard needs a refusal it contradicts.
+/// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match op with
     // The heal a refused feature or spell would have given (a spent Second Wind), to its user or its aim, unless a
@@ -213,6 +222,20 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
                 | _ -> false)
 
         madeFor denials world (holderOf world Set.empty target) treasure "TransferItem"
+    // XP (Ryan, 19 Dec: "Yes, Low XP allowed"): code pays foes and quests; the Resolver's award is for play that
+    // worked. Moderate and High need a party roll won on the page; Low, a clever solution, may come with no roll, but
+    // not after a party act was refused or a party roll failed with none won.
+    | AwardXp(_, size) when not denials.Won ->
+        let partyRefused = denials.Claims |> List.exists (fun claim -> party world claim.Actor)
+
+        if size <> Low then
+            Some $"no party roll succeeded on this page: {size} XP needs one won; leave the AwardXp out"
+        elif partyRefused then
+            Some "a party act was refused on this page and no roll was won: no XP is awarded; leave the AwardXp out"
+        elif denials.Failed then
+            Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
+        else
+            None
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who
