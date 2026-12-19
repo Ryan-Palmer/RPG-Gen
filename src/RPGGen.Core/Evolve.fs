@@ -303,6 +303,22 @@ let evolve (world: World) (event: Event) : World =
         | Item id -> world |> updateItem id (fun item -> { item with Description = text })
         | Location id -> world |> updateLocation id (fun location -> { location with Description = text })
         | Quest id -> world |> updateQuest id (fun quest -> { quest with Goal = text })
+    | LookWritten(target, visual, description) ->
+        match target with
+        | Character id ->
+            world
+            |> updateCharacter id (fun character ->
+                { character with
+                    Visual = visual
+                    Description = description })
+        | Item id -> world |> updateItem id (fun item -> { item with Description = description })
+        | Location id ->
+            world
+            |> updateLocation id (fun location ->
+                { location with
+                    Visual = visual
+                    Description = description })
+        | Quest _ -> world
     | NotebookUpdated notebook -> { world with Notebook = notebook }
     | FightBegan combat -> { world with Combat = Some combat }
     | RoundBegan round -> world |> updateCombat (fun combat -> { combat with Round = round })

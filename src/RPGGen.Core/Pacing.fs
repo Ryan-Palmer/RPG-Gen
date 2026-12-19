@@ -97,6 +97,7 @@ let substantive (event: Event) =
     | HitDiceSet _
     | GoldChanged _
     | DescriptionUpdated _
+    | LookWritten _
     | NotebookUpdated _
     | RoundBegan _
     | CombatantLeft _

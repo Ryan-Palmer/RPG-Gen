@@ -29,6 +29,8 @@ type Plotter =
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
         /// The story arc's writer (#211). None: the step moves no arc (fakes and tests that predate it).
         Arc: ArcStep.ArcWriter option
+        /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
+        Looks: LookStep.Writer option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -48,7 +50,8 @@ let plotter (engine: Engine) : Plotter =
                 let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
                 return result |> Result.mapError firstLine
             }
-      Arc = Some(ArcStep.writer engine) }
+      Arc = Some(ArcStep.writer engine)
+      Looks = Some(LookStep.writer engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -218,7 +221,22 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc revised pages
-            let arcEvents = arcBefore @ arcAfter @ revised
+
+            // The looks of what the arc made that still wears its plain one (#243), now that this step has made what
+            // it makes: recorded with the arc's events. A failure keeps the plain look; it is asked for at the next step.
+            let! looks, lookProblems =
+                match calls.Looks with
+                | Some writer ->
+                    task {
+                        try
+                            return! LookStep.write writer pages ct
+                        with error ->
+                            return [], [ $"the looks failed: {error.Message}" ]
+                    }
+                | None -> Threading.Tasks.Task.FromResult([], [])
+
+            let pages = withArc looks pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ looks
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs advanced
 
@@ -279,7 +297,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         | Error error -> return advanced, Some error
                     }
 
-            let problems = arcProblems @ Option.toList reviseProblem @ Option.toList problem
+            let problems = arcProblems @ Option.toList reviseProblem @ lookProblems @ Option.toList problem
 
             return
                 { Notebook = (if planned = before && arcEvents.IsEmpty then None else Some planned)
