@@ -7,6 +7,15 @@ open RPGGen.Engine
 
 /// The work a parsed command line names, not yet started: every flag is read and every value checked here, so a bad
 /// line stops before anything touches a model, a file or a service (it only looks whether a run name is a folder).
+/// A comparison names at least one run on each side: "," names none (#236).
+let private noRuns (baseRuns: string) (newRuns: string) =
+    let none (runs: string) =
+        runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries).Length = 0
+
+    if none baseRuns then Some "no baseline run named"
+    elif none newRuns then Some "no new run named"
+    else None
+
 let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     let text name = Args.text name parsed
     let has name = Args.has name parsed
@@ -191,7 +200,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Images.sheets (RunsRoot.resolve Context.repoRoot run) judgedName)
     | [ "images"; "compare" ], [ baseRuns; newRun ] ->
         let judgedName = text "--as"
-        Ok(fun () -> Images.compare Context.repoRoot baseRuns newRun judgedName)
+
+        match noRuns baseRuns newRun with
+        | Some problem -> Error problem
+        | None -> Ok(fun () -> Images.compare Context.repoRoot baseRuns newRun judgedName)
     | [ "images"; "calibrate" ], [ run ] ->
         let judgedName, sweep, threshold = text "--as", has "--sweep", Args.fraction "--threshold" parsed
 
@@ -215,7 +227,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "compare" ], [ baseRuns; newRuns ] ->
         // Per-item comparison of labelled runs (Interpreter or Resolver); each baseline on its own (#236), new runs pooled.
         let all = has "--all"
-        Ok(fun () -> Compare.run (RunsRoot.searched Context.repoRoot) baseRuns newRuns all)
+
+        match noRuns baseRuns newRuns with
+        | Some problem -> Error problem
+        | None -> Ok(fun () -> Compare.run (RunsRoot.searched Context.repoRoot) baseRuns newRuns all)
     | words, _ -> invalidOp $"""'{String.concat " " words}' has a spec but no work (Program.work)"""
 
 /// A command line checked and turned into its work, not yet started (#192). The tests call it.
