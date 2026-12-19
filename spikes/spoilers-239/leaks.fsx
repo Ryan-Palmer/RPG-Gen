@@ -219,14 +219,25 @@ let classify (folder: string) =
                                     | Meanwhile step -> yield "NoteEchoes", "", step
                                     | _ -> () ]
 
+                          // What the Resolver's note offered this page (ArcPrompts.noteLines): the due cast's roles and
+                          // the next turn's beat.
+                          let offered =
+                              (StoryArc.due world |> List.map _.Role)
+                              @ (StoryArc.nextTurn world |> Option.map _.What |> Option.toList)
+                              |> Set.ofList
+
                           for metric, key, line in arcLines @ noteLines do
                               for run in shared line page.Narration do
                                   let source =
                                       if (runsOf page.Beat).Contains run then "beat"
                                       elif (runsOf earlier).Contains run then "earlier"
                                       elif (runsOf asked).Contains run then "request"
-                                      elif key <> "" && reachedHere key then "here"
                                       else "none"
+
+                                  let source =
+                                      source
+                                      + (if offered.Contains line then "/offered" else "")
+                                      + (if key <> "" && reachedHere key then "/here" else "")
 
                                   yield
                                       "hit",
@@ -281,6 +292,15 @@ let classify (folder: string) =
                  |> List.countBy (fun (_, _, source, _) -> source)
                  |> List.map (fun (source, count) -> $"{source} {count}")
                  |> String.concat ", ")
+
+            printfn
+                "%s pages with a run the note did not offer: %d"
+                metric
+                (hits
+                 |> List.filter (fun (_, _, source, _) -> not (source.Contains "/offered"))
+                 |> List.map (fun (_, _, _, text) -> String.concat " " (Array.truncate 3 (text.Trim().Split ' ')))
+                 |> List.distinct
+                 |> List.length)
 
         for check in [ "name"; "role (bound)"; "role (unbound)" ] do
             printfn
