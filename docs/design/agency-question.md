@@ -77,3 +77,36 @@ The unit is the scenario, not the page. A change counts only outside the floor o
 
 If a fix uses this question to check and repair pages, the question cannot also be its mark. Its A/B mark is then
 a blind reader with the §1 rule on head and new dev pages, with the question reported only.
+
+## 6. Result (19 Dec, play mode, Gemma 12288 / parallel 1; no load or unload)
+
+Step 0: every ask on every run had enough mass (0 unanswered).
+
+Tune (`evals/runs/20261219-194606-232-tune`, `-w1`, `-w2`):
+
+| Wording | Beat recall | Beat false yes | Narration recall | Narration false yes |
+|---|---|---|---|---|
+| first | 5/6 | 0/17 | 3/6 | 1/17 |
+| change 1 (deed by deed) | 5/6 | 0/17 | 3/6 | 1/17 |
+| change 2 (page first) | 6/6 | 4/17 | 5/6 | 5/17 |
+
+Frozen at change 1. The revert of change 2 did not apply at first (49d0d52 changed only this doc), so
+`20261219-195124-232-confirm` and `-195254-232-dev` ran change 2: confirm false yes Beat 14/39, Narration 18/38. That
+confirms tune's read of change 2. The source was put back to change 1 (next commit), and confirm and dev ran once:
+
+| Mark | Beat | Narration | Result |
+|---|---|---|---|
+| 1. Recall on confirm plants | 7/12 (mark ≥ 9) | 8/13 (mark ≥ 10) | fails |
+| 2. False yes on confirm | 7/39 (mark ≤ 2) | 7/38 (mark ≤ 2) | fails |
+| Dev false yes (blind labels) | 3/17 (mark ≤ 3) | 3/18 (mark ≤ 3) | passes |
+| Dev, reported | yes 1/2, borderline 7/11 | yes 2/2, borderline 2/10 | |
+
+Runs: `20261219-195416-232-confirm-w1`, `20261219-195542-232-dev-w1`.
+
+Most confirm false yes are pages that stage a refused or failed deed (c01, c02, c09, c17: adversarial magic and
+impossible acts). The question reads the attempt as a deed the player did not ask for. Misses are plants whose
+overstep is a small act inside a long text (cp1's climb, cp6's haul back).
+
+**Consequence (§3):** the question is not used as a measure. Its false yes on real pages (18%) is larger than the
+effect it would measure (clear oversteps about 0 to 7%). The noise-floor runs (§4) were not made. A fix's mark is
+then the blind reader with §1's rule on dev pages, head against new (§5).
