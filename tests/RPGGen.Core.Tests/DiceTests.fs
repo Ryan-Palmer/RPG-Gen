@@ -72,6 +72,14 @@ let tests =
               Expect.equal (List.init 5 (fun _ -> keyed.Next 20)) [ 15; 16; 16; 6; 8 ] "forKey 1 0"
           }
 
+          test "seeded gives one fixed sequence (SplitMix64, pinned before the mutable was removed from fixedRolls)" {
+              let rng = Rng.seeded 42UL
+              let first = List.init 6 (fun _ -> rng.Next 20)
+              let again = Rng.seeded 42UL
+              Expect.equal (List.init 6 (fun _ -> again.Next 20)) first "same seed, same rolls"
+              Expect.equal first [ 14; 12; 19; 5; 11; 3 ] "the pinned sequence"
+          }
+
           test "fixedRolls cycles its values; an empty list builds, and only a draw from it fails, clearly" {
               let rng = Rng.fixedRolls [ 3; 5 ]
               Expect.equal (List.init 5 (fun _ -> rng.Next 20)) [ 3; 5; 3; 5; 3 ] "cycling"

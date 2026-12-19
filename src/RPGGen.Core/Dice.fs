@@ -40,7 +40,8 @@ type Rng = { Next: int -> int } // Next sides -> 1..sides
 
 module Rng =
     /// SplitMix64: small, fast, and identical on every platform (System.Random's algorithm is not a contract).
-    /// The one deliberate piece of mutable state in Core: the generator's counter, hidden behind `Next`, so the rules
+    /// An Rng is stateful by nature, and its two generators hold the only mutable state in Core: this counter and the
+    /// cursor of `fixedRolls` below, each hidden behind `Next`, so the rules
     /// can take an `Rng` instead of threading generator state through every function.
     let seeded (seed: uint64) =
         let mutable state = seed
