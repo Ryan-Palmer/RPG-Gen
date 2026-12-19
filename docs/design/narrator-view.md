@@ -142,3 +142,18 @@ Mark 7, pages that bring in an arc-made person or place: bell-night/2 p11 the Cu
 Silt-Rat Alley, compass-trouble/1 p3 Old Man Harl, compass-trouble/2 p1 Elowen, compass-woods/2 p9 Saltmarsh: each comes
 in as the beat names it ("Old Man Harl emerged from the shadows of the nets"), no role words. Only the sentence around
 the name was read on these.
+
+### Correction (19 Dec, after the Resolver replay)
+
+- The mark-1 "real" hit was by design. At bell-canals/1 p7 the Fog-Slicked Alley secret was already earned, and the
+  Resolver's note says "THE PARTY HAS EARNED THIS ... record it with AddLore". It is not a leak, so mark 1 holds by trace
+  (0 real hits on new).
+- The "unbound cast role copied into world state" pages are the cast the note offered ("IF THE ACTION ALLOWS, THE STORY
+  MAY BRING IN"). The Resolver made them with the role as Concept and description (Pietro, the Debt Collectors as lore),
+  and the arc bound them on the same page (Pietro: `CastBound k10` on p7). This is the arc bringing someone in as asked,
+  not a leak.
+- A guard on Resolver ops and on the beat, summary and shot (`DmLines`, replayed offline by
+  `spikes/spoilers-239/guard-replay.fsx` over `239-head`, `239-new` and `20261218-135759-arc-dev-new`) catches mostly
+  hooks: the plotter writes unearned truths and beats as signs put in front of the party ("a trail of silver-flecked
+  residue", "a muffled, panicked voice calls out"). Copying them is the story moving, not a secret told. See
+  `docs/design/resolver-view.md`.
