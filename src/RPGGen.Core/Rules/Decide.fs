@@ -994,7 +994,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
         decideOp ctx world op
         |> Result.map (fun events ->
             match Promises.paid world op with
-            | Some promise -> events @ [ PromiseKept promise.Id ]
+            | Some promise -> events @ Promises.settle world promise op
             | None -> events)
 
     match ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op), own with

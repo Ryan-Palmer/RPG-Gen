@@ -37,5 +37,23 @@ let paid (world: World) (op: Op) : Promise option =
                                 | Treasure value -> value <= promise.Cp
                                 | _ -> false))))
             | _ -> None
+
         | None -> None
     | _ -> None
+
+/// What paying `promise` with `op` records: kept when the promised item is handed over or the coin owed is all paid,
+/// otherwise the part paid (a split payment's first half), so a second payment in the same answer pays only the rest.
+let settle (world: World) (promise: Promise) (op: Op) =
+    let value =
+        match op with
+        | ChangeGold(_, cp) -> cp
+        | TransferItem(item, _) ->
+            match world.Items.TryFind item |> Option.map _.Kind with
+            | Some(Treasure value) -> value
+            | _ -> promise.Cp
+        | _ -> promise.Cp
+
+    if promise.Item.IsSome || value >= promise.Cp then
+        [ PromiseKept promise.Id ]
+    else
+        [ PromisePaid(promise.Id, value) ]

@@ -244,6 +244,16 @@ let evolve (world: World) (event: Event) : World =
     | PromiseMade promise ->
         { world with
             Promises = world.Promises @ [ promise ] }
+    | PromisePaid(id, cp) ->
+        { world with
+            Promises =
+                world.Promises
+                |> List.map (fun promise ->
+                    if promise.Id = id then
+                        { promise with
+                            Cp = max 0 (promise.Cp - cp) }
+                    else
+                        promise) }
     | PromiseKept id ->
         { world with
             Promises =

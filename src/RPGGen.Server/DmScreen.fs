@@ -123,6 +123,7 @@ let words (world: World) (event: Event) : string =
 
         $"{character promise.From} promises the party {what}, for {promise.For}"
     | PromiseKept id -> $"promise {id} is paid"
+    | PromisePaid(id, cp) -> $"promise {id} is paid {cp} cp in part"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
     | LongRestEnded at -> $"the long rest ends at {time at}"

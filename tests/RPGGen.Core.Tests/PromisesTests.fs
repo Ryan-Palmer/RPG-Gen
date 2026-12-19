@@ -124,4 +124,25 @@ let tests =
 
               let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
               Expect.isNone (askedOn lampPromised [ lamp ] lamp) "the promised lamp"
+          }
+
+          test "known gap (design section 21): one answer can pay an open promise twice, each payment unasked" {
+              // Each op is judged against the world before the answer. Judging them in order was tried and left out:
+              // on saved runs it would ask the Resolver's honest double entries (the purse and its coin).
+              let pay = ChangeGold(miraId, 2000)
+              let again = ChangeGold(bramId, 2000)
+              let ops = [ pay; again ]
+              let page = Denials.ofPage promised []
+              Expect.isNone (Legality.asked page ops promised again) "the second payment is not asked"
+              let _, events = apply promised ops
+              Expect.equal (events |> List.filter (fun event -> event = PromiseKept "old-tam-1")).Length 1 "closed once"
+          }
+
+          test "a part payment leaves the rest owed; the rest closes the promise" {
+              let half who = ChangeGold(who, 1000)
+              let partly, events = apply promised [ half miraId ]
+              Expect.contains events (PromisePaid("old-tam-1", 1000)) "paid in part"
+              Expect.equal (Promises.opened partly |> List.map _.Cp) [ 1000 ] "1000 cp still owed"
+              let _, rest = apply partly [ half bramId ]
+              Expect.contains rest (PromiseKept "old-tam-1") "the rest closes it"
           } ]
