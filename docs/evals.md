@@ -55,6 +55,10 @@ hold, against **both** baselines:
 4. On the confirmation set, no class worse by item than the parent commit, after its refuse items are
    refreshed (the 8 Dec object-words wording was chosen while reading them).
 
+**Known limit (#236 note, 19 Dec; not fixed):** pooled new runs with an even repeat count (two runs of 3) count a
+tie as wrong (3/6 is not a majority), so an item can show as LOST against a 3-repeat baseline, or a gain can be hidden,
+on no evidence either way. It never invents a GAINED. Read a 3/6 line as a tie, not a loss.
+
 **Amended 8 Dec, after the object-check result** (`20261208-114702-object-check` failed clause 1's no-roll half,
 which the parent already failed at 13/16, so no change aimed only at refusals could pass it). From now on, clause
 1 reads: the class the change targets must beat the spread (more than 3 items gained against each baseline), and
@@ -393,7 +397,9 @@ swapped; the right score is 1 or 2.
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
 the median of its repeats, and only when every repeat answered (#236, 19 Dec: with one unanswered the rest may be an
 even count, and their lower middle biases scores down; such a page has no score). `--repeats` must be odd (with an
-even number the lower middle one would be taken, which biases scores down).
+even number the lower middle one would be taken, which biases scores down). **Known limit (#236 note, not fixed):** a
+judging stopped part-way leaves a page's later repeats missing, not unanswered, so a page with 2 of 3 repeats still
+takes the lower middle of the two; judge such a run again rather than read it.
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
@@ -1070,7 +1076,7 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   `sheets/index.html`; draw and judge write them too. Where `drawn.jsonl` is missing (a story drawn by the
   server or by `illustrate`), the prompt, seed and cast are recomputed from `Illustrate`'s pure functions and
   marked "recomputed".
-- `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
+- `images compare <base>[,<base>...] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
 - `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
   a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
@@ -1348,8 +1354,9 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   `drawn.jsonl` (nvidia-smi; the peak while sampling is not read here).
 
 A run's checklist numbers are not used when `Unanswered` is above 5%, when the Present control's false-yes rate
-is above 10%, or when no Present control was answered (#236: an unscored control means not usable, so a run with no
-portraits, or whose controls all came back unanswered, exits 1 from `images judge`).
+is above 10%, or when no Present control asked was answered (#236: an unscored control means not usable, and
+`images judge` exits 1). A set that asks no Present control at all (the planted-faults set) reads `Usable: n/a (no
+controls in this set)` (`NoControls` in `images.json`) and exits 0; `Unanswered` above 5% still makes it not usable.
 
 ### Noise
 
@@ -1518,7 +1525,7 @@ cannot alter the set.
   `<scenario>-<character>-clean` twin) holding that scenario's frozen pages and only that portrait, so `images judge`,
   `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
 - `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait. A fault
-  run asks no control, so since #236 (19 Dec) its `images.json` reads not usable and the command exits 1; the
+  run asks no control, so its Usable reads n/a ("no controls in this set") and the command exits 0 (#236); the
   fault measures below do not read Usable.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
   the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers

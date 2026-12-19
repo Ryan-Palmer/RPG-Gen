@@ -176,7 +176,7 @@ let tests =
               Expect.equal (metrics.JudgeFalseYesPresent.Hits, metrics.JudgeFalseYesPresent.Of) (0, 1) "control present"
               Expect.equal (metrics.JudgeFalseYesShown.Hits, metrics.JudgeFalseYesShown.Of) (1, 1) "control shown"
               Expect.equal metrics.Unanswered.Hits 0 "all answered"
-              Expect.isTrue metrics.Usable "usable"
+              Expect.equal metrics.Usable Usable "usable"
           }
 
           test "a run with too many unanswered questions or a lenient control is not usable" {
@@ -184,19 +184,19 @@ let tests =
                   sample
                   |> List.map (fun (question, answer) -> question, (if question.Kind = Shown then none else answer))
 
-              Expect.isFalse (score silent).Usable "unanswered"
+              Expect.equal (score silent).Usable NotUsable "unanswered"
 
               let lenient =
                   sample |> List.map (fun (question, answer) -> question, (if question.Control then yes else answer))
 
-              Expect.isFalse (score lenient).Usable "the control says yes"
+              Expect.equal (score lenient).Usable NotUsable "the control says yes"
           }
 
           test "an unscored control means not usable, and is no NO in the false-yes rate (#236)" {
               // Forty more answered questions, so two unanswered stay under the 5% mark.
               let padded = sample @ [ for index in 1..40 -> shownOnPortrait $"c{index}" "hat", yes ]
 
-              Expect.isTrue (score padded).Usable "answered controls: usable"
+              Expect.equal (score padded).Usable Usable "answered controls: usable"
 
               let silentControls =
                   padded |> List.map (fun (question, answer) -> question, (if question.Control then none else answer))
@@ -204,11 +204,24 @@ let tests =
               let metrics = score silentControls
               Expect.equal (metrics.Unanswered.Hits, metrics.Unanswered.Of) (2, 60) "only the two controls unanswered"
               Expect.equal metrics.JudgeFalseYesPresent.Of 0 "no answered Present control"
-              Expect.isFalse metrics.Usable "no control answered"
+              Expect.equal metrics.Usable NotUsable "no control answered"
 
               let noControls = padded |> List.filter (fun (question, _) -> not question.Control)
-              Expect.isFalse (score noControls).Usable "no control asked"
-              Expect.isFalse (score []).Usable "nothing asked"
+              Expect.equal (score noControls).Usable NoControls "no control in the set: n/a, as the planted-faults set"
+              Expect.equal (score []).Usable NotUsable "nothing asked"
+
+              let silentNoControls =
+                  noControls
+                  |> List.mapi (fun index (question, answer) -> question, (if index < 5 then none else answer))
+
+              Expect.equal (score silentNoControls).Usable NotUsable "no controls, but too many unanswered"
+
+              // images judge: n/a exits 0 (the planted-faults set), not usable exits 1.
+              Expect.equal (Images.judgeExit NoControls None) 0 "no controls in the set: exit 0"
+              Expect.equal (Images.judgeExit NotUsable None) 1 "not usable: exit 1"
+              Expect.equal (Images.judgeExit Usable None) 0 "usable: exit 0"
+              Expect.equal (Images.judgeExit NoControls (Some "stopped")) 1 "a stopped run: exit 1"
+              Expect.equal (Images.usableLine NoControls) "Usable: n/a (no controls in this set)" "says n/a"
           }
 
           test "the majority over repeats" {

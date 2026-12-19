@@ -196,10 +196,11 @@ let private metricTable (metrics: Vision.ImageMetrics) =
         |> String.concat ""
 
     let usable =
-        if metrics.Usable then
-            ""
-        else
-            "<p class=no>Not usable: too many unanswered, or the control says yes too often.</p>"
+        match metrics.Usable with
+        | Vision.Usable -> ""
+        | Vision.NoControls -> "<p>Usable: n/a (no controls in this set).</p>"
+        | Vision.NotUsable ->
+            "<p class=no>Not usable: too many unanswered, or the control says yes too often or never answered.</p>"
 
     $"<table>{rows}</table>{usable}"
 

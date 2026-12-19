@@ -474,6 +474,18 @@ let report
        Calibration = calibration |}
 
 /// `images judge`: every question of every drawn picture, `repeats` times, through LM Studio's Gemma 4 with vision.
+/// `images judge`'s exit code: 1 when the run stopped or its numbers are not usable; a set with no controls
+/// (the planted-faults set) reads n/a and exits 0 (#236).
+let judgeExit (usable: Vision.Usability) (stopped: string option) =
+    if usable = Vision.NotUsable || stopped.IsSome then 1 else 0
+
+/// The console line for a run's usability.
+let usableLine (usable: Vision.Usability) =
+    match usable with
+    | Vision.Usable -> "Usable"
+    | Vision.NoControls -> "Usable: n/a (no controls in this set)"
+    | Vision.NotUsable -> "NOT USABLE"
+
 let judge
     (repoRoot: string)
     (path: string)
@@ -606,12 +618,14 @@ let judge
                 | Error error -> printfn "sheets: %s" error
 
                 printfn "written: %s" (reportFile source.Folder judgedName)
-                return if summary.Majority.Usable && stopped.IsNone then 0 else 1
+
+                printfn "%s" (usableLine summary.Majority.Usable)
+                return judgeExit summary.Majority.Usable stopped
     }
 
 // ---------- Compare ----------
 
-/// `images compare <base>[,<base>] <new>`: passes gained and lost question by question, and the call per class.
+/// `images compare <base>[,<base>...] <new>`: passes gained and lost question by question, and the call per class.
 let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: string option) =
     let load (run: string) =
         readJudged (RunsRoot.resolve repoRoot run) judgedName |> Result.map (fun judged -> run, judged)

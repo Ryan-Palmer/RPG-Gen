@@ -417,6 +417,14 @@ type CharacterRow =
       Pages: Stats.Ratio
       Recognisable: Stats.Ratio }
 
+/// Whether a run's checklist numbers are used (docs/evals.md; #236).
+type Usability =
+    | Usable
+    /// Too many unanswered, the control says yes too often, or no Present control asked was answered.
+    | NotUsable
+    /// The set asks no Present control (the planted-faults set): the control cannot be read, so n/a.
+    | NoControls
+
 type ImageMetrics =
     {
         Questions: int
@@ -432,7 +440,8 @@ type ImageMetrics =
         JudgeFalseYesShown: Stats.Ratio
         Unanswered: Stats.Ratio
         /// Unanswered at most 5%, and the Present control answered at least once with false yes at most 10% (docs/evals.md).
-        Usable: bool
+        /// NoControls for a set that asks no Present control (the planted-faults set).
+        Usable: Usability
     }
 
 let private ratioOf (isHit: 'a -> bool) (items: 'a list) =
@@ -500,6 +509,11 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
         answers
         |> List.filter (fun (question, answer) -> question.Control && question.Kind = kind && not (unanswered answer))
 
+    let presentControlsAsked =
+        answers
+        |> List.filter (fun (question, _) -> question.Control && question.Kind = Present)
+        |> List.length
+
     let unansweredRate = ratioOf (snd >> unanswered) answers
     let falseYesPresent = ratioOf (snd >> passes) (controls Present)
 
@@ -518,10 +532,10 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
       JudgeFalseYesShown = ratioOf (snd >> passes) (controls Shown)
       Unanswered = unansweredRate
       Usable =
-        unansweredRate.Of > 0
-        && unansweredRate.Rate <= 0.05
-        && falseYesPresent.Of > 0
-        && falseYesPresent.Rate <= 0.10 }
+        if unansweredRate.Of = 0 || unansweredRate.Rate > 0.05 then NotUsable
+        elif presentControlsAsked = 0 then NoControls
+        elif falseYesPresent.Of > 0 && falseYesPresent.Rate <= 0.10 then Usable
+        else NotUsable }
 
 /// Per character: portrait checklist, page checklist and recognisable slots.
 let characters (answers: (Question * Answer) list) =
