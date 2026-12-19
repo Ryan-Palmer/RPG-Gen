@@ -56,6 +56,8 @@ let documented =
       "rulings --set blind --repeats 3 --label 181-blind"
       "exploits --check"
       "exploits --repeats 3 --label 228-head-a"
+      "exploits --set guards --check"
+      "exploits --set guards --repeats 3 --label 245-guards-head-a"
       "run dev --seeds 3 --label base"
       "run dev --no-notebook"
       "run long --seeds 2 --label long"

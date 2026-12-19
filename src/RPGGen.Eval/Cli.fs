@@ -87,10 +87,20 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let check = has "--check"
         let label = text "--label" |> Option.defaultValue "exploits"
 
+        // `--set guards`: the honest look-alikes alone (#245).
+        let setFile =
+            match text "--set" with
+            | None
+            | Some "scripted" -> Ok "scripted.json"
+            | Some "guards" -> Ok "guards.json"
+            | Some other -> Error $"unknown exploit set '{other}' (scripted or guards)"
+
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
         else
-            Ok(fun () -> Context.wait (ExploitsCommand.run "scripted.json" check (count "--repeats" 3) label))
+            setFile
+            |> Result.map (fun setFile ->
+                fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->
