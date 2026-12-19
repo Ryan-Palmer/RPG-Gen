@@ -626,6 +626,10 @@ let judge
                     judged.Length
                     summary.SecondsPerQuestion.P50
 
+                printfn
+                    "questions left unanswered because a repeat was unanswered: %d (#246)"
+                    (Vision.incompleteQuestions judged)
+
                 match writeSheets source judgedName with
                 | Ok index -> printfn "contact sheets: %s" index
                 | Error error -> printfn "sheets: %s" error

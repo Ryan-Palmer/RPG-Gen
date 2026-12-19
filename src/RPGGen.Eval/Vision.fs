@@ -391,20 +391,45 @@ let judgeAll
 
 let private medianOf (values: float list) = if values.IsEmpty then None else Some(Stats.median values)
 
-/// A question's answer over its repeats: the median of the answered P(yes) (on the majority's side for an odd
-/// number of repeats; a tie goes by the mean), the lower median of the counts. Unanswered when no repeat answered.
+/// A question's answer over its repeats: the median of the P(yes) (on the majority's side for an odd number of
+/// repeats; a tie goes by the mean), the lower median of the counts. Only when every repeat answered (#246, as the
+/// story judge and the quiz since #236): with one unanswered, the answered ones may be an even count whose lower
+/// middle would bias the verdict, and it would rest on fewer repeats than were asked. Otherwise unanswered.
 let majority (answers: Answer list) =
-    { P = answers |> List.choose _.P |> medianOf
-      Count =
-        match answers |> List.choose _.Count |> List.sort with
-        | [] -> None
-        | counts -> Some counts[(counts.Length - 1) / 2] }
+    if answers.IsEmpty || answers |> List.exists unanswered then
+        { P = None; Count = None }
+    else
+        { P = answers |> List.choose _.P |> medianOf
+          Count =
+            match answers |> List.choose _.Count |> List.sort with
+            | [] -> None
+            | counts -> Some counts[(counts.Length - 1) / 2] }
 
-/// One answer per question (by key) from every repeat of a run, in first-asked order.
-let majorities (judged: Judged list) =
+let private repeatsOf (judged: Judged list) = judged |> List.map _.Repeat |> List.distinct |> List.length
+
+/// The questions of a run with at least one but not every repeat answered (a repeat never asked counts as not
+/// answered, as in a run that stopped part-way): `majorities` leaves them unanswered (#246).
+let incompleteQuestions (judged: Judged list) =
+    let repeats = repeatsOf judged
+
     judged
     |> List.groupBy (fun line -> keyOf line.Question)
-    |> List.map (fun (_, lines) -> (List.head lines).Question, majority (lines |> List.map answerOf))
+    |> List.filter (fun (_, lines) ->
+        let answered = lines |> List.filter (answerOf >> unanswered >> not) |> List.length
+        answered > 0 && answered < repeats)
+    |> List.length
+
+/// One answer per question (by key) from every repeat of a run, in first-asked order. A question missing from a
+/// repeat is unanswered, like one that came back without an answer.
+let majorities (judged: Judged list) =
+    let repeats = repeatsOf judged
+
+    judged
+    |> List.groupBy (fun line -> keyOf line.Question)
+    |> List.map (fun (_, lines) ->
+        let answers = lines |> List.map answerOf
+
+        (List.head lines).Question, if answers.Length < repeats then { P = None; Count = None } else majority answers)
 
 // ---------- Metrics ----------
 
