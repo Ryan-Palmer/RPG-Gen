@@ -606,7 +606,9 @@ arcs, acts ended and the turn pages at which each ended, beats reached, opened a
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
 word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; counted per
 cast entry, once, and only for entries still unbound at the story's end, shown by the first miss; the bind rate
-`BindRate` is bound / (bound + near misses), both in entries; #234, 19 Dec, before which a miss counted per page, thing
+`BindRate` is bound / (bound + near misses), both in entries. No revision removes an entry: `ReplaceCast` renames an
+unbound one under the same key, so a miss on its old name counts unless the key is bound in the end, under either
+name, and an entry a revision left no longer due still counts its misses from while it was due; #234, 19 Dec, before which a miss counted per page, thing
 and entry, and stayed after the entry was bound), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
 `Complication` naming the pushed beat, which only the drift push adds; #234, 19 Dec, before which the pushes of opened
 beats that waited `openWait` pages for their cast were counted too) and, apart, `WaitPushes`, revisions by

@@ -260,6 +260,29 @@ let tests =
               Expect.equal (marks.CastDue, marks.CastBound) (1, 0) "due, never bound"
           }
 
+          test
+              "a cast entry a revision replaced keeps its key: its earlier near miss counts unless the key is bound (#234 review)" {
+              let replace = ArcEdited(ReplaceCast(CastKey "k2", "Vane", "Vane moves stolen bells", None), Drift 8)
+
+              let pages bound =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "A woman steps out." [ CharacterCreated(person "Oriel the Fence") ] []
+                    page 2 "Time passes." [] [ ArcRevised(Drift 8, 2); replace ]
+                    page 3 "Vane nods." [ CharacterCreated(person "Vane") ] bound ]
+
+              let marks events = PlotMetrics.arcMarks (pages events) (Pacing.worldsOf (pages events))
+
+              Expect.equal
+                  (marks []).NearMisses
+                  [ "p1: Oriel the Fence for Oriel" ]
+                  "replaced and never bound: the miss on its old name stands"
+
+              Expect.equal
+                  (marks [ CastBound(CastKey "k2", Character(CharacterId "vane"), 3) ]).NearMisses
+                  []
+                  "bound under its new name: no miss"
+          }
+
           test "a story with no arc counts nothing" {
               let pages =
                   [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place ] []; page 1 "x" [] [] ]

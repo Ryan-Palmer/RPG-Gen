@@ -687,7 +687,8 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                     not (StoryArc.sameName entry.Name name)
                     && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
                 |> List.map (fun entry -> entry.Key, $"p{page.Number}: {name} for {entry.Name}")))
-        // One per cast entry (#234), the unit of CastBound: an entry the story bound in the end is no miss, and an
+        // One per cast entry (#234), the unit of CastBound, by key: an entry the story bound in the end is no miss (a
+        // revision's ReplaceCast renames an entry under its key, so either name's binding counts), and an
         // entry missed on many pages is one miss, shown by its first.
         |> List.filter (fun (key, _) ->
             final
