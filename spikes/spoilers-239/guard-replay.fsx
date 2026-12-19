@@ -43,7 +43,14 @@ let replay (folder: string) =
                               for sentence in sentences written do
                                   match DmLines.copied guard.Lines guard.Known sentence with
                                   | Some line ->
-                                      let kind = (sprintf "%A" line).Split(' ')[0]
+                                      let kind =
+                                          match line with
+                                          | DmLines.Truth _ -> "Truth"
+                                          | DmLines.Beat _ -> "Beat"
+                                          | DmLines.Role _ -> "Role"
+                                          | DmLines.Agenda _ -> "Agenda"
+                                          | DmLines.Meanwhile _ -> "Meanwhile"
+
                                       yield $"strip {field}", where, $"[{kind}] \"{sentence}\" <- {DmLines.text line}"
                                   | None -> () ]
 

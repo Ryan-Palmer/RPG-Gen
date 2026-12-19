@@ -21,7 +21,7 @@ Read by hand, almost every catch is a hook the story means the party to meet: an
 the plotter as a sign ("A frantic, mud-stained messenger trips near Saint Orla's Steps", "a glint of tarnished brass"),
 staged by the Resolver. The cases that prompted the brief are not leaks either: an earned truth recorded as lore when
 the note asked for it, and the offered cast brought in under the role and bound by the arc on that page. The DM-only
-classes (Meanwhile, agendas, roles the note did not offer) gave 2 catches in 864 pages.
+classes (Meanwhile, agendas, roles the note did not offer) gave 3 catches in 864 pages: one refused lore (a Meanwhile step) and two summary sentences that are the party meeting the thing ("a debt collector spots Fenn", "a waterlogged book of debts drifts into view"). Of the 28 sentence catches, 20 match an unearned truth and 6 an unreached beat.
 
 So a guard would mostly cut the story's progress, and the leak it targets is rare. Not built; the choice is with the
 coordinator.
