@@ -310,7 +310,7 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
     validation {
         let! caster = findCharacter world request.Caster
 
-        let! spell =
+        and! spell =
             Spells.tryFind request.Spell
             |> Result.requireSome [ $"'{request.Spell}' is not an SRD spell of levels 0 to 3" ]
 

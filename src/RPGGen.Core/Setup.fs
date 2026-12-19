@@ -155,7 +155,6 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
 let opening (spec: OpeningSpec) : Validation<Event list, string> =
     validation {
-        do! require [ not spec.Party.IsEmpty, "the party needs at least one character" ]
         // Through the same cut as every other id (#86): a long name is cut to the id limit, and a name with no
         // ASCII letters or digits ("北の森") gives no slug, so the place is "start". Ids valid before are unchanged.
         let start =
@@ -174,6 +173,13 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
                     Tags = Set.empty }
               TimeAdvanced spec.StartMinutes
               WeatherSet spec.Weather ]
+
+        let startWorld = Evolve.fold Evolve.empty first
+
+        // Every character is checked against the start world, applicatively, so one bad character does not hide the
+        // rest (and the empty-party error comes with them). Ids depend on earlier characters, so the build follows.
+        let! () = require [ not spec.Party.IsEmpty, "the party needs at least one character" ]
+        and! _ = spec.Party |> List.traverseValidationA (fun pc -> newPc startWorld pc start)
 
         let! _, events =
             spec.Party

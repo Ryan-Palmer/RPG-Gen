@@ -514,7 +514,7 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
 let private decideTransferItem (world: World) (id, toward) : Checked<Event list> =
     validation {
         let! item = findItem world id
-        let! newHolder = holder world (Some id) toward
+        and! newHolder = holder world (Some id) toward
 
         // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
         do!
