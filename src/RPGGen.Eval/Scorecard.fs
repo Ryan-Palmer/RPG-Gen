@@ -103,6 +103,9 @@ let arc (metrics: Metrics.StoryMetrics list) =
        CastDue = total _.Arc.CastDue
        CastBound = total _.Arc.CastBound
        NearMisses = metrics |> List.collect _.Arc.NearMisses
+       // Bound over bound and missed, both in cast entries (#234).
+       BindRate =
+        ratio (total _.Arc.CastBound) (total _.Arc.CastBound + total (fun story -> story.Arc.NearMisses.Length))
        Pushes = total _.Arc.Pushes
        WaitPushes = total _.Arc.WaitPushes
        Revisions = revisions |> List.countBy fst

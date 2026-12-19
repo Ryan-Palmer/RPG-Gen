@@ -153,7 +153,7 @@ let tests =
               Expect.equal marks.BeatsReached 1 "one beat"
               Expect.equal marks.CastDue 1 "Oriel was due"
               Expect.equal marks.CastBound 1 "and bound"
-              Expect.equal marks.NearMisses [ "p2: Oriel the Fence for Oriel" ] "the near miss"
+              Expect.equal marks.NearMisses [] "Oriel the Fence missed Oriel, but Oriel was bound on page 3 (#234)"
               Expect.equal marks.ArcLeaks [ 1 ] "the beat read out before it happened"
               Expect.equal (marks.PlacesJudged, marks.PlacesSafe) (1, 1) "judged"
               Expect.equal marks.SafePages 2 "pages 3 and 4"
@@ -246,6 +246,18 @@ let tests =
               let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
               Expect.equal marks.Pushes 1 "page 3: the drift push names its beat"
               Expect.equal marks.WaitPushes 2 "pages 1 and 2: a stall nudge's complication is not the push's"
+          }
+
+          test "near misses are cast entries never bound, each once, shown by the first miss (#234)" {
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "A woman steps out." [ CharacterCreated(person "Oriel the Fence") ] []
+                    page 2 "Another." [ CharacterCreated(person "Oriel Vane") ] []
+                    page 3 "And another." [ CharacterCreated(person "Oriel the Fence") ] [] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.NearMisses [ "p1: Oriel the Fence for Oriel" ] "one entry, one miss"
+              Expect.equal (marks.CastDue, marks.CastBound) (1, 0) "due, never bound"
           }
 
           test "a story with no arc counts nothing" {

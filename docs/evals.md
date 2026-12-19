@@ -592,8 +592,10 @@ notebook off has only quest threads.
 `PlotMetrics.arcMarks`, from the arc events on the pages (`StoryArc.eventsOf`), all 0 in a story with no arc:
 arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
-word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
-rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
+word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; counted per
+cast entry, once, and only for entries still unbound at the story's end, shown by the first miss; the bind rate
+`BindRate` is bound / (bound + near misses), both in entries; #234, 19 Dec, before which a miss counted per page, thing
+and entry, and stayed after the entry was bound), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
 `Complication` naming the pushed beat, which only the drift push adds; #234, 19 Dec, before which the pushes of opened
 beats that waited `openWait` pages for their cast were counted too) and, apart, `WaitPushes`, revisions by
 trigger with their kept edits (mean edits is §11's distance; a revision is an `ArcRevised` event, so one whose edits

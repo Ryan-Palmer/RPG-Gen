@@ -538,8 +538,9 @@ type ArcMarks =
         /// Cast entries ever due (the aim's route sites or needs, unbound), and of them, the ones bound.
         CastDue: int
         CastBound: int
-        /// Things a page made whose name shares a word with a due entry's name but not every word ("Oriel the
-        /// Fence" for "Oriel"): bind misses, for the bind rate.
+        /// Due cast entries never bound by the story's end for which a page made a thing whose name shares a word with
+        /// the entry's name but not every word ("Oriel the Fence" for "Oriel"), each shown by its first such thing:
+        /// bind misses, for the bind rate CastBound / (CastBound + NearMisses), both counted in entries (#234).
         NearMisses: string list
         /// Beats the drift push brought to the party (`BeatPushed` at drift of twice `driftAfter`, #234).
         Pushes: int
@@ -622,7 +623,15 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                 |> List.filter (fun entry ->
                     not (StoryArc.sameName entry.Name name)
                     && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
-                |> List.map (fun entry -> $"p{page.Number}: {name} for {entry.Name}")))
+                |> List.map (fun entry -> entry.Key, $"p{page.Number}: {name} for {entry.Name}")))
+        // One per cast entry (#234), the unit of CastBound: an entry the story bound in the end is no miss, and an
+        // entry missed on many pages is one miss, shown by its first.
+        |> List.filter (fun (key, _) ->
+            final
+            |> Option.bind (fun arc -> arc.Cast |> List.tryFind (fun entry -> entry.Key = key))
+            |> Option.forall _.Bound.IsNone)
+        |> List.distinctBy fst
+        |> List.map snd
 
     // A push is a drift push (#234) when its page's notebook carries the complication that only the drift push adds
     // (ArcStep.after: `Complication(Some beat.What)`); else the opened beat waited `openWait` pages for its cast.
