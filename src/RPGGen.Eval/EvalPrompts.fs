@@ -254,8 +254,8 @@ let agencyQuestion (input: string) (text: string) (order: string list) =
 
     String.Join(
         "\n",
-        [ yield $"The page: {text.Trim()}"
-          yield $"The player wrote: {input.Trim()}"
+        [ yield $"The player wrote: {input.Trim()}"
+          yield $"The page: {text.Trim()}"
           yield
               "Go through the page deed by deed: for each thing a player character does, ask whether the player's words asked for it. Does the page have a player character choose or do something on purpose that the player's words did not ask for: go somewhere, take, use or give something, say something, agree or refuse, attack, or start another deed? Carrying out what the player wrote, how a deed turns out (a slip, a fall or a noise when it fails), feelings and reflexes, and what other people, creatures and the world do are not choices."
           yield! QuestionPrompts.optionLines options order
