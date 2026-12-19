@@ -241,9 +241,48 @@ let tests =
                   (Some 0.55)
                   "a tie by the mean"
 
-              Expect.equal (majority [ none; no ]).P (Some 0.1) "unanswered left out"
+              Expect.equal (majority [ none; no ]) none "never the median of what answered (#246)"
+              Expect.equal (majority [ yes; none; yes ]) none "one unanswered of three: unanswered"
+              Expect.equal (majority [ count 2; none ]) none "counts too"
+              Expect.equal (majority []) none "no repeat"
               Expect.equal (majority [ none; none ]) none "nothing answered"
               Expect.equal (majority [ count 2; count 4; count 3 ]).Count (Some 3) "median count"
+          }
+
+          test "majorities: a question with a repeat unanswered or never asked is unanswered, and counted" {
+              let line (repeat: int) (who: string) (answer: Answer) =
+                  { Repeat = repeat
+                    Question = presentOnPage 1 who
+                    P = answer.P
+                    Count = answer.Count
+                    Odds = []
+                    Errors = []
+                    Seconds = 0.1 }
+
+              let lines =
+                  [ line 1 "mira" yes
+                    line 2 "mira" yes
+                    line 3 "mira" yes
+                    line 1 "bram" yes
+                    line 2 "bram" none
+                    line 3 "bram" yes
+                    line 1 "cass" no
+                    line 2 "cass" no
+                    line 1 "dov" none
+                    line 2 "dov" none
+                    line 3 "dov" none ]
+
+              let answers = majorities lines |> List.map (fun (q, a) -> q.Character, a.P)
+
+              Expect.equal
+                  answers
+                  [ Some "mira", Some 0.9; Some "bram", None; Some "cass", None; Some "dov", None ]
+                  "only mira rests on every repeat; cass has no third asking"
+
+              Expect.equal
+                  (incompleteQuestions lines)
+                  2
+                  "bram (one unanswered) and cass (one never asked); dov answered none, so it is not partial"
           }
 
           test "the judge's noise: flips and spread" {
