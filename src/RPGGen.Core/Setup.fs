@@ -36,7 +36,7 @@ let private require (rules: (bool * string) list) : Validation<unit, string> =
 
 /// A level-1 PC: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
 let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
-    validation {
+    result {
         let! classData =
             Srd.tryClass spec.Class
             |> Result.requireSome
@@ -185,7 +185,7 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
             spec.Party
             |> List.fold
                 (fun soFar pc ->
-                    validation {
+                    result {
                         let! world, events = soFar
                         let! created = newPc world pc start
                         return Evolve.fold world created, events @ created
