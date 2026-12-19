@@ -578,24 +578,6 @@ let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     | Shared.Resolved(_, summary, rejected, shot) -> Shared.Resolved("", summary, rejected, shot)
     | other -> other
 
-/// Places the players have not found: never visited (`visited` holds here too), and every way to them hidden.
-let private undiscovered (world: World) (visited: Set<LocationId>) =
-    let waysTo (place: LocationId) =
-        world.Locations.Values
-        |> Seq.collect _.Exits
-        |> Seq.filter (fun exit -> exit.To = place)
-        |> Seq.toList
-
-    world.Locations.Values
-    |> Seq.filter (fun location ->
-        let ways = waysTo location.Id
-
-        not (visited.Contains location.Id)
-        && not ways.IsEmpty
-        && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
-    |> Seq.map _.Id
-    |> Set.ofSeq
-
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
 /// not know them, so the book hides them, and every way to them, until a page does.
 let private unnamedArcMade (pages: Page list) (world: World) =
@@ -682,7 +664,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let world = story.World
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
     let unnamed = unnamedArcMade story.Pages story.World
-    let hiddenPlaces = undiscovered world visited
+    let hiddenPlaces = PlayersView.unfound world visited
     let chapters = Chapters.ofPages story.Pages
 
     let people =

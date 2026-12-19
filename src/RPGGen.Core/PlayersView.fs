@@ -136,3 +136,71 @@ let world (pages: Page list) (world: World) = worldWith pages "" world
 let present (world: World) =
     World.present world
     |> List.filter (fun character -> List.contains character.Id world.Party || not (character.Tags.Contains "hidden"))
+
+/// Places the players have not found (#77): never visited (`visited`), and every way to them hidden.
+let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
+    let waysTo (place: LocationId) =
+        world.Locations.Values
+        |> Seq.collect _.Exits
+        |> Seq.filter (fun exit -> exit.To = place)
+        |> Seq.toList
+
+    world.Locations.Values
+    |> Seq.filter (fun location ->
+        let ways = waysTo location.Id
+
+        not (visited.Contains location.Id)
+        && not ways.IsEmpty
+        && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
+    |> Seq.map _.Id
+    |> Set.ofSeq
+
+/// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
+/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
+/// `ArcMade`: everything the arc made, named or not; its people's Concept is the arc's secret role, so such a prompt
+/// never shows it. `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
+/// made and no words named, and places never visited whose every way in is hidden.
+type Seen =
+    { World: World
+      ArcMade: Set<EntityRef>
+      Unknown: Set<LocationId> }
+
+let seen (pages: Page list) (writing: string) (world: World) : Seen =
+    let players = worldWith pages writing world
+    let visited = Evolve.visited (pages |> Seq.collect _.Events) |> Set.add world.PartyLocation
+
+    let unnamedPlaces =
+        unrevealed pages writing world
+        |> Seq.choose (fun entity ->
+            match entity with
+            | EntityRef.Location place when not (visited.Contains place) -> Some place
+            | _ -> None)
+        |> Set.ofSeq
+
+    { World = players
+      ArcMade = arcMade pages |> List.map fst |> Set.ofList
+      Unknown = Set.union unnamedPlaces (unfound players visited) }
+
+/// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
+/// not hidden (in `Seen.World`) and not in an unknown place.
+let showsCharacter (seen: Seen) (id: CharacterId) =
+    let world = seen.World
+
+    List.contains id world.Party
+    || world.Combat
+       |> Option.exists (fun fight -> fight.Order |> List.exists (fun combatant -> combatant.Id = id))
+    || match world.Characters.TryFind id with
+       | Some character -> not (character.Tags.Contains "hidden") && not (seen.Unknown.Contains character.Location)
+       | None -> false
+
+/// Whether a players'-view prompt may show this thing: in a party member's hands (or their pack) always; anything else
+/// not hidden, and not lying in an unknown place.
+let showsItem (seen: Seen) (id: ItemId) =
+    held seen.World Set.empty id
+    || match seen.World.Items.TryFind id with
+       | Some item ->
+           not (item.Tags.Contains "hidden")
+           && match item.Holder with
+              | InLocation place -> not (seen.Unknown.Contains place)
+              | _ -> true
+       | None -> false
