@@ -179,9 +179,10 @@ let private violationsOf (pages: Page list) (worlds: World list) =
                 yield! Invariants.checkPage worlds[index - 1] pages[index] ]
     |> List.distinct
 
-/// The state the narrator saw: after this page's events, plus the player's own words.
+/// The state the narrator saw (Pipeline's narrator slice): after this page's events, with the story so far over the
+/// pages before it (#237), plus the player's own words.
 let private unknownOn (pages: Page list) (worlds: World list) index =
-    let slice = Slice.stateSlice worlds[index] [] + " " + pages[index].Input
+    let slice = Slice.stateSlice worlds[index] (List.take index pages) + " " + pages[index].Input
     ProseMetrics.unknownNames slice pages[index].Narration
 
 /// Each turn page's first-attempt rejections by kind, against the world after it (worlds[index]).
@@ -330,14 +331,14 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Notebook = PlotMetrics.notebookMarks pages
       Sticky = PlotMetrics.stickyMarks pages worlds
       Threads =
-        // Safe pages (#211 §7) neither extend nor break an unlinked run.
+        // Safe pages (#211 §7) neither extend nor break the outside-safe unlinked run.
         let safePages =
             List.zip pages (Pacing.worldsOf pages)
             |> List.filter (fun (_, world) -> StoryArc.isSafe world)
             |> List.map (fun (page, _) -> page.Number)
             |> Set.ofList
 
-        PlotMetrics.threadMarksSkipping (fun page -> safePages.Contains page.Number) pages worlds
+        PlotMetrics.threadMarksWith (fun page -> safePages.Contains page.Number) pages worlds
       Arc = PlotMetrics.arcMarks pages worlds
       Soak = soakWindowsOf pages worlds echo unknown recreated
       Timings = timingsOf turns

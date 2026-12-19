@@ -136,3 +136,123 @@ let world (pages: Page list) (world: World) = worldWith pages "" world
 let present (world: World) =
     World.present world
     |> List.filter (fun character -> List.contains character.Id world.Party || not (character.Tags.Contains "hidden"))
+
+/// Places the players have not found (#77): never visited (`visited`), and every way to them hidden.
+let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
+    let waysTo (place: LocationId) =
+        world.Locations.Values
+        |> Seq.collect _.Exits
+        |> Seq.filter (fun exit -> exit.To = place)
+        |> Seq.toList
+
+    world.Locations.Values
+    |> Seq.filter (fun location ->
+        let ways = waysTo location.Id
+
+        not (visited.Contains location.Id)
+        && not ways.IsEmpty
+        && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
+    |> Seq.map _.Id
+    |> Set.ofSeq
+
+/// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
+/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
+/// `ArcMade`: everything the arc made, named or not; its people's Concept is the arc's secret role, so such a prompt
+/// never shows it. `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
+/// made and no words named, and places never visited whose every way in is hidden. `Used`: the ways the party has gone
+/// (both directions), shown even when hidden: the players found them by going.
+type Seen =
+    { World: World
+      ArcMade: Set<EntityRef>
+      Unknown: Set<LocationId>
+      Used: Set<LocationId * LocationId> }
+
+/// The ways the party went, both directions, from the start and every move.
+let private usedWays (events: Event seq) =
+    events
+    |> Seq.fold
+        (fun (here: LocationId option, used: Set<LocationId * LocationId>) event ->
+            match event, here with
+            | StoryBegan(_, start), _ -> Some start, used
+            | PartyMoved(toward, _), Some from when from <> toward ->
+                Some toward, used |> Set.add (from, toward) |> Set.add (toward, from)
+            | PartyMoved(toward, _), _ -> Some toward, used
+            | _ -> here, used)
+        (None, Set.empty)
+    |> snd
+
+/// `Seen` for a page being written: `pages` stored before it, `events` its own (not stored yet: a place entered or a
+/// way gone on this page counts), `writing` its words, `world` the world it is told in.
+let seenOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Seen =
+    let players = worldWith pages writing world
+    let all = Seq.append (pages |> Seq.collect _.Events) events
+    let visited = Evolve.visited all |> Set.add world.PartyLocation
+
+    let unnamedPlaces =
+        unrevealed pages writing world
+        |> Seq.choose (fun entity ->
+            match entity with
+            | EntityRef.Location place when not (visited.Contains place) -> Some place
+            | _ -> None)
+        |> Set.ofSeq
+
+    { World = players
+      ArcMade = arcMade pages |> List.map fst |> Set.ofList
+      Unknown = Set.union unnamedPlaces (unfound players visited)
+      Used = usedWays all }
+
+/// `seenOn` with no events of the page's own.
+let seen (pages: Page list) (writing: string) (world: World) : Seen = seenOn pages [] writing world
+
+/// Whether a players'-view prompt may show this way out of `from`: not hidden, or gone by the party, and never to an
+/// unknown place.
+let showsExit (seen: Seen) (from: LocationId) (way: Exit) =
+    not (seen.Unknown.Contains way.To)
+    && (not (way.Tags.Contains "hidden") || seen.Used.Contains(from, way.To))
+
+/// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
+/// not hidden (in `Seen.World`) and not in an unknown place.
+let showsCharacter (seen: Seen) (id: CharacterId) =
+    let world = seen.World
+
+    List.contains id world.Party
+    || world.Combat
+       |> Option.exists (fun fight -> fight.Order |> List.exists (fun combatant -> combatant.Id = id))
+    || match world.Characters.TryFind id with
+       | Some character -> not (character.Tags.Contains "hidden") && not (seen.Unknown.Contains character.Location)
+       | None -> false
+
+/// Shown unless hidden, and then only where it is: lying in a known place, held by someone shown, or in a container
+/// that is shown (`inside`: the containers already followed, so a loop ends).
+[<TailCall>]
+let rec private shownWhere (seen: Seen) (inside: Set<ItemId>) (id: ItemId) =
+    match seen.World.Items.TryFind id with
+    | Some item when not (item.Tags.Contains "hidden") ->
+        match item.Holder with
+        | InLocation place -> not (seen.Unknown.Contains place)
+        | HeldBy character -> showsCharacter seen character
+        | InContainer container -> not (inside.Contains container) && shownWhere seen (inside.Add id) container
+    | _ -> false
+
+/// Whether a players'-view prompt may show this thing: in a party member's hands (or their pack) always; anything else
+/// not hidden, and lying in a known place, held by someone shown or inside something shown.
+let showsItem (seen: Seen) (id: ItemId) = held seen.World Set.empty id || shownWhere seen Set.empty id
+
+/// The names a players'-view prompt may not use: the places it does not know, and what the arc made that it may not
+/// show (only the arc's names: a hidden guard's Club is no reason to drop a line about clubs).
+let private hiddenNames (seen: Seen) =
+    let world = seen.World
+
+    [ for place in seen.Unknown do
+          match world.Locations.TryFind place with
+          | Some location -> location.Name
+          | None -> ()
+      for character in world.Characters.Values do
+          if seen.ArcMade.Contains(EntityRef.Character character.Id) && not (showsCharacter seen character.Id) then
+              character.Name
+      for item in world.Items.Values do
+          if seen.ArcMade.Contains(EntityRef.Item item.Id) && not (showsItem seen item.Id) then
+              item.Name ]
+
+/// Whether `text` names something a players'-view prompt may not show (a quest note, a fact, a line of lore).
+let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun name -> named name text)

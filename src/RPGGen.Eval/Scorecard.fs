@@ -87,7 +87,8 @@ let threads (metrics: Metrics.StoryMetrics list) =
     {| ThreadsOpened = total _.Threads.ThreadsOpened
        ThreadsClosed = total _.Threads.ThreadsClosed
        Callbacks = total _.Threads.Callbacks
-       LongestUnlinkedRun = metrics |> List.map _.Threads.LongestUnlinkedRun |> List.fold max 0 |}
+       LongestUnlinkedRun = metrics |> List.map _.Threads.LongestUnlinkedRun |> List.fold max 0
+       LongestUnlinkedOutsideSafe = metrics |> List.map _.Threads.LongestUnlinkedOutsideSafe |> List.fold max 0 |}
 
 /// The story arc (#211; docs/evals.md "The story arc"): information only; all 0 without an arc.
 let arc (metrics: Metrics.StoryMetrics list) =
@@ -103,8 +104,13 @@ let arc (metrics: Metrics.StoryMetrics list) =
        CastDue = total _.Arc.CastDue
        CastBound = total _.Arc.CastBound
        NearMisses = metrics |> List.collect _.Arc.NearMisses
+       // Bound over bound and missed, both in cast entries (#234).
+       BindRate =
+        ratio (total _.Arc.CastBound) (total _.Arc.CastBound + total (fun story -> story.Arc.NearMisses.Length))
        Pushes = total _.Arc.Pushes
+       WaitPushes = total _.Arc.WaitPushes
        Revisions = revisions |> List.countBy fst
+       RevisionsInferred = total _.Arc.RevisionsInferred
        MeanEdits = if revisions.IsEmpty then 0.0 else revisions |> List.averageBy (snd >> float)
        ThroughlineMidAct = total _.Arc.ThroughlineMidAct
        PlacesJudged = total _.Arc.PlacesJudged
@@ -275,6 +281,13 @@ let overall (runs: StoryRun list) =
        StalledPages = ratio (total (fun story -> List.sum story.Stalls.Runs)) (total _.Pages)
        LongestStuckRun = metrics |> List.map _.Stalls.LongestRun |> List.fold max 0
        StallStories = metrics |> List.filter (fun story -> not story.Stalls.Runs.IsEmpty) |> List.length
+       // The marks above count every turn page (#235); beside them, the share judged safe and the outside-safe view
+       // (#211 §7), which moves with the place judge as well as with the stalls.
+       SafePageShare = ratio (total _.Stalls.SafePages) (total _.Pages)
+       StuckOutsideSafe =
+        ratio (total _.Stalls.StuckPages - total _.Stalls.SafeStuckPages) (total _.Pages - total _.Stalls.SafePages)
+       StallsOutsideSafe = total _.Stalls.RunsOutsideSafe.Length
+       LongestStuckRunOutsideSafe = metrics |> List.map _.Stalls.LongestRunOutsideSafe |> List.fold max 0
        Xp = xp metrics
        // Failed rolls that change nothing (#30; docs/evals.md "Failed rolls"): information only.
        FailedStuck = ratio (total _.Stalls.FailedUnchanged) (total _.Stalls.FailedPages)

@@ -12,12 +12,18 @@ type Stalls =
         SamePlacePages: int // the party is where it was before the page
         NoNewsPages: int // no substantive event
         RepeatedPages: int // repeated share of the page's phrases at least stallRepeat
-        StuckPages: int // all three, outside places judged safe (#211 §7)
-        /// Stuck pages that ended in a place judged safe (#211): lingering there is the player's choice, so they are
-        /// reported apart and never counted in `StuckPages` or a run.
+        /// All three, on every turn page (#235): the same pages for an arm whose places are judged and one whose are not,
+        /// so a judge that calls more places safe cannot lower it.
+        StuckPages: int
+        /// Of them, stuck pages that ended in a place judged safe (#211 §7: lingering there is the player's choice).
         SafeStuckPages: int
+        /// Turn pages that ended in a place judged safe: the share of pages the outside-safe marks leave out.
+        SafePages: int
         Runs: int list // the length of each stall: stallLength or more consecutive stuck turn pages
         LongestRun: int // the longest run of consecutive stuck turn pages, any length
+        /// Runs and the longest run outside safe places (#211 §7): safe pages neither add to a run nor break it.
+        RunsOutsideSafe: int list
+        LongestRunOutsideSafe: int
         /// Turn pages on which a party member failed a check or lost a contest (docs/evals.md "Failed rolls").
         FailedPages: int
         /// Of them, pages that left the party in the same place with no substantive event.
@@ -92,8 +98,10 @@ type ThreadMarks =
         /// Turn pages whose narration names a person, place or thing first named 10 or more pages earlier and not
         /// named in the 5 pages before.
         Callbacks: int
-        /// The longest run of turn pages on which no thread opened before the run moved.
+        /// The longest run of turn pages on which no thread opened before the run moved, every turn page counting (#235).
         LongestUnlinkedRun: int
+        /// The same with pages in safe places skipped (#211 §7).
+        LongestUnlinkedOutsideSafe: int
     }
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
@@ -162,27 +170,33 @@ let stalls (pages: Page list) (worlds: World list) =
     let count test = turns |> List.filter test |> List.length
     let stuck (same, quiet, repeated) = same && quiet && repeated
 
-    let safeStuck =
-        flags
-        |> List.indexed
-        |> List.filter (fun (offset, flag) -> safe (offset + 1) && flag |> Option.exists stuck)
-        |> List.length
+    let turnSafe =
+        flags |> List.indexed |> List.filter (fun (offset, flag) -> flag.IsSome && safe (offset + 1))
 
-    // Safe pages neither add to a run nor break it.
-    let runs =
+    let safeStuck = turnSafe |> List.filter (fun (_, flag) -> flag |> Option.exists stuck) |> List.length
+
+    let runs = flags |> List.map (Option.map stuck) |> stuckRuns
+
+    // Outside safe places: safe pages neither add to a run nor break it.
+    let runsOutside =
         flags
         |> List.indexed
         |> List.filter (fun (offset, _) -> not (safe (offset + 1)))
         |> List.map (snd >> Option.map stuck)
         |> stuckRuns
 
+    let longest (runs: int list) = if runs.IsEmpty then 0 else List.max runs
+
     { SamePlacePages = count (fun (same, _, _) -> same)
       NoNewsPages = count (fun (_, quiet, _) -> quiet)
       RepeatedPages = count (fun (_, _, repeated) -> repeated)
-      StuckPages = count stuck - safeStuck
+      StuckPages = count stuck
       SafeStuckPages = safeStuck
+      SafePages = turnSafe.Length
       Runs = runs |> List.filter (fun length -> length >= stallLength)
-      LongestRun = if runs.IsEmpty then 0 else List.max runs
+      LongestRun = longest runs
+      RunsOutsideSafe = runsOutside |> List.filter (fun length -> length >= stallLength)
+      LongestRunOutsideSafe = longest runsOutside
       FailedPages = failed.Length
       FailedUnchanged = failed |> List.filter id |> List.length }
 
@@ -340,16 +354,18 @@ let private threadPages (pages: Page list) =
 
     // Every thread seen in a notebook: its key, the index it first showed on, the first index it showed closed on.
     let track (keys: DmNotebook -> (string * bool) list) =
-        let firsts = Collections.Generic.Dictionary<string, int * int option>()
-
-        for index, notebook in List.indexed after do
-            for key, closed in keys notebook do
-                match firsts.TryGetValue key with
-                | true, (opened, None) when closed -> firsts[key] <- (opened, Some index)
-                | true, _ -> ()
-                | _ -> firsts[key] <- (index, (if closed then Some index else None))
-
-        firsts.Values |> Seq.toList
+        after
+        |> List.indexed
+        |> List.collect (fun (index, notebook) -> keys notebook |> List.map (fun (key, closed) -> index, key, closed))
+        |> List.fold
+            (fun (firsts: Map<string, int * int option>) (index, key, closed) ->
+                match firsts.TryFind key with
+                | Some(opened, None) when closed -> firsts.Add(key, (opened, Some index))
+                | Some _ -> firsts
+                | None -> firsts.Add(key, (index, (if closed then Some index else None))))
+            Map.empty
+        |> Map.values
+        |> Seq.toList
 
     let secrets =
         track (fun notebook -> notebook.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn.IsSome))
@@ -400,18 +416,66 @@ let private callbackGap = 10
 let private callbackQuiet = 5
 
 /// Turn pages that call a name back (`callbackGap`, `callbackQuiet`). The names are the people (not the party), places
-/// and things of the story's last world; a name is in a narration when every word of its `Names.nameKey` is.
+/// and things of the story's last world; a name is in a narration when every word of its `Names.nameKey` is. Ordinary
+/// gear is no thread (#237): the kit the party holds after the opening (and what is packed in it), and a weapon or
+/// armour piece called by its plain SRD name, are left out, so naming a rope or a shield again scores nothing.
 let private callbacks (pages: Page list) (worlds: World list) =
     let last = List.last worlds
+    let opened = List.head worlds
+
+    // The opening's kit: held by a party member, or inside something that is (packs hold packs).
+    let rec kit (item: Item) =
+        match item.Holder with
+        | HeldBy holder -> List.contains holder opened.Party
+        | InContainer container -> opened.Items.TryFind container |> Option.exists kit
+        | InLocation _ -> false
+
+    let srdNames = Srd.prices |> List.map (fst >> Names.nameKey) |> Set.ofList
+
+    // The kit's ordinary things: its gear and arms. A treasure in it (an heirloom the plot may turn on) stays a thread
+    // unless its name is an SRD item's (#237 review).
+    let inKit (item: Item) =
+        opened.Items.TryFind item.Id
+        |> Option.exists (fun start ->
+            kit start
+            && match start.Kind with
+               | Gear
+               | Weapon _
+               | Armor _ -> true
+               | Treasure _ -> srdNames.Contains(Names.nameKey start.Name))
+
+    // A weapon or armour found later is ordinary only under its plain SRD name ("Longsword"), not a name of its own
+    // ("Moonblade", a longsword).
+    let srdNamed (item: Item) =
+        let srdName =
+            match item.Kind with
+            | Weapon key -> Srd.tryWeapon key |> Option.map _.Name
+            | Armor key -> Srd.tryArmor key |> Option.map _.Name
+            | Gear
+            | Treasure _ -> None
+
+        srdName |> Option.exists (fun name -> Names.nameKey name = Names.nameKey item.Name)
+
+    let ordinary (item: Item) = inKit item || srdNamed item
+
+    // Names that are ordinary gear wherever they appear (#237 review): a kit item's name and an SRD item's name, so a
+    // second plain "Rope" made later does not bring the name back.
+    let generic =
+        [ yield! opened.Items.Values |> Seq.filter inKit |> Seq.map _.Name
+          yield! Srd.prices |> List.map fst ]
+        |> List.map Names.nameKey
+        |> Set.ofList
 
     let names =
         [ yield!
               last.Characters.Values
               |> Seq.filter (fun character -> not (List.contains character.Id last.Party))
               |> Seq.map _.Name
-          yield! last.Items.Values |> Seq.map _.Name
+          yield! last.Items.Values |> Seq.filter (ordinary >> not) |> Seq.map _.Name
           yield! last.Locations.Values |> Seq.map _.Name ]
-        |> List.map (fun name -> Names.nameKey name |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        |> List.map Names.nameKey
+        |> List.filter (generic.Contains >> not)
+        |> List.map _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> List.filter (Array.isEmpty >> not)
         |> List.distinct
 
@@ -444,53 +508,58 @@ let private moves (skip: Page -> bool) (pages: Page list) =
 
     let found (secret: Secret) = secret.Clues |> List.filter _.FoundOn.IsSome |> List.length
 
-    let quests = Collections.Generic.HashSet<QuestId>()
+    // The fold carries the quests started on the pages before; a quest started on a page does not move on it.
+    pages
+    |> List.indexed
+    |> List.mapFold
+        (fun (quests: Set<QuestId>) (index, page) ->
+            let started =
+                page.Events
+                |> List.choose (function
+                    | QuestStarted quest -> Some quest.Id
+                    | _ -> None)
 
-    [ for index, page in List.indexed pages do
-          let started =
-              [ for event in page.Events do
-                    match event with
-                    | QuestStarted quest -> quest.Id
-                    | _ -> () ]
+            let questMoved =
+                page.Events
+                |> List.exists (function
+                    | QuestNoted(quest, _)
+                    | QuestEnded(quest, _) -> quests.Contains quest
+                    | _ -> false)
 
-          let questMoved =
-              page.Events
-              |> List.exists (function
-                  | QuestNoted(quest, _)
-                  | QuestEnded(quest, _) -> quests.Contains quest
-                  | _ -> false)
+            let moved =
+                if index > 0 && page.Round.IsNone && not (skip page) then
+                    let before, now = after[index - 1], after[index]
 
-          if index > 0 && page.Round.IsNone && not (skip page) then
-              let before, now = after[index - 1], after[index]
+                    let secretMoved =
+                        now.Secrets
+                        |> List.exists (fun secret ->
+                            before.Secrets
+                            |> List.exists (fun old ->
+                                old.Truth = secret.Truth
+                                && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
 
-              let secretMoved =
-                  now.Secrets
-                  |> List.exists (fun secret ->
-                      before.Secrets
-                      |> List.exists (fun old ->
-                          old.Truth = secret.Truth
-                          && (found secret > found old || (secret.EarnedOn.IsSome && old.EarnedOn.IsNone))))
+                    let clockMoved =
+                        now.Clocks
+                        |> List.exists (fun clock ->
+                            before.Clocks
+                            |> List.exists (fun old ->
+                                old.Name = clock.Name
+                                && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
 
-              let clockMoved =
-                  now.Clocks
-                  |> List.exists (fun clock ->
-                      before.Clocks
-                      |> List.exists (fun old ->
-                          old.Name = clock.Name && (clock.Filled > old.Filled || (clock.Stopped && not old.Stopped))))
+                    let sceneMoved =
+                        page.Plotted.IsSome
+                        && now.Pending
+                           |> List.exists (function
+                               | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
+                               | _ -> false)
 
-              let sceneMoved =
-                  page.Plotted.IsSome
-                  && now.Pending
-                     |> List.exists (function
-                         | SceneOver question -> not (before.Pending |> List.contains (SceneOver question))
-                         | _ -> false)
+                    Some(secretMoved || clockMoved || sceneMoved || questMoved)
+                else
+                    None
 
-              Some(secretMoved || clockMoved || sceneMoved || questMoved)
-          else
-              None
-
-          for id in started do
-              quests.Add id |> ignore ]
+            moved, Set.union quests (Set.ofList started))
+        Set.empty
+    |> fst
     |> List.choose id
 
 /// The longest run of `false` in `moved`.
@@ -499,20 +568,21 @@ let private longestUnlinked (moved: bool list) =
     |> List.fold (fun (best, run) moved -> if moved then best, 0 else max best (run + 1), run + 1) (0, 0)
     |> fst
 
-/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`.
-/// Pages that never count for `LongestUnlinkedRun`: they neither extend nor break a run (a page in a safe place, where
-/// idling is the player's choice). Quests started on a skipped page still open.
-let threadMarksSkipping (skip: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
+/// The thread counts over `pages` (the opening first); `worlds[index]` is the world after page `index`. `safe`: pages
+/// that `LongestUnlinkedOutsideSafe` skips (a page in a safe place, where idling is the player's choice, #211 §7): they
+/// neither extend nor break its run. `LongestUnlinkedRun` counts every page (#235). Quests started on a safe page
+/// still open.
+let threadMarksWith (safe: Page -> bool) (pages: Page list) (worlds: World list) : ThreadMarks =
     let opened, closed = threadPages pages
 
     { ThreadsOpened = opened
       ThreadsClosed = closed
       Callbacks = if worlds.IsEmpty then 0 else callbacks pages worlds
-      LongestUnlinkedRun = longestUnlinked (moves skip pages) }
+      LongestUnlinkedRun = longestUnlinked (moves (fun _ -> false) pages)
+      LongestUnlinkedOutsideSafe = longestUnlinked (moves safe pages) }
 
-/// The thread counts with every page counting (no safe-place data in today's runs).
-let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks =
-    threadMarksSkipping (fun _ -> false) pages worlds
+/// The thread counts with no page judged safe.
+let threadMarks (pages: Page list) (worlds: World list) : ThreadMarks = threadMarksWith (fun _ -> false) pages worlds
 
 // ---------- The story arc (#211; docs/evals.md "The story arc") ----------
 
@@ -531,21 +601,27 @@ type ArcMarks =
         /// Cast entries ever due (the aim's route sites or needs, unbound), and of them, the ones bound.
         CastDue: int
         CastBound: int
-        /// Things a page made whose name shares a word with a due entry's name but not every word ("Oriel the
-        /// Fence" for "Oriel"): bind misses, for the bind rate.
+        /// Due cast entries never bound by the story's end for which a page made a thing whose name shares a word with
+        /// the entry's name but not every word ("Oriel the Fence" for "Oriel"), each shown by its first such thing:
+        /// bind misses, for the bind rate CastBound / (CastBound + NearMisses), both counted in entries (#234).
         NearMisses: string list
-        /// Beats the push brought to the party (`BeatPushed`: drift of twice `driftAfter`, or an opened beat that waited
-        /// `openWait` pages for its cast).
+        /// Beats the drift push brought to the party (`BeatPushed` at drift of twice `driftAfter`, #234).
         Pushes: int
-        /// Each revision: its trigger's name and the edits kept.
+        /// Beats brought to the party because, opened, they waited `openWait` pages for their cast (`BeatPushed` with
+        /// no drift complication).
+        WaitPushes: int
+        /// Each revision (`ArcRevised`, #234): its trigger's name and the edits kept, 0 when Core kept none.
         Revisions: (string * int) list
+        /// Of them, revisions inferred from kept edits with no `ArcRevised` (runs built before 68ed77d): a lower bound,
+        /// since a revision with no kept edit left no trace.
+        RevisionsInferred: int
         /// Throughline rewordings outside an act break (0 by construction).
         ThroughlineMidAct: int
         PlacesJudged: int
         PlacesSafe: int
         /// Turn pages that ended with the party in a place judged safe.
         SafePages: int
-        /// Turn pages whose narration shares a 5-word run with an unreached beat (its event or its lead) or an
+        /// Turn pages whose narration shares a 5-word run with an unreached beat's event (not its lead: #233) or an
         /// unbound cast entry's role, as the arc stood before the page.
         ArcLeakPages: int
         ArcLeaks: int list
@@ -610,20 +686,59 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                 |> List.filter (fun entry ->
                     not (StoryArc.sameName entry.Name name)
                     && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
-                |> List.map (fun entry -> $"p{page.Number}: {name} for {entry.Name}")))
+                |> List.map (fun entry -> entry.Key, $"p{page.Number}: {name} for {entry.Name}")))
+        // One per cast entry (#234), the unit of CastBound, by key: an entry the story bound in the end is no miss (a
+        // revision's ReplaceCast renames an entry under its key, so either name's binding counts), and an
+        // entry missed on many pages is one miss, shown by its first.
+        |> List.filter (fun (key, _) ->
+            final
+            |> Option.bind (fun arc -> arc.Cast |> List.tryFind (fun entry -> entry.Key = key))
+            |> Option.forall _.Bound.IsNone)
+        |> List.distinctBy fst
+        |> List.map snd
 
-    let pushes = count _.IsBeatPushed
+    // A push is a drift push (#234) when its page's notebook carries the complication that only the drift push adds
+    // (ArcStep.after: `Complication(Some beat.What)`); else the opened beat waited `openWait` pages for its cast.
+    // `BeatPushed` does not say which. The beat's text is read on the world before the page and after it (a revision
+    // on the same page may reword it).
+    let driftPush (page: Page, world: World, after: World) (key: BeatKey) =
+        let what (world: World) =
+            world.Arc
+            |> Option.bind (fun arc -> arc.Beats |> List.tryFind (fun beat -> beat.Key = key))
+            |> Option.map _.What
 
+        let pending = page.Plotted |> Option.map _.Pending |> Option.defaultValue []
+
+        [ what world; what after ]
+        |> List.choose id
+        |> List.exists (fun text -> pending |> List.contains (Complication(Some text)))
+
+    let pushed =
+        List.zip3 pages before worlds
+        |> List.collect (fun (page, world, after) ->
+            StoryArc.eventsOf page
+            |> List.choose (fun event ->
+                match event with
+                | BeatPushed(key, _) -> Some(driftPush (page, world, after) key)
+                | _ -> None))
+
+    // Each page's revisions in event order (#234): an `ArcRevised` starts one, and the `ArcEdited` events after it with
+    // its cause are its kept edits. Edits with no `ArcRevised` before them (runs built before 68ed77d, 18 Dec, which
+    // recorded no `ArcRevised`) make an inferred revision: a revision whose edits were all refused is lost there.
     let revisions =
         pages
         |> List.collect (fun page ->
             StoryArc.eventsOf page
-            |> List.choose (fun event ->
-                match event with
-                | ArcEdited(_, cause) -> Some(page.Number, cause)
-                | _ -> None)
-            |> List.countBy id
-            |> List.map (fun ((_, cause), edits) -> revisionName cause, edits))
+            |> List.fold
+                (fun (found: (Revision * int * bool) list) event ->
+                    match event, found with
+                    | ArcRevised(cause, _), _ -> (cause, 0, false) :: found
+                    | ArcEdited(_, cause), (current, edits, inferred) :: rest when current = cause ->
+                        (current, edits + 1, inferred) :: rest
+                    | ArcEdited(_, cause), _ -> (cause, 1, true) :: found
+                    | _ -> found)
+                []
+            |> List.rev)
 
     let leakPages =
         List.zip pages before
@@ -635,7 +750,8 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                 let hidden =
                     (arc.Beats
                      |> List.filter (fun beat -> beat.Reached.IsNone)
-                     |> List.collect (fun beat -> [ beat.What; beat.Lead ]))
+                     // Not its lead: a lead is the clue the party is meant to find, so it is shown (#233).
+                     |> List.map _.What)
                     @ (arc.Cast |> List.filter (fun entry -> entry.Bound.IsNone) |> List.map _.Role)
 
                 if hidden |> List.exists (fun line -> leaks line page.Narration) then Some page.Number else None)
@@ -657,8 +773,10 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
             |> List.length
         | None -> 0
       NearMisses = nearMisses
-      Pushes = pushes
-      Revisions = revisions
+      Pushes = pushed |> List.filter id |> List.length
+      WaitPushes = pushed |> List.filter not |> List.length
+      Revisions = revisions |> List.map (fun (cause, edits, _) -> revisionName cause, edits)
+      RevisionsInferred = revisions |> List.filter (fun (_, _, inferred) -> inferred) |> List.length
       ThroughlineMidAct =
         arcEvents
         |> List.filter (fun event ->

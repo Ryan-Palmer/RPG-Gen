@@ -113,7 +113,7 @@ let private holder (world: World) (itemId: ItemId option) (Destination text) =
     | PlaceIn world placeId -> Ok(InLocation placeId)
     | PersonIn world personId -> Ok(HeldBy personId)
     | _ ->
-        validation {
+        result {
             let! box =
                 findItem world (ItemId text)
                 |> Result.mapError (fun _ -> [ $"no place, person or container with id '{text}'" ])
@@ -498,7 +498,7 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
     }
 
 let private decideMoveParty (world: World) toward : Checked<Event list> =
-    validation {
+    result {
         let! destination = findLocation world toward
 
         do!
@@ -514,7 +514,7 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
 let private decideTransferItem (world: World) (id, toward) : Checked<Event list> =
     validation {
         let! item = findItem world id
-        let! newHolder = holder world (Some id) toward
+        and! newHolder = holder world (Some id) toward
 
         // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
         do!
@@ -553,7 +553,7 @@ let private decideTransferItem (world: World) (id, toward) : Checked<Event list>
     }
 
 let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Checked<Event list> =
-    validation {
+    result {
         let! item = findItem world id
 
         // On a round page code settles the fight: the party's held or worn gear (a pack's contents too) is not
@@ -592,7 +592,7 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
     }
 
 let private decideDamage (ctx: Context) (world: World) (who, reason, severity, damageType) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
 
         do!
@@ -607,7 +607,7 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
     }
 
 let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
         do! require [ alive character; feet >= 0, "Feet must not be negative" ]
 
@@ -638,7 +638,7 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
     }
 
 let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
 
@@ -651,7 +651,7 @@ let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event
     }
 
 let private decideAddCondition (world: World) (who, condition, minutes) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
         // No minutes (null, 0 or less) is never refused: code picks the duration (#138, `addCondition`).
         do! require [ alive character ]
@@ -659,7 +659,7 @@ let private decideAddCondition (world: World) (who, condition, minutes) : Checke
     }
 
 let private decideRemoveCondition (world: World) (who, condition) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
 
         do!
@@ -675,7 +675,7 @@ let private decideRemoveCondition (world: World) (who, condition) : Checked<Even
     }
 
 let private decideAddExhaustion (world: World) (who, levels) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
         do! require [ alive character; levels <> 0, "levels must not be zero" ]
         let level = max 0 (min 6 (character.Exhaustion + levels))
@@ -689,7 +689,7 @@ let private decideAddExhaustion (world: World) (who, levels) : Checked<Event lis
     }
 
 let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
 
         do!
@@ -735,21 +735,21 @@ let private decideSetTag (world: World) (target, tag) : Checked<Event list> =
     }
 
 let private decideRemoveTag (world: World) (target, tag) : Checked<Event list> =
-    validation {
+    result {
         let tag = Slug.ofName tag
         let! () = entityExists world target
         return [ TagRemoved(target, tag) ]
     }
 
 let private decideSetFact (key, value) : Checked<Event list> =
-    validation {
+    result {
         let key = Slug.ofName key
         do! require [ Slug.isValid key, "fact key must be a short word or phrase"; notBlank "value" value ]
         return [ FactSet(key, value) ]
     }
 
 let private decideAddLore text : Checked<Event list> =
-    validation {
+    result {
         do! require [ notBlank "text" text ]
         return [ LoreAdded text ]
     }
@@ -771,14 +771,16 @@ let private decideStartQuest (world: World) (title, goal) : Checked<Event list> 
 let private decideUpdateQuest (world: World) (id, note) : Checked<Event list> =
     validation {
         let! quest = findQuest world id
-        do! require [ quest.Status = Active, $"'{quest.Title}' is over"; notBlank "note" note ]
+        and! () = require [ notBlank "note" note ]
+        do! require [ quest.Status = Active, $"'{quest.Title}' is over" ]
         return [ QuestNoted(quest.Id, note) ]
     }
 
 let private decideQuestEnd (world: World) (op: Op) (id, outcome) : Checked<Event list> =
     validation {
         let! quest = findQuest world id
-        do! require [ quest.Status = Active, $"'{quest.Title}' is already over"; notBlank "outcome" outcome ]
+        and! () = require [ notBlank "outcome" outcome ]
+        do! require [ quest.Status = Active, $"'{quest.Title}' is already over" ]
 
         // A completed quest pays High XP by rule (#133, move 6 of the #130 audit); a failed one pays nothing.
         return
@@ -788,13 +790,13 @@ let private decideQuestEnd (world: World) (op: Op) (id, outcome) : Checked<Event
     }
 
 let private decideAdvanceTime (world: World) minutes : Checked<Event list> =
-    validation {
+    result {
         do! require [ minutes > 0 && minutes <= 60 * 24 * 30, "minutes must be between 1 and 43200 (30 days)" ]
         return advanceTime world minutes
     }
 
 let private decideSetWeather weather : Checked<Event list> =
-    validation {
+    result {
         do! require [ notBlank "weather" weather ]
         return [ WeatherSet weather ]
     }
@@ -803,7 +805,7 @@ let private decideSetWeather weather : Checked<Event list> =
 // any size it asks for pays Low.
 
 let private decideAwardXp (world: World) reason : Checked<Event list> =
-    validation {
+    result {
         do! require [ notBlank "reason" reason; not world.Party.IsEmpty, "there is no party" ]
         return awardXp world Low
     }
@@ -847,7 +849,7 @@ let private decideUnequip (world: World) (who, id) : Checked<Event list> =
     }
 
 let private decideSpendResource (world: World) (who, name, amount) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
 
         let! resource =
@@ -869,7 +871,7 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
     }
 
 let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
-    validation {
+    result {
         let! character = findCharacter world who
 
         do!

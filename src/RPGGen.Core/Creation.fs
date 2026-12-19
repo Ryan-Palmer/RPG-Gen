@@ -257,7 +257,7 @@ let private nameRules (label: string) (value: string) =
 /// One character's sheet spec from the page's choices: the array check, the increase, the class kit and gold.
 /// Skills are checked against the class by Setup.newPc (through `opening`).
 let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
-    validation {
+    result {
         let label = if choice.Name.Trim() = "" then "a character" else choice.Name.Trim()
 
         let! classKit =

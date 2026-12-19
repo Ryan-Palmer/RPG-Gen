@@ -114,8 +114,9 @@ let tests =
 
               Expect.equal (row "refuse") [| "refuse"; "1/1"; "0/1" |] "refusal lost"
 
-              Expect.contains printed "GAINED (2):" "jump and climb"
-              Expect.contains printed "  [check] climb  1/2 -> 2/2" "climb gained"
+              Expect.contains printed "GAINED (1):" "jump; climb was a tie"
+              Expect.contains printed "TIED (1):" "climb's base 1/2 is a tie, no evidence (#236)"
+              Expect.contains printed "  [check] climb  1/2 -> 2/2" "climb's line"
               Expect.contains printed "  [no-roll] jump  0/1 -> 1/1" "jump gained"
               Expect.contains printed "LOST (1):" "teleport"
               Expect.contains printed "  [refuse] teleport  1/1 -> 0/1" "teleport lost"
@@ -127,9 +128,9 @@ let tests =
               Expect.isFalse (printed |> List.contains "UNCHANGED:") "no unchanged list without --all"
           }
 
-          test "comma-joined runs are pooled per item" {
+          test "comma-joined new runs are pooled per item" {
               let runsDir = Capture.tempFolder "compare-pool"
-              writeRun runsDir "20261201-100000-a" [ interpreter "climb" "check" true false ]
+              writeRun runsDir "20261201-100000-a" [ interpreter "climb" "check" false false ]
               writeRun runsDir "20261201-100001-b" [ interpreter "climb" "check" false false ]
 
               writeRun
@@ -137,8 +138,89 @@ let tests =
                   "20261201-100002-c"
                   [ interpreter "climb" "check" true false; interpreter "climb" "check" true false ]
 
-              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "a,b" "a,c" false)
-              Expect.contains (lines out) "  [check] climb  1/2 -> 3/3" "two runs a side, pooled"
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "a" "b,c" false)
+              Expect.contains (lines out) "  [check] climb  0/1 -> 2/3" "the new side's two runs, pooled"
+          }
+
+          test "comma-joined baselines are each compared on their own, with their spread (#236)" {
+              let runsDir = Capture.tempFolder "compare-bases"
+
+              // climb: right in a, wrong in b, right in new. Pooled, a and b would read 1/2 (no majority) and
+              // climb would count as gained, though it is no gain against a.
+              writeRun
+                  runsDir
+                  "20261201-100000-a"
+                  [ interpreter "climb" "check" true false; interpreter "walk" "no-roll" false false ]
+
+              writeRun
+                  runsDir
+                  "20261201-100001-b"
+                  [ interpreter "climb" "check" false false; interpreter "walk" "no-roll" false false ]
+
+              writeRun
+                  runsDir
+                  "20261201-100002-new"
+                  [ interpreter "climb" "check" true false; interpreter "walk" "no-roll" true false ]
+
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "a,b" "new" false)
+              let printed = lines out
+              Expect.contains printed "base 1 = a" "legend"
+              Expect.contains printed "base 2 = b" "legend"
+
+              Expect.contains
+                  printed
+                  "false refusals (non-refuse answers refused): base 1 0/2, base 2 0/2, new 0/2"
+                  "each"
+
+              let row (kind: string) =
+                  printed
+                  |> List.find (fun line -> line.StartsWith(kind + " "))
+                  |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+
+              Expect.equal (row "check") [| "check"; "1/1"; "0/1"; "1/1" |] "a column per baseline"
+
+              let section (title: string) =
+                  printed
+                  |> List.skipWhile ((<>) title)
+                  |> List.tail
+                  |> List.takeWhile (fun line -> line.StartsWith "  ")
+
+              Expect.equal (section "GAINED vs base 1 (1):") [ "  [no-roll] walk  0/1 -> 1/1" ] "only walk against a"
+
+              Expect.equal
+                  (section "GAINED vs base 2 (2):")
+                  [ "  [check] climb  0/1 -> 1/1"; "  [no-roll] walk  0/1 -> 1/1" ]
+                  "climb and walk against b"
+
+              Expect.contains printed "LOST vs base 1 (0):" "none lost"
+              Expect.contains printed "between base 1 and base 2: +0 -1 (1 items differ)" "the baselines' spread"
+          }
+
+          test "a tie in pooled new runs (3/6) is TIED, never LOST or GAINED (#236)" {
+              let runsDir = Capture.tempFolder "compare-tie"
+
+              writeRun
+                  runsDir
+                  "20261201-100000-base"
+                  [ for _ in 1..3 do
+                        interpreter "climb" "check" true false
+                        interpreter "walk" "no-roll" false false ]
+
+              writeRun
+                  runsDir
+                  "20261201-100003-new-c"
+                  [ interpreter "climb" "check" true false
+                    interpreter "climb" "check" true false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" true false ]
+
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new-c" false)
+              let printed = lines out
+              Expect.contains printed "LOST (0):" "a 3/6 tie is not a loss"
+              Expect.contains printed "TIED (1):" "it is a tie"
+              Expect.contains printed "  [check] climb  3/3 -> 3/6" "the tied line"
           }
 
           test "--all keeps an item only one side has out of GAINED and LOST (#207)" {

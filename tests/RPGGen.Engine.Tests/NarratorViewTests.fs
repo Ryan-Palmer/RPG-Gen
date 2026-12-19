@@ -1,0 +1,211 @@
+/// The Narrator sees the page as the players will (#239): a person, thing or way the world hides, a place found only
+/// through a hidden way, and what is there, never reach its slice or its facts; the Resolver's slice keeps them all. The
+/// arc's part (roles, unnamed arc-made things, the opening) is in ArcStepTests.
+module RPGGen.Engine.Tests.NarratorViewTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private here = world.PartyLocation
+let private oldTam = world.Characters[tam]
+
+let private lurker =
+    { oldTam with
+        Id = CharacterId "grey-lurker"
+        Name = "Grey Lurker"
+        Concept = "lurker-concept"
+        Tags = Set [ "hidden" ] }
+
+let private cellar =
+    { world.Locations[here] with
+        Id = LocationId "smugglers-cellar"
+        Name = "Smugglers Cellar"
+        Exits = [] }
+
+let private guard =
+    { oldTam with
+        Id = CharacterId "cellar-guard"
+        Name = "Cellar Guard"
+        Location = cellar.Id }
+
+let private crack =
+    { To = cellar.Id
+      Label = "a crack behind the nets"
+      Tags = Set [ "hidden" ] }
+
+let private events =
+    [ CharacterCreated lurker; LocationCreated cellar; ExitAdded(here, crack); CharacterCreated guard ]
+
+let private hidden = Evolve.fold world events
+let private pages = [ { blank 0 with Events = setupEvents } ]
+
+let private secret =
+    [ "Grey Lurker"; "lurker-concept"; "a crack behind the nets"; "Smugglers Cellar"; "Cellar Guard" ]
+
+[<Tests>]
+let tests =
+    testList
+        "narrator's view (#239)"
+        [ test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
+              let full = Slice.stateSlice hidden pages
+
+              for words in secret do
+                  Expect.stringContains full words $"the Resolver's slice keeps '{words}'"
+
+              let narrator = Slice.playersSlice (PlayersView.seen pages "" hidden) pages
+
+              for words in secret do
+                  Expect.isFalse (narrator.Contains words) $"the Narrator's slice holds no '{words}'"
+
+              Expect.stringContains narrator "Old Tam" "a person in plain sight is shown"
+              Expect.stringContains narrator "Old Mill" "a known place is shown"
+          }
+
+          test "the Narrator is told no fact about what it may not see" {
+              let told =
+                  Slice.playersFacts (PlayersView.seen pages "" hidden) world hidden events |> String.concat "\n"
+
+              let all = Slice.facts world hidden events |> String.concat "\n"
+              Expect.stringContains all "Grey Lurker appears" "the full facts hold the lurker"
+
+              for words in secret do
+                  Expect.isFalse (told.Contains words) $"no fact names '{words}'"
+
+              let mender =
+                  { oldTam with
+                      Id = CharacterId "net-mender"
+                      Name = "Net Mender" }
+
+              let seenAfter = Evolve.fold hidden [ CharacterCreated mender ]
+
+              Expect.contains
+                  (Slice.playersFacts (PlayersView.seen pages "" seenAfter) hidden seenAfter [ CharacterCreated mender ]
+                   |> List.map (fun fact -> fact.StartsWith "Net Mender appears"))
+                  true
+                  "a person in plain sight appears"
+          }
+
+          test "anyone in the fight is shown, and whatever the party holds" {
+              let fight =
+                  { hidden with
+                      Combat =
+                          Some
+                              { Round = 1
+                                Order =
+                                  [ { Id = lurker.Id
+                                      Side = FoeSide
+                                      Initiative = 10
+                                      Zone = None } ]
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None } }
+
+              Expect.stringContains
+                  (Slice.playersSlice (PlayersView.seen pages "" fight) pages)
+                  "Grey Lurker"
+                  "a combatant"
+
+              let kept = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira)
+
+              let tucked =
+                  { world with
+                      Items =
+                          world.Items.Add(
+                              kept.Id,
+                              { kept with
+                                  Tags = kept.Tags.Add "hidden" }
+                          ) }
+
+              Expect.stringContains
+                  (Slice.playersSlice (PlayersView.seen pages "" tucked) pages)
+                  kept.Name
+                  "the party's own things"
+          } ]
+
+// ---------- Review gaps (19 Dec): lore, facts and quests; things held out of sight; ways the party has gone ----------
+
+let private quest =
+    { Id = QuestId "find-the-cellar"
+      Title = "Find the Smugglers Cellar"
+      Goal = "Follow the smugglers"
+      Notes = []
+      Status = Active }
+
+let private told =
+    [ LoreAdded "The Smugglers Cellar lies under the mill."
+      LoreAdded "The river floods each spring."
+      FactSet("cellar-door", "the Smugglers Cellar door is barred")
+      QuestStarted quest
+      QuestNoted(QuestId "tam-favour", "Tam spoke of the Smugglers Cellar.") ]
+
+let private kept = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira)
+
+let private thing id name holder =
+    { kept with
+        Id = ItemId id
+        Name = name
+        Holder = holder
+        Tags = Set.empty }
+
+[<Tests>]
+let gaps =
+    testList
+        "narrator's view, review gaps (#239)"
+        [ test "a line of lore, a fact or a quest that names a place the players do not know is left out" {
+              let known = Evolve.fold hidden told
+              let full = Slice.stateSlice known pages
+              Expect.stringContains full "lies under the mill" "the Resolver's slice keeps the lore"
+              Expect.stringContains full "door is barred" "and the fact"
+              Expect.stringContains full "Follow the smugglers" "and the quest"
+
+              let narrator = Slice.playersSlice (PlayersView.seen pages "" known) pages
+              Expect.isFalse (narrator.Contains "Smugglers Cellar") "the Narrator's slice never names the cellar"
+              Expect.stringContains narrator "The river floods each spring." "lore about what they know stays"
+
+              let facts = Slice.playersFacts (PlayersView.seen pages "" known) hidden known told |> String.concat "\n"
+              Expect.isFalse (facts.Contains "Smugglers Cellar") "no fact of the page names the cellar"
+              Expect.stringContains facts "The river floods each spring." "the plain lore is told"
+          }
+
+          test "a thing held by someone hidden, or inside something they hold, is not shown" {
+              let sack = thing "lurker-sack" "Lurker Sack" (HeldBy lurker.Id)
+              let coin = thing "odd-coin" "Odd Coin" (InContainer sack.Id)
+              let basket = thing "net-basket" "Net Basket" (InLocation here)
+              let shell = thing "pearl-shell" "Pearl Shell" (InContainer basket.Id)
+              let loopA = thing "loop-a" "Loop A" (InContainer(ItemId "loop-b"))
+              let loopB = thing "loop-b" "Loop B" (InContainer loopA.Id)
+
+              let made =
+                  Evolve.fold hidden [ for item in [ sack; coin; basket; shell; loopA; loopB ] -> ItemCreated item ]
+
+              let seen = PlayersView.seen pages "" made
+              Expect.isFalse (PlayersView.showsItem seen sack.Id) "held by a hidden person"
+              Expect.isFalse (PlayersView.showsItem seen coin.Id) "inside what a hidden person holds"
+              Expect.isTrue (PlayersView.showsItem seen basket.Id) "lying here in plain sight"
+              Expect.isTrue (PlayersView.showsItem seen shell.Id) "inside something in plain sight"
+              Expect.isFalse (PlayersView.showsItem seen loopA.Id) "a loop of containers ends, unshown"
+
+              let facts =
+                  Slice.playersFacts seen hidden made [ ItemCreated sack; ItemCreated coin ] |> String.concat "\n"
+
+              Expect.isFalse (facts.Contains "Odd Coin") "no fact names the hidden person's coin"
+          }
+
+          test "a hidden way the party has gone is shown, and a place entered on this page is known" {
+              let party = world.Party
+              let gone = [ PartyMoved(cellar.Id, party); PartyMoved(here, party) ]
+              let back = Evolve.fold hidden gone
+              let walked = pages @ [ { blank 1 with Events = gone } ]
+              let narrator = Slice.playersSlice (PlayersView.seen walked "" back) walked
+              Expect.stringContains narrator "a crack behind the nets" "the crack they went through"
+              Expect.stringContains narrator "Smugglers Cellar" "and the cellar they have been to"
+
+              let before = Slice.playersSlice (PlayersView.seen pages "" back) pages
+              Expect.isFalse (before.Contains "a crack behind the nets") "never gone: still hidden"
+
+              let thisPage = PlayersView.seenOn pages gone "" back
+              Expect.isFalse (thisPage.Unknown.Contains cellar.Id) "entered on the page being written"
+              Expect.isTrue (thisPage.Used.Contains(here, cellar.Id)) "the way they went on it"
+          } ]

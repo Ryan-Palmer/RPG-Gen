@@ -389,6 +389,30 @@ let tests =
               Expect.exists errors (fun error -> error.Contains "expertise is chosen twice") "expertise"
           }
 
+          test "an opening reports every bad character's errors at once (#248)" {
+              let bad name =
+                  { Fixture.mira with
+                      Name = name
+                      Skills = [ Stealth ] }
+
+              let errors =
+                  Expect.wantError
+                      (Setup.opening
+                          { Fixture.opening with
+                              Party = [ bad "Ann"; bad "Bea" ] })
+                      "refused"
+
+              Expect.exists errors (fun error -> error.Contains "chooses") "skills count"
+              Expect.isGreaterThan (List.length errors) 1 (sprintf "both characters: %A" errors)
+
+              let errors = Expect.wantError (Setup.opening { Fixture.opening with Party = [] }) "no party"
+              Expect.exists errors (fun error -> error.Contains "at least one") "empty party"
+          }
+
+          test "TransferItem reports an unknown item and an unknown holder together (#248)" {
+              decide [ 1 ] world (TransferItem(ItemId "nothing", Destination "nowhere")) |> rejectedWith 2
+          }
+
           test "the start place gets a valid id: cut to the limit, a fallback when the name gives none (#86)" {
               let startOf name =
                   let events =

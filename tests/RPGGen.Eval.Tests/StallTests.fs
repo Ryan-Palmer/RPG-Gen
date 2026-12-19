@@ -77,15 +77,19 @@ let tests =
               Expect.equal stalls.LongestRun 3 "longest"
           }
 
-          test "stuck pages in a place judged safe are reported apart and neither add to a run nor break it (#211)" {
+          test "stuck pages count on every turn page; outside safe places, safe pages neither add to a run nor break it" {
               let opened = Evolve.ofPages [ opening.Value ]
               let safe = [ PlaceJudged(opened.PartyLocation, true) ], loop
               let unsafe = [ PlaceJudged(opened.PartyLocation, false) ], loop
               // Page 1 tells it first; 2 is stuck outside; 3 and 4 stuck in safety; 5 and 6 stuck outside again.
               let stalls = (metricsOf [ [], loop; [], loop; safe; [], loop; unsafe; [], loop ]).Stalls
-              Expect.equal stalls.StuckPages 3 "outside: pages 2, 5 and 6"
+              // #235: the same pages for a run whose places are judged and one whose are not.
+              Expect.equal stalls.StuckPages 5 "pages 2 to 6, wherever they ended"
+              Expect.equal stalls.Runs [ 5 ] "one stall of five"
               Expect.equal stalls.SafeStuckPages 2 "pages 3 and 4"
-              Expect.equal stalls.Runs [ 3 ] "one stall across the safe pages"
+              Expect.equal stalls.SafePages 2 "pages 3 and 4 ended in a safe place"
+              Expect.equal stalls.RunsOutsideSafe [ 3 ] "#211 §7: one stall across the safe pages"
+              Expect.equal stalls.LongestRunOutsideSafe 3 "pages 2, 5 and 6"
           }
 
           test "two stuck pages are not a stall" {

@@ -43,7 +43,7 @@ tear-out (`memory.jsonl` is keyed by text hash, so a rewritten page gets its own
 | C2 | `src/RPGGen.Core/Decide.fs:25`, `:34` | medium | "Names are words": `type Ctx`, `type V<'a>`, `ctx` parameters (and in 4 test files). | `Context`, `Checked<'a>`. |
 | C3 | `Schema.fs:111-122`; `Decide.fs:1916`, `:1937`; `Mechanics.fs:170`; `Pipeline.fs:463`; `Srd.fs:594`; `FightOrders.fs:52`; `Checklist.fs:114`; `Runner.fs:169`; `VisionTests.fs:345-500`; `Images.fs:809-836`; `RulingsSet.fs:263`; `StoryJudge.fs:501` | low | "Names are words": `props`, `typ`, `obj`, primed names (`use'`, `open'`, `member'`, `done'`, `log'`), single letters in multi-line lambdas (`q`, `t`, `p`, `o`, `s`). | Words: `properties`, `featureUse`, `question`, ... |
 | C4 | everywhere | low (Ryan rules) | `ct` (about 120), `ctx` in Giraffe handlers (22), `rng` (about 50): .NET and Giraffe idioms. `hp`, `dc`, `ac`, `xp`, `op` are domain words. | Ryan decides: allow as idioms, or rename. |
-| C5 | — | — | Mutable state: nothing in `src` should be a fold. Every `let mutable` and registry is a documented exception (Rng counter, `Speech.readWhole`, concurrent registries, .NET interop). Tests: see B7. | — |
+| C5 | — | — | Mutable state: no `let mutable` or `ResizeArray`/`HashSet` accumulator in `src` where a fold would do. Every `let mutable` and registry is a documented exception (Rng counter, `Speech.readWhole`, concurrent registries, .NET interop). Tests: see B7. | — |
 
 ## 2. Quality
 

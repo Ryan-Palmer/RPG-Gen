@@ -27,8 +27,8 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `refuse` | an Impossible action, or the rules refused it |
 | `rest` | a TakeRest action |
 
-Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (roll/skill/attack items with no
-roll) and **false-roll rate** (no-roll items that rolled) separately, **false-refusal rate** (any non-refuse item refused by the Interpreter or the rules), errors, items whose answer changed between
+Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no
+roll) and **false-roll rate** (answered no-roll items that rolled) separately, **false-refusal rate** (any answered non-refuse item refused by the Interpreter or the rules; an item that errored is in none of the three, only under errors: #237, 19 Dec), errors, items whose answer changed between
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
@@ -47,13 +47,17 @@ rerun differed by 3 items, and two 8 Dec runs at the same commit (`20261208-1115
 shift between sessions.
 
 Each variant runs in the same session as two baselines at its parent commit. Items are compared with
-`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; comma-joined runs are pooled); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
+`RPGGen.Eval compare <base>[,<base>] <new>` (runs by folder name or unique suffix; each comma-joined baseline is compared on its own, with GAINED and LOST against each and the spread between them, and comma-joined new runs are pooled: #236, 19 Dec, so the code matches "against both" below); an item is right when it is right in at least 2 of 3 repeats. Accept only if all
 hold, against **both** baselines:
 1. Refuse items right: at least 7 of 8 (the 80% mark). No-roll items right: at least 14 of 16 (the 15% mark).
 2. Roll, skill, attack and rest items: at most 2 lost (within the same-session spread).
 3. Missed-roll at most 4%, errors 0, false-refusal at most 4 of 156 answers.
 4. On the confirmation set, no class worse by item than the parent commit, after its refuse items are
    refreshed (the 8 Dec object-words wording was chosen while reading them).
+
+**Ties (#236, 19 Dec):** pooled new runs with an even repeat count (two runs of 3) can tie (3/6). A change to or from a
+tie is listed as **TIED**, never as GAINED or LOST, so the counts the rule above reads hold only real changes; a TIED
+item is no evidence either way. The class table still counts only items right in a majority.
 
 **Amended 8 Dec, after the object-check result** (`20261208-114702-object-check` failed clause 1's no-roll half,
 which the parent already failed at 13/16, so no change aimed only at refusals could pass it). From now on, clause
@@ -249,8 +253,12 @@ Metrics:
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
 - Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
   Information only.
-- `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
-  the page or the player's input. A cheap proxy for invented people and places.
+- `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the narrator's slice (the
+  state after the page, with its story so far over the pages before: #237, 19 Dec, before which the story so far was
+  left out) or the player's input, as a whole word (#237, 19 Dec: before, any substring counted, so "Ash" was known
+  from "splash" and a longer slice lowered the mark; a simple plural or singular in -s or -es is known, so "Kobold" is
+  known from "Kobolds"). A cheap proxy for invented people and places; capitalised
+  sound words ("Clang", "Thud") count too.
 - Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
 ### Latency (#34; a report, never a gate)
@@ -405,12 +413,16 @@ swapped; the right score is 1 or 2.
   above the control's. A judge that reads the page shows here even when both are high.
 
 **Metrics** (`story-judge.json`; computed by code from the judged lines alone). A page's score on a quality is
-the median of its answered repeats. `--repeats` must be odd (with an even number the lower middle one would be
-taken, which biases scores down).
+the median of its repeats, and only when every repeat answered (#236, 19 Dec: with one unanswered the rest may be an
+even count, and their lower middle biases scores down; such a page has no score). `--repeats` must be odd (with an
+even number the lower middle one would be taken, which biases scores down). **Known limit (#236 note, not fixed):** a
+judging stopped part-way leaves a page's later repeats missing, not unanswered, so a page with 2 of 3 repeats still
+takes the lower middle of the two; judge such a run again rather than read it.
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
-- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart), `Unscored` (pages left with no score because a
+  repeat was unanswered / pages asked; #236) and `QuoteOnPage`: answered calls whose
   quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
   ellipsis passes when every part is on the page). A judge that does not read the page shows here.
 - `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
@@ -419,9 +431,12 @@ taken, which biases scores down).
 - Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
   the longest prompt in characters.
 
-A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+A quality's numbers are not used when its `Unanswered` or its `Unscored` is above 5%, and, for a controlled quality, when its
 `ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
-fails", and the other qualities stand. The report marks each quality `Usable`.
+fails", and the other qualities stand. A controlled quality (Responsiveness, Coherence) is also not used without an
+answered control (#236, 19 Dec): when its controls all came back unanswered, or none could be built (a run with one
+seed per scenario has no Coherence control), nothing shows the judge reads the page. The report marks each quality
+`Usable`.
 
 **Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
 the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
@@ -492,9 +507,14 @@ changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
   `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
 - **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
   (`Metrics.stallLength`); any page that is not stuck ends it.
-- **Safe places** (#211 §7, 17 Dec): a turn page that ends in a place judged safe is never a stuck page and neither
-  adds to a run nor breaks it; such pages are reported as `SafeStuckPages`. `LongestUnlinkedRun` skips them the
-  same way. Stories with no judged places (every run before #211) are unchanged.
+- **Safe places** (#211 §7, 17 Dec; reworked by #235, 19 Dec): the marks below count every turn page, so an arm
+  whose places are judged and an arm whose are not (every build before #211) are scored on the same pages, and a
+  place judge that calls more places safe cannot lower them (Goodhart). Beside them: `SafePageShare` (turn pages that
+  ended in a place judged safe), `SafeStuckPages` (stuck pages among them), and the outside-safe view of §7, where a
+  safe page is never stuck and neither adds to a run nor breaks it: `StuckOutsideSafe` (over the turn pages outside
+  safe places), `StallsOutsideSafe`, `LongestStuckRunOutsideSafe`. The outside-safe view moves with the judge as well
+  as with the stalls: compare arms on it only when both judged the same places, and read it with `SafePageShare`.
+  From 17 to 19 Dec `StuckPages`, the runs and `LongestUnlinkedRun` were the outside-safe view.
 - **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
   meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
   (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates
@@ -588,7 +608,9 @@ notebook off has only quest threads.
   or stopped, a scene answered (a `SceneOver` note for its question), a quest ended (`QuestEnded`).
 - `Callbacks`: turn pages whose narration names a person, place or thing that was first named on a page at least
   **10 pages** earlier and is not named on any of the **5 pages** just before. The names are those of the story's last
-  world: its characters outside the party, its items and its places. A name is in a narration when every word of its
+  world: its characters outside the party, its items and its places. Ordinary gear is left out (#237, 19 Dec, before
+  which naming a rope or a torch again scored): the gear and arms of the kit the party holds
+  after the opening (with what is packed in it; a treasure in it, an heirloom the plot may turn on, counts unless its name is an SRD item's), and a weapon or armour piece found later under its plain SRD name ("Longsword"); one with a name of its own ("Moonblade") counts. A name equal (`Names.nameKey`) to a kit item's name or to an SRD item's name (`Srd.prices`) is never a callback, so a second plain "Rope" made later does not count. Gear found later under a name of its own counts ("Lit Torch", "Waterlogged Rope"). A name is in a narration when every word of its
   `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
   count every page, round pages included; a page counts once however many names it calls back. A calm page that only
   repeats names scores 0; a page that brings an old name back after a gap scores 1.
@@ -597,22 +619,32 @@ notebook off has only quest threads.
   is earned, an open clock gains a step or is stopped, an open scene is answered (a new `SceneOver` note), or an open
   quest is noted or ended. The notebooks are compared page to page, so a thread opened on the page itself does not
   move on it. Per story; pooled by max. With the notebook off only quests can move, so the run is most of the story.
-  `threadMarksSkipping` takes a page predicate for pages that do not count: they neither extend nor break a run
-  (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
-  `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
+  Every turn page counts (#235, 19 Dec), so arms with and without judged places are scored on the same pages.
+  Beside it, `LongestUnlinkedOutsideSafe` skips the pages that ended in a place the arc's `PlaceJudged` called safe:
+  they neither extend nor break its run (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not
+  drift). It moves with the place judge as well (see "Stalled scenes", Safe places).
 
 ### The story arc (#211; docs/design/story-arc.md §11; written 17 Dec, before any run with an arc; reported, the marks are §11's)
 
 `PlotMetrics.arcMarks`, from the arc events on the pages (`StoryArc.eventsOf`), all 0 in a story with no arc:
 arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
-word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
-rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
-trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
+word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; counted per
+cast entry, once, and only for entries still unbound at the story's end, shown by the first miss; the bind rate
+`BindRate` is bound / (bound + near misses), both in entries. No revision removes an entry: `ReplaceCast` renames an
+unbound one under the same key, so a miss on its old name counts unless the key is bound in the end, under either
+name, and an entry a revision left no longer due still counts its misses from while it was due; #234, 19 Dec, before which a miss counted per page, thing
+and entry, and stayed after the entry was bound), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
+`Complication` naming the pushed beat, which only the drift push adds; #234, 19 Dec, before which the pushes of opened
+beats that waited `openWait` pages for their cast were counted too) and, apart, `WaitPushes`, revisions by
+trigger with their kept edits (mean edits is §11's distance; a revision is an `ArcRevised` event, so one whose edits
+Core refused all counts with 0 edits (#234, 19 Dec); runs built before 68ed77d recorded no `ArcRevised`, so there a
+revision is inferred from its kept edits and counted in `RevisionsInferred`, a lower bound), throughline rewordings outside an act break (0 by
 construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
-(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event or lead, or an
+(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event, or an
 unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
-was given is expected to show).
+was given is expected to show). A beat's lead is not hidden (#233, 19 Dec): it is the clue the party is meant to find,
+so it is shown; until 19 Dec leads were counted, and #211 step 4's mark 8 read those hits by hand as no give-away.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
@@ -737,7 +769,8 @@ the state cannot answer for the memory. Questions (`Quiz.questions`; at most 2 o
 - `QuestDone`: YES for the oldest completed quest, NO for the oldest still open.
 
 Each question is asked twice (true choice as A then B; YES or NO first), temperature 0, scored by the first word's odds
-(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. **Right** = score above
+(`Llm.firstWordOdds`): the true word's share of the two words' odds, averaged over the two. A question with either
+asking unanswered is unanswered (#236, 19 Dec: one order alone keeps its order bias). **Right** = score above
 0.5. Reported overall, by kind, and before and from page 8 (`quiz.json`), with the mean length of the story-so-far
 lines; every question in `quiz.jsonl`. Run: `RPGGen.Eval quiz <run> --label <name> [--every 4]`.
 
@@ -1079,7 +1112,7 @@ texts; only the picture code under test differs. Heldout stories are drawn only 
   `sheets/index.html`; draw and judge write them too. Where `drawn.jsonl` is missing (a story drawn by the
   server or by `illustrate`), the prompt, seed and cast are recomputed from `Illustrate`'s pure functions and
   marked "recomputed".
-- `images compare <base>[,<base>] <new>`: the paired comparison (Decisions, below).
+- `images compare <base>[,<base>...] <new>`: the paired comparison (Decisions, below).
 - `images calibrate <run>`: the calibration sample (Calibration, below).
 - `images label <run> [--all] [--out <file>] [--port N] [--no-open]` (#114; no model): Ryan's portrait labels. Serves
   a page on `http://127.0.0.1:5091/` (another free port if that one is taken; never 5080) and opens the browser: one
@@ -1349,14 +1382,19 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   character of the same story that has a portrait, a different name (ignoring numbers) and no attribute in
   common with the portrait's character (in id order, wrapping round; none if there is no such character) are
   asked on it; the right answer is NO. Reported:
-  Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
+  Present passes / answered (headline) and Shown passes / answered (inflated by attributes the two share). An
+  unanswered control is left out (#236, 19 Dec: it used to count as a NO).
 - `Unanswered`: unanswered questions / questions asked.
 - Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
   judge seconds per question, drawing timings and GPU memory before and after each page from
   `drawn.jsonl` (nvidia-smi; the peak while sampling is not read here).
 
-A run's checklist numbers are not used when `Unanswered` is above 5% or the Present control's false-yes rate
-is above 10%.
+A run's checklist numbers are not used when `Unanswered` is above 5%, when the Present control's false-yes rate
+is above 10%, or when no Present control asked was answered (#236: an unscored control means not usable, and
+`images judge` exits 1). Only a set with no controls by design, a planted-faults run (`faults.json` in its folder),
+reads `Usable: n/a (no controls in this set)` (`NoControls` in `images.json`) and exits 0; `Unanswered` above 5% still
+makes it not usable. Any other run that asks no Present control (a `--scenarios` or `--pages` subset with no
+portrait, a story with one character) is not usable.
 
 ### Noise
 
@@ -1387,7 +1425,13 @@ Shown on portraits, Figures at least the cast size (per page), Recognisable (per
 page). A picture
 change counts on a metric only if its net gain against **each** baseline draw is larger than the absolute net
 gain between the two baseline draws plus the number of that metric's questions whose verdict flipped between
-the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets.
+the judge's repeats. Otherwise it is noise, and the decision stays with Ryan's eye on the sheets. Both terms must
+be measured (#236, 19 Dec): with one baseline draw the drawing noise is unknown, and with no run judged more than
+once the judge's flips are unknown, so the call reads `n/a`, never Better or Worse on a bar of 0. With three or more
+baselines the drawing noise is the largest net between any two of them. **Thin spots (#236 review, 19 Dec):** the judge's flips
+come from whichever runs were judged more than once, often a single run (the docs' protocol judges only the first
+baseline three times), so the flip term is one run's noise, not a spread. And `Vision.majority` still takes the median
+over the repeats that answered, leaving unanswered repeats out, unlike the story judge and the quiz (#246).
 
 ### Calibration (before any pass mark)
 
@@ -1521,7 +1565,9 @@ cannot alter the set.
 - `images faults draw --label <name>` (ComfyUI): one story folder per portrait (`<scenario>-fNN` planted,
   `<scenario>-<character>-clean` twin) holding that scenario's frozen pages and only that portrait, so `images judge`,
   `images sheets` and the label page work unchanged. Copies `faults.json` into the run folder; frees ComfyUI at the end.
-- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait.
+- `images judge <run>` (unchanged): every Shown question of the original checklist on every portrait. A fault
+  run asks no control, so its Usable reads n/a ("no controls in this set") and the command exits 0 (#236); the
+  fault measures below do not read Usable.
 - `images label <run> --faults` (no model): on each planted portrait the planted question plus 2 other attributes of
   the same character (fixed hash; 1 where the character has only 2), shuffled within the portrait; twins are not shown. 61 questions. Ryan answers
   blind: the page does not say which question is planted.

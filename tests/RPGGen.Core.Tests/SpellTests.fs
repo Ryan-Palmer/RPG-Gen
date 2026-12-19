@@ -997,6 +997,14 @@ let private refusal (outcome: Mechanics.Outcome) =
         | _ -> None)
 
 [<Tests>]
+let castBothUnknown =
+    test "a cast with an unknown caster and an unknown spell reports both (#248)" {
+        match castWith [ 1 ] casters "nobody" "no-such-spell" None [] with
+        | Ok _ -> failtest "expected a refusal"
+        | Error errors -> Expect.equal (List.length errors) 2 (sprintf "%A" errors)
+    }
+
+[<Tests>]
 let castKind =
     testList
         "the cast kind (#119)"

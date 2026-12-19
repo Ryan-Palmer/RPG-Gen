@@ -125,10 +125,7 @@ let openingWith
         let world = Evolve.fold arcWorld people
         emit (Stage "narrating")
 
-        let! narration, call =
-            narrate engine (Prompts.openingUser (Slice.stateSlice world []) + ArcPrompts.openingBrief world) emit ct
-
-        let page =
+        let draft =
             { Number = 0
               Input = ""
               Actions = []
@@ -150,18 +147,37 @@ let openingWith
               Beat = ""
               Summary =
                 $"""The story began at {spec.StartName} with {String.Join(" and ", spec.Party |> List.map _.Name)}."""
-              Narration = narration
+              Narration = ""
               Shot = None
               ImagePrompt = None
               Image = None
               Audio = None
-              Timings =
-                Map
-                    [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
-                      "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
-                      if writer.IsSome then
-                          "arc", arcSeconds
-                      "total", seconds total ] }
+              Timings = Map.empty }
+
+        // The storyteller sees the opening as the players will (#239): the opening's people are here and shown (named
+        // as the words that will name them), never their arc role; nothing else the arc made.
+        let shownPeople =
+            people
+            |> List.choose (fun event ->
+                match event with
+                | CharacterCreated character -> Some character.Name
+                | _ -> None)
+
+        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
+
+        let! narration, call =
+            narrate engine (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world) emit ct
+
+        let page =
+            { draft with
+                Narration = narration
+                Timings =
+                    Map
+                        [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                          "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          if writer.IsSome then
+                              "arc", arcSeconds
+                          "total", seconds total ] }
 
         emit (PageReady page)
         return page
@@ -335,19 +351,26 @@ let private closeStage
     let events = mechanics.Events @ resolverStep.Events @ closing
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
-/// The Narrator's request for the page.
+/// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
+/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
 let private narrationRequest
     (before: World)
     (after: World)
     (pages: Page list)
     (said: string)
-    (beat: string)
+    (resolution: Resolution)
     (allEvents: Event list)
     (play: RoundPlay option)
     =
+    let beat = resolution.Beat
+    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
+    let seen = PlayersView.seenOn pages allEvents writing after
+
     // The next round's start is the next page's business, not a fact of this one.
-    let facts = Slice.facts before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
-    let narratorSlice = Slice.stateSlice after pages
+    let facts =
+        Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+
+    let narratorSlice = Slice.playersSlice seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -450,7 +473,7 @@ let turn
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
-            narrate engine (narrationRequest before after pages said resolution.Beat allEvents play) emit ct
+            narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,

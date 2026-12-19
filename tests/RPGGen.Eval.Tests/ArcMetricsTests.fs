@@ -57,7 +57,7 @@ let private beat key turn what (routes: Route list) : Beat =
     { Key = BeatKey key
       Act = 1
       What = what
-      Lead = $"the lead to {key}"
+      Lead = $"the lead to {key} lies under the old quay"
       Turn = turn
       Needs = [ CastKey "k2" ]
       Routes = routes
@@ -153,7 +153,7 @@ let tests =
               Expect.equal marks.BeatsReached 1 "one beat"
               Expect.equal marks.CastDue 1 "Oriel was due"
               Expect.equal marks.CastBound 1 "and bound"
-              Expect.equal marks.NearMisses [ "p2: Oriel the Fence for Oriel" ] "the near miss"
+              Expect.equal marks.NearMisses [] "Oriel the Fence missed Oriel, but Oriel was bound on page 3 (#234)"
               Expect.equal marks.ArcLeaks [ 1 ] "the beat read out before it happened"
               Expect.equal (marks.PlacesJudged, marks.PlacesSafe) (1, 1) "judged"
               Expect.equal marks.SafePages 2 "pages 3 and 4"
@@ -195,6 +195,92 @@ let tests =
               let metrics = Metrics.ofStory pages 0 0
               Expect.equal metrics.InvariantViolations [] "no violation"
               Expect.equal metrics.Arc.CastBound 1 "bound"
+          }
+
+          test "an unreached beat's lead read out is no leak: leads are meant to be shown (#233)" {
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "Pip learns the lead to a2 lies under the old quay." [] [] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.ArcLeaks [] "a lead is not hidden"
+          }
+
+          test "revisions are the ArcRevised events, with no kept edit too; old runs' edits make inferred ones (#234)" {
+              let reword = ArcEdited(RewordBeat(BeatKey "a2", "the keeper sold the key twice"), FrontFilled 1)
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "a" [] [ ArcRevised(Drift 8, 1) ]
+                    page 2 "b" [] [ ArcRevised(FrontFilled 1, 2); reword; reword ]
+                    // As recorded before 68ed77d: edits with no ArcRevised.
+                    page 3 "c" [] [ reword ] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+
+              Expect.equal
+                  marks.Revisions
+                  [ "drift", 0; "front filled", 2; "front filled", 1 ]
+                  "a revision with no kept edit counts, with 0 edits"
+
+              Expect.equal marks.RevisionsInferred 1 "page 3's revision is inferred"
+          }
+
+          test "a push with the drift complication is a drift push; one without waited for its cast (#234)" {
+              let drifted =
+                  { DmNotebook.Empty with
+                      Pending = [ Complication(Some "the bell lies broken up in the guild foundry") ] }
+
+              let nudged =
+                  { DmNotebook.Empty with
+                      Pending = [ Complication(Some "the tide turns") ] }
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "a" [] [ BeatPushed(BeatKey "a2", 1) ]
+                    { page 2 "b" [] [ BeatPushed(BeatKey "a2", 2) ] with
+                        Plotted = Some nudged }
+                    { page 3 "c" [] [ BeatPushed(BeatKey "a1", 3) ] with
+                        Plotted = Some drifted } ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.Pushes 1 "page 3: the drift push names its beat"
+              Expect.equal marks.WaitPushes 2 "pages 1 and 2: a stall nudge's complication is not the push's"
+          }
+
+          test "near misses are cast entries never bound, each once, shown by the first miss (#234)" {
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "A woman steps out." [ CharacterCreated(person "Oriel the Fence") ] []
+                    page 2 "Another." [ CharacterCreated(person "Oriel Vane") ] []
+                    page 3 "And another." [ CharacterCreated(person "Oriel the Fence") ] [] ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.NearMisses [ "p1: Oriel the Fence for Oriel" ] "one entry, one miss"
+              Expect.equal (marks.CastDue, marks.CastBound) (1, 0) "due, never bound"
+          }
+
+          test
+              "a cast entry a revision replaced keeps its key: its earlier near miss counts unless the key is bound (#234 review)" {
+              let replace = ArcEdited(ReplaceCast(CastKey "k2", "Vane", "Vane moves stolen bells", None), Drift 8)
+
+              let pages bound =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "A woman steps out." [ CharacterCreated(person "Oriel the Fence") ] []
+                    page 2 "Time passes." [] [ ArcRevised(Drift 8, 2); replace ]
+                    page 3 "Vane nods." [ CharacterCreated(person "Vane") ] bound ]
+
+              let marks events = PlotMetrics.arcMarks (pages events) (Pacing.worldsOf (pages events))
+
+              Expect.equal
+                  (marks []).NearMisses
+                  [ "p1: Oriel the Fence for Oriel" ]
+                  "replaced and never bound: the miss on its old name stands"
+
+              Expect.equal
+                  (marks [ CastBound(CastKey "k2", Character(CharacterId "vane"), 3) ]).NearMisses
+                  []
+                  "bound under its new name: no miss"
           }
 
           test "a story with no arc counts nothing" {

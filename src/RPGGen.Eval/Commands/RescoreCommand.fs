@@ -90,12 +90,13 @@ let private printThreads (metrics: Metrics.StoryMetrics list) =
     let threads = Scorecard.threads metrics
 
     printfn
-        "  threads: opened %d, closed %d, callbacks %d (of %d turn pages), longest unlinked run %d"
+        "  threads: opened %d, closed %d, callbacks %d (of %d turn pages), longest unlinked run %d (outside safe places %d)"
         threads.ThreadsOpened
         threads.ThreadsClosed
         threads.Callbacks
         (metrics |> List.sumBy _.Pages)
         threads.LongestUnlinkedRun
+        threads.LongestUnlinkedOutsideSafe
 
 let private printArc (metrics: Metrics.StoryMetrics list) =
     let arc = Scorecard.arc metrics
@@ -185,7 +186,7 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
     let recreations = overall.Recreations
 
     printfn
-        "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; stalls %d (%d pages, %d stories), stuck pages %d, longest stuck run %d; written %s"
+        "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; stalls %d (%d pages, %d stories), stuck pages %d, longest stuck run %d (every turn page); pages in safe places %d, outside them stuck %d, stalls %d, longest run %d; written %s"
         runId
         overall.Stories
         overall.Pages
@@ -203,6 +204,10 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
         overall.StallStories
         overall.StuckPages.Hits
         overall.LongestStuckRun
+        overall.SafePageShare.Hits
+        overall.StuckOutsideSafe.Hits
+        overall.StallsOutsideSafe
+        overall.LongestStuckRunOutsideSafe
         output
 
     printXp metrics

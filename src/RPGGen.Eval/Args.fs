@@ -136,7 +136,7 @@ let commands =
           [ repeats; judged; scenarios; pages ]
           "[--repeats N] [--as NAME] [--scenarios a,b] [--pages 1]"
       spec [ "images"; "sheets" ] [ "<run or story folder>" ] [ judged ] "[--as NAME]"
-      spec [ "images"; "compare" ] [ "<base>[,<base>]"; "<new>" ] [ judged ] "[--as NAME]"
+      spec [ "images"; "compare" ] [ "<base>[,<base>...]"; "<new>" ] [ judged ] "[--as NAME]"
       spec
           [ "images"; "calibrate" ]
           [ "<run>" ]

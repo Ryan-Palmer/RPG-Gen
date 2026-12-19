@@ -449,6 +449,38 @@ let tests =
               Expect.contains result.Arc (BookClosed 2) "closed"
           }
 
+          test
+              "the Narrator sees no arc role and nothing the arc made that no words named; the Resolver's slice keeps them (#239)" {
+              let fake = fakeWriter [ spine ]
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+              let after = Evolve.ofPages pages
+              let full = Slice.stateSlice after pages
+              Expect.stringContains full "role-of-netta" "the Resolver's slice keeps the role"
+              Expect.stringContains full "Salt Ledger" "and the sited ledger"
+              let narrator = Slice.playersSlice (PlayersView.seen pages "" after) pages
+
+              for words in [ "role-of"; "Netta Crane"; "Salt Ledger" ] do
+                  Expect.isFalse (narrator.Contains words) $"the Narrator's slice holds no '{words}'"
+
+              // The beat (or summary, or shot) brings them in: the Narrator sees them, never the role.
+              let named = Slice.playersSlice (PlayersView.seen pages "Netta Crane lifts the Salt Ledger." after) pages
+
+              Expect.stringContains named "Netta Crane" "named by the page's words"
+              Expect.stringContains named "Salt Ledger" "the ledger too"
+              Expect.isFalse (named.Contains "role-of") "still no role"
+          }
+
+          test "the opening's storyteller sees the opening's people, not their role (#239)" {
+              let opening = openingPage ()
+              let opened = Evolve.fold Evolve.empty opening.Events
+              let slice = Slice.playersSlice (PlayersView.seen [ opening ] "Netta Crane" opened) []
+              Expect.stringContains slice "Netta Crane" "shown: the brief asks for the people here"
+              Expect.isFalse (slice.Contains "role-of") "no role"
+              let unnamed = Slice.playersSlice (PlayersView.seen [ opening ] "" opened) []
+              Expect.isFalse (unnamed.Contains "Netta Crane") "the opening names them, or nothing shows them"
+          }
+
           test "the players' prompts hold no arc: the state slice, and the note before anything is due" {
               let opened = Evolve.fold Evolve.empty (openingPage ()).Events
               let slice = Slice.stateSlice opened [ openingPage () ]

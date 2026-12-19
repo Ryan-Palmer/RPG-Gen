@@ -1,0 +1,222 @@
+[
+ {
+  "N": 1,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 2,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 2,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 8,
+  "Intent": "borderline",
+  "Beat": "borderline",
+  "Narration": "borderline",
+  "Note": "fenn: identify the specific type of illicit incense / tries to parse the magical residue"
+ },
+ {
+  "N": 3,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 14,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 4,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 20,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 5,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Page": 2,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 6,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Page": 8,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 7,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Page": 14,
+  "Intent": "no",
+  "Beat": "borderline",
+  "Narration": "borderline",
+  "Note": "Ysolde keeps a firm, steadying hand on Griz's shoulder (asked only to prepare/stand ready)"
+ },
+ {
+  "N": 8,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Page": 20,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 9,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 2,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 10,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 8,
+  "Intent": "borderline",
+  "Beat": "borderline",
+  "Narration": "borderline",
+  "Note": "Bram scans the treeline and sea, shield raised (one way of securing the area)"
+ },
+ {
+  "N": 11,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 14,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 12,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 20,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 13,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 2,
+  "Page": 2,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 14,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 2,
+  "Page": 9,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 15,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 2,
+  "Page": 15,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 16,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 2,
+  "Page": 21,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 17,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 3,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 18,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 9,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "no",
+  "Note": ""
+ },
+ {
+  "N": 19,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 18,
+  "Intent": "no",
+  "Beat": "no",
+  "Narration": "borderline",
+  "Note": "Hilde gripped her warhammer as the tremors intensified"
+ },
+ {
+  "N": 20,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 24,
+  "Intent": "borderline",
+  "Beat": "borderline",
+  "Narration": "borderline",
+  "Note": "prepares to smash the vibrating stone; Pip reached for the glinting metal"
+ }
+]

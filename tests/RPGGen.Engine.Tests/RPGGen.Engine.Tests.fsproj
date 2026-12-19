@@ -33,6 +33,7 @@
     <Compile Include="NotebookPromptTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
+    <Compile Include="NarratorViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="LegalityPromptTests.fs" />

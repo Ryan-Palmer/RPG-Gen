@@ -89,7 +89,7 @@ let private channelFor (classKey: string option) (use': FeatureUse) =
 /// dead; another creature for Bardic Inspiration and Divine Spark). Then the use is spent and code rolls the effect.
 /// A refused use draws no dice and changes nothing.
 let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<FeatureOutcome> =
-    validation {
+    result {
         let! user = findCharacter world request.User
         let feature, asked = featureOf request.Use
         let pool = Features.poolName feature |> Option.defaultValue ""
