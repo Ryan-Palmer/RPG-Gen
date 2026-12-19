@@ -541,9 +541,11 @@ type ArcMarks =
         /// Things a page made whose name shares a word with a due entry's name but not every word ("Oriel the
         /// Fence" for "Oriel"): bind misses, for the bind rate.
         NearMisses: string list
-        /// Beats the push brought to the party (`BeatPushed`: drift of twice `driftAfter`, or an opened beat that waited
-        /// `openWait` pages for its cast).
+        /// Beats the drift push brought to the party (`BeatPushed` at drift of twice `driftAfter`, #234).
         Pushes: int
+        /// Beats brought to the party because, opened, they waited `openWait` pages for their cast (`BeatPushed` with
+        /// no drift complication).
+        WaitPushes: int
         /// Each revision (`ArcRevised`, #234): its trigger's name and the edits kept, 0 when Core kept none.
         Revisions: (string * int) list
         /// Of them, revisions inferred from kept edits with no `ArcRevised` (runs built before 68ed77d): a lower bound,
@@ -622,7 +624,30 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
                     && not (Set.intersect words (StoryArc.nameWords entry.Name |> Set.ofList)).IsEmpty)
                 |> List.map (fun entry -> $"p{page.Number}: {name} for {entry.Name}")))
 
-    let pushes = count _.IsBeatPushed
+    // A push is a drift push (#234) when its page's notebook carries the complication that only the drift push adds
+    // (ArcStep.after: `Complication(Some beat.What)`); else the opened beat waited `openWait` pages for its cast.
+    // `BeatPushed` does not say which. The beat's text is read on the world before the page and after it (a revision
+    // on the same page may reword it).
+    let driftPush (page: Page, world: World, after: World) (key: BeatKey) =
+        let what (world: World) =
+            world.Arc
+            |> Option.bind (fun arc -> arc.Beats |> List.tryFind (fun beat -> beat.Key = key))
+            |> Option.map _.What
+
+        let pending = page.Plotted |> Option.map _.Pending |> Option.defaultValue []
+
+        [ what world; what after ]
+        |> List.choose id
+        |> List.exists (fun text -> pending |> List.contains (Complication(Some text)))
+
+    let pushed =
+        List.zip3 pages before worlds
+        |> List.collect (fun (page, world, after) ->
+            StoryArc.eventsOf page
+            |> List.choose (fun event ->
+                match event with
+                | BeatPushed(key, _) -> Some(driftPush (page, world, after) key)
+                | _ -> None))
 
     // Each page's revisions in event order (#234): an `ArcRevised` starts one, and the `ArcEdited` events after it with
     // its cause are its kept edits. Edits with no `ArcRevised` before them (runs built before 68ed77d, 18 Dec, which
@@ -675,7 +700,8 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
             |> List.length
         | None -> 0
       NearMisses = nearMisses
-      Pushes = pushes
+      Pushes = pushed |> List.filter id |> List.length
+      WaitPushes = pushed |> List.filter not |> List.length
       Revisions = revisions |> List.map (fun (cause, edits, _) -> revisionName cause, edits)
       RevisionsInferred = revisions |> List.filter (fun (_, _, inferred) -> inferred) |> List.length
       ThroughlineMidAct =

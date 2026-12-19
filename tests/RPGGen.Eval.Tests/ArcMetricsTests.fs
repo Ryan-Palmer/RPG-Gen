@@ -226,6 +226,28 @@ let tests =
               Expect.equal marks.RevisionsInferred 1 "page 3's revision is inferred"
           }
 
+          test "a push with the drift complication is a drift push; one without waited for its cast (#234)" {
+              let drifted =
+                  { DmNotebook.Empty with
+                      Pending = [ Complication(Some "the bell lies broken up in the guild foundry") ] }
+
+              let nudged =
+                  { DmNotebook.Empty with
+                      Pending = [ Complication(Some "the tide turns") ] }
+
+              let pages =
+                  [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place; ArcDrafted arc ] []
+                    page 1 "a" [] [ BeatPushed(BeatKey "a2", 1) ]
+                    { page 2 "b" [] [ BeatPushed(BeatKey "a2", 2) ] with
+                        Plotted = Some nudged }
+                    { page 3 "c" [] [ BeatPushed(BeatKey "a1", 3) ] with
+                        Plotted = Some drifted } ]
+
+              let marks = PlotMetrics.arcMarks pages (Pacing.worldsOf pages)
+              Expect.equal marks.Pushes 1 "page 3: the drift push names its beat"
+              Expect.equal marks.WaitPushes 2 "pages 1 and 2: a stall nudge's complication is not the push's"
+          }
+
           test "a story with no arc counts nothing" {
               let pages =
                   [ page 0 "" [ StoryBegan(Evolve.emptyBible, start); LocationCreated place ] []; page 1 "x" [] [] ]

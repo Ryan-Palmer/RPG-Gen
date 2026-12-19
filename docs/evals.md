@@ -593,7 +593,9 @@ notebook off has only quest threads.
 arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
 word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
-rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
+rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
+`Complication` naming the pushed beat, which only the drift push adds; #234, 19 Dec, before which the pushes of opened
+beats that waited `openWait` pages for their cast were counted too) and, apart, `WaitPushes`, revisions by
 trigger with their kept edits (mean edits is §11's distance; a revision is an `ArcRevised` event, so one whose edits
 Core refused all counts with 0 edits (#234, 19 Dec); runs built before 68ed77d recorded no `ArcRevised`, so there a
 revision is inferred from its kept edits and counted in `RevisionsInferred`, a lower bound), throughline rewordings outside an act break (0 by
