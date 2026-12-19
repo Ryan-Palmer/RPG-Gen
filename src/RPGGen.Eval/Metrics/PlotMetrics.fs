@@ -430,7 +430,19 @@ let private callbacks (pages: Page list) (worlds: World list) =
         | InContainer container -> opened.Items.TryFind container |> Option.exists kit
         | InLocation _ -> false
 
-    let inKit (item: Item) = opened.Items.TryFind item.Id |> Option.exists kit
+    let srdNames = Srd.prices |> List.map (fst >> Names.nameKey) |> Set.ofList
+
+    // The kit's ordinary things: its gear and arms. A treasure in it (an heirloom the plot may turn on) stays a thread
+    // unless its name is an SRD item's (#237 review).
+    let inKit (item: Item) =
+        opened.Items.TryFind item.Id
+        |> Option.exists (fun start ->
+            kit start
+            && match start.Kind with
+               | Gear
+               | Weapon _
+               | Armor _ -> true
+               | Treasure _ -> srdNames.Contains(Names.nameKey start.Name))
 
     // A weapon or armour found later is ordinary only under its plain SRD name ("Longsword"), not a name of its own
     // ("Moonblade", a longsword).

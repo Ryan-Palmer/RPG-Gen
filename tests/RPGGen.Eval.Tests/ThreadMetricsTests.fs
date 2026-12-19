@@ -127,8 +127,17 @@ let private found (name: string) (kind: ItemKind) : Item =
 
 /// Callbacks in a story that names `text` on page 0 and again on page 13, with `items` made after the opening (the
 /// compass party's kit: Bram's Longsword, Shield, Breastplate and Lantern; Mira's Rope, Dagger, Shortsword and tools).
-let private gearCallbacks (items: Item list) (text: string) =
-    let world = worldWith ()
+let private kitCallbacks (kit: Item list) (items: Item list) (text: string) =
+    // The opening with `kit` in Bram's hands too.
+    let world =
+        Evolve.fold
+            (worldWith ())
+            (kit
+             |> List.map (fun item ->
+                 ItemCreated
+                     { item with
+                         Holder = HeldBy(CharacterId "bram") }))
+
     let later = Evolve.fold world (items |> List.map ItemCreated)
 
     let pages =
@@ -137,6 +146,8 @@ let private gearCallbacks (items: Item list) (text: string) =
         @ [ page 13 $"Again the {text}." None [] ]
 
     (PlotMetrics.threadMarks pages (world :: List.replicate (pages.Length - 1) later)).Callbacks
+
+let private gearCallbacks (items: Item list) (text: string) = kitCallbacks [] items text
 
 [<Tests>]
 let callbackTests =
@@ -174,6 +185,13 @@ let callbackTests =
               Expect.equal (gearCallbacks [ found "Rope" Gear ] "rope") 0 "a second Rope: the kit's name"
               Expect.equal (gearCallbacks [ found "Torch" Gear ] "torch") 0 "an SRD gear name"
               Expect.equal (gearCallbacks [ found "Waterlogged Rope" Gear ] "waterlogged rope") 1 "a name of its own"
+          }
+
+          test "a treasure in the opening kit is a thread unless its name is an SRD item's (#237 review)" {
+              let heirloom = found "Grandmother's Locket" (Treasure 500)
+              Expect.equal (kitCallbacks [ heirloom ] [] "grandmother's locket") 1 "an heirloom the plot may turn on"
+              Expect.equal (kitCallbacks [ found "Mirror" (Treasure 500) ] [] "mirror") 0 "an SRD gear name"
+              Expect.equal (kitCallbacks [ found "Tinderbox" Gear ] [] "tinderbox") 0 "kit gear"
           } ]
 
 [<Tests>]
