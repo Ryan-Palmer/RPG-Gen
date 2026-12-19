@@ -97,15 +97,32 @@ let private falseRefusals (outcomes: JsonElement list) =
 /// The runs named on one side, comma-joined.
 let private names (joined: string) = joined.Split(',', StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
 
-/// Items right in a majority on one side and not the other, over items both sides have: (gained, lost).
+/// An item's standing on one side: right in more than half its repeats, wrong in more than half, or a tie (pooled runs
+/// with an even repeat count, 3/6), which is evidence neither way (#236).
+type private Standing =
+    | Right
+    | Wrong
+    | Tied
+
+let private standing (tally: Tally) =
+    if tally.Right * 2 > tally.Total then Right
+    elif tally.Right * 2 = tally.Total then Tied
+    else Wrong
+
+/// Over items both sides have: gained (wrong -> right), lost (right -> wrong) and tied (a tie on either side and a
+/// change), so a tie is never counted as LOST or GAINED.
 let private changesBetween (before: Map<string * string, Tally>) (after: Map<string * string, Tally>) =
     let both =
         before
         |> Map.toList
-        |> List.choose (fun (key, was) -> after.TryFind key |> Option.map (fun now -> key, majority was, majority now))
+        |> List.choose (fun (key, was) -> after.TryFind key |> Option.map (fun now -> key, standing was, standing now))
 
-    both |> List.filter (fun (_, was, now) -> now && not was) |> List.map (fun (key, _, _) -> key),
-    both |> List.filter (fun (_, was, now) -> was && not now) |> List.map (fun (key, _, _) -> key)
+    let where (pick: Standing * Standing -> bool) =
+        both |> List.filter (fun (_, was, now) -> pick (was, now)) |> List.map (fun (key, _, _) -> key)
+
+    where (fun (was, now) -> was = Wrong && now = Right),
+    where (fun (was, now) -> was = Right && now = Wrong),
+    where (fun (was, now) -> was <> now && (was = Tied || now = Tied))
 
 /// Each baseline run is compared on its own (docs/evals.md: accept only against **both** baselines, #236); the new
 /// side's runs are pooled per item and label.
@@ -164,10 +181,10 @@ let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: boo
         printfn $"  [{label}] {input}  {show baseTally} -> {show newTally}"
 
     for index, (_, tallies) in List.indexed baseTallies do
-        let gained, lost = changesBetween tallies newTallies
+        let gained, lost, tied = changesBetween tallies newTallies
         let against = if single then "" else $" vs {title index}"
 
-        for heading, changed in [ "GAINED", gained; "LOST", lost ] do
+        for heading, changed in [ "GAINED", gained; "LOST", lost; "TIED", tied ] do
             printfn $"\n{heading}{against} ({changed.Length}):"
 
             for key in changed do
@@ -179,15 +196,15 @@ let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: boo
 
         for first in 0 .. baseTallies.Length - 2 do
             for second in first + 1 .. baseTallies.Length - 1 do
-                let gained, lost = changesBetween (snd baseTallies[first]) (snd baseTallies[second])
+                let gained, lost, _ = changesBetween (snd baseTallies[first]) (snd baseTallies[second])
 
                 printfn
                     $"between {title first} and {title second}: +{gained.Length} -{lost.Length} ({gained.Length + lost.Length} items differ)"
 
     if all then
         let changedAgainst (tallies: Map<_, Tally>) =
-            let gained, lost = changesBetween tallies newTallies
-            Set.ofList (gained @ lost)
+            let gained, lost, tied = changesBetween tallies newTallies
+            Set.ofList (gained @ lost @ tied)
 
         let changed = baseTallies |> List.map (snd >> changedAgainst) |> Set.unionMany
 

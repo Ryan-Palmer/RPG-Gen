@@ -55,9 +55,9 @@ hold, against **both** baselines:
 4. On the confirmation set, no class worse by item than the parent commit, after its refuse items are
    refreshed (the 8 Dec object-words wording was chosen while reading them).
 
-**Known limit (#236 note, 19 Dec; not fixed):** pooled new runs with an even repeat count (two runs of 3) count a
-tie as wrong (3/6 is not a majority), so an item can show as LOST against a 3-repeat baseline, or a gain can be hidden,
-on no evidence either way. It never invents a GAINED. Read a 3/6 line as a tie, not a loss.
+**Ties (#236, 19 Dec):** pooled new runs with an even repeat count (two runs of 3) can tie (3/6). A change to or from a
+tie is listed as **TIED**, never as GAINED or LOST, so the counts the rule above reads hold only real changes; a TIED
+item is no evidence either way. The class table still counts only items right in a majority.
 
 **Amended 8 Dec, after the object-check result** (`20261208-114702-object-check` failed clause 1's no-roll half,
 which the parent already failed at 13/16, so no change aimed only at refusals could pass it). From now on, clause

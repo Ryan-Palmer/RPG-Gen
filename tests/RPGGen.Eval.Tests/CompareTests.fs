@@ -114,8 +114,9 @@ let tests =
 
               Expect.equal (row "refuse") [| "refuse"; "1/1"; "0/1" |] "refusal lost"
 
-              Expect.contains printed "GAINED (2):" "jump and climb"
-              Expect.contains printed "  [check] climb  1/2 -> 2/2" "climb gained"
+              Expect.contains printed "GAINED (1):" "jump; climb was a tie"
+              Expect.contains printed "TIED (1):" "climb's base 1/2 is a tie, no evidence (#236)"
+              Expect.contains printed "  [check] climb  1/2 -> 2/2" "climb's line"
               Expect.contains printed "  [no-roll] jump  0/1 -> 1/1" "jump gained"
               Expect.contains printed "LOST (1):" "teleport"
               Expect.contains printed "  [refuse] teleport  1/1 -> 0/1" "teleport lost"
@@ -193,6 +194,33 @@ let tests =
 
               Expect.contains printed "LOST vs base 1 (0):" "none lost"
               Expect.contains printed "between base 1 and base 2: +0 -1 (1 items differ)" "the baselines' spread"
+          }
+
+          test "a tie in pooled new runs (3/6) is TIED, never LOST or GAINED (#236)" {
+              let runsDir = Capture.tempFolder "compare-tie"
+
+              writeRun
+                  runsDir
+                  "20261201-100000-base"
+                  [ for _ in 1..3 do
+                        interpreter "climb" "check" true false
+                        interpreter "walk" "no-roll" false false ]
+
+              writeRun
+                  runsDir
+                  "20261201-100003-new-c"
+                  [ interpreter "climb" "check" true false
+                    interpreter "climb" "check" true false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" false false
+                    interpreter "climb" "check" true false ]
+
+              let _, out, _ = Capture.output (fun () -> Compare.run [ runsDir ] "base" "new-c" false)
+              let printed = lines out
+              Expect.contains printed "LOST (0):" "a 3/6 tie is not a loss"
+              Expect.contains printed "TIED (1):" "it is a tie"
+              Expect.contains printed "  [check] climb  3/3 -> 3/6" "the tied line"
           }
 
           test "--all keeps an item only one side has out of GAINED and LOST (#207)" {
