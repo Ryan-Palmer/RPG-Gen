@@ -115,6 +115,40 @@ let private worldWith () =
     let compass = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
     Evolve.fold Evolve.empty compass
 
+/// A thing made after the opening, where the party stands.
+let private found (name: string) (kind: ItemKind) : Item =
+    { Id = ItemId(name.ToLowerInvariant().Replace(' ', '-'))
+      Name = name
+      Kind = kind
+      Description = ""
+      Holder = InLocation((worldWith ()).PartyLocation)
+      Quantity = 1
+      Tags = Set.empty }
+
+/// Callbacks in a story that names `text` on page 0 and again on page 13, with `items` made after the opening (the
+/// compass party's kit: Bram's Longsword, Shield, Breastplate and Lantern; Mira's Rope, Dagger, Shortsword and tools).
+let private kitCallbacks (kit: Item list) (items: Item list) (text: string) =
+    // The opening with `kit` in Bram's hands too.
+    let world =
+        Evolve.fold
+            (worldWith ())
+            (kit
+             |> List.map (fun item ->
+                 ItemCreated
+                     { item with
+                         Holder = HeldBy(CharacterId "bram") }))
+
+    let later = Evolve.fold world (items |> List.map ItemCreated)
+
+    let pages =
+        [ page 0 $"Mira looks at the {text}." None [] ]
+        @ [ for number in 1..12 -> page number "Quiet rain falls." None [] ]
+        @ [ page 13 $"Again the {text}." None [] ]
+
+    (PlotMetrics.threadMarks pages (world :: List.replicate (pages.Length - 1) later)).Callbacks
+
+let private gearCallbacks (items: Item list) (text: string) = kitCallbacks [] items text
+
 [<Tests>]
 let callbackTests =
     testList
@@ -130,9 +164,36 @@ let callbackTests =
               let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length world)
               Expect.equal marks.Callbacks 1 "page 13 only"
 
-              let kept = pages |> List.map (fun p -> if p.Number = 10 then { p with Narration = place } else p)
+              let kept =
+                  pages |> List.map (fun page -> if page.Number = 10 then { page with Narration = place } else page)
+
               let marks = PlotMetrics.threadMarks kept (List.replicate kept.Length world)
               Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
+          }
+
+          test "ordinary gear is no callback: the opening's kit; a thing found later is (#237)" {
+              Expect.equal (gearCallbacks [] "rope") 0 "kit"
+              Expect.equal (gearCallbacks [] "lantern") 0 "kit"
+              Expect.equal (gearCallbacks [] "longsword") 0 "Bram's kit"
+              Expect.equal (gearCallbacks [ found "Silver Locket" Gear ] "silver locket") 1 "a thing found in the story"
+          }
+
+          test "a weapon found later is ordinary under its SRD name only: a named blade is a thread (#237 review)" {
+              Expect.equal (gearCallbacks [ found "Moonblade" (Weapon "longsword") ] "moonblade") 1 "its own name"
+              Expect.equal (gearCallbacks [ found "Warhammer" (Weapon "warhammer") ] "warhammer") 0 "the SRD name"
+          }
+
+          test "a kit or SRD name stays ordinary when a plain thing of that name is made later (#237 review)" {
+              Expect.equal (gearCallbacks [ found "Rope" Gear ] "rope") 0 "a second Rope: the kit's name"
+              Expect.equal (gearCallbacks [ found "Torch" Gear ] "torch") 0 "an SRD gear name"
+              Expect.equal (gearCallbacks [ found "Waterlogged Rope" Gear ] "waterlogged rope") 1 "a name of its own"
+          }
+
+          test "a treasure in the opening kit is a thread unless its name is an SRD item's (#237 review)" {
+              let heirloom = found "Grandmother's Locket" (Treasure 500)
+              Expect.equal (kitCallbacks [ heirloom ] [] "grandmother's locket") 1 "an heirloom the plot may turn on"
+              Expect.equal (kitCallbacks [ found "Mirror" (Treasure 500) ] [] "mirror") 0 "an SRD gear name"
+              Expect.equal (kitCallbacks [ found "Tinderbox" Gear ] [] "tinderbox") 0 "kit gear"
           } ]
 
 [<Tests>]
@@ -189,6 +250,7 @@ let skipTests =
               let worlds = List.replicate pages.Length Evolve.empty
               Expect.equal (PlotMetrics.threadMarks pages worlds).LongestUnlinkedRun 4 "every page counts"
 
-              let marks = PlotMetrics.threadMarksSkipping (fun p -> p.Narration = "rest") pages worlds
-              Expect.equal marks.LongestUnlinkedRun 2 "pages 1 and 4"
+              let marks = PlotMetrics.threadMarksWith (fun page -> page.Narration = "rest") pages worlds
+              Expect.equal marks.LongestUnlinkedRun 4 "#235: every page still counts in the run"
+              Expect.equal marks.LongestUnlinkedOutsideSafe 2 "outside safe places: pages 1 and 4"
           } ]

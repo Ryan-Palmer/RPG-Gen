@@ -149,4 +149,58 @@ let tests =
                       [ saved "lantern-road" "feature:rage" 1 true; saved "lantern-road" "feature:rage" 2 false ]
 
               Expect.equal flipped.UnstableItems 1 "one item whose answer changed"
+          }
+
+          test "an errored roll item is an error, not a missed roll (#237)" {
+              let item: Labelled.Item =
+                  { Fixture = "lantern-road"
+                    Input = "Mira sneaks past the guard."
+                    Label = "skill:Stealth" }
+
+              let answered: Labelled.Outcome =
+                  { Item = item
+                    Repeat = 1
+                    Actions = [ check (SkillCheck Stealth) ]
+                    Rolls = []
+                    Correct = true
+                    Seconds = 1.0
+                    Error = None }
+
+              let errored =
+                  { answered with
+                      Repeat = 2
+                      Actions = []
+                      Correct = false
+                      Error = Some "transport" }
+
+              let summary = Labelled.summarise [ answered; errored ]
+              Expect.equal (summary.MissedRoll.Hits, summary.MissedRoll.Of) (0, 1) "the answered item only"
+              Expect.equal summary.Errors 1 "the error is counted as one"
+          }
+
+          test "an errored item is in neither the false-roll nor the false-refusal denominator (#237 review)" {
+              let item: Labelled.Item =
+                  { Fixture = "lantern-road"
+                    Input = "Mira greets the guard."
+                    Label = "no-roll" }
+
+              let answered: Labelled.Outcome =
+                  { Item = item
+                    Repeat = 1
+                    Actions = [ act (NoRoll "greets") ]
+                    Rolls = []
+                    Correct = true
+                    Seconds = 1.0
+                    Error = None }
+
+              let errored =
+                  { answered with
+                      Repeat = 2
+                      Actions = []
+                      Correct = false
+                      Error = Some "transport" }
+
+              let summary = Labelled.summarise [ answered; errored ]
+              Expect.equal (summary.FalseRoll.Hits, summary.FalseRoll.Of) (0, 1) "the answered item only"
+              Expect.equal (summary.FalseRefusal.Hits, summary.FalseRefusal.Of) (0, 1) "the answered item only"
           } ]

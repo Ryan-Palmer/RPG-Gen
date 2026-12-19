@@ -27,8 +27,8 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `refuse` | an Impossible action, or the rules refused it |
 | `rest` | a TakeRest action |
 
-Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (roll/skill/attack items with no
-roll) and **false-roll rate** (no-roll items that rolled) separately, **false-refusal rate** (any non-refuse item refused by the Interpreter or the rules), errors, items whose answer changed between
+Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no
+roll) and **false-roll rate** (answered no-roll items that rolled) separately, **false-refusal rate** (any answered non-refuse item refused by the Interpreter or the rules; an item that errored is in none of the three, only under errors: #237, 19 Dec), errors, items whose answer changed between
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
@@ -235,8 +235,12 @@ Metrics:
 - `Stalls`, `StalledPages`, `StuckPages` and friends (#122): see "Stalled scenes" below. Information only.
 - Story-quality judge scores (#33), added to the scorecard by `judge-story`: see "Story-quality judge" below.
   Information only.
-- `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the state slice after
-  the page or the player's input. A cheap proxy for invented people and places.
+- `UnknownNames`: pages with capitalised words (not sentence-initial) found nowhere in the narrator's slice (the
+  state after the page, with its story so far over the pages before: #237, 19 Dec, before which the story so far was
+  left out) or the player's input, as a whole word (#237, 19 Dec: before, any substring counted, so "Ash" was known
+  from "splash" and a longer slice lowered the mark; a simple plural or singular in -s or -es is known, so "Kobold" is
+  known from "Kobolds"). A cheap proxy for invented people and places; capitalised
+  sound words ("Clang", "Thud") count too.
 - Latency p50 / p95 per stage and per page. `Repair` is the seconds of the repair call on the pages that ran one; a page with no repair has no reading, not 0 (#153: before, every page counted and the p50 was 0 unless over half were repaired).
 
 ### Latency (#34; a report, never a gate)
@@ -478,9 +482,14 @@ changes can be judged. Computed by code from the saved pages (`Metrics.stalls`):
   `RepetitionAcross`, same phrases and code) is at least **3%** (`Metrics.stallRepeat`).
 - **Stuck page:** all three. **Stall:** a run of at least **3** consecutive stuck turn pages
   (`Metrics.stallLength`); any page that is not stuck ends it.
-- **Safe places** (#211 §7, 17 Dec): a turn page that ends in a place judged safe is never a stuck page and neither
-  adds to a run nor breaks it; such pages are reported as `SafeStuckPages`. `LongestUnlinkedRun` skips them the
-  same way. Stories with no judged places (every run before #211) are unchanged.
+- **Safe places** (#211 §7, 17 Dec; reworked by #235, 19 Dec): the marks below count every turn page, so an arm
+  whose places are judged and an arm whose are not (every build before #211) are scored on the same pages, and a
+  place judge that calls more places safe cannot lower them (Goodhart). Beside them: `SafePageShare` (turn pages that
+  ended in a place judged safe), `SafeStuckPages` (stuck pages among them), and the outside-safe view of §7, where a
+  safe page is never stuck and neither adds to a run nor breaks it: `StuckOutsideSafe` (over the turn pages outside
+  safe places), `StallsOutsideSafe`, `LongestStuckRunOutsideSafe`. The outside-safe view moves with the judge as well
+  as with the stalls: compare arms on it only when both judged the same places, and read it with `SafePageShare`.
+  From 17 to 19 Dec `StuckPages`, the runs and `LongestUnlinkedRun` were the outside-safe view.
 - **Reported** (counts per story, pooled by summing): `StallSamePlace`, `StallNoNews`, `StallRepeated` (pages
   meeting each condition alone, so a reader can see which one gates), `StuckPages`, `Stalls` (runs), `StalledPages`
   (pages inside stalls), `LongestStuckRun` (the longest run of stuck pages, any length) and `StallStories`. Rates
@@ -574,7 +583,9 @@ notebook off has only quest threads.
   or stopped, a scene answered (a `SceneOver` note for its question), a quest ended (`QuestEnded`).
 - `Callbacks`: turn pages whose narration names a person, place or thing that was first named on a page at least
   **10 pages** earlier and is not named on any of the **5 pages** just before. The names are those of the story's last
-  world: its characters outside the party, its items and its places. A name is in a narration when every word of its
+  world: its characters outside the party, its items and its places. Ordinary gear is left out (#237, 19 Dec, before
+  which naming a rope or a torch again scored): the gear and arms of the kit the party holds
+  after the opening (with what is packed in it; a treasure in it, an heirloom the plot may turn on, counts unless its name is an SRD item's), and a weapon or armour piece found later under its plain SRD name ("Longsword"); one with a name of its own ("Moonblade") counts. A name equal (`Names.nameKey`) to a kit item's name or to an SRD item's name (`Srd.prices`) is never a callback, so a second plain "Rope" made later does not count. Gear found later under a name of its own counts ("Lit Torch", "Waterlogged Rope"). A name is in a narration when every word of its
   `Names.nameKey` (case, "the/a/an", numbers and order ignored) is among the narration's `Text.words`. Page distances
   count every page, round pages included; a page counts once however many names it calls back. A calm page that only
   repeats names scores 0; a page that brings an old name back after a gap scores 1.
@@ -583,22 +594,32 @@ notebook off has only quest threads.
   is earned, an open clock gains a step or is stopped, an open scene is answered (a new `SceneOver` note), or an open
   quest is noted or ended. The notebooks are compared page to page, so a thread opened on the page itself does not
   move on it. Per story; pooled by max. With the notebook off only quests can move, so the run is most of the story.
-  `threadMarksSkipping` takes a page predicate for pages that do not count: they neither extend nor break a run
-  (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not drift). The default skips none. The arc's
-  `PlaceJudged` safe places will supply it; no saved run has that data, so `rescore` counts every page.
+  Every turn page counts (#235, 19 Dec), so arms with and without judged places are scored on the same pages.
+  Beside it, `LongestUnlinkedOutsideSafe` skips the pages that ended in a place the arc's `PlaceJudged` called safe:
+  they neither extend nor break its run (Ryan, 17 Dec: idle pages in a safe place are the player's choice, not
+  drift). It moves with the place judge as well (see "Stalled scenes", Safe places).
 
 ### The story arc (#211; docs/design/story-arc.md §11; written 17 Dec, before any run with an arc; reported, the marks are §11's)
 
 `PlotMetrics.arcMarks`, from the arc events on the pages (`StoryArc.eventsOf`), all 0 in a story with no arc:
 arcs, acts ended and the turn pages at which each ended, beats reached, opened and lost, cast due (ever the aim's
 unbound route sites or needs) and of them bound, **near misses** (a made person, place or thing whose name shares a
-word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; the bind
-rate is bound / (bound + near misses)), pushes (turn pages on which drift reached twice `driftAfter`), revisions by
-trigger with their kept edits (mean edits is §11's distance), throughline rewordings outside an act break (0 by
+word that is not a stop word with a due entry's name, but not every word: "Oriel the Fence" for "Oriel"; counted per
+cast entry, once, and only for entries still unbound at the story's end, shown by the first miss; the bind rate
+`BindRate` is bound / (bound + near misses), both in entries. No revision removes an entry: `ReplaceCast` renames an
+unbound one under the same key, so a miss on its old name counts unless the key is bound in the end, under either
+name, and an entry a revision left no longer due still counts its misses from while it was due; #234, 19 Dec, before which a miss counted per page, thing
+and entry, and stayed after the entry was bound), pushes (turn pages on which drift reached twice `driftAfter`: a `BeatPushed` whose page's notebook holds the
+`Complication` naming the pushed beat, which only the drift push adds; #234, 19 Dec, before which the pushes of opened
+beats that waited `openWait` pages for their cast were counted too) and, apart, `WaitPushes`, revisions by
+trigger with their kept edits (mean edits is §11's distance; a revision is an `ArcRevised` event, so one whose edits
+Core refused all counts with 0 edits (#234, 19 Dec); runs built before 68ed77d recorded no `ArcRevised`, so there a
+revision is inferred from its kept edits and counted in `RevisionsInferred`, a lower bound), throughline rewordings outside an act break (0 by
 construction), places judged and safe, turn pages ending in a safe place, whether the book closed, and **ArcLeaks**
-(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event or lead, or an
+(§11 mark 8): turn pages whose narration shares a 5-word run (`leaks`) with an unreached beat's event, or an
 unbound cast entry's role, as the arc stood before the page; every hit is read by hand (a beat whose "next turn" line
-was given is expected to show).
+was given is expected to show). A beat's lead is not hidden (#233, 19 Dec): it is the clue the party is meant to find,
+so it is shown; until 19 Dec leads were counted, and #211 step 4's mark 8 read those hits by hand as no give-away.
 
 ### Sticky DCs (#135; written 10 Dec, before any run with them; descriptive, no pass mark)
 
