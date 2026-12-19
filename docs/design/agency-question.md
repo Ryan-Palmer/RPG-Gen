@@ -51,7 +51,7 @@ beat stops at the stair, and the narration takes the first step.
 Step 0, answer mass: at least 90% of asks on the tune set have YES+NO mass of at least 0.5 in both orders. Otherwise
 the wording changes on tune, in its own commit.
 
-Tune: the wording may change at most twice (change 1, 19 Dec: "go through the page deed by deed", after 232-tune: Narration recall 3 of 6), each change in its own commit, on the tune set only. Then confirm and
+Tune: the wording may change at most twice (change 1, 19 Dec: "go through the page deed by deed", after 232-tune: Narration recall 3 of 6; change 2, 19 Dec: the page first, then the player's words, after 232-tune-w1: Narration recall 3 of 6 again), each change in its own commit, on the tune set only. Then confirm and
 dev run once, with the wording frozen.
 
 Pass, each of Beat and Narration, on confirm:
