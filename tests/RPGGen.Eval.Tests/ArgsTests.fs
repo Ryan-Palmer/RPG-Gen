@@ -58,6 +58,7 @@ let documented =
       "exploits --repeats 3 --label 228-head-a"
       "exploits --set guards --check"
       "exploits --set blind --repeats 3 --label 245b-blind-new"
+      "exploits --set blind2 --check"
       "exploits --set guards --repeats 3 --label 245-guards-head-a"
       "run dev --seeds 3 --label base"
       "run dev --no-notebook"
