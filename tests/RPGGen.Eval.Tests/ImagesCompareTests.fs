@@ -1,4 +1,4 @@
-/// `images compare <base>[,<base>] <new>` (docs/evals.md § 3): passes gained and lost per class against each baseline,
+/// `images compare <base>[,<base>...] <new>` (docs/evals.md § 3): passes gained and lost per class against each baseline,
 /// the baselines' own difference, and the call. Also a run's name.
 module RPGGen.Eval.Tests.ImagesCompareTests
 
