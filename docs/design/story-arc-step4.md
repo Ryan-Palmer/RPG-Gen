@@ -87,23 +87,37 @@ On all pages, the judge puts new's Agency above both heads, which suggests mark 
 ## Rescored after the metric fixes (19 Dec; #233, #234, #235, #237)
 
 `rescore` of the ten runs above, offline (no model), before the fixes (v2 e2f597c) and after them (branch
-`claude/angry-edison-73af35`). The "before" column is e2f597c, not the 18 Dec scorecards: later commits had already
-moved some counts (pass-new leaks 8 -> 6, dev-new 14 -> 11, before any fix here).
+`claude/angry-edison-73af35`, after the coordinator's review fixes). The "before" column is e2f597c, not the 18 Dec
+scorecards: later commits had already moved some counts (pass-new leaks 8 -> 6, dev-new 14 -> 11, before any fix
+here).
+
+**Mark 3 is not blind.** Its definition (`Callbacks`) changed on 19 Dec, after these runs had been read and the mark
+called. The new verdict below is a reading under a definition chosen with the results in view, not a blind test.
 
 | Mark | Before | After | Verdict |
 |---|---|---|---|
 | 2 Threads closed / opened, long | head-a 50/68, head-b 24/42, new 43/64 | same | unchanged (inside the head noise) |
-| 3 Callbacks, long (#237: ordinary gear left out) | head-a 6, head-b 12 (gap 6), new 14 | head-a 2, head-b 5 (gap 3), new 9 | **changes: fails -> passes** (new is 4 above the higher head, more than the gap of 3) |
+| 3 Callbacks, long (#237: ordinary gear left out) | head-a 6, head-b 12 (gap 6), new 14 | head-a 2, head-b 5 (gap 3), new 9 | changes from fail to pass: new is 4 above the higher head, more than the gap of 3. Not blind (above) |
 | 5 Revisions, soak (#234) | 29 revisions, most 1.00 per 10 turn pages, mean edits 1.52 | same, and all 29 inferred (these builds recorded no `ArcRevised`) | unverifiable on the rate: a revision with no kept edit left no trace, so 1.00 is a lower bound at the mark's limit; mean edits 1.52 is an upper bound (a 0-edit revision lowers it), so that part holds |
 | 7 Stuck, passive (#235) | new 11 stuck, unlinked run 4 | same: pass-new judged no place safe | unchanged (passes against the offline-judged heads, 10 and 16) |
 | 8 Leaks (#233: leads are shown) | long 5, soak 21, passive 6, dev 11 pages | 3, 11, 2, 5 | unchanged (read by hand: no give-away); the dropped hits are the lead hits the hand read already cleared |
 
+**Mark 3, every changed callback read by hand** (old definition: every item's name; new: kit gear and arms, SRD-named
+arms and SRD item names left out). On the long runs the change adds no callback and drops 16 pages (head-a 4, head-b
+8 including one page that keeps another name, new 5). Each dropped one names the party's own kit: a mace, shield,
+breastplate, longsword, shortsword, warhammer or torch held in hand ("Bram swung his longsword through the murk"), and
+one is "shield" as a verb ("to shield his face"). None is a story thread coming back. On the other runs the change also
+adds none; it drops SRD names only (shield 23, longsword 7, breastplate 6, warhammer 5, shortsword 5, mace 3,
+halberd, torch, dagger, club, rope, light crossbow), and on 10 pages it keeps the page for another name ("Rusted
+Shield", "Salt-crusted Rope", "The Broken Gate"). Callbacks after the fix: soak head 39, new 50; passive head-a 1,
+head-b 2, new 2; dev head 4, new 7.
+
 Reported, not marks: drift pushes long 2 -> 0, soak 10 -> 3, passive 3 -> 0, dev 3 -> 0 (the rest are `WaitPushes`:
 2, 7, 3, 3; every push checked against drift recomputed on its page). Bind rate in cast entries: long 2/3, soak 3/8 ->
-3/5, passive 1/1, dev 5/6 -> 5/5. Stuck pages on every turn page (#235): soak-new 160 -> 183 and dev-new 10 -> 12,
-long-new 11 -> 13 (the pages in safe places now count; 113, 37 and 11 safe pages); heads unchanged. UnknownNames:
-long-head-a 0 -> 1, long-head-b 1 -> 2 (sound words "Clang", "Thud", "Each" no longer hidden inside longer words).
+3/5, passive 1/1, dev 5/6 -> 5/5. Stuck pages on every turn page (#235): soak-new 160 -> 183, dev-new 10 -> 12 and
+long-new 11 -> 13 (pages in safe places now count; 113, 37 and 11 safe pages); heads unchanged. UnknownNames:
+long-head-a 0 -> 1 ("Each"), long-head-b 1 -> 2 ("Thud"): capitalised words, not names.
 
-Mark 3 caveats: one run per arm and a gap from two head runs; marks 2 and 3 are partly met by construction (the
-plotter is asked for a callback, and the arc sites clue things that count as names); and the definition changed after
-these runs were read (filed by the 18 Dec audit). Mark 4 (blind, fails) and mark 6 (fails) are unchanged.
+Mark 3 caveats beyond blindness: one run per arm and a gap from two head runs; marks 2 and 3 are partly met by
+construction (the plotter is asked for a callback, and the arc sites clue things that count as names). Mark 4 (blind,
+fails) and mark 6 (fails) are unchanged.
