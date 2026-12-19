@@ -391,9 +391,12 @@ type QualityScore =
         ExpectedShare: Stats.Ratio
         /// Unanswered calls / calls (controls apart).
         Unanswered: Stats.Ratio
+        /// Pages left with no score (any repeat unanswered) / pages asked (#236).
+        Unscored: Stats.Ratio
         /// Answered calls whose quote is on the page.
         QuoteOnPage: Stats.Ratio
-        /// Unanswered at most 5% and, for a controlled quality, an answered control with ControlHigh at most 10%.
+        /// Unanswered calls and unscored pages each at most 5% and, for a controlled quality, an answered control with
+        /// ControlHigh at most 10%.
         Usable: bool
     }
 
@@ -482,7 +485,9 @@ let private controlOf (quality: EvalPrompts.Quality) (lines: Judged list) =
 
 let private scoreOf (control: ControlScore option) (quality: EvalPrompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
-    let pages = majorities ofQuality |> List.choose snd
+    let perPage = majorities ofQuality
+    let pages = perPage |> List.choose snd
+    let unscored = Stats.ratio (perPage |> List.filter (snd >> Option.isNone) |> List.length) perPage.Length
     let answered = ofQuality |> List.filter _.Score.IsSome
     let expected = answered |> List.choose _.Expected
     let unanswered = Stats.ratio (ofQuality.Length - answered.Length) ofQuality.Length
@@ -495,11 +500,13 @@ let private scoreOf (control: ControlScore option) (quality: EvalPrompts.Quality
       ExpectedMean = Stats.mean expected
       ExpectedShare = Stats.ratio expected.Length answered.Length
       Unanswered = unanswered
+      Unscored = unscored
       QuoteOnPage =
         Stats.ratio (answered |> List.filter (fun line -> line.QuoteOnPage = Some true) |> List.length) answered.Length
       Usable =
         not ofQuality.IsEmpty
         && unanswered.Rate <= maxUnanswered
+        && unscored.Rate <= maxUnanswered
         && (not (List.contains quality controlled)
             || control |> Option.exists (fun control -> control.High.Of > 0 && control.High.Rate <= maxControlHigh)) }
 
@@ -577,7 +584,7 @@ let readable (scores: StoryScores) =
     [ for quality in scores.Qualities do
           let counts = String.Join(" ", quality.Counts)
           let usable = if quality.Usable then "" else " NOT USABLE;"
-          $"{quality.Quality}:{usable} mean {quality.Mean:F2} over {quality.Pages} pages; low {Stats.format quality.Low}; 1-5 [{counts}]; unanswered {Stats.format quality.Unanswered}; quote on page {Stats.format quality.QuoteOnPage}; expected {quality.ExpectedMean:F2} ({Stats.format quality.ExpectedShare} with odds)"
+          $"{quality.Quality}:{usable} mean {quality.Mean:F2} over {quality.Pages} pages; low {Stats.format quality.Low}; 1-5 [{counts}]; unanswered {Stats.format quality.Unanswered}; unscored pages {Stats.format quality.Unscored}; quote on page {Stats.format quality.QuoteOnPage}; expected {quality.ExpectedMean:F2} ({Stats.format quality.ExpectedShare} with odds)"
       for control in scores.Controls do
           $"control {control.Quality}: high {Stats.format control.High}; gap {Stats.format control.Gap}; mean {control.Mean:F2}"
       $"Unanswered {Stats.format scores.Unanswered}"
@@ -776,6 +783,8 @@ let run
                                 {| Quality = quality.Quality
                                    Mean = quality.Mean
                                    Low = quality.Low
+                                   Unanswered = quality.Unanswered
+                                   Unscored = quality.Unscored
                                    Usable = quality.Usable |})
                            Controls =
                             scores.Controls

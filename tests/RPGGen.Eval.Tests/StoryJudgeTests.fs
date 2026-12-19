@@ -492,6 +492,37 @@ let tests =
               Expect.equal (majority []) None "no repeat"
           }
 
+          test "pages left unscored are counted, and gate Usable apart from unanswered calls (#236)" {
+              // 25 prose pages judged 3 times: one call unanswered of 75 (1.3%), but its page is unscored (4%).
+              // Two such pages: 2.7% of calls, 8% of pages: not usable.
+              let pages silentPages =
+                  [ for page in 1..25 do
+                        for repeat in 1..3 ->
+                            line
+                                repeat
+                                (item EvalPrompts.Prose false page)
+                                (if repeat = 2 && page <= silentPages then None else Some 4) ]
+
+              let prose lines =
+                  (score (fun _ -> "") lines).Qualities
+                  |> List.find (fun quality -> quality.Quality = EvalPrompts.Prose)
+
+              let one = prose (pages 1)
+              Expect.equal (one.Unanswered.Hits, one.Unanswered.Of) (1, 75) "one call"
+              Expect.equal (one.Unscored.Hits, one.Unscored.Of) (1, 25) "one page"
+              Expect.isTrue one.Usable "4% of pages"
+
+              let two = prose (pages 2)
+              Expect.isTrue (two.Unanswered.Rate <= maxUnanswered) "calls under 5%"
+              Expect.equal (two.Unscored.Hits, two.Unscored.Of) (2, 25) "two pages, 8%"
+              Expect.isFalse two.Usable "the page rate gates it"
+
+              Expect.stringContains
+                  (readable (score (fun _ -> "") (pages 2)) |> String.concat "\n")
+                  "unscored pages 8% (2/25"
+                  "reported"
+          }
+
           test "a controlled quality is not usable without an answered control (#236)" {
               let real page = line 1 (item EvalPrompts.Responsiveness false page) (Some 4)
 

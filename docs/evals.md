@@ -403,7 +403,8 @@ takes the lower middle of the two; judge such a run again rather than read it.
 - Per quality (`Coherence`, `Responsiveness`, `Agency`, `Prose`): `Mean` score over pages, `Low` (pages scoring
   2 or less, a Wilson ratio), the count of pages at each score 1 to 5, `ExpectedMean` and `ExpectedShare`; the same
   per scenario.
-- Per quality: `Unanswered` (unanswered calls / calls, controls apart) and `QuoteOnPage`: answered calls whose
+- Per quality: `Unanswered` (unanswered calls / calls, controls apart), `Unscored` (pages left with no score because a
+  repeat was unanswered / pages asked; #236) and `QuoteOnPage`: answered calls whose
   quote is on the page the judge was shown (lower-cased, letters, digits and single spaces only; a quote cut by an
   ellipsis passes when every part is on the page). A judge that does not read the page shows here.
 - `ControlHigh`, `ControlGap` and the control's mean, per controlled quality (above).
@@ -412,7 +413,7 @@ takes the lower middle of the two; judge such a run again rather than read it.
 - Descriptive: seconds per call (p50, p95), completion tokens per call (p50, max: a judge that thinks shows here),
   the longest prompt in characters.
 
-A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
+A quality's numbers are not used when its `Unanswered` or its `Unscored` is above 5%, and, for a controlled quality, when its
 `ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
 fails", and the other qualities stand. A controlled quality (Responsiveness, Coherence) is also not used without an
 answered control (#236, 19 Dec): when its controls all came back unanswered, or none could be built (a run with one
