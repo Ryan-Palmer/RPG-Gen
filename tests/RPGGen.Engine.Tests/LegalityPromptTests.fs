@@ -15,7 +15,7 @@ let private world =
 let private mira = CharacterId "mira"
 
 let private ask =
-    Legality.asked (Denials.ofPage world []) false world (ChangeGold(mira, 50000)) |> Option.get
+    Legality.asked (Denials.ofPage world []) false [] world (ChangeGold(mira, 50000)) |> Option.get
 
 let private call: Llm.CallRecord =
     { Agent = "legalcheck"

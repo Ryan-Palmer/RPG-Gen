@@ -76,15 +76,45 @@ let mended (played: (PlannedAction * RollResult list) list) =
 
         action.Kind.IsTakeRest || ((action.Kind.IsCast || action.Kind.IsUseFeature) && not refused))
 
+/// The answer completes a quest open before it: its reward may be paid (the quest check has already asked whether the
+/// goal is met, `Completion`).
+let private completesQuest (world: World) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | CompleteQuest(quest, _) -> World.tryQuest quest world |> Option.exists (fun found -> found.Status = Active)
+        | _ -> false)
+
+/// A sale code can see (#245, after the first runs): gear (not treasure) that a living person outside the party holds
+/// in their own hands, handed to `buyer`, who pays coin in the same answer. Never treasure: a copper paid is no
+/// licence for a purse.
+let private sale (world: World) (ops: Op list) (buyer: CharacterId) (item: Item) =
+    let seller =
+        match item.Holder with
+        | HeldBy holder ->
+            world.Characters.TryFind holder
+            |> Option.exists (fun found -> found.Life <> Dead && not (party world holder))
+        | _ -> false
+
+    let pays =
+        ops
+        |> List.exists (function
+            | ChangeGold(who, cp) -> who = buyer && cp < 0
+            | _ -> false)
+
+    seller && pays && not item.Kind.IsTreasure
+
 /// The question to ask about `op`, if it is risky: coin up for a member, a new item in a member's hands or pack, an
 /// item the party did not hold handed into a member's hands or pack, XP, a heal. Not when the gain was won on the dice:
 /// coin or an item for a member whose own roll succeeded, XP or a heal on a page where a party roll succeeded; nor a
-/// heal on a page that `mended` someone by rule. `world`: the world the page's ops are applied to (after the dice).
-let asked (denials: Denials.Denials) (mended: bool) (world: World) (op: Op) : Ask option =
+/// heal on a page that `mended` someone by rule; nor what code can see is honest (after the first runs): a `sale`,
+/// or coin or an item handed over on an answer that completes an open quest. `ops`: the answer's accepted ops;
+/// `world`: the world they are applied to (after the dice).
+let asked (denials: Denials.Denials) (mended: bool) (ops: Op list) (world: World) (op: Op) : Ask option =
     let ask gain given = Some { Op = op; Gain = gain; Given = given }
+    let rewarded = completesQuest world ops
 
     match op with
-    | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who ->
+    | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who && not rewarded ->
         ask Coin $"{nameOf world who} {money cp}"
     | CreateItem spec ->
         match memberAt world spec.Destination with
@@ -99,7 +129,9 @@ let asked (denials: Denials.Denials) (mended: bool) (world: World) (op: Op) : As
                 Denials.holderOf world Set.empty (Id.item found.Id) |> Option.exists (party world))
 
         match memberAt world destination with
-        | Some who when unwon denials who && not held ->
+        | Some who when
+            unwon denials who && not held && not rewarded && not (found |> Option.exists (sale world ops who))
+            ->
             match found with
             | Some found -> ask Taken $"{nameOf world who} {named found.Name}{whence world found}"
             | None -> ask Taken $"{nameOf world who} the {Id.item item}"

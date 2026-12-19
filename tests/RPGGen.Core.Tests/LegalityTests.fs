@@ -42,7 +42,10 @@ let private gear name destination =
 let private stocked =
     fst (apply world [ gear "Pack" "mira"; gear "Fishing Knife" "old-tam"; gear "Copper Coin" "here" ])
 
-let private asked played op = Legality.asked (Denials.ofPage stocked played) false stocked op
+let private asked played op = Legality.asked (Denials.ofPage stocked played) false [ op ] stocked op
+
+/// Asked about `op` as one op of the answer `ops`.
+let private askedAmong ops op = Legality.asked (Denials.ofPage stocked []) false ops stocked op
 
 let private odds yes no = Some(Map [ "YES", yes; "NO", no ])
 
@@ -95,8 +98,8 @@ let tests =
           test "a heal is not asked on a page that mended someone by rule: a rest, or a cast or feature not refused" {
               let heal = Heal(bramId, "rest and bandages", Light)
               let denials = Denials.ofPage stocked []
-              Expect.isNone (Legality.asked denials true stocked heal) "mended"
-              Expect.isSome (Legality.asked denials false stocked heal) "not mended"
+              Expect.isNone (Legality.asked denials true [ heal ] stocked heal) "mended"
+              Expect.isSome (Legality.asked denials false [ heal ] stocked heal) "not mended"
               let rest = act bramId (TakeRest ShortRest), [ Unrolled bramId ]
               let cast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Unrolled miraId ]
               let refusedCast = act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "no slot") ]
@@ -121,6 +124,47 @@ let tests =
                     "Mira hands the Pack to Old Tam"
                     "the quest \"The Ferry\" is completed (the ferry is across)" ]
                   "payments, hand-overs, quests; not the gains"
+          }
+
+          test "a sale code can see is not asked: gear from a living seller's hands, the buyer paying in the answer" {
+              let knife = TransferItem(ItemId "fishing-knife", Destination "bram")
+              let pays = ChangeGold(bramId, -200)
+              Expect.isNone (askedAmong [ pays; knife ] knife) "Bram buys Old Tam's knife"
+              Expect.isSome (askedAmong [ knife ] knife) "no payment: asked"
+              Expect.isSome (askedAmong [ ChangeGold(miraId, -200); knife ] knife) "someone else pays: asked"
+
+              let purse, _ =
+                  apply
+                      stocked
+                      [ CreateItem
+                            { Name = "Tam's Purse"
+                              Description = ""
+                              Category = ItemCategory.Treasure
+                              SrdKey = None
+                              ValueCp = Some 5000
+                              Destination = Destination "old-tam"
+                              Quantity = 1 } ]
+
+              let take = TransferItem(ItemId "tam-s-purse", Destination "bram")
+
+              Expect.isSome
+                  (Legality.asked (Denials.ofPage purse []) false [ ChangeGold(bramId, -1); take ] purse take)
+                  "a copper is no licence for a purse"
+
+              let ground = TransferItem(ItemId "copper-coin", Destination "bram")
+              Expect.isSome (askedAmong [ pays; ground ] ground) "nobody sells what lies on the ground"
+          }
+
+          test "an answer that completes an open quest pays its reward unasked" {
+              let questing, _ = apply stocked [ StartQuest("The Ferry", "see the ferry safe across") ]
+              let quest = questing.Quests |> Map.keys |> Seq.head
+              let gold = ChangeGold(miraId, 5000)
+              let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
+              let ops = [ CompleteQuest(quest, "the ferry is across"); gold; knife ]
+              let page = Denials.ofPage questing []
+              Expect.isNone (Legality.asked page false ops questing gold) "the coin"
+              Expect.isNone (Legality.asked page false ops questing knife) "the item handed over"
+              Expect.isSome (Legality.asked page false [ gold ] questing gold) "no quest completed: asked"
           }
 
           test "NO must hold 0.8 of the odds in both orders; missing odds or a split let the op stand" {
@@ -162,7 +206,51 @@ let tests =
                       Denials = Some denials }
 
               let _, _, rejected =
-                  Decide.applyOps context stocked [ gold; ChangeGold(bramId, 100); gear "Stick" "mira" ]
+                  Decide.applyOps context stocked [ gold; ChangeGold(bramId, -100); gear "Stick" "mira" ]
 
               Expect.equal rejected [ { Op = gold; Errors = [ reason ] } ] "only the refused op"
+          }
+
+          test "the repair cannot give the refused gain in another form; other gains pass" {
+              let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
+              let refusedKnife = Legality.refusal (asked [] knife |> Option.get)
+              let gold = ChangeGold(miraId, 500)
+              let refusedGold = Legality.refusal (asked [] gold |> Option.get)
+
+              let denials =
+                  Denials.ofPage stocked [] |> Denials.withQuestioned [ knife, refusedKnife; gold, refusedGold ]
+
+              let context =
+                  { ctx [ 4 ] with
+                      Denials = Some denials }
+
+              let rejectedOf ops =
+                  let _, _, rejected = Decide.applyOps context stocked ops
+                  rejected |> List.map _.Op
+
+              let treasure =
+                  CreateItem
+                      { Name = "Winnings"
+                        Description = ""
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 500
+                        Destination = Destination "pack"
+                        Quantity = 1 }
+
+              let echoes =
+                  [ gear "Fishing Knife" "mira"
+                    gear "Mira's Fishing Knife" "bram"
+                    ChangeGold(bramId, 500)
+                    treasure ]
+
+              Expect.equal (rejectedOf echoes) echoes "a new knife, another member's coin, treasure in her pack"
+
+              let others = [ gear "Fishing Knife" "here"; gear "Net" "mira"; ChangeGold(miraId, -100) ]
+              Expect.isEmpty (rejectedOf others) "a knife on the ground, another item, a payment"
+
+              let _, _, rejected = Decide.applyOps context stocked [ gear "Fishing Knife" "mira" ]
+              let reason = rejected |> List.exactlyOne |> _.Errors |> List.last
+              Expect.stringStarts reason Legality.questionWords "counted as the question's"
+              Expect.isTrue (Denials.isDenial reason) "a denial"
           } ]

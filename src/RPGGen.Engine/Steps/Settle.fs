@@ -269,7 +269,7 @@ let askLegality
     ct
     =
     task {
-        let asks = ops |> List.choose (Legality.asked denials mended world)
+        let asks = ops |> List.choose (Legality.asked denials mended ops world)
 
         if asks.IsEmpty then
             return [], [], []
