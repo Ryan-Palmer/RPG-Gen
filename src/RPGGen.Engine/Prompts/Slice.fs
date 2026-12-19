@@ -26,7 +26,8 @@ let private conditions (character: Character) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
-let private itemLine (world: World) (owner: Character option) (item: Item) =
+/// `shows`: which things a line may name (every thing, or the players' view's, #239).
+let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character option) (item: Item) =
     let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
     let quantity = if item.Quantity > 1 then $" x{item.Quantity}" else ""
 
@@ -39,7 +40,7 @@ let private itemLine (world: World) (owner: Character option) (item: Item) =
 
     let inside =
         world.Items.Values
-        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id)
+        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id && shows content.Id)
         |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
         |> Seq.toList
 
@@ -49,7 +50,7 @@ let private itemLine (world: World) (owner: Character option) (item: Item) =
 
 let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
-let private sheet (world: World) (character: Character) =
+let private sheet (shows: ItemId -> bool) (world: World) (character: Character) =
     let classLevel =
         character.Class
         |> Option.bind Srd.tryClass
@@ -61,7 +62,7 @@ let private sheet (world: World) (character: Character) =
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter live
-        |> List.map (itemLine world (Some character))
+        |> List.map (itemLine shows world (Some character))
 
     let skills =
         character.SkillProficiencies
@@ -73,11 +74,18 @@ let private sheet (world: World) (character: Character) =
   Looks: {character.Visual}. Now: {character.Description}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
-let private npcLine (world: World) (character: Character) =
-    let held = World.itemsHeldBy character.Id world |> List.filter live |> List.map _.Name
-    let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
+/// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
+/// arc's secret role, #238).
+let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
+    let held =
+        World.itemsHeldBy character.Id world
+        |> List.filter (fun item -> live item && shows item.Id)
+        |> List.map _.Name
 
-    $"- {character.Name} [{Id.character character.Id}]: {character.Concept}; {character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
+    let concept = if concept then $"{character.Concept}; " else ""
+
+    $"- {character.Name} [{Id.character character.Id}]: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -106,20 +114,37 @@ let storySoFar (pages: Page list) : string list =
               "SINCE THEN (one line per page):"
               yield! lines since ]
 
-/// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
-/// (storySoFar) over `pages`, the pages before the one being written.
-let stateSlice (world: World) (pages: Page list) =
+/// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
+let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
+    let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
+
+    let showsItem id = seen |> Option.forall (fun seen -> PlayersView.showsItem seen id)
+
+    let showsPlace id = seen |> Option.forall (fun seen -> not (seen.Unknown.Contains id))
+
+    let showsExit (way: Exit) = seen.IsNone || (not (way.Tags.Contains "hidden") && showsPlace way.To)
+
+    let concept (character: Character) =
+        seen |> Option.forall (fun seen -> not (seen.ArcMade.Contains(EntityRef.Character character.Id)))
+
     let bible = world.Bible
     let here = world.Locations[world.PartyLocation]
-    let others = World.present world |> List.filter (fun character -> character.Kind = NonPlayer)
-    let loose = World.itemsAt here.Id world |> List.filter live
+
+    let others =
+        World.present world
+        |> List.filter (fun character -> character.Kind = NonPlayer && showsCharacter character.Id)
+
+    let loose = World.itemsAt here.Id world |> List.filter (fun item -> live item && showsItem item.Id)
 
     let elsewhere =
-        world.Locations.Values |> Seq.filter (fun location -> location.Id <> here.Id) |> Seq.toList
+        world.Locations.Values
+        |> Seq.filter (fun location -> location.Id <> here.Id && showsPlace location.Id)
+        |> Seq.toList
 
     let peopleAt (location: Location) =
         world.Characters.Values
-        |> Seq.filter (fun character -> character.Location = location.Id && character.Kind = NonPlayer)
+        |> Seq.filter (fun character ->
+            character.Location = location.Id && character.Kind = NonPlayer && showsCharacter character.Id)
         |> Seq.map (fun character -> $"{character.Name} [{Id.character character.Id}]")
         |> Seq.toList
 
@@ -146,18 +171,18 @@ let stateSlice (world: World) (pages: Page list) =
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
       yield "PARTY:"
-      for id in world.Party -> sheet world world.Characters[id]
+      for id in world.Party -> sheet showsItem world world.Characters[id]
       yield ""
       yield $"HERE: {here.Name} [{Id.location here.Id}]{tags here.Tags}. {here.Description}"
-      for way in here.Exits ->
+      for way in here.Exits |> List.filter showsExit ->
           let destination = world.Locations.TryFind way.To |> Option.map _.Name |> Option.defaultValue "?"
           $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}"
       if not others.IsEmpty then
           yield "  People and creatures here:"
-          for character in others -> "  " + npcLine world character
+          for character in others -> "  " + npcLine showsItem (concept character) world character
       if not loose.IsEmpty then
           yield "  Things here:"
-          for item in loose -> $"  - {itemLine world None item}"
+          for item in loose -> $"  - {itemLine showsItem world None item}"
       yield!
           section
               "OTHER KNOWN PLACES:"
@@ -172,6 +197,15 @@ let stateSlice (world: World) (pages: Page list) =
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
+
+/// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
+/// (storySoFar) over `pages`, the pages before the one being written.
+let stateSlice (world: World) (pages: Page list) = slice None world pages
+
+/// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
+/// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
+/// arc-made person's Concept, which is the arc's secret role.
+let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
@@ -326,3 +360,50 @@ let facts (before: World) (after: World) (events: Event list) =
               $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
     |> List.distinct
+
+/// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
+/// that names a place they do not know (`PlayersView.seen`).
+let private shownEvent (seen: PlayersView.Seen) (event: Event) =
+    let person = PlayersView.showsCharacter seen
+    let thing = PlayersView.showsItem seen
+    let place id = not (seen.Unknown.Contains id)
+
+    let holder =
+        function
+        | InLocation location -> place location
+        | HeldBy character -> person character
+        | InContainer container -> thing container
+
+    match event with
+    | CharacterCreated character -> person character.Id
+    | ItemCreated item -> thing item.Id
+    | LocationCreated location -> place location.Id
+    | ExitAdded(from, way) -> place from && place way.To && not (way.Tags.Contains "hidden")
+    | CharacterMoved(who, toward) -> person who && place toward
+    | ItemTransferred(item, toward) -> thing item && holder toward
+    | ItemDestroyed(item, _) -> thing item
+    | DescriptionUpdated(EntityRef.Character id, _) -> person id
+    | DescriptionUpdated(EntityRef.Item id, _) -> thing id
+    | DescriptionUpdated(EntityRef.Location id, _) -> place id
+    | Damaged(who, _, _, _, _)
+    | Healed(who, _, _)
+    | LifeChanged(who, _)
+    | ConditionAdded(who, _, _)
+    | ConditionRemoved(who, _)
+    | ExhaustionSet(who, _)
+    | AttitudeChanged(who, _)
+    | LevelGained(who, _, _)
+    | Equipped(who, _)
+    | GoldChanged(who, _)
+    | CombatantLeft(who, _)
+    | ZoneChanged(who, _)
+    | DeathSaveRolled(who, _)
+    | FeatureStarted(who, _)
+    | FeatureEnded(who, _, _)
+    | ResourceSet(who, _, _) -> person who
+    | CombatantJoined combatant -> person combatant.Id
+    | _ -> true
+
+/// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
+let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
+    facts before after (events |> List.filter (shownEvent seen))
