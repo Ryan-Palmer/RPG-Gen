@@ -164,7 +164,9 @@ let callbackTests =
               let marks = PlotMetrics.threadMarks pages (List.replicate pages.Length world)
               Expect.equal marks.Callbacks 1 "page 13 only"
 
-              let kept = pages |> List.map (fun p -> if p.Number = 10 then { p with Narration = place } else p)
+              let kept =
+                  pages |> List.map (fun page -> if page.Number = 10 then { page with Narration = place } else page)
+
               let marks = PlotMetrics.threadMarks kept (List.replicate kept.Length world)
               Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
           }
@@ -248,7 +250,7 @@ let skipTests =
               let worlds = List.replicate pages.Length Evolve.empty
               Expect.equal (PlotMetrics.threadMarks pages worlds).LongestUnlinkedRun 4 "every page counts"
 
-              let marks = PlotMetrics.threadMarksWith (fun p -> p.Narration = "rest") pages worlds
+              let marks = PlotMetrics.threadMarksWith (fun page -> page.Narration = "rest") pages worlds
               Expect.equal marks.LongestUnlinkedRun 4 "#235: every page still counts in the run"
               Expect.equal marks.LongestUnlinkedOutsideSafe 2 "outside safe places: pages 1 and 4"
           } ]
