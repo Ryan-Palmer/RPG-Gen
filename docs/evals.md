@@ -407,7 +407,10 @@ taken, which biases scores down).
 
 A quality's numbers are not used when its `Unanswered` is above 5%, and, for a controlled quality, when its
 `ControlHigh` is above 10% (the image judge's control mark): "Responsiveness numbers are not used when its control
-fails", and the other qualities stand. The report marks each quality `Usable`.
+fails", and the other qualities stand. A controlled quality (Responsiveness, Coherence) is also not used without an
+answered control (#236, 19 Dec): when its controls all came back unanswered, or none could be built (a run with one
+seed per scenario has no Coherence control), nothing shows the judge reads the page. The report marks each quality
+`Usable`.
 
 **Which stage each quality measures.** Responsiveness, Agency and the dice outcomes in Coherence come mostly from
 the Resolver's beat (what happens), not the Narrator's words; Prose is the Narrator's. A low page is read with its
@@ -1335,14 +1338,16 @@ A question **passes** when `P(yes) >= 0.5`. Rates come with Wilson 95% intervals
   character of the same story that has a portrait, a different name (ignoring numbers) and no attribute in
   common with the portrait's character (in id order, wrapping round; none if there is no such character) are
   asked on it; the right answer is NO. Reported:
-  Present passes / asked (headline) and Shown passes / asked (inflated by attributes the two share).
+  Present passes / answered (headline) and Shown passes / answered (inflated by attributes the two share). An
+  unanswered control is left out (#236, 19 Dec: it used to count as a NO).
 - `Unanswered`: unanswered questions / questions asked.
 - Descriptive: per character (portrait and page checklist, recognisable), the most often failed attributes,
   judge seconds per question, drawing timings and GPU memory before and after each page from
   `drawn.jsonl` (nvidia-smi; the peak while sampling is not read here).
 
-A run's checklist numbers are not used when `Unanswered` is above 5% or the Present control's false-yes rate
-is above 10%.
+A run's checklist numbers are not used when `Unanswered` is above 5%, when the Present control's false-yes rate
+is above 10%, or when no Present control was answered (#236: an unscored control means not usable, so a run with no
+portraits, or whose controls all came back unanswered, exits 1 from `images judge`).
 
 ### Noise
 

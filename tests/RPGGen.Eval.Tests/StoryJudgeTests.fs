@@ -485,6 +485,33 @@ let tests =
                   "the low page, never a control"
           }
 
+          test "a controlled quality is not usable without an answered control (#236)" {
+              let real page = line 1 (item EvalPrompts.Responsiveness false page) (Some 4)
+
+              let usable lines =
+                  (score (fun _ -> "") lines).Qualities
+                  |> List.find (fun quality -> quality.Quality = EvalPrompts.Responsiveness)
+                  |> _.Usable
+
+              Expect.isTrue
+                  (usable [ real 1; real 2; line 1 (item EvalPrompts.Responsiveness true 1) (Some 1) ])
+                  "an answered, low control"
+
+              Expect.isFalse
+                  (usable [ real 1; real 2; line 1 (item EvalPrompts.Responsiveness true 1) None ])
+                  "its control came back unanswered"
+
+              Expect.isFalse (usable [ real 1; real 2 ]) "no control was built"
+
+              let prose = [ line 1 (item EvalPrompts.Prose false 1) (Some 4) ]
+
+              Expect.isTrue
+                  ((score (fun _ -> "") prose).Qualities
+                   |> List.find (fun quality -> quality.Quality = EvalPrompts.Prose))
+                      .Usable
+                  "prose has no control by design"
+          }
+
           test "the guard wants Qwen alone, with enough context" {
               let loaded models = Ok models
               Expect.equal (ModelGuard.alone judgeModel 8192 (loaded [ judgeModel, 8192 ])) (Ok()) "alone"

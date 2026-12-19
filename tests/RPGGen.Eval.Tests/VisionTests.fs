@@ -192,6 +192,25 @@ let tests =
               Expect.isFalse (score lenient).Usable "the control says yes"
           }
 
+          test "an unscored control means not usable, and is no NO in the false-yes rate (#236)" {
+              // Forty more answered questions, so two unanswered stay under the 5% mark.
+              let padded = sample @ [ for index in 1..40 -> shownOnPortrait $"c{index}" "hat", yes ]
+
+              Expect.isTrue (score padded).Usable "answered controls: usable"
+
+              let silentControls =
+                  padded |> List.map (fun (question, answer) -> question, (if question.Control then none else answer))
+
+              let metrics = score silentControls
+              Expect.equal (metrics.Unanswered.Hits, metrics.Unanswered.Of) (2, 60) "only the two controls unanswered"
+              Expect.equal metrics.JudgeFalseYesPresent.Of 0 "no answered Present control"
+              Expect.isFalse metrics.Usable "no control answered"
+
+              let noControls = padded |> List.filter (fun (question, _) -> not question.Control)
+              Expect.isFalse (score noControls).Usable "no control asked"
+              Expect.isFalse (score []).Usable "nothing asked"
+          }
+
           test "the majority over repeats" {
               Expect.equal (majority [ yes; no; yes ]).P (Some 0.9) "two of three"
 

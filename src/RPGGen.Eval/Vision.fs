@@ -431,7 +431,7 @@ type ImageMetrics =
         JudgeFalseYesPresent: Stats.Ratio
         JudgeFalseYesShown: Stats.Ratio
         Unanswered: Stats.Ratio
-        /// Unanswered at most 5% and the Present control's false yes at most 10% (docs/evals.md).
+        /// Unanswered at most 5%, and the Present control answered at least once with false yes at most 10% (docs/evals.md).
         Usable: bool
     }
 
@@ -495,7 +495,10 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
         |> List.filter (fun (question, _) ->
             portraitPasses.Contains(question.Story, question.Character, question.Attribute))
 
-    let controls kind = answers |> List.filter (fun (question, _) -> question.Control && question.Kind = kind)
+    // Answered controls only: an unanswered control is no evidence, not an honest NO (#236).
+    let controls kind =
+        answers
+        |> List.filter (fun (question, answer) -> question.Control && question.Kind = kind && not (unanswered answer))
 
     let unansweredRate = ratioOf (snd >> unanswered) answers
     let falseYesPresent = ratioOf (snd >> passes) (controls Present)
@@ -515,8 +518,10 @@ let score (answers: (Question * Answer) list) : ImageMetrics =
       JudgeFalseYesShown = ratioOf (snd >> passes) (controls Shown)
       Unanswered = unansweredRate
       Usable =
-        (unansweredRate.Of = 0 || unansweredRate.Rate <= 0.05)
-        && (falseYesPresent.Of = 0 || falseYesPresent.Rate <= 0.10) }
+        unansweredRate.Of > 0
+        && unansweredRate.Rate <= 0.05
+        && falseYesPresent.Of > 0
+        && falseYesPresent.Rate <= 0.10 }
 
 /// Per character: portrait checklist, page checklist and recognisable slots.
 let characters (answers: (Question * Answer) list) =

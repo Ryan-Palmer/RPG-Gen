@@ -368,6 +368,11 @@ let maxUnanswered = 0.05
 
 let maxControlHigh = 0.10
 
+/// The qualities `items` builds a control for (docs/evals.md "Controls"). Such a quality is not usable without an
+/// answered control, whether its controls came back unanswered or none could be built (one seed: no Coherence
+/// control): an unscored control is no evidence the judge reads the page (#236).
+let controlled = [ EvalPrompts.Responsiveness; EvalPrompts.Coherence ]
+
 type QualityScore =
     {
         Quality: EvalPrompts.Quality
@@ -384,7 +389,7 @@ type QualityScore =
         Unanswered: Stats.Ratio
         /// Answered calls whose quote is on the page.
         QuoteOnPage: Stats.Ratio
-        /// Unanswered at most 5% and, with a control, ControlHigh at most 10%.
+        /// Unanswered at most 5% and, for a controlled quality, an answered control with ControlHigh at most 10%.
         Usable: bool
     }
 
@@ -491,7 +496,8 @@ let private scoreOf (control: ControlScore option) (quality: EvalPrompts.Quality
       Usable =
         not ofQuality.IsEmpty
         && unanswered.Rate <= maxUnanswered
-        && control |> Option.forall (fun control -> control.High.Of > 0 && control.High.Rate <= maxControlHigh) }
+        && (not (List.contains quality controlled)
+            || control |> Option.exists (fun control -> control.High.Of > 0 && control.High.Rate <= maxControlHigh)) }
 
 let private noiseOf (quality: EvalPrompts.Quality) (lines: Judged list) =
     let ofQuality = lines |> List.filter (fun line -> line.Item.Quality = quality && not line.Item.Control)
