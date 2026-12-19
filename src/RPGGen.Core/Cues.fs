@@ -8,18 +8,6 @@ let wholeWords (words: string list) =
     let alternatives = String.concat "|" words
     Regex(@"\b(" + alternatives + @")\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
-/// Words that say a person's sex (Illustrate.lead, #112; the look writer, #243).
-let sexWords =
-    Regex(@"\b(woman|man|girl|boy|female|male|lady)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
-/// FLUX draws anyway.
-let kindWords =
-    Regex(
-        @"\b(half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarven|dwarf|elven|elf|gnome|orc|goblin|kobold)\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
 /// Words that can mark an object as someone's own, or say who holds it (the object check's copy call).
 let ownership =
     wholeWords

@@ -208,6 +208,16 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
+let private sexWords =
+    Regex(@"\b(woman|man|girl|boy|female|male|lady)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
+/// FLUX draws anyway.
+let private kindWords =
+    Regex(
+        @"\b(half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarven|dwarf|elven|elf|gnome|orc|goblin|kobold)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 /// The first match in the character's `Visual`, else in their `Concept`.
 let private firstIn (words: Regex) (character: Character) =
@@ -223,14 +233,14 @@ let lead (character: Character) =
     let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
 
     let kind =
-        firstIn Cues.kindWords character
+        firstIn kindWords character
         |> Option.map (function
             | "dwarven" -> "dwarf"
             | "elven" -> "elf"
             | word -> word)
 
     let sex =
-        firstIn Cues.sexWords character
+        firstIn sexWords character
         |> Option.map (function
             | "female"
             | "lady" -> "woman"

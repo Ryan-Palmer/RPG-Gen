@@ -268,11 +268,17 @@ let playOne
                         |> Option.iter (fun problem ->
                             log $"  {scenario.Name} s{seed} p{last.Number} NO PLOT: {problem}")
 
+                        // The looks (#243) on their own line, never as a plot step's failure.
+                        step.LookProblems
+                        |> List.iter (fun problem -> log $"  {scenario.Name} s{seed} p{last.Number} LOOK: {problem}")
+
+                        let arced = step.Arc @ step.Looks
+
                         return
                             List.rev (
                                 { last with
                                     Plotted = step.Notebook |> Option.orElse last.Plotted
-                                    Arced = (if step.Arc.IsEmpty then last.Arced else Some step.Arc)
+                                    Arced = (if arced.IsEmpty then last.Arced else Some arced)
                                     Timings = last.Timings.Add("plot", seconds) }
                                 :: earlier
                             )

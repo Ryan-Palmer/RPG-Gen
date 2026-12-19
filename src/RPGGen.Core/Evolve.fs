@@ -319,6 +319,7 @@ let evolve (world: World) (event: Event) : World =
                     Visual = visual
                     Description = description })
         | Quest _ -> world
+    | LookRefused _ -> world
     | NotebookUpdated notebook -> { world with Notebook = notebook }
     | FightBegan combat -> { world with Combat = Some combat }
     | RoundBegan round -> world |> updateCombat (fun combat -> { combat with Round = round })

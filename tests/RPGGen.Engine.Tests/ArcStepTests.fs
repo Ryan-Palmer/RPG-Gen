@@ -532,87 +532,172 @@ let private person (world: World) name = world.Characters.Values |> Seq.find (fu
 
 let private thing (world: World) name = world.Items.Values |> Seq.find (fun item -> item.Name = name)
 
+/// The pages with the step's results on the last one, as the store merges them (its looks after its arc's events).
+let private recordedWithLooks (result: PlotStep.PlotStep) (pages: Page list) =
+    recorded
+        { result with
+            Arc = result.Arc @ result.Looks }
+        pages
+
+/// The opening and its plot step (no looks: nothing is named yet), then a turn page whose words name Netta and the
+/// ledger.
+let private namingPages (calls: PlotStep.Plotter) (opening: Page) =
+    let opened = recorded (step { calls with Looks = None } [ opening ]) [ opening ]
+
+    opened
+    @ [ { blank 1 with
+            Input = "We look around."
+            Narration = "Netta Crane, gaunt and grey-haired, holds out the Salt Ledger." } ]
+
 [<Tests>]
 let lookTests =
     testList
         "revealed look step"
-        [ test "the plot step gives what the arc made a look written for it, never telling the writer the role (#243)" {
+        [ test "once a page names them, what the arc made gets a look written for it, never told the role (#243)" {
               let fake = fakeWriter [ spine ]
               let prompts = ConcurrentQueue<string>()
               let look = "a gaunt figure in a sea-grey cloak"
               let calls = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok look))
               let opening = openingPage ()
-              let result = step calls [ opening ]
-              Expect.isNone result.Problem "no problem"
-              let pages = recorded result [ opening ]
-              let after = Evolve.ofPages pages
+              let first = step calls [ opening ]
+              Expect.isEmpty first.Looks "no page names anyone yet: nothing is written blind"
+              Expect.isEmpty (List.ofSeq prompts) "and the writer is not asked"
+
+              let pages = namingPages calls opening
+              let result = step calls pages
+              Expect.isEmpty result.LookProblems "no problem"
+              let after = Evolve.ofPages (recordedWithLooks result pages)
               let netta = person after "Netta Crane"
               let ledger = thing after "Salt Ledger"
-              Expect.equal netta.Visual look "Netta, made on the opening page, is drawn from her look"
+              Expect.equal netta.Visual look "Netta is drawn from her look"
               Expect.equal netta.Description look "and described by it"
               Expect.equal netta.Concept "role-of-netta" "her role stays on the DM's side"
-              Expect.equal ledger.Description look "the ledger, sited in the same step, has its look too"
-
-              Expect.contains result.Arc (LookWritten(EntityRef.Character netta.Id, look, look)) "with the arc's events"
-              Expect.isEmpty (PlayersView.plain pages after) "nothing the arc made is plain now"
-              Expect.isNonEmpty (List.ofSeq prompts) "the writer was asked"
+              Expect.equal ledger.Description look "the ledger has its look too"
+              Expect.contains result.Looks (LookWritten(EntityRef.Character netta.Id, look, look)) "a look event"
+              Expect.isFalse (result.Arc |> List.exists _.IsLookWritten) "kept apart from the arc's events"
 
               for prompt in prompts do
                   for secret in [ "role-of"; "throughline-secret-words"; "lead-to"; "situation-at-the-opening" ] do
                       Expect.isFalse (prompt.Contains secret) $"the writer is never told '{secret}'"
 
-              Expect.isTrue (prompts |> Seq.exists (fun prompt -> prompt.Contains "THE PERSON: Netta Crane")) "Netta's"
+              let nettaPrompt = prompts |> Seq.find (fun prompt -> prompt.Contains "THE PERSON: Netta Crane")
+              Expect.stringContains nettaPrompt "gaunt and grey-haired" "from the words that named her"
 
               Expect.isTrue
                   (prompts |> Seq.exists (fun prompt -> prompt.Contains "THE THING: Salt Ledger"))
                   "the ledger's"
 
-              // Still hidden until a page names her (#238): no players' prompt holds her or the look (Netta's and the
-              // ledger's); once named, the Narrator sees her look.
-              Expect.contains (PlayersView.unrevealed pages "" after) (EntityRef.Character netta.Id) "still unnamed"
-              let seen = PlayersView.seen pages "" after
-              let unnamed = Slice.playersSlice seen pages
-              Expect.isFalse (unnamed.Contains look) "the Narrator's slice holds no look before a page names them"
-              Expect.isFalse (unnamed.Contains "Netta Crane") "nor her name"
-              let facts = Slice.playersFacts seen Evolve.empty after (Evolve.pageEvents (List.last pages))
-
-              for fact in facts do
-                  Expect.isFalse (fact.Contains look) $"no fact holds the look: '{fact}'"
-
               let named = Slice.playersSlice (PlayersView.seen pages "Netta Crane waits." after) pages
-              Expect.stringContains named look "the Narrator sees her look once a page names her"
+              Expect.stringContains named look "the Narrator sees her look"
           }
 
-          test "a writer that fails keeps the plain look; the next step asks again, with the words that named her" {
+          test "the writer never reads a disguise or an aim: the role's and the wants' words stay the DM's (#243)" {
+              let disguised =
+                  { spine with
+                      Cast =
+                          spine.Cast
+                          |> List.map (fun entry ->
+                              if entry.Name = "Netta Crane" then
+                                  { entry with
+                                      Role = "a goblin spy posing as a halfling net-mender"
+                                      Wants = "to see the elf queen dead" }
+                              else
+                                  entry) }
+
+              let fake = fakeWriter [ disguised ]
+              let prompts = ConcurrentQueue<string>()
+
+              let calls =
+                  plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+
+              let pages = namingPages calls (openingFrom disguised)
+              step calls pages |> ignore
+              Expect.isNonEmpty (List.ofSeq prompts) "asked"
+
+              for prompt in prompts do
+                  for secret in [ "goblin"; "halfling"; "spy"; "elf"; "queen" ] do
+                      Expect.isFalse (prompt.Contains secret) $"never '{secret}'"
+          }
+
+          test "a refusal is recorded and logged as a look's, not the plotter's; the next step asks again" {
               let fake = fakeWriter [ spine ]
               let prompts = ConcurrentQueue<string>()
               let failing = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Error "away"))
-              let opening = openingPage ()
-              let first = step failing [ opening ]
-              let problem = Expect.wantSome first.Problem "a problem"
-              Expect.stringContains problem "the look of Netta Crane: away" "logged"
-              let pages = recorded first [ opening ]
-              let plain = person (Evolve.ofPages pages) "Netta Crane"
-              Expect.equal plain.Visual PlayersView.publicLook "the plain look stays"
+              let pages = namingPages failing (openingPage ())
+              let first = step failing pages
+              Expect.isNone first.Problem "not the plotter's problem"
+              Expect.contains first.LookProblems "the look of Netta Crane: away" "the look's"
+              let netta = person (Evolve.ofPages pages) "Netta Crane"
+              Expect.contains first.Looks (LookRefused(EntityRef.Character netta.Id, "away")) "recorded"
+              let stored = recordedWithLooks first pages
+              Expect.equal (person (Evolve.ofPages stored) "Netta Crane").Visual PlayersView.publicLook "plain still"
 
               let look = "a gaunt woman, grey hair tied back with net-cord"
               let working = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok look))
 
-              let page =
-                  { blank 1 with
-                      Input = "We look around."
-                      Narration = "Netta Crane, gaunt and grey-haired, mends a net." }
+              let next =
+                  stored
+                  @ [ { blank 2 with
+                          Input = "We wait."
+                          Narration = "Rain." } ]
 
-              prompts.Clear()
-              let second = step working (pages @ [ page ])
-              let after = Evolve.ofPages (recorded second (pages @ [ page ]))
+              let second = step working next
+              let after = Evolve.ofPages (recordedWithLooks second next)
               Expect.equal (person after "Netta Crane").Visual look "written at the next step"
+          }
 
-              let asked = prompts |> Seq.find (fun prompt -> prompt.Contains "Netta Crane")
-              Expect.stringContains asked "gaunt and grey-haired, mends a net" "from the words that named her"
-              Expect.isTrue (asked.IndexOf "THE PERSON" < asked.IndexOf "THE STORY'S WORDS") "her words follow her name"
-              let first = prompts |> Seq.head
-              Expect.stringContains first "Netta Crane" "what the players know is written first"
+          test "looks alone are no notebook change: a step that only wrote looks leaves Notebook None (#243)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let pages = namingPages calls (openingPage ())
+              // The step once without looks, to learn what it records of its own.
+              let without = step calls pages
+              let stored = recorded without pages
+
+              let next =
+                  stored
+                  @ [ { blank 2 with
+                          Input = "We wait."
+                          Narration = "Netta Crane nods." } ]
+
+              let plain = step calls next
+
+              let withLooks' =
+                  step (calls |> withLooks (lookWriter (ConcurrentQueue()) (fun _ -> Ok "a gaunt figure"))) next
+
+              Expect.isNonEmpty withLooks'.Looks "looks written"
+              Expect.equal withLooks'.Notebook plain.Notebook "the notebook is as it is without them"
+              Expect.equal withLooks'.Arc plain.Arc "and the arc's events"
+          }
+
+          test "no looks after a round page (#243)" {
+              let fake = fakeWriter [ spine ]
+              let prompts = ConcurrentQueue<string>()
+
+              let calls =
+                  plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+
+              let pages = namingPages calls (openingPage ())
+
+              let round =
+                  (List.truncate 1 pages)
+                  @ [ { (List.last pages) with
+                          Round = Some 1 } ]
+
+              let result = step calls round
+              Expect.isEmpty result.Looks "none"
+              Expect.isEmpty (List.ofSeq prompts) "the writer is not asked"
+          }
+
+          test "a writer that does not answer within the looks' deadline is a refusal (#243)" {
+              let fake = fakeWriter [ spine ]
+              let pages = namingPages (plotter (fun _ -> false) fake) (openingPage ())
+              let never: LookStep.Writer = fun _ _ -> TaskCompletionSource<_>().Task
+              use limit = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
+              let looks = run (LookStep.write never pages limit.Token)
+              Expect.isNonEmpty looks.Events "something recorded"
+              Expect.isTrue (looks.Events |> List.forall _.IsLookRefused) "every one a refusal"
+              Expect.stringContains (List.head looks.Problems) "no look within the deadline" "said so"
           }
 
           test "a look with a word of the secret role is refused; the plain look stays (#243)" {
@@ -631,15 +716,17 @@ let lookTests =
               let prompts = ConcurrentQueue<string>()
 
               let answer (prompt: string) =
-                  if prompt.Contains "Salt Ledger" then Ok "a tally book swollen with bribes" else Ok "a gaunt figure"
+                  if prompt.Contains "THE THING: Salt Ledger" then
+                      Ok "a tally book swollen with bribes"
+                  else
+                      Ok "a gaunt figure"
 
               let calls = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts answer)
-              let opening = openingFrom secretLedger
-              let result = step calls [ opening ]
-              let problem = Expect.wantSome result.Problem "refused"
-              Expect.stringContains problem "the look of Salt Ledger" "the ledger's look"
+              let pages = namingPages calls (openingFrom secretLedger)
+              let result = step calls pages
+              let problem = result.LookProblems |> List.find (fun problem -> problem.Contains "Salt Ledger")
               Expect.stringContains problem "bribes" "names the word"
-              let after = Evolve.ofPages (recorded result [ opening ])
+              let after = Evolve.ofPages (recordedWithLooks result pages)
               Expect.equal (thing after "Salt Ledger").Description "Salt Ledger" "the plain look stays"
               Expect.equal (person after "Netta Crane").Visual "a gaunt figure" "Netta's is kept"
 
@@ -647,28 +734,32 @@ let lookTests =
                   Expect.isFalse (prompt.Contains "smuggler") "the writer is never told the role"
           }
 
-          test "a look written after the page that made her is a new portrait; the page's picture keeps its own (#243)" {
+          test
+              "a look written in page N's step is a new portrait; a redraw of page N uses it, the first draw did not (#243)" {
               let fake = fakeWriter [ spine ]
               let look = "a gaunt figure in a sea-grey cloak"
 
               let calls =
                   plotter (fun _ -> false) fake |> withLooks (lookWriter (ConcurrentQueue()) (fun _ -> Ok look))
 
-              let opening = openingPage ()
-              let pages = recorded (step calls [ opening ]) [ opening ]
+              let opening =
+                  { openingPage () with
+                      Narration = "Netta Crane mends a net." }
+
+              let pages = recordedWithLooks (step calls [ opening ]) [ opening ]
               let netta = person (Evolve.ofPages pages) "Netta Crane"
               let looks = (Portraits.looksOf pages)[netta.Id]
 
               Expect.equal
                   (looks |> List.map (fun drawn -> drawn.Page, drawn.Text))
                   [ 0, PlayersView.publicLook; 0, look ]
-                  "two looks on page 0: the plain one its picture saw, then hers"
+                  "two looks on page 0: the plain one page 0's first picture was drawn with, then the step's"
 
               let paths = (Portraits.paths pages)[netta.Id]
               Expect.equal paths.Head (Portraits.original netta.Id) "the plain look's portrait"
               Expect.notEqual paths[1] paths.Head "hers is a portrait of its own, never the plain one on disk"
               let path, latest = (Portraits.at pages 0)[netta.Id]
-              Expect.equal path paths[1] "later pictures sit her look's portrait"
+              Expect.equal path paths[1] "a redraw of page 0 (and every later picture) sits the look from page 0's step"
 
               Expect.stringContains
                   (Illustrate.portraitPrompt "ink" (Portraits.drawn latest netta))

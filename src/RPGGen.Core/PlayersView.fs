@@ -264,58 +264,86 @@ let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (f
 let publicLook = "an ordinary-looking person in everyday clothes"
 
 /// Does the arc-made entity still wear the plain look it was made with (ArcStep's creation, #238): a person's `Visual`
-/// is `publicLook`, a place's `Visual` its name, a thing's `Description` its name. A thing destroyed is left as it is.
+/// is `publicLook`, a place's `Visual` its name, a thing's `Description` its name.
 let private wearsPlain (world: World) (entity: EntityRef) =
     match entity with
     | EntityRef.Character id ->
         world.Characters.TryFind id |> Option.exists (fun character -> character.Visual = publicLook)
     | EntityRef.Location id ->
         world.Locations.TryFind id |> Option.exists (fun location -> location.Visual = location.Name)
-    | EntityRef.Item id ->
-        world.Items.TryFind id
-        |> Option.exists (fun item -> item.Description = item.Name && not (item.Tags.Contains "destroyed"))
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = item.Name)
     | EntityRef.Quest _ -> false
+
+/// Gone from the story: a person dead, a thing destroyed. Nobody needs their look.
+let private gone (world: World) (entity: EntityRef) =
+    match entity with
+    | EntityRef.Character id -> world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead)
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.exists (fun item -> item.Tags.Contains "destroyed")
+    | _ -> false
 
 /// The most looks one plot step writes.
 let looksPerStep = 4
 
-/// What the arc made that still wears its plain look (#243), at most `looksPerStep`: what the players know already
-/// first (not `unrevealed`), then in the order it was made. Its look is written as soon as it is made, so a page that
-/// names it later can describe it; one the players met before it had a look (the opening's people, a call that failed)
-/// is written at the next plot step.
+/// How often the writer is asked for one look before Core builds it (`lookJobs`).
+let lookAttempts = 3
+
+/// The writer's refusals so far for each entity (LookRefused).
+let private refusals (pages: Page list) =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.choose (fun event ->
+        match event with
+        | LookRefused(target, _) -> Some target
+        | _ -> None)
+    |> List.countBy id
+    |> Map.ofList
+
+/// What needs its look written (#243): what the arc made that still wears its plain look and that a page has named
+/// (not `unrevealed`: what #243 asks, and the look then has the page's words to keep to), not dead or destroyed. The
+/// fewest refusals first, then in the order made, so a few that keep failing never hold the rest back.
 let plain (pages: Page list) (world: World) : EntityRef list =
     let unknown = unrevealed pages "" world
+    let refused = refusals pages
 
     arcMade pages
     |> List.map fst
     |> List.distinct
-    |> List.filter (wearsPlain world)
-    |> List.sortBy unknown.Contains
-    |> List.truncate looksPerStep
+    |> List.filter (fun entity -> wearsPlain world entity && not (gone world entity) && not (unknown.Contains entity))
+    |> List.sortBy (fun entity -> refused.TryFind entity |> Option.defaultValue 0)
 
 /// The page words kept for a look: the newest pages that name it.
 let lookPages = 2
 
-/// What the look writer may read about an arc-made entity (#243): only what the players may know. Its kind ("person",
-/// "place" or "thing"), its name, a person's `Plainly`, and the words of the newest `lookPages` pages that name it (none
-/// while no page has). Never its role: the writer cannot leak what it is never told.
+/// What the look writer may read about an arc-made entity (#243): only what the players have read. Its kind, its name,
+/// and the words of the newest `lookPages` pages that name it. Never its role: the writer cannot leak what it is never
+/// told, and nothing is guessed from it.
 type LookAsk =
-    {
-        Kind: string
-        Name: string
-        /// What anyone sees of a person at a glance, read from their secret lines: their sex and their people
-        /// (Cues.sexWords, Cues.kindWords), as the portrait's lead reads them from the Concept anyway (Illustrate.lead).
-        /// Told to the writer, so its look agrees with the role, and never refused as the role's words.
-        Plainly: string list
-        Words: string list
-    }
+    { Kind: CastKind
+      Name: string
+      Words: string list }
 
 let private kindAndName (world: World) (entity: EntityRef) =
     match entity with
-    | EntityRef.Character id -> world.Characters.TryFind id |> Option.map (fun character -> "person", character.Name)
-    | EntityRef.Location id -> world.Locations.TryFind id |> Option.map (fun location -> "place", location.Name)
-    | EntityRef.Item id -> world.Items.TryFind id |> Option.map (fun item -> "thing", item.Name)
+    | EntityRef.Character id -> world.Characters.TryFind id |> Option.map (fun character -> CastPerson, character.Name)
+    | EntityRef.Location id -> world.Locations.TryFind id |> Option.map (fun location -> CastPlace, location.Name)
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.map (fun item -> CastThing, item.Name)
     | EntityRef.Quest _ -> None
+
+/// The look writer's `LookAsk` for an entity, None if it is not in the world.
+let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk option =
+    kindAndName world entity
+    |> Option.map (fun (kind, name) ->
+        let words =
+            pages
+            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
+            |> List.filter (String.IsNullOrWhiteSpace >> not)
+            |> List.rev
+            |> List.truncate lookPages
+            |> List.rev
+
+        { Kind = kind
+          Name = name
+          Words = words })
 
 /// The secret lines about an entity: the roles and aims of the cast entries bound to it, and a person's Concept (the
 /// arc writes the role there, #238).
@@ -334,81 +362,156 @@ let private secretsOf (world: World) (entity: EntityRef) =
 
     cast @ concept
 
-/// A person's sex and people, the first of each in their secret lines (`LookAsk.Plainly`).
-let private plainly (world: World) (entity: EntityRef) =
-    match entity with
-    | EntityRef.Character _ ->
-        let secrets = secretsOf world entity
+/// Common words of five letters or more that say nothing of a role.
+let private stopwords =
+    set
+        [ "about"
+          "above"
+          "after"
+          "again"
+          "against"
+          "along"
+          "among"
+          "around"
+          "because"
+          "before"
+          "behind"
+          "below"
+          "beneath"
+          "beside"
+          "besides"
+          "between"
+          "beyond"
+          "could"
+          "every"
+          "their"
+          "theirs"
+          "there"
+          "these"
+          "those"
+          "through"
+          "under"
+          "until"
+          "where"
+          "which"
+          "while"
+          "whose"
+          "would"
+          "should"
+          "other"
+          "another"
+          "being"
+          "still"
+          "something"
+          "someone"
+          "within"
+          "without"
+          "toward"
+          "towards"
+          "himself"
+          "herself"
+          "itself"
+          "themselves"
+          "never"
+          "always"
+          "often"
+          "since"
+          "though"
+          "although" ]
 
-        [ Cues.sexWords; Cues.kindWords ]
-        |> List.choose (fun words ->
-            secrets
-            |> List.tryPick (fun text ->
-                let found = words.Match text
-                if found.Success then Some(found.Value.ToLowerInvariant()) else None))
-    | _ -> []
+/// A word's stem, for comparing forms of one word: the first of these endings is cut while four letters stay
+/// ("smuggled", "smuggler" and "smuggling" are all "smuggl"; "forge" and "forges" are "forg"; "lighthouse" is never
+/// "light").
+let private stem (word: string) =
+    [ "ings"; "ing"; "ers"; "er"; "ed"; "es"; "s"; "ly"; "e" ]
+    |> List.tryFind (fun ending -> word.EndsWith ending && word.Length - ending.Length >= 4)
+    |> Option.map (fun ending -> word.Substring(0, word.Length - ending.Length))
+    |> Option.defaultValue word
 
-/// The look writer's `LookAsk` for an entity, None if it is not in the world.
-let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk option =
-    kindAndName world entity
-    |> Option.map (fun (kind, name) ->
-        let words =
-            pages
-            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
-            |> List.filter (String.IsNullOrWhiteSpace >> not)
-            |> List.rev
-            |> List.truncate lookPages
-            |> List.rev
+/// The stems of a text's words that may tell something: five letters or more, not a stopword.
+let private telling (text: string) =
+    Cues.words text
+    |> Set.filter (fun word -> word.Length >= 5 && not (stopwords.Contains word))
+    |> Set.map stem
 
-        { Kind = kind
-          Name = name
-          Plainly = plainly world entity
-          Words = words })
+/// The words of the secret lines a look may not use (#243): the telling stems they share with the look, unless the
+/// players have read them (`known`: the name and the pages' words).
+let private leaks (secrets: string list) (known: string list) (look: string) : string list =
+    let knownStems = known |> List.map telling |> Set.unionMany
+    let secretStems = secrets |> List.map telling |> Set.unionMany
 
-/// The words of a secret line a look may not use (#243): words of five letters or more (a word or one that begins with
-/// it, so "smugglers" is "smuggler"), unless the players have read them or may see them (`known`: the name, the pages'
-/// words and a person's `Plainly`).
-let leaks (secrets: string list) (known: string list) (look: string) : string list =
-    let knownWords = known |> List.map Cues.words |> Set.unionMany
-    let lookWords = Cues.words look
+    Cues.words look
+    |> Set.filter (fun word ->
+        let stemmed = stem word
 
-    let close (secret: string) (word: string) = word.Length >= 5 && (word.StartsWith secret || secret.StartsWith word)
-
-    secrets
-    |> List.map Cues.words
-    |> Set.unionMany
-    |> Set.filter (fun secret -> secret.Length >= 5 && not (knownWords |> Set.exists (close secret)))
-    |> Set.filter (fun secret -> lookWords |> Set.exists (close secret))
+        word.Length >= 5
+        && not (stopwords.Contains word)
+        && secretStems.Contains stemmed
+        && not (knownStems.Contains stemmed))
     |> Set.toList
 
-/// The event that gives `entity` the look `look` (#243), or why not: blank, it no longer wears its plain look, or the
-/// look uses a word of its secret role (`leaks`). A person's or a place's `Visual` becomes the look, and its
-/// `Description` too while that is still the plain one (a page that described it since keeps its words); a thing's
-/// `Description` becomes the look.
+/// The event that gives `entity` the look `look`, already checked to say no secret. A person's or a place's `Visual`
+/// becomes the look, and its `Description` too while that is still the plain one (a page that described it since keeps
+/// its words); a thing's `Description` becomes the look.
+let private givesLook (world: World) (entity: EntityRef) (look: string) =
+    match entity with
+    | EntityRef.Character id ->
+        let description = world.Characters[id].Description
+        LookWritten(entity, look, (if description = publicLook then look else description))
+    | EntityRef.Location id ->
+        let location = world.Locations[id]
+        LookWritten(entity, look, (if location.Description = location.Name then look else location.Description))
+    | _ -> LookWritten(entity, look, look)
+
+/// The event that gives `entity` the look `look` (#243), or why not: blank, only its name or the plain look, it no
+/// longer wears its plain look, or the look uses a word of its secret role (`leaks`).
 let lookWritten (pages: Page list) (world: World) (entity: EntityRef) (look: string) : Result<Event, string> =
     let look = look.Trim()
 
     match lookAsk pages world entity with
     | None -> Error "it is not in the world"
     | Some _ when look = "" -> Error "the look is blank"
+    | Some ask when String.Equals(look.TrimEnd('.'), ask.Name, StringComparison.OrdinalIgnoreCase) || look = publicLook ->
+        Error "the look is only its name or the plain look"
     | Some _ when not (wearsPlain world entity) -> Error "it has a look already"
+    | Some _ when entity.IsQuest -> Error "a quest has no look"
     | Some ask ->
-        match leaks (secretsOf world entity) (ask.Name :: ask.Plainly @ ask.Words) look with
-        | [] ->
-            match entity with
-            | EntityRef.Character id ->
-                let description = world.Characters[id].Description
-                Ok(LookWritten(entity, look, (if description = publicLook then look else description)))
-            | EntityRef.Location id ->
-                let location = world.Locations[id]
-
-                Ok(
-                    LookWritten(
-                        entity,
-                        look,
-                        (if location.Description = location.Name then look else location.Description)
-                    )
-                )
-            | EntityRef.Item _ -> Ok(LookWritten(entity, look, look))
-            | EntityRef.Quest _ -> Error "a quest has no look"
+        match leaks (secretsOf world entity) (ask.Name :: ask.Words) look with
+        | [] -> Ok(givesLook world entity look)
         | words -> Error $"""the look uses its secret role's words: {String.concat ", " words}"""
+
+/// What the plot step does for one entity that needs its look (`plain`): ask the writer, or, after `lookAttempts`
+/// refusals, give it the look Core builds: the newest sentence of the pages that names it, which the players have read.
+type LookJob =
+    | Ask of entity: EntityRef * ask: LookAsk
+    | Built of Event
+
+let private sentences (text: string) =
+    Regex.Split(text, @"(?<=[.!?])\s+") |> Array.map _.Trim() |> Array.filter ((<>) "") |> Array.toList
+
+/// The look jobs after the last of `pages` (#243): Core's own look for everything refused `lookAttempts` times (no call,
+/// so no cap), then at most `looksPerStep` asks, in `plain`'s order.
+let lookJobs (pages: Page list) (world: World) : LookJob list =
+    let refused = refusals pages
+
+    let spent, asked =
+        plain pages world
+        |> List.partition (fun entity -> (refused.TryFind entity |> Option.defaultValue 0) >= lookAttempts)
+
+    let built =
+        spent
+        |> List.choose (fun entity ->
+            lookAsk pages world entity
+            |> Option.bind (fun ask ->
+                ask.Words
+                |> List.collect sentences
+                |> List.filter (named ask.Name)
+                |> List.tryLast
+                |> Option.map (fun sentence -> Built(givesLook world entity sentence))))
+
+    let asks =
+        asked
+        |> List.truncate looksPerStep
+        |> List.choose (fun entity -> lookAsk pages world entity |> Option.map (fun ask -> Ask(entity, ask)))
+
+    built @ asks

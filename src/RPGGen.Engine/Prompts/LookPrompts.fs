@@ -1,6 +1,6 @@
 /// The look writer (#243, docs/design/revealed-look.md): how a person, place or thing that the DM's arc made looks, in
 /// place of the plain look it was made with. It reads only what the players may know (PlayersView.lookAsk): the world's
-/// genre and tone, the kind and name, a person's sex and people, and the page words that named it. Never the role, so it cannot leak it. A new
+/// genre and tone, the kind and name, and the page words that named it (it is written only once a page has). Never the role, so it cannot leak it. A new
 /// prompt, unmeasured. No example phrasings (docs/holly-lessons.md).
 module RPGGen.Engine.LookPrompts
 
@@ -16,20 +16,23 @@ let describer =
       "- Do not use the name. Write it as a description, not a sentence about the story." ]
     |> String.concat "\n"
 
+let private kindWord (kind: CastKind) =
+    match kind with
+    | CastPerson -> "person"
+    | CastPlace -> "place"
+    | CastThing -> "thing"
+
 /// The look writer's request for one entity (`ask`) in a world told in `bible`.
 let user (bible: WorldBible) (ask: PlayersView.LookAsk) =
+    let kind = kindWord ask.Kind
+
     String.concat
         "\n"
         [ yield $"THE WORLD: {bible.Genre}. {bible.Tone}"
           yield ""
-          yield $"THE {ask.Kind.ToUpperInvariant()}: {ask.Name}"
-          if not ask.Plainly.IsEmpty then
-              yield $"""AT A GLANCE: {String.concat ", " ask.Plainly}"""
+          yield $"THE {kind.ToUpperInvariant()}: {ask.Name}"
           yield ""
-          match ask.Words with
-          | [] -> yield "THE STORY'S WORDS: none yet."
-          | words ->
-              yield "THE STORY'S WORDS ABOUT IT:"
-              yield! words |> List.map (fun text -> $"- {text.Trim()}")
+          yield "THE STORY'S WORDS ABOUT IT:"
+          yield! ask.Words |> List.map (fun text -> $"- {text.Trim()}")
           yield ""
-          yield $"WRITE NOW: Look: how the {ask.Kind} looks, in one or two sentences." ]
+          yield $"WRITE NOW: Look: how the {kind} looks, in one or two sentences." ]

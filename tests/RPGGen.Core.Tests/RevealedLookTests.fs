@@ -1,6 +1,6 @@
-/// The revealed look (#243, docs/design/revealed-look.md): what the DM's arc made and still wears its plain look, what
-/// the look writer may read, the secret-word guard, and the event that writes the look, on the fixture story with an
-/// arc-made person, place and thing.
+/// The revealed look (#243, docs/design/revealed-look.md): what the DM's arc made, a page has named and still wears its
+/// plain look, what the look writer may read, the secret-word guard (through `lookWritten`), refusals and Core's own
+/// look, and the event, on the fixture story with an arc-made person, place and thing.
 module RPGGen.Core.Tests.RevealedLookTests
 
 open Expecto
@@ -35,39 +35,43 @@ let private blank: Page =
       Audio = None
       Timings = Map.empty }
 
-let private role = "a corrupt customs official who sells smuggled salt"
+let private role = "a goblin spy posing as a halfling pedlar, who smuggled salt past the lighthouse"
+
+let private person name concept =
+    CreateCharacter
+        { Name = name
+          Concept = concept
+          Visual = PlayersView.publicLook
+          Description = PlayersView.publicLook
+          StatBlock = None
+          Attitude = Indifferent
+          Place = Place "here"
+          Carrying = [] }
 
 /// The fixture story, then a page whose plot step made for the arc a person, a place and a thing with their plain looks
-/// (ArcStep's creation), the person's Concept the secret role.
-let private made () =
+/// (ArcStep's creation), the person's Concept the secret role, and `extra` more.
+let private madeWith (extra: Op list) =
     let _, arced =
         apply
             world
-            [ CreateCharacter
-                  { Name = "Wenna Saltgrave"
-                    Concept = role
-                    Visual = PlayersView.publicLook
-                    Description = PlayersView.publicLook
-                    StatBlock = None
-                    Attitude = Indifferent
-                    Place = Place "here"
-                    Carrying = [] }
-              CreateLocation
-                  { Name = "Gull Tower"
-                    Description = "Gull Tower"
-                    Visual = "Gull Tower"
-                    ConnectTo = Some(Place "here")
-                    WayThere = "the way to Gull Tower"
-                    WayBack = "the way back"
-                    PartyEntersNow = false }
-              CreateItem
-                  { Name = "Brass Seal"
-                    Description = "Brass Seal"
-                    Category = ItemCategory.Gear
-                    SrdKey = None
-                    ValueCp = None
-                    Destination = Destination "here"
-                    Quantity = 1 } ]
+            ([ person "Wenna Saltgrave" role
+               CreateLocation
+                   { Name = "Gull Tower"
+                     Description = "Gull Tower"
+                     Visual = "Gull Tower"
+                     ConnectTo = Some(Place "here")
+                     WayThere = "the way to Gull Tower"
+                     WayBack = "the way back"
+                     PartyEntersNow = false }
+               CreateItem
+                   { Name = "Brass Seal"
+                     Description = "Brass Seal"
+                     Category = ItemCategory.Gear
+                     SrdKey = None
+                     ValueCp = None
+                     Destination = Destination "here"
+                     Quantity = 1 } ]
+             @ extra)
 
     let opening =
         { blank with
@@ -81,6 +85,19 @@ let private made () =
             Arced = Some arced }
 
     [ opening; plotted ]
+
+let private made () = madeWith []
+
+/// `pages` with one more page whose narration is `narration` (and whose plot step's events are `arced`).
+let private thenPage (pages: Page list) narration arced =
+    pages
+    @ [ { blank with
+            Number = pages.Length
+            Narration = narration
+            Arced = (if List.isEmpty arced then None else Some arced) } ]
+
+let private named () =
+    thenPage (made ()) "Wenna Saltgrave, small and sharp-eyed, points at Gull Tower and the Brass Seal." []
 
 let private ids (world: World) =
     let wenna = world.Characters.Values |> Seq.find (fun character -> character.Name = "Wenna Saltgrave")
@@ -96,135 +113,167 @@ let private written pages world entity look =
     let event = Expect.wantOk (PlayersView.lookWritten pages world entity look) "written"
     Evolve.fold world [ event ]
 
+/// The guard's answer for Wenna's look `look`: Ok, or the words it refused.
+let private guard look =
+    let pages = named ()
+    let world = Evolve.ofPages pages
+    let wenna, _, _ = find world
+    PlayersView.lookWritten pages world wenna look
+
+let private refusedFor look =
+    match guard look with
+    | Error problem -> problem
+    | Ok _ -> failtest $"'{look}' was kept"
+
 [<Tests>]
 let tests =
     testList
         "revealed look"
-        [ test "what the arc made still wears its plain look; what the players know is first" {
+        [ test "only what a page has named gets a look; what the players know waits for nothing else" {
               let pages = made ()
               let world = Evolve.ofPages pages
+              Expect.isEmpty (PlayersView.plain pages world) "nothing named, nothing written blind"
+              let pages = named ()
               let wenna, tower, seal = find world
-              Expect.equal (PlayersView.plain pages world) [ wenna; tower; seal ] "all three, in the order made"
+              Expect.equal (PlayersView.plain pages world) [ wenna; tower; seal ] "all three named, in the order made"
 
-              let named =
-                  pages
-                  @ [ { blank with
-                          Number = 2
-                          Narration = "A brass seal glints. The Brass Seal is cold." } ]
-
-              Expect.equal (PlayersView.plain named world) [ seal; wenna; tower ] "the named seal first"
+              let sealOnly = thenPage (made ()) "A brass seal glints. The Brass Seal is cold." []
+              Expect.equal (PlayersView.plain sealOnly world) [ seal ] "only the named seal"
 
               let tam = EntityRef.Character(CharacterId "old-tam")
               Expect.isFalse (PlayersView.plain pages world |> List.contains tam) "never what the arc did not make"
           }
 
-          test "a look written is no longer plain, and the most one step writes is capped" {
-              let pages = made ()
+          test "the dead and the destroyed are left out" {
+              let pages = named ()
+              let world = Evolve.ofPages pages
+              let wennaId, _, sealId = ids world
+              let after = Evolve.fold world [ LifeChanged(wennaId, Dead); ItemDestroyed(sealId, "melted") ]
+              let _, tower, _ = find world
+              Expect.equal (PlayersView.plain pages after) [ tower ] "only the tower"
+          }
+
+          test "a look written is no longer plain" {
+              let pages = named ()
               let world = Evolve.ofPages pages
               let wenna, _, _ = find world
-              let after = written pages world wenna "a thin woman in a grey coat"
+              let after = written pages world wenna "a small woman in a patched coat"
               Expect.isFalse (PlayersView.plain pages after |> List.contains wenna) "Wenna has her look"
-              Expect.equal PlayersView.looksPerStep 4 "four a step"
+          }
+
+          test "refusals send it to the back; more than four stuck never starve the rest; after three Core builds it" {
+              let extra = [ for name in [ "Ada Moor"; "Bel Moor"; "Cal Moor" ] -> person name "a fisher" ]
+              let pages = madeWith extra
+              let world = Evolve.ofPages pages
+              let wenna, tower, seal = find world
+
+              let id name =
+                  let found = world.Characters.Values |> Seq.find (fun character -> character.Name = name)
+                  EntityRef.Character found.Id
+
+              let ada, bel, cal = id "Ada Moor", id "Bel Moor", id "Cal Moor"
+
+              let named =
+                  thenPage
+                      pages
+                      "Wenna Saltgrave stands by Gull Tower with the Brass Seal. Ada Moor, Bel Moor and Cal Moor mend nets."
+                      []
+
+              let asked pages =
+                  PlayersView.lookJobs pages world
+                  |> List.choose (fun job ->
+                      match job with
+                      | PlayersView.Ask(entity, _) -> Some entity
+                      | _ -> None)
+
+              Expect.equal (asked named) [ wenna; tower; seal; ada ] "four asked, in the order made"
+
+              let refuse entities = entities |> List.map (fun entity -> LookRefused(entity, "away"))
+              let stuck = thenPage named "Rain." (refuse [ wenna; tower; seal; ada ])
+              Expect.equal (asked stuck) [ bel; cal; wenna; tower ] "the never-refused first"
+
+              let thrice = thenPage (thenPage stuck "Rain." (refuse [ wenna ])) "Rain." (refuse [ wenna ])
+              let jobs = PlayersView.lookJobs thrice world
+
+              let built =
+                  jobs
+                  |> List.tryPick (fun job ->
+                      match job with
+                      | PlayersView.Built(LookWritten(target, visual, _)) when target = wenna -> Some visual
+                      | _ -> None)
+
+              Expect.equal
+                  built
+                  (Some "Wenna Saltgrave stands by Gull Tower with the Brass Seal.")
+                  "after three refusals: the newest sentence that names her, which the players read"
+
+              Expect.isFalse
+                  (jobs
+                   |> List.exists (fun job ->
+                       match job with
+                       | PlayersView.Ask(target, _) -> target = wenna
+                       | _ -> false))
+                  "and the writer is not asked again"
           }
 
           test "the writer reads the kind, the name and the words of the newest pages that named it, never the role" {
               let pages =
-                  made ()
-                  @ [ { blank with
-                          Number = 2
-                          Narration = "Wenna Saltgrave, tall and stooped, counts coins." }
-                      { blank with
-                          Number = 3
-                          Narration = "Rain."
-                          Summary = "Wenna frowns at the ledger." }
-                      { blank with
-                          Number = 4
-                          Narration = "Wenna waves them on, her grey coat flapping." } ]
+                  [ "Wenna Saltgrave, tall and stooped, counts coins."; "Rain." ]
+                  |> List.fold (fun pages narration -> thenPage pages narration []) (made ())
+                  |> fun pages ->
+                      pages
+                      @ [ { blank with
+                              Number = pages.Length
+                              Narration = "Rain."
+                              Summary = "Wenna frowns at the ledger." } ]
+                  |> fun pages -> thenPage pages "Wenna waves them on, her grey coat flapping." []
 
               let world = Evolve.ofPages pages
               let wenna, tower, _ = find world
               let ask = Expect.wantSome (PlayersView.lookAsk pages world wenna) "asked"
-              Expect.equal ask.Kind "person" "a person"
-              Expect.equal ask.Name "Wenna Saltgrave" "her name"
+              Expect.equal (ask.Kind, ask.Name) (CastPerson, "Wenna Saltgrave") "a person, by name"
 
               Expect.equal
                   ask.Words
                   [ "Wenna frowns at the ledger."; "Wenna waves them on, her grey coat flapping." ]
                   "the newest two pages that name her, each page's words that do"
 
-              Expect.isFalse (ask.Words |> List.exists (fun words -> words.Contains "customs")) "no role"
+              for secret in [ "goblin"; "spy"; "smuggled"; "lighthouse" ] do
+                  Expect.isFalse (ask.Words |> List.exists (fun words -> words.Contains secret)) $"no '{secret}'"
 
               let towerAsk = Expect.wantSome (PlayersView.lookAsk pages world tower) "asked"
-              Expect.equal (towerAsk.Kind, towerAsk.Words) ("place", []) "no page names the tower"
+              Expect.equal (towerAsk.Kind, towerAsk.Words) (CastPlace, []) "no page names the tower"
           }
 
-          test "the guard: a look may not use the secret role's words, unless the players have read them" {
-              Expect.equal
-                  (PlayersView.leaks [ role ] [ "Wenna Saltgrave" ] "a thin woman in a customs officer's coat")
-                  [ "customs" ]
-                  "customs is the role's"
-
-              Expect.equal
-                  (PlayersView.leaks
-                      [ role ]
-                      [ "Wenna Saltgrave"; "The customs clerk counts coins." ]
-                      "a thin woman in a customs coat")
-                  []
-                  "a page said customs: it is the players' now"
-
-              Expect.equal
-                  (PlayersView.leaks [ role ] [ "Wenna Saltgrave" ] "one of the officials, corrupted by the sea air")
-                  [ "corrupt"; "official" ]
-                  "a word that begins with the role's word"
-
-              Expect.equal
-                  (PlayersView.leaks [ role ] [ "Wenna Saltgrave" ] "she carries a sack of salt")
-                  []
-                  "short words are free"
+          test "the guard refuses the role's words and their other forms, the disguise's true people included" {
+              Expect.stringContains (refusedFor "a goblin in a pedlar's coat") "goblin" "the true people"
+              Expect.stringContains (refusedFor "a known smuggler, weathered and wary") "smuggler" "smuggled: one stem"
+              Expect.stringContains (refusedFor "she smuggles nothing today") "smuggles" "another form"
+              Expect.stringContains (refusedFor "dressed as a pedlar") "pedlar" "pedlar is the role's"
           }
 
-          test "a person's sex and people are told to the writer and never refused: the portrait reads them anyway" {
-              let pages = made ()
-              let world = Evolve.ofPages pages
-              let wennaId, _, _ = ids world
-              let wenna = EntityRef.Character wennaId
+          test "the guard lets through what the players read, common words and words that only begin alike" {
+              Expect.isOk (guard "small and sharp-eyed, her coat hanging under their stares") "stopwords and read words"
+              Expect.isOk (guard "a small woman with a light step") "light is not lighthouse"
+              Expect.isOk (guard "a sharp-eyed woman with salt on her boots") "salt is too short to tell"
 
-              let smith =
-                  { world with
-                      Characters =
-                          world.Characters
-                          |> Map.add
-                              wennaId
-                              { world.Characters[wennaId] with
-                                  Concept = "a dwarf woman who forges seals for smugglers" } }
+              let known = thenPage (named ()) "The halfling pedlar Wenna Saltgrave sets down her pack." []
 
-              let ask = Expect.wantSome (PlayersView.lookAsk pages smith wenna) "asked"
-              Expect.equal ask.Plainly [ "woman"; "dwarf" ] "her sex, then her people"
+              let world = Evolve.ofPages known
+              let wenna, _, _ = find world
 
               Expect.isOk
-                  (PlayersView.lookWritten pages smith wenna "a stocky dwarf woman, soot on her leather apron")
-                  "a look that agrees with the role is kept"
-
-              Expect.isError
-                  (PlayersView.lookWritten pages smith wenna "a dwarf woman who smells of the smugglers' cove")
-                  "the rest of the role is still refused"
-
-              let _, tower, _ = find world
-              let towerAsk = Expect.wantSome (PlayersView.lookAsk pages world tower) "asked"
-              Expect.isEmpty towerAsk.Plainly "a place has none"
-
-              Expect.isEmpty
-                  (Expect.wantSome (PlayersView.lookAsk pages world wenna) "asked").Plainly
-                  "nor a role without"
+                  (PlayersView.lookWritten known world wenna "a halfling pedlar with a heavy pack")
+                  "a page called her a halfling pedlar: the players' words now"
           }
 
           test "the event: a person's look and description, a place's too, a thing's description" {
-              let pages = made ()
+              let pages = named ()
               let world = Evolve.ofPages pages
               let wenna, tower, seal = find world
-              let look = "a thin woman in a grey coat"
-              let after = written pages world wenna look
               let wennaId, towerId, sealId = ids world
+              let look = "a small woman in a patched coat"
+              let after = written pages world wenna look
               Expect.equal after.Characters[wennaId].Visual look "the look draws her"
               Expect.equal after.Characters[wennaId].Description look "and describes her"
               Expect.equal after.Characters[wennaId].Concept role "the role stays on the DM's side"
@@ -242,29 +291,24 @@ let tests =
           }
 
           test "a description a page wrote since stays; only the look changes" {
-              let pages = made ()
+              let pages = named ()
               let world = Evolve.ofPages pages
               let wenna, _, _ = find world
-              let wennaId, towerId, sealId = ids world
+              let wennaId, _, _ = ids world
               let torn = Evolve.fold world [ DescriptionUpdated(wenna, "her sleeve is torn") ]
-              let after = written pages torn wenna "a thin woman in a grey coat"
-              Expect.equal after.Characters[wennaId].Visual "a thin woman in a grey coat" "the look"
+              let after = written pages torn wenna "a small woman in a patched coat"
+              Expect.equal after.Characters[wennaId].Visual "a small woman in a patched coat" "the look"
               Expect.equal after.Characters[wennaId].Description "her sleeve is torn" "the page's description stays"
           }
 
-          test "refused: a blank look, one already written, one with the role's words, a quest" {
-              let pages = made ()
+          test "refused: blank, only the name, the plain look, one already written, a quest" {
+              let pages = named ()
               let world = Evolve.ofPages pages
-              let wenna, _, _ = find world
+              let wenna, tower, _ = find world
               Expect.isError (PlayersView.lookWritten pages world wenna "  ") "blank"
-              let after = written pages world wenna "a thin woman in a grey coat"
+              Expect.isError (PlayersView.lookWritten pages world tower "Gull Tower.") "only its name: still plain"
+              Expect.isError (PlayersView.lookWritten pages world wenna PlayersView.publicLook) "the plain look"
+              let after = written pages world wenna "a small woman in a patched coat"
               Expect.isError (PlayersView.lookWritten pages after wenna "a tall woman") "written once"
-
-              let leaked = PlayersView.lookWritten pages world wenna "a corrupt official in a salt-stained coat"
-
-              match leaked with
-              | Error problem -> Expect.stringContains problem "corrupt" "names the word"
-              | Ok _ -> failtest "the role's words were kept"
-
               Expect.isError (PlayersView.lookWritten pages world (EntityRef.Quest(QuestId "q")) "a look") "a quest"
           } ]

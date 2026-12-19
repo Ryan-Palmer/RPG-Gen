@@ -49,6 +49,9 @@ type Event =
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
     /// thing's `Description` (a thing has no `Visual`). Only in a page's `Arced`, made by Core (PlayersView.lookWritten).
     | LookWritten of target: EntityRef * visual: string * description: string
+    /// The look writer's answer for it was refused or failed (#243): counted, so after PlayersView.lookAttempts Core
+    /// builds its look. Changes nothing in the world. Only in a page's `Arced`.
+    | LookRefused of target: EntityRef * reason: string
     | NotebookUpdated of DmNotebook
     // Combat (docs/combat-rounds.md §4). Every number (initiative, tallies, rounds) is decided by Decide or the round
     // runner; Evolve only copies it in. CombatSet (never emitted, in no stored log) was replaced by these on 9 Dec.
