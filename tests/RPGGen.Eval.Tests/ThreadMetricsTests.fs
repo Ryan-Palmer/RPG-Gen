@@ -115,6 +115,29 @@ let private worldWith () =
     let compass = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
     Evolve.fold Evolve.empty compass
 
+/// A thing made after the opening, where the party stands.
+let private found (name: string) (kind: ItemKind) : Item =
+    { Id = ItemId(name.ToLowerInvariant().Replace(' ', '-'))
+      Name = name
+      Kind = kind
+      Description = ""
+      Holder = InLocation((worldWith ()).PartyLocation)
+      Quantity = 1
+      Tags = Set.empty }
+
+/// Callbacks in a story that names `text` on page 0 and again on page 13, with `items` made after the opening (the
+/// compass party's kit: Bram's Longsword, Shield, Breastplate and Lantern; Mira's Rope, Dagger, Shortsword and tools).
+let private gearCallbacks (items: Item list) (text: string) =
+    let world = worldWith ()
+    let later = Evolve.fold world (items |> List.map ItemCreated)
+
+    let pages =
+        [ page 0 $"Mira looks at the {text}." None [] ]
+        @ [ for number in 1..12 -> page number "Quiet rain falls." None [] ]
+        @ [ page 13 $"Again the {text}." None [] ]
+
+    (PlotMetrics.threadMarks pages (world :: List.replicate (pages.Length - 1) later)).Callbacks
+
 [<Tests>]
 let callbackTests =
     testList
@@ -135,33 +158,16 @@ let callbackTests =
               Expect.equal marks.Callbacks 1 "page 10 is a callback; page 13 sees the name 3 pages back"
           }
 
-          test "ordinary gear is no callback: SRD arms and the opening's kit; a thing found later is (#237)" {
-              let world = worldWith ()
+          test "ordinary gear is no callback: the opening's kit; a thing found later is (#237)" {
+              Expect.equal (gearCallbacks [] "rope") 0 "kit"
+              Expect.equal (gearCallbacks [] "lantern") 0 "kit"
+              Expect.equal (gearCallbacks [] "longsword") 0 "Bram's kit"
+              Expect.equal (gearCallbacks [ found "Silver Locket" Gear ] "silver locket") 1 "a thing found in the story"
+          }
 
-              let locket: Item =
-                  { Id = ItemId "silver-locket"
-                    Name = "Silver Locket"
-                    Kind = Gear
-                    Description = ""
-                    Holder = InLocation world.PartyLocation
-                    Quantity = 1
-                    Tags = Set.empty }
-
-              let found = Evolve.fold world [ ItemCreated locket ]
-              // Rope and Lantern are the compass party's kit; Longsword is an SRD weapon.
-              let named text =
-                  [ page 0 $"Mira coils the {text}." None [] ]
-                  @ [ for number in 1..12 -> page number "Quiet rain falls." None [] ]
-                  @ [ page 13 $"Again the {text}." None [] ]
-
-              let callbacks text =
-                  let pages = named text
-                  (PlotMetrics.threadMarks pages (world :: List.replicate (pages.Length - 1) found)).Callbacks
-
-              Expect.equal (callbacks "rope") 0 "kit"
-              Expect.equal (callbacks "lantern") 0 "kit"
-              Expect.equal (callbacks "longsword") 0 "an SRD weapon"
-              Expect.equal (callbacks "silver locket") 1 "a thing found in the story"
+          test "a weapon found later is ordinary under its SRD name only: a named blade is a thread (#237 review)" {
+              Expect.equal (gearCallbacks [ found "Moonblade" (Weapon "longsword") ] "moonblade") 1 "its own name"
+              Expect.equal (gearCallbacks [ found "Warhammer" (Weapon "warhammer") ] "warhammer") 0 "the SRD name"
           } ]
 
 [<Tests>]

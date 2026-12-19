@@ -417,8 +417,8 @@ let private callbackQuiet = 5
 
 /// Turn pages that call a name back (`callbackGap`, `callbackQuiet`). The names are the people (not the party), places
 /// and things of the story's last world; a name is in a narration when every word of its `Names.nameKey` is. Ordinary
-/// gear is no thread (#237): things with an SRD weapon or armour key, and the kit the party holds after the opening
-/// (and what is packed in it), are left out, so naming a rope or a shield again scores nothing.
+/// gear is no thread (#237): the kit the party holds after the opening (and what is packed in it), and a weapon or
+/// armour piece called by its plain SRD name, are left out, so naming a rope or a shield again scores nothing.
 let private callbacks (pages: Page list) (worlds: World list) =
     let last = List.last worlds
     let opened = List.head worlds
@@ -430,12 +430,22 @@ let private callbacks (pages: Page list) (worlds: World list) =
         | InContainer container -> opened.Items.TryFind container |> Option.exists kit
         | InLocation _ -> false
 
-    let ordinary (item: Item) =
-        match item.Kind with
-        | Weapon _
-        | Armor _ -> true
-        | Gear
-        | Treasure _ -> opened.Items.TryFind item.Id |> Option.exists kit
+    let inKit (item: Item) =
+        opened.Items.TryFind item.Id |> Option.exists kit
+
+    // A weapon or armour found later is ordinary only under its plain SRD name ("Longsword"), not a name of its own
+    // ("Moonblade", a longsword).
+    let srdNamed (item: Item) =
+        let srdName =
+            match item.Kind with
+            | Weapon key -> Srd.tryWeapon key |> Option.map _.Name
+            | Armor key -> Srd.tryArmor key |> Option.map _.Name
+            | Gear
+            | Treasure _ -> None
+
+        srdName |> Option.exists (fun name -> Names.nameKey name = Names.nameKey item.Name)
+
+    let ordinary (item: Item) = inKit item || srdNamed item
 
     let names =
         [ yield!
