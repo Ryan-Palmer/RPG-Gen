@@ -193,6 +193,42 @@ let tests =
               Expect.isFalse plain.Head.Kind.IsImpossible "an attack on someone in plain sight stands"
           }
 
+          test "a bare word of a hidden person's name names someone absent; one a visible person shares does not" {
+              let person id name tags =
+                  { oldTam with
+                      Id = CharacterId id
+                      Name = name
+                      Tags = tags }
+
+              let orrin = person "orrin-vale" "Orrin Vale" (Set [ "hidden" ])
+              let mara = person "mara-vale" "Mara Vale" Set.empty
+              let corvin = person "corvin-hale" "Corvin Hale" (Set [ "hidden" ])
+
+              let scene =
+                  Evolve.fold hidden [ CharacterCreated orrin; CharacterCreated mara; CharacterCreated corvin ]
+
+              let view = Interpret.view scene pages
+
+              let striking target words =
+                  Interpret.answerChecks
+                      scene
+                      view
+                      words
+                      [ { Actor = mira
+                          Intent = "Mira strikes"
+                          Kind = Attack(target, None) } ]
+                  |> List.head
+
+              Expect.isTrue
+                  (striking mara.Id "Mira sneaks up on Corvin and stabs him.").Kind.IsImpossible
+                  "Corvin, bare"
+
+              Expect.isTrue (striking mara.Id "Mira throws her dagger at Orrin.").Kind.IsImpossible "Orrin, bare"
+              Expect.isFalse (striking mara.Id "Mira throws her dagger at Vale.").Kind.IsImpossible "Vale: Mara is here"
+              Expect.isFalse (striking mara.Id "Mira sneaks up on Mara and stabs her.").Kind.IsImpossible "Mara, bare"
+              Expect.isFalse (striking tam "Mira stabs Tam.").Kind.IsImpossible "Tam, bare"
+          }
+
           // #255 (a tag-hidden person's name in free text is not filtered) is left open: a line that names the lurker
           // may still reach the slice, but the words cannot resolve to him, since his id is in no enum.
           test "a line of lore that names a hidden person gives the Interpreter no way to name him (#255)" {

@@ -241,11 +241,28 @@ let private properMentions (world: World) (text: string) (words: Token array) =
             None)
     |> List.ofArray
 
-/// The creatures the player's own words (not a quoted line) name.
+/// A word of a known person's name, as the name writes it (Cues.namingWords: "Corvin" or "Hale" for Corvin Hale, not
+/// "Old" for Old Tam), wherever it stands (#247): "sneaks up on Corvin" names Corvin though it is neither titled nor
+/// after an attack word.
+let private nameMentions (world: World) (voice: string) =
+    world.Characters.Values
+    |> Seq.collect (fun character -> Cues.namingWords character.Name)
+    |> Seq.distinct
+    |> Seq.collect (fun word ->
+        Regex.Matches(voice, Cues.boundedPattern "A-Za-z0-9" word)
+        |> Seq.map (fun found ->
+            { Phrase = word.ToLowerInvariant()
+              Keys = Set.singleton (word.ToLowerInvariant())
+              Start = found.Index
+              Length = found.Length }))
+    |> List.ofSeq
+
+/// The creatures the player's own words (not a quoted line) name: creature words, titled or attacked names, then a
+/// bare word of a known person's name.
 let mentions (world: World) (input: string) =
     let voice = Cues.outsideQuotes input
     let words = tokens voice
-    creatureMentions world words @ properMentions world voice words
+    creatureMentions world words @ properMentions world voice words @ nameMentions world voice
 
 /// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place whom the
 /// players can see (as PlayersView.present: the party, and anyone not tagged hidden; the Interpreter passes its view's
