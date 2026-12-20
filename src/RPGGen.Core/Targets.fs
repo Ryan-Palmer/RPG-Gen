@@ -307,6 +307,17 @@ let absent (world: World) (story: string) (input: string) =
         && (known |> List.exists (fun character -> answers character mention)
             || not (told.Contains(" " + mention.Phrase + " "))))
 
+/// The player's own words with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara
+/// Vale (#247).
+let private blank (missing: Mention list) (input: string) =
+    missing
+    |> List.fold
+        (fun (text: string) mention ->
+            text.Substring(0, mention.Start)
+            + System.String(' ', mention.Length)
+            + text.Substring(mention.Start + mention.Length))
+        (Cues.outsideQuotes input)
+
 /// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
 /// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
 let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
@@ -314,18 +325,8 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
     | [], _
     | _, None -> None
     | missing, Some chosen ->
-        let voice = Cues.outsideQuotes input
+        let blanked = blank missing input
 
-        let blanked =
-            missing
-            |> List.fold
-                (fun (text: string) mention ->
-                    text.Substring(0, mention.Start)
-                    + System.String(' ', mention.Length)
-                    + text.Substring(mention.Start + mention.Length))
-                voice
-
-        // Read with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara Vale (#247).
         let named =
             mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
@@ -348,14 +349,77 @@ let aimedAt (kind: ActionKind) =
         | _ -> None
     | _ -> None
 
+/// Verbs of a hostile act that need not be an attack (#256): a shove, grapple or trip the Interpreter may write as a
+/// check with no target, when the one it is aimed at is not among the ids it can pick.
+let private hostile =
+    Cues.wholeWords
+        [ @"attack\w*"
+          @"strikes?"
+          @"stabs?"
+          @"punch\w*"
+          @"kicks?"
+          @"shov\w*"
+          @"grab\w*"
+          @"grappl\w*"
+          @"seiz\w*"
+          @"pin|pins|pinn\w*"
+          @"trip|trips|tripp\w*"
+          @"tackl\w*"
+          @"smash\w*"
+          @"slam\w*"
+          @"bash\w*"
+          @"ram|rams|ramm\w*"
+          @"wrestl\w*"
+          @"bowls?"
+          @"chok\w*"
+          @"throttl\w*" ]
+
+/// Why a check with no target is Impossible, if it is (#256): a hostile verb is aimed at someone absent, who stands
+/// within three words after it in the same clause ("trips Orrin", "smashes her shield into Pell Ashdown"), and the
+/// words name nobody here outside the party ("shoves the customs guard aside to go after Orrin" is a check on the
+/// guard). Words about someone absent that aim nothing at them ("searches for Orrin's tracks"), or aim it at what is
+/// theirs ("pins Orrin's poster to the board"), pass.
+let private hostileRefusal (world: World) (story: string) (input: string) =
+    let missing = absent world story input
+    let voice = Cues.outsideQuotes input
+    let blanked = blank missing input
+
+    let bystander =
+        here world
+        |> List.exists (fun character ->
+            not (List.contains character.Id world.Party)
+            && Cues.namesSomeone character.Name (Id.character character.Id) blanked)
+
+    let aimedAtMention (mention: Mention) =
+        not (Regex.IsMatch(voice.Substring(mention.Start + mention.Length), @"^['’]s\b"))
+        && hostile.Matches voice
+           |> Seq.exists (fun verb ->
+               let after = verb.Index + verb.Length
+
+               after <= mention.Start
+               && (let between = voice.Substring(after, mention.Start - after)
+
+                   not (Regex.IsMatch(between, @"[.,;:!?]")) && Regex.Matches(between, @"\S+").Count <= 3))
+
+    if bystander then
+        None
+    else
+        missing
+        |> List.tryFind aimedAtMention
+        |> Option.map (fun mention -> $"there is no {mention.Phrase} here to attack")
+
 /// The named-target check on a list of actions: an attack, shove or grapple on someone the words do not name, when
-/// they name someone absent, becomes Impossible. Other acts, and acts already Impossible, are kept.
+/// they name someone absent, becomes Impossible; so does a check with no target that a hostile verb aims at someone
+/// absent (#256). Other acts, and acts already Impossible, are kept.
 let refuseAbsent (world: World) (story: string) (input: string) (actions: PlannedAction list) =
     actions
     |> List.map (fun action ->
-        match aimedAt action.Kind with
-        | Some target ->
-            match refusal world story input target with
-            | Some reason -> { action with Kind = Impossible reason }
-            | None -> action
-        | _ -> action)
+        let reason =
+            match aimedAt action.Kind, action.Kind with
+            | Some target, _ -> refusal world story input target
+            | None, Check _ -> hostileRefusal world story input
+            | None, _ -> None
+
+        match reason with
+        | Some reason -> { action with Kind = Impossible reason }
+        | None -> action)

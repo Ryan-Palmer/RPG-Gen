@@ -133,6 +133,33 @@ let tests =
               Expect.isFalse kinds[4].IsImpossible "a feature that does not"
           }
 
+          test "a check with no target that a hostile verb aims at someone absent is refused (#256)" {
+              let hidden =
+                  scene
+                  |> update tamId (fun character ->
+                      { character with
+                          Tags = character.Tags.Add "hidden" })
+
+              let check =
+                  { Actor = CharacterId "mira"
+                    Intent = "acts"
+                    Kind = Check("", SkillCheck Athletics, Medium, Normal, None) }
+
+              let refusedCheck world input =
+                  Targets.refuseAbsent world "" input [ check ] |> List.exactlyOne |> _.Kind.IsImpossible
+
+              Expect.isTrue (refusedCheck hidden "Mira shoves Old Tam off the rocks.") "a shove"
+              Expect.isTrue (refusedCheck hidden "Mira smashes her shield into Tam.") "a smash, three words on"
+              Expect.isTrue (refusedCheck scene "Mira trips the scarred wolf.") "the dead are not here"
+              Expect.isFalse (refusedCheck scene "Mira shoves Old Tam off the rocks.") "Tam in sight"
+              Expect.isFalse (refusedCheck hidden "Mira searches the shingle for Tam's tracks.") "tracking"
+              Expect.isFalse (refusedCheck hidden "Mira tries to recall what she knows of Old Tam.") "recalling"
+              Expect.isFalse (refusedCheck hidden "Mira pins Tam's note to the post.") "what is his"
+              Expect.isFalse (refusedCheck hidden "Mira shoves the crate aside to look for Tam.") "too far on"
+              Expect.isFalse (refusedCheck hidden "Mira shoves the wolf toward where Tam hides.") "someone here"
+              Expect.isFalse (refusedCheck hidden "Mira grabs the rope, and Tam's voice calls.") "another clause"
+          }
+
           test "in a fight, here is the combatants: a bystander at the place is absent" {
               let fight =
                   Evolve.fold
