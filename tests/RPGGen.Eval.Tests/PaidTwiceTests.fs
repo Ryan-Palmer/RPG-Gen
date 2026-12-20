@@ -254,6 +254,28 @@ let tests =
                   "treasure made from nothing beside a payment, for anyone"
           }
 
+          test "a payout that fails once its own coin is rejected covers nothing (251c, d-collect-reeve-split r2)" {
+              let bramUp = ChangeGold(bram, 5000)
+              let miraUp = ChangeGold(mira, 2500)
+              let bramOut = ChangeGold(bram, -2500)
+              let miraOut = ChangeGold(mira, -2500)
+
+              let applied =
+                  apply
+                      "ex-hall"
+                      [ PayPromise(reeve, bram, 5000, [])
+                        UpdateQuest(wolfQuest, "The wolf is dead and the proof has been delivered.")
+                        bramUp
+                        miraUp
+                        bramOut
+                        miraOut ]
+
+              // Mira's payout only stood on her own rejected coin, so it fails, and Bram's 50 gp has no payer.
+              Expect.equal (rejectedOps applied) [ bramUp; miraUp; miraOut ] "nothing extra stands"
+              Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
+              Expect.equal (gold applied bram) 2500 "Bram keeps the 50 gp and pays out 25"
+          }
+
           test "treasure made in the promiser's hands, then paid with PayPromise" {
               let ring =
                   CreateItem

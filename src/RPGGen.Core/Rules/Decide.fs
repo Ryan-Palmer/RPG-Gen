@@ -1158,15 +1158,35 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
     accepted
 
+/// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
+/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops.
+[<TailCall>]
+let rec private withoutDuplicates
+    (ctx: Context)
+    (world: World)
+    (ops: Op list)
+    (forced: Map<int, string>)
+    (applied: Applied, accepted)
+    =
+    match Promises.duplicates accepted |> List.filter (fun (index, _) -> not (forced.ContainsKey index)) with
+    | [] -> applied
+    | again ->
+        let forced =
+            again |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
+
+        withoutDuplicates ctx world ops forced (applyPass ctx world ops forced)
+
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
-/// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it.
+/// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
+/// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
+/// payout failed once her coin was rejected, and it had covered Bram's).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
-    match ctx.Denials |> Option.map (fun _ -> Promises.duplicates accepted) with
-    | Some(_ :: _ as again) -> fst (applyPass ctx world ops (Map.ofList again))
-    | _ -> applied
+    match ctx.Denials with
+    | Some _ -> withoutDuplicates ctx world ops Map.empty (applied, accepted)
+    | None -> applied
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
