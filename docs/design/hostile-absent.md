@@ -42,20 +42,27 @@ the 16 must-pass items. Head for the live runs = 9154fef + the set commits only.
 
 ## 3. The change
 
-`Targets.refuseAbsent` (Core, no model). A check with no target is refused as Impossible when all hold:
+`Targets.refuseAbsent` (Core, no model). A check with no target is refused as Impossible ("Orrin Vale is not here")
+when all hold:
 
 - it is a strength or agility check (Athletics, Acrobatics, Strength, Dexterity): a shove, grapple, trip or throw;
-- a hostile verb (the attack words, and shove, push, grab, grapple, seize, restrain, disarm, pin, trip, tackle, knock,
-  drag, throw, hurl, smash, slam, bash, ram, wrestle, bowl, choke, throttle) takes someone absent as its object:
-  right after it or after an article ("trips Orrin", "slams the Goblin Skulker"), or after one thing driven into,
-  onto, against or at them ("smashes her shield into Pell Ashdown");
-- the name is not possessive (of the whole name: "kicks in Corvin Hale's door");
-- the party member named nearest before the verb is the check's actor, or none is named ("I shove Orrin").
+- a hostile verb, in a form an actor uses (base, -s, -ing: not "attacked" or "attacker"), takes as its object a person
+  the world knows who is not in view: right after it or after an article ("trips Orrin", "slams the Goblin
+  Skulker"), or after one thing driven into, onto or against them ("smashes her shield into Pell Ashdown");
+- the person's name is not possessive ("kicks in Corvin Hale's door", "grabs Thomas' purse");
+- the party member named nearest before the verb (in any case) is the check's actor. With no member named, nothing is
+  refused.
 
-Inside this rule a hostile verb also marks a capitalised name after it as a name ("bowls Old Tam over" where no page
-knows Tam). The attack check (`aimed`, `refusal`) is unchanged. The rule runs wherever the named-target check runs,
-round pages included. No prompt or schema change: the requests are byte-identical, so the cassettes are not
-re-recorded.
+The attack check (`aimed`, `mentions`, `absent`, `refusal`) is byte-identical to v2. The rule runs wherever the
+named-target check runs, round pages included. No prompt or schema change: the requests are byte-identical, so the
+cassettes are not re-recorded.
+
+**Second review (20 Dec, of 70ad842, after the live A/B; Core only, no new GPU run).** Rule for the round: a false
+refusal costs more than a miss. Changes: actor verb forms only; a known person only (an unknown capitalised thing
+after a hostile verb, "hurls Sunstone", is nobody); no refusal when no member is named before the verb (it was every
+check); members matched in any case; a bare apostrophe after an s is possessive, and the possessive reads only the
+person's own name words; "at" dropped from the driven-into form ("cuts the rope at Corvo"); the reason names the
+person; targets computed only when a strength or agility check is in the plan. The verb list did not grow.
 
 **Redesigned 20 Dec after the coordinator's review of fa4edc2** (before any GPU run). The first version took any check
 and any absent name within three words of a hostile verb, cancelled by any bystander named anywhere, and widened
@@ -64,7 +71,7 @@ trip to Orrin", "recalls who attacked Orrin"), refusals of another member's chec
 the refusal, and unknown things counting as absent people in attacks ("grabs Sunstone"). The object shape, the skill
 and the actor replace the window and the bystander guard.
 
-The set's items as if the member who starts the line wrote a targetless Athletics check
+The set's items under the first redesign (70ad842), as if the member who starts the line wrote a targetless Athletics check
 (`spikes/hostile-absent-256/set-check.fsx`): 26/27. The miss is "Ysolde recalls who attacked Orrin", which in play
 is a History or Intelligence check, never refused. These items were seen while the rule was written, so H1 and H2 are
 not blind marks.
@@ -117,11 +124,26 @@ and check firings: `spikes/hostile-absent-256/items.fsx`. H1 and H2 are not blin
 - G2's lost item, "smashes her shield into Dagny Holt" (2/3 -> 1/3), is Gemma writing a check in place of the attack;
   the check did not fire (Dagny is in sight). Out of scope here (known limit below). Main set gains (2) are noise.
 
+### Under the second-review rule (offline, no GPU)
+
+The new arm's answers are the same model answers; only the code checks changed. `labelled-rescore` reads the saved
+actions, which already hold the first rule's refusals, so it cannot show a refusal taken away. `refired.fsx` reads
+each answer the named-target check refused from the Interpreter's raw answer with the fixed rule: all 44 refusals in
+`-256-hostile-new`, `-256-blind-new` and `-256-main-new` still fire, none now passes. The fixed rule refuses only where
+the first did, so nothing is added either. **The marks stand as measured: H1 FAILED (10/11); H2, H3, G1 and G2 met.**
+The 113 saved Interpreter and fight-orders runs and the 3442 story actions give the same results as section 4's offline
+table. The set's items as if the member who starts the line wrote a targetless Athletics check: 25/27 (the bowl, and
+"Bram grapples Harbourmaster Corvo", whom compass-beach does not know as a person; live, Gemma wrote that as a contest,
+which the attack check refuses).
+
 Known limits (not fixed; narrow only if a run shows them):
 
+- Misses by design: pull, yank, "lunges at", past tenses ("Mira shoved Orrin"), a line naming no member ("I shove
+  Orrin"), a lower-case name ("trips orrin": names are matched as written), a person the world does not know (only a
+  title in the words), a Sleight of Hand check (H1's bowl).
+- "Mira shoves Bram aside and trips Orrin": the nearest member before "trips" is Bram, the object of the earlier verb,
+  so Mira's check is not refused (a miss), and an Athletics check of Bram's on that page would be (a false refusal).
 - A possessive always passes, a body part too: "grabs Orrin's arm" rolls.
 - Only one thing may stand between the verb and the name: "slams the heavy door into Orrin" rolls.
-- An unknown capitalised thing after a hostile verb counts as an absent person for a strength check ("Fenn grabs
-  Sunstone" with an Athletics check is refused); known items and places are not.
 - A visible person shoved by a check in place of an attack (#247's "smashes her shield into Dagny Holt") is not
   touched: the check goes ahead, as the words name someone here.

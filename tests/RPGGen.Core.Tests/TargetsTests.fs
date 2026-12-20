@@ -29,6 +29,34 @@ let private scene =
 let private refused (current: World) (story: string) (input: string) (target: CharacterId) =
     Targets.refusal current story input target |> Option.isSome
 
+let private hide id (current: World) =
+    current
+    |> update id (fun character ->
+        { character with
+            Tags = character.Tags.Add "hidden" })
+
+/// #256 worlds: Old Tam hidden; Orrin Vale hidden beside Mara Vale in sight; a hidden Thomas.
+let private hiddenTam = scene |> hide tamId
+
+let private siblings =
+    apply scene [ npc "Mara Vale" (Some "bandit"); npc "Orrin Vale" (Some "bandit") ]
+    |> fst
+    |> hide (CharacterId "orrin-vale")
+
+let private hiddenThomas =
+    apply scene [ npc "Thomas" (Some "bandit") ] |> fst |> hide (CharacterId "thomas")
+
+/// A check with no target by `actor`.
+let private by actor check : PlannedAction =
+    { Actor = CharacterId actor
+      Intent = "acts"
+      Kind = Check("", check, Medium, Normal, None) }
+
+let private athletics = by "mira" (SkillCheck Athletics)
+
+let private refusedCheck (current: World) (input: string) (action: PlannedAction) =
+    Targets.refuseAbsent current "" input [ action ] |> List.exactlyOne |> _.Kind.IsImpossible
+
 let private attack actor target : PlannedAction =
     { Actor = CharacterId actor
       Intent = "attacks"
@@ -133,72 +161,98 @@ let tests =
               Expect.isFalse kinds[4].IsImpossible "a feature that does not"
           }
 
-          test "a strength check with no target whose hostile verb takes someone absent as its object is refused (#256)" {
-              let hidden =
-                  scene
-                  |> update tamId (fun character ->
-                      { character with
-                          Tags = character.Tags.Add "hidden" })
+          test
+              "#256 a strength or agility check with no target, on a hidden person the verb takes as its object, is refused" {
+              Expect.isTrue (refusedCheck hiddenTam "Mira shoves Old Tam off the rocks." athletics) "a shove"
+              Expect.isTrue (refusedCheck hiddenTam "Mira smashes her shield into Tam." athletics) "driven into him"
 
-              let act actor check =
-                  { Actor = CharacterId actor
-                    Intent = "acts"
-                    Kind = Check("", check, Medium, Normal, None) }
+              Expect.isTrue
+                  (refusedCheck hiddenTam "Mira pushes Tam into the surf." (by "mira" (AbilityCheck Strength)))
+                  "Strength"
 
-              let athletics = act "mira" (SkillCheck Athletics)
+              Expect.isTrue
+                  (refusedCheck hiddenTam "Mira trips Tam." (by "mira" (SkillCheck Acrobatics)))
+                  "Acrobatics, name at the end"
 
-              let refusedAct world input action =
-                  Targets.refuseAbsent world "" input [ action ] |> List.exactlyOne |> _.Kind.IsImpossible
+              Expect.isTrue
+                  (refusedCheck hiddenTam "mira tackles Tam" (by "mira" (AbilityCheck Dexterity)))
+                  "Dexterity; the member in any case"
 
-              let refusedCheck world input = refusedAct world input athletics
+              Expect.isTrue (refusedCheck scene "Mira trips the scarred wolf." athletics) "the dead are not here"
+          }
 
-              Expect.isTrue (refusedCheck hidden "Mira shoves Old Tam off the rocks.") "a shove"
-              Expect.isTrue (refusedCheck hidden "Mira smashes her shield into Tam.") "driven into him"
-              Expect.isTrue (refusedCheck hidden "Mira pushes Tam into the surf.") "a push"
-              Expect.isTrue (refusedCheck scene "Mira trips the scarred wolf.") "the dead are not here"
-              Expect.isTrue (refusedAct hidden "I trip Tam." athletics) "no member named"
-              Expect.isFalse (refusedCheck scene "Mira shoves Old Tam off the rocks.") "Tam in sight"
-              Expect.isFalse (refusedCheck hidden "Mira searches the shingle for Tam's tracks.") "tracking"
-              Expect.isFalse (refusedCheck hidden "Mira grabs a coat for Tam.") "a thing for him"
-              Expect.isFalse (refusedCheck hidden "Mira plans the trip to Tam's hut.") "a noun"
-              Expect.isFalse (refusedCheck hidden "Mira pins Tam's note to the post.") "what is his"
-              Expect.isFalse (refusedCheck hidden "Mira shoves the wolf toward Tam.") "the wolf is the object"
-              Expect.isFalse (refusedCheck hidden "Mira grabs the rope, then Tam calls out.") "Tam is not the object"
+          test "#256 the refusal names the person as the world writes it" {
+              let kind =
+                  Targets.refuseAbsent hiddenTam "" "Mira trips Tam." [ athletics ] |> List.exactlyOne |> _.Kind
+
+              Expect.equal kind (Impossible "Old Tam is not here") "the reason"
+          }
+
+          test "#256 someone in sight, or a check that is not strength or agility, goes ahead" {
+              Expect.isFalse (refusedCheck scene "Mira shoves Old Tam off the rocks." athletics) "Tam in sight"
 
               Expect.isFalse
-                  (refusedAct hidden "Mira recalls who attacked Tam." (act "mira" (SkillCheck History)))
-                  "not a strength check"
+                  (refusedCheck hiddenTam "Mira trips Tam." (by "mira" (SkillCheck SleightOfHand)))
+                  "Sleight of Hand"
+          }
+
+          test "#256 words about someone absent that aim nothing at them go ahead" {
+              Expect.isFalse (refusedCheck hiddenTam "Mira searches the shingle for Tam's tracks." athletics) "tracking"
+              Expect.isFalse (refusedCheck hiddenTam "Mira grabs a coat for Tam." athletics) "a thing for him"
+              Expect.isFalse (refusedCheck hiddenTam "Mira plans the trip to Tam." athletics) "a noun"
 
               Expect.isFalse
-                  (refusedAct hidden "Mira trips Tam while Bram climbs the rocks." (act "bram" (SkillCheck Athletics)))
+                  (refusedCheck hiddenTam "Mira shoves the wolf toward Tam." athletics)
+                  "the wolf is the object"
+
+              Expect.isFalse (refusedCheck hiddenTam "Mira cuts the rope at Tam." athletics) "a thing cut, then at him"
+          }
+
+          test "#256 only the forms an actor uses: attacked and attacker tell of another's act" {
+              Expect.isFalse
+                  (refusedCheck hiddenTam "Mira scrambles up the rocks to see who attacked Tam." athletics)
+                  "attacked"
+
+              Expect.isFalse (refusedCheck hiddenTam "Mira climbs after the attacker Tam." athletics) "attacker"
+              Expect.isTrue (refusedCheck hiddenTam "Mira is attacking Tam." athletics) "attacking"
+          }
+
+          test "#256 only a person the world knows: an unknown capitalised thing is nobody" {
+              Expect.isFalse (refusedCheck hiddenTam "Mira hurls Sunstone into the sea." athletics) "Sunstone"
+              Expect.isFalse (refusedCheck hiddenTam "Mira seizes Excalibur." athletics) "Excalibur"
+          }
+
+          test "#256 a possessive of the whole name goes ahead" {
+              Expect.isFalse (refusedCheck hiddenTam "Mira pins Tam's note to the post." athletics) "Tam's"
+              Expect.isFalse (refusedCheck hiddenTam "Mira grabs Old Tam's satchel." athletics) "Old Tam's"
+              Expect.isFalse (refusedCheck siblings "Mira kicks in Orrin Vale's door." athletics) "Orrin Vale's"
+              Expect.isFalse (refusedCheck hiddenThomas "Mira grabs Thomas' purse." athletics) "Thomas'"
+              Expect.isTrue (refusedCheck hiddenThomas "Mira grabs Thomas." athletics) "Thomas himself"
+          }
+
+          test "#256 a full name tells apart siblings who share a surname" {
+              Expect.isTrue (refusedCheck siblings "Mira trips Orrin Vale." athletics) "Orrin, hidden"
+              Expect.isFalse (refusedCheck siblings "Mira trips Mara Vale." athletics) "Mara, in sight"
+          }
+
+          test "#256 only the check of the member whose words aim the verb" {
+              let bram = by "bram" (SkillCheck Athletics)
+
+              Expect.isFalse
+                  (refusedCheck hiddenTam "Mira trips Tam while Bram climbs the rocks." bram)
                   "another member's act"
+
+              Expect.isFalse
+                  (refusedCheck hiddenTam "BRAM trips Tam while Mira climbs." athletics)
+                  "any case: Bram's act"
+
+              Expect.isTrue (refusedCheck hiddenTam "BRAM trips Tam while Mira climbs." bram) "Bram's own"
+              Expect.isFalse (refusedCheck hiddenTam "She trips Tam." athletics) "no member named: no refusal"
           }
 
-          test "the hostile verbs leave the attack check as it was: an unknown thing grabbed names nobody (#256)" {
-              Expect.isFalse (refused scene "" "Mira grabs Sunstone and slashes the wolf." wolfId) "a thing"
+          test "#256 the attack check is unchanged: a thing after a hostile verb names nobody" {
+              Expect.isFalse (refused scene "" "Mira grabs Sunstone." wolfId) "no attack refused for a thing"
               Expect.isTrue (refused scene "" "Mira strikes Goblin Chief Grak." wolfId) "an attack word still aims"
-          }
-
-          test "a possessive ends the whole name (#256)" {
-              let siblings, _ = apply scene [ npc "Mara Vale" (Some "bandit"); npc "Orrin Vale" (Some "bandit") ]
-
-              let orrinHidden =
-                  siblings
-                  |> update (CharacterId "orrin-vale") (fun character ->
-                      { character with
-                          Tags = character.Tags.Add "hidden" })
-
-              let check =
-                  { Actor = CharacterId "mira"
-                    Intent = "acts"
-                    Kind = Check("", SkillCheck Athletics, Medium, Normal, None) }
-
-              let refusedCheck input =
-                  Targets.refuseAbsent orrinHidden "" input [ check ] |> List.exactlyOne |> _.Kind.IsImpossible
-
-              Expect.isTrue (refusedCheck "Mira trips Orrin Vale.") "Orrin"
-              Expect.isFalse (refusedCheck "Mira trips Mara Vale.") "Mara in sight"
-              Expect.isFalse (refusedCheck "Mira kicks in Orrin Vale's door.") "his door"
           }
 
           test "in a fight, here is the combatants: a bystander at the place is absent" {
