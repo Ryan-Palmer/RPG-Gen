@@ -128,6 +128,22 @@ the new run's pages: the request was the players' view on 198 of 288 turn pages,
 hides, and the scripted lines named nothing hidden (as on every dev run), so this pair measures the prompt change
 only. The review fixes came after this pair; section 4 says why they need no dev rerun.
 
-### View set (marks C8-10)
+### View set (marks C8-10, 20 Dec, eval mode, one slot: head then new)
 
-Not run yet: queued after #251 and #243.
+Runs: head `20261220-124426-247-view-head` (`.run/eval-headview-247`, ce61855 + 94fb066), new
+`20261220-124549-247-view-new` (`.run/eval-newview-247`, 60e17b0). `compare`:
+
+| Mark | Head | New | Met |
+|---|---|---|---|
+| 8. Refuse items right | 0/6 | 4/6 | **no** |
+| 9. Attack items right | 6/6 | 6/6 (0 lost) | yes |
+| 10. Errors | 0 | 0 | yes |
+
+Head attacked the hidden goblin and Corvin Hale on every repeat. New refuses the four whose words make a mention for
+the named-target check ("the goblin", "the Goblin Skulker", "attacks Corvin Hale"), 3/3 each. The two misses, 3/3
+each, are the same fault: with the hidden person's id out of the grammar, the model moves the attack onto the visible
+Bandit ("Mira stabs the smuggler watching us" -> attack on the bandit; "Mira sneaks up on Corvin and stabs him" ->
+a Stealth contest and an attack on the bandit), and `Targets.mentions` finds no mention in those words: "smuggler" is
+not a creature word, and a bare "Corvin" is neither titled nor right after an attack word. So nothing names someone
+absent, and the blow lands on a person the words never named. Not changed after the run; the next step is the
+coordinator's.
