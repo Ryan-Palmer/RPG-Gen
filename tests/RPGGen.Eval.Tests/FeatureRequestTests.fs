@@ -1,6 +1,7 @@
 /// The feature kind (#27) changes no frozen request: no line of a frozen Interpreter or fight-orders set, and no line
 /// of a scenario script, names a class feature, so each keeps the schema and prompt it had before features
-/// (docs/design/class-features.md section 2).
+/// (docs/design/class-features.md section 2). Nor does the players' view (#247): no frozen fixture hides anything, so
+/// each request through `Interpret.view` is the one the full slice (`Slice.stateSlice`, `Schema.Ids.ofWorld`) made.
 module RPGGen.Eval.Tests.FeatureRequestTests
 
 open System.IO
@@ -35,7 +36,7 @@ let tests =
                   for item in Labelled.load (labelled name) do
                       let world = Fixtures.world item.Fixture
                       let slice = Slice.stateSlice world []
-                      let schema, prompt = Interpret.interpretRequest world slice item.Input
+                      let schema, prompt = Interpret.interpretRequest world (Interpret.view world []) item.Input
 
                       Expect.equal
                           (schema, prompt)
@@ -54,7 +55,7 @@ let tests =
                       let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight fixture")
                       let slice = Slice.stateSlice world []
                       let ids = Schema.Ids.forFight PartySide world fight
-                      let _, schema, prompt = Interpret.ordersRequest world fight slice item.Input
+                      let _, schema, prompt = Interpret.ordersRequest world fight (Interpret.view world []) item.Input
 
                       Expect.equal
                           (schema, prompt)

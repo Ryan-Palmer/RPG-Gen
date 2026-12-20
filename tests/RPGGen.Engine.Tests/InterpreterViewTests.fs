@@ -1,0 +1,178 @@
+/// The Interpreter reads the players' view (#247), as the Narrator does (#239): its prompt and its grammar's ids hold no
+/// person, thing or way the world hides, and no place found only through a hidden way, nor who is there, so the
+/// player's words cannot resolve to them. The arc's part (arc-made things no words named, roles) is in ArcStepTests.
+module RPGGen.Engine.Tests.InterpreterViewTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private here = world.PartyLocation
+let private oldTam = world.Characters[tam]
+
+let private lurker =
+    { oldTam with
+        Id = CharacterId "grey-lurker"
+        Name = "Grey Lurker"
+        Tags = Set [ "hidden" ] }
+
+let private cellar =
+    { world.Locations[here] with
+        Id = LocationId "smugglers-cellar"
+        Name = "Smugglers Cellar"
+        Exits = [] }
+
+let private guard =
+    { oldTam with
+        Id = CharacterId "cellar-guard"
+        Name = "Cellar Guard"
+        Location = cellar.Id }
+
+let private crack =
+    { To = cellar.Id
+      Label = "a crack behind the nets"
+      Tags = Set [ "hidden" ] }
+
+let private kept = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira)
+
+let private knife =
+    { kept with
+        Id = ItemId "buried-knife"
+        Name = "Buried Knife"
+        Holder = InLocation here
+        Tags = Set [ "hidden" ] }
+
+let private hidden: World =
+    Evolve.fold
+        world
+        [ CharacterCreated lurker
+          LocationCreated cellar
+          ExitAdded(here, crack)
+          CharacterCreated guard
+          ItemCreated knife ]
+
+let private pages = [ { blank 0 with Events = setupEvents } ]
+
+/// What the world hides, by the words a prompt would show and the id a grammar would offer (the Interpreter's grammar
+/// names no place: a place is checked in its ids).
+let private secrets =
+    [ "Grey Lurker", Id.character lurker.Id
+      "Cellar Guard", Id.character guard.Id
+      "Buried Knife", Id.item knife.Id ]
+
+let private places (view: Interpret.View) = (Schema.Ids.ofSeen view.Seen).Locations
+
+let private input = "Mira searches the mill."
+
+let private offers (schema: string) (id: string) = schema.Contains $"\"{id}\""
+
+let private fight (current: World) =
+    { current with
+        Characters = current.Characters.Change(lurker.Id, Option.map (fun foe -> { foe with Attitude = Hostile }))
+        Combat =
+            Some
+                { Round = 1
+                  Order =
+                    [ for id in current.Party ->
+                          { Id = id
+                            Side = PartySide
+                            Initiative = 12
+                            Zone = None } ]
+                    @ [ { Id = lurker.Id
+                          Side = FoeSide
+                          Initiative = 10
+                          Zone = None } ]
+                  Timers = []
+                  StartedOnPage = 1
+                  Fled = None } }
+
+[<Tests>]
+let tests =
+    testList
+        "interpreter's view (#247)"
+        [ test "the Interpreter's prompt and grammar hold nothing the world hides; the full slice and ids did" {
+              let full = Slice.stateSlice hidden pages
+              let fullIds = Schema.forType<Interpretation>(Schema.Ids.ofWorld hidden)
+
+              for words, id in secrets do
+                  Expect.stringContains full words $"the full slice holds '{words}'"
+                  Expect.isTrue (offers fullIds id) $"the full ids offer '{id}'"
+
+              let schema, prompt = Interpret.interpretRequest hidden (Interpret.view hidden pages) input
+
+              for words, id in secrets do
+                  Expect.isFalse (prompt.Contains words) $"the prompt holds no '{words}'"
+                  Expect.isFalse (offers schema id) $"the grammar offers no '{id}'"
+
+              Expect.isFalse (prompt.Contains crack.Label) "no hidden way"
+              Expect.isFalse (prompt.Contains cellar.Name) "no place found only by a hidden way"
+              Expect.contains (Schema.Ids.ofWorld hidden).Locations (Id.location cellar.Id) "the full ids hold it"
+
+              Expect.isFalse
+                  (places (Interpret.view hidden pages) |> List.contains (Id.location cellar.Id))
+                  "the view's do not"
+
+              Expect.stringContains prompt "Old Tam" "a person in plain sight is shown"
+              Expect.isTrue (offers schema (Id.character tam)) "and offered"
+
+              Expect.contains
+                  (places (Interpret.view hidden pages))
+                  (Id.location here)
+                  "the party's place is in the ids"
+
+              for id in hidden.Party do
+                  Expect.isTrue (offers schema (Id.character id)) "every party member is offered"
+          }
+
+          test "the party's own things are shown, hidden or not" {
+              let tucked =
+                  { hidden with
+                      Items =
+                          hidden.Items.Add(
+                              kept.Id,
+                              { kept with
+                                  Tags = kept.Tags.Add "hidden" }
+                          ) }
+
+              let schema, prompt = Interpret.interpretRequest tucked (Interpret.view tucked pages) input
+              Expect.stringContains prompt kept.Name "in the prompt"
+              Expect.isTrue (offers schema (Id.item kept.Id)) "in the grammar"
+          }
+
+          test "a hidden way the party has gone, and the place it leads to, are the players' own" {
+              let party = hidden.Party
+              let gone = [ PartyMoved(cellar.Id, party); PartyMoved(here, party) ]
+              let back = Evolve.fold hidden gone
+              let walked = pages @ [ { blank 1 with Events = gone } ]
+              let schema, prompt = Interpret.interpretRequest back (Interpret.view back walked) input
+              Expect.stringContains prompt crack.Label "the crack they went through"
+              Expect.stringContains prompt cellar.Name "the cellar they have been to"
+              Expect.contains (places (Interpret.view back walked)) (Id.location cellar.Id) "the cellar is in the ids"
+              Expect.isTrue (offers schema (Id.character guard.Id)) "and so is its guard, once they have been there"
+              Expect.isFalse (prompt.Contains lurker.Name) "the lurker is still hidden"
+          }
+
+          test "in a fight every combatant is offered, hidden or not; a hidden way and the place behind it are not" {
+              let fighting = fight hidden
+              let combat = fighting.Combat.Value
+              let ids, schema, prompt = Interpret.ordersRequest fighting combat (Interpret.view fighting pages) input
+              Expect.contains ids.Targets (Id.character lurker.Id) "the lurker is a target"
+              Expect.contains ids.Fighters (Id.character lurker.Id) "and a fighter"
+              Expect.stringContains prompt lurker.Name "and in the prompt"
+              Expect.isFalse (ids.Exits |> List.contains (Id.location cellar.Id)) "no exit through the crack"
+              Expect.isFalse (offers schema (Id.location cellar.Id)) "the cellar is in no enum"
+              Expect.isFalse (offers schema (Id.character guard.Id)) "nor the cellar's guard"
+              Expect.isFalse (prompt.Contains crack.Label) "no hidden way in the prompt"
+          }
+
+          // #255 (a tag-hidden person's name in free text is not filtered) is left open: a line that names the lurker
+          // may still reach the slice, but the words cannot resolve to him, since his id is in no enum.
+          test "a line of lore that names a hidden person gives the Interpreter no way to name him (#255)" {
+              let told = Evolve.fold hidden [ LoreAdded "The Grey Lurker watches the mill." ]
+
+              let schema, _ =
+                  Interpret.interpretRequest told (Interpret.view told pages) "Mira attacks the Grey Lurker."
+
+              Expect.isFalse (offers schema (Id.character lurker.Id)) "the lurker's id is in no enum"
+          } ]

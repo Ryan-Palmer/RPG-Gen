@@ -11,24 +11,50 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 open RPGGen.Engine.SideQuestions
 
+/// What the Interpreter reads of the world (#247): the players' view before the page (`PlayersView.seen`, as the
+/// Narrator's since #239), so the player's words cannot resolve to anyone, anything or any way the world hides, nor to
+/// a place the arc made that no page has named. `Slice`: `Slice.playersSlice` over it; the grammar's ids come from it
+/// too (`Schema.Ids.ofSeen`). Only for what the call reads and may name: every code check reads the real world.
+type View =
+    { Seen: PlayersView.Seen
+      Slice: string }
+
+/// The Interpreter's view of `world` after `pages`.
+let view (world: World) (pages: Page list) =
+    let seen = PlayersView.seen pages "" world
+
+    { Seen = seen
+      Slice = Slice.playersSlice seen pages }
+
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
-/// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either.
-let interpretRequest (world: World) (slice: string) (input: string) =
+/// features `ClassFeatures.offered` picks; on any other turn the request is as it was before either. Its ids and slice
+/// are the players' view (`view`).
+let interpretRequest (world: World) (view: View) (input: string) =
     let offered = Spellcasting.offeredCasters world input world.Party
     let features = ClassFeatures.offered world input world.Party
 
     Schema.forType<Interpretation>(
-        ((Schema.Ids.ofWorld world).offering world offered).withFeatures(ClassFeatures.offeredKeys features)
+        ((Schema.Ids.ofSeen view.Seen).offering world offered).withFeatures(ClassFeatures.offeredKeys features)
     ),
-    Prompts.interpretUser slice input
+    Prompts.interpretUser view.Slice input
     + Prompts.spellNote world offered
     + Prompts.featureNote false features
 
 /// The combat Interpreter's request for these words: its ids, schema and user prompt, as `interpretRequest` with the
-/// members who can act as the casters and feature users.
-let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string) =
-    let fightIds = Schema.Ids.forFight PartySide world fight
+/// members who can act as the casters and feature users. The role lists are the fight's (anyone in it is seen); the
+/// rest of the ids, the exits and the slice are the players' view.
+let ordersRequest (world: World) (fight: Combat) (view: View) (input: string) =
+    let seenIds = Schema.Ids.ofSeen view.Seen
+
+    let fightIds =
+        { Schema.Ids.forFight PartySide world fight with
+            Characters = seenIds.Characters
+            Items = seenIds.Items
+            Locations = seenIds.Locations
+            Quests = seenIds.Quests
+            Exits = Commands.exits view.Seen.World |> List.map (fun exit -> Id.location exit.To) |> List.distinct }
+
     let members = fightIds.Members |> List.map CharacterId
     let offered = Spellcasting.offeredCasters world input members
     let features = ClassFeatures.offered world input members
@@ -39,7 +65,7 @@ let ordersRequest (world: World) (fight: Combat) (slice: string) (input: string)
     // recording, 9 Dec). Code still refuses a second order for one member.
     ids,
     Schema.forType<Orders.RoundOrders> ids |> Schema.capTopList "Orders" ids.Members.Length,
-    Prompts.ordersUser slice (Prompts.roundBlock world fight) input
+    Prompts.ordersUser view.Slice (Prompts.roundBlock world fight) input
     + Prompts.spellNote world offered
     + Prompts.featureNote true features
 
@@ -69,15 +95,18 @@ let orderChecks (world: World) (slice: string) (input: string) (actions: Planned
     |> Targets.refuseAbsent world slice input
     |> List.map (partyOnly world >> Mechanics.settleTrivial world)
 
-let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct =
+let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
         span.Tag("rpggen.input", input)
-        let schema, prompt = interpretRequest world slice input
+        let schema, prompt = interpretRequest world view input
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match result |> Result.map (fun interpretation -> answerChecks world slice input interpretation.Actions) with
+        match
+            result
+            |> Result.map (fun interpretation -> answerChecks world view.Slice input interpretation.Actions)
+        with
         | Error error ->
             span.Fail error
             return Error error, call, []
@@ -85,13 +114,14 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
             // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
-            // do not name.
-            let! asked = interpreted |> inOrder (fun action -> askAttack engine world input action ct)
-            let attacked = asked |> List.map fst |> Targets.refuseAbsent world slice input
+            // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
+            // where what the arc made and no page named is tagged hidden, as these questions skip).
+            let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
+            let attacked = asked |> List.map fst |> Targets.refuseAbsent world view.Slice input
             let attackCalls = asked |> List.choose snd
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
-            let! targeted, targetCalls = askTargets engine world input attacked ct
+            let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
@@ -175,7 +205,7 @@ let interpret (engine: Engine) (world: World) (slice: string) (input: string) ct
 /// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell checks #119, the feature check #177, the jump
 /// check #129, the named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest
 /// check: a round has no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
-let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: string) (input: string) ct =
+let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "orders"
         span.Tag("rpggen.input", input)
@@ -184,7 +214,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
         if members.IsEmpty then
             return Ok [], None, []
         else
-            let _, schema, prompt = ordersRequest world fight slice input
+            let _, schema, prompt = ordersRequest world fight view input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
             match
@@ -193,7 +223,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (slice: stri
                     answer.Orders
                     // A feature order that names a foe to strike as well is two actions (#27).
                     |> List.collect Orders.toActions
-                    |> orderChecks world slice input)
+                    |> orderChecks world view.Slice input)
             with
             | Error error ->
                 span.Fail error

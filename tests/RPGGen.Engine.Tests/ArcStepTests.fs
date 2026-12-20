@@ -471,6 +471,45 @@ let tests =
               Expect.isFalse (named.Contains "role-of") "still no role"
           }
 
+          test "the Interpreter's request names nothing the arc made that no words named, and no role (#247)" {
+              let fake = fakeWriter [ spine ]
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+              let after = Evolve.ofPages pages
+              let input = "Mira looks around the harbour."
+              let schema, prompt = Interpret.interpretRequest after (Interpret.view after pages) input
+
+              let made =
+                  pages
+                  |> List.collect (fun page -> page.Events @ (page.Arced |> Option.defaultValue []))
+                  |> List.choose (fun event ->
+                      match event with
+                      | CharacterCreated who when who.Name = "Netta Crane" -> Some(Id.character who.Id, who.Name)
+                      | ItemCreated thing when thing.Name = "Salt Ledger" -> Some(Id.item thing.Id, thing.Name)
+                      | _ -> None)
+
+              Expect.equal (made |> List.map snd |> List.sort) [ "Netta Crane"; "Salt Ledger" ] "the arc made both"
+              Expect.isFalse (prompt.Contains "role-of") "no role"
+
+              for id, name in made do
+                  Expect.isFalse (prompt.Contains name) $"the prompt holds no '{name}'"
+                  Expect.isFalse (schema.Contains $"\"{id}\"") $"the grammar holds no '{id}'"
+
+              // Once a page's words name them, the players know them, and so does the Interpreter (never the role).
+              let told =
+                  pages
+                  @ [ { blank pages.Length with
+                          Narration = "Netta Crane lifts the Salt Ledger." } ]
+
+              let knownSchema, knownPrompt = Interpret.interpretRequest after (Interpret.view after told) input
+
+              for id, name in made do
+                  Expect.stringContains knownPrompt name $"named: the prompt shows '{name}'"
+                  Expect.stringContains knownSchema $"\"{id}\"" $"named: the grammar offers '{id}'"
+
+              Expect.isFalse (knownPrompt.Contains "role-of") "still no role"
+          }
+
           test "the opening's storyteller sees the opening's people, not their role (#239)" {
               let opening = openingPage ()
               let opened = Evolve.fold Evolve.empty opening.Events

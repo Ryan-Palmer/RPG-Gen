@@ -163,14 +163,14 @@ let run
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
-            let slice = Slice.stateSlice world []
+            let view = Interpret.view world []
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
             // The actions, their rolls and the score; an error for a failed call, or anything thrown on the way.
             let! scored =
                 task {
                     try
-                        let! result, _, _ = Interpret.interpret engine world slice item.Input CancellationToken.None
+                        let! result, _, _ = Interpret.interpret engine world view item.Input CancellationToken.None
 
                         return
                             result

@@ -83,6 +83,36 @@ type Ids =
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
 
+    /// The ids the players' view may name (#247, the Interpreter's): `ofWorld` over `seen.World` without anyone,
+    /// anything or any place a players'-view slice leaves out (`PlayersView.showsCharacter`, `showsItem`, `Unknown`),
+    /// nor a quest whose title or goal names what the players may not know. In `ofWorld`'s order, so a world with
+    /// nothing hidden gives the same ids.
+    static member ofSeen(seen: PlayersView.Seen) =
+        let world = seen.World
+        let all = Ids.ofWorld world
+
+        let shownQuest (id: QuestId) =
+            world.Quests.TryFind id
+            |> Option.exists (fun quest -> not (PlayersView.namesHidden seen $"{quest.Title}. {quest.Goal}"))
+
+        { all with
+            Characters =
+                world.Characters.Keys
+                |> Seq.filter (PlayersView.showsCharacter seen)
+                |> Seq.map Id.character
+                |> Seq.toList
+            Items =
+                world.Items.Values
+                |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed") && PlayersView.showsItem seen item.Id)
+                |> Seq.map (fun item -> Id.item item.Id)
+                |> Seq.toList
+            Locations =
+                world.Locations.Keys
+                |> Seq.filter (fun place -> not (seen.Unknown.Contains place))
+                |> Seq.map Id.location
+                |> Seq.toList
+            Quests = world.Quests.Keys |> Seq.filter shownQuest |> Seq.map Id.quest |> Seq.toList }
+
     /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
     member ids.withFeatures(keys: string list) = { ids with Features = keys }
 

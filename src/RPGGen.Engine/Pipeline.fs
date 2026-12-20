@@ -203,7 +203,7 @@ let private interpretStage
     (header: StoryHeader)
     (before: World)
     (players: World)
-    (interpreterSlice: string)
+    (view: Interpret.View)
     (input: string)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
@@ -216,7 +216,7 @@ let private interpretStage
     | None, None ->
         task {
             emit (Stage "interpreting")
-            let! interpreted = interpret engine before interpreterSlice input ct
+            let! interpreted = interpret engine before view input ct
 
             return
                 interpreted
@@ -226,7 +226,7 @@ let private interpretStage
     | None, Some fight ->
         task {
             emit (Stage "interpreting")
-            let! result, call, extra = interpretOrders engine before fight interpreterSlice input ct
+            let! result, call, extra = interpretOrders engine before fight view input ct
 
             return
                 result
@@ -426,12 +426,13 @@ let turn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
         let before = Evolve.ofPages pages
-        let players = PlayersView.world pages before
-        let interpreterSlice = Slice.stateSlice before pages
+        // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
+        let view = Interpret.view before pages
+        let players = view.Seen.World
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said =
-            interpretStage engine header before players interpreterSlice input span emit ct
+            interpretStage engine header before players view input span emit ct
 
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls

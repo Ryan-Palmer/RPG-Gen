@@ -84,7 +84,7 @@ let tests =
         "sticky DCs (#135)"
         [ test "the Interpreter is never offered a target: its request names no against, even for a thing here" {
               let input = "Mira works her tools into the iron chest's lock."
-              let slice = Slice.stateSlice scene []
+              let slice = Interpret.view scene []
               let schema, _ = Interpret.interpretRequest scene slice input
               Expect.isFalse (schema.Contains "against") "no field"
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld scene)) "the request before #135"
