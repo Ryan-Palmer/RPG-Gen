@@ -42,44 +42,59 @@ the 16 must-pass items. Head for the live runs = 9154fef + the set commits only.
 
 ## 3. The change
 
-`Targets.refuseAbsent` (Core, no model): a `Check` with no target becomes Impossible when a hostile verb (shove, grab,
-grapple, seize, pin, trip, tackle, smash, slam, bash, ram, wrestle, bowl, choke, throttle; attack, strike, stab,
-punch, kick) stands at most three words before a mention of someone absent, with no clause mark between, the mention
-is not possessive ("pins Orrin's poster"), and the words (absent mentions blanked) name nobody here outside the party
-("shoves the customs guard aside to go after Orrin"). The hostile verbs also aim a capitalised name, as the attack
-verbs did (`aimed`): "trips Orrin Vale" names Orrin Vale, not the Mara Vale in sight, and "bowls Old Tam over" names
-Old Tam where no page knows him. No prompt or schema change: the requests are byte-identical, so the cassettes are not
+`Targets.refuseAbsent` (Core, no model). A check with no target is refused as Impossible when all hold:
+
+- it is a strength or agility check (Athletics, Acrobatics, Strength, Dexterity): a shove, grapple, trip or throw;
+- a hostile verb (the attack words, and shove, push, grab, grapple, seize, restrain, disarm, pin, trip, tackle, knock,
+  drag, throw, hurl, smash, slam, bash, ram, wrestle, bowl, choke, throttle) takes someone absent as its object:
+  right after it or after an article ("trips Orrin", "slams the Goblin Skulker"), or after one thing driven into,
+  onto, against or at them ("smashes her shield into Pell Ashdown");
+- the name is not possessive (of the whole name: "kicks in Corvin Hale's door");
+- the party member named nearest before the verb is the check's actor, or none is named ("I shove Orrin").
+
+Inside this rule a hostile verb also marks a capitalised name after it as a name ("bowls Old Tam over" where no page
+knows Tam). The attack check (`aimed`, `refusal`) is unchanged. The rule runs wherever the named-target check runs,
+round pages included. No prompt or schema change: the requests are byte-identical, so the cassettes are not
 re-recorded.
 
-The set's items as if the model wrote a targetless Athletics check for each (`spikes/hostile-absent-256/set-check.fsx`):
-19/19 right. Before `aimed` took the hostile verbs, 17/19 (the Orrin Vale trip and the Old Tam bowl missed).
+**Redesigned 20 Dec after the coordinator's review of fa4edc2** (before any GPU run). The first version took any check
+and any absent name within three words of a hostile verb, cancelled by any bystander named anywhere, and widened
+`aimed` for every act. The review found false refusals on nouns and other senses ("grabs a coat for Orrin", "plans the
+trip to Orrin", "recalls who attacked Orrin"), refusals of another member's check, a bystander anywhere cancelling
+the refusal, and unknown things counting as absent people in attacks ("grabs Sunstone"). The object shape, the skill
+and the actor replace the window and the bystander guard.
+
+The set's items as if the member who starts the line wrote a targetless Athletics check
+(`spikes/hostile-absent-256/set-check.fsx`): 26/27. The miss is "Ysolde recalls who attacked Orrin", which in play
+is a History or Intelligence check, never refused. These items were seen while the rule was written, so H1 and H2 are
+not blind marks.
 
 ## 4. Results
 
 ### Offline (20 Dec, before any GPU run)
 
-Head build = v2 9154fef + c6ba00b (set) + a584c68 (`labelled-rescore` reads a fixture's pages, as the live view
-does; before it the rescore could not see who the view hides); new = this branch. Both rescored the same copies of
-the saved runs.
+Head build for rescores = v2 9154fef + c6ba00b (set) + a584c68 (`labelled-rescore` reads a fixture's pages, as the
+live view does; its own commit, ahead of the fix); new = this branch. Both rescored the same copies of the saved runs.
+For the live runs, head = c6ba00b (plain 9154fef cannot load `--set hostile`; a584c68 changes only the rescore).
 
 | Mark | Result | Met |
 |---|---|---|
 | O1. `20261220-125822-247-blind-new` | "smashes her shield into Pell Ashdown" refused 3/3 (was 0/3); no other item differs from head's rescore | yes |
-| O2. Every saved Interpreter run (103 rescored) | the only answers that differ between the builds are O1's three | yes |
+| O2. Every saved Interpreter run (103) and fight-orders run (10) | the only answers that differ between the builds are O1's three | yes |
 
 Story pages (`spikes/hostile-absent-256/story-checks.fsx` on both builds): runs `20261220-112424-247-dev-new`,
 `20261218-094744-arc-long-new`, `-111932-arc-soak-new`, `-132649-arc-pass-new`, `-135759-arc-dev-new`,
-`20261219-204834-245-dev-new`, `-170151-239-new`, `20261220-153034-232-dev-new`: 3442 stored actions (2544 checks).
-Both builds refuse the same 7, all on the soak run, played before #247 (the dead Pip's acts and the unrevealed
-Kaelen, as #247 reported, and Fenn grabbing Silas the Mute); new refuses nothing more. 63 stored checks name someone absent
-(61 on the soak run) and all still roll. Fight orders (`fight-orders-rescore`, 10 saved runs; 3 of the 252 runs do not
-parse on either build): identical on both builds.
+`20261219-204834-245-dev-new`, `-170151-239-new`, `20261220-153034-232-dev-new`: 3442 stored actions. Both builds
+refuse the same 7, all on the soak run, played before #247 (the dead Pip's acts, the unrevealed Kaelen, Fenn grabbing
+Silas the Mute); new refuses nothing more. 105 stored actions name someone absent. Three fight-orders runs of #252
+(`20261220-130942-252-off-a`, `-131253-252-off-b`, `-131553-252-on`) do not parse in `fight-orders-rescore` on
+either build.
 
 Known limits (not fixed; narrow only if a run shows them):
 
-- The rule reads the whole line, not the acting member's part: on "Fenn trips Orrin while Ysolde searches the quay",
-  Ysolde's search is refused too.
-- A hostile verb on a thing tied to someone absent without a possessive is refused: "kicks in the door Orrin bolted"
-  (the name is three words on). No saved page has one (section 4); a possessive ("Orrin's door") passes.
+- A possessive always passes, a body part too: "grabs Orrin's arm" rolls.
+- Only one thing may stand between the verb and the name: "slams the heavy door into Orrin" rolls.
+- An unknown capitalised thing after a hostile verb counts as an absent person for a strength check ("Fenn grabs
+  Sunstone" with an Athletics check is refused); known items and places are not.
 - A visible person shoved by a check in place of an attack (#247's "smashes her shield into Dagny Holt") is not
   touched: the check goes ahead, as the words name someone here.

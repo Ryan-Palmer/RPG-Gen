@@ -29,6 +29,21 @@ let tests =
                   Expect.contains [ "refuse"; "roll" ] item.Label item.Input
           }
 
+          test "a rescore reads the fixture's pages, as the live view does: an unnamed arc person is hidden (#247)" {
+              let world = Fixtures.world "view-harbour"
+              let input = "Fenn stabs Pell."
+
+              let onMara =
+                  [ { RPGGen.Core.Actor = RPGGen.Core.CharacterId "fenn"
+                      RPGGen.Core.Intent = input
+                      RPGGen.Core.Kind = RPGGen.Core.Attack(RPGGen.Core.CharacterId "mara-vale", None) } ]
+
+              let refusedWith pages = (Labelled.recheck pages world input onMara |> List.exactlyOne).Kind.IsImpossible
+
+              Expect.isTrue (refusedWith (Fixtures.pages "view-harbour")) "Pell is hidden from the players"
+              Expect.isFalse (refusedWith []) "without pages Pell counts as here"
+          }
+
           test "a round page's lost or spent turn is not a refusal (#95)" {
               let mira = RPGGen.Core.CharacterId "mira"
 
