@@ -110,7 +110,7 @@ let commands =
             repeats
             label ]
           "[--build [--force] | --check | --probe [--effort E] [--max-tokens N] [--items N] | [--thinking] [--repeats N] [--label L]]"
-      spec [ "legality-compare" ] [ "<run>"; "<run>" ] [] ""
+      spec [ "legality-compare" ] [ "<base-run>"; "<new-run>" ] [] "(legality runs: folder names or unique suffixes)"
       spec
           [ "run" ]
           [ "<set>" ]

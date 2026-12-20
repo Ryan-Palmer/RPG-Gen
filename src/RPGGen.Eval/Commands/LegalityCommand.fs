@@ -16,7 +16,10 @@ let private setPath () = Path.Combine(Context.repoRoot, "evals", "legality", "se
 /// sets (#228 and #244: their labels start "228-" or "244-"), whose Resolver answers today's code would ask about.
 let private runs245 () =
     let root = RunsRoot.folder Context.repoRoot
-    let label (folder: string) = (Path.GetFileName folder).Substring(16)
+    // A run name is "yyyyMMdd-HHmmss-<label>" (16 characters before the label); anything shorter is not a run.
+    let label (folder: string) =
+        let name = Path.GetFileName folder
+        if name.Length > 16 then name.Substring 16 else ""
 
     Directory.GetDirectories root
     |> Array.filter (fun folder ->

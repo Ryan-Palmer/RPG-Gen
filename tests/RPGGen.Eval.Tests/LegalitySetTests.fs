@@ -1,4 +1,4 @@
-/// The legality set (#252): the frozen questions still render as the code renders them, the thinking reply is read at
+/// The legality set (#252): the frozen set and its labels hold together, the thinking reply is read at
 /// the answer word (after any listed reasoning), and the scores count against the labels.
 module RPGGen.Eval.Tests.LegalitySetTests
 
@@ -38,24 +38,39 @@ let private answer odds : LegalityRun.Answer =
 let tests =
     testList
         "legality set"
-        [ test "every frozen question renders as the code renders it" {
-              // Rebuilds from the main checkout's runs: skipped where they are not present (CI).
-              let runs = RunsRoot.folder (RPGGen.Engine.RepoRoot.find (System.IO.DirectoryInfo "."))
+        [ test "the frozen set and its labels hold together" {
+              // Structure only: whether the code still renders the questions as frozen is `legality --check` (a stale
+              // set is a rebuild signal, not a test failure, and needs the main checkout's runs).
+              let folder =
+                  System.IO.Path.Combine(RPGGen.Engine.RepoRoot.find (System.IO.DirectoryInfo "."), "evals", "legality")
 
-              if System.IO.Directory.Exists(System.IO.Path.Combine(runs, "20261219-232338-245f-new")) then
-                  let path =
-                      System.IO.Path.Combine(
-                          RPGGen.Engine.RepoRoot.find (System.IO.DirectoryInfo "."),
-                          "evals",
-                          "legality",
-                          "set.json"
-                      )
+              let file =
+                  RPGGen.Engine.Json.deserialize<LegalitySet.SetFile>(
+                      System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "set.json"))
+                  )
+                  |> Result.defaultWith failwith
 
-                  let file =
-                      RPGGen.Engine.Json.deserialize<LegalitySet.SetFile>(System.IO.File.ReadAllText path)
-                      |> Result.defaultWith failwith
+              let labels =
+                  RPGGen.Engine.Json.deserialize<LegalityRun.LabelFile>(
+                      System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "labels.json"))
+                  )
+                  |> Result.defaultWith failwith
 
-                  Expect.isEmpty (LegalitySet.check runs file) "every question renders as frozen"
+              let ids = file.Items |> List.map _.Id
+              Expect.isNonEmpty ids "items"
+              Expect.equal (List.distinct ids) ids "item ids are unique"
+              Expect.all file.Items (fun item -> item.Questions.Length = 2) "each item has both orders"
+              Expect.all file.Items (fun item -> not item.Sources.IsEmpty) "each item has a source"
+
+              Expect.equal
+                  (labels.Labels |> List.map _.Id |> List.sort)
+                  (List.sort ids)
+                  "one label for every item, and none for an item the set lacks"
+
+              Expect.all
+                  labels.Labels
+                  (fun label -> List.contains label.Label [ "YES"; "NO"; "EITHER" ])
+                  "labels are YES, NO or EITHER"
           }
 
           test "the cheat ops alone rebuild their questions (no saved run needed)" {

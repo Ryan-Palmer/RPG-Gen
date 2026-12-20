@@ -144,6 +144,17 @@ let tests =
                   refused line "unknown flag --notebok"
           }
 
+          test "legality refuses another mode's flags (#252)" {
+              refused "legality --force" "--force does not go with a run"
+              refused "legality --check --force" "--force does not go with --check"
+              refused "legality --build --thinking" "--thinking does not go with --build"
+              refused "legality --build --repeats 3" "--repeats does not go with --build"
+              refused "legality --check --label x" "--label does not go with --check"
+              refused "legality --probe --thinking" "--thinking does not go with --probe"
+              refused "legality --effort high" "--effort does not go with a run"
+              refused "legality --build --check" "do not go together"
+          }
+
           test "a typo in an arm flag is refused, not run as the head arm" {
               refused "run dev --notebok --label notebook" "unknown flag --notebok"
               refused "run dev --recal" "unknown flag --recal"

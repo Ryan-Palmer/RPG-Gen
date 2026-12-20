@@ -114,18 +114,32 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
     | [ "legality" ], [] ->
-        // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
-        match has "--build", has "--check", has "--probe" with
-        | true, true, _
-        | true, _, true
-        | _, true, true -> Error "--build, --check and --probe do not go together"
-        | true, false, false -> Ok(fun () -> LegalityCommand.build (has "--force"))
-        | false, true, false -> Ok(fun () -> LegalityCommand.check ())
-        | false, false, true ->
+        // The legality question's own set (#252): `--build` it or `--check` it (no model), `--probe` the thinking
+        // reply's shape, or play it. Each mode takes only its own flags: another mode's flag is refused, never ignored.
+        let given =
+            ([ "--force"; "--thinking" ] |> List.filter has)
+            @ ([ "--label"; "--effort" ] |> List.filter (fun name -> (text name).IsSome))
+            @ ([ "--repeats"; "--max-tokens"; "--items" ]
+               |> List.filter (fun name -> (Args.number name parsed).IsSome))
+
+        let mode, allowed =
+            match has "--build", has "--check", has "--probe" with
+            | true, false, false -> Some "--build", [ "--force" ]
+            | false, true, false -> Some "--check", []
+            | false, false, true -> Some "--probe", [ "--effort"; "--max-tokens"; "--items" ]
+            | false, false, false -> Some "a run", [ "--thinking"; "--repeats"; "--label" ]
+            | _ -> None, []
+
+        match mode, given |> List.filter (fun name -> not (List.contains name allowed)) with
+        | None, _ -> Error "--build, --check and --probe do not go together"
+        | Some mode, stray :: _ -> Error $"{stray} does not go with {mode}"
+        | Some "--build", [] -> Ok(fun () -> LegalityCommand.build (has "--force"))
+        | Some "--check", [] -> Ok(fun () -> LegalityCommand.check ())
+        | Some "--probe", [] ->
             let effort = text "--effort" |> Option.defaultValue LegalityCommand.thinkingArm.Effort
             let maxTokens = count "--max-tokens" LegalityCommand.thinkingArm.MaxTokens
             Ok(fun () -> Context.wait (LegalityCommand.probe effort maxTokens (count "--items" 2)))
-        | false, false, false ->
+        | Some _, [] ->
             let thinking = has "--thinking"
             let label = text "--label" |> Option.defaultValue (if thinking then "legality-on" else "legality-off")
             Ok(fun () -> Context.wait (LegalityCommand.run thinking (count "--repeats" 3) label))
