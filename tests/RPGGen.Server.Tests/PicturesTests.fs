@@ -15,6 +15,13 @@ open RPGGen.Server
 
 let private before = Fixture.story.Pages |> List.take 1
 
+/// A handler that fails every request: no test here reaches ComfyUI (#260).
+type private Offline() =
+    inherit Net.Http.HttpMessageHandler()
+
+    override _.SendAsync(request, _) =
+        raise (Net.Http.HttpRequestException $"no live calls in tests: {request.RequestUri}")
+
 let private written =
     { (List.item 1 Fixture.story.Pages) with
         Image = None
@@ -438,7 +445,7 @@ let tests =
 
           testTask
               "a drawing whose GPU reading never returns is given up at the deadline, and the lock comes back (#68)" {
-              let client = Comfy.client (new Net.Http.HttpClient()) Comfy.defaults
+              let client = Comfy.client (new Net.Http.HttpClient(new Offline())) Comfy.defaults
               // A hung nvidia-smi: never answers, and does not stop for its token either.
               let hung (_: CancellationToken) = TaskCompletionSource<Result<int, string>>().Task
               let calls = ref 0

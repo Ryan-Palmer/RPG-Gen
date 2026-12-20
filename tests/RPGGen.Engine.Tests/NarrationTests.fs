@@ -37,12 +37,21 @@ type StubChat(deltas: string seq) =
         member _.GetService(_, _) = null
         member _.Dispose() = ()
 
-/// An engine whose Narrator is the stub (the other agents are never called by an opening).
+/// A handler that fails every request: a test here never reaches LM Studio, ComfyUI or the voice sidecar (#211's arc
+/// writer reached LM Studio through a plain HttpClient from 17 Dec to 20 Dec, #260).
+type private Offline() =
+    inherit HttpMessageHandler()
+
+    override _.SendAsync(request, _) = raise (HttpRequestException $"no live calls in tests: {request.RequestUri}")
+
+/// An engine whose Narrator is the stub, with no notebook (so an opening drafts no arc) and an HTTP client that fails
+/// every request (the other agents are never called by an opening).
 let private engineWith (stub: StubChat) =
-    let engine = Shared.create (new HttpClient()) Llm.defaults
+    let engine = Shared.create (new HttpClient(new Offline())) Llm.defaults
 
     { engine with
-        Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f }
+        Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f
+        Notebook = false }
 
 let private open' (stub: StubChat) : Task<Result<RPGGen.Core.Page, string> * Shared.TurnEvent list> =
     task {
