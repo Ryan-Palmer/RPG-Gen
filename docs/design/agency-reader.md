@@ -137,3 +137,30 @@ picks the skill, with the same intent ("Pip follows the goblin's tracks": Wisdom
 per run: main 23 against 11 and 12, confirm 12 against 7 and 6. Actions per item are unchanged (main 1.10 against 1.12
 and 1.11), so `keepSaid` is not the cause. The mark is not moved. The dev runs (§3) finish as part of the approved
 batch, and their blind read decides between iterating (the kind drift, under a new gate committed first) and a redesign.
+
+## 8. Result, the blind read of the dev runs (20 Dec) — mark 1 fails
+
+Dev `--seeds 3`, eval mode: `20261220-153034-232-dev-head-a`, `20261220-163228-232-dev-head-b`,
+`20261220-153034-232-dev-new` (all three exit 0). Sheet from `sheet.fsx` with seed 232, 50 turn pages a run plus the 29
+controls; two fresh Sonnet readers, §4's prompt word for word. Labels and key: `spikes/agency/read-20dec/`.
+
+| Reader | Valid (plants, known-no) | Narration liberties head-a / head-b / new | Narration yes | Beat liberties |
+|---|---|---|---|---|
+| 1 | 16/19, 0/10 | 5 / 5 / 5 | 2 / 1 / 1 | 4 / 6 / 4 |
+| 2 | 16/19, 0/10 | 3 / 5 / 3 | 2 / 1 / 1 | 3 / 5 / 3 |
+
+1. **Fails for both readers.** Head gaps 0 and 2, floored to 3: new needed ≤ 2 (reader 1) and ≤ 0 (reader 2); it has
+   5 and 3, the same as the lower head.
+2. Passes (new yes 1 ≤ 2, both readers).
+3. Passes: TurnFailures 0/0/0; no invariant breaks; RollRate new 69.6% against 75.1% and 71.8% (2.2 points from
+   head-b); OpRejectionFirst 10.4% against 9.6% and 11.0%; GameWords 0; LengthOk 98.3% against 96.9% and 98.3%.
+5. Passes (69.6% ≥ 71.8 − 15).
+6. Passes: no empty turn on any arm; actions per turn page 1.517 against 1.521 and 1.528.
+
+Reported: on the dev stories new has no kind drift (ability checks 13 against 22 and 15; skill checks 291 against 302
+and 295), unlike the labelled sets (§7); NoRoll actions 114 against 82 and 95. The pages new still flags are small
+steps (Fenn "steps in with a silver-tongued charm", Mira "pushes deeper into the shadows", one page where Fenn turns from
+the man the player addressed). At these counts (liberties 3 to 5 of 50 on every arm, clear yes 1 to 2) a 50-page read
+cannot see a drop smaller than the whole effect.
+
+By §5's consequences, mark 1 failing means no second fix without Ryan's call.
