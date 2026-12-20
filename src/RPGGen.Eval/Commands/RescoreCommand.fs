@@ -310,20 +310,17 @@ let fightOrders (folder: string) (out: string option) =
     printfn "%s" json
     0
 
-/// A saved Resolver run's outcomes.
-let private resolverOutcomes (folder: string) =
-    File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-    |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-    |> Seq.map (fun line ->
-        match Json.deserialize<ResolverSet.Outcome> line with
-        | Ok outcome -> outcome
-        | Error error -> failwith $"bad outcome line: {error}")
-    |> List.ofSeq
-
 /// A saved Resolver run rescored with this build's code (ResolverSet.rescore; no model): saved and rescored results
 /// side by side, by label kind, then every label that flips.
 let resolver (folder: string) =
-    let before = resolverOutcomes folder
+    let before =
+        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
+        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+        |> Seq.map (fun line ->
+            match Json.deserialize<ResolverSet.Outcome> line with
+            | Ok outcome -> outcome
+            | Error error -> failwith $"bad outcome line: {error}")
+        |> List.ofSeq
 
     let after = ResolverSet.rescore before
     let saved, rescored = ResolverSet.summarise before, ResolverSet.summarise after
@@ -345,42 +342,6 @@ let resolver (folder: string) =
         for (label, was), (_, now) in List.zip old.Results fresh.Results do
             if was <> now then
                 printfn "  flip r%d %-22s %b -> %b  %s" old.Repeat label was now old.Item.Input
-
-    0
-
-/// `resolver-rescore <run> --without <net>` (#260): the run's first answers replayed with every net on and with `net`
-/// off (ResolverSet.ablate; no model): accuracy both ways, how many answers the net changed, what it changed and every
-/// label that flips. Nothing is written to the run's folder.
-let ablate (folder: string) (net: ResolverSet.Net) =
-    let ablated = ResolverSet.ablate net (resolverOutcomes folder)
-
-    let ratio (results: (string * bool) list) =
-        Stats.format (Stats.ratio (results |> List.filter snd |> List.length) results.Length)
-
-    let fired = ablated |> List.filter _.Fired
-
-    printfn
-        "%s: %d first answers, net %A off: accuracy %s -> %s; the net changed %d answers"
-        (Path.GetFileName(Path.TrimEndingDirectorySeparator folder))
-        ablated.Length
-        net
-        (ratio (ablated |> List.collect _.On))
-        (ratio (ablated |> List.collect _.Off))
-        fired.Length
-
-    for answer in fired do
-        let on, off = answer.Changed
-
-        printfn
-            "  fired r%d on %s | off %s  %s"
-            answer.Outcome.Repeat
-            (Json.serialize on)
-            (Json.serialize off)
-            answer.Outcome.Item.Input
-
-        for (label, was), (_, now) in List.zip answer.On answer.Off do
-            if was <> now then
-                printfn "    flip %-22s %b -> %b" label was now
 
     0
 

@@ -107,25 +107,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind3" -> Ok "guards-blind-3.json"
             | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2 or blind3)"
 
-        // `--without <branch>` (#260): the sweep again with one branch of the page-denial guard off.
-        let without =
-            match text "--without" with
-            | None -> Ok None
-            | Some _ when not check -> Error "--without is for --check (no model)"
-            | Some name ->
-                match ResolverSet.netNamed name with
-                | Ok(ResolverSet.Denial branch) -> Ok(Some branch)
-                | Ok _ -> Error $"'{name}' is not on the sweep's path (coin, treasure, payment or promise)"
-                | Error error -> Error error
-
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
         else
-            match setFile, without with
-            | Ok setFile, Ok without ->
-                Ok(fun () -> Context.wait (ExploitsCommand.run setFile check without (count "--repeats" 3) label))
-            | Error error, _
-            | _, Error error -> Error error
+            setFile
+            |> Result.map (fun setFile ->
+                fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->
@@ -149,12 +136,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let out = text "--out"
         Ok(fun () -> RescoreCommand.fightOrders (RunsRoot.resolve Context.repoRoot run) out)
     | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.labelled (RunsRoot.resolve Context.repoRoot run))
-    | [ "resolver-rescore" ], [ run ] ->
-        let folder = RunsRoot.resolve Context.repoRoot run
-
-        match text "--without" with
-        | None -> Ok(fun () -> RescoreCommand.resolver folder)
-        | Some name -> ResolverSet.netNamed name |> Result.map (fun net -> fun () -> RescoreCommand.ablate folder net)
+    | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.resolver (RunsRoot.resolve Context.repoRoot run))
     | [ "latency" ], [ runs ] ->
         // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
         let budgets =

@@ -65,22 +65,11 @@ type Attempt =
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
-///
-/// `fixPrices` false switches `Rulings.fixPrices` off: only an eval's ablation does (#260, `resolver-rescore --without`).
-let attemptPricing
-    (fixPrices: bool)
-    (context: Decide.Context)
-    (before: World)
-    (mechanics: Mechanics.Outcome)
-    (input: string)
-    (raw: Resolution)
-    =
+let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
     let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
-
-    let priced, priceFixed = if fixPrices then Rulings.fixPrices world input shaped else shaped, []
-
+    let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -99,10 +88,6 @@ let attemptPricing
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
       PriceFixed = priceFixed
       Accepted = paid.Accepted }
-
-/// Apply one answer as play does (`attemptPricing` with every net on).
-let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
-    attemptPricing true context before mechanics input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.

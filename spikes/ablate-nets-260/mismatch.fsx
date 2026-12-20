@@ -1,5 +1,6 @@
 // #260: Spellcasting.refuseMismatch switched off in Labelled.recheck, over every saved Interpreter run (no model).
 // Runs made before the check (#119, #162) kept the raw casts, so the check can be replayed on them.
+//   Needs a build with `Spellcasting.refuseMismatch` (cut after this count, #260): check out b43e1ce to rerun.
 //   dotnet build RPGGen.slnx
 //   dotnet fsi spikes/ablate-nets-260/mismatch.fsx <runs folder>
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"

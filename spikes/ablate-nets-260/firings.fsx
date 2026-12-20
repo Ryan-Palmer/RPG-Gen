@@ -1,4 +1,6 @@
 // #260: what the candidate Resolver-side nets did on saved pages, with this build's code (no model).
+//   Needs the #260 switch (commit 3b5e46e: `Denials.Off`, `ResolverSet.ablate`), removed after the verdicts
+//   (coordinator, no permanent switches): check that commit out to rerun.
 //   dotnet build RPGGen.slnx
 //   dotnet fsi spikes/ablate-nets-260/firings.fsx <runs folder>
 //
