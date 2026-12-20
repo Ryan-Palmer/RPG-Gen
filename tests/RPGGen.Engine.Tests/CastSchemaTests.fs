@@ -193,7 +193,7 @@ let tests =
           test "a model-shaped cast reads back through Json" {
               let interpretation =
                   Json.deserialize<Interpretation>
-                      """{"Actions":[{"Actor":"fenn","Intent":"Fenn casts fire bolt","Kind":{"Cast":{"spell":"fire-bolt","targets":["bandit"]}}}]}"""
+                      """{"Actions":[{"Actor":"fenn","Words":"Fenn casts fire bolt at the bandit","Intent":"Fenn casts fire bolt","Kind":{"Cast":{"spell":"fire-bolt","targets":["bandit"]}}}]}"""
 
               Expect.equal
                   (interpretation |> Result.map (fun answer -> answer.Actions |> List.map _.Kind))

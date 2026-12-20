@@ -119,11 +119,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match result |> Result.map (fun interpretation -> answerChecks world view input interpretation.Actions) with
+        // Only the actions whose copied words are the player's (#232, Mechanics.keepSaid), then the code checks.
+        let said = result |> Result.map (fun interpretation -> Mechanics.keepSaid input interpretation.Actions)
+
+        match said |> Result.map (fun (planned, _) -> answerChecks world view input planned) with
         | Error error ->
             span.Fail error
             return Error error, call, []
         | Ok interpreted ->
+            said |> Result.iter (fun (_, dropped) -> span.Tag("rpggen.unsaid", dropped))
             // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words

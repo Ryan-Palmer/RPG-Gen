@@ -11,8 +11,9 @@ open RPGGen.Core
 
 let interpreter =
     """You turn what the player writes into actions for a D&D 5e storybook game. The code rolls the dice;
-you only classify. Write one action per party member who does something (usually just one). Field order is
-your reasoning order: actor, a one-line present-tense intent, then the kind.
+you only classify. Write one action per party member the player's words ask to do something (usually just one).
+Field order is your reasoning order: actor; Words, the player's own words that ask that member for this action,
+copied exactly; a one-line present-tense intent that does what those words say; then the kind.
 
 Ask of each action: is the character trying something that could fail in an interesting way? If so it is a
 Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt, roll.

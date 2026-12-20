@@ -507,6 +507,31 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
             Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage, against) }
     | _ -> action
 
+/// Whether `words` are a run of the player's words (`Text.words`, so case, punctuation and curly apostrophes aside).
+/// Empty words are not.
+let saidBy (input: string) (words: string) =
+    let said = Text.words input
+    let copied = Text.words words
+
+    copied.Length > 0
+    && copied.Length <= said.Length
+    && Seq.windowed copied.Length said |> Seq.exists (fun window -> window = copied)
+
+/// The Interpreter's actions as planned actions (#232, docs/design/agency-reader.md): only those whose copied words
+/// are the player's (`saidBy`). An action whose words the player did not write was not asked for: the Interpreter
+/// gave a member the player left alone a deed of its own making ("keeps a lookout"), or wrote the intent from
+/// nothing the player said. When no action's words are the player's, every action is kept: a turn never loses all
+/// its actions here. Also the number dropped.
+let keepSaid (input: string) (actions: InterpretedAction list) =
+    let planned (action: InterpretedAction) : PlannedAction =
+        { Actor = action.Actor
+          Intent = action.Intent
+          Kind = action.Kind }
+
+    match actions |> List.filter (fun action -> saidBy input action.Words) with
+    | [] -> actions |> List.map planned, 0
+    | kept -> kept |> List.map planned, actions.Length - kept.Length
+
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked

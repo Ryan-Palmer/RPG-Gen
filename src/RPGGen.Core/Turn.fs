@@ -91,8 +91,17 @@ type PlannedAction =
       Intent: string // one line, present tense: "Mira climbs the cliff"
       Kind: ActionKind }
 
+/// One action as the Interpreter writes it (#232, docs/design/agency-reader.md): `Words` first, the player's own words
+/// that ask this character for it, copied; then the intent written from them. Code keeps only the actions whose words
+/// are the player's (`Mechanics.keepSaid`) and plays them as `PlannedAction`s.
+type InterpretedAction =
+    { Actor: CharacterId
+      Words: string
+      Intent: string
+      Kind: ActionKind }
+
 /// One typed message can drive several party members; usually it is one action.
-type Interpretation = { Actions: PlannedAction list }
+type Interpretation = { Actions: InterpretedAction list }
 
 /// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
 /// that pushes it away, or none of these (a race, an escape, a friendly match).

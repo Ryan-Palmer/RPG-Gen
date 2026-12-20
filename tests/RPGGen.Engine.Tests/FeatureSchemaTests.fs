@@ -210,7 +210,7 @@ let tests =
 
           test "an Interpreter feature action parses and round-trips" {
               let reply =
-                  """{"Actions":[{"Actor":"bram","Intent":"Bram draws on his second wind","Kind":{"UseFeature":{"feature":"second-wind","target":null}}}]}"""
+                  """{"Actions":[{"Actor":"bram","Words":"Bram catches his second wind","Intent":"Bram draws on his second wind","Kind":{"UseFeature":{"feature":"second-wind","target":null}}}]}"""
 
               let interpretation = Expect.wantOk (Json.deserialize<Interpretation> reply) "parses"
 
