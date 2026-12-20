@@ -1067,7 +1067,14 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
-    let own = decideOp ctx world op
+    // A reward the answer's PayPromise already pays, paid again beside it (#251): the rules reject it.
+    let own =
+        match
+            decideOp ctx world op, ctx.Denials |> Option.bind (fun denials -> Promises.doubled denials.Ops world op)
+        with
+        | decided, None -> decided
+        | Ok _, Some again -> Error [ again ]
+        | Error errors, Some again -> Error(errors @ [ again ])
 
     let denied =
         ctx.Denials

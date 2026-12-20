@@ -297,7 +297,7 @@ let tests =
               Expect.equal asked.Count 2 "one question, two orders"
           }
 
-          test "a payment with loose coin beside it: the coin is refused, the payment kept (#251)" {
+          test "a payment with loose coin beside it: the rules reject the coin unasked, the payment kept (#251)" {
               let promised = withTam true
 
               let context =
@@ -308,8 +308,8 @@ let tests =
               let loose = ChangeGold(CharacterId "mira", 2000)
               let odds, _ = legalOdds 0.95
               let kept, _, checks, _ = judge odds promised context (answer [ pay; loose ])
-              Expect.equal (checks |> List.map _.Given) [ "Mira 20 gp" ] "only the loose coin is asked"
-              Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is refused"
+              Expect.isEmpty checks "the rules reject the second 20 gp before the question (design section 28)"
+              Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
