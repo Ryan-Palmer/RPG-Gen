@@ -308,7 +308,7 @@ let run (thinking: bool) (repeats: int) (label: string) =
 /// distinct cluster as wins (b right, a wrong) and losses.
 let compare (a: string) (b: string) =
     let read run =
-        let folder = RunsRoot.resolve Context.repoRoot run
+        let folder = Compare.resolve (RunsRoot.searched Context.repoRoot) run
         Jsonl.read<LegalityRun.Outcome>(Path.Combine(folder, "outcomes.jsonl"))
 
     match loadSet (), loadLabels (), read a, read b with
