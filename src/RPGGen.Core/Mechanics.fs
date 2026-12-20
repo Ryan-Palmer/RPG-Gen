@@ -508,14 +508,21 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
     | _ -> action
 
 /// Whether `words` are a run of the player's words (`Text.words`, so case, punctuation and curly apostrophes aside).
-/// Empty words are not.
+/// A copy is allowed small slips: a word's ending "s" is ignored ("climb" for "climbs", seen in the compass recording,
+/// 20 Dec), and a run of four or more words may differ in one word in four. Empty words are not the player's.
 let saidBy (input: string) (words: string) =
-    let said = Text.words input
-    let copied = Text.words words
+    let stem (word: string) = if word.Length > 3 && word.EndsWith "s" then word[.. word.Length - 2] else word
+    let said = Text.words input |> Array.map stem
+    let copied = Text.words words |> Array.map stem
+    let allowed = copied.Length / 4
+
+    let close (window: string array) =
+        Array.zip window copied |> Array.filter (fun (one, other) -> one <> other) |> Array.length
+        <= allowed
 
     copied.Length > 0
     && copied.Length <= said.Length
-    && Seq.windowed copied.Length said |> Seq.exists (fun window -> window = copied)
+    && Seq.windowed copied.Length said |> Seq.exists close
 
 /// The Interpreter's actions as planned actions (#232, docs/design/agency-reader.md): only those whose copied words
 /// are the player's (`saidBy`). An action whose words the player did not write was not asked for: the Interpreter
