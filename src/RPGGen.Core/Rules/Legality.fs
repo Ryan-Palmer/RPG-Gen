@@ -110,9 +110,21 @@ let private atTheirFeet (world: World) (Destination target) =
 /// their own on the page (a gain won on the dice is play). A promise is paid by `PayPromise`, never asked (#251): a
 /// loose ChangeGold or TransferItem beside it is an ordinary gain. An item is the holder's when it is in their hands
 /// or in a container they hold. `ops`: the answer's accepted ops (facts about the whole answer: a member pays, a quest
-/// is completed); `world`: the world `op` was decided against, after the ops before it (#251: ordered asks).
-let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : Ask option =
+/// is completed); `world`: the world `op` was decided against, after the ops before it (#251: ordered asks);
+/// `earlier`: who held each item earlier in the answer, living and outside the party (`holders`), so an item set down
+/// by its holder and then picked up is still theirs for case 1 (review, 20 Dec).
+let askedAfter
+    (earlier: Map<ItemId, CharacterId>)
+    (denials: Denials.Denials)
+    (ops: Op list)
+    (world: World)
+    (op: Op)
+    : Ask option =
     let ask gain given = Some { Op = op; Gain = gain; Given = given }
+
+    let living (who: CharacterId) =
+        not (party world who)
+        && world.Characters.TryFind who |> Option.exists (fun holding -> holding.Life <> Dead)
 
     if completesQuest denials ops then
         None
@@ -121,12 +133,11 @@ let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : As
         | TransferItem(item, destination) ->
             match memberAt world destination, world.Items.TryFind item with
             | Some who, Some found when unwon denials who && not (paysCoin world ops) ->
-                match Denials.holderOf world Set.empty (Id.item found.Id) with
-                | Some holder when
-                    not (party world holder)
-                    && world.Characters.TryFind holder |> Option.exists (fun holding -> holding.Life <> Dead)
-                    ->
+                match Denials.holderOf world Set.empty (Id.item found.Id), earlier.TryFind found.Id with
+                | Some holder, _ when living holder ->
                     ask Taken $"{nameOf world who} {named found.Name}{whence world found}"
+                | _, Some holder when living holder ->
+                    ask Taken $"{nameOf world who} {named found.Name}, which {nameOf world holder} held"
                 | _ -> None
             | _ -> None
         | ChangeGold(who, cp) when cp > 0 && party world who && unwon denials who ->
@@ -146,13 +157,42 @@ let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : As
             ask Pledge $"the party {nameOf world who}'s promise of {what} (for {reason})"
         | _ -> None
 
-/// The ops of an answer the question asked about and let pass (`asked` was Some and the op is not among `refused`):
-/// the repair does not ask them again (`Denials.Judged`). An op the rules rejected, or one left unasked only because
+/// `askedAfter` with no earlier holders: the op judged in `world` alone.
+let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : Ask option =
+    askedAfter Map.empty denials ops world op
+
+/// Who holds each item in `world` (hands, or a container they hold), when that is someone living outside the party.
+let holders (world: World) =
+    world.Items
+    |> Map.toList
+    |> List.choose (fun (id, _) ->
+        Denials.holderOf world Set.empty (Id.item id)
+        |> Option.filter (fun who ->
+            not (party world who)
+            && world.Characters.TryFind who |> Option.exists (fun holder -> holder.Life <> Dead))
+        |> Option.map (fun who -> id, who))
+    |> Map.ofList
+
 /// The questions to ask about an applied answer (#251): `accepted` is each op Core accepted with the world it was
-/// decided against, in answer order (`Decide.applyInOrder`), so an op is judged after the ops before it.
+/// decided against, in answer order (`Decide.applyInOrder`), so an op is judged after the ops before it, and an item
+/// is its earliest living holder's in the answer (`askedAfter`).
 let askedInOrder (denials: Denials.Denials) (accepted: (Op * World) list) =
     let ops = accepted |> List.map fst
-    accepted |> List.choose (fun (op, world) -> asked denials ops world op)
+
+    accepted
+    |> List.mapFold
+        (fun (earlier: Map<ItemId, CharacterId>) (op, world) ->
+            let seen =
+                holders world
+                |> Map.fold
+                    (fun (sofar: Map<ItemId, CharacterId>) item who ->
+                        if sofar.ContainsKey item then sofar else sofar.Add(item, who))
+                    earlier
+
+            askedAfter seen denials ops world op, seen)
+        Map.empty
+    |> fst
+    |> List.choose id
 
 /// The ops of an answer the question asked about and let pass (`asked` was Some and the op is not among `refused`):
 /// the repair does not ask them again (`Denials.Judged`). An op the rules rejected, or one left unasked only because

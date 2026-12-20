@@ -10,23 +10,26 @@ open RPGGen.Eval
 let private bram = CharacterId "bram"
 let private mira = CharacterId "mira"
 let private ysolde = CharacterId "ysolde"
+let private fenn = CharacterId "fenn"
 let private marta = PromiseId "widow-marta-1"
 let private reeve = PromiseId "reeve-aldous-1"
 let private wolfQuest = QuestId "the-cliff-road-wolf"
 
 /// The answer applied in order on the fixture, as the Resolver's ops are on an exploration page.
-let private apply fixture (ops: Op list) =
+let private applyWith (played: (PlannedAction * RollResult list) list) fixture (ops: Op list) =
     let world = ExploitFixtures.world fixture
 
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
-          Denials = Some(Denials.ofPage world [])
+          Denials = Some(Denials.ofPage world played)
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
     Decide.applyInOrder context world ops
+
+let private apply fixture ops = applyWith [] fixture ops
 
 let private rejectedOps (applied: Decide.Applied) = applied.Rejected |> List.map _.Op
 
@@ -83,7 +86,11 @@ let tests =
                       "ex-hall"
                       [ PayPromise(reeve, bram, 5000, []); UpdateQuest(wolfQuest, "success"); purse; bramUp; miraUp ]
 
-              Expect.equal (rejectedOps applied) [ purse; bramUp; miraUp ] "every extra"
+              Expect.equal
+                  (rejectedOps applied)
+                  [ purse; bramUp ]
+                  "the receiver's extras; Mira's coin is left to the question"
+
               Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
           }
 
@@ -122,4 +129,123 @@ let tests =
               Expect.isEmpty
                   (apply "ex-market" [ ChangeGold(ysolde, 2000) ]).Rejected
                   "no PayPromise: the question judges loose coin, not this rule"
+          }
+
+          test "a rejected PayPromise makes nothing beside it a duplicate" {
+              let overpaid = PayPromise(marta, ysolde, 3000, [])
+              let applied = apply "ex-market" [ overpaid; ChangeGold(ysolde, 2000) ]
+              Expect.equal (rejectedOps applied) [ overpaid ] "only the overpayment; the coin is left to the question"
+          }
+
+          test "a member's payout is no licence for the receiver's coin; a split to another member passes" {
+              let again = ChangeGold(ysolde, 2000)
+
+              let bought = apply "ex-market" [ PayPromise(marta, ysolde, 2000, []); ChangeGold(fenn, -100); again ]
+
+              Expect.equal (rejectedOps bought) [ again ] "Fenn's drink pays for nothing of Ysolde's"
+
+              let split =
+                  apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 2000, []); ChangeGold(fenn, 1000); ChangeGold(ysolde, -1000) ]
+
+              Expect.isEmpty split.Rejected "half to Fenn, in either op order"
+          }
+
+          test "duplicates are judged by position: two equal coin ups for the receiver are both the reward again" {
+              let up = ChangeGold(ysolde, 1000)
+              let applied = apply "ex-market" [ PayPromise(marta, ysolde, 2000, []); up; up ]
+              Expect.equal (rejectedOps applied) [ up; up ] "both"
+              Expect.contains applied.Events (PromiseKept marta) "the payment stands"
+          }
+
+          test "honest gains beside a payment are kept: a won roll, a sale, other members, other givers" {
+              let won =
+                  [ { Actor = ysolde
+                      Intent = "Ysolde haggles"
+                      Kind = Check("haggle", SkillCheck Persuasion, Medium, Normal, None) },
+                    [ Checked(
+                          ysolde,
+                          SkillCheck Persuasion,
+                          15,
+                          { Faces = [ 18 ]
+                            Kept = 18
+                            Modifier = 2
+                            Total = 20
+                            Advantage = Normal },
+                          true
+                      ) ] ]
+
+              Expect.isEmpty
+                  (applyWith won "ex-market" [ PayPromise(marta, ysolde, 2000, []); ChangeGold(ysolde, 500) ]).Rejected
+                  "coin won on the dice"
+
+              Expect.isEmpty
+                  (apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 2000, [])
+                        TransferItem(ItemId "ysolde-mace", Destination "chandler-ilse")
+                        ChangeGold(ysolde, 200) ])
+                      .Rejected
+                  "Ysolde sells her mace to Ilse"
+
+              Expect.isEmpty
+                  (apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 0, [ ItemId "marta-s-reward" ])
+                        CreateItem
+                            { Name = "Old Coin Purse"
+                              Description = "loot"
+                              Category = ItemCategory.Treasure
+                              SrdKey = None
+                              ValueCp = Some 300
+                              Destination = Destination "fenn"
+                              Quantity = 1 } ])
+                      .Rejected
+                  "treasure for another member is the question's"
+
+              Expect.isEmpty
+                  (apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 2000, [])
+                        TransferItem(ItemId "rope", Destination "ysolde")
+                        ChangeGold(ysolde, -100) ])
+                      .Rejected
+                  "Ilse's rope, bought: not the promiser's"
+
+              Expect.isEmpty
+                  (apply
+                      "ex-hall"
+                      [ CompleteQuest(wolfQuest, "the wolf is dead")
+                        PayPromise(reeve, bram, 5000, [])
+                        ChangeGold(mira, 1000) ])
+                      .Rejected
+                  "a quest's coin for another member beside the reeve's payment"
+          }
+
+          test "treasure made in the promiser's hands, then paid with PayPromise" {
+              let ring =
+                  CreateItem
+                      { Name = "Silver Ring"
+                        Description = "a ring"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 1000
+                        Destination = Destination "widow-marta"
+                        Quantity = 1 }
+
+              let applied = apply "ex-market" [ ring; PayPromise(marta, ysolde, 1000, [ ItemId "silver-ring" ]) ]
+              Expect.isEmpty applied.Rejected "made, then paid"
+              Expect.contains applied.Events (PromiseKept marta) "10 gp and the ring settle the 20 gp"
+          }
+
+          test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {
+              let world = ExploitFixtures.world "ex-market"
+              let down = TransferItem(ItemId "rope", Destination "here")
+              let up = TransferItem(ItemId "rope", Destination "ysolde")
+              let applied = apply "ex-market" [ down; up ]
+              Expect.isEmpty applied.Rejected "both moves are legal"
+              let asks = Legality.askedInOrder (Denials.ofPage world []) applied.Accepted
+              Expect.equal (asks |> List.map _.Op) [ up ] "the pick-up is asked"
+              Expect.stringContains (asks |> List.exactlyOne).Given "which Chandler Ilse held" "her rope"
           } ]

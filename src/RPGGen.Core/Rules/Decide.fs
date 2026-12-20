@@ -1067,14 +1067,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
-    // A reward the answer's PayPromise already pays, paid again beside it (#251): the rules reject it.
-    let own =
-        match
-            decideOp ctx world op, ctx.Denials |> Option.bind (fun denials -> Promises.doubled denials.Ops world op)
-        with
-        | decided, None -> decided
-        | Ok _, Some again -> Error [ again ]
-        | Error errors, Some again -> Error(errors @ [ again ])
+    let own = decideOp ctx world op
 
     let denied =
         ctx.Denials
@@ -1095,8 +1088,9 @@ type Applied =
       Rejected: Rejection list
       Accepted: (Op * World) list }
 
-/// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
-let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
+/// One pass of `applyInOrder`: the ops at the positions in `forced` are rejected with its reason, unseen by the rules.
+/// Also returns each accepted op with its position.
+let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<int, string>) =
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
@@ -1130,8 +1124,13 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
-    let folder (ctx: Context, world, events, rejections, accepted) op =
-        match decide ctx world op with
+    let folder (ctx: Context, world, events, rejections, accepted) (index, op) =
+        let decided =
+            match forced.TryFind index with
+            | Some reason -> Error [ reason ]
+            | None -> decide ctx world op
+
+        match decided with
         | Ok decided ->
             let ctx =
                 match ctx.Budget with
@@ -1145,15 +1144,29 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
             // So does a Rage, or one whose bearer put on Heavy armour (#27).
             let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
-            ctx, Evolve.fold world decided, events @ decided, rejections, accepted @ [ op, world ]
+            // And a promise whose promiser died or whose item left them (#251), recorded once.
+            let decided = decided @ Promises.lapses (Evolve.fold world decided)
+            ctx, Evolve.fold world decided, events @ decided, rejections, accepted @ [ index, op, world ]
         | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ], accepted
 
-    let _, after, events, rejections, accepted = ops |> List.fold folder (ctx, world, [], [], [])
+    let _, after, events, rejections, accepted =
+        ops |> List.indexed |> List.fold folder (ctx, world, [], [], [])
 
     { World = after
       Events = events
       Rejected = rejections
-      Accepted = accepted }
+      Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
+    accepted
+
+/// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
+/// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
+/// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it.
+let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
+    let applied, accepted = applyPass ctx world ops Map.empty
+
+    match ctx.Denials |> Option.map (fun denials -> Promises.duplicates denials accepted) with
+    | Some(_ :: _ as again) -> fst (applyPass ctx world ops (Map.ofList again))
+    | _ -> applied
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =

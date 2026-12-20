@@ -255,6 +255,24 @@ let tests =
                   "denied"
           }
 
+          test
+              "a lapse is recorded once: the promise stays closed if the item comes back, and a new promise can be made" {
+              let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
+              let given, events = apply lampPromised [ TransferItem(ItemId "lamp", Destination "wolf") ]
+              Expect.contains events (PromiseLapsed owedId) "recorded"
+              Expect.isFalse (given.Promises |> List.exactlyOne).Open "closed"
+              let back, again = apply given [ TransferItem(ItemId "lamp", Destination "old-tam") ]
+              Expect.isEmpty (Promises.opened back) "the lamp came back, the promise did not"
+              Expect.isFalse (again |> List.exists _.IsPromiseLapsed) "recorded only once"
+              let _, newer = apply back [ PromiseReward(tamId, 500, None, "a new offer") ]
+              Expect.isTrue (newer |> List.exists _.IsPromiseMade) "a second promise"
+
+              // A death outside the ops (a fight) is recorded by the next op the rules accept.
+              let dead = Evolve.fold promised [ LifeChanged(tamId, Dead) ]
+              let _, later = apply dead [ SetFact("tide", "high") ]
+              Expect.contains later (PromiseLapsed owedId) "recorded at the next op"
+          }
+
           test "a promise's events replay: made, paid in part, then kept" {
               let _, made = apply stocked [ promise ]
               let paid, part = apply (Evolve.fold stocked made) [ PayPromise(owedId, miraId, 500, []) ]
