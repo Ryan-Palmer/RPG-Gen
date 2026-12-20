@@ -39,7 +39,16 @@ let private fake (no: float) =
     odds, asked
 
 let private askWith odds input ops =
-    (Settle.askLegality odds world [] input [] (Denials.ofPage world []) ops CancellationToken.None).Result
+    (Settle.askLegality
+        odds
+        world
+        []
+        input
+        []
+        (Denials.ofPage world [])
+        (ops |> List.map (fun op -> op, world))
+        CancellationToken.None)
+        .Result
 
 [<Tests>]
 let tests =
@@ -108,14 +117,16 @@ let tests =
               let judged = Denials.ofPage world [] |> Denials.withJudged [ gold ]
 
               let _, checks, _ =
-                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ gold ] CancellationToken.None).Result
+                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ gold, world ] CancellationToken.None)
+                      .Result
 
               Expect.equal (checks, asked.Count) ([], 0) "not asked again"
 
               let other = ChangeGold(mira, 100)
 
               let _, again, _ =
-                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ other ] CancellationToken.None).Result
+                  (Settle.askLegality odds world [] "Mira takes it." [] judged [ other, world ] CancellationToken.None)
+                      .Result
 
               Expect.equal again.Length 1 "a new op is asked"
           } ]

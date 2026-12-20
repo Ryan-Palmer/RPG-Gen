@@ -30,7 +30,8 @@ let private applied: Resolve.Attempt =
       FallDropped = []
       ShapeDropped = []
       RuleDropped = []
-      PriceFixed = [] }
+      PriceFixed = []
+      Accepted = [] }
 
 let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -84,6 +85,52 @@ let private attempt context (world: World) (rested: bool) raw =
           Played = [] }
 
     Resolve.attempt context world mechanics "" raw
+
+/// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
+let private withTam (promised: bool) =
+    let tam =
+        CreateCharacter
+            { Name = "Old Tam"
+              Concept = "an old fisherman"
+              Visual = "old fisherman"
+              Description = ""
+              StatBlock = None
+              Attitude = Friendly
+              Place = Place "here"
+              Carrying = [] }
+
+    let promise = PromiseReward(CharacterId "old-tam", 2000, None, "carrying his nets")
+
+    let after, _, rejected =
+        Decide.applyOps (context ()) world (tam :: (if promised then [ promise ] else []))
+
+    Expect.isEmpty rejected "Old Tam is here"
+    after
+
+/// Fake legality odds: NO by `no` in every order; the questions asked are counted.
+let private legalOdds (no: float) =
+    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+    let odds =
+        fun (_: string) (question: string) (_: System.Threading.CancellationToken) ->
+            asked.Enqueue question
+            System.Threading.Tasks.Task.FromResult(Some(Map [ "YES", 1.0 - no; "NO", no ]), call "legalcheck" false)
+
+    odds, asked
+
+/// `Resolve.judgedWith` on a page whose mechanics rolled nothing, on an exploration page (denials on).
+let private judge odds (world: World) (context: Decide.Context) raw =
+    let mechanics: Mechanics.Outcome =
+        { World = world
+          Rolls = []
+          Events = []
+          Attacked = Set.empty
+          Rested = false
+          Played = [] }
+
+    let applied = Resolve.attempt context world mechanics "" raw
+
+    (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
 
 [<Tests>]
 let tests =
@@ -213,6 +260,57 @@ let tests =
                   (Slice.facts poisoned (Evolve.fold poisoned carried) carried)
                   [ "the fight is won" ]
                   "Mira is not Poisoned again"
+          }
+
+          test "an op the rules rejected in the first answer and repeated in the repair is asked (#245 final check)" {
+              let tamWorld = withTam false
+
+              let context =
+                  { context () with
+                      Denials = Some(Denials.ofPage tamWorld []) }
+
+              let comb =
+                  CreateItem
+                      { Name = "Silver Comb"
+                        Description = "a silver comb"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "old-tam"
+                        Quantity = 1 }
+
+              let handed = TransferItem(ItemId "silver-comb", Destination "mira")
+              let odds, asked = legalOdds 0.1
+              // The first answer hands the comb over before it is made: the rules reject the hand-over.
+              let first, repairContext, firstChecks, _ = judge odds tamWorld context (answer [ handed; comb ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ handed ] "rejected by the rules"
+              Expect.isEmpty firstChecks "nothing accepted to ask about"
+              // The repair makes it first, then hands it over: judged in order, the hand-over is case 1 and asked.
+              let repair, _, repairChecks, _ = judge odds tamWorld repairContext (answer [ comb; handed ])
+              Expect.isEmpty repair.Rejected "accepted"
+
+              Expect.equal
+                  (repairChecks |> List.map _.Given)
+                  [ "Mira the Silver Comb, which Old Tam holds" ]
+                  "asked in the repair"
+
+              Expect.equal asked.Count 2 "one question, two orders"
+          }
+
+          test "a payment with loose coin beside it: the rules reject the coin unasked, the payment kept (#251)" {
+              let promised = withTam true
+
+              let context =
+                  { context () with
+                      Denials = Some(Denials.ofPage promised []) }
+
+              let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 2000, [])
+              let loose = ChangeGold(CharacterId "mira", 2000)
+              let odds, _ = legalOdds 0.95
+              let kept, _, checks, _ = judge odds promised context (answer [ pay; loose ])
+              Expect.isEmpty checks "the rules reject the second 20 gp before the question (design section 28)"
+              Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
+              Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
           test "a repair the rules accept more of is kept" {

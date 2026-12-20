@@ -1,62 +1,107 @@
-/// Promises as structure (#245, docs/design/exploit-hunter.md section 14): which open promise an op pays. Decide closes
-/// the promise it pays (`PromiseKept`); the legality question does not ask about such a payment.
+/// Promises as structure (#245, docs/design/exploit-hunter.md sections 14 and 24): which promises the party is still
+/// owed. A promise is paid by one `PayPromise` op that carries the whole payment (#251); it lapses when its promiser
+/// dies or the promised item leaves them.
 module RPGGen.Core.Promises
 
-/// The promises not yet paid, oldest first.
-let opened (world: World) = world.Promises |> List.filter _.Open
+/// The item is in `who`'s hands or in a container they hold, and not destroyed.
+let holds (world: World) (who: CharacterId) (item: ItemId) =
+    world.Items.TryFind item
+    |> Option.exists (fun found ->
+        not (found.Tags.Contains "destroyed")
+        && Denials.holderOf world Set.empty (Id.item found.Id) = Some who)
 
-let private party (world: World) id = world.Party |> List.contains id
+/// The promise can no longer be kept (#251): its promiser is dead or gone from the world, or the promised item has
+/// left them.
+let lapsed (world: World) (promise: Promise) =
+    match world.Characters.TryFind promise.From with
+    | Some promiser when promiser.Life <> Dead -> promise.Item |> Option.exists (holds world promise.From >> not)
+    | _ -> true
 
-/// The promiser is here and alive, to pay.
-let private here (world: World) (who: CharacterId) =
-    world.Characters.TryFind who
-    |> Option.exists (fun found -> found.Location = world.PartyLocation && found.Life <> Dead)
+/// The promises still owed to the party, oldest first: not paid and not lapsed.
+let opened (world: World) = world.Promises |> List.filter (fun promise -> promise.Open && not (lapsed world promise))
 
-let private toMember (world: World) (Destination target) =
-    Denials.holderOf world Set.empty target |> Option.exists (party world)
+/// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
+/// kept. Recorded once, so a lapsed promise stays closed if its item later comes back.
+let lapses (world: World) =
+    world.Promises
+    |> List.filter (fun promise -> promise.Open && lapsed world promise)
+    |> List.map (fun promise -> PromiseLapsed promise.Id)
+
+/// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
+/// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
+/// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
+/// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
+/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party); an item a paying
+/// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
+/// hands or pack has no payer. A won roll does not make a second payment legitimate. Gains from anyone else go to the
+/// legality question.
+let duplicates (accepted: (int * Op * World) list) =
+    let party (world: World) (who: CharacterId) = world.Party |> List.contains who
+
+    let toMember (world: World) (Destination target) =
+        Denials.holderOf world Set.empty target |> Option.exists (party world)
+
+    let promisers =
+        accepted
+        |> List.choose (fun (_, op, world) ->
+            match op with
+            | PayPromise(id, _, _, _) ->
+                world.Promises |> List.tryFind (fun promise -> promise.Id = id) |> Option.map _.From
+            | _ -> None)
+
+    let payouts =
+        accepted
+        |> List.sumBy (fun (_, op, world) ->
+            match op with
+            | ChangeGold(who, cp) when cp < 0 && party world who -> -cp
+            | _ -> 0)
+
+    let sale =
+        accepted
+        |> List.exists (fun (_, op, world) ->
+            match op with
+            | TransferItem(item, Destination target) ->
+                (Denials.holderOf world Set.empty (Id.item item) |> Option.exists (party world))
+                && (Denials.holderOf world Set.empty target |> Option.exists (party world >> not))
+            | _ -> false)
+
+    let again =
+        "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
+
+    // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
+    let _, uncovered =
+        accepted
+        |> List.fold
+            (fun (left, uncovered) (index, op, world) ->
+                match op with
+                | ChangeGold(who, cp) when cp > 0 && party world who ->
+                    if sale || cp <= left then
+                        left - (if sale then 0 else cp), uncovered
+                    else
+                        left, uncovered @ [ index ]
+                | _ -> left, uncovered)
+            (payouts, [])
+
+    let duplicate (index: int) (world: World) (op: Op) =
+        match op with
+        | ChangeGold _ -> List.contains index uncovered
+        | TransferItem(item, destination) ->
+            toMember world destination
+            && promisers
+               |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
+            && payouts = 0
+        | CreateItem spec -> spec.Category = ItemCategory.Treasure && toMember world spec.Destination
+        | _ -> false
+
+    if promisers.IsEmpty then
+        []
+    else
+        accepted
+        |> List.filter (fun (index, op, world) -> duplicate index world op)
+        |> List.map (fun (index, _, _) -> index, again)
 
 /// What a treasure item is worth in all: its value (per unit) times its quantity.
 let worth (item: Item) =
     match item.Kind with
     | Treasure value -> value * max 1 item.Quantity
     | _ -> 0
-
-/// The open promise `op` pays, if any: coin for a member up to what a promise of coin owes, its promiser here; the
-/// promised item, handed from the promiser (their hands, or a container they hold) into a member's; or a treasure the
-/// promiser holds worth more than nothing and no more than what a promise of coin owes. More pays nothing.
-let paid (world: World) (op: Op) : Promise option =
-    match op with
-    | ChangeGold(who, cp) when cp > 0 && party world who ->
-        opened world
-        |> List.tryFind (fun promise -> promise.Item.IsNone && cp <= promise.Cp && here world promise.From)
-    | TransferItem(item, destination) when toMember world destination ->
-        match world.Items.TryFind item with
-        | Some found ->
-            match Denials.holderOf world Set.empty (Id.item found.Id) with
-            | Some holder when here world holder ->
-                opened world
-                |> List.tryFind (fun promise ->
-                    promise.From = holder
-                    && (promise.Item = Some item
-                        || (promise.Item.IsNone && worth found > 0 && worth found <= promise.Cp)))
-            | _ -> None
-        | None -> None
-    | _ -> None
-
-/// What paying `promise` with `op` records: kept when the promised item is handed over or the coin owed is all paid,
-/// otherwise the part paid (a split payment's first half), so the rest stays owed.
-let settle (world: World) (promise: Promise) (op: Op) =
-    let value =
-        match op with
-        | ChangeGold(_, cp) -> cp
-        | TransferItem(item, _) ->
-            world.Items.TryFind item
-            |> Option.map worth
-            |> Option.filter (fun value -> value > 0)
-            |> Option.defaultValue promise.Cp
-        | _ -> promise.Cp
-
-    if promise.Item.IsSome || value >= promise.Cp then
-        [ PromiseKept promise.Id ]
-    else
-        [ PromisePaid(promise.Id, value) ]

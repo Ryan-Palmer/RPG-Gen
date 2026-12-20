@@ -329,20 +329,18 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Error error -> return Ok([ ArcDrafted arc ], Some error)
     }
 
-/// How an arc-made person looks to the players until a page describes them (#238).
-let publicLook = "an ordinary-looking person in everyday clothes"
-
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
-/// and its look, is built from what is safe to show: its name, and for a person a plain look.
+/// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
+/// until the plot step writes its look (#243, LookStep).
 let private creation (entry: CastEntry) : Op =
     match entry.Kind with
     | CastPerson ->
         CreateCharacter
             { Name = entry.Name
               Concept = entry.Role
-              Visual = publicLook
-              Description = publicLook
+              Visual = PlayersView.publicLook
+              Description = PlayersView.publicLook
               StatBlock = None
               Attitude = Indifferent
               Place = Place "here"

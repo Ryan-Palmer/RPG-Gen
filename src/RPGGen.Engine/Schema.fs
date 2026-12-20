@@ -47,6 +47,9 @@ type Ids =
         Wielded: string list
         /// `TurnId` (a round page's Resolver, #210): the turns code names, in turn order (`RoundTurns.ids`).
         Turns: string list
+        /// `PromiseId` (#251): the promises still owed to the party (`Promises.opened`). Empty on most pages, which
+        /// leaves `PayPromise` out of the schema.
+        Promises: string list
     }
 
     static member Empty =
@@ -64,7 +67,8 @@ type Ids =
           Features = []
           AttackTargets = []
           Wielded = []
-          Turns = [] }
+          Turns = []
+          Promises = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -81,7 +85,8 @@ type Ids =
             Characters = world.Characters.Keys |> Seq.map Id.character |> Seq.toList
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
-            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList }
+            Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
+            Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id) }
 
     /// The ids the players' view may name (#247, the Interpreter's): `ofWorld` over `seen.World` without anyone,
     /// anything or any place a players'-view slice leaves out (`PlayersView.showsCharacter`, `showsItem`, `Unknown`). In
@@ -167,6 +172,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Locations
     elif dataType = typeof<QuestId> then
         Some ids.Quests
+    elif dataType = typeof<PromiseId> then
+        Some ids.Promises
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then
@@ -419,6 +426,12 @@ type ChronicleReply =
 
 /// The chronicler's schema.
 let chronicle = forType<ChronicleReply> Ids.Empty
+
+/// The look writer's answer (#243): the look of something the arc made.
+type LookDraft = { Look: string }
+
+/// The look writer's schema.
+let look = forType<LookDraft> Ids.Empty
 
 /// The ids the plotter may name (#30): places and things as everywhere, but only living non-players as people (a clue
 /// is never on a party member, and a clock is never theirs).

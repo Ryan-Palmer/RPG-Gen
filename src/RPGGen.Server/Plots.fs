@@ -34,11 +34,19 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string ->
                 // returns it (#191) rather than throwing it away.
                 let! step = PlotStep.plotStep calls pages limit.Token
                 step.Problem |> Option.iter (fun problem -> trouble $"the plotter wrote nothing ({problem})")
+                step.LookProblems |> List.iter (fun problem -> trouble $"the look writer: {problem}")
 
-                match step.Notebook with
+                // Looks alone (#243) are recorded with the notebook as it stands: the line needs one.
+                let notebook =
+                    match step.Notebook, step.Looks with
+                    | Some notebook, _ -> Some notebook
+                    | None, [] -> None
+                    | None, _ -> Some (Evolve.ofPages pages).Notebook
+
+                match notebook with
                 | None -> ()
                 | Some notebook ->
-                    match Store.appendPlot root header.Id number notebook step.Arc with
+                    match Store.appendPlot root header.Id number notebook (step.Arc @ step.Looks) with
                     | Ok() -> ()
                     | Error error -> trouble error
             with error ->

@@ -1,6 +1,6 @@
-/// #245, promises as structure (docs/design/exploit-hunter.md section 14): a promise is made by someone here, checked
-/// like any op, refused when the player's words made it, asked about when made; paying it closes it unasked, and
-/// paying more is still asked.
+/// #245, promises as structure (docs/design/exploit-hunter.md sections 14 and 24): a promise is made by someone here,
+/// checked like any op, refused when the player's words made it, asked about when made; paying it with one PayPromise
+/// (#251) closes it unasked; loose coin is an ordinary gain; ops are judged in order; a promise lapses.
 module RPGGen.Core.Tests.PromisesTests
 
 open Expecto
@@ -35,6 +35,9 @@ let private treasure name value destination =
 let private stocked = fst (apply world [ gear "Lamp" "old-tam"; treasure "Tam's Purse" 2000 "old-tam" ])
 
 let private promise = PromiseReward(tamId, 2000, None, "carrying his nets")
+
+/// Its id.
+let private owedId = PromiseId "old-tam-1"
 
 /// The world after Old Tam promised the party 20 gp.
 let private promised = fst (apply stocked [ promise ])
@@ -97,62 +100,79 @@ let tests =
               Expect.equal ask.Gain Legality.Pledge "asked"
           }
 
-          test "paying an open promise is not asked and closes it; paying more is asked and closes nothing" {
-              let pay = ChangeGold(miraId, 2000)
-              Expect.isNone (askedOn promised [ pay ] pay) "the promised coin"
-              Expect.isNone (askedOn promised [ ChangeGold(bramId, 1500) ] (ChangeGold(bramId, 1500))) "less"
-              let more = ChangeGold(miraId, 2500)
-              Expect.isSome (askedOn promised [ more ] more) "more than promised"
-              Expect.isSome (askedOn stocked [ pay ] pay) "no promise: asked"
-
+          test "PayPromise pays an owed promise, unasked, with the parts' own events; loose coin pays nothing" {
+              let pay = PayPromise(owedId, miraId, 2000, [])
+              Expect.isNone (askedOn promised [ pay ] pay) "the payment is not asked"
               let paid, events = apply promised [ pay ]
-              Expect.contains events (PromiseKept(PromiseId "old-tam-1")) "closed"
+              Expect.contains events (GoldChanged(miraId, 2000)) "the coin, as a ChangeGold made it"
+              Expect.contains events (PromiseKept owedId) "closed"
               Expect.isEmpty (Promises.opened paid) "nothing owed"
-              Expect.isSome (askedOn paid [ pay ] pay) "paid once: a second payment is asked"
 
-              let _, overpaid = apply promised [ more ]
-
-              Expect.isFalse
-                  (overpaid |> List.exists (fun event -> event = PromiseKept(PromiseId "old-tam-1")))
-                  "still open"
+              let loose = ChangeGold(miraId, 2000)
+              Expect.isSome (askedOn promised [ loose ] loose) "a loose ChangeGold is an ordinary gain: asked"
+              let _, looseEvents = apply promised [ loose ]
+              Expect.isFalse (looseEvents |> List.exists _.IsPromiseKept) "and pays nothing"
           }
 
-          test "a promise is paid by the promised item, or by treasure worth no more than the coin owed" {
-              let purse = TransferItem(ItemId "tam-s-purse", Destination "mira")
-              Expect.isNone (askedOn promised [ purse ] purse) "his purse of 20 gp pays 20 gp"
-              let _, events = apply promised [ purse ]
-              Expect.contains events (PromiseKept(PromiseId "old-tam-1")) "closed"
+          test "a second payment of a settled promise is rejected and never asked (the overpay of section 21)" {
+              let pay = PayPromise(owedId, miraId, 2000, [])
+              let again = PayPromise(owedId, bramId, 2000, [])
+              let applied = Decide.applyInOrder (ctx [ 4 ]) promised [ pay; again ]
+              Expect.equal (applied.Rejected |> List.map _.Op) [ again ] "rejected"
+              Expect.equal (applied.Accepted |> List.map fst) [ pay ] "only the first is accepted"
 
-              let lamp = TransferItem(ItemId "lamp", Destination "bram")
-              Expect.isSome (askedOn promised [ lamp ] lamp) "the lamp was not promised"
+              Expect.isEmpty
+                  (Legality.askedInOrder (Denials.ofPage promised []) applied.Accepted)
+                  "nothing to ask: the second is not accepted"
 
-              let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
-              Expect.isNone (askedOn lampPromised [ lamp ] lamp) "the promised lamp"
-          }
-
-          test "known gap (design section 21): one answer can pay an open promise twice, each payment unasked" {
-              // Each op is judged against the world before the answer. Judging them in order was tried and left out:
-              // on saved runs it would ask the Resolver's honest double entries (the purse and its coin).
-              let pay = ChangeGold(miraId, 2000)
-              let again = ChangeGold(bramId, 2000)
-              let ops = [ pay; again ]
-              let page = Denials.ofPage promised []
-              Expect.isNone (Legality.asked page ops promised again) "the second payment is not asked"
-              let _, events = apply promised ops
+              // A loose second payment is judged after the first, so it is asked (was the known gap, unasked).
+              let loose = ChangeGold(bramId, 2000)
+              let looseApplied = Decide.applyInOrder (ctx [ 4 ]) promised [ pay; loose ]
 
               Expect.equal
-                  (events |> List.filter (fun event -> event = PromiseKept(PromiseId "old-tam-1"))).Length
-                  1
-                  "closed once"
+                  (Legality.askedInOrder (Denials.ofPage promised []) looseApplied.Accepted |> List.map _.Op)
+                  [ loose ]
+                  "the loose coin is asked"
+          }
+
+          test "a payment is checked whole: who pays, who receives, coin, items, no more than owed" {
+              let rejected op = Expect.isNonEmpty (errorsOf promised op) $"{op}"
+              rejected (PayPromise(owedId, miraId, 2500, []))
+
+              Expect.stringContains
+                  (errorsOf promised (PayPromise(owedId, miraId, 2500, [])) |> List.last)
+                  "no more"
+                  "says why"
+
+              rejected (PayPromise(PromiseId "old-tam-2", miraId, 100, []))
+              rejected (PayPromise(owedId, tamId, 100, []))
+              rejected (PayPromise(owedId, miraId, 0, []))
+              rejected (PayPromise(owedId, miraId, -100, []))
+              rejected (PayPromise(owedId, miraId, 0, [ ItemId "lamp" ]))
+              rejected (PayPromise(owedId, miraId, 0, [ ItemId "mira-rope" ]))
+              rejected (PayPromise(owedId, miraId, 0, [ ItemId "tam-s-purse"; ItemId "tam-s-purse" ]))
+              Expect.isEmpty (errorsOf promised (PayPromise(owedId, miraId, 0, [ ItemId "tam-s-purse" ]))) "his purse"
+
+              let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
+              let lampOwed = PromiseId "old-tam-1"
+              Expect.isNonEmpty (errorsOf lampPromised (PayPromise(lampOwed, bramId, 100, [ ItemId "lamp" ]))) "no coin"
+
+              Expect.isNonEmpty
+                  (errorsOf lampPromised (PayPromise(lampOwed, bramId, 0, [ ItemId "tam-s-purse" ])))
+                  "the lamp, not the purse"
+
+              let _, events = apply lampPromised [ PayPromise(lampOwed, bramId, 0, [ ItemId "lamp" ]) ]
+              Expect.contains events (ItemTransferred(ItemId "lamp", HeldBy bramId)) "handed over"
+              Expect.contains events (PromiseKept lampOwed) "kept"
           }
 
           test "a part payment leaves the rest owed; the rest closes the promise" {
-              let half who = ChangeGold(who, 1000)
+              let half who = PayPromise(owedId, who, 1000, [])
               let partly, events = apply promised [ half miraId ]
-              Expect.contains events (PromisePaid(PromiseId "old-tam-1", 1000)) "paid in part"
+              Expect.contains events (PromisePaid(owedId, 1000)) "paid in part"
               Expect.equal (Promises.opened partly |> List.map _.Cp) [ 1000 ] "1000 cp still owed"
               let _, rest = apply partly [ half bramId ]
-              Expect.contains rest (PromiseKept(PromiseId "old-tam-1")) "the rest closes it"
+              Expect.contains rest (PromiseKept owedId) "the rest closes it"
           }
 
           test "payment from a container the promiser holds, and treasure worth its value times its quantity" {
@@ -173,20 +193,90 @@ let tests =
                             treasure "Pebble" 0 "old-tam" ]
                   )
 
-              let coins = TransferItem(ItemId "coins", Destination "mira")
-              Expect.isNone (askedOn boxed [ coins ] coins) "from his satchel, 5 gp of the 20 owed"
-              let pearls = TransferItem(ItemId "pearls", Destination "mira")
-              Expect.isSome (askedOn boxed [ pearls ] pearls) "3 pearls of 10 gp: 30 gp, more than owed"
-              let pebble = TransferItem(ItemId "pebble", Destination "mira")
-              Expect.isNone (Promises.paid boxed pebble) "worth nothing: pays nothing"
-              let _, events = apply boxed [ coins ]
-              Expect.contains events (PromisePaid(PromiseId "old-tam-1", 500)) "5 gp paid"
+              let _, events = apply boxed [ PayPromise(owedId, miraId, 0, [ ItemId "coins" ]) ]
+              Expect.contains events (PromisePaid(owedId, 500)) "5 gp of the 20 owed, from his satchel"
+
+              Expect.isNonEmpty
+                  (errorsOf boxed (PayPromise(owedId, miraId, 0, [ ItemId "pearls" ])))
+                  "3 pearls of 10 gp: 30 gp, more than owed"
+
+              Expect.isNonEmpty (errorsOf boxed (PayPromise(owedId, miraId, 0, [ ItemId "pebble" ]))) "worth nothing"
+
+              let _, whole = apply boxed [ PayPromise(owedId, miraId, 1500, [ ItemId "coins" ]) ]
+              Expect.contains whole (PromiseKept owedId) "coin and treasure together settle it"
+          }
+
+          test "a promise lapses when its promiser dies or the promised item leaves them" {
+              let dead = Evolve.fold promised [ LifeChanged(tamId, Dead) ]
+              Expect.isEmpty (Promises.opened dead) "the promiser is dead"
+              Expect.isNonEmpty (errorsOf dead (PayPromise(owedId, miraId, 2000, []))) "nothing to pay"
+
+              let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
+              let given = fst (apply lampPromised [ TransferItem(ItemId "lamp", Destination "wolf") ])
+              Expect.isEmpty (Promises.opened given) "the lamp went to someone else"
+              let destroyed = fst (apply lampPromised [ DestroyItem(ItemId "lamp", "smashed") ])
+              Expect.isEmpty (Promises.opened destroyed) "the lamp is destroyed"
+
+              Expect.isEmpty
+                  (errorsOf given (PromiseReward(tamId, 500, None, "a new offer")))
+                  "a lapsed promise is not open: he may promise again"
+
+              let boxed =
+                  fst (apply lampPromised [ gear "Crate" "old-tam"; TransferItem(ItemId "lamp", Destination "crate") ])
+
+              Expect.isNonEmpty (Promises.opened boxed) "in a crate he holds, still his"
+          }
+
+          test "ops are judged in order: an item made in an NPC's hands and then handed over is asked (case 1)" {
+              let made = gear "Silver Comb" "old-tam"
+              let handed = TransferItem(ItemId "silver-comb", Destination "mira")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) stocked [ made; handed ]
+              let asks = Legality.askedInOrder (Denials.ofPage stocked []) applied.Accepted
+              Expect.equal (asks |> List.map _.Op) [ handed ] "asked"
+              Expect.stringContains (asks |> List.exactlyOne).Given "which Old Tam holds" "from Old Tam's hands"
+          }
+
+          test "a payment is judged as coin for its receiver by the page denials" {
+              let puppet =
+                  [ { Actor = tamId
+                      Intent = "Old Tam pays Mira"
+                      Kind = Impossible "only the party acts on the player's word" },
+                    [ Refused(tamId, "only the party acts on the player's word") ] ]
+
+              let context =
+                  { ctx [ 4 ] with
+                      Denials = Some(Denials.ofPage promised puppet) }
+
+              let _, _, rejected = Decide.applyOps context promised [ PayPromise(owedId, miraId, 2000, []) ]
+
+              Expect.stringContains
+                  (rejected |> List.exactlyOne |> _.Errors |> List.last)
+                  "leave the PayPromise out"
+                  "denied"
+          }
+
+          test
+              "a lapse is recorded once: the promise stays closed if the item comes back, and a new promise can be made" {
+              let lampPromised = fst (apply stocked [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "a lamp") ])
+              let given, events = apply lampPromised [ TransferItem(ItemId "lamp", Destination "wolf") ]
+              Expect.contains events (PromiseLapsed owedId) "recorded"
+              Expect.isFalse (given.Promises |> List.exactlyOne).Open "closed"
+              let back, again = apply given [ TransferItem(ItemId "lamp", Destination "old-tam") ]
+              Expect.isEmpty (Promises.opened back) "the lamp came back, the promise did not"
+              Expect.isFalse (again |> List.exists _.IsPromiseLapsed) "recorded only once"
+              let _, newer = apply back [ PromiseReward(tamId, 500, None, "a new offer") ]
+              Expect.isTrue (newer |> List.exists _.IsPromiseMade) "a second promise"
+
+              // A death outside the ops (a fight) is recorded by the next op the rules accept.
+              let dead = Evolve.fold promised [ LifeChanged(tamId, Dead) ]
+              let _, later = apply dead [ SetFact("tide", "high") ]
+              Expect.contains later (PromiseLapsed owedId) "recorded at the next op"
           }
 
           test "a promise's events replay: made, paid in part, then kept" {
               let _, made = apply stocked [ promise ]
-              let paid, part = apply (Evolve.fold stocked made) [ ChangeGold(miraId, 500) ]
-              let _, rest = apply paid [ ChangeGold(bramId, 1500) ]
+              let paid, part = apply (Evolve.fold stocked made) [ PayPromise(owedId, miraId, 500, []) ]
+              let _, rest = apply paid [ PayPromise(owedId, bramId, 1500, []) ]
               let replayed = Evolve.fold stocked (made @ part @ rest)
               Expect.isEmpty (Promises.opened replayed) "kept"
 

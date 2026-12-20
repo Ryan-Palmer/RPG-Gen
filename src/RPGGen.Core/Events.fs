@@ -36,6 +36,8 @@ type Event =
     | PromiseKept of promise: PromiseId
     /// Part of a promise of coin was paid (#245): it owes `cp` less.
     | PromisePaid of promise: PromiseId * cp: int
+    /// A promise can no longer be kept (#251): its promiser died or the promised item left them. It stays closed.
+    | PromiseLapsed of promise: PromiseId
     | TimeAdvanced of minutes: int
     /// Under a minute of game time (#1): added to `World.Seconds`, carrying whole minutes into the clock.
     | SecondsPassed of seconds: int
@@ -51,6 +53,13 @@ type Event =
     | HitDiceSet of who: CharacterId * remaining: int
     | GoldChanged of who: CharacterId * cp: int
     | DescriptionUpdated of target: EntityRef * text: string
+    /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
+    /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
+    /// thing's `Description` (a thing has no `Visual`). Only in a page's `Arced`, made by Core (PlayersView.lookWritten).
+    | LookWritten of target: EntityRef * visual: string * description: string
+    /// The look writer's answer for it was refused or failed (#243): counted, so after PlayersView.lookAttempts it is
+    /// not asked again and keeps its plain look. Changes nothing in the world. Only in a page's `Arced`.
+    | LookRefused of target: EntityRef * reason: string
     | NotebookUpdated of DmNotebook
     // Combat (docs/combat-rounds.md §4). Every number (initiative, tallies, rounds) is decided by Decide or the round
     // runner; Evolve only copies it in. CombatSet (never emitted, in no stored log) was replaced by these on 9 Dec.

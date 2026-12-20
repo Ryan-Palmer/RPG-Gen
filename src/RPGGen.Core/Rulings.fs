@@ -514,11 +514,15 @@ let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list
 /// What `applyPaying` did: the world and events after the ops and code's XP, the rejected ops, the AwardXp ops it
 /// dropped, and code's XP events for foes overcome without a fight.
 type Paid =
-    { World: World
-      Events: Event list
-      Rejected: Rejection list
-      XpDropped: Rejection list
-      OvercomeXp: Event list }
+    {
+        World: World
+        Events: Event list
+        Rejected: Rejection list
+        XpDropped: Rejection list
+        OvercomeXp: Event list
+        /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
+        Accepted: (Op * World) list
+    }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
 /// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
@@ -527,7 +531,8 @@ type Paid =
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.partition _.IsAwardXp
-    let after, events, rejected = Decide.applyOps context world others
+    let applied = Decide.applyInOrder context world others
+    let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
         events
@@ -541,18 +546,21 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Events = events
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
-          OvercomeXp = [] }
+          OvercomeXp = []
+          Accepted = applied.Accepted }
     | [] ->
-        let paid, awarded, refused = Decide.applyOps context after awards
+        let paid = Decide.applyInOrder context after awards
 
-        { World = paid
-          Events = events @ awarded
-          Rejected = rejected @ refused
+        { World = paid.World
+          Events = events @ paid.Events
+          Rejected = rejected @ paid.Rejected
           XpDropped = []
-          OvercomeXp = [] }
+          OvercomeXp = []
+          Accepted = applied.Accepted @ paid.Accepted }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
-          OvercomeXp = xp }
+          OvercomeXp = xp
+          Accepted = applied.Accepted }
