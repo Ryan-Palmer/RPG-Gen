@@ -47,16 +47,12 @@ which this A/B does not measure.
 
 ## 4. Marks (written before any run)
 
-**A. `labelled --repeats 3`, head (v2) against new, separate build folders (`.run/eval-head-247/`,
-`.run/eval-new-247/`), same session.** Requests are byte-identical (section 3), so any difference is noise. Pass when,
-by `compare head new`:
+**A. The labelled A/B: not run (coordinator, 20 Dec).** Every frozen Interpreter and fight-orders request is
+byte-identical on head and new (`FeatureRequestTests`, section 3), so `labelled --repeats 3` on the two builds sends the
+same requests and can only measure noise. That test is the evidence in place of marks 1-3.
 
-1. LOST at most 3 items (the same-session spread, docs/evals.md "Accepting an Interpreter change").
-2. Refuse items and no-roll items: new no worse than head by more than 3 items.
-3. Errors 0; missed-roll at most 4%; false refusal at most 4 answers.
-
-**B. Optional, if the coordinator gives the GPU: `run dev --seeds 3`, head against new**, the only check of the
-in-play change (73% of turn pages). Pass when:
+**B. `run dev --seeds 3`, head against new, side by side in eval mode**, the only check of the in-play change (73%
+of turn pages). Pass when:
 
 4. `TurnFailures` 0 on both.
 5. `RollRate` and `CheckSuccess` within each other's Wilson 95% interval.
