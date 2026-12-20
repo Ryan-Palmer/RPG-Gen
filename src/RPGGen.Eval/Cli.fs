@@ -113,6 +113,16 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             setFile
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
+    | [ "legality" ], [] ->
+        // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
+        match has "--build", has "--check" with
+        | true, true -> Error "--build and --check do not go together"
+        | true, false -> Ok(fun () -> LegalityCommand.build (has "--force"))
+        | false, true -> Ok(fun () -> LegalityCommand.check ())
+        | false, false ->
+            let thinking = has "--thinking"
+            let label = text "--label" |> Option.defaultValue (if thinking then "legality-on" else "legality-off")
+            Ok(fun () -> Context.wait (LegalityCommand.run thinking (count "--repeats" 3) label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->

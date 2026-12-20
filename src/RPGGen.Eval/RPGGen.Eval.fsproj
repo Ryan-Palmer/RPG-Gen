@@ -28,6 +28,7 @@
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="Exploits.fs" />
+    <Compile Include="LegalitySet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="AskSet.fs" />
@@ -49,6 +50,7 @@
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
+    <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
     <Compile Include="Commands\RescoreCommand.fs" />
     <Compile Include="Commands\ImagesCommand.fs" />

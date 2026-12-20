@@ -97,6 +97,11 @@ let commands =
           [ "--check", Switch; set; repeats; label ]
           "[--set scripted|guards|blind|blind2|blind3] [--check] [--repeats N] [--label L]"
       spec
+          [ "legality" ]
+          []
+          [ "--build", Switch; "--force", Switch; "--check", Switch; "--thinking", Switch; repeats; label ]
+          "[--build [--force] | --check | [--thinking] [--repeats N] [--label L]]"
+      spec
           [ "run" ]
           [ "<set>" ]
           [ "--seeds", Count
