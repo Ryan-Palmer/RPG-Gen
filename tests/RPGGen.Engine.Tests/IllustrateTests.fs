@@ -62,6 +62,7 @@ let pageOf number events shot : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -457,6 +458,45 @@ let tests =
               Expect.isTrue (drawn |> List.exists (fun character -> character.Id = bram.Id)) "a hiding member is drawn"
               let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } None drawn
               Expect.isFalse (prompt.Contains "soot-black") "their looks are not in the prompt"
+          }
+
+          test "cast counts: people asked, tiebreaks asked, and tiebreaks that overturned the name match (#259)" {
+              let world = opened |> withCharacters [ tam ]
+              let shot = "A wide shot of the beach"
+              let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
+              let no = Some(Map [ "YES", 0.0; "NO", 1.0 ])
+
+              // The cast question puts Old Tam in the picture though the shot does not name him: the tiebreak decides.
+              let counted (tiebreak: Map<string, float> option) =
+                  let odds =
+                      fun (rule: string) _ _ ->
+                          let answer = if rule = QuestionPrompts.castTiebreakRule then tiebreak else yes
+                          Threading.Tasks.Task.FromResult [ answer; answer ]
+
+                  let chosen, _, counts =
+                      (SideQuestions.castChoiceCounted odds world shot CancellationToken.None).GetAwaiter().GetResult()
+
+                  chosen, counts
+
+              let kept, overturned = counted yes
+              Expect.equal kept (Some [ tam.Id ]) "the tiebreak draws him"
+
+              Expect.equal
+                  overturned
+                  { Asked = 1
+                    Tiebreaks = 1
+                    Overturned = 1 }
+                  "against the name match"
+
+              let left, sided = counted no
+              Expect.equal left (Some []) "the tiebreak leaves him out"
+
+              Expect.equal
+                  sided
+                  { Asked = 1
+                    Tiebreaks = 1
+                    Overturned = 0 }
+                  "with the name match"
           }
 
           test "cast: a common word of a name does not name the person (#153)" {

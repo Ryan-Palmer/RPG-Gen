@@ -111,6 +111,10 @@ let marker (agent: string) : Llm.CallRecord =
       Salvaged = false
       Retried = None }
 
+/// `count` zero-second markers named `agent`: a count kept in the page timings (#259: how often a net was asked, fired
+/// or changed the outcome).
+let markers (agent: string) (count: int) = List.replicate count (marker agent)
+
 /// Sequential, in list order (one model, parallel 1): the call order is part of the cassette.
 let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
     TaskSeq.ofList items |> TaskSeq.mapAsync step |> TaskSeq.toListAsync

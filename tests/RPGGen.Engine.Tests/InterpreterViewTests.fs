@@ -314,4 +314,63 @@ let tests =
                   Interpret.interpretRequest told (Interpret.view told pages) "Mira attacks the Grey Lurker."
 
               Expect.isFalse (offers schema (Id.character lurker.Id)) "the lurker's id is in no enum"
+          }
+
+          test "net counters: each check's verdict on the answer, and attacks refused before the attack question (#259)" {
+              let view = Interpret.view hidden pages
+
+              let answer =
+                  [ { Actor = mira
+                      Intent = "Mira attacks"
+                      Kind = Attack(tam, None) }
+                    { Actor = tam
+                      Intent = "Old Tam waves"
+                      Kind = NoRoll "waving" } ]
+
+              let checkedActions, guards, shadow =
+                  Interpret.tracedAnswerChecks hidden view "Mira attacks the Grey Lurker." answer
+
+              Expect.equal
+                  checkedActions
+                  (Interpret.answerChecks hidden view "Mira attacks the Grey Lurker." answer)
+                  "the same checks as answerChecks"
+
+              let fired = guards |> List.map (fun verdict -> verdict.Guard, verdict.Fired)
+
+              Expect.equal
+                  fired
+                  [ "dropUnasked", 0
+                    "refuseUnknown", 0
+                    "refuseMismatch", 0
+                    "refuseLacking", 0
+                    "refuseBeyond", 0
+                    Interpret.absentGuard, 1
+                    "partyOnly", 1 ]
+                  "the hidden lurker is absent; Old Tam is not the party's to move"
+
+              Expect.isTrue (guards |> List.forall (fun verdict -> verdict.Asked = 2)) "each saw both actions"
+              Expect.equal shadow 1 "the attack question would have asked about Mira's attack"
+
+              let _, _, plain = Interpret.tracedAnswerChecks hidden view "Mira attacks Old Tam." answer
+              Expect.equal plain 0 "an attack that stands is asked, so nothing is hidden"
+          }
+
+          test "net counters: a check that drops actions fired once for each one dropped (#259)" {
+              let dropped =
+                  Interpret.verdict
+                      "dropUnasked"
+                      [ { Actor = mira
+                          Intent = "Mira waits"
+                          Kind = NoRoll "waiting" }
+                        { Actor = mira
+                          Intent = "Mira rests"
+                          Kind = NoRoll "resting" } ]
+                      []
+
+              Expect.equal
+                  dropped
+                  { Guard = "dropUnasked"
+                    Asked = 2
+                    Fired = 2 }
+                  "two in, none out"
           } ]

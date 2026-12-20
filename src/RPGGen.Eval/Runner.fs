@@ -243,8 +243,14 @@ let playOne
 
         let ignoreEvent (_: Shared.TurnEvent) = ()
 
-        let turn pages input =
-            withRetry (fun () -> Pipeline.turn engine header pages input ignoreEvent CancellationToken.None)
+        // Each run of a page goes under the DM screen's root span (#259, as the Server does), so a listening run
+        // (`run`: DmScreen.listen) records its spans in the story's calls.jsonl; with no listener nothing is recorded.
+        let underPage number work = RPGGen.Server.DmScreen.underPage header.Id number None work
+
+        let turn (pages: Page list) input =
+            withRetry (fun () ->
+                underPage pages.Length (fun () ->
+                    Pipeline.turn engine header pages input ignoreEvent CancellationToken.None))
 
         // The pages with the chronicle entry written after the last of them, when one is due (#29).
         let chronicled (pages: Page list) =
@@ -259,7 +265,11 @@ let playOne
                     return pages
                 else
                     let stopwatch = Diagnostics.Stopwatch.StartNew()
-                    let! step = PlotStep.plotStep (PlotStep.plotter engine) pages CancellationToken.None
+
+                    let! step =
+                        underPage (pages.Length - 1) (fun () ->
+                            PlotStep.plotStep (PlotStep.plotter engine) pages CancellationToken.None)
+
                     let seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
                     match List.rev pages with
@@ -287,7 +297,7 @@ let playOne
 
         let opened () =
             task {
-                let! page = Pipeline.opening engine opening ignoreEvent CancellationToken.None
+                let! page = underPage 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
                 return page |> Result.bind (withSetup scenario.Setup)
             }
 
@@ -446,6 +456,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             printfn "%s" line
             File.AppendAllText(logFile, line + "\n")
 
+        // Each story's spans in stories/<story>/calls.jsonl (#259), as the Server records them (DmScreen.listen): a
+        // story folder holds only its story.json and calls.jsonl; the pages stay in the run's pages.jsonl.
+        let stories = Store.StoriesRoot(Path.Combine(folder, "stories"))
+        use _calls = RPGGen.Server.DmScreen.listen stories (fun problem -> log $"calls.jsonl: {problem}")
+
         let! mode = ModelGuard.detect "before the run"
 
         // The mode on disk from the start, so `latency` can tell an unfinished run's mode (#173).
@@ -474,6 +489,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             |> TaskSeq.mapAsync (fun (scenario, seed) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {scenario.Name} seed {seed}"
+
+                    match Store.create stories (header arm.Difficulty scenario seed) with
+                    | Ok() -> ()
+                    | Error error -> log $"calls.jsonl: {scenario.Name} s{seed}: {error}"
+
                     let! pages, failures, retries = playOne engine arm.Difficulty scenario seed log
 
                     for page in pages do

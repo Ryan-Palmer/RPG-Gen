@@ -281,6 +281,19 @@ type Chronicle =
         WholeStory: string
     }
 
+/// One code check on the Interpreter's answer (#259, a "net"): its name (a string, so a check cut later still reads in
+/// old logs), how many actions it looked at, and how many it changed (refused, dropped or settled).
+type GuardVerdict =
+    { Guard: string
+      Asked: int
+      Fired: int }
+
+/// The Interpreter's answer as the model gave it, before code's checks, and each check's verdict in the order they ran
+/// (#259), so a check can be switched off offline and the page replayed without it.
+type InterpreterTrace =
+    { Answer: PlannedAction list
+      Guards: GuardVerdict list }
+
 type Page =
     {
         Number: int // 0 is the opening page (story setup)
@@ -331,6 +344,9 @@ type Page =
         /// order. None: not asked (older logs, the question off, or no answer); then the picture's cast comes from the
         /// names in the shot (Illustrate.cast). Missing = None.
         Cast: CharacterId list option
+        /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
+        /// with no Interpreter call, and in older logs. Missing = None.
+        Interpreted: InterpreterTrace option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

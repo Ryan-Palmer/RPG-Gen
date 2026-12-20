@@ -84,32 +84,96 @@ let ordersRequest (world: World) (fight: Combat) (view: View) (input: string) =
     + Prompts.spellNote world offered
     + Prompts.featureNote true features
 
+/// One code check on the Interpreter's actions (#259): its name, as a page's `InterpreterTrace` records it, and the check.
+type private Check = string * (PlannedAction list -> PlannedAction list)
+
+/// How many actions a check changed: those refused or settled in place, or, when it dropped some, how many it dropped.
+let private changedBy (before: PlannedAction list) (after: PlannedAction list) =
+    if before.Length = after.Length then
+        List.zip before after |> List.filter (fun (earlier, later) -> earlier <> later) |> List.length
+    else
+        abs (before.Length - after.Length)
+
+/// One check's verdict on the actions it was given and what it gave back.
+let verdict (guard: string) (before: PlannedAction list) (after: PlannedAction list) =
+    { Guard = guard
+      Asked = before.Length
+      Fired = changedBy before after }
+
+/// The checks in turn: each check's verdict, the actions it was given and what it gave back, and the checked actions.
+let private runChecks (checks: Check list) (actions: PlannedAction list) =
+    checks
+    |> List.mapFold
+        (fun current (guard, check) ->
+            let next = check current
+            (guard, current, next), next)
+        actions
+
+/// The named-target check's name in a trace: `refuseAbsent`, and again on the attack question's target.
+let absentGuard = "refuseAbsent"
+
+/// The named-target check's second run, on the attack question's answer (#180).
+let absentAfterAttackGuard = "refuseAbsentAfterAttack"
+
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read) and the party only.
-/// `Labelled.recheck` applies the same checks to a saved answer.
-let answerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
-    actions
-    |> Mechanics.dropUnasked world input
-    |> Spellcasting.refuseUnknown world input
-    |> Spellcasting.refuseMismatch world input
-    |> ClassFeatures.refuseLacking world input
-    |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent view.Seen.World view.Slice input
-    |> List.map (partyOnly world)
+let private answerSteps (world: World) (view: View) (input: string) : Check list =
+    [ "dropUnasked", Mechanics.dropUnasked world input
+      "refuseUnknown", Spellcasting.refuseUnknown world input
+      "refuseMismatch", Spellcasting.refuseMismatch world input
+      "refuseLacking", ClassFeatures.refuseLacking world input
+      "refuseBeyond", Jumps.refuseBeyond world input
+      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
+      "partyOnly", List.map (partyOnly world) ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked` and `settleTrivial` last.
+let private orderSteps (world: World) (view: View) (input: string) : Check list =
+    [ "dropUnasked", Mechanics.dropUnasked world input
+      "dropForTheFallen", Mechanics.dropForTheFallen world input
+      "refuseUnknown", Spellcasting.refuseUnknown world input
+      "refuseMismatch", Spellcasting.refuseMismatch world input
+      "refuseLacking", ClassFeatures.refuseLacking world input
+      "refuseBeyond", Jumps.refuseBeyond world input
+      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
+      "partyOnly", List.map (partyOnly world)
+      "settleTrivial", List.map (Mechanics.settleTrivial world) ]
+
+/// A shadow count (#259): the actions the first named-target check refused that the attack question (#180) would
+/// otherwise have asked about (`AttackChoice.asks` on the action as the Interpreter wrote it). Pure code.
+let private absentShadow (world: World) (steps: (string * PlannedAction list * PlannedAction list) list) =
+    steps
+    |> List.filter (fun (guard, _, _) -> guard = absentGuard)
+    |> List.sumBy (fun (_, before, after) ->
+        List.zip before after
+        |> List.filter (fun (earlier, later) ->
+            later.Kind.IsImpossible && not earlier.Kind.IsImpossible && AttackChoice.asks world earlier)
+        |> List.length)
+
+/// The verdicts of checks that ran as steps.
+let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
+    steps |> List.map (fun (guard, before, after) -> verdict guard before after)
+
+/// `answerSteps` on the Interpreter's actions, with what each did (#259): the checked actions, each check's verdict,
+/// and the attacks the named-target check refused before the attack question could ask about them (`absentShadow`).
+let tracedAnswerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
+    let steps, checkedActions = runChecks (answerSteps world view input) actions
+    checkedActions, verdicts steps, absentShadow view.Seen.World steps
+
+/// `answerSteps` on the Interpreter's actions. `Labelled.recheck` applies the same checks to a saved answer.
+let answerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
+    let checkedActions, _, _ = tracedAnswerChecks world view input actions
+    checkedActions
+
+/// `orderSteps` on the orders call's actions, with each check's verdict (#259).
+let tracedOrderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
+    let steps, checkedActions = runChecks (orderSteps world view input) actions
+    checkedActions, verdicts steps
+
+/// `orderSteps` on the orders call's actions.
 let orderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
-    actions
-    |> Mechanics.dropUnasked world input
-    |> Mechanics.dropForTheFallen world input
-    |> Spellcasting.refuseUnknown world input
-    |> Spellcasting.refuseMismatch world input
-    |> ClassFeatures.refuseLacking world input
-    |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent view.Seen.World view.Slice input
-    |> List.map (partyOnly world >> Mechanics.settleTrivial world)
+    tracedOrderChecks world view input actions |> fst
 
 let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
     task {
@@ -119,19 +183,35 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match result |> Result.map (fun interpretation -> answerChecks world view input interpretation.Actions) with
+        let checkedAnswer =
+            result
+            |> Result.map (fun interpretation ->
+                let interpreted, guards, shadow = tracedAnswerChecks world view input interpretation.Actions
+
+                interpretation.Actions, guards, shadow, interpreted)
+
+        match checkedAnswer with
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok interpreted ->
+        | Ok(answer, guards, shadow, interpreted) ->
             // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
             // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
             // where what the arc made and no page named is tagged hidden, as these questions skip).
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
-            let attacked = asked |> List.map fst |> Targets.refuseAbsent view.Seen.World view.Slice input
-            let attackCalls = asked |> List.choose snd
+            let answeredAttacks = asked |> List.map fst
+            let attacked = answeredAttacks |> Targets.refuseAbsent view.Seen.World view.Slice input
+            // Counted in the page timings (#259): attacks the question moved to another target or weapon, and attacks
+            // the first named-target check refused before the question could be asked.
+            let attackChanged =
+                List.zip interpreted answeredAttacks
+                |> List.filter (fun (before, after) -> before <> after)
+                |> List.length
+
+            let attackCalls =
+                (asked |> List.choose snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
@@ -143,6 +223,13 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             let! checkedActions, objectCalls =
                 checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+
+            let trace =
+                { Answer = answer
+                  Guards =
+                    guards
+                    @ [ verdict absentAfterAttackGuard answeredAttacks attacked
+                        verdict "checkObjects" actions checkedActions ] }
 
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -171,9 +258,14 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                                     fst >> Option.map (fun answerOdds -> answerOdds["ROLL"], answerOdds["NO"])
                                 )
 
+                            let settled = Mechanics.settleByOdds action pairs |> Option.defaultValue action
+
+                            // Counted in the page timings (#259): asked, and the roll the answer took away.
                             return
-                                Mechanics.settleByOdds action pairs |> Option.defaultValue action,
-                                answers |> List.map snd
+                                settled,
+                                (answers |> List.map snd)
+                                @ [ marker "rollasked" ]
+                                @ markers "rollsettled" (if settled <> action then 1 else 0)
                         else
                             return action, []
                     })
@@ -200,8 +292,12 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                         let actions, added =
                             Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
 
-                        // Recorded in the page timings as "restadded" (a marker, like "resampled").
-                        return actions, (answers |> List.map snd) @ (if added then [ marker "restadded" ] else [])
+                        // Recorded in the page timings as "restasked" and "restadded" (markers, like "resampled").
+                        return
+                            actions,
+                            (answers |> List.map snd)
+                            @ [ marker "restasked" ]
+                            @ (if added then [ marker "restadded" ] else [])
                     }
 
             // Recorded in the page timings as "dckept" and "dcchanged" (markers, like "restadded").
@@ -209,11 +305,29 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
             // refused.
+            // Its calls are timed here (yesNoOdds keeps no call record), with the questions asked and the checks it
+            // refused (#259).
+            let magicClock = Stopwatch.StartNew()
             let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+            let magicAsked = answered |> List.filter (snd >> Option.isSome) |> List.length
+
+            let magicCalls =
+                if magicAsked = 0 then
+                    []
+                else
+                    { marker "magiccheck" with
+                        Seconds = magicClock.Elapsed.TotalSeconds }
+                    :: markers "magicasked" magicAsked
+                    @ markers "magicrefused" (changedBy final (answered |> List.map fst))
+
             let final = answered |> List.map fst
 
             span.Tag("rpggen.actions", Json.serialize final)
-            return Ok final, call, (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls)
+
+            return
+                Ok(final, trace),
+                call,
+                (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
@@ -228,7 +342,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
         let members = (Schema.Ids.forFight PartySide world fight).Members
 
         if members.IsEmpty then
-            return Ok [], None, []
+            return Ok([], None), None, []
         else
             let _, schema, prompt = ordersRequest world fight view input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
@@ -236,18 +350,22 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
             match
                 result
                 |> Result.map (fun answer ->
-                    answer.Orders
                     // A feature order that names a foe to strike as well is two actions (#27).
-                    |> List.collect Orders.toActions
-                    |> orderChecks world view input)
+                    let raw = answer.Orders |> List.collect Orders.toActions
+                    let actions, guards = tracedOrderChecks world view input raw
+                    raw, guards, actions)
             with
             | Error error ->
                 span.Fail error
                 return Error error, Some call, []
-            | Ok actions ->
+            | Ok(raw, guards, actions) ->
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
+                let trace =
+                    { Answer = raw
+                      Guards = guards @ [ verdict "checkObjects" actions checkedActions ] }
+
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok checkedActions, Some call, objectCalls
+                return Ok(checkedActions, Some trace), Some call, objectCalls
     }

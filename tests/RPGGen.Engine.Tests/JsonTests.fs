@@ -64,6 +64,31 @@ let tests =
                   "the event: the line, unwrapped"
           }
 
+          test "the Interpreter's trace on a page reads back, and a page saved before it reads as None (#259)" {
+              let trace =
+                  { Answer =
+                      [ { Actor = CharacterId "mira"
+                          Intent = "Mira attacks"
+                          Kind = Attack(CharacterId "old-tam", None) } ]
+                    Guards =
+                      [ { Guard = "refuseAbsent"
+                          Asked = 1
+                          Fired = 1 } ] }
+
+              let json =
+                  """{"Answer":[{"Actor":"mira","Intent":"Mira attacks","Kind":{"Attack":{"target":"old-tam"}}}],"Guards":[{"Guard":"refuseAbsent","Asked":1,"Fired":1}]}"""
+
+              Expect.equal (Json.serialize trace) json "the trace's shape"
+              Expect.equal (Json.deserialize<InterpreterTrace> json) (Ok trace) "reads back"
+
+              let old =
+                  """{"Number":1,"Input":"look","Actions":[],"Rolls":[],"Requested":[],"Rejected":[],"Repaired":false,"Events":[],"Beat":"","Summary":"","Narration":"","Timings":{}}"""
+
+              match Json.deserialize<Page> old with
+              | Ok page -> Expect.isNone page.Interpreted "missing reads as None"
+              | Error error -> failtest error
+          }
+
           test "a missing option field reads as None (new fields never break old logs)" {
               let json =
                   """{"Name":"Old Tam","Concept":"ferryman","Visual":"v","Description":"d","Attitude":"Friendly","Place":"here","Carrying":[]}"""
@@ -157,6 +182,7 @@ let tests =
                     Chronicle = None
                     Plotted = None
                     Arced = None
+                    Interpreted = None
                     Cast = None
                     FirstOps = None
                     FirstRejected = None

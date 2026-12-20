@@ -80,6 +80,7 @@ let blank number : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

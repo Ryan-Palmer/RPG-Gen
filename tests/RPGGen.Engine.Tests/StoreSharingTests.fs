@@ -35,6 +35,7 @@ let private page (number: int) : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

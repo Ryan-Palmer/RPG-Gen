@@ -24,6 +24,7 @@ let private farPage number (beat: string) : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

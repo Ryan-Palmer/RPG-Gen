@@ -40,11 +40,15 @@ let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolu
                                         [ "ENEMY"; "NOT" ]
                                         ct)
 
-                            let calls = answers |> List.map snd
+                            let demoted = Hostility.notEnemy (answers |> List.map fst)
 
-                            return
-                                (if Hostility.notEnemy (answers |> List.map fst) then Hostility.calmDown op else op),
-                                calls
+                            // Counted in the page timings (#259): asked, and made Indifferent.
+                            let calls =
+                                (answers |> List.map snd)
+                                @ [ marker "hostileasked" ]
+                                @ markers "hostiledemoted" (if demoted then 1 else 0)
+
+                            return (if demoted then Hostility.calmDown op else op), calls
                     })
 
             return
@@ -76,10 +80,15 @@ let private settleQuests (engine: Engine) (world: World) (input: string) (resolu
                                     [ "YES"; "NO" ]
                                     ct)
 
-                        let calls = answers |> List.map snd
+                        let held = Completion.notMet (answers |> List.map fst)
 
-                        return
-                            (if Completion.notMet (answers |> List.map fst) then Completion.keepOpen op else op), calls
+                        // Counted in the page timings (#259): asked, and kept open.
+                        let calls =
+                            (answers |> List.map snd)
+                            @ [ marker "questasked" ]
+                            @ markers "questheld" (if held then 1 else 0)
+
+                        return (if held then Completion.keepOpen op else op), calls
                 })
 
         return
@@ -116,7 +125,11 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
                                     Slips.answers
                                     ct)
 
-                        return op, not (Slips.onlySlipped (answers |> List.map fst)), answers |> List.map snd
+                        // Counted in the page timings as "slipasked" (#259); the drops are "slipdropped".
+                        return
+                            op,
+                            not (Slips.onlySlipped (answers |> List.map fst)),
+                            (answers |> List.map snd) @ [ marker "slipasked" ]
                 })
 
         let kept, dropped = settled |> List.partition (fun (_, keep, _) -> keep)

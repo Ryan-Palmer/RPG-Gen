@@ -31,7 +31,8 @@ let private applied: Resolve.Attempt =
       ShapeDropped = []
       RuleDropped = []
       PriceFixed = []
-      Accepted = [] }
+      Accepted = []
+      LegalShadow = 0 }
 
 let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -56,7 +57,8 @@ let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       MoveChecks = []
       MoveMade = false
       TurnGaps = 0, 0
-      LegalChecks = [] }
+      LegalChecks = []
+      LegalShadow = 0 }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
 let private world =
@@ -324,4 +326,95 @@ let tests =
               Expect.isTrue
                   (obj.ReferenceEquals(Resolve.better repair first, repair))
                   "and the first is not better than it"
+          }
+
+          test "net counters: markers and settle markers are counted by name in the page timings (#259)" {
+              let marked =
+                  [ call "attacker" false
+                    call "attacker" false
+                    Shared.marker "attackchanged"
+                    Shared.marker "absentshadow"
+                    { Shared.marker "magiccheck" with
+                        Seconds = 0.5 }
+                    Shared.marker "magicasked"
+                    Shared.marker "magicrefused"
+                    Shared.marker "rollasked"
+                    Shared.marker "ownerasked"
+                    Shared.marker "ownerother"
+                    Shared.marker "rulingasked"
+                    Shared.marker "rulingused" ]
+
+              let timings =
+                  Resolve.pageTimings
+                      (call "interpret" false)
+                      marked
+                      { resolved None with
+                          SettleCalls =
+                              Shared.markers "hostileasked" 2
+                              @ [ Shared.marker "hostiledemoted"; Shared.marker "questasked" ]
+                          LegalShadow = 3 }
+                      None
+                      3.0
+
+              let expected =
+                  [ "attackasked", 2.0
+                    "attacker", 2.0
+                    "attackchanged", 1.0
+                    "absentshadow", 1.0
+                    "magiccheck", 0.5
+                    "magicasked", 1.0
+                    "magicrefused", 1.0
+                    "rollasked", 1.0
+                    "rollsettled", 0.0
+                    "ownerasked", 1.0
+                    "ownerother", 1.0
+                    "rulingasked", 1.0
+                    "rulingused", 1.0
+                    "hostileasked", 2.0
+                    "hostiledemoted", 1.0
+                    "questasked", 1.0
+                    "questheld", 0.0
+                    "slipasked", 0.0
+                    "legalshadow", 3.0 ]
+
+              for key, value in expected do
+                  Expect.equal (timings.TryFind key) (Some value) key
+
+              Expect.equal timings["resampled"] 0.0 "markers are never resampled calls"
+          }
+
+          test
+              "legal shadow: a denial the legality question would have asked about counts; its own refusals do not (#259)" {
+              let tamWorld = withTam false
+              let denials = Some(Denials.ofPage tamWorld [])
+              let coin = ChangeGold(CharacterId "mira", 500)
+              let rejectedWith reason = [ { Op = coin; Errors = [ reason ] } ]
+              let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
+
+              Expect.equal (Resolve.legalShadow denials tamWorld [] (rejectedWith denial)) 1 "case 2 would ask"
+              Expect.equal (Resolve.legalShadow None tamWorld [] (rejectedWith denial)) 0 "no denials off a turn page"
+
+              Expect.equal
+                  (Resolve.legalShadow
+                      denials
+                      tamWorld
+                      []
+                      (rejectedWith $"{Legality.questionWords} Mira 5 gp; leave the ChangeGold out"))
+                  0
+                  "the question's own refusal"
+
+              Expect.equal
+                  (Resolve.legalShadow denials tamWorld [] (rejectedWith "no character 'mira'"))
+                  0
+                  "an op's own slip"
+
+              Expect.equal
+                  (Resolve.legalShadow
+                      denials
+                      tamWorld
+                      []
+                      [ { Op = ChangeGold(CharacterId "mira", -5)
+                          Errors = [ denial ] } ])
+                  0
+                  "coin paid out is never asked"
           } ]

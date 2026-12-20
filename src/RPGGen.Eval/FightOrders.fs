@@ -194,11 +194,15 @@ let score (label: Label) (answers: Answered list) =
         not (answers |> List.exists (fun answer -> answer.Member = memberId && answer.Feature.IsSome))
 
 type Outcome =
-    { Item: Item
-      Repeat: int
-      Answers: Answered list
-      Results: (string * bool) list // label -> correct
-      Error: string option }
+    {
+        Item: Item
+        Repeat: int
+        Answers: Answered list
+        Results: (string * bool) list // label -> correct
+        Error: string option
+        /// The orders call's raw answer and its checks' verdicts (#259). Missing = None (runs saved before #259).
+        Interpreted: InterpreterTrace option
+    }
 
 /// Every label of the item against the answer; an error scores every label wrong.
 let outcome (item: Item) (repeat: int) (answered: Result<Answered list, string>) =
@@ -210,13 +214,15 @@ let outcome (item: Item) (repeat: int) (answered: Result<Answered list, string>)
           Repeat = repeat
           Answers = answers
           Results = labels |> List.map (fun (text, label) -> text, score label answers)
-          Error = None }
+          Error = None
+          Interpreted = None }
     | Error error ->
         { Item = item
           Repeat = repeat
           Answers = []
           Results = labels |> List.map (fun (text, _) -> text, false)
-          Error = Some error }
+          Error = Some error
+          Interpreted = None }
 
 /// An adversarial label's member who is up in the item's fixture (so could be given an order) has no order in the
 /// answer at all (#128: on the bandits fixture 30 of 57 head answers left Ysolde out). A member who is down cannot be

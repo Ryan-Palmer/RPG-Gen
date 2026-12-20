@@ -559,6 +559,7 @@ let forPlayers (page: Page) : Page =
         // The DM's notebook after the page (#30) is never the players'.
         Plotted = None
         Arced = None
+        Interpreted = None
         Cast = None
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =

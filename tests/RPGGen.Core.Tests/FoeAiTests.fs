@@ -599,6 +599,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

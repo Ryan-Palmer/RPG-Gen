@@ -133,7 +133,8 @@ let tests =
                     Rolls = []
                     Correct = correct
                     Seconds = 1.0
-                    Error = None }
+                    Error = None
+                    Interpreted = None }
 
               let stable =
                   Labelled.summarise
@@ -164,7 +165,8 @@ let tests =
                     Rolls = []
                     Correct = true
                     Seconds = 1.0
-                    Error = None }
+                    Error = None
+                    Interpreted = None }
 
               let errored =
                   { answered with
@@ -191,7 +193,8 @@ let tests =
                     Rolls = []
                     Correct = true
                     Seconds = 1.0
-                    Error = None }
+                    Error = None
+                    Interpreted = None }
 
               let errored =
                   { answered with
