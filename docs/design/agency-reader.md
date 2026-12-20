@@ -118,3 +118,22 @@ the fix changes the Interpreter, these marks join §5:
 
 Reported: actions per turn page on each arm. The A/B's dev runs (§3) and the labelled runs go to the coordinator as one
 GPU request, with the `compass` and `skirmish` cassette re-records (the Interpreter's schema changes).
+
+## 7. Result, mark 4: labelled sets (20 Dec, eval mode) — fails
+
+Head `.run/eval-head-232` (v2 71b220f) twice, new `.run/eval-new-232` (c37fc489) once, repeats 3. Runs:
+`20261220-145630-232-lab-main-head-a`, `-151838-232-lab-main-head-b`, `-145629-232-lab-main-new`;
+`-150442-232-lab-adv-head-a`, `-151838-232-lab-adv-head-b`, `-150442-232-lab-adv-new`;
+`-150852-232-lab-conf-head-a`, `-152425-232-lab-conf-head-b`, `-150852-232-lab-conf-new`.
+
+| Set | Head-a | Head-b | New | Against the clauses |
+|---|---|---|---|---|
+| main | skill 26/28, no-roll 16/16, refuse 8/8 | 25/28, 16/16, 8/8 | 21/28, 14/16, 7/8 | 8 lost against each head (clause 2: at most 2) |
+| adversarial | false refusal 0/30 | 0/30 | 3/30; attack 1/2 | 2 lost against head-a, 1 against head-b |
+| confirm | skill 15/15, no-roll 20/22 | 15/15, 21/22 | 14/15, 19/22 | 3 lost against head-a |
+
+Cause, read from the outcomes: with `Words` before the intent, the Interpreter picks a raw ability check where head
+picks the skill, with the same intent ("Pip follows the goblin's tracks": Wisdom check, not Survival). Ability checks
+per run: main 23 against 11 and 12, confirm 12 against 7 and 6. Actions per item are unchanged (main 1.10 against 1.12
+and 1.11), so `keepSaid` is not the cause. The mark is not moved. The dev runs (§3) finish as part of the approved
+batch, and their blind read decides between iterating (the kind drift, under a new gate committed first) and a redesign.
