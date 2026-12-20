@@ -161,6 +161,10 @@ let tests =
               let asked =
                   $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
 
+              // `Legality.echoed` keeps the question's words before its own ending.
+              let echoed =
+                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
+
               let pages =
                   [ { page 1 [] with
                         Repaired = true
@@ -168,6 +172,7 @@ let tests =
                             Some
                                 [ { Op = coin; Errors = [ denial ] }
                                   { Op = coin; Errors = [ asked ] }
+                                  { Op = coin; Errors = [ echoed ] }
                                   { Op = coin
                                     Errors = [ "no character 'mira'" ] } ]
                         Rejected = [ { Op = coin; Errors = [ denial ] } ] }
@@ -175,6 +180,22 @@ let tests =
                         Rejected = [ { Op = coin; Errors = [ denial ] } ] } ]
 
               Expect.equal (net "denials" (NetMetrics.ofPages pages)).Fired (Some 2) "one on each first answer"
+          }
+
+          test "labelled and fight-orders outcomes saved before the trace read back with it None" {
+              let labelled =
+                  """{"Item":{"Fixture":"beach","Input":"Mira waits.","Label":"no-roll"},"Repeat":1,"Actions":[],"Rolls":[],"Correct":true,"Seconds":1.0}"""
+
+              match Json.deserialize<Labelled.Outcome> labelled with
+              | Ok outcome -> Expect.isNone outcome.Interpreted "a labelled outcome"
+              | Error error -> failtest error
+
+              let orders =
+                  """{"Item":{"Fixture":"wolves","Input":"Mira attacks.","Labels":[]},"Repeat":1,"Answers":[],"Results":[]}"""
+
+              match Json.deserialize<FightOrders.Outcome> orders with
+              | Ok outcome -> Expect.isNone outcome.Interpreted "a fight-orders outcome"
+              | Error error -> failtest error
           }
 
           test "stories pool: a count is None only when no story recorded it" {

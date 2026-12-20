@@ -695,7 +695,9 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
   `refuseAbsent` before the `attack` question (`absentshadow`), and `denials` before the `legality` question
-  (`legalshadow`; judged in the world before the answer's ops, so close to what the question would see).
+  (`legalshadow`; judged in the world before the answer's ops, so close to what the question would see). Both count
+  the first answer and the repair, as `legalasked` does, while the `denials` row counts first answers only, so the
+  legality shadow can exceed the denials' firings.
 
 A net is a candidate to cut when it seldom fires and, when it does, seldom changes the outcome; the cut itself still
 needs an ablation (DECISIONS, 20 Dec, #260): replay the saved raw answers (`Interpreted.Answer`, Resolver `FirstOps`)
