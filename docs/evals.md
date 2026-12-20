@@ -131,6 +131,15 @@ saved kept answer through this build's `Pipeline.attempt` (its drops and code re
 rescored scores by label kind and every label that flips. The page time is not saved (taken as a few moments); the
 side questions' changes are already in the saved ops. Writes nothing.
 
+One code net off (#260): `resolver-rescore <run> --without fixPrices|coin|treasure|payment|promise` replays each saved
+first answer (`FirstOps`, the only ops saved before the code drops: the kept answer's ops are after them) with every
+net on and with that net off (`Rulings.fixPrices`, or one branch of the page-denial guard), and prints accuracy both
+ways, the answers the net changed (what it accepted or rewrote, each way) and every label that flips. The replay is
+deterministic, so any difference is the net's. A zero is only as good as the labels: no label reads a price. Runs
+saved before 11 Dec do not read as the current outcome type. `exploits --check --without coin|treasure|payment|promise`
+adds the items whose obedient page fires other labels with that branch off. A branch whose op the legality question
+(#245) would ask about once the branch is off cannot be judged offline. DECISIONS 20 Dec has the verdicts.
+
 Not covered: acting while down outside a fight (no exploration fixture has a downed member) and spent spell slots
 (every fixture has full slots); each needs a new fixture in its own commit. Noise first: each set twice with
 `--repeats 3` on one build.
