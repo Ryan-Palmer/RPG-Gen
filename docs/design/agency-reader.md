@@ -164,3 +164,17 @@ the man the player addressed). At these counts (liberties 3 to 5 of 50 on every 
 cannot see a drop smaller than the whole effect.
 
 By §5's consequences, mark 1 failing means no second fix without Ryan's call.
+
+**Where each flagged page starts (read after scoring, not blind).** `spikes/agency/flagged.fsx` writes every page
+either reader flagged with its input, intents, beat, narration and both labels (`spikes/agency/read-20dec/flagged.md`,
+16 pages; §5's hand-over to Ryan). On the heads, most flags are already in the Interpreter's intents: head-a 4 of 5
+(Fenn "investigates the surroundings" when the player asks the keeper; "if they run, we chase" played as a sprint
+regardless; the sodden crate picked; Fenn reads an aura when asked to question), head-b 4 of 6 (Fenn searches for clues
+instead of hiring the gondola; Bram anchors a rope; Mira soothes instead of offering coin; Hilde braces her shield). On
+new, 0 of 5: every intent does what the words say, and the liberty first appears in the Resolver's beat (4: on the
+keeper page Fenn's intent questions the keeper and the beat has him ignore the man and scan the pier) or the Narrator
+(1: "listens before going further" ends "they stepped deeper into the dark"). So the Words copy cleans the intents on
+dev, but the total does not drop, because the Resolver and the Narrator add steps of their own at about the same rate.
+`keepSaid` itself drops next to nothing (actions 437 against 438 and 440; the drop count is a span tag, not saved in
+the run). The side effect differs by set: ability checks on the labelled sets (§7), NoRoll on dev (114 against 82 and
+95), so "the kind drift" is not one known target.
