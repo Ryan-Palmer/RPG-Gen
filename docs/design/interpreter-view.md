@@ -41,9 +41,19 @@ which this A/B does not measure.
 - **Saved play** (`spikes/interpreter-view-247/replay.fsx`, `dropped.fsx`), runs `20261219-204834-245-dev-head`,
   `-dev-new`, `20261219-170151-239-head`, `-239-new`: the Interpreter's request changes on **840 of 1152 turn pages**
   (73%). Lines dropped on the two 245 runs: 645 under OTHER KNOWN PLACES (unnamed arc places), 327 under HERE (ways
-  to them), 227 people here (unnamed, or a Concept removed), 74 things here, 31 lore, 1 fact. **No stored action on any
-  of the 1152 pages named a character or item id the view does not offer**, so the bug did not show in these runs; the
-  change is a guard plus a large change to the prompt in play.
+  to them), 227 people here (unnamed, or a Concept removed), 74 things here, 31 lore, 1 fact.
+- **Resolution, every id (review fix 2, 20 Dec).** The replay walks every id in each stored party action by reflection
+  (the Interpreter's actions hold only characters, items and obstacles: Contest, Attack, UseFeature, Cast, a check's
+  `against`; a round page's orders add Flee's place), and counts pages whose words name a person, thing or place the
+  view leaves out. On the four dev runs: 0 unseen ids, and **the scripted lines never name anything hidden** (0 of
+  1152 pages), so a dev pair cannot exercise resolution at all; it measures only the prompt change. On the bot-played
+  runs `20261218-094744-arc-long-new`, `20261218-111932-arc-soak-new`, `20261218-132649-arc-pass-new` (763 turn pages,
+  56 round pages): **5 actions held an id the view hides**, all on the soak run's adversarial and chaotic stories: an
+  attack on the unrevealed Shadow-Runner ("strike the shadow"), Kaelen, the Smugglers and a Sentinel, and a flee to
+  an unknown place (the Silt-Dredger's Den). Words naming something hidden: 18 pages (some are false matches on item
+  names such as "scavenger" in "scavenger-dagger").
+- **Review fix 1 on saved pages:** the named-target check on the view (`Targets.refusal` over the view's world and
+  slice) refuses no stored attack, shove or grapple on any of the 1915 turn pages above, so fix 1 needs no dev rerun.
 
 ## 4. Marks (written before any run)
 
