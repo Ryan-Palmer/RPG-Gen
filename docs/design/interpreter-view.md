@@ -109,4 +109,25 @@ change a request, and fixes 3 and 4 are not made.
 
 ## 5. Results
 
-Not run yet.
+### Dev pair (20 Dec, eval mode, side by side)
+
+Runs: head `20261220-112424-247-dev-head` (`.run/eval-head-247`, ce61855), new `20261220-112424-247-dev-new`
+(`.run/eval-new-247`, 97c4a87 + e801536: the view, before the review fixes); `run dev --seeds 3`, 24 stories each.
+Scored on marks 4-7 as first committed.
+
+| Mark | Head | New | Met |
+|---|---|---|---|
+| 4. `TurnFailures` | 0 | 0 | yes |
+| 5. `RollRate` | 70.6% (305/432, 66.1-74.7) | 68.8% (305/443, 64.4-73.0) | yes (each inside the other's interval) |
+| 5. `CheckSuccess` | 41.5% (124/299, 36.0-47.1) | 43.0% (130/302, 37.6-48.7) | yes |
+| 6. `OpRejectionFirst` | 10.6% (58/548) | 11.4% (63/552) | yes (limit 13.6%) |
+| 7. Named-target refusals to read | 0 | 0 | yes (nothing refused) |
+
+Reported: Interpreter latency p50 1.79 s on both, p95 3.06 s head, 3.16 s new; `WordsMedian` 145 and 144. Replay on
+the new run's pages: the request was the players' view on 198 of 288 turn pages, no stored action held an id the view
+hides, and the scripted lines named nothing hidden (as on every dev run), so this pair measures the prompt change
+only. The review fixes came after this pair; section 4 says why they need no dev rerun.
+
+### View set (marks C8-10)
+
+Not run yet: queued after #251 and #243.
