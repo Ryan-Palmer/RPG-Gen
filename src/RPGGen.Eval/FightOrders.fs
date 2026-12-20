@@ -289,7 +289,7 @@ let readable (outcomes: Outcome list) =
 /// order would. A run's answers are already after the checks of the build that made it.
 let recheck (item: Item) (answers: Answered list) =
     let world = Fixtures.world item.Fixture
-    let story = RPGGen.Engine.Slice.stateSlice world []
+    let story = (RPGGen.Engine.Interpret.view world []).Slice
     let actors = answers |> List.map (_.Member >> CharacterId)
 
     let lackers =

@@ -269,7 +269,7 @@ let recheck (world: World) (input: string) (actions: PlannedAction list) =
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent world (Slice.stateSlice world []) input
+    |> Targets.refuseAbsent world (Interpret.view world []).Slice input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action
