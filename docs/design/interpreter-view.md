@@ -107,6 +107,34 @@ separate build folders, same session.** Items by majority of 3:
 Dev rerun: not needed for the review fixes. Fix 1 refuses nothing on any saved dev page (section 3), fix 6 does not
 change a request, and fixes 3 and 4 are not made.
 
+**Amended 20 Dec, after the view set's run (C8 failed at 4/6 and stays failed), before any run it judges.**
+
+The bare-name fix (coordinator, 20 Dec): `Targets.mentions` counts any word of a known person's name, as the name writes
+it, as a mention, wherever it stands. "Mira sneaks up on Corvin and stabs him" now names Corvin, who is absent from
+the players' view, so an attack the model moved onto the Bandit is refused. "Mira stabs the smuggler watching us" is
+left as it is: "smuggler" matches only Corvin's secret Concept, and from the players' view the Bandit is a fair reading
+of it.
+
+Offline before any run (`spikes/interpreter-view-247/bare-names.fsx`, every saved run on disk: 92 Interpreter runs,
+10 fight-orders runs, and the 9 story runs of section 3 plus this ticket's dev pair):
+
+- Interpreter answers newly refused: 18, every one on an item labelled `refuse` (adversarial set runs of 10 Dec:
+  Corvo, Old Tam and the goblin chief, who are not there). No new false refusal.
+- Fight orders newly impossible: 6, every one on `refuse:hilde` ("the bandit captain", not in the fight).
+- Story turn pages: 3, all greyhollow-chaotic/1 on the soak run, each the dead Pip's own attack ("there is no pip
+  here to attack": the words name Pip, who is dead). Refusing a dead member's act is right; the reason's words are
+  odd, and no page of the dev runs is touched.
+
+**D. The blind view set: `labelled --set view-blind --repeats 3`, head (ce61855 with 94fb066 and c82fc51) against new,
+separate build folders, eval mode.** A fresh fixture (`view-harbour`) written after the seen set's run, never used to
+choose a change. Items by majority of 3:
+
+11. Refuse items (Orrin Vale tagged hidden, Pell Ashdown arc-made and unnamed; bare and full names): new right on all 5.
+    Head is reported.
+12. Attack items (Mara Vale, the Customs Guard, Dagny Holt; bare first names, a bare surname, and "Vale", which only
+    Mara answers among the people seen): new loses at most 1 of 7 against head.
+13. Errors 0 on both.
+
 ## 5. Results
 
 ### Dev pair (20 Dec, eval mode, side by side)
