@@ -71,20 +71,21 @@ let ordersRequest (world: World) (fight: Combat) (view: View) (input: string) =
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
-/// named-target check (#132) and the party only. `Labelled.recheck` applies the same checks to a saved answer.
-let answerChecks (world: World) (slice: string) (input: string) (actions: PlannedAction list) =
+/// named-target check (#132, on the view: whom the players can see and the slice the call read) and the party only.
+/// `Labelled.recheck` applies the same checks to a saved answer.
+let answerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
     actions
     |> Mechanics.dropUnasked world input
     |> Spellcasting.refuseUnknown world input
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent world slice input
+    |> Targets.refuseAbsent view.Seen.World view.Slice input
     |> List.map (partyOnly world)
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked` and `settleTrivial` last.
-let orderChecks (world: World) (slice: string) (input: string) (actions: PlannedAction list) =
+let orderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
     actions
     |> Mechanics.dropUnasked world input
     |> Mechanics.dropForTheFallen world input
@@ -92,7 +93,7 @@ let orderChecks (world: World) (slice: string) (input: string) (actions: Planned
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent world slice input
+    |> Targets.refuseAbsent view.Seen.World view.Slice input
     |> List.map (partyOnly world >> Mechanics.settleTrivial world)
 
 let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
@@ -103,10 +104,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        match
-            result
-            |> Result.map (fun interpretation -> answerChecks world view.Slice input interpretation.Actions)
-        with
+        match result |> Result.map (fun interpretation -> answerChecks world view input interpretation.Actions) with
         | Error error ->
             span.Fail error
             return Error error, call, []
@@ -117,7 +115,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
             // where what the arc made and no page named is tagged hidden, as these questions skip).
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
-            let attacked = asked |> List.map fst |> Targets.refuseAbsent world view.Slice input
+            let attacked = asked |> List.map fst |> Targets.refuseAbsent view.Seen.World view.Slice input
             let attackCalls = asked |> List.choose snd
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
@@ -223,7 +221,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                     answer.Orders
                     // A feature order that names a foe to strike as well is two actions (#27).
                     |> List.collect Orders.toActions
-                    |> orderChecks world view.Slice input)
+                    |> orderChecks world view input)
             with
             | Error error ->
                 span.Fail error

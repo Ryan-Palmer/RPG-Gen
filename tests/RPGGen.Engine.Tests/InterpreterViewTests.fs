@@ -166,6 +166,33 @@ let tests =
               Expect.isFalse (prompt.Contains crack.Label) "no hidden way in the prompt"
           }
 
+          test "words aimed at a hidden person, with the attack on someone the players see, are refused (review fix 1)" {
+              let goblin =
+                  { lurker with
+                      Id = CharacterId "hidden-goblin"
+                      Name = "Skulking Goblin"
+                      StatBlock = Some "goblin" }
+
+              let lurking = Evolve.fold hidden [ CharacterCreated goblin ]
+              let words = "Mira attacks the goblin."
+
+              let onTam =
+                  [ { Actor = mira
+                      Intent = "Mira attacks"
+                      Kind = Attack(tam, None) } ]
+
+              // Before the fix the goblin counted as here (the real world), so the blow landed on Old Tam.
+              let checkedActions = Interpret.answerChecks lurking (Interpret.view lurking pages) words onTam
+
+              Expect.isTrue
+                  checkedActions.Head.Kind.IsImpossible
+                  $"the view: no goblin here to attack: %A{checkedActions}"
+
+              let plain = Interpret.answerChecks lurking (Interpret.view lurking pages) "Mira attacks Old Tam." onTam
+
+              Expect.isFalse plain.Head.Kind.IsImpossible "an attack on someone in plain sight stands"
+          }
+
           // #255 (a tag-hidden person's name in free text is not filtered) is left open: a line that names the lurker
           // may still reach the slice, but the words cannot resolve to him, since his id is in no enum.
           test "a line of lore that names a hidden person gives the Interpreter no way to name him (#255)" {

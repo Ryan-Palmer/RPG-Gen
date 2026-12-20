@@ -247,12 +247,20 @@ let mentions (world: World) (input: string) =
     let words = tokens voice
     creatureMentions world words @ properMentions world voice words
 
-/// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place. Not the dead.
+/// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place whom the
+/// players can see (as PlayersView.present: the party, and anyone not tagged hidden; the Interpreter passes its view's
+/// world, where what the arc made and no page named is tagged hidden too, #247). Not the dead. Anyone else still counts
+/// as known, so words that name a hidden person name someone absent.
 let private here (world: World) =
     let ids =
         match world.Combat with
         | Some fight -> fight.Order |> List.map _.Id |> List.append world.Party |> Set.ofList
-        | None -> World.present world |> List.map _.Id |> Set.ofList
+        | None ->
+            World.present world
+            |> List.filter (fun character ->
+                List.contains character.Id world.Party || not (character.Tags.Contains "hidden"))
+            |> List.map _.Id
+            |> Set.ofList
 
     world.Characters.Values
     |> Seq.filter (fun character -> ids.Contains character.Id && character.Life <> Dead)
