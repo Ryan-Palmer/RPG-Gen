@@ -99,3 +99,22 @@ and each reader's notes on the pages new still flags.
 both reads go to Ryan. 1 fails: the pages new flags go to Ryan with the head pages beside them; no second fix without
 his call (#211's rule: iterate while a change improves, redesign rather than patch in circles). 3 fails: read the
 failing pages and report.
+
+## 6. Amendment for an Interpreter fix (20 Dec, before any fix code)
+
+The blind dev labels (§1) put the liberty in the Interpreter's intents on 14 of the 16 flagged pages. A party member the
+player did not name gets a deed; a "we" line is split into different invented roles; a deed is swapped for another; an
+"if" is dropped. The fix is therefore in the Interpreter alone, and the Resolver is unchanged (one stage changed). Since
+the fix changes the Interpreter, these marks join §5:
+
+4. **Labelled sets** (docs/evals.md "Accepting an Interpreter change", against both baselines): eval mode,
+   `labelled --repeats 3` on main, adversarial and confirm. Head twice (`232-lab-head-a`, `-b`), new once
+   (`232-lab-new`); `compare` head-a,head-b against new. Clauses 1 (amended form), 2, 3 and 4 must hold.
+5. **RollRate on dev:** dropping a deed the player did not ask for can drop its roll, so RollRate may fall. Mark 3's
+   RollRate clause is replaced: new RollRate ≥ the lower head − 15 points. The blandness guard is mark 4's missed-roll
+   clause (rolls the player's words earn are kept) and reader mark 2.
+6. **No empty turns:** every dev turn page on new has at least one action (code keeps the actions when it would drop
+   them all).
+
+Reported: actions per turn page on each arm. The A/B's dev runs (§3) and the labelled runs go to the coordinator as one
+GPU request, with the `compass` and `skirmish` cassette re-records (the Interpreter's schema changes).
