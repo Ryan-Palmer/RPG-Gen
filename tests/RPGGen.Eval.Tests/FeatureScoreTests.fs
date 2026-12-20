@@ -64,7 +64,7 @@ let private offeredKeys (world: World) (input: string) (members: CharacterId lis
     ClassFeatures.offered world input members |> ClassFeatures.offeredKeys
 
 let private resolve (world: World) (input: string) (actions: PlannedAction list) =
-    let checkedActions = Labelled.recheck world input actions
+    let checkedActions = Labelled.recheck [] world input actions
     checkedActions, (Mechanics.run (Rng.seeded 11UL) world checkedActions).Rolls
 
 let private order actor intent kind : Orders.Order =
