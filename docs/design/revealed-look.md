@@ -95,7 +95,33 @@ Two faults, both on places:
 Minor: The Salted Eel's look carries the scene's props (a ledger in a puddle), not only the place.
 
 **Decided (coordinator, 20 Dec):** delete the word guard for every kind, and after 3 failures keep the plain look
-instead of building one. Both are in; a short rerun on the new build is due when the GPU is free.
+instead of building one. Both are in (5c36e77); the rerun below checks them.
+
+### The rerun (20 Dec, run `20261220-122856-243-looks2`)
+
+Build 5c36e77, `run dev --seeds 1` (8 stories, 13 pages each), **eval mode** (24576 / parallel 2, another eval in the
+other slot), read the same way (`looks.txt` beside the run). TurnFailures 0, no NO PLOT line.
+
+| | People | Places | Things |
+|---|---|---|---|
+| Written by the model | 5 | 2 | 1 |
+| Refused | 0 | 0 | 0 |
+| Still plain at the end | 0 | 0 | 0 |
+| Looks that hint at the role | 0 | 0 | 0 |
+
+No refusals at all, so the three-tries cap never ran. Every look keeps to the page's words: Silas Vane, "a disgraced
+bell-ringer" selling the bell, is "a man near the water's edge with a face of utter indifference"; the Saltmarsh
+Messenger, sent about a halfling's debt, is "a pale, trembling boy" with "ruined, sodden parchment"; The Deep Stair and
+The Echoing Stair are stairs, gloom, rubble and a rusted helmet, all from the page.
+
+Two things to watch, neither a leak:
+1. **People's looks carry the moment.** Elias Thorne "strains under the weight of a heavy crate", Elara's "arms waving
+   frantically", Elowen's "mouth open in a wide scream": the page's action, not a lasting look, so the portrait shows
+   that moment. A prompt line ("how they look on any day, not what they are doing") would be the next step if Ryan
+   wants it.
+2. **The Low Watch**, an arc-made thing whose role is "rusted, ancient spears", was named on the page as a place ("the
+   threshold of the Low Watch"), so its look is the alcoves and the smell. The writer followed the story's words, which
+   is what it is told to do.
 
 ## 4. What is not done
 - Sex and people as constrained fields on the cast entry (the review's choice over guessing them from the role): not
