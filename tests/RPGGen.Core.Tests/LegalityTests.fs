@@ -321,14 +321,21 @@ let tests =
               let knife = TransferItem(ItemId "fishing-knife", Destination "mira")
               let gold = ChangeGold(miraId, 500)
               let page = Denials.ofPage stocked []
-              Expect.equal (Legality.passed page [ knife; gold ] stocked [ gold ]) [ knife ] "asked and passed"
+
+              Expect.equal
+                  (Legality.passed page [ knife, stocked; gold, stocked ] [ gold ])
+                  [ knife ]
+                  "asked and passed"
               // A paid sale is unasked, so it is not judged: the repair that drops the payment is asked about it.
               let paid = [ ChangeGold(bramId, -200); knife ]
-              Expect.isEmpty (Legality.passed page paid stocked []) "unasked because of the payment"
+
+              Expect.isEmpty
+                  (Legality.passed page (paid |> List.map (fun op -> op, stocked)) [])
+                  "unasked because of the payment"
 
               Expect.isSome
                   (Legality.asked (page |> Denials.withJudged []) [ knife ] stocked knife)
                   "asked in the repair"
               // An op the rules rejected is not among the accepted ops judged, so it is asked when repeated.
-              Expect.isEmpty (Legality.passed page [] stocked []) "nothing accepted, nothing judged"
+              Expect.isEmpty (Legality.passed page [] []) "nothing accepted, nothing judged"
           } ]

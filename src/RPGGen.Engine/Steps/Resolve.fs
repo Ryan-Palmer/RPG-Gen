@@ -50,6 +50,9 @@ type Attempt =
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
+        /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
+        /// legality question judges it there.
+        Accepted: (Op * World) list
     }
 
 /// Apply one answer: drop any bludgeoning Damage to
@@ -83,7 +86,8 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
-      PriceFixed = priceFixed }
+      PriceFixed = priceFixed
+      Accepted = paid.Accepted }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -210,9 +214,12 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
 /// The legality question on an applied answer (#245, Core/Legality.fs): ask about the risky ops Core accepted; when
 /// any is refused, apply the same answer again with those refused (`Denials.withQuestioned`), so they are rejected and
 /// the repair sees why. Off a Resolver's exploration page (no denials) nothing is asked. A page with nothing refused
-/// is applied once, as before. Returns the attempt, the context the repair is judged with, and the calls.
-let private judged
-    (engine: Engine)
+/// is applied once, as before. Returns the attempt, the context the repair is judged with, the questions as asked and
+/// the calls. Only the ops the rules accepted are asked about, each in the world it was decided against
+/// (`Attempt.Accepted`, #251), so an op the rules rejected is asked when a later answer (the repair) is accepted with
+/// it. `odds` asks one question in one order (`Settle.legalityOdds`, or a fake in tests).
+let judgedWith
+    (odds: string -> string -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
     (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
@@ -226,16 +233,12 @@ let private judged
         match context.Denials with
         | None -> return applied, context, [], []
         | Some denials ->
-            let rejected = applied.Rejected |> List.map _.Op
-            let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
-
             let! refused, checks, calls =
-                askLegality (legalityOdds engine) mechanics.World pages input mechanics.Rolls denials accepted ct
+                askLegality odds mechanics.World pages input mechanics.Rolls denials applied.Accepted ct
 
             // Only what the question asked and let pass is judged for the repair (review, 19 Dec).
             let judgedDenials =
-                denials
-                |> Denials.withJudged (Legality.passed denials accepted mechanics.World (List.map fst refused))
+                denials |> Denials.withJudged (Legality.passed denials applied.Accepted (List.map fst refused))
 
             if refused.IsEmpty then
                 return
@@ -251,6 +254,9 @@ let private judged
 
                 return attempt context before mechanics input raw, context, checks, calls
     }
+
+/// `judgedWith` against the engine's model.
+let private judged (engine: Engine) = judgedWith (legalityOdds engine)
 
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op list) =

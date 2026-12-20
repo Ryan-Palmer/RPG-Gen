@@ -256,7 +256,9 @@ let legalityOdds (engine: Engine) = fun rule question ct -> askOdds engine "lega
 /// The legality question (#245, Core/Legality.fs) on ops Core accepted: for each risky one (`Legality.asked`), "does
 /// the story give this?" in both orders ("legalcheck"). Returns the ops refused (NO clear in both orders) with their
 /// reasons, each question as asked, and the calls. Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
-/// order (`legalityOdds`, or a fake in tests); `world`: after the page's dice; `pages`: the story before this page.
+/// order (`legalityOdds`, or a fake in tests); `world`: after the page's dice (the question's slice and dice);
+/// `pages`: the story before this page; `accepted`: each op Core accepted with the world it was decided against, in
+/// answer order (`Decide.applyInOrder`): an op is judged after the ops before it (#251).
 let askLegality
     (odds: string -> string -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
     (world: World)
@@ -264,15 +266,16 @@ let askLegality
     (input: string)
     (rolls: RollResult list)
     (denials: Denials.Denials)
-    (ops: Op list)
+    (accepted: (Op * World) list)
     ct
     =
     task {
+        let ops = accepted |> List.map fst
+
         // An op an earlier answer on the page was asked about and passed is not asked again (`Denials.Judged`).
         let asks =
-            ops
-            |> List.filter (fun op -> not (List.contains op denials.Judged))
-            |> List.choose (Legality.asked denials ops world)
+            Legality.askedInOrder denials accepted
+            |> List.filter (fun ask -> not (List.contains ask.Op denials.Judged))
 
         if asks.IsEmpty then
             return [], [], []

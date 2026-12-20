@@ -254,7 +254,8 @@ let evolve (world: World) (event: Event) : World =
                             Cp = max 0 (promise.Cp - cp) }
                     else
                         promise) }
-    | PromiseKept id ->
+    | PromiseKept id
+    | PromiseLapsed id ->
         { world with
             Promises =
                 world.Promises
