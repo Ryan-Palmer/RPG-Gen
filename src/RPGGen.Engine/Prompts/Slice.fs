@@ -217,7 +217,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                             |> Option.map _.Name
                             |> Option.defaultValue (Id.character promise.From)
 
-                        $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For}" ]
+                        $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For} (promise {Id.promise promise.Id})" ]
       yield!
           section
               "FACTS:"

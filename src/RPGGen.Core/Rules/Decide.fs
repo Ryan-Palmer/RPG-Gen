@@ -904,7 +904,8 @@ let private decidePromiseReward
                       world.Items.TryFind id |> Option.exists (fun found -> found.Holder = HeldBy who)),
                   $"{promiser.Name} can promise only an item they hold"
                   notBlank "reason" reason
-                  not (made |> List.exists _.Open), $"{promiser.Name} has a promise to the party not yet paid" ]
+                  not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
+                  $"{promiser.Name} has a promise to the party not yet paid" ]
 
         return
             [ PromiseMade
@@ -915,6 +916,80 @@ let private decidePromiseReward
                     For = reason
                     Made = world.Clock
                     Open = true } ]
+    }
+
+/// A promise still owed is paid in one op that carries the whole payment (#251, docs/design/exploit-hunter.md section
+/// 24): its promiser here and able to act; a party member receives it; coin in copper and the items the promiser holds
+/// (hands or containers), each once. A promise of coin takes coin and treasure, worth above 0 and no more than what is
+/// still owed: all of it settles the promise (`PromiseKept`), less pays that part (`PromisePaid`). A promise of an
+/// item takes that item and no coin. One bad part rejects the whole op. The events are the parts' own (items handed
+/// over, coin gained) and then the promise's.
+let private decidePayPromise
+    (world: World)
+    (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
+    : Checked<Event list> =
+    let money = Legality.money
+
+    validation {
+        let! owed =
+            Promises.opened world
+            |> List.tryFind (fun promise -> promise.Id = id)
+            |> Result.requireSome
+                [ $"no promise '{Id.promise id}' is owed to the party (paid already, or its promiser is dead or no longer holds the item)" ]
+
+        and! taker = findCharacter world receiver
+
+        let! promiser = findCharacter world owed.From
+        let found = items |> List.choose world.Items.TryFind
+        let value = cp + (found |> List.sumBy Promises.worth)
+        let nameOf (item: ItemId) = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
+
+        do!
+            require
+                [ promiser.Location = world.PartyLocation && Sheet.canAct promiser,
+                  $"{promiser.Name} is not here and able to pay"
+                  world.Party |> List.contains taker.Id,
+                  $"{taker.Name} is not in the party: a promise is paid to a party member"
+                  cp >= 0, "cp must not be negative"
+                  cp > 0 || not items.IsEmpty, "a payment holds coin or items"
+                  List.distinct items = items, "name each item once"
+                  yield!
+                      items
+                      |> List.map (fun item ->
+                          Promises.holds world promiser.Id item, $"{nameOf item} is not {promiser.Name}'s to give")
+                  match owed.Item with
+                  | Some promised ->
+                      items = [ promised ] && cp = 0,
+                      $"{promiser.Name} promised the {nameOf promised}: pay that item alone, with no coin"
+                  | None ->
+                      found |> List.forall (fun item -> Promises.worth item > 0),
+                      $"{promiser.Name} promised coin: pay it in coin or treasure"
+                  match owed.Item with
+                  | Some _ -> true, ""
+                  | None ->
+                      value <= owed.Cp,
+                      $"this pays {money value} but {money owed.Cp} is owed: put the whole payment, and no more, in one PayPromise" ]
+
+        let handed =
+            items
+            |> List.fold
+                (fun (sofar: Checked<World * Event list>) item ->
+                    sofar
+                    |> Result.bind (fun (current, events) ->
+                        decideTransferItem current (item, Destination(Id.character receiver))
+                        |> Result.map (fun moved -> Evolve.fold current moved, events @ moved)))
+                (Ok(world, []))
+
+        let! _, moved = handed
+
+        let settled =
+            if owed.Item.IsSome || value >= owed.Cp then PromiseKept owed.Id else PromisePaid(owed.Id, value)
+
+        return
+            moved
+            @ [ if cp > 0 then
+                    GoldChanged(receiver, cp) ]
+            @ [ settled ]
     }
 
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
@@ -988,16 +1063,11 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
-    // A payment of an open promise closes it (#245).
-    let own =
-        decideOp ctx world op
-        |> Result.map (fun events ->
-            match Promises.paid world op with
-            | Some promise -> events @ Promises.settle world promise op
-            | None -> events)
+    let own = decideOp ctx world op
 
     let denied =
         ctx.Denials
@@ -1009,8 +1079,17 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | Some reason, Ok _ -> Error [ reason ]
     | Some reason, Error errors -> Error(errors @ [ reason ])
 
+/// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
+/// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
+/// so two equal ops stay two).
+type Applied =
+    { World: World
+      Events: Event list
+      Rejected: Rejection list
+      Accepted: (Op * World) list }
+
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing.
-let applyOps (ctx: Context) (world: World) (ops: Op list) =
+let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
@@ -1044,7 +1123,7 @@ let applyOps (ctx: Context) (world: World) (ops: Op list) =
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
-    let folder (ctx: Context, world, events, rejections) op =
+    let folder (ctx: Context, world, events, rejections, accepted) op =
         match decide ctx world op with
         | Ok decided ->
             let ctx =
@@ -1059,8 +1138,17 @@ let applyOps (ctx: Context) (world: World) (ops: Op list) =
             let decided = decided @ Spellcasting.lapses (Evolve.fold world decided)
             // So does a Rage, or one whose bearer put on Heavy armour (#27).
             let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
-            ctx, Evolve.fold world decided, events @ decided, rejections
-        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ]
+            ctx, Evolve.fold world decided, events @ decided, rejections, accepted @ [ op, world ]
+        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ], accepted
 
-    let _, after, events, rejections = ops |> List.fold folder (ctx, world, [], [])
-    after, events, rejections
+    let _, after, events, rejections, accepted = ops |> List.fold folder (ctx, world, [], [], [])
+
+    { World = after
+      Events = events
+      Rejected = rejections
+      Accepted = accepted }
+
+/// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
+let applyOps (ctx: Context) (world: World) (ops: Op list) =
+    let applied = applyInOrder ctx world ops
+    applied.World, applied.Events, applied.Rejected

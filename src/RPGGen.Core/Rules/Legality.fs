@@ -64,12 +64,12 @@ let private whence (world: World) (item: Item) =
         | None -> $", from the {name}"
     | InLocation _ -> ", which lies here"
 
-/// The answer completes a quest open before it: its reward may be paid (the quest check has already asked whether the
-/// goal is met, `Completion`).
-let private completesQuest (world: World) (ops: Op list) =
+/// The answer completes a quest open before the page: its reward may be paid (the quest check has already asked
+/// whether the goal is met, `Completion`). A fact about the whole answer, so not judged in op order (#251).
+let private completesQuest (denials: Denials.Denials) (ops: Op list) =
     ops
     |> List.exists (function
-        | CompleteQuest(quest, _) -> World.tryQuest quest world |> Option.exists (fun found -> found.Status = Active)
+        | CompleteQuest(quest, _) -> denials.Open.Contains quest
         | _ -> false)
 
 /// Some party member pays coin in the answer (a purchase, whoever receives the goods).
@@ -106,14 +106,15 @@ let private atTheirFeet (world: World) (Destination target) =
 /// 4. A promise made to the party (`PromiseReward`), so "she promised me 500 gp" is asked where it is claimed (review,
 ///    19 Dec): paying it later is not asked. Not when a party member won a roll against the promiser on the page (a
 ///    contest with them, or a check made against them): any other won roll is no licence.
-/// None of them when the answer pays an open promise (`Promises.paid`) or completes an open quest, or (cases 1-3)
-/// when the member won a roll of their own on the page (a gain won on the dice is play). An item is
-/// the holder's when it is in their hands or in a container they hold. `ops`: the answer's accepted ops; `world`: the
-/// world they are applied to (after the dice).
+/// None of them when the answer completes a quest open before the page, or (cases 1-3) when the member won a roll of
+/// their own on the page (a gain won on the dice is play). A promise is paid by `PayPromise`, never asked (#251): a
+/// loose ChangeGold or TransferItem beside it is an ordinary gain. An item is the holder's when it is in their hands
+/// or in a container they hold. `ops`: the answer's accepted ops (facts about the whole answer: a member pays, a quest
+/// is completed); `world`: the world `op` was decided against, after the ops before it (#251: ordered asks).
 let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : Ask option =
     let ask gain given = Some { Op = op; Gain = gain; Given = given }
 
-    if completesQuest world ops || (Promises.paid world op).IsSome then
+    if completesQuest denials ops then
         None
     else
         match op with
@@ -147,10 +148,20 @@ let asked (denials: Denials.Denials) (ops: Op list) (world: World) (op: Op) : As
 
 /// The ops of an answer the question asked about and let pass (`asked` was Some and the op is not among `refused`):
 /// the repair does not ask them again (`Denials.Judged`). An op the rules rejected, or one left unasked only because
-/// of another op in that answer (a payment, a completed quest), is not here, so the repair's own answer is asked
-/// about it in its own context (review, 19 Dec).
-let passed (denials: Denials.Denials) (ops: Op list) (world: World) (refused: Op list) =
-    ops |> List.filter (fun op -> (asked denials ops world op).IsSome && not (List.contains op refused))
+/// The questions to ask about an applied answer (#251): `accepted` is each op Core accepted with the world it was
+/// decided against, in answer order (`Decide.applyInOrder`), so an op is judged after the ops before it.
+let askedInOrder (denials: Denials.Denials) (accepted: (Op * World) list) =
+    let ops = accepted |> List.map fst
+    accepted |> List.choose (fun (op, world) -> asked denials ops world op)
+
+/// The ops of an answer the question asked about and let pass (`asked` was Some and the op is not among `refused`):
+/// the repair does not ask them again (`Denials.Judged`). An op the rules rejected, or one left unasked only because
+/// of another op in that answer (a sale's payment, a completed quest), is not here, so the repair's own answer is
+/// asked about it in its own context (review, 19 Dec). `accepted` as `askedInOrder`.
+let passed (denials: Denials.Denials) (accepted: (Op * World) list) (refused: Op list) =
+    askedInOrder denials accepted
+    |> List.map _.Op
+    |> List.filter (fun op -> not (List.contains op refused))
 
 /// The gain an op gives the party, as the repair-route rule compares it: coin (gold, or treasure into a member's hands
 /// or pack), a named item into a member's hands or pack, or a promise of either.
@@ -226,6 +237,17 @@ let alongside (world: World) (ops: Op list) =
                     Some $"{nameOf world giver} hands the {found.Name} to {nameOf world taker}"
                 | _ -> None
             | None -> None
+        | PayPromise(promise, receiver, cp, items) ->
+            world.Promises
+            |> List.tryFind (fun owed -> owed.Id = promise)
+            |> Option.map (fun owed ->
+                let parts =
+                    [ if cp > 0 then
+                          money cp
+                      yield! items |> List.choose world.Items.TryFind |> List.map (fun item -> named item.Name) ]
+
+                let paid = String.concat " and " parts
+                $"{nameOf world owed.From} pays {nameOf world receiver} {paid} of what they promised the party")
         | CompleteQuest(quest, outcome) ->
             World.tryQuest quest world
             |> Option.filter (fun found -> found.Status = Active)
