@@ -115,14 +115,21 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
     | [ "legality" ], [] ->
         // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
-        match has "--build", has "--check" with
-        | true, true -> Error "--build and --check do not go together"
-        | true, false -> Ok(fun () -> LegalityCommand.build (has "--force"))
-        | false, true -> Ok(fun () -> LegalityCommand.check ())
-        | false, false ->
+        match has "--build", has "--check", has "--probe" with
+        | true, true, _
+        | true, _, true
+        | _, true, true -> Error "--build, --check and --probe do not go together"
+        | true, false, false -> Ok(fun () -> LegalityCommand.build (has "--force"))
+        | false, true, false -> Ok(fun () -> LegalityCommand.check ())
+        | false, false, true ->
+            let effort = text "--effort" |> Option.defaultValue LegalityCommand.thinkingArm.Effort
+            let maxTokens = count "--max-tokens" LegalityCommand.thinkingArm.MaxTokens
+            Ok(fun () -> Context.wait (LegalityCommand.probe effort maxTokens (count "--items" 2)))
+        | false, false, false ->
             let thinking = has "--thinking"
             let label = text "--label" |> Option.defaultValue (if thinking then "legality-on" else "legality-off")
             Ok(fun () -> Context.wait (LegalityCommand.run thinking (count "--repeats" 3) label))
+    | [ "legality-compare" ], [ a; b ] -> Ok(fun () -> LegalityCommand.compare a b)
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->

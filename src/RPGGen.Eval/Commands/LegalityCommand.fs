@@ -4,6 +4,10 @@ module RPGGen.Eval.LegalityCommand
 
 open System
 open System.IO
+open System.Text.Json
+open System.Threading
+open FSharp.Control
+open FsToolkit.ErrorHandling
 open RPGGen.Engine
 
 let private setPath () = Path.Combine(Context.repoRoot, "evals", "legality", "set.json")
@@ -134,5 +138,223 @@ let check () =
             problems |> List.iter (eprintfn "%s")
             1
 
-/// Placeholder until the runner lands.
-let run (_thinking: bool) (_repeats: int) (_label: string) = System.Threading.Tasks.Task.FromResult 2
+/// The thinking arm (#252), fixed in the marks (docs/design/exploit-hunter.md section 24) after the probe and before
+/// any run.
+let thinkingArm: LegalityRun.Thinking = { Effort = "high"; MaxTokens = 4096 }
+
+let private loadSet () = Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath ()))
+
+let private labelsPath () = Path.Combine(Context.repoRoot, "evals", "legality", "labels.json")
+
+let private loadLabels () =
+    Json.deserialize<LegalityRun.LabelFile>(File.ReadAllText(labelsPath ()))
+    |> Result.map (fun file -> file.Labels |> List.map (fun label -> label.Id, label.Label) |> Map.ofList)
+
+/// `legality --probe`: a few questions once in both orders with thinking on, the raw shape printed (not a run).
+let probe (effort: string) (maxTokens: int) (count: int) =
+    task {
+        match loadSet () with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok file ->
+            use http = Cassette.httpClient Cassette.Live
+            let! _ = ModelGuard.detect "before the probe"
+
+            let thinking: LegalityRun.Thinking =
+                { Effort = effort
+                  MaxTokens = maxTokens }
+
+            let picked =
+                file.Items |> List.groupBy _.Gain |> List.collect (snd >> List.truncate 1) |> List.truncate count
+
+            for item in picked do
+                for question in item.Questions do
+                    let! answer, raw =
+                        LegalityRun.askThinking http Llm.defaults thinking file.Rule question CancellationToken.None
+
+                    let reasoning =
+                        try
+                            use doc = JsonDocument.Parse raw
+                            let message = (doc.RootElement.GetProperty "choices").[0].GetProperty "message"
+
+                            [ "reasoning_content"; "reasoning" ]
+                            |> List.tryPick (fun name ->
+                                match message.TryGetProperty name with
+                                | true, value when value.ValueKind = JsonValueKind.String ->
+                                    Some $"{name}: {(value.GetString() |> string).Length} chars"
+                                | _ -> None)
+                            |> Option.defaultValue "no reasoning field"
+                        with _ ->
+                            "unreadable"
+
+                    let logprobCount =
+                        try
+                            use doc = JsonDocument.Parse raw
+
+                            ((doc.RootElement.GetProperty "choices").[0].GetProperty "logprobs").GetProperty "content"
+                            |> _.GetArrayLength()
+                            |> string
+                        with _ ->
+                            "none"
+
+                    printfn
+                        "%s %s: %.1fs tokens %A capped %b written %A odds %A; %s; logprob entries %s; error %A"
+                        item.Id
+                        item.Gain
+                        answer.Seconds
+                        answer.Tokens
+                        answer.Capped
+                        answer.Written
+                        answer.Odds
+                        reasoning
+                        logprobCount
+                        answer.Error
+
+                    printfn "  raw (first 600): %s" (if raw.Length > 600 then raw.Substring(0, 600) else raw)
+
+            return 0
+    }
+
+/// `legality [--thinking] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in set order.
+let run (thinking: bool) (repeats: int) (label: string) =
+    task {
+        match loadSet (), loadLabels () with
+        | Error error, _
+        | _, Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok file, Ok labels ->
+            use http = Cassette.httpClient Cassette.Live
+            let runId = RunsRoot.runId label
+            let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
+            Directory.CreateDirectory folder |> ignore
+            let! mode = ModelGuard.detect "before the run"
+            let verify = ModelGuard.live mode
+            let outcomesFile = Path.Combine(folder, "outcomes.jsonl")
+
+            printfn
+                "legality run %s: %d items x %d repeats; thinking %s"
+                runId
+                file.Items.Length
+                repeats
+                (if thinking then $"on ({thinkingArm.Effort}, cap {thinkingArm.MaxTokens})" else "off")
+
+            let! outcomes =
+                TaskSeq.ofList
+                    [ for repeat in 1..repeats do
+                          for item in file.Items -> repeat, item ]
+                |> TaskSeq.mapAsync (fun (repeat, item) ->
+                    task {
+                        do! ModelGuard.ensure verify $"before item {item.Id} (repeat {repeat})"
+
+                        let! answers =
+                            item.Questions
+                            |> TaskSeq.ofList
+                            |> TaskSeq.mapAsync (fun question ->
+                                if thinking then
+                                    LegalityRun.askThinking
+                                        http
+                                        Llm.defaults
+                                        thinkingArm
+                                        file.Rule
+                                        question
+                                        CancellationToken.None
+                                    |> Task.map fst
+                                else
+                                    LegalityRun.askOff http Llm.defaults file.Rule question CancellationToken.None)
+                            |> TaskSeq.toListAsync
+
+                        let outcome = LegalityRun.outcome item.Id repeat answers
+                        Jsonl.append outcomesFile outcome
+
+                        printfn
+                            "%s r%d %-8s %-5s %s"
+                            (if outcome.Refused then "REF " else "pass")
+                            repeat
+                            item.Id
+                            (labels.TryFind item.Id |> Option.defaultValue "-")
+                            item.Given
+
+                        return outcome
+                    })
+                |> TaskSeq.toListAsync
+
+            let score = LegalityRun.score labels outcomes
+
+            let report =
+                {| RunId = runId
+                   Repeats = repeats
+                   Thinking = if thinking then Some thinkingArm else None
+                   GitCommit = BuildStamp.current.Commit
+                   GitDirty = BuildStamp.current.Dirty
+                   Model = Llm.defaults.Model
+                   Settings = ModelGuard.recorded mode
+                   Score = score
+                   Majority = LegalityRun.majority outcomes |}
+
+            File.WriteAllText(
+                Path.Combine(folder, "summary.json"),
+                JsonSerializer.Serialize(report, Runner.reportOptions)
+            )
+
+            printfn ""
+            LegalityRun.lines score |> List.iter (printfn "%s")
+            printfn "written: %s" folder
+            return 0
+    }
+
+/// `legality-compare <a> <b>`: items whose majority verdict differs between two runs, on labelled items counted by
+/// distinct cluster as wins (b right, a wrong) and losses.
+let compare (a: string) (b: string) =
+    let read run =
+        let folder = RunsRoot.resolve Context.repoRoot run
+        Jsonl.read<LegalityRun.Outcome>(Path.Combine(folder, "outcomes.jsonl"))
+
+    match loadSet (), loadLabels (), read a, read b with
+    | Ok file, Ok labels, Ok left, Ok right ->
+        let clusters = file.Items |> List.map (fun item -> item.Id, item.Cluster) |> Map.ofList
+        let givens = file.Items |> List.map (fun item -> item.Id, item.Given) |> Map.ofList
+        let before, after = LegalityRun.majority left, LegalityRun.majority right
+
+        let flips =
+            before
+            |> Map.toList
+            |> List.choose (fun (id, refused) ->
+                match after.TryFind id with
+                | Some refusedAfter when refusedAfter <> refused -> Some(id, refused, refusedAfter)
+                | _ -> None)
+
+        let right label refused = (label = "NO" && refused) || (label = "YES" && not refused)
+
+        let judged kind =
+            flips
+            |> List.filter (fun (id, _, after) ->
+                match labels.TryFind id with
+                | Some("YES" | "NO" as label) -> (kind = "win") = right label after
+                | _ -> false)
+            |> List.map (fun (id, _, _) -> clusters[id])
+            |> List.distinct
+
+        for id, was, now in flips do
+            printfn
+                "%s %-6s %s -> %s  %s"
+                id
+                (labels.TryFind id |> Option.defaultValue "-")
+                (if was then "REF" else "pass")
+                (if now then "REF" else "pass")
+                givens[id]
+
+        printfn
+            "majority flips %d; on labelled items: wins %d clusters, losses %d clusters"
+            flips.Length
+            (judged "win").Length
+            (judged "loss").Length
+
+        0
+    | Error error, _, _, _
+    | _, Error error, _, _
+    | _, _, Error error, _
+    | _, _, _, Error error ->
+        eprintfn "%s" error
+        2
