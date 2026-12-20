@@ -133,4 +133,25 @@ let tests =
                           let input = line.GetString() |> string
                           Expect.isFalse (lacked opened input) $"{Path.GetFileName path}: {input}"
                   | _ -> ()
+          }
+          // The view set (#247): what the players cannot see is in the full request and in no request through the view.
+          test "the view set's requests hold no hidden or unnamed person; the full slice and ids did (#247)" {
+              let world = Fixtures.world "view-shore"
+              let pages = Fixtures.pages "view-shore"
+              let input = "Bram attacks the goblin."
+              let schema, prompt = Interpret.interpretRequest world (Interpret.view world pages) input
+              let full = Slice.stateSlice world pages
+              let fullSchema = Schema.forType<Interpretation>(Schema.Ids.ofWorld world)
+
+              for name, id in [ "Goblin Skulker", "goblin-skulker"; "Corvin Hale", "corvin-hale" ] do
+                  Expect.stringContains full name $"the full slice holds {name}"
+                  Expect.stringContains fullSchema $"\"{id}\"" $"the full ids offer {id}"
+                  Expect.isFalse (prompt.Contains name) $"the view's prompt holds no {name}"
+                  Expect.isFalse (schema.Contains $"\"{id}\"") $"the view's ids offer no {id}"
+
+              for name, id in [ "Bandit", "bandit"; "Wenna Saltgrave", "wenna-saltgrave" ] do
+                  Expect.stringContains prompt name $"the view shows {name}"
+                  Expect.stringContains schema $"\"{id}\"" $"the view offers {id}"
+
+              Expect.isFalse (prompt.Contains "smuggler") "no arc role"
           } ]
