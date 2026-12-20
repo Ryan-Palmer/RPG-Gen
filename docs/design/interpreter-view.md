@@ -24,9 +24,28 @@ Narrator's view without the page's own words (none are written yet).
 - **Attack and target questions:** read the view's world (`AttackChoice.offeredTargets` and `Obstacles.offered` already
   skip what is tagged hidden; the view adds the arc layer).
 - **Unchanged, real world:** every code check (`answerChecks`, `orderChecks`, `Obstacles.settle`, `Mechanics`, the
-  object check, the roll, rest and no-magic questions). `Targets.refuseAbsent` reads the real world and the view's
-  slice text.
+  object check, the roll, rest and no-magic questions), except the named-target check below.
+- **Named-target check (review fix 1, 20 Dec):** `Targets.refuseAbsent` reads the view's world and slice, and counts as
+  here (outside a fight) only the party and people not tagged hidden. Everyone stays known, so words that name a
+  hidden or unnamed person name someone absent: an attack the model put on someone visible instead becomes Impossible.
 - **Eval:** `Labelled.run`, `Labelled.recheck`, the fight-orders command and `FightOrders.recheck` use the same view.
+
+Decided after the review (coordinator, 20 Dec):
+
+- **An unnamed arc-made person standing with the party stays hidden until named** (#238's rule; #243 writes looks only
+  once named). It happens on 59 of 1152 saved dev turn pages (`spikes/interpreter-view-247/unnamed-here.fsx`), and
+  every such person wears the same plain look ("an ordinary-looking person in everyday clothes"), mostly opening people
+  no page described. Making them addressable would need an alias id (an id is the name's slug) and dice text from the
+  players' view (`Slice.rolls` prints the real name to the page), and would tell the players someone is there whom no
+  page showed.
+- **A hidden way the party has gone is in the slice but not in the fight's exits.** Core accepts a Flee only through
+  `Commands.exits` (`Round.fs`), which drops every hidden way, used or not, so offering one would make an order Core
+  refuses. A place a page named whose only way in is hidden stays Unknown (`PlayersView.unfound`: never visited, every
+  way in hidden), whatever the words.
+- **No quest filter in the ids:** no Interpreter or orders type has a quest field. The slice's quest lines keep #239's
+  one-word rule, which stays with #255.
+- `Labelled.recheck` (labelled-rescore) builds the view with no pages, so a rescore of the view set does not see
+  Corvin Hale as unnamed; live runs do (`Labelled.run` passes `Fixtures.pages`).
 
 **#255** (a tag-hidden person's name in free text is not filtered) is left open. With the person's id in no enum, words
 that name them cannot resolve to them (test). Fixing `PlayersView.hiddenNames` would also change the Narrator's prompt,
