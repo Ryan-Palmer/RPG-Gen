@@ -311,6 +311,8 @@ let overall (runs: StoryRun list) =
        CalmHostileSamples = metrics |> List.collect _.CalmHostilePeople |> commonSamples
        RoundPageMarks = roundPageMarks metrics
        Fight = fight metrics
+       // Net counters (#259; docs/evals.md "Nets"): information only.
+       Nets = NetMetrics.overall (metrics |> List.map _.Nets)
        Interpret = timing metrics "interpret"
        Resolve = timing metrics "resolve"
        Repair = timing metrics "repair"

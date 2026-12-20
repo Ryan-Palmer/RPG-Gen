@@ -21,6 +21,7 @@ let private page number events narration : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

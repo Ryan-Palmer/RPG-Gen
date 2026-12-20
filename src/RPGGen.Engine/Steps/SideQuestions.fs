@@ -92,25 +92,34 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
                     (QuestionPrompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
                     ct
 
+            // Whether the tiebreak gave odds, so only an answer it gave counts as overturning the name match (#259).
             return
                 match Illustrate.chosenFrom [ character.Id, answers ] with
-                | Some chosen -> character.Id, not chosen.IsEmpty
-                | None -> character.Id, List.contains character.Id asked
+                | Some chosen -> character.Id, not chosen.IsEmpty, true
+                | None -> character.Id, List.contains character.Id asked, false
         })
+
+/// What the cast rule did on a page (#259): people the cast question asked about, people the tiebreak was asked
+/// about, and tiebreaks that went against the name match.
+type CastCounts =
+    { Asked: int
+      Tiebreaks: int
+      Overturned: int }
 
 /// The picture's cast choice (#183): the cast question, then the name match (Illustrate.namedOutside), and where the
 /// two disagree on a person the tiebreak question decides (QuestionPrompts.castTiebreakQuestion; docs/design/picture-cast.md
 /// section 6). None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak
-/// included.
-let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
+/// included, and what the rule did (`CastCounts`, #259).
+let castChoiceCounted odds (world: World) (shot: string) (ct: CancellationToken) =
     task {
         let clock = Diagnostics.Stopwatch.StartNew()
         let! asked, _ = castQuestion odds world shot ct
         let named = Illustrate.namedOutside world shot
+        let people = (Illustrate.outsideParty world).Length
 
-        let! chosen =
+        let! chosen, tiebreaks, overturned =
             match asked with
-            | None -> Threading.Tasks.Task.FromResult None
+            | None -> Threading.Tasks.Task.FromResult(None, 0, 0)
             | Some ids ->
                 let agreed = ids |> List.filter (fun id -> List.contains id named)
 
@@ -121,16 +130,38 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
                             List.contains character.Id ids <> List.contains character.Id named)
 
                     let! decided = tiebreak odds world shot ids disputed ct
-                    let kept = decided |> List.filter snd |> List.map fst
+
+                    let kept =
+                        decided |> List.filter (fun (_, inPicture, _) -> inPicture) |> List.map (fun (id, _, _) -> id)
+
+                    let overturned =
+                        decided
+                        |> List.filter (fun (id, inPicture, answered) ->
+                            answered && inPicture <> List.contains id named)
+                        |> List.length
 
                     return
                         Illustrate.outsideParty world
                         |> List.map _.Id
                         |> List.filter (fun id -> List.contains id agreed || List.contains id kept)
-                        |> Some
+                        |> Some,
+                        decided.Length,
+                        overturned
                 }
 
-        return chosen, clock.Elapsed.TotalSeconds
+        return
+            chosen,
+            clock.Elapsed.TotalSeconds,
+            { Asked = people
+              Tiebreaks = tiebreaks
+              Overturned = overturned }
+    }
+
+/// `castChoiceCounted` without the counts: the chosen ids and the seconds taken.
+let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
+    task {
+        let! chosen, seconds, _ = castChoiceCounted odds world shot ct
+        return chosen, seconds
     }
 
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
@@ -197,7 +228,11 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
                 })
 
         let answers: RulingAnswers = asked |> List.choose fst |> Map.ofList
-        return answers, asked |> List.collect snd
+
+        // Counted in the page timings (#259): rulings asked, and answers clear enough to be used over the words.
+        let asks = asked |> List.filter (fun (_, calls) -> not calls.IsEmpty) |> List.length
+
+        return answers, (asked |> List.collect snd) @ markers "rulingasked" asks @ markers "rulingused" answers.Count
     }
 
 /// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's
@@ -285,7 +320,12 @@ let checkObjects
             |> List.map fst
             |> Set.ofList
 
-        let ownerCalls = owners |> List.collect (snd >> List.map snd)
+        // Counted in the page timings (#259): owner questions asked, and those answered OTHER (the check let go).
+        let ownerCalls =
+            (owners |> List.collect (snd >> List.map snd))
+            @ markers "ownerasked" owners.Length
+            @ markers "ownerother" othersThings.Count
+
         let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
 
         let checkedActions =
@@ -305,7 +345,13 @@ let checkObjects
                     | Some reason -> { action with Kind = Impossible reason }
                     | None -> action)
 
-        return checkedActions, Option.toList objectsCall @ ownerCalls
+        // Counted in the page timings as "objectrefused" (#259): actions the object check refused.
+        let refused =
+            List.zip actions checkedActions
+            |> List.filter (fun (before, after) -> before <> after)
+            |> List.length
+
+        return checkedActions, Option.toList objectsCall @ ownerCalls @ markers "objectrefused" refused
     }
 
 /// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the

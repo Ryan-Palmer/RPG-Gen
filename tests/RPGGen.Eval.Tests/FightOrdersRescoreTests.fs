@@ -83,6 +83,21 @@ let tests =
               Expect.equal (FightOrders.rescore failed) failed "kept"
           }
 
+          test "rescore keeps the saved trace, the run's raw answer (#259)" {
+              let trace: InterpreterTrace =
+                  { Answer = []
+                    Guards =
+                      [ { Guard = "dropForTheFallen"
+                          Asked = 1
+                          Fired = 0 } ] }
+
+              let traced =
+                  { saved leap [ answer "bram" "attack" (Some "scarred-wolf") ] with
+                      Interpreted = Some trace }
+
+              Expect.equal (FightOrders.rescore traced).Interpreted (Some trace) "kept"
+          }
+
           test "readable gives the summary as text" {
               let summary =
                   FightOrders.readable

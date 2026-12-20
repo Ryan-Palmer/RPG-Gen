@@ -79,6 +79,23 @@ let tests =
               Expect.equal (rounds |> List.choose _.Round) [ 1 .. rounds.Length ] "rounds in order"
               Expect.isNone (Evolve.ofPages pages).Combat "no fight runs after it"
               Expect.isNone (List.last pages).Round "the next page is after the fight"
+
+              // The orders call's checks are traced on a round page played from orders (#259).
+              let ordered =
+                  List.zip
+                      (pages
+                       |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
+                       |> List.take pages.Length)
+                      pages
+                  |> List.filter (fun (before, page) -> before.Combat.IsSome && page.Round.IsSome)
+                  |> List.choose (fun (_, page) -> page.Interpreted)
+
+              Expect.isNonEmpty ordered "round pages from orders carry a trace"
+
+              for trace in ordered do
+                  let guards = trace.Guards |> List.map _.Guard
+                  Expect.contains guards "dropForTheFallen" "the fallen check"
+                  Expect.contains guards "settleTrivial" "and settleTrivial, last of the order checks"
           }
 
           testTask "round pages keep every invariant, carry their counts, and take no harm or XP from the Resolver" {

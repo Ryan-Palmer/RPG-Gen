@@ -219,6 +219,7 @@ let private page number narration audio (timings: (string * float) list) : Page 
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

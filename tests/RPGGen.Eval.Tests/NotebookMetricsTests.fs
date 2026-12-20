@@ -21,6 +21,7 @@ let private page number narration (plotted: DmNotebook option) : Page =
       Chronicle = None
       Plotted = plotted
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None

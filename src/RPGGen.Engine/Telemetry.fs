@@ -1,7 +1,8 @@
 /// Traces for a local OpenTelemetry viewer (the Aspire Dashboard; `docs/evals.md` is still the measure of quality).
 /// Every turn is a span with one child per stage (interpret, the side questions, mechanics, resolve, repair,
 /// narrate), tagged with what that stage decided; model calls add their own GenAI spans under them
-/// (Llm.chatClient). Nothing is recorded unless a listener is attached (`export`), so tests and evals pay nothing.
+/// (Llm.chatClient). Nothing is recorded unless a listener is attached (`export`, or the DM screen's `listen`), so tests
+/// pay nothing; an eval story run listens (#259: each story's calls.jsonl), so its spans and tags are made.
 module RPGGen.Engine.Telemetry
 
 open System

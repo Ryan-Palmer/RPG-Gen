@@ -15,13 +15,18 @@ type Item =
       Label: string }
 
 type Outcome =
-    { Item: Item
-      Repeat: int
-      Actions: PlannedAction list
-      Rolls: RollResult list
-      Correct: bool
-      Seconds: float
-      Error: string option }
+    {
+        Item: Item
+        Repeat: int
+        Actions: PlannedAction list
+        Rolls: RollResult list
+        Correct: bool
+        Seconds: float
+        Error: string option
+        /// The Interpreter's raw answer and its checks' verdicts (#259), so a check can be switched off offline.
+        /// Missing = None (runs saved before #259, and failed items).
+        Interpreted: InterpreterTrace option
+    }
 
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
@@ -179,23 +184,24 @@ let run
 
                         return
                             result
-                            |> Result.map (fun actions ->
+                            |> Result.map (fun (actions, trace) ->
                                 let mechanics = Mechanics.run (Rng.seeded 11UL) world actions
-                                actions, mechanics.Rolls, score item.Label actions mechanics.Rolls)
+                                actions, mechanics.Rolls, score item.Label actions mechanics.Rolls, trace)
                     with error ->
                         return Error error.Message
                 }
 
             let outcome =
                 match scored with
-                | Ok(actions, rolls, correct) ->
+                | Ok(actions, rolls, correct, trace) ->
                     { Item = item
                       Repeat = repeat
                       Actions = actions
                       Rolls = rolls
                       Correct = correct
                       Seconds = stopwatch.Elapsed.TotalSeconds
-                      Error = None }
+                      Error = None
+                      Interpreted = Some trace }
                 | Error error ->
                     { Item = item
                       Repeat = repeat
@@ -203,7 +209,8 @@ let run
                       Rolls = []
                       Correct = false
                       Seconds = stopwatch.Elapsed.TotalSeconds
-                      Error = Some error }
+                      Error = Some error
+                      Interpreted = None }
 
             log (sprintf "%s r%d %-8s %s" (if outcome.Correct then "ok  " else "MISS") repeat item.Label item.Input)
             return outcome

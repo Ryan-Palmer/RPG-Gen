@@ -53,12 +53,18 @@ let run (set: string) (repeats: int) (label: string) =
                                                 item.Input
                                                 Threading.CancellationToken.None
 
-                                        return result |> Result.map (FightOrders.answered world)
+                                        return
+                                            result
+                                            |> Result.map (fun (actions, trace) ->
+                                                FightOrders.answered world actions, trace)
                                 with error ->
                                     return Error error.Message
                             }
 
-                        let outcome = FightOrders.outcome item repeat answered
+                        let outcome =
+                            { FightOrders.outcome item repeat (answered |> Result.map fst) with
+                                Interpreted = answered |> Result.toOption |> Option.bind snd }
+
                         let right = outcome.Results |> List.forall snd
                         printfn "%s r%d %s" (if right then "ok  " else "MISS") repeat item.Input
                         return outcome

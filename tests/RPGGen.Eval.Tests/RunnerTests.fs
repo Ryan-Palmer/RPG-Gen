@@ -44,6 +44,7 @@ let private opening events : Page =
       Chronicle = None
       Plotted = None
       Arced = None
+      Interpreted = None
       Cast = None
       FirstOps = None
       FirstRejected = None
@@ -92,6 +93,32 @@ let tests =
               Expect.isGreaterThanOrEqual handler.Requests 2 "two attempts reached the model"
               let metrics = Metrics.ofStory pages failures retries
               Expect.equal metrics.TurnFailures 3 "in the story's metrics"
+          }
+
+          testTask "a story's spans go in its calls.jsonl under a listening run, as the Server's do (#259)" {
+              let handler = new Unreachable()
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-calls-{Guid.NewGuid():N}")
+              let root = Store.StoriesRoot folder
+              let recorded: Runner.Scenario = { scenario with Name = "recorded" }
+
+              try
+                  Expect.isOk (Store.create root (Runner.header None recorded 1)) "the story folder"
+
+                  do!
+                      task {
+                          use _calls = RPGGen.Server.DmScreen.listen root ignore
+                          use http = new HttpClient(handler)
+                          let! _ = Runner.playOne (Shared.create http Llm.defaults) None recorded 1 ignore
+                          return ()
+                      }
+
+                  let lines = Store.recordedCalls root "recorded-s1"
+                  Expect.isNonEmpty lines "the failed openings' spans are recorded"
+                  Expect.isTrue (lines |> List.forall (fun line -> line.Number = 0)) "under the opening page"
+                  Expect.equal (lines |> List.map _.Run |> List.distinct |> List.length) 2 "one run per attempt"
+              finally
+                  if Directory.Exists folder then
+                      Directory.Delete(folder, true)
           }
 
           testTask
@@ -187,6 +214,7 @@ let tests =
                     Chronicle = None
                     Plotted = None
                     Arced = None
+                    Interpreted = None
                     Cast = None
                     FirstOps = None
                     FirstRejected = None
@@ -250,6 +278,7 @@ let tests =
                         Chronicle = None
                         Plotted = None
                         Arced = None
+                        Interpreted = None
                         Cast = None
                         FirstOps = None
                         FirstRejected = None

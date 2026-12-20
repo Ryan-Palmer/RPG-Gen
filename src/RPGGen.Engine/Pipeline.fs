@@ -140,6 +140,7 @@ let openingWith
               Chronicle = None
               Plotted = None
               Arced = None
+              Interpreted = None
               Cast = None
               FirstOps = None
               FirstRejected = None
@@ -197,7 +198,8 @@ let private commandCall = marker "command"
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
 /// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
-/// Returns the actions, the Interpreter's call, the extra calls and the words the page keeps.
+/// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
+/// answer with its checks' verdicts (#259; None for a command).
 let private interpretStage
     (engine: Engine)
     (header: StoryHeader)
@@ -221,7 +223,7 @@ let private interpretStage
             return
                 interpreted
                 |> withExtras
-                |> Result.map (fun (actions, call, extra) -> biased actions, call, extra, input)
+                |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
         }
     | None, Some fight ->
         task {
@@ -230,13 +232,14 @@ let private interpretStage
 
             return
                 result
-                |> Result.map (fun actions -> biased actions, call |> Option.defaultValue commandCall, extra, input)
+                |> Result.map (fun (actions, trace) ->
+                    biased actions, call |> Option.defaultValue commandCall, extra, input, trace)
         }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 
         parsed
-        |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions)
+        |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
         |> Threading.Tasks.Task.FromResult
 
 /// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
@@ -431,7 +434,7 @@ let turn
         let players = view.Seen.World
 
         // 1. Interpret
-        let! actions, interpretCall, extraCalls, said =
+        let! actions, interpretCall, extraCalls, said, interpreted =
             interpretStage engine header before players view input span emit ct
 
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
@@ -485,10 +488,15 @@ let turn
                 (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
                 after
 
-        let! chosen, castSeconds = castChoice (castOdds engine) seen resolution.Illustration.Shot ct
+        let! chosen, castSeconds, castCounts =
+            castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            // The cast rule's counts (#259).
+            |> Map.add "castasked" (float castCounts.Asked)
+            |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
+            |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
 
         let page =
             { Number = number
@@ -505,6 +513,7 @@ let turn
               Chronicle = None
               Plotted = None
               Arced = None
+              Interpreted = interpreted
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None
