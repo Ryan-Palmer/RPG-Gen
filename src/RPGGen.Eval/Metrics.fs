@@ -89,6 +89,8 @@ type StoryMetrics =
         Timings: Map<string, float list>
         RoundMarks: RoundMarks
         Fight: FightMetrics.FightMetrics
+        /// docs/evals.md "Nets" (#259): each net's asked, fired and changed counts, over every page. Information only.
+        Nets: NetMetrics.StoryNets
     }
 
 
@@ -343,4 +345,5 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
       Soak = soakWindowsOf pages worlds echo unknown recreated
       Timings = timingsOf turns
       RoundMarks = roundMarksOf pages worlds
-      Fight = FightMetrics.fightOf pages worlds }
+      Fight = FightMetrics.fightOf pages worlds
+      Nets = NetMetrics.ofPages pages }

@@ -64,6 +64,7 @@
     <Compile Include="PictureCastWriteTests.fs" />
     <Compile Include="VoiceScoreTests.fs" />
     <Compile Include="LegalitySetTests.fs" />
+    <Compile Include="NetMetricsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

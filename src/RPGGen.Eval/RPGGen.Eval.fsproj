@@ -23,6 +23,7 @@
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
     <Compile Include="Metrics\PlotMetrics.fs" />
+    <Compile Include="Metrics\NetMetrics.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
     <Compile Include="Runner.fs" />
