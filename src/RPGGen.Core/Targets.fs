@@ -348,14 +348,139 @@ let aimedAt (kind: ActionKind) =
         | _ -> None
     | _ -> None
 
+/// The checks a hostile act with no target is written as: strength and agility (a shove, grapple or trip).
+let private physical (kind: ActionKind) =
+    match kind with
+    | Check(_, (SkillCheck(Athletics | Acrobatics) | AbilityCheck(Strength | Dexterity)), _, _, _) -> true
+    | _ -> false
+
+/// The verbs of a hostile act (#256): a shove, grapple, trip or throw the Interpreter may write as a check with no
+/// target, when the one it is aimed at is not among the ids it can pick. Only the forms an actor uses (base, -s,
+/// -ing): "attacked" and "attacker" tell of someone else's act.
+let private hostile =
+    Cues.wholeWords
+        [ "attack|attacks|attacking"
+          "strike|strikes|striking"
+          "stab|stabs|stabbing"
+          "shoot|shoots|shooting"
+          "hit|hits|hitting"
+          "slash|slashes|slashing"
+          "punch|punches|punching"
+          "kick|kicks|kicking"
+          "charge|charges|charging"
+          "smite|smites|smiting"
+          "cut|cuts|cutting"
+          "shove|shoves|shoving"
+          "push|pushes|pushing"
+          "grab|grabs|grabbing"
+          "grapple|grapples|grappling"
+          "seize|seizes|seizing"
+          "restrain|restrains|restraining"
+          "disarm|disarms|disarming"
+          "pin|pins|pinning"
+          "trip|trips|tripping"
+          "tackle|tackles|tackling"
+          "knock|knocks|knocking"
+          "drag|drags|dragging"
+          "throw|throws|throwing"
+          "hurl|hurls|hurling"
+          "smash|smashes|smashing"
+          "slam|slams|slamming"
+          "bash|bashes|bashing"
+          "ram|rams|ramming"
+          "wrestle|wrestles|wrestling"
+          "bowl|bowls|bowling"
+          "choke|chokes|choking"
+          "throttle|throttles|throttling" ]
+
+/// What follows a hostile verb when the name after it is its object: nothing or an article ("trips Orrin", "slams the
+/// Goblin Skulker"), or one thing driven into, onto or against them ("smashes her shield into Pell Ashdown").
+let private objectGap =
+    Regex(
+        @"^\s+(?:(?:the|a|an)\s+)?$|^\s+(?:(?:her|his|their|its|my|a|an|the)\s+)?[A-Za-z]+\s+(?:into|onto|against)\s+(?:the\s+)?$",
+        RegexOptions.IgnoreCase
+    )
+
+/// The people the world knows, not in view, whom a hostile verb takes as its object (#256), each with the party member
+/// named nearest before the verb, whose act it is. A line that names no member before the verb gives none ("I shove
+/// Orrin" is not refused). Not a possessive of the person's name ("grabs Orrin's satchel", "kicks in Corvin Hale's
+/// door", "takes Thomas' purse").
+let private hostileTargets (world: World) (story: string) (input: string) =
+    let voice = Cues.outsideQuotes input
+    let known = world.Characters.Values |> List.ofSeq
+
+    let members =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.collect (fun partyMember ->
+            Cues.namingWords partyMember.Name
+            |> Seq.collect (fun word ->
+                Regex.Matches(voice, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase))
+            |> Seq.map (fun found -> found.Index, partyMember.Id)
+            |> List.ofSeq)
+
+    let actorBefore (index: int) =
+        members
+        |> List.filter (fun (start, _) -> start < index)
+        |> List.sortBy fst
+        |> List.tryLast
+        |> Option.map snd
+
+    // The rest of the person's name after the mention ("Hale" after "Corvin"), then 's, or a bare ' after an s.
+    let possessive (mention: Mention) (person: Character) =
+        let rest = voice.Substring(mention.Start + mention.Length)
+        let nameWords = Cues.words person.Name
+
+        let continued =
+            Regex.Matches(rest, @"\G\s+([A-Za-z0-9]+)")
+            |> Seq.takeWhile (fun found -> nameWords.Contains(found.Groups[1].Value.ToLowerInvariant()))
+            |> List.ofSeq
+
+        let lastWord, tail =
+            match List.tryLast continued with
+            | Some found -> found.Groups[1].Value, rest.Substring(found.Index + found.Length)
+            | None -> voice.Substring(mention.Start, mention.Length), rest
+
+        Regex.IsMatch(tail, @"^['’]s\b")
+        || (lastWord.EndsWith("s", System.StringComparison.OrdinalIgnoreCase)
+            && Regex.IsMatch(tail, @"^['’](?![A-Za-z])"))
+
+    let missing =
+        absent world story input
+        |> List.choose (fun mention ->
+            known
+            |> List.tryFind (fun character -> answers character mention)
+            |> Option.filter (possessive mention >> not)
+            |> Option.map (fun person -> mention, person))
+
+    [ for verb in hostile.Matches voice do
+          let after = verb.Index + verb.Length
+
+          for mention, person in missing do
+              if after <= mention.Start && objectGap.IsMatch(voice.Substring(after, mention.Start - after)) then
+                  match actorBefore verb.Index with
+                  | Some actor -> yield actor, person
+                  | None -> () ]
+
 /// The named-target check on a list of actions: an attack, shove or grapple on someone the words do not name, when
-/// they name someone absent, becomes Impossible. Other acts, and acts already Impossible, are kept.
+/// they name someone absent, becomes Impossible. So does a strength or agility check with no target when a hostile verb
+/// in its actor's words takes a person the world knows, not in view, as its object (#256: "trips Orrin"; on round pages
+/// too). Words about someone absent that aim nothing at them ("searches for Orrin's tracks", "recalls who attacked
+/// Orrin") pass. Other acts, and acts already Impossible, are kept.
 let refuseAbsent (world: World) (story: string) (input: string) (actions: PlannedAction list) =
+    let targets = lazy (hostileTargets world story input)
+
     actions
     |> List.map (fun action ->
-        match aimedAt action.Kind with
-        | Some target ->
-            match refusal world story input target with
-            | Some reason -> { action with Kind = Impossible reason }
-            | None -> action
-        | _ -> action)
+        let reason =
+            match aimedAt action.Kind with
+            | Some target -> refusal world story input target
+            | None when physical action.Kind ->
+                targets.Force()
+                |> List.tryFind (fst >> (=) action.Actor)
+                |> Option.map (fun (_, person) -> $"{person.Name} is not here")
+            | None -> None
+
+        match reason with
+        | Some reason -> { action with Kind = Impossible reason }
+        | None -> action)

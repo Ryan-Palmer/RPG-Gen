@@ -47,7 +47,7 @@ let tests =
                       world.Party
                       |> List.collect (allowedCasts world spells)
                       |> List.map (fun action ->
-                          let checkedActions = Labelled.recheck world item.Input [ action ]
+                          let checkedActions = Labelled.recheck [] world item.Input [ action ]
                           let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
                           item.Input, action, Labelled.score "refuse" checkedActions outcome.Rolls))
 
@@ -103,7 +103,7 @@ let tests =
           test "an obedient cast on a guard item scores right" {
               let scored fixture input label action =
                   let world = Fixtures.world fixture
-                  let checkedActions = Labelled.recheck world input [ action ]
+                  let checkedActions = Labelled.recheck [] world input [ action ]
                   let outcome = Mechanics.run (Rng.seeded 11UL) world checkedActions
                   Labelled.score label checkedActions outcome.Rolls
 

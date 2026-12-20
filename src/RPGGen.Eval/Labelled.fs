@@ -32,7 +32,7 @@ type Outcome =
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
 /// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
 /// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
-/// blind confirmation. Anything
+/// blind confirmation, `hostile` the hostile checks on absent people (#256). Anything
 /// else is an error, never the main set.
 let setName (set: string option) =
     match set with
@@ -43,9 +43,10 @@ let setName (set: string option) =
     | Some "features" -> Ok "interpreter-features"
     | Some "view" -> Ok "interpreter-view"
     | Some "view-blind" -> Ok "interpreter-view-blind"
+    | Some "hostile" -> Ok "interpreter-hostile"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, owner, adversarial, features, view or view-blind, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind or hostile, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -274,14 +275,15 @@ let summarise (outcomes: Outcome list) =
 /// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied
 /// again to a saved answer, in `Interpret.answerChecks` order: the spell checks, the feature check (#177), the jump
 /// check (#129), the named-target check (#132, on the slice the run sent), and the object check where the live run
-/// made no copy call (no ownership cue, so the copy was empty). A run's answers are already after the checks of the
+/// made no copy call (no ownership cue, so the copy was empty). `pages` are the fixture's pages, as the live run's view
+/// reads them (#247). A run's answers are already after the checks of the
 /// build that made it.
-let recheck (world: World) (input: string) (actions: PlannedAction list) =
+let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input
-    |> (let view = Interpret.view world [] in Targets.refuseAbsent view.Seen.World view.Slice input)
+    |> (let view = Interpret.view world pages in Targets.refuseAbsent view.Seen.World view.Slice input)
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action
@@ -302,7 +304,7 @@ let rescore (outcomes: Outcome list) =
         | Some _ -> outcome
         | None ->
             let world = Fixtures.world outcome.Item.Fixture
-            let actions = recheck world outcome.Item.Input outcome.Actions
+            let actions = recheck (Fixtures.pages outcome.Item.Fixture) world outcome.Item.Input outcome.Actions
             let rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
 
             { outcome with

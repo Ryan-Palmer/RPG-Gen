@@ -58,7 +58,7 @@ let runs =
                       outcomes
                       |> List.choose (fun outcome ->
                           let world = Fixtures.world outcome.Item.Fixture
-                          let on = Labelled.recheck world outcome.Item.Input outcome.Actions
+                          let on = Labelled.recheck [] world outcome.Item.Input outcome.Actions
                           let off = withoutMismatch world outcome.Item.Input outcome.Actions
 
                           if on = off then None else Some(outcome, correct outcome on, correct outcome off))

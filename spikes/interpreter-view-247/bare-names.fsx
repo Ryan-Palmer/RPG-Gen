@@ -33,7 +33,7 @@ let interpreterRun (folder: string) =
           match (try Some(Fixtures.world outcome.Item.Fixture) with _ -> None) with
           | None -> ()
           | Some world ->
-              let after = Labelled.recheck world outcome.Item.Input outcome.Actions
+              let after = Labelled.recheck [] world outcome.Item.Input outcome.Actions
 
               for before, now in List.zip outcome.Actions after do
                   match now.Kind with
