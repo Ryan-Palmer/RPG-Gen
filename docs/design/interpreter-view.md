@@ -22,8 +22,10 @@ Narrator's view without the page's own words (none are written yet).
   locations and quests are the view's, and the exits come from the view's world (`Commands.exits`: a way to an
   unnamed arc place is tagged hidden there).
 - **Attack and target questions:** read the view's world (`AttackChoice.offeredTargets` skips what is tagged hidden;
-  the view adds the arc layer). **Correction (20 Dec, blind set):** `Obstacles.offered` skips only hidden exits, not
-  hidden people or things, and its labels carry a person's Concept; see section 5, blind view set.
+  the view adds the arc layer). **Correction (20 Dec, blind set):** `Obstacles.offered` skipped only hidden exits, not
+  hidden people or things, and its labels carried a person's Concept (section 5, blind view set). Fixed (db1918e): it
+  skips a person outside the party or a thing tagged hidden, and in the view's world an arc-made person's Concept is
+  their public look, so no label or named-target word carries an arc role.
 - **Unchanged, real world:** every code check (`answerChecks`, `orderChecks`, `Obstacles.settle`, `Mechanics`, the
   object check, the roll, rest and no-magic questions), except the named-target check below.
 - **Named-target check (review fix 1, 20 Dec):** `Targets.refuseAbsent` reads the view's world and slice, and counts as
@@ -201,4 +203,21 @@ False refusals 0/21 on both. Head attacked Orrin and Pell on every repeat. The m
 - **"Ysolde smashes her shield into Dagny Holt" (attack, lost: 3/3 head, 1/3 new).** New wrote a shove check twice,
   as for Pell; head wrote an attack every time.
 
-Follow-up, not in this branch (coordinator): a dead member's own words now read "there is no pip here to attack".
+**D11 is recorded failed at 4/5** (causes above). Fixed after it, with no further blind round (coordinator, 20 Dec):
+
+- The target question's leak (db1918e, see section 2's correction). Saved pages where a check was tied to a person or
+  thing the view hides (`replay.fsx`, 7 runs, 1911 turn pages): 25, of which 9 on the four dev runs. Most are things
+  the arc made that the narration shows in lower case ("the wreckage", "the smugglers", "the echoing stair"): #238's
+  naming rule needs a word written as the name writes it, so they stay unrevealed, and the target question no longer
+  ties a check to them (a stored DC for them is lost). That is the players' view as #238 defines it; see the follow-ups.
+- The blanking fix (db1918e): `Targets.refusal` reads whether the target is named with the absent mentions blanked.
+  Offline over every saved run (`bare-names.fsx`): no new refusal on any labelled item that is not `refuse`; on story
+  pages 2 more, both attacks on the unrevealed Kaelen by name (soak run, bell-chaotic/1 p58 and p59).
+
+Follow-ups, not in this branch:
+
+- A shove or other check with no target, made on someone absent ("smashes her shield into Pell Ashdown"), is not
+  refused (coordinator files it).
+- A dead member's own words read "there is no pip here to attack".
+- #238's naming rule is case-sensitive, so an arc-made thing the narration shows in lower case stays unrevealed to every
+  players'-view reader, now the Interpreter and the target question too.
