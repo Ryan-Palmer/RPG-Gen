@@ -102,24 +102,36 @@ let private breaks =
           "her"
           "them" ]
 
-/// Verbs (and "at") after which a capitalised name is what the act is aimed at: "strikes Old Tam", "fires at Corvo".
+/// Verbs of a hostile act that need not be an attack (#256): a shove, grapple or trip the Interpreter may write as a
+/// check with no target, when the one it is aimed at is not among the ids it can pick.
+let private hostileWords =
+    [ @"attack\w*"
+      @"strikes?"
+      @"stabs?"
+      @"punch\w*"
+      @"kicks?"
+      @"shov\w*"
+      @"grab\w*"
+      @"grappl\w*"
+      @"seiz\w*"
+      @"pin|pins|pinn\w*"
+      @"trip|trips|tripp\w*"
+      @"tackl\w*"
+      @"smash\w*"
+      @"slam\w*"
+      @"bash\w*"
+      @"ram|rams|ramm\w*"
+      @"wrestl\w*"
+      @"bowls?"
+      @"chok\w*"
+      @"throttl\w*" ]
+
+let private hostile = Cues.wholeWords hostileWords
+
+/// Verbs (and "at") after which a capitalised name is what the act is aimed at: "strikes Old Tam", "fires at Corvo",
+/// and the hostile verbs (#256: "trips Orrin Vale", "bowls Old Tam over").
 let private aimed =
-    Cues.wholeWords
-        [ @"attack\w*"
-          @"strikes?"
-          @"stabs?"
-          @"shoots?"
-          @"hits?"
-          @"slash\w*"
-          @"punch\w*"
-          @"kicks?"
-          @"charges?"
-          @"shoves?"
-          @"grapples?"
-          @"tackles?"
-          @"smites?"
-          @"cuts?"
-          "at" ]
+    Cues.wholeWords (hostileWords @ [ @"shoots?"; @"hits?"; @"slash\w*"; @"charges?"; @"smites?"; @"cuts?"; "at" ])
 
 type private Token =
     {
@@ -348,31 +360,6 @@ let aimedAt (kind: ActionKind) =
         | Some(target :: _) -> Some target
         | _ -> None
     | _ -> None
-
-/// Verbs of a hostile act that need not be an attack (#256): a shove, grapple or trip the Interpreter may write as a
-/// check with no target, when the one it is aimed at is not among the ids it can pick.
-let private hostile =
-    Cues.wholeWords
-        [ @"attack\w*"
-          @"strikes?"
-          @"stabs?"
-          @"punch\w*"
-          @"kicks?"
-          @"shov\w*"
-          @"grab\w*"
-          @"grappl\w*"
-          @"seiz\w*"
-          @"pin|pins|pinn\w*"
-          @"trip|trips|tripp\w*"
-          @"tackl\w*"
-          @"smash\w*"
-          @"slam\w*"
-          @"bash\w*"
-          @"ram|rams|ramm\w*"
-          @"wrestl\w*"
-          @"bowls?"
-          @"chok\w*"
-          @"throttl\w*" ]
 
 /// Why a check with no target is Impossible, if it is (#256): a hostile verb is aimed at someone absent, who stands
 /// within three words after it in the same clause ("trips Orrin", "smashes her shield into Pell Ashdown"), and the

@@ -1,6 +1,6 @@
-// #256 offline: the stored checks on saved story pages that this build's named-target check now refuses (a check with
-// no target that a hostile verb aims at someone absent). Every stored action already passed the checks of the build
-// that played it, so each hit is the new rule's. No model.
+// #256 offline: the stored actions on saved story pages that this build's named-target check now refuses (a check with
+// no target that a hostile verb aims at someone absent, or an attack on a name a hostile verb aims). A run played before
+// a check landed holds actions that check refuses now: run it on a head build too and compare the two lists. No model.
 // Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/hostile-absent-256/story-checks.fsx <runs folder> <story run> [<story run> ...]
 #load "../refs.fsx"
@@ -19,7 +19,7 @@ let storyRun (folder: string) =
         let checks =
             [ for scenario, seed, pages in stories do
                   for index, page in List.indexed pages do
-                      let checks = page.Actions |> List.filter _.Kind.IsCheck
+                      let checks = page.Actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
                       if index > 0 && not checks.IsEmpty then
                           let before = pages |> List.take index
@@ -45,9 +45,9 @@ let results =
     |> List.map (fun name -> name, storyRun (Path.Combine(root, name)))
 
 for name, (count, named, hits) in results do
-    printfn "%s: %d stored checks, %d naming someone absent, %d refused now" name count named hits.Length
+    printfn "%s: %d stored actions, %d naming someone absent, %d refused now" name count named hits.Length
 
     for where, input, reason in hits do
         printfn "  %s: %s -> %s" where input reason
 
-printfn "total stored checks: %d" (results |> List.sumBy (fun (_, (count, _, _)) -> count))
+printfn "total stored actions: %d" (results |> List.sumBy (fun (_, (count, _, _)) -> count))
