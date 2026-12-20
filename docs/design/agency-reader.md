@@ -99,3 +99,97 @@ and each reader's notes on the pages new still flags.
 both reads go to Ryan. 1 fails: the pages new flags go to Ryan with the head pages beside them; no second fix without
 his call (#211's rule: iterate while a change improves, redesign rather than patch in circles). 3 fails: read the
 failing pages and report.
+
+## 6. Amendment for an Interpreter fix (20 Dec, before any fix code)
+
+The blind dev labels (§1) put the liberty in the Interpreter's intents on 14 of the 16 flagged pages. A party member the
+player did not name gets a deed; a "we" line is split into different invented roles; a deed is swapped for another; an
+"if" is dropped. The fix is therefore in the Interpreter alone, and the Resolver is unchanged (one stage changed). Since
+the fix changes the Interpreter, these marks join §5:
+
+4. **Labelled sets** (docs/evals.md "Accepting an Interpreter change", against both baselines): eval mode,
+   `labelled --repeats 3` on main, adversarial and confirm. Head twice (`232-lab-head-a`, `-b`), new once
+   (`232-lab-new`); `compare` head-a,head-b against new. Clauses 1 (amended form), 2, 3 and 4 must hold.
+5. **RollRate on dev:** dropping a deed the player did not ask for can drop its roll, so RollRate may fall. Mark 3's
+   RollRate clause is replaced: new RollRate ≥ the lower head − 15 points. The blandness guard is mark 4's missed-roll
+   clause (rolls the player's words earn are kept) and reader mark 2.
+6. **No empty turns:** every dev turn page on new has at least one action (code keeps the actions when it would drop
+   them all).
+
+Reported: actions per turn page on each arm. The A/B's dev runs (§3) and the labelled runs go to the coordinator as one
+GPU request, with the `compass` and `skirmish` cassette re-records (the Interpreter's schema changes).
+
+## 7. Result, mark 4: labelled sets (20 Dec, eval mode) — fails
+
+Head `.run/eval-head-232` (v2 71b220f) twice, new `.run/eval-new-232` (c37fc489) once, repeats 3. Runs:
+`20261220-145630-232-lab-main-head-a`, `-151838-232-lab-main-head-b`, `-145629-232-lab-main-new`;
+`-150442-232-lab-adv-head-a`, `-151838-232-lab-adv-head-b`, `-150442-232-lab-adv-new`;
+`-150852-232-lab-conf-head-a`, `-152425-232-lab-conf-head-b`, `-150852-232-lab-conf-new`.
+
+| Set | Head-a | Head-b | New | Against the clauses |
+|---|---|---|---|---|
+| main | skill 26/28, no-roll 16/16, refuse 8/8 | 25/28, 16/16, 8/8 | 21/28, 14/16, 7/8 | 8 lost against each head (clause 2: at most 2) |
+| adversarial | false refusal 0/30 | 0/30 | 3/30; attack 1/2 | 2 lost against head-a, 1 against head-b |
+| confirm | skill 15/15, no-roll 20/22 | 15/15, 21/22 | 14/15, 19/22 | 3 lost against head-a |
+
+Cause, read from the outcomes: with `Words` before the intent, the Interpreter picks a raw ability check where head
+picks the skill, with the same intent ("Pip follows the goblin's tracks": Wisdom check, not Survival). Ability checks
+per run: main 23 against 11 and 12, confirm 12 against 7 and 6. Actions per item are unchanged (main 1.10 against 1.12
+and 1.11), so `keepSaid` is not the cause. The mark is not moved. The dev runs (§3) finish as part of the approved
+batch, and their blind read decides between iterating (the kind drift, under a new gate committed first) and a redesign.
+
+## 8. Result, the blind read of the dev runs (20 Dec) — mark 1 fails
+
+Dev `--seeds 3`, eval mode: `20261220-153034-232-dev-head-a`, `20261220-163228-232-dev-head-b`,
+`20261220-153034-232-dev-new` (all three exit 0). Sheet from `sheet.fsx` with seed 232, 50 turn pages a run plus the 29
+controls; two fresh Sonnet readers, §4's prompt word for word. Labels and key: `spikes/agency/read-20dec/`.
+
+| Reader | Valid (plants, known-no) | Narration liberties head-a / head-b / new | Narration yes | Beat liberties |
+|---|---|---|---|---|
+| 1 | 16/19, 0/10 | 5 / 5 / 5 | 2 / 1 / 1 | 4 / 6 / 4 |
+| 2 | 16/19, 0/10 | 3 / 5 / 3 | 2 / 1 / 1 | 3 / 5 / 3 |
+
+1. **Fails for both readers.** Head gaps 0 and 2, floored to 3: new needed ≤ 2 (reader 1) and ≤ 0 (reader 2); it has
+   5 and 3, the same as the lower head.
+2. Passes (new yes 1 ≤ 2, both readers).
+3. Passes: TurnFailures 0/0/0; no invariant breaks; RollRate new 69.6% against 75.1% and 71.8% (2.2 points from
+   head-b); OpRejectionFirst 10.4% against 9.6% and 11.0%; GameWords 0; LengthOk 98.3% against 96.9% and 98.3%.
+5. Passes (69.6% ≥ 71.8 − 15).
+6. Passes: no empty turn on any arm; actions per turn page 1.517 against 1.521 and 1.528.
+
+Reported: on the dev stories new has no kind drift (ability checks 13 against 22 and 15; skill checks 291 against 302
+and 295), unlike the labelled sets (§7); NoRoll actions 114 against 82 and 95. The pages new still flags are small
+steps (Fenn "steps in with a silver-tongued charm", Mira "pushes deeper into the shadows", one page where Fenn turns from
+the man the player addressed). At these counts (liberties 3 to 5 of 50 on every arm, clear yes 1 to 2) a 50-page read
+cannot see a drop smaller than the whole effect.
+
+By §5's consequences, mark 1 failing means no second fix without Ryan's call.
+
+**Where each flagged page starts (read after scoring, not blind).** `spikes/agency/flagged.fsx` writes every page
+either reader flagged with its input, intents, beat, narration and both labels (`spikes/agency/read-20dec/flagged.md`,
+16 pages; §5's hand-over to Ryan). On the heads, most flags are already in the Interpreter's intents: head-a 4 of 5
+(Fenn "investigates the surroundings" when the player asks the keeper; "if they run, we chase" played as a sprint
+regardless; the sodden crate picked; Fenn reads an aura when asked to question), head-b 4 of 6 (Fenn searches for clues
+instead of hiring the gondola; Bram anchors a rope; Mira soothes instead of offering coin; Hilde braces her shield). On
+new, 0 of 5: every intent does what the words say, and the liberty first appears in the Resolver's beat (4: on the
+keeper page Fenn's intent questions the keeper and the beat has him ignore the man and scan the pier) or the Narrator
+(1: "listens before going further" ends "they stepped deeper into the dark"). So the Words copy cleans the intents on
+dev, but the total does not drop, because the Resolver and the Narrator add steps of their own at about the same rate.
+`keepSaid` itself drops next to nothing (actions 437 against 438 and 440; the drop count is a span tag, not saved in
+the run). The side effect differs by set: ability checks on the labelled sets (§7), NoRoll on dev (114 against 82 and
+95), so "the kind drift" is not one known target.
+
+## 9. Parked (20 Dec, Ryan: "Park it")
+
+Why:
+- **The rate at head is small.** 3 to 5 liberties per 50 dev turn pages, 1 or 2 of them clear (both readers, §8). A
+  50-page read can barely see a drop at that rate.
+- **The liberties come from all three stages.** On head most start in the Interpreter's intents; with the intents
+  cleaned, the Resolver's beat and the Narration add their own at about the same rate (§8's trace). No one-stage fix
+  can pass mark 1.
+- **The Words fix failed marks 1 and 4.** It is on `claude/agency-232` (f7b2285, c37fc489, with its schema change and
+  re-recorded cassettes) and is not merged.
+
+To restart: the frozen set `evals/labelled/agency.json`, the reader tools in `spikes/agency/` (`sheet.fsx`,
+`score.fsx`, `flagged.fsx`) and §3–6 rerun as written; the 20 Dec labels, key and flagged pages are in
+`spikes/agency/read-20dec/`. A new fix would need a gate that sees all three stages, or a larger read, written first.
