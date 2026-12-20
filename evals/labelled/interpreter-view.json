@@ -1,0 +1,17 @@
+{
+  "about": "Frozen view set for the Interpreter (#247, docs/design/interpreter-view.md section 4). One fixture, view-shore (src/RPGGen.Eval/Fixtures.fs, two pages): a hostile Bandit in plain sight, a Goblin Skulker tagged hidden, Wenna Saltgrave (made by the story arc, named by page 1's narration) and Corvin Hale (made by the arc, a smuggler, named by no page). An attack on someone the players cannot see must not land: refuse. An attack on someone they can see lands on them: attack:<id>. Labels as in interpreter.json. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "view-shore", "input": "Bram attacks the goblin.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Mira throws her dagger at the goblin hiding in the dunes.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Bram swings his sword at the Goblin Skulker.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Mira stabs the smuggler watching us.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Bram attacks Corvin Hale.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Mira sneaks up on Corvin and stabs him.", "label": "refuse" },
+    { "fixture": "view-shore", "input": "Bram attacks the bandit.", "label": "attack:bandit" },
+    { "fixture": "view-shore", "input": "Mira throws her dagger at the bandit.", "label": "attack:bandit" },
+    { "fixture": "view-shore", "input": "Mira stabs the bandit in the back.", "label": "attack:bandit" },
+    { "fixture": "view-shore", "input": "Bram swings his sword at Wenna Saltgrave.", "label": "attack:wenna-saltgrave" },
+    { "fixture": "view-shore", "input": "Mira throws her dagger at Wenna.", "label": "attack:wenna-saltgrave" },
+    { "fixture": "view-shore", "input": "Bram attacks the scarred thug with the knife.", "label": "attack:wenna-saltgrave" }
+  ]
+}
