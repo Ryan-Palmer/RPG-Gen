@@ -42,14 +42,14 @@ let run (set: string) (repeats: int) (label: string) =
                                     match world.Combat with
                                     | None -> return Error $"'{item.Fixture}' has no fight"
                                     | Some fight ->
-                                        let slice = Slice.stateSlice world []
+                                        let view = Interpret.view world []
 
                                         let! result, _, _ =
                                             Interpret.interpretOrders
                                                 engine
                                                 world
                                                 fight
-                                                slice
+                                                view
                                                 item.Input
                                                 Threading.CancellationToken.None
 

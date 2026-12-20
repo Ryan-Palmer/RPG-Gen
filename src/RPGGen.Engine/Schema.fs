@@ -88,6 +88,31 @@ type Ids =
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
             Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id) }
 
+    /// The ids the players' view may name (#247, the Interpreter's): `ofWorld` over `seen.World` without anyone,
+    /// anything or any place a players'-view slice leaves out (`PlayersView.showsCharacter`, `showsItem`, `Unknown`). In
+    /// `ofWorld`'s order, so a world with nothing hidden gives the same ids. Quests stay `ofWorld`'s: no Interpreter or
+    /// orders type has a quest field, so their ids never reach a request (the slice's quest lines keep #239's rule).
+    static member ofSeen(seen: PlayersView.Seen) =
+        let world = seen.World
+        let all = Ids.ofWorld world
+
+        { all with
+            Characters =
+                world.Characters.Keys
+                |> Seq.filter (PlayersView.showsCharacter seen)
+                |> Seq.map Id.character
+                |> Seq.toList
+            Items =
+                world.Items.Values
+                |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed") && PlayersView.showsItem seen item.Id)
+                |> Seq.map (fun item -> Id.item item.Id)
+                |> Seq.toList
+            Locations =
+                world.Locations.Keys
+                |> Seq.filter (fun place -> not (seen.Unknown.Contains place))
+                |> Seq.map Id.location
+                |> Seq.toList }
+
     /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
     member ids.withFeatures(keys: string list) = { ids with Features = keys }
 

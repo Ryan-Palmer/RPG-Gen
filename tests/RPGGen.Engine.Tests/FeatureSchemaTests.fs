@@ -67,7 +67,7 @@ let private fightWorld =
 let private fight =
     fightWorld.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
 
-let private slice (current: World) = Slice.stateSlice current []
+let private slice (current: World) = Interpret.view current []
 let private plain = "Bram shoves the wolf back toward the water."
 let private windy = "Bram grits his teeth and draws on his second wind."
 
@@ -81,7 +81,7 @@ let tests =
               let schema, prompt = Interpret.interpretRequest world (slice world) plain
 
               Expect.equal schema (Schema.forType<Interpretation>(Schema.Ids.ofWorld world)) "the same schema text"
-              Expect.equal prompt (Prompts.interpretUser (slice world) plain) "the same prompt"
+              Expect.equal prompt (Prompts.interpretUser (slice world).Slice plain) "the same prompt"
               Expect.isFalse (schema.Contains "UseFeature") "no feature kind"
           }
 
@@ -108,7 +108,7 @@ let tests =
 
               Expect.equal
                   prompt
-                  (Prompts.ordersUser (slice fightWorld) (Prompts.roundBlock fightWorld fight) plain)
+                  (Prompts.ordersUser (slice fightWorld).Slice (Prompts.roundBlock fightWorld fight) plain)
                   "the same prompt"
 
               let offered, featured, _ = Interpret.ordersRequest fightWorld fight (slice fightWorld) windy
@@ -145,7 +145,7 @@ let tests =
 
               Expect.equal
                   prompt
-                  (Prompts.interpretUser (slice world) windy
+                  (Prompts.interpretUser (slice world).Slice windy
                    + "\n\nFEATURES: UseFeature is for a class feature the actor has, by its id. The code checks its uses and rolls it."
                    + " Its target is the creature it is used on, or null for the actor's own."
                    + " A member who uses a feature and also does something else gets two actions, the feature first."

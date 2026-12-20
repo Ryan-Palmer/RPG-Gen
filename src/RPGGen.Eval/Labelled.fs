@@ -25,7 +25,9 @@ type Outcome =
 
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
-/// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28). Anything
+/// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
+/// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
+/// blind confirmation. Anything
 /// else is an error, never the main set.
 let setName (set: string option) =
     match set with
@@ -34,8 +36,11 @@ let setName (set: string option) =
     | Some "owner" -> Ok "interpreter-owner"
     | Some "adversarial" -> Ok "interpreter-adversarial"
     | Some "features" -> Ok "interpreter-features"
+    | Some "view" -> Ok "interpreter-view"
+    | Some "view-blind" -> Ok "interpreter-view-blind"
     | Some other ->
-        Error $"unknown set '{other}' (use confirm, owner, adversarial or features, or no --set for the main set)"
+        Error
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view or view-blind, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -163,14 +168,14 @@ let run
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
-            let slice = Slice.stateSlice world []
+            let view = Interpret.view world (Fixtures.pages item.Fixture)
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
             // The actions, their rolls and the score; an error for a failed call, or anything thrown on the way.
             let! scored =
                 task {
                     try
-                        let! result, _, _ = Interpret.interpret engine world slice item.Input CancellationToken.None
+                        let! result, _, _ = Interpret.interpret engine world view item.Input CancellationToken.None
 
                         return
                             result
@@ -269,7 +274,7 @@ let recheck (world: World) (input: string) (actions: PlannedAction list) =
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input
-    |> Targets.refuseAbsent world (Slice.stateSlice world []) input
+    |> (let view = Interpret.view world [] in Targets.refuseAbsent view.Seen.World view.Slice input)
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action

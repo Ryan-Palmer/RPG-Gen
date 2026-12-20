@@ -289,7 +289,7 @@ let readable (outcomes: Outcome list) =
 /// order would. A run's answers are already after the checks of the build that made it.
 let recheck (item: Item) (answers: Answered list) =
     let world = Fixtures.world item.Fixture
-    let story = RPGGen.Engine.Slice.stateSlice world []
+    let view = RPGGen.Engine.Interpret.view world []
     let actors = answers |> List.map (_.Member >> CharacterId)
 
     let lackers =
@@ -315,7 +315,7 @@ let recheck (item: Item) (answers: Answered list) =
 
         match answer.Target with
         | Some target when not answer.Refused && (answer.Kind = "attack" || shoveOrGrapple) ->
-            match Targets.refusal world story item.Input (CharacterId target) with
+            match Targets.refusal view.Seen.World view.Slice item.Input (CharacterId target) with
             | Some _ ->
                 { answer with
                     Kind = "impossible"

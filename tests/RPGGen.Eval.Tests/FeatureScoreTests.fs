@@ -202,7 +202,7 @@ let tests =
                       let live =
                           RPGGen.Engine.Interpret.answerChecks
                               world
-                              (RPGGen.Engine.Slice.stateSlice world [])
+                              (RPGGen.Engine.Interpret.view world [])
                               item.Input
                               guess
 
@@ -235,7 +235,7 @@ let tests =
                   let actions =
                       answers[item.Input]
                       |> List.collect Orders.toActions
-                      |> RPGGen.Engine.Interpret.orderChecks world (RPGGen.Engine.Slice.stateSlice world []) item.Input
+                      |> RPGGen.Engine.Interpret.orderChecks world (RPGGen.Engine.Interpret.view world []) item.Input
 
                   let answered = FightOrders.answered world actions
 
@@ -251,8 +251,7 @@ let tests =
               let input = "Shen lays his hands on Korga to heal him by faith."
               let guess = [ act "shen" input (Check("faith", SkillCheck Religion, Medium, Normal, None)) ]
 
-              let live =
-                  RPGGen.Engine.Interpret.orderChecks world (RPGGen.Engine.Slice.stateSlice world []) input guess
+              let live = RPGGen.Engine.Interpret.orderChecks world (RPGGen.Engine.Interpret.view world []) input guess
 
               Expect.isTrue (live |> List.forall _.Kind.IsImpossible) $"refused live: %A{live}"
 
@@ -269,7 +268,7 @@ let tests =
 
           test "the feature check (#177) leaves Ryan's two rulings to the Interpreter, live" {
               let world = Fixtures.world "lantern-road"
-              let slice = RPGGen.Engine.Slice.stateSlice world []
+              let slice = RPGGen.Engine.Interpret.view world []
               // Ryan, 13 Dec: a cleric's hands laid on by faith may be a healing spell; a patient defense is a stance.
               for actor, input, kind in
                   [ "odo",

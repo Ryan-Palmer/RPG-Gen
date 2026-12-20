@@ -241,18 +241,51 @@ let private properMentions (world: World) (text: string) (words: Token array) =
             None)
     |> List.ofArray
 
-/// The creatures the player's own words (not a quoted line) name.
+/// A word of a known person's name, as the name writes it (Cues.namingWords: "Corvin" or "Hale" for Corvin Hale, not
+/// "Old" for Old Tam), wherever it stands (#247): "sneaks up on Corvin" names Corvin though it is neither titled nor
+/// after an attack word. A word that is also a word of a known place's or thing's name is not one ("Vale" in "Vale
+/// Road"), as `properMentions` leaves a place or a thing out.
+let private nameMentions (world: World) (voice: string) =
+    let placesAndThings =
+        [ for location in world.Locations.Values -> location.Name
+          for item in world.Items.Values -> item.Name ]
+        |> List.map Cues.words
+        |> Set.unionMany
+
+    world.Characters.Values
+    |> Seq.collect (fun character -> Cues.namingWords character.Name)
+    |> Seq.distinct
+    |> Seq.filter (fun word -> not (placesAndThings.Contains(word.ToLowerInvariant())))
+    |> Seq.collect (fun word ->
+        Regex.Matches(voice, Cues.boundedPattern "A-Za-z0-9" word)
+        |> Seq.map (fun found ->
+            { Phrase = word.ToLowerInvariant()
+              Keys = Set.singleton (word.ToLowerInvariant())
+              Start = found.Index
+              Length = found.Length }))
+    |> List.ofSeq
+
+/// The creatures the player's own words (not a quoted line) name: creature words, titled or attacked names, then a
+/// bare word of a known person's name.
 let mentions (world: World) (input: string) =
     let voice = Cues.outsideQuotes input
     let words = tokens voice
-    creatureMentions world words @ properMentions world voice words
+    creatureMentions world words @ properMentions world voice words @ nameMentions world voice
 
-/// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place. Not the dead.
+/// Who counts as here: in a fight the party and the combatants, otherwise everyone at the party's place whom the
+/// players can see (as PlayersView.present: the party, and anyone not tagged hidden; the Interpreter passes its view's
+/// world, where what the arc made and no page named is tagged hidden too, #247). Not the dead. Anyone else still counts
+/// as known, so words that name a hidden person name someone absent.
 let private here (world: World) =
     let ids =
         match world.Combat with
         | Some fight -> fight.Order |> List.map _.Id |> List.append world.Party |> Set.ofList
-        | None -> World.present world |> List.map _.Id |> Set.ofList
+        | None ->
+            World.present world
+            |> List.filter (fun character ->
+                List.contains character.Id world.Party || not (character.Tags.Contains "hidden"))
+            |> List.map _.Id
+            |> Set.ofList
 
     world.Characters.Values
     |> Seq.filter (fun character -> ids.Contains character.Id && character.Life <> Dead)
@@ -292,8 +325,9 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
                     + text.Substring(mention.Start + mention.Length))
                 voice
 
+        // Read with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara Vale (#247).
         let named =
-            mentions world input |> List.exists (answers chosen)
+            mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
 
         if named then None else Some $"there is no {missing.Head.Phrase} here to attack"

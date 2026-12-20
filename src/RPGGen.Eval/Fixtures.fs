@@ -368,6 +368,129 @@ let private lanternPoisoned =
         (let road = lanternRoad.Value
          Evolve.fold road (Decide.conditionAdded road road.Characters[CharacterId "shen"] Poisoned (Some 60)))
 
+// ---------- The view set (#247; evals/labelled/interpreter-view.json) ----------
+
+/// A page with these events, words and arc events.
+let private viewPage (number: int) (events: Event list) (narration: string) (arced: Event list) : Page =
+    { Number = number
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = ""
+      Summary = narration
+      Narration = narration
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = (if arced.IsEmpty then None else Some arced)
+      Cast = None }
+
+/// The events these ops make on `world` (every one must be accepted).
+let private decided (world: World) (ops: Op list) =
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    match Decide.applyOps context world ops with
+    | world', events, [] -> world', events
+    | _, _, rejected -> failwithf "view fixture setup rejected: %A" rejected
+
+/// Someone the story arc made (#211), with the plain look #238 gives an arc-made person.
+let private arcPerson name concept statBlock attitude : Op =
+    CreateCharacter
+        { Name = name
+          Concept = concept
+          Visual = "an ordinary-looking person in everyday clothes"
+          Description = ""
+          StatBlock = statBlock
+          Attitude = attitude
+          Place = Place "here"
+          Carrying = [] }
+
+/// The compass beach as two pages. Page 0: a hostile bandit in plain sight and a goblin skulker tagged hidden. Page 1:
+/// the arc brings in two people at the party's place: Wenna Saltgrave, whom the page's narration names, and Corvin
+/// Hale (a smuggler), whom no words name, so the players do not know him (PlayersView).
+let private viewShore =
+    lazy
+        (let setup =
+            match Setup.opening Samples.compass with
+            | Ok events -> events
+            | Error errors -> failwithf "view fixture opening: %A" errors
+
+         let opened = Evolve.fold Evolve.empty setup
+
+         let shore, first =
+             decided
+                 opened
+                 [ npc "Bandit" (Some "bandit") Hostile
+                   npc "Goblin Skulker" (Some "goblin-warrior") Hostile
+                   SetTag(Character(CharacterId "goblin-skulker"), "hidden") ]
+
+         let _, arced =
+             decided
+                 shore
+                 [ arcPerson "Wenna Saltgrave" "a scarred thug in the smugglers' pay" (Some "bandit") Hostile
+                   arcPerson "Corvin Hale" "a smuggler watching the party for his crew" (Some "bandit") Hostile ]
+
+         [ viewPage 0 (setup @ first) "A bandit blocks the path along the beach, cudgel raised." []
+           viewPage 1 [] "Wenna Saltgrave, a scarred thug, steps out from behind the nets with her knife drawn." arced ])
+
+/// The harbour steps as two pages, for the view set's blind confirmation (#247, interpreter-view-blind.json). Page 0:
+/// Mara Vale and a Customs Guard, hostile and in plain sight, and Orrin Vale (Mara's brother), hostile and tagged
+/// hidden. Page 1: the arc brings in Dagny Holt, whom the narration names, and Pell Ashdown (a cutpurse), whom no words
+/// name.
+let private viewHarbour =
+    lazy
+        (let setup =
+            match Setup.opening Samples.drownedBell with
+            | Ok events -> events
+            | Error errors -> failwithf "view fixture opening: %A" errors
+
+         let opened = Evolve.fold Evolve.empty setup
+
+         let steps, first =
+             decided
+                 opened
+                 [ npc "Mara Vale" (Some "bandit") Hostile
+                   npc "Customs Guard" (Some "guard") Hostile
+                   npc "Orrin Vale" (Some "bandit") Hostile
+                   SetTag(Character(CharacterId "orrin-vale"), "hidden") ]
+
+         let _, arced =
+             decided
+                 steps
+                 [ arcPerson "Dagny Holt" "a dock boss who runs the harbour's smuggling" (Some "bandit") Hostile
+                   arcPerson "Pell Ashdown" "a cutpurse working for Orrin Vale" (Some "bandit") Hostile ]
+
+         [ viewPage 0 (setup @ first) "Mara Vale and a customs guard bar the harbour steps, blades out." []
+           viewPage 1 [] "Dagny Holt shoulders through the crowd on the quay, a hook in her fist." arced ])
+
+/// The pages behind a fixture: the view set's (#247), so what the arc made and what the pages named count; none for
+/// every other fixture, whose world is all it needs.
+let pages =
+    function
+    | "view-shore" -> viewShore.Value
+    | "view-harbour" -> viewHarbour.Value
+    | _ -> []
+
 /// The fight fixtures' names (for the set checks).
 let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight" ]
 
@@ -387,4 +510,6 @@ let world =
     | "compass-potion" -> compassPotion.Value
     | "lantern-dying" -> lanternDying.Value
     | "lantern-poisoned" -> lanternPoisoned.Value
+    | "view-shore" -> Evolve.ofPages viewShore.Value
+    | "view-harbour" -> Evolve.ofPages viewHarbour.Value
     | other -> failwith $"no fixture '{other}'"

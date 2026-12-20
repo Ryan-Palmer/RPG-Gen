@@ -1,6 +1,7 @@
 /// The feature kind (#27) changes no frozen request: no line of a frozen Interpreter or fight-orders set, and no line
 /// of a scenario script, names a class feature, so each keeps the schema and prompt it had before features
-/// (docs/design/class-features.md section 2).
+/// (docs/design/class-features.md section 2). Nor does the players' view (#247): no frozen fixture hides anything, so
+/// each request through `Interpret.view` is the one the full slice (`Slice.stateSlice`, `Schema.Ids.ofWorld`) made.
 module RPGGen.Eval.Tests.FeatureRequestTests
 
 open System.IO
@@ -35,7 +36,7 @@ let tests =
                   for item in Labelled.load (labelled name) do
                       let world = Fixtures.world item.Fixture
                       let slice = Slice.stateSlice world []
-                      let schema, prompt = Interpret.interpretRequest world slice item.Input
+                      let schema, prompt = Interpret.interpretRequest world (Interpret.view world []) item.Input
 
                       Expect.equal
                           (schema, prompt)
@@ -54,7 +55,7 @@ let tests =
                       let fight = world.Combat |> Option.defaultWith (fun () -> failtest "a fight fixture")
                       let slice = Slice.stateSlice world []
                       let ids = Schema.Ids.forFight PartySide world fight
-                      let _, schema, prompt = Interpret.ordersRequest world fight slice item.Input
+                      let _, schema, prompt = Interpret.ordersRequest world fight (Interpret.view world []) item.Input
 
                       Expect.equal
                           (schema, prompt)
@@ -132,4 +133,25 @@ let tests =
                           let input = line.GetString() |> string
                           Expect.isFalse (lacked opened input) $"{Path.GetFileName path}: {input}"
                   | _ -> ()
+          }
+          // The view set (#247): what the players cannot see is in the full request and in no request through the view.
+          test "the view set's requests hold no hidden or unnamed person; the full slice and ids did (#247)" {
+              let world = Fixtures.world "view-shore"
+              let pages = Fixtures.pages "view-shore"
+              let input = "Bram attacks the goblin."
+              let schema, prompt = Interpret.interpretRequest world (Interpret.view world pages) input
+              let full = Slice.stateSlice world pages
+              let fullSchema = Schema.forType<Interpretation>(Schema.Ids.ofWorld world)
+
+              for name, id in [ "Goblin Skulker", "goblin-skulker"; "Corvin Hale", "corvin-hale" ] do
+                  Expect.stringContains full name $"the full slice holds {name}"
+                  Expect.stringContains fullSchema $"\"{id}\"" $"the full ids offer {id}"
+                  Expect.isFalse (prompt.Contains name) $"the view's prompt holds no {name}"
+                  Expect.isFalse (schema.Contains $"\"{id}\"") $"the view's ids offer no {id}"
+
+              for name, id in [ "Bandit", "bandit"; "Wenna Saltgrave", "wenna-saltgrave" ] do
+                  Expect.stringContains prompt name $"the view shows {name}"
+                  Expect.stringContains schema $"\"{id}\"" $"the view offers {id}"
+
+              Expect.isFalse (prompt.Contains "smuggler") "no arc role"
           } ]
