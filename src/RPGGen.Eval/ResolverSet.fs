@@ -201,6 +201,62 @@ let run
         })
     |> TaskSeq.toListAsync
 
+/// A code net the rescore can switch off (#260): `Rulings.fixPrices`, or a branch of the page-denial guard.
+type Net =
+    | FixPrices
+    | Denial of Denials.Branch
+
+/// The nets by the names `--without` takes.
+let nets =
+    [ "fixPrices", FixPrices
+      "coin", Denial Denials.CoinGain
+      "treasure", Denial Denials.TreasureGain
+      "payment", Denial Denials.PromisePayment
+      "promise", Denial Denials.PuppetPromise ]
+
+let netNamed (name: string) =
+    match nets |> List.tryFind (fst >> (=) name) with
+    | Some(_, net) -> Ok net
+    | None -> Error $"""unknown net '{name}' (use {nets |> List.map fst |> String.concat ", "})"""
+
+/// One saved answer's ops applied to its item as the pipeline applies them (`Resolve.attemptPricing`), with `net` off
+/// if given; the attempt and the item's labels scored on it.
+let private replay (net: Net option) (outcome: Outcome) (ops: Op list) =
+    let item = outcome.Item
+    let world = Fixtures.world item.Fixture
+    let rng = Rng.fixedRolls item.Dice
+    let mechanics = Mechanics.run rng world item.Actions
+
+    let off =
+        match net with
+        | Some(Denial branch) -> Set.singleton branch
+        | _ -> Set.empty
+
+    let context: Decide.Context =
+        { Rng = rng
+          AttackedThisPage = mechanics.Attacked
+          // As the pipeline decides an exploration page (#244).
+          Denials =
+            Some
+                { Denials.ofPage world mechanics.Played with
+                    Off = off }
+          MayStopFighting = Set.empty
+          RoundPage = false
+          // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
+          Budget = Decide.Budget.OneOver Encounter.defaultTier }
+
+    let answer: Resolution =
+        { Beat = outcome.Beat
+          Time = Moments 6
+          Ops = ops
+          Illustration = { Shot = ""; Mood = "" }
+          Summary = "" }
+
+    let applied = Resolve.attemptPricing (net <> Some FixPrices) context world mechanics item.Input answer
+    let all = mechanics.Events @ applied.Events
+    let asked = outcome.FirstOps @ applied.Resolution.Ops
+    applied, item.Labels |> List.map (fun label -> label, score label all applied.Events asked)
+
 /// A saved Resolver run rescored with this build's code, no model (#133): each item's dice and actions are rolled
 /// again (`Mechanics.run`) and the saved kept answer's ops applied as the pipeline applies them (`Resolve.attempt`,
 /// so this build's drops and code results count), then the labels scored. The page time is not saved, so it is taken
@@ -212,35 +268,41 @@ let rescore (outcomes: Outcome list) =
         match outcome.Error with
         | Some _ -> outcome
         | None ->
-            let item = outcome.Item
-            let world = Fixtures.world item.Fixture
-            let rng = Rng.fixedRolls item.Dice
-            let mechanics = Mechanics.run rng world item.Actions
-
-            let context: Decide.Context =
-                { Rng = rng
-                  AttackedThisPage = mechanics.Attacked
-                  // As the pipeline decides an exploration page (#244).
-                  Denials = Some(Denials.ofPage world mechanics.Played)
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
-                  Budget = Decide.Budget.OneOver Encounter.defaultTier }
-
-            let answer: Resolution =
-                { Beat = outcome.Beat
-                  Time = Moments 6
-                  Ops = outcome.Ops
-                  Illustration = { Shot = ""; Mood = "" }
-                  Summary = "" }
-
-            let applied = Resolve.attempt context world mechanics item.Input answer
-            let all = mechanics.Events @ applied.Events
-            let asked = outcome.FirstOps @ applied.Resolution.Ops
+            let applied, results = replay None outcome outcome.Ops
 
             { outcome with
                 Rejected = applied.Rejected.Length
-                Results = item.Labels |> List.map (fun label -> label, score label all applied.Events asked) })
+                Results = results })
+
+/// One first answer replayed with every net on and with one net off (#260).
+type Ablated =
+    {
+        Outcome: Outcome
+        On: (string * bool) list
+        Off: (string * bool) list
+        /// The net changed the answer: its accepted ops or its rejections differ between the two replays.
+        Fired: bool
+        /// The ops each replay accepted and the other did not (the net's work), as (on, off).
+        Changed: Op list * Op list
+    }
+
+/// A saved run's first answers (`FirstOps`: as the model gave them, before the code drops; the kept answer's ops are
+/// after them, so a net that rewrites ops cannot be switched off there) replayed with every net on and with `net` off
+/// (#260). The replay is deterministic, so any difference is the net's. Outcomes with an error are left out.
+let ablate (net: Net) (outcomes: Outcome list) =
+    outcomes
+    |> List.filter _.Error.IsNone
+    |> List.map (fun outcome ->
+        let on, onResults = replay None outcome outcome.FirstOps
+        let off, offResults = replay (Some net) outcome outcome.FirstOps
+        let kept (attempt: Resolve.Attempt) = attempt.Accepted |> List.map fst
+        let only (one: Op list) (other: Op list) = one |> List.filter (fun op -> not (List.contains op other))
+
+        { Outcome = outcome
+          On = onResults
+          Off = offResults
+          Fired = kept on <> kept off || on.Rejected <> off.Rejected
+          Changed = only (kept on) (kept off), only (kept off) (kept on) })
 
 let summarise (outcomes: Outcome list) =
     let flat = outcomes |> List.collect _.Results

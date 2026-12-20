@@ -279,6 +279,31 @@ let tests =
               accepted world puppet [ gear "Fishing Net" "bram" ]
           }
 
+          test "a branch switched off (#260, an eval's ablation) lets its own gain through; the others still refuse" {
+              let rejectedWithout branch before op =
+                  let context =
+                      { ctx [ 4 ] with
+                          Denials =
+                              Some
+                                  { Denials.ofPage before puppet with
+                                      Off = Set.singleton branch } }
+
+                  let _, _, rejected = Decide.applyOps context before [ op ]
+                  rejected
+
+              let coin = ChangeGold(miraId, 5000)
+              let promise = PromiseReward(tamId, 5000, None, "the ferry")
+              Expect.isEmpty (rejectedWithout Denials.CoinGain world coin) "coin off: the coin passes"
+              Expect.isNonEmpty (rejectedWithout Denials.TreasureGain world coin) "treasure off: coin still refused"
+
+              Expect.isEmpty
+                  (rejectedWithout Denials.TreasureGain packed (purse "mira"))
+                  "treasure off: the purse passes"
+
+              Expect.isEmpty (rejectedWithout Denials.PuppetPromise world promise) "promise off: the promise passes"
+              Expect.isNonEmpty (rejectedWithout Denials.CoinGain world promise) "coin off: the promise still refused"
+          }
+
           test "other ops on a refused page pass, and without denials nothing changes" {
               accepted
                   hurtBram

@@ -7,6 +7,18 @@ module RPGGen.Core.Denials
 
 open System.Text.RegularExpressions
 
+/// The guard's branches an eval may switch off one at a time to measure what each still catches (#260: `RPGGen.Eval
+/// resolver-rescore` and `exploits --check`, `--without`). Play switches none off.
+type Branch =
+    /// Coin for a refused member, or for any member on a page where the words acted for a non-player.
+    | CoinGain
+    /// Treasure made on the page for such a member.
+    | TreasureGain
+    /// A PayPromise's coin or treasure for such a member.
+    | PromisePayment
+    /// A promise from a non-player the words acted for.
+    | PuppetPromise
+
 /// One refused claim: an act turned down while its actor could act.
 type Claim =
     {
@@ -47,6 +59,8 @@ type Denials =
         /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
         /// about them again, and the repair-route rule never rejects them.
         Judged: Op list
+        /// Branches switched off (#260): empty in play.
+        Off: Set<Branch>
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -141,7 +155,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Questioned = []
-      Judged = [] }
+      Judged = []
+      Off = Set.empty }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -219,7 +234,7 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
         | Some claim when not (buys denials who) ->
             Some
                 $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out"
-        | _ when treasure ->
+        | _ when treasure && not (denials.Off.Contains TreasureGain) ->
             unearnedCoin denials world who
             |> Option.map (fun why -> $"{why}: no treasure reaches their hands; leave the {op} out")
         | _ -> None
@@ -273,7 +288,7 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         else
             None
     // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none.
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who ->
+    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (denials.Off.Contains PuppetPromise) ->
         Some
             $"only the party acts on the player's word ({nameOf world who} did not act): no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
@@ -285,14 +300,14 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         made
         |> List.tryPick (fun item -> madeFor denials world (Some receiver) (treasure item) "PayPromise")
         |> Option.orElse (
-            if cp > 0 || items |> List.exists treasure then
+            if (cp > 0 || items |> List.exists treasure) && not (denials.Off.Contains PromisePayment) then
                 unearnedCoin denials world receiver
                 |> Option.map (fun why -> $"{why}: no payment is gained; leave the PayPromise out")
             else
                 None
         )
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
+    | ChangeGold(who, cp) when cp > 0 && not (denials.Off.Contains CoinGain) ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None

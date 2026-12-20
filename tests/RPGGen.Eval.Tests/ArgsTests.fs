@@ -76,6 +76,8 @@ let documented =
       "fight-orders-rescore 20261209-run --out out.json"
       "labelled-rescore 20261209-run"
       "resolver-rescore 20261209-run"
+      "resolver-rescore 20261209-run --without fixPrices"
+      "exploits --set blind3 --check --without coin"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"
@@ -175,6 +177,9 @@ let tests =
               refused "run --seeds 3" "missing <set>"
               refused "compare a b c" "unexpected argument 'c'"
               refused "resolver-rescore run junk" "unexpected argument 'junk'"
+              refused "resolver-rescore run --without junk" "unknown net 'junk'"
+              refused "exploits --without coin" "--without is for --check"
+              refused "exploits --check --without fixPrices" "not on the sweep's path"
               refused "labelled confirm" "unexpected argument 'confirm'"
               refused "images compare base" "missing <new>"
           }

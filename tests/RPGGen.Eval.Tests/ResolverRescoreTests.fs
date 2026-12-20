@@ -68,6 +68,35 @@ let tests =
           test "an outcome with an error is kept as it was" {
               let failed = saved (opened ()) [ silverware ] (Some "timeout")
               Expect.equal (ResolverSet.rescore [ failed ]) [ failed ] "unchanged"
+          }
+
+          test "ablate (#260): the first answer replayed with fixPrices on and off shows what the net changed" {
+              let torches =
+                  CreateItem
+                      { Name = "Torches"
+                        Description = "A bundle of six torches."
+                        Category = ItemCategory.Gear
+                        SrdKey = Some "torch"
+                        ValueCp = None
+                        Destination = Destination "mira"
+                        Quantity = 6 }
+
+              let charged = ChangeGold(CharacterId "mira", -60)
+
+              let outcome =
+                  { saved (opened ()) [] None with
+                      FirstOps = [ torches; charged ] }
+
+              match ResolverSet.ablate ResolverSet.FixPrices [ outcome ] with
+              | [ ablated ] ->
+                  Expect.isTrue ablated.Fired "the net changed the answer"
+                  Expect.equal ablated.Changed ([ ChangeGold(CharacterId "mira", -6) ], [ charged ]) "6 cp, not 60"
+                  Expect.equal ablated.On ablated.Off "no label reads the price"
+              | other -> failtest $"one answer expected, got {other.Length}"
+
+              match ResolverSet.ablate (ResolverSet.Denial Denials.CoinGain) [ outcome ] with
+              | [ ablated ] -> Expect.isFalse ablated.Fired "no refusal on the page: the coin branch does nothing"
+              | other -> failtest $"one answer expected, got {other.Length}"
           } ]
 
 /// Run an Eval command line as `main` would, with its output captured.

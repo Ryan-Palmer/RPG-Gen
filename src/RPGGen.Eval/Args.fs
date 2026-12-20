@@ -58,6 +58,8 @@ let private label = "--label", Text
 let private set = "--set", Text
 let private out = "--out", Text
 let private judged = "--as", Text
+/// One code net switched off (#260).
+let private without = "--without", Text
 let private scenarios = "--scenarios", Text
 let private pages = "--pages", Numbers
 
@@ -94,8 +96,8 @@ let commands =
       spec
           [ "exploits" ]
           []
-          [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3] [--check] [--repeats N] [--label L]"
+          [ "--check", Switch; set; repeats; label; without ]
+          "[--set scripted|guards|blind|blind2|blind3] [--check [--without coin|treasure|payment|promise]] [--repeats N] [--label L]"
       spec
           [ "run" ]
           [ "<set>" ]
@@ -109,7 +111,7 @@ let commands =
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""
-      spec [ "resolver-rescore" ] [ "<run>" ] [] ""
+      spec [ "resolver-rescore" ] [ "<run>" ] [ without ] "[--without fixPrices|coin|treasure|payment|promise]"
       spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
       spec
           [ "quiz" ]
