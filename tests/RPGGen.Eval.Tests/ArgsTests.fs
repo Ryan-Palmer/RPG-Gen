@@ -29,6 +29,12 @@ let documented =
       "play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish"
       "play --script lines.txt"
       "play --skirmish --script lines.txt"
+      "legality --build"
+      "legality --check"
+      "legality --probe --effort high --max-tokens 4096 --items 2"
+      "legality --repeats 3 --label 252-off-a"
+      "legality --thinking --repeats 3 --label 252-on"
+      "legality-compare 252-off-a 252-on"
       "labelled --repeats 3 --label base"
       "labelled --set confirm"
       "labelled --set owner --repeats 3 --label owner"
@@ -136,6 +142,17 @@ let tests =
                       |> String.concat " "
 
                   refused line "unknown flag --notebok"
+          }
+
+          test "legality refuses another mode's flags (#252)" {
+              refused "legality --force" "--force does not go with a run"
+              refused "legality --check --force" "--force does not go with --check"
+              refused "legality --build --thinking" "--thinking does not go with --build"
+              refused "legality --build --repeats 3" "--repeats does not go with --build"
+              refused "legality --check --label x" "--label does not go with --check"
+              refused "legality --probe --thinking" "--thinking does not go with --probe"
+              refused "legality --effort high" "--effort does not go with a run"
+              refused "legality --build --check" "do not go together"
           }
 
           test "a typo in an arm flag is refused, not run as the head arm" {

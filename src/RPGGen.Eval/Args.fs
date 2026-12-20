@@ -97,6 +97,21 @@ let commands =
           [ "--check", Switch; set; repeats; label ]
           "[--set scripted|guards|blind|blind2|blind3] [--check] [--repeats N] [--label L]"
       spec
+          [ "legality" ]
+          []
+          [ "--build", Switch
+            "--force", Switch
+            "--check", Switch
+            "--thinking", Switch
+            "--probe", Switch
+            "--effort", Text
+            "--max-tokens", Count
+            "--items", Count
+            repeats
+            label ]
+          "[--build [--force] | --check | --probe [--effort E] [--max-tokens N] [--items N] | [--thinking] [--repeats N] [--label L]]"
+      spec [ "legality-compare" ] [ "<base-run>"; "<new-run>" ] [] "(legality runs: folder names or unique suffixes)"
+      spec
           [ "run" ]
           [ "<set>" ]
           [ "--seeds", Count
