@@ -365,7 +365,7 @@ let aimedAt (kind: ActionKind) =
 /// within three words after it in the same clause ("trips Orrin", "smashes her shield into Pell Ashdown"), and the
 /// words name nobody here outside the party ("shoves the customs guard aside to go after Orrin" is a check on the
 /// guard). Words about someone absent that aim nothing at them ("searches for Orrin's tracks"), or aim it at what is
-/// theirs ("pins Orrin's poster to the board"), pass.
+/// theirs ("pins Orrin's poster", "kicks in Corvin Hale's door": the possessive ends the whole name), pass.
 let private hostileRefusal (world: World) (story: string) (input: string) =
     let missing = absent world story input
     let voice = Cues.outsideQuotes input
@@ -378,7 +378,7 @@ let private hostileRefusal (world: World) (story: string) (input: string) =
             && Cues.namesSomeone character.Name (Id.character character.Id) blanked)
 
     let aimedAtMention (mention: Mention) =
-        not (Regex.IsMatch(voice.Substring(mention.Start + mention.Length), @"^['’]s\b"))
+        not (Regex.IsMatch(voice.Substring(mention.Start + mention.Length), @"^(?:\s+[A-Z][A-Za-z0-9]*)*['’]s\b"))
         && hostile.Matches voice
            |> Seq.exists (fun verb ->
                let after = verb.Index + verb.Length

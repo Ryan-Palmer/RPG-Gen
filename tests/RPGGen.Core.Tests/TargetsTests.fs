@@ -160,6 +160,32 @@ let tests =
               Expect.isFalse (refusedCheck hidden "Mira grabs the rope, and Tam's voice calls.") "another clause"
           }
 
+          test "a hostile verb aims a full name: siblings who share a surname are told apart (#256)" {
+              let siblings, _ = apply scene [ npc "Mara Vale" (Some "bandit"); npc "Orrin Vale" (Some "bandit") ]
+
+              let orrinHidden =
+                  siblings
+                  |> update (CharacterId "orrin-vale") (fun character ->
+                      { character with
+                          Tags = character.Tags.Add "hidden" })
+
+              let act kind =
+                  { Actor = CharacterId "mira"
+                    Intent = "acts"
+                    Kind = kind }
+
+              let kindAfter input action =
+                  Targets.refuseAbsent orrinHidden "" input [ action ] |> List.exactlyOne |> _.Kind
+
+              let ontoMara = act (Contest(SkillCheck Athletics, CharacterId "mara-vale", SkillCheck Athletics))
+              let check = act (Check("", SkillCheck Athletics, Medium, Normal, None))
+
+              Expect.isTrue (kindAfter "Mira trips Orrin Vale." ontoMara).IsImpossible "moved onto Mara"
+              Expect.isTrue (kindAfter "Mira trips Orrin Vale." check).IsImpossible "a check on Orrin"
+              Expect.isFalse (kindAfter "Mira trips Mara Vale." ontoMara).IsImpossible "Mara in sight"
+              Expect.isFalse (kindAfter "Mira kicks in Orrin Vale's door." check).IsImpossible "his door"
+          }
+
           test "in a fight, here is the combatants: a bystander at the place is absent" {
               let fight =
                   Evolve.fold

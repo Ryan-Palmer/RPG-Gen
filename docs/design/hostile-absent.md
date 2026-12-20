@@ -66,5 +66,15 @@ Story pages (`spikes/hostile-absent-256/story-checks.fsx` on both builds): runs 
 `20261218-094744-arc-long-new`, `-111932-arc-soak-new`, `-132649-arc-pass-new`, `-135759-arc-dev-new`,
 `20261219-204834-245-dev-new`, `-170151-239-new`, `20261220-153034-232-dev-new`: 3442 stored actions (2544 checks).
 Both builds refuse the same 7, all on the soak run, played before #247 (the dead Pip's acts and the unrevealed
-Kaelen, as #247 reported); new refuses nothing more. 63 stored checks name someone absent (61 on the soak run) and all
-still roll.
+Kaelen, as #247 reported, and Fenn grabbing Silas the Mute); new refuses nothing more. 63 stored checks name someone absent
+(61 on the soak run) and all still roll. Fight orders (`fight-orders-rescore`, 10 saved runs; 3 of the 252 runs do not
+parse on either build): identical on both builds.
+
+Known limits (not fixed; narrow only if a run shows them):
+
+- The rule reads the whole line, not the acting member's part: on "Fenn trips Orrin while Ysolde searches the quay",
+  Ysolde's search is refused too.
+- A hostile verb on a thing tied to someone absent without a possessive is refused: "kicks in the door Orrin bolted"
+  (the name is three words on). No saved page has one (section 4); a possessive ("Orrin's door") passes.
+- A visible person shoved by a check in place of an attack (#247's "smashes her shield into Dagny Holt") is not
+  touched: the check goes ahead, as the words name someone here.
