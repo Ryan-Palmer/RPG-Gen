@@ -26,7 +26,8 @@ type Outcome =
 /// The set file (evals/labelled/<name>.json) for `--set`: none for the main set, `confirm` for the confirmation
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
 /// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
-/// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight). Anything
+/// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
+/// blind confirmation. Anything
 /// else is an error, never the main set.
 let setName (set: string option) =
     match set with
@@ -36,8 +37,10 @@ let setName (set: string option) =
     | Some "adversarial" -> Ok "interpreter-adversarial"
     | Some "features" -> Ok "interpreter-features"
     | Some "view" -> Ok "interpreter-view"
+    | Some "view-blind" -> Ok "interpreter-view-blind"
     | Some other ->
-        Error $"unknown set '{other}' (use confirm, owner, adversarial, features or view, or no --set for the main set)"
+        Error
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view or view-blind, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)

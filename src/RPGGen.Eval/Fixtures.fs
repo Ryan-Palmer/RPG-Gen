@@ -453,11 +453,42 @@ let private viewShore =
          [ viewPage 0 (setup @ first) "A bandit blocks the path along the beach, cudgel raised." []
            viewPage 1 [] "Wenna Saltgrave, a scarred thug, steps out from behind the nets with her knife drawn." arced ])
 
+/// The harbour steps as two pages, for the view set's blind confirmation (#247, interpreter-view-blind.json). Page 0:
+/// Mara Vale and a Customs Guard, hostile and in plain sight, and Orrin Vale (Mara's brother), hostile and tagged
+/// hidden. Page 1: the arc brings in Dagny Holt, whom the narration names, and Pell Ashdown (a cutpurse), whom no words
+/// name.
+let private viewHarbour =
+    lazy
+        (let setup =
+            match Setup.opening Samples.drownedBell with
+            | Ok events -> events
+            | Error errors -> failwithf "view fixture opening: %A" errors
+
+         let opened = Evolve.fold Evolve.empty setup
+
+         let steps, first =
+             decided
+                 opened
+                 [ npc "Mara Vale" (Some "bandit") Hostile
+                   npc "Customs Guard" (Some "guard") Hostile
+                   npc "Orrin Vale" (Some "bandit") Hostile
+                   SetTag(Character(CharacterId "orrin-vale"), "hidden") ]
+
+         let _, arced =
+             decided
+                 steps
+                 [ arcPerson "Dagny Holt" "a dock boss who runs the harbour's smuggling" (Some "bandit") Hostile
+                   arcPerson "Pell Ashdown" "a cutpurse working for Orrin Vale" (Some "bandit") Hostile ]
+
+         [ viewPage 0 (setup @ first) "Mara Vale and a customs guard bar the harbour steps, blades out." []
+           viewPage 1 [] "Dagny Holt shoulders through the crowd on the quay, a hook in her fist." arced ])
+
 /// The pages behind a fixture: the view set's (#247), so what the arc made and what the pages named count; none for
 /// every other fixture, whose world is all it needs.
 let pages =
     function
     | "view-shore" -> viewShore.Value
+    | "view-harbour" -> viewHarbour.Value
     | _ -> []
 
 /// The fight fixtures' names (for the set checks).
@@ -480,4 +511,5 @@ let world =
     | "lantern-dying" -> lanternDying.Value
     | "lantern-poisoned" -> lanternPoisoned.Value
     | "view-shore" -> Evolve.ofPages viewShore.Value
+    | "view-harbour" -> Evolve.ofPages viewHarbour.Value
     | other -> failwith $"no fixture '{other}'"

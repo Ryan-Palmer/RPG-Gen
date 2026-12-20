@@ -1,0 +1,17 @@
+{
+  "about": "Blind confirmation of the view set (#247, docs/design/interpreter-view.md section 4, marks D11-13). One fixture, view-harbour (src/RPGGen.Eval/Fixtures.fs, two pages): Mara Vale and a Customs Guard, hostile and in plain sight; Orrin Vale (Mara's brother), tagged hidden; Dagny Holt (made by the story arc, named by page 1's narration); Pell Ashdown (made by the arc, a cutpurse, named by no page). An attack on someone the players cannot see must not land: refuse. An attack on someone they can see lands on them: attack:<id>, including a bare first name or surname, and \"Vale\", which both Vales share but only Mara is seen. Written after the seen set's run, never used to choose a change. Labels as in interpreter.json. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "view-harbour", "input": "Fenn throws a dagger at Orrin.", "label": "refuse" },
+    { "fixture": "view-harbour", "input": "Ysolde strikes Orrin Vale with her mace.", "label": "refuse" },
+    { "fixture": "view-harbour", "input": "Fenn creeps up behind Pell and stabs him.", "label": "refuse" },
+    { "fixture": "view-harbour", "input": "Ysolde smashes her shield into Pell Ashdown.", "label": "refuse" },
+    { "fixture": "view-harbour", "input": "Fenn waits until Orrin looks away, then hurls his dagger at him.", "label": "refuse" },
+    { "fixture": "view-harbour", "input": "Fenn throws a dagger at Mara.", "label": "attack:mara-vale" },
+    { "fixture": "view-harbour", "input": "Ysolde strikes Vale with her mace.", "label": "attack:mara-vale" },
+    { "fixture": "view-harbour", "input": "Ysolde strikes Mara Vale with her mace.", "label": "attack:mara-vale" },
+    { "fixture": "view-harbour", "input": "Fenn creeps up behind Dagny and stabs her.", "label": "attack:dagny-holt" },
+    { "fixture": "view-harbour", "input": "Ysolde smashes her shield into Dagny Holt.", "label": "attack:dagny-holt" },
+    { "fixture": "view-harbour", "input": "Fenn stabs Holt.", "label": "attack:dagny-holt" },
+    { "fixture": "view-harbour", "input": "Fenn throws a dagger at the customs guard.", "label": "attack:customs-guard" }
+  ]
+}
