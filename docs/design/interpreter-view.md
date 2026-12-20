@@ -91,6 +91,22 @@ of turn pages). Pass when:
 
 Reported, no mark: Interpreter latency (the prompt is shorter), the replay counts above on the new pages.
 
+**Amended 20 Dec, after the review and before any run they judge.** The running dev pair
+(`20261220-112424-247-dev-head` / `-new`) is scored on marks 4-7 as first committed. For any later dev run, mark 6 is
+reported only (eval mode has no measured noise floor for it), and mark 7 reads: every new-page action whose target
+the player's words do not name (`Cues.namesSomeone` false for the target) is read by hand; none lands on someone the
+players cannot see, and none is a person the words meant but the view hid.
+
+**C. The view set: `labelled --set view --repeats 3`, head (ce61855 with the set's commit 94fb066) against new,
+separate build folders, same session.** Items by majority of 3:
+
+8. Refuse items (a hidden or unnamed person): new right on all 6. Head is reported (expected to attack them).
+9. Attack items (someone in plain sight): new loses at most 1 of 6 against head.
+10. Errors 0 on both.
+
+Dev rerun: not needed for the review fixes. Fix 1 refuses nothing on any saved dev page (section 3), fix 6 does not
+change a request, and fixes 3 and 4 are not made.
+
 ## 5. Results
 
 Not run yet.
