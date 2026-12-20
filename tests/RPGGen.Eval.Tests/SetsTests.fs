@@ -22,7 +22,7 @@ let tests =
                   )
 
               Expect.equal (Labelled.setName (Some "hostile")) (Ok "interpreter-hostile") "hostile"
-              Expect.equal items.Length 19 "items"
+              Expect.equal items.Length 27 "items"
 
               for item in items do
                   Fixtures.world item.Fixture |> ignore

@@ -35,6 +35,11 @@ Live:
 
 The prompt and schemas are not meant to change; if the requests differ, the cassettes are re-recorded.
 
+**Amended 20 Dec, before any GPU run, after the coordinator's review of fa4edc2.** Eight items added to the set
+(two hostile-absent: push, drag; six must-pass: a noun or another sense of a hostile verb, a recall or a question
+about an attack, a possessive). The marks stand as written over the larger set: H1 is all 11 hostile-absent items, H2
+the 16 must-pass items. Head for the live runs = 9154fef + the set commits only.
+
 ## 3. The change
 
 `Targets.refuseAbsent` (Core, no model): a `Check` with no target becomes Impossible when a hostile verb (shove, grab,
