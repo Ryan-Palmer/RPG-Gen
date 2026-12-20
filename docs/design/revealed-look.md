@@ -65,10 +65,37 @@ file of its own (`portraits/<id>/<hash>.png`) and the plain portrait drawn for p
 it. A redraw of page N uses the look from page N's step. No existing story changes: before #243 nothing in `Arced`
 changed an existing character's look. A place's `Visual` is a picture's setting line.
 
-## 3. What is not done
+## 3. The first live check (20 Dec, run `20261220-102757-243-looks`)
 
-- The look prompt is unmeasured. The first live check (dev stories, 1 seed, reading every look against its role; count
-  written, refused, any that hint at the role) waits for Ryan's approval in the #243 session and for the GPU.
+Build 073f931, `run dev --seeds 1` (8 stories, 13 pages each, play mode), every look read by hand beside its secret lines
+with `spikes/revealed-look-243/looks.fsx` (output kept beside the run as `looks.txt`). TurnFailures 0, no NO PLOT line.
+(An earlier start, `20261220-102427-243-looks`, stopped after its header line and holds nothing.)
+
+| | People | Places | Things |
+|---|---|---|---|
+| Named and plain at some point | 3 | 4 | 0 |
+| Written by the model | 3 | 1 | 0 |
+| Refused by the word guard | 0 | 9 (3 places, 3 each) | 0 |
+| Built by Core after 3 refusals | 0 | 2 | 0 |
+| Still plain at the end | 0 | 1 (The Descent Stairs: found by going, no naming sentence) | 0 |
+| Looks that hint at the role | 0 | 0 | 0 |
+
+(The opening's people in compass-shore and compass-trouble were written after page 0; compass-woods' Elder Varick after
+page 10.) People: every look keeps to the page's words. Silas, "a frantic smuggler", is "a man in soaked, commoner's
+clothing"; Elder Varick's "milky" gaze and "weathered" hands are the page's words, so the guard let them through.
+
+Two faults, both on places:
+1. **The word guard refuses only false positives.** All 9 refusals are appearance words: a place's role line mostly says
+   what it looks like ("A narrow, damp passage...": narrow, passage; "a district of stalls and narrow alleys": stalls,
+   narrow; the stairs: staircase, stone, winding). None was a secret, and nothing flowed from the role: the writer never
+   saw it. It found no true leak in this run.
+2. **Core's built look is not a look.** The newest sentence naming the place was an action line ("It was a dark, silent
+   shape gliding toward the Alley of Sighs...") and a picture's shot ("A low-angle shot from the water's surface...").
+   For a place that becomes the picture's setting line.
+
+Minor: The Salted Eel's look carries the scene's props (a ledger in a puddle), not only the place.
+
+## 4. What is not done
 - Sex and people as constrained fields on the cast entry (the review's choice over guessing them from the role): not
   done. It changes the arc writer's spine and detail schemas and so needs both cassettes re-recorded (GPU). With looks
   written only after a page names the thing, the page's words already carry what the players saw.
@@ -81,7 +108,7 @@ changed an existing character's look. A place's `Visual` is a picture's setting 
   and the plot step's time grows by one call per look.
 - The fake engine has no arc, so the e2e run does not exercise this.
 
-## 4. Tests
+## 5. Tests
 
 - Core (`RevealedLookTests`): nothing is written before a page names it; the dead and destroyed are left out;
   refusals send it to the back, more than four stuck never starve the rest, and after three Core builds the look from
