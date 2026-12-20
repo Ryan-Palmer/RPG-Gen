@@ -19,12 +19,27 @@ type View =
     { Seen: PlayersView.Seen
       Slice: string }
 
-/// The Interpreter's view of `world` after `pages`.
+/// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
+/// role) is their public look, so no question asked from it (the target question's labels, the named-target check's
+/// words) carries the role; the slice never shows it either.
 let view (world: World) (pages: Page list) =
     let seen = PlayersView.seen pages "" world
 
-    { Seen = seen
-      Slice = Slice.playersSlice seen pages }
+    let roleless =
+        { seen.World with
+            Characters =
+                seen.World.Characters
+                |> Map.map (fun id character ->
+                    if seen.ArcMade.Contains(EntityRef.Character id) then
+                        { character with
+                            Concept = character.Visual }
+                    else
+                        character) }
+
+    let seen' = { seen with World = roleless }
+
+    { Seen = seen'
+      Slice = Slice.playersSlice seen' pages }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the

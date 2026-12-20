@@ -510,6 +510,40 @@ let tests =
               Expect.isFalse (knownPrompt.Contains "role-of") "still no role"
           }
 
+          test "the target question offers no unnamed arc-made person, and no arc role in any label (#247)" {
+              let fake = fakeWriter [ spine ]
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+              let after = Evolve.ofPages pages
+
+              let check =
+                  { Actor = after.Party.Head
+                    Intent = "looks around"
+                    Kind = Check("to look", SkillCheck Perception, Medium, Normal, None) }
+
+              let labels (pages: Page list) =
+                  Obstacles.offered (Interpret.view after pages).Seen.World check
+                  |> List.map (fun candidate -> Id.obstacle candidate.Id + " " + candidate.Label)
+                  |> String.concat "\n"
+
+              let realLabels =
+                  Obstacles.here after |> List.map (fun candidate -> candidate.Label) |> String.concat "\n"
+
+              Expect.stringContains realLabels "role-of" "the real candidates carry the arc's role"
+              let unnamed = labels pages
+              Expect.isFalse (unnamed.Contains "role-of") "no role"
+              Expect.isFalse (unnamed.Contains "Netta Crane") "no unnamed arc-made person"
+
+              let told =
+                  pages
+                  @ [ { blank pages.Length with
+                          Narration = "Netta Crane waves from the quay." } ]
+
+              let named = labels told
+              Expect.stringContains named "Netta Crane" "named: offered"
+              Expect.isFalse (named.Contains "role-of") "named: still no role"
+          }
+
           test "the opening's storyteller sees the opening's people, not their role (#239)" {
               let opening = openingPage ()
               let opened = Evolve.fold Evolve.empty opening.Events

@@ -81,13 +81,25 @@ let stored (dcs: SetDc list) (against: Obstacle) (check: CheckKind) =
     |> List.tryFind (fun held -> held.Against = against && held.Check = check)
     |> Option.map _.Difficulty
 
-/// The candidates the target question offers for an action: everything here but the actor, for a skill or ability
-/// check only (a saving throw resists something that happens to the character; its DC is not the thing's). Empty:
-/// no question.
+/// Can the players see this candidate: not a person (outside the party) or thing tagged hidden (#247: the Interpreter
+/// passes its view's world, where what the arc made and no page named is tagged hidden too).
+let private seen (world: World) (candidate: Candidate) =
+    match candidate.Obstacle with
+    | Person id ->
+        List.contains id world.Party
+        || world.Characters.TryFind id |> Option.exists (fun person -> not (person.Tags.Contains "hidden"))
+    | Thing id -> world.Items.TryFind id |> Option.exists (fun item -> not (item.Tags.Contains "hidden"))
+    | Way _
+    | Scene _ -> true
+
+/// The candidates the target question offers for an action: everything here the players can see but the actor, for a
+/// skill or ability check only (a saving throw resists something that happens to the character; its DC is not the
+/// thing's). Empty: no question.
 let offered (world: World) (action: PlannedAction) =
     match action.Kind with
     | Check(_, (SkillCheck _ | AbilityCheck _), _, _, _) ->
-        here world |> List.filter (fun candidate -> candidate.Obstacle <> Person action.Actor)
+        here world
+        |> List.filter (fun candidate -> candidate.Obstacle <> Person action.Actor && seen world candidate)
     | _ -> []
 
 /// The target question's answer as an `against`: one of the offered ids, or None for "none" or anything else.

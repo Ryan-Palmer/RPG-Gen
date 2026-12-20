@@ -227,6 +227,26 @@ let tests =
               Expect.isFalse (striking mara.Id "Mira throws her dagger at Vale.").Kind.IsImpossible "Vale: Mara is here"
               Expect.isFalse (striking mara.Id "Mira sneaks up on Mara and stabs her.").Kind.IsImpossible "Mara, bare"
               Expect.isFalse (striking tam "Mira stabs Tam.").Kind.IsImpossible "Tam, bare"
+
+              Expect.isTrue
+                  (striking mara.Id "Mira strikes Orrin Vale with her dagger.").Kind.IsImpossible
+                  "Vale inside the absent Orrin Vale does not name Mara"
+          }
+
+          test "the target question offers no hidden person or thing" {
+              let check =
+                  { Actor = mira
+                    Intent = "Mira searches"
+                    Kind = Check("to search", SkillCheck Investigation, Medium, Normal, None) }
+
+              let full = Obstacles.here hidden |> List.map (_.Id >> Id.obstacle)
+              Expect.contains full (Id.character lurker.Id) "the lurker is here"
+              Expect.contains full (Id.item knife.Id) "and the buried knife"
+              let offered = Obstacles.offered (Interpret.view hidden pages).Seen.World check
+              let ids = offered |> List.map (_.Id >> Id.obstacle)
+              Expect.isFalse (List.contains (Id.character lurker.Id) ids) "the view offers no lurker"
+              Expect.isFalse (List.contains (Id.item knife.Id) ids) "nor the buried knife"
+              Expect.contains ids (Id.character tam) "Old Tam, in plain sight"
           }
 
           // #255 (a tag-hidden person's name in free text is not filtered) is left open: a line that names the lurker

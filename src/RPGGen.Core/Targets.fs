@@ -317,8 +317,9 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
                     + text.Substring(mention.Start + mention.Length))
                 voice
 
+        // Read with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara Vale (#247).
         let named =
-            mentions world input |> List.exists (answers chosen)
+            mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
 
         if named then None else Some $"there is no {missing.Head.Phrase} here to attack"

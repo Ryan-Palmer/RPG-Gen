@@ -3,7 +3,7 @@
 //  - changed: the request's slice differs from the full slice (`Slice.stateSlice`); turn pages only;
 //  - unseen ids: a stored action (not Impossible) holds an id the view does not offer. Every id in the action is
 //    walked by reflection (CharacterId, ItemId, LocationId, ObstacleId, QuestId, in options and lists): on a turn page
-//    against `Schema.Ids.ofSeen`, on a round page (every combatant's action) against the view's ids plus the fight's
+//    against `Schema.Ids.ofSeen` (an obstacle against what the target question offers), on a round page (every combatant's action) against the view's ids plus the fight's
 //    combatants, a party member's actions only;
 //  - words: the player's words name something hidden or unrevealed before the page (PlayersView.named on the name of a
 //    person, thing or place the slice leaves out), so the run could exercise resolution at all;
@@ -41,6 +41,13 @@ let rec idsIn (value: obj) : (string * string) list =
             FSharpValue.GetRecordFields(value, true) |> Array.toList |> List.collect idsIn
         else
             []
+
+/// What the target question offers over a world (anyone's check: no actor left out).
+let obstaclesSeen (world: World) =
+    let check = Check("", SkillCheck Perception, Medium, Normal, None)
+
+    Obstacles.offered world { Actor = CharacterId ""; Intent = ""; Kind = check }
+    |> List.map (_.Id >> Id.obstacle)
 
 let aimedAt (kind: ActionKind) =
     match kind with
@@ -80,7 +87,8 @@ let replay (folder: string) =
                               | "item" -> List.contains id ids.Items
                               | "location" -> List.contains id ids.Locations
                               | "quest" -> List.contains id ids.Quests
-                              | _ -> true // an obstacle comes from the target question, over the view's world
+                              // an obstacle: what the target question offers over the view's world
+                              | _ -> List.contains id (obstaclesSeen view.Seen.World)
 
                           let unseen =
                               [ for action in page.Actions do
