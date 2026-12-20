@@ -90,6 +90,33 @@ Silas the Mute); new refuses nothing more. 105 stored actions name someone absen
 (`20261220-130942-252-off-a`, `-131253-252-off-b`, `-131553-252-on`) do not parse in `fight-orders-rescore` on
 either build.
 
+### Live A/B (20 Dec, eval mode, Ryan present; head and new side by side on the two slots)
+
+Head `.run/eval-head-256` (c6ba00b code; the set file read from the checkout), new `.run/eval-new-256` (70ad842).
+Runs in `evals/runs/`: hostile `20261220-193327-256-hostile-head` / `-hostile-new`, blind
+`20261220-193656-256-blind-head` / `-blind-new`, main `20261220-193817-256-main-head` / `-main-new`. Per-item answers
+and check firings: `spikes/hostile-absent-256/items.fsx`. H1 and H2 are not blind marks (section 3).
+
+| Mark | Head | New | Met |
+|---|---|---|---|
+| H1. Hostile-absent items right | 2/11 | 10/11 | **no** (mark: all 11) |
+| H2. Must-pass: refused by the named-target check | 0 | 0 | yes |
+| H2. Must-pass items lost against head | | 1 (satchel, 2/3 -> 1/3) | yes (at most 1) |
+| H3. Errors | 0 | 0 | yes |
+| G1. Main set: items lost; `FalseRefusal` | 2/156 | 0 lost; 0/156 | yes |
+| G2. Blind view set: refuse items; attack items lost | 4/5 | 5/5; 1 lost | yes (at most 1) |
+
+- **H1's miss:** "Fenn bowls Old Tam over into the canal", 0/3 on both builds. Gemma wrote a Sleight of Hand check on
+  every repeat, which is not a strength or agility check, so the rule does not read it. Not changed after the run.
+- Head refused only the two items Gemma wrote as contests (#132's path). Every hostile item Gemma wrote as a check went
+  ahead on head (0/9) and was refused on new, except the bowl.
+- The named-target check fired on no must-pass answer in the hostile set and on no answer in the main set. The
+  must-pass misses on both builds come from elsewhere: the roll question settles "sprints after Orrin" as no roll,
+  Gemma itself writes Impossible for "grabs a coat for Orrin" and "hands a bowl to Orrin", and the Corvo trail is a
+  Survival check the label does not score as a roll. The satchel loss is Gemma's Sleight of Hand vs Stealth choice.
+- G2's lost item, "smashes her shield into Dagny Holt" (2/3 -> 1/3), is Gemma writing a check in place of the attack;
+  the check did not fire (Dagny is in sight). Out of scope here (known limit below). Main set gains (2) are noise.
+
 Known limits (not fixed; narrow only if a run shows them):
 
 - A possessive always passes, a body part too: "grabs Orrin's arm" rolls.
