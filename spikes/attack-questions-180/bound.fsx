@@ -26,7 +26,7 @@ let answered (world: World) (input: string) (target: string) (weapon: string opt
             let own = held |> Option.map Id.item |> Option.defaultValue ""
             AttackChoice.settle world action target (weapon |> Option.defaultValue own)
         | _ -> action)
-    |> Labelled.recheck world input
+    |> Labelled.recheck [] world input
 
 for run in fsi.CommandLineArgs |> Array.skip 1 do
     let outcomes =
