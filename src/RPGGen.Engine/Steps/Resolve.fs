@@ -157,8 +157,11 @@ type Resolved =
         TurnGaps: int * int
         /// The legality questions asked (#245), on the first answer and the repair, in that order.
         LegalChecks: Legality.Checked list
-        /// Ops the page's denials rejected that the legality question would have asked about (#259,
-        /// `Attempt.LegalShadow`), on the first answer and the repair.
+        /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
+        /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
+        KeptSettleCalls: Llm.CallRecord list
+        /// Ops the page's denials rejected on the kept answer that the legality question would have asked about
+        /// (#259, `Attempt.LegalShadow`).
         LegalShadow: int
     }
 
@@ -306,7 +309,7 @@ let private resolvedFrom
     (harm, xp, prone)
     (turnGaps: int * int)
     (legalChecks: Legality.Checked list)
-    (legalShadow: int)
+    (keptCalls: Llm.CallRecord list)
     =
     { Resolution = kept.Resolution
       World = kept.World
@@ -331,7 +334,8 @@ let private resolvedFrom
       MoveMade = moveMade
       TurnGaps = turnGaps
       LegalChecks = legalChecks
-      LegalShadow = legalShadow }
+      KeptSettleCalls = keptCalls
+      LegalShadow = kept.LegalShadow }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -400,8 +404,7 @@ let private repairStage
             repairMoveCheck,
             moveMade,
             drops,
-            legalChecks,
-            judgedRepair |> Option.map _.LegalShadow |> Option.defaultValue 0
+            legalChecks
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
@@ -470,17 +473,9 @@ let resolveWith
                     firstDrops
                     turnGaps
                     firstChecks
-                    first.LegalShadow
+                    settleCalls
         else
-            let! (kept,
-                  repairCall,
-                  repairSlipDropped,
-                  repairSettleCalls,
-                  repairMoveCheck,
-                  moveMade,
-                  drops,
-                  repairChecks,
-                  repairShadow) =
+            let! (kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, repairChecks) =
                 repairStage
                     fight
                     told
@@ -508,7 +503,7 @@ let resolveWith
                     drops
                     turnGaps
                     (firstChecks @ repairChecks)
-                    (first.LegalShadow + repairShadow)
+                    (if obj.ReferenceEquals(kept, first) then settleCalls else repairSettleCalls)
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
@@ -522,7 +517,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"; and two shadow
+/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged"
+/// (asked: both passes; demoted, held and changed: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
 let pageTimings
@@ -537,6 +533,8 @@ let pageTimings
     let count name = float (byAgent name).Length
 
     let settled name = resolved.SettleCalls |> List.filter (fun call -> call.Agent = name) |> List.length |> float
+
+    let kept name = resolved.KeptSettleCalls |> List.filter (fun call -> call.Agent = name) |> List.length |> float
     let structured = interpretCall :: resolved.ResolveCall :: Option.toList resolved.RepairCall @ extraCalls
 
     Map
@@ -581,10 +579,11 @@ let pageTimings
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
           "slipdropped", float resolved.SlipDropped.Length
           "hostileasked", settled "hostileasked"
-          "hostiledemoted", settled "hostiledemoted"
+          "hostiledemoted", kept "hostiledemoted"
           "questasked", settled "questasked"
-          "questheld", settled "questheld"
+          "questheld", kept "questheld"
           "slipasked", settled "slipasked"
+          "slipchanged", kept "slipchanged"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds

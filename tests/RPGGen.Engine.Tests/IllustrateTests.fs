@@ -497,6 +497,17 @@ let tests =
                     Tiebreaks = 1
                     Overturned = 0 }
                   "with the name match"
+
+              // A tiebreak with no odds keeps the question's answer: that overturns nothing it said (#259 review).
+              let unanswered, silent = counted None
+              Expect.equal unanswered (Some [ tam.Id ]) "the question's answer stands"
+
+              Expect.equal
+                  silent
+                  { Asked = 1
+                    Tiebreaks = 1
+                    Overturned = 0 }
+                  "no answer, no overturn"
           }
 
           test "cast: a common word of a name does not name the person (#153)" {

@@ -92,10 +92,11 @@ let private tiebreak odds (world: World) (shot: string) (asked: CharacterId list
                     (QuestionPrompts.castTiebreakQuestion character.Name (Illustrate.looks character) others shot)
                     ct
 
+            // Whether the tiebreak gave odds, so only an answer it gave counts as overturning the name match (#259).
             return
                 match Illustrate.chosenFrom [ character.Id, answers ] with
-                | Some chosen -> character.Id, not chosen.IsEmpty
-                | None -> character.Id, List.contains character.Id asked
+                | Some chosen -> character.Id, not chosen.IsEmpty, true
+                | None -> character.Id, List.contains character.Id asked, false
         })
 
 /// What the cast rule did on a page (#259): people the cast question asked about, people the tiebreak was asked
@@ -108,8 +109,7 @@ type CastCounts =
 /// The picture's cast choice (#183): the cast question, then the name match (Illustrate.namedOutside), and where the
 /// two disagree on a person the tiebreak question decides (QuestionPrompts.castTiebreakQuestion; docs/design/picture-cast.md
 /// section 6). None when the question gave no answer: the page keeps the name match. The seconds taken, the tiebreak
-/// included.
-/// With what the rule did (`CastCounts`).
+/// included, and what the rule did (`CastCounts`, #259).
 let castChoiceCounted odds (world: World) (shot: string) (ct: CancellationToken) =
     task {
         let clock = Diagnostics.Stopwatch.StartNew()
@@ -130,11 +130,14 @@ let castChoiceCounted odds (world: World) (shot: string) (ct: CancellationToken)
                             List.contains character.Id ids <> List.contains character.Id named)
 
                     let! decided = tiebreak odds world shot ids disputed ct
-                    let kept = decided |> List.filter snd |> List.map fst
+
+                    let kept =
+                        decided |> List.filter (fun (_, inPicture, _) -> inPicture) |> List.map (fun (id, _, _) -> id)
 
                     let overturned =
                         decided
-                        |> List.filter (fun (id, inPicture) -> inPicture <> List.contains id named)
+                        |> List.filter (fun (id, inPicture, answered) ->
+                            answered && inPicture <> List.contains id named)
                         |> List.length
 
                     return

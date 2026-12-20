@@ -334,7 +334,10 @@ let recheck (item: Item) (answers: Answered list) =
 let rescore (saved: Outcome) =
     match saved.Error with
     | Some _ -> saved
-    | None -> outcome saved.Item saved.Repeat (Ok(recheck saved.Item saved.Answers))
+    // The saved trace (#259) is the run's raw answer: it stays, as `Labelled.rescore` keeps it.
+    | None ->
+        { outcome saved.Item saved.Repeat (Ok(recheck saved.Item saved.Answers)) with
+            Interpreted = saved.Interpreted }
 
 // ---------- Running the set (#105; the orders call is #99's `Interpret.interpretOrders`) ----------
 

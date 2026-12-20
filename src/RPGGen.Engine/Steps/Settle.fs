@@ -134,7 +134,12 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
 
         let kept, dropped = settled |> List.partition (fun (_, keep, _) -> keep)
         let ops (entries: (Op * bool * Llm.CallRecord list) list) = entries |> List.map (fun (op, _, _) -> op)
-        return { resolution with Ops = ops kept }, ops dropped, settled |> List.collect (fun (_, _, calls) -> calls)
+
+        // "slipchanged" (#259): this answer's drops, counted on the kept answer only (`Resolved.KeptSettleCalls`).
+        return
+            { resolution with Ops = ops kept },
+            ops dropped,
+            (settled |> List.collect (fun (_, _, calls) -> calls)) @ markers "slipchanged" dropped.Length
     }
 
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;

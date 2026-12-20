@@ -58,6 +58,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       MoveMade = false
       TurnGaps = 0, 0
       LegalChecks = []
+      KeptSettleCalls = []
       LegalShadow = 0 }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
@@ -349,9 +350,20 @@ let tests =
                       (call "interpret" false)
                       marked
                       { resolved None with
+                          // The first answer demoted someone and dropped a slip; the kept repair asked again and
+                          // demoted them again: asked counts both passes, what changed counts the kept one.
                           SettleCalls =
-                              Shared.markers "hostileasked" 2
-                              @ [ Shared.marker "hostiledemoted"; Shared.marker "questasked" ]
+                              [ Shared.marker "hostileasked"
+                                Shared.marker "hostiledemoted"
+                                Shared.marker "slipasked"
+                                Shared.marker "slipchanged"
+                                Shared.marker "hostileasked"
+                                Shared.marker "hostiledemoted"
+                                Shared.marker "questasked" ]
+                          KeptSettleCalls =
+                              [ Shared.marker "hostileasked"
+                                Shared.marker "hostiledemoted"
+                                Shared.marker "questasked" ]
                           LegalShadow = 3 }
                       None
                       3.0
@@ -374,7 +386,8 @@ let tests =
                     "hostiledemoted", 1.0
                     "questasked", 1.0
                     "questheld", 0.0
-                    "slipasked", 0.0
+                    "slipasked", 1.0
+                    "slipchanged", 0.0
                     "legalshadow", 3.0 ]
 
               for key, value in expected do

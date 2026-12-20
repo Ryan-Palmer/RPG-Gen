@@ -113,7 +113,7 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
 let absentGuard = "refuseAbsent"
 
 /// The named-target check's second run, on the attack question's answer (#180).
-let absentAfterAttackGuard = "refuseAbsentAfterAttack"
+let private absentAfterAttackGuard = "refuseAbsentAfterAttack"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
@@ -226,10 +226,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             let trace =
                 { Answer = answer
-                  Guards =
-                    guards
-                    @ [ verdict absentAfterAttackGuard answeredAttacks attacked
-                        verdict "checkObjects" actions checkedActions ] }
+                  Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ] }
 
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -362,9 +359,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
-                let trace =
-                    { Answer = raw
-                      Guards = guards @ [ verdict "checkObjects" actions checkedActions ] }
+                let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok(checkedActions, Some trace), Some call, objectCalls
