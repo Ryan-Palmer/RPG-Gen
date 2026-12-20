@@ -196,7 +196,9 @@ let private printNets (nets: NetMetrics.StoryNets) =
             (countText net.Changed)
 
     for shadow in nets.Shadows do
-        printfn "    shadow: %s before %s %s" shadow.Earlier shadow.Later (countText shadow.Count)
+        // The legality shadow judges each op in the world before the answer's ops (`Resolve.legalShadow`).
+        let approximate = if shadow.Later = "legality" then " (approximate)" else ""
+        printfn "    shadow: %s before %s %s%s" shadow.Earlier shadow.Later (countText shadow.Count) approximate
 
 /// The headline, the rejections and the failed rolls, then each section's line.
 let private printSummary (runId: string) (output: string) (runs: StoryRun list) =

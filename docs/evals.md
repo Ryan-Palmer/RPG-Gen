@@ -684,8 +684,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
 - The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`, `refuseMismatch`,
-  `refuseLacking`, `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`, `refuseAbsentAfterAttack`,
-  `checkObjects`) come from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
+  `refuseLacking`, `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`, `refuseAbsentAfterAttack`) come
+  from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
@@ -695,9 +695,13 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
   `refuseAbsent` before the `attack` question (`absentshadow`), and `denials` before the `legality` question
-  (`legalshadow`; judged in the world before the answer's ops, so close to what the question would see). Both count
-  the first answer and the repair, as `legalasked` does, while the `denials` row counts first answers only, so the
-  legality shadow can exceed the denials' firings.
+  (`legalshadow`, **approximate**: a rejected op keeps no world of its own, so it is judged in the world before the
+  answer's ops; `rescore` marks it so). `legalshadow` counts the kept answer only.
+- One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) and the legality
+  shadow are counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
+  counted, nor an op the repair proposed again counted twice. `Asked` still counts both passes' questions. `slip`
+  reads `slipchanged` (#259), so runs saved before it leave its `Fired` blank (`slipdropped` counted both passes).
+  The `objects` row (`objectrefused`) is the object check; it is not in the trace, since it needs the copier's call.
 
 A net is a candidate to cut when it seldom fires and, when it does, seldom changes the outcome; the cut itself still
 needs an ablation (DECISIONS, 20 Dec, #260): replay the saved raw answers (`Interpreted.Answer`, Resolver `FirstOps`)
