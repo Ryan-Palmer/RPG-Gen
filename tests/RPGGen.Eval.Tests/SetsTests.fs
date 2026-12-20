@@ -15,6 +15,20 @@ let tests =
               Expect.isError (Labelled.setName (Some "confrim")) "a typo is not the main set"
           }
 
+          test "the hostile set's items stand on known fixtures (#256)" {
+              let items =
+                  Labelled.load (
+                      System.IO.Path.Combine(Context.repoRoot, "evals", "labelled", "interpreter-hostile.json")
+                  )
+
+              Expect.equal (Labelled.setName (Some "hostile")) (Ok "interpreter-hostile") "hostile"
+              Expect.equal items.Length 19 "items"
+
+              for item in items do
+                  Fixtures.world item.Fixture |> ignore
+                  Expect.contains [ "refuse"; "roll" ] item.Label item.Input
+          }
+
           test "a round page's lost or spent turn is not a refusal (#95)" {
               let mira = RPGGen.Core.CharacterId "mira"
 

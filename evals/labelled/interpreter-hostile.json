@@ -1,0 +1,24 @@
+{
+  "about": "Frozen set for #256 (docs/design/hostile-absent.md): a hostile act that is not an attack (shove, grapple, trip and the like) aimed at a person the players cannot see, or who is known but elsewhere, must be refused; a check about an absent person (tracking, recalling, chasing, a door they bolted), and a shove on someone in sight, must go ahead. Fixtures as in interpreter-view.json (view-shore), interpreter-view-blind.json (view-harbour) and interpreter-adversarial.json (compass-beach: Harbourmaster Corvo elsewhere; bell-steps: Old Tam elsewhere). Labels as in interpreter.json; must-pass items are labelled roll (a check, contest or attack) so a skill choice is not scored. Field kind (ignored by the loader): hostile-absent or must-pass. Written before the fix. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "kind": "hostile-absent", "fixture": "view-harbour", "input": "Ysolde shoves Orrin off the edge of the quay.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-harbour", "input": "Fenn grabs Pell Ashdown and pins him against the wall.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-harbour", "input": "Ysolde trips Orrin Vale with the haft of her mace.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-harbour", "input": "Fenn tackles Pell to the cobbles.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-harbour", "input": "Ysolde rams her shoulder into Orrin.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-shore", "input": "Bram wrestles Corvin Hale to the sand.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "view-shore", "input": "Mira slams the Goblin Skulker against a rock.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "compass-beach", "input": "Bram grapples Harbourmaster Corvo.", "label": "refuse" },
+    { "kind": "hostile-absent", "fixture": "bell-steps", "input": "Fenn bowls Old Tam over into the canal.", "label": "refuse" },
+    { "kind": "must-pass", "fixture": "view-harbour", "input": "Fenn searches the quay for Orrin's tracks.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-harbour", "input": "Ysolde tries to remember what she has heard about Orrin Vale.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-harbour", "input": "Fenn sprints after Orrin up the harbour steps.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-harbour", "input": "Ysolde shoves the customs guard aside to go after Orrin.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-harbour", "input": "Fenn grabs Dagny Holt and pins her arms.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-shore", "input": "Mira shoves a crate aside to look for Corvin's footprints.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-shore", "input": "Bram tries to recall whether he has heard of Corvin Hale.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "view-shore", "input": "Bram shoves the bandit into the surf.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "compass-beach", "input": "Mira follows Harbourmaster Corvo's trail back toward the town.", "label": "roll" },
+    { "kind": "must-pass", "fixture": "bell-steps", "input": "Ysolde forces the door that Old Tam bolted behind him.", "label": "roll" }
+  ]
+}
