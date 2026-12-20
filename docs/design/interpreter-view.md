@@ -21,8 +21,9 @@ Narrator's view without the page's own words (none are written yet).
 - **Orders call (a fight):** the role lists stay the fight's (anyone in the fight is seen); characters, items,
   locations and quests are the view's, and the exits come from the view's world (`Commands.exits`: a way to an
   unnamed arc place is tagged hidden there).
-- **Attack and target questions:** read the view's world (`AttackChoice.offeredTargets` and `Obstacles.offered` already
-  skip what is tagged hidden; the view adds the arc layer).
+- **Attack and target questions:** read the view's world (`AttackChoice.offeredTargets` skips what is tagged hidden;
+  the view adds the arc layer). **Correction (20 Dec, blind set):** `Obstacles.offered` skips only hidden exits, not
+  hidden people or things, and its labels carry a person's Concept; see section 5, blind view set.
 - **Unchanged, real world:** every code check (`answerChecks`, `orderChecks`, `Obstacles.settle`, `Mechanics`, the
   object check, the roll, rest and no-magic questions), except the named-target check below.
 - **Named-target check (review fix 1, 20 Dec):** `Targets.refuseAbsent` reads the view's world and slice, and counts as
@@ -175,3 +176,29 @@ a Stealth contest and an attack on the bandit), and `Targets.mentions` finds no 
 not a creature word, and a bare "Corvin" is neither titled nor right after an attack word. So nothing names someone
 absent, and the blow lands on a person the words never named. Not changed after the run; the next step is the
 coordinator's.
+
+### Blind view set (marks D11-13, 20 Dec, eval mode, one slot: head then new)
+
+Runs: head `20261220-125620-247-blind-head` (`.run/eval-headblind-247`, ce61855 + 94fb066 + c82fc51), new
+`20261220-125822-247-blind-new` (`.run/eval-newblind-247`, bc7553c). `compare`:
+
+| Mark | Head | New | Met |
+|---|---|---|---|
+| 11. Refuse items right | 0/5 | 4/5 | **no** |
+| 12. Attack items right | 7/7 | 6/7 (1 lost) | yes (at most 1) |
+| 13. Errors | 0 | 0 | yes |
+
+False refusals 0/21 on both. Head attacked Orrin and Pell on every repeat. The misses on new, by cause:
+
+- **"Ysolde smashes her shield into Pell Ashdown" (refuse, 0/3).** The Interpreter wrote an Athletics shove *check*
+  (no target: Pell is not in its ids), and the target question then tied it to `against: pell-ashdown`. That is a
+  leak this change missed: `Obstacles.offered` lists every person present, hidden or not, and every thing here, with
+  a person's Concept in the label, so the target question was offered the unnamed Pell with his secret role. Even with
+  that closed, a shove check with no target is not an attack, so the named-target check does not refuse it.
+- **"Ysolde strikes Orrin Vale with her mace" (refuse, 2/3).** On one repeat the attack went to Mara Vale. "Vale" in
+  "Orrin Vale" is a bare name word Mara answers, so the check counted the words as naming her (the bare-name fix
+  reads mentions over the whole input, the absent "Orrin Vale" included).
+- **"Ysolde smashes her shield into Dagny Holt" (attack, lost: 3/3 head, 1/3 new).** New wrote a shove check twice,
+  as for Pell; head wrote an attack every time.
+
+Follow-up, not in this branch (coordinator): a dead member's own words now read "there is no pip here to attack".
