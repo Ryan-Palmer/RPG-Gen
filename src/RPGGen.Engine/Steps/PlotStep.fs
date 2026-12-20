@@ -66,7 +66,7 @@ type PlotStep =
         /// reason on their own to record a notebook.
         Looks: Event list
         /// Why a look was refused or failed, one line each (asked again at the next step, up to
-        /// PlayersView.lookAttempts, then Core builds it).
+        /// PlayersView.lookAttempts, then the plain look stays).
         LookProblems: string list
     }
 

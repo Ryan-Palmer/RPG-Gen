@@ -700,7 +700,8 @@ let lookTests =
               Expect.stringContains (List.head looks.Problems) "no look within the deadline" "said so"
           }
 
-          test "a look with a word of the secret role is refused; the plain look stays (#243)" {
+          test
+              "no word check: a look that shares a word with the role is kept; the role never reaches the prompt (#243)" {
               let secretLedger =
                   { spine with
                       Cast =
@@ -708,30 +709,23 @@ let lookTests =
                           |> List.map (fun entry ->
                               if entry.Name = "Salt Ledger" then
                                   { entry with
-                                      Role = "the smuggler's tally of bribes" }
+                                      Role = "the smuggler's tally of bribes, bound in cracked leather" }
                               else
                                   entry) }
 
               let fake = fakeWriter [ secretLedger ]
               let prompts = ConcurrentQueue<string>()
-
-              let answer (prompt: string) =
-                  if prompt.Contains "THE THING: Salt Ledger" then
-                      Ok "a tally book swollen with bribes"
-                  else
-                      Ok "a gaunt figure"
-
-              let calls = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts answer)
+              let look = "a thick ledger bound in cracked leather"
+              let calls = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok look))
               let pages = namingPages calls (openingFrom secretLedger)
               let result = step calls pages
-              let problem = result.LookProblems |> List.find (fun problem -> problem.Contains "Salt Ledger")
-              Expect.stringContains problem "bribes" "names the word"
+              Expect.isEmpty result.LookProblems "nothing refused"
               let after = Evolve.ofPages (recordedWithLooks result pages)
-              Expect.equal (thing after "Salt Ledger").Description "Salt Ledger" "the plain look stays"
-              Expect.equal (person after "Netta Crane").Visual "a gaunt figure" "Netta's is kept"
+              Expect.equal (thing after "Salt Ledger").Description look "kept: the shared words are what it looks like"
 
               for prompt in prompts do
-                  Expect.isFalse (prompt.Contains "smuggler") "the writer is never told the role"
+                  for secret in [ "smuggler"; "bribes"; "cracked leather" ] do
+                      Expect.isFalse (prompt.Contains secret) $"the writer is never told '{secret}'"
           }
 
           test

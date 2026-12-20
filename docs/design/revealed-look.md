@@ -13,8 +13,8 @@ a page named the person.
 
 ## 2. The design
 
-Structural: Core decides what gets a look and when, keeps or refuses each look, and builds one itself when the model
-keeps failing. The model writes only the look text, and is never told the role.
+Structural: Core decides what gets a look and when, and keeps or refuses each look. The model writes only the look
+text, and is never told the role.
 
 1. **When: once a page names it** (`PlayersView.plain`): what the arc made (`arcMade`), not `unrevealed` (a page's
    words named it, the party went there, or it is in the party's hands), still wearing its plain look, not dead or
@@ -26,15 +26,14 @@ keeps failing. The model writes only the look text, and is never told the role.
    from them. A new agent, `describer` (temperature 0.7), with its own instructions: what the eye sees, keep to the
    story's words, no thoughts, aims, secrets or history. Its schema is `{ Look: string }`.
 3. **Core keeps or refuses** (`PlayersView.lookWritten`): refused if blank, only its name or the plain look (either
-   would leave it plain and asked again forever), already written, or if it uses a word of its secret lines (the roles
-   and aims of the cast entries bound to it, and a person's Concept). The guard compares telling stems: words of five
-   letters or more, not a stopword ("their", "under"), cut by a short list of endings ("smuggled", "smuggler",
-   "smuggles" share "smuggl"; "lighthouse" never matches "light"). A stem the name or the pages' words hold is the
-   players' and allowed. It is a second line: the writer never sees the role, so it can only coincide.
-4. **Refusals, and Core's own look** (`PlayersView.lookJobs`): a refused or failed look is recorded as `LookRefused`
-   (it changes nothing in the world). Jobs are ordered by fewest refusals, then by the order made, and at most 4 are
-   asked a step, so a few that keep failing never hold the rest back. After 3 refusals Core builds the look itself, with
-   no call and outside the cap: the newest sentence of the pages that names it, which the players have read.
+   would leave it plain and asked again), or already written. **No word check** (20 Dec, coordinator, on the first live
+   check, §3): the protection is that the writer is never told the role, and the tests prove no secret reaches its
+   prompt. A word check could only catch coincidences; on the live check it refused 9 looks, all a place's appearance
+   words, and caught no leak.
+4. **Refusals and failures** (`PlayersView.lookJobs`): each is recorded as `LookRefused` (it changes nothing in the
+   world). The fewest refusals are asked first, then in the order made, at most 4 a step, so a few that keep failing
+   never hold the rest back. After 3 it is not asked again and keeps its plain look (20 Dec: Core's built look, the
+   naming sentence, was an action line or a picture's shot on the live check).
 5. **The event**: `LookWritten(target, visual, description)`, only in a page's `Arced`. A person's and a place's
    `Visual` becomes the look, and its `Description` too while that is still the plain one (a description a page wrote
    since stays). A thing's `Description` becomes the look. `Visual` stays frozen otherwise; this is its one exception,
@@ -95,6 +94,9 @@ Two faults, both on places:
 
 Minor: The Salted Eel's look carries the scene's props (a ledger in a puddle), not only the place.
 
+**Decided (coordinator, 20 Dec):** delete the word guard for every kind, and after 3 failures keep the plain look
+instead of building one. Both are in; a short rerun on the new build is due when the GPU is free.
+
 ## 4. What is not done
 - Sex and people as constrained fields on the cast entry (the review's choice over guessing them from the role): not
   done. It changes the arc writer's spine and detail schemas and so needs both cassettes re-recorded (GPU). With looks
@@ -110,16 +112,15 @@ Minor: The Salted Eel's look carries the scene's props (a ledger in a puddle), n
 
 ## 5. Tests
 
-- Core (`RevealedLookTests`): nothing is written before a page names it; the dead and destroyed are left out;
-  refusals send it to the back, more than four stuck never starve the rest, and after three Core builds the look from
-  the page's sentence; what the writer reads; the guard both ways (the role's words, other forms and the disguise's true
-  people refused; stopwords, read words, short words and "light" against "lighthouse" allowed); the event for a person,
-  a place and a thing; a page's description kept; the refusals (blank, only the name, the plain look, written, quest).
+- Core (`RevealedLookTests`): nothing is written before a page names it; the dead and destroyed are left out; refusals
+  send it to the back, more than four stuck never starve the rest, and after three it is not asked again and stays
+  plain; what the writer reads (no role); the event for a person, a place and a thing; a page's description kept; the
+  refusals (blank, only the name, the plain look, written, quest).
 - Engine (`ArcStepTests`, "revealed look step", fake writer): no look before a page names them, then looks for Netta and
   the ledger from the naming page's words, no secret in any prompt, the Narrator sees the look; a disguise and an aim
   never reach the prompt; a refusal is `LookRefused` and a look problem, not the plotter's, and the next step asks again;
   looks alone leave the notebook and the arc's events as without them; no looks after a round page; a writer past the
-  deadline is a refusal; a look with the ledger's role words is refused; a look from page 0's step is page 0's second
+  deadline is a refusal; a look sharing words with the ledger's role is kept, and the role never reaches the prompt; a look from page 0's step is page 0's second
   portrait, and a redraw of page 0 uses it.
 - Server (`PlayersViewTests`): once a page names her, the People tab shows the look, and the JSON holds neither the
   plain look nor the role.

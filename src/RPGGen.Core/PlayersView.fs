@@ -284,10 +284,10 @@ let private gone (world: World) (entity: EntityRef) =
 /// The most looks one plot step writes.
 let looksPerStep = 4
 
-/// How often the writer is asked for one look before Core builds it (`lookJobs`).
+/// How often the writer is asked for one look; after that its plain look stays (`lookJobs`).
 let lookAttempts = 3
 
-/// The writer's refusals so far for each entity (LookRefused).
+/// The refusals and failures so far for each entity (LookRefused).
 let private refusals (pages: Page list) =
     pages
     |> List.collect Evolve.pageEvents
@@ -345,112 +345,7 @@ let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk opti
           Name = name
           Words = words })
 
-/// The secret lines about an entity: the roles and aims of the cast entries bound to it, and a person's Concept (the
-/// arc writes the role there, #238).
-let private secretsOf (world: World) (entity: EntityRef) =
-    let cast =
-        world.Arc
-        |> Option.map _.Cast
-        |> Option.defaultValue []
-        |> List.filter (fun entry -> entry.Bound |> Option.exists (fun (bound, _) -> bound = entity))
-        |> List.collect (fun entry -> entry.Role :: Option.toList entry.Wants)
-
-    let concept =
-        match entity with
-        | EntityRef.Character id -> world.Characters.TryFind id |> Option.map _.Concept |> Option.toList
-        | _ -> []
-
-    cast @ concept
-
-/// Common words of five letters or more that say nothing of a role.
-let private stopwords =
-    set
-        [ "about"
-          "above"
-          "after"
-          "again"
-          "against"
-          "along"
-          "among"
-          "around"
-          "because"
-          "before"
-          "behind"
-          "below"
-          "beneath"
-          "beside"
-          "besides"
-          "between"
-          "beyond"
-          "could"
-          "every"
-          "their"
-          "theirs"
-          "there"
-          "these"
-          "those"
-          "through"
-          "under"
-          "until"
-          "where"
-          "which"
-          "while"
-          "whose"
-          "would"
-          "should"
-          "other"
-          "another"
-          "being"
-          "still"
-          "something"
-          "someone"
-          "within"
-          "without"
-          "toward"
-          "towards"
-          "himself"
-          "herself"
-          "itself"
-          "themselves"
-          "never"
-          "always"
-          "often"
-          "since"
-          "though"
-          "although" ]
-
-/// A word's stem, for comparing forms of one word: the first of these endings is cut while four letters stay
-/// ("smuggled", "smuggler" and "smuggling" are all "smuggl"; "forge" and "forges" are "forg"; "lighthouse" is never
-/// "light").
-let private stem (word: string) =
-    [ "ings"; "ing"; "ers"; "er"; "ed"; "es"; "s"; "ly"; "e" ]
-    |> List.tryFind (fun ending -> word.EndsWith ending && word.Length - ending.Length >= 4)
-    |> Option.map (fun ending -> word.Substring(0, word.Length - ending.Length))
-    |> Option.defaultValue word
-
-/// The stems of a text's words that may tell something: five letters or more, not a stopword.
-let private telling (text: string) =
-    Cues.words text
-    |> Set.filter (fun word -> word.Length >= 5 && not (stopwords.Contains word))
-    |> Set.map stem
-
-/// The words of the secret lines a look may not use (#243): the telling stems they share with the look, unless the
-/// players have read them (`known`: the name and the pages' words).
-let private leaks (secrets: string list) (known: string list) (look: string) : string list =
-    let knownStems = known |> List.map telling |> Set.unionMany
-    let secretStems = secrets |> List.map telling |> Set.unionMany
-
-    Cues.words look
-    |> Set.filter (fun word ->
-        let stemmed = stem word
-
-        word.Length >= 5
-        && not (stopwords.Contains word)
-        && secretStems.Contains stemmed
-        && not (knownStems.Contains stemmed))
-    |> Set.toList
-
-/// The event that gives `entity` the look `look`, already checked to say no secret. A person's or a place's `Visual`
+/// The event that gives `entity` the look `look`. A person's or a place's `Visual`
 /// becomes the look, and its `Description` too while that is still the plain one (a page that described it since keeps
 /// its words); a thing's `Description` becomes the look.
 let private givesLook (world: World) (entity: EntityRef) (look: string) =
@@ -463,8 +358,10 @@ let private givesLook (world: World) (entity: EntityRef) (look: string) =
         LookWritten(entity, look, (if location.Description = location.Name then look else location.Description))
     | _ -> LookWritten(entity, look, look)
 
-/// The event that gives `entity` the look `look` (#243), or why not: blank, only its name or the plain look, it no
-/// longer wears its plain look, or the look uses a word of its secret role (`leaks`).
+/// The event that gives `entity` the look `look` (#243), or why not: blank, only its name or the plain look (either
+/// would leave it plain and asked again), or it no longer wears its plain look. No word check: the writer is never told
+/// the role (`lookAsk`), which is what keeps it out; a word check could only catch coincidences, and on the first live
+/// check refused only a place's appearance words (docs/design/revealed-look.md §3).
 let lookWritten (pages: Page list) (world: World) (entity: EntityRef) (look: string) : Result<Event, string> =
     let look = look.Trim()
 
@@ -475,43 +372,15 @@ let lookWritten (pages: Page list) (world: World) (entity: EntityRef) (look: str
         Error "the look is only its name or the plain look"
     | Some _ when not (wearsPlain world entity) -> Error "it has a look already"
     | Some _ when entity.IsQuest -> Error "a quest has no look"
-    | Some ask ->
-        match leaks (secretsOf world entity) (ask.Name :: ask.Words) look with
-        | [] -> Ok(givesLook world entity look)
-        | words -> Error $"""the look uses its secret role's words: {String.concat ", " words}"""
+    | Some _ -> Ok(givesLook world entity look)
 
-/// What the plot step does for one entity that needs its look (`plain`): ask the writer, or, after `lookAttempts`
-/// refusals, give it the look Core builds: the newest sentence of the pages that names it, which the players have read.
-type LookJob =
-    | Ask of entity: EntityRef * ask: LookAsk
-    | Built of Event
-
-let private sentences (text: string) =
-    Regex.Split(text, @"(?<=[.!?])\s+") |> Array.map _.Trim() |> Array.filter ((<>) "") |> Array.toList
-
-/// The look jobs after the last of `pages` (#243): Core's own look for everything refused `lookAttempts` times (no call,
-/// so no cap), then at most `looksPerStep` asks, in `plain`'s order.
-let lookJobs (pages: Page list) (world: World) : LookJob list =
+/// The looks to ask for after the last of `pages` (#243): `plain`'s entities refused fewer than `lookAttempts` times,
+/// at most `looksPerStep`, each with what the writer may read. One refused that often keeps its plain look: it is not
+/// asked again.
+let lookJobs (pages: Page list) (world: World) : (EntityRef * LookAsk) list =
     let refused = refusals pages
 
-    let spent, asked =
-        plain pages world
-        |> List.partition (fun entity -> (refused.TryFind entity |> Option.defaultValue 0) >= lookAttempts)
-
-    let built =
-        spent
-        |> List.choose (fun entity ->
-            lookAsk pages world entity
-            |> Option.bind (fun ask ->
-                ask.Words
-                |> List.collect sentences
-                |> List.filter (named ask.Name)
-                |> List.tryLast
-                |> Option.map (fun sentence -> Built(givesLook world entity sentence))))
-
-    let asks =
-        asked
-        |> List.truncate looksPerStep
-        |> List.choose (fun entity -> lookAsk pages world entity |> Option.map (fun ask -> Ask(entity, ask)))
-
-    built @ asks
+    plain pages world
+    |> List.filter (fun entity -> (refused.TryFind entity |> Option.defaultValue 0) < lookAttempts)
+    |> List.truncate looksPerStep
+    |> List.choose (fun entity -> lookAsk pages world entity |> Option.map (fun ask -> entity, ask))
