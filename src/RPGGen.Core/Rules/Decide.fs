@@ -1164,7 +1164,7 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
-    match ctx.Denials |> Option.map (fun denials -> Promises.duplicates denials accepted) with
+    match ctx.Denials |> Option.map (fun _ -> Promises.duplicates accepted) with
     | Some(_ :: _ as again) -> fst (applyPass ctx world ops (Map.ofList again))
     | _ -> applied
 

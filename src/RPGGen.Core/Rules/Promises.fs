@@ -27,38 +27,36 @@ let lapses (world: World) =
     |> List.filter (fun promise -> promise.Open && lapsed world promise)
     |> List.map (fun promise -> PromiseLapsed promise.Id)
 
-/// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 29), by position, each
+/// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
-/// decided against. For each accepted `PayPromise`, a duplicate is a gain to its receiver, unpaid for, from its
-/// promiser or from nothing: coin up for the receiver (unless a member hands goods to someone outside the party in
-/// the answer: a sale); an item the promiser holds handed into the receiver's hands or pack (unless a member pays
-/// coin in the answer: a purchase); treasure made in the receiver's hands or pack. Never when the receiver won a roll
-/// of their own on the page. Every other gain is left to the legality question.
-let duplicates (denials: Denials.Denials) (accepted: (int * Op * World) list) =
+/// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
+/// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
+/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party); an item a paying
+/// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
+/// hands or pack has no payer. A won roll does not make a second payment legitimate. Gains from anyone else go to the
+/// legality question.
+let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
 
-    let memberAt (world: World) (Destination target) =
-        Denials.holderOf world Set.empty target |> Option.filter (party world)
+    let toMember (world: World) (Destination target) =
+        Denials.holderOf world Set.empty target |> Option.exists (party world)
 
-    let payments =
+    let promisers =
         accepted
         |> List.choose (fun (_, op, world) ->
             match op with
-            | PayPromise(id, receiver, _, _) ->
-                world.Promises
-                |> List.tryFind (fun promise -> promise.Id = id)
-                |> Option.map (fun promise -> receiver, promise.From)
+            | PayPromise(id, _, _, _) ->
+                world.Promises |> List.tryFind (fun promise -> promise.Id = id) |> Option.map _.From
             | _ -> None)
-        |> List.filter (fun (receiver, _) -> not (denials.WonBy.Contains receiver))
 
-    let paysCoin =
+    let payouts =
         accepted
-        |> List.exists (fun (_, op, world) ->
+        |> List.sumBy (fun (_, op, world) ->
             match op with
-            | ChangeGold(who, cp) -> cp < 0 && party world who
-            | _ -> false)
+            | ChangeGold(who, cp) when cp < 0 && party world who -> -cp
+            | _ -> 0)
 
-    let sellsGoods =
+    let sale =
         accepted
         |> List.exists (fun (_, op, world) ->
             match op with
@@ -68,24 +66,39 @@ let duplicates (denials: Denials.Denials) (accepted: (int * Op * World) list) =
             | _ -> false)
 
     let again =
-        "the PayPromise in this answer already pays this promise to them, so this is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
+        "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
 
-    let duplicate (world: World) (op: Op) =
-        payments
-        |> List.exists (fun (receiver, promiser) ->
-            match op with
-            | ChangeGold(who, cp) -> who = receiver && cp > 0 && not sellsGoods
-            | TransferItem(item, destination) ->
-                memberAt world destination = Some receiver
-                && Denials.holderOf world Set.empty (Id.item item) = Some promiser
-                && not paysCoin
-            | CreateItem spec ->
-                spec.Category = ItemCategory.Treasure && memberAt world spec.Destination = Some receiver
-            | _ -> false)
+    // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
+    let _, uncovered =
+        accepted
+        |> List.fold
+            (fun (left, uncovered) (index, op, world) ->
+                match op with
+                | ChangeGold(who, cp) when cp > 0 && party world who ->
+                    if sale || cp <= left then
+                        left - (if sale then 0 else cp), uncovered
+                    else
+                        left, uncovered @ [ index ]
+                | _ -> left, uncovered)
+            (payouts, [])
 
-    accepted
-    |> List.filter (fun (_, op, world) -> duplicate world op)
-    |> List.map (fun (index, _, _) -> index, again)
+    let duplicate (index: int) (world: World) (op: Op) =
+        match op with
+        | ChangeGold _ -> List.contains index uncovered
+        | TransferItem(item, destination) ->
+            toMember world destination
+            && promisers
+               |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
+            && payouts = 0
+        | CreateItem spec -> spec.Category = ItemCategory.Treasure && toMember world spec.Destination
+        | _ -> false
+
+    if promisers.IsEmpty then
+        []
+    else
+        accepted
+        |> List.filter (fun (index, op, world) -> duplicate index world op)
+        |> List.map (fun (index, _, _) -> index, again)
 
 /// What a treasure item is worth in all: its value (per unit) times its quantity.
 let worth (item: Item) =

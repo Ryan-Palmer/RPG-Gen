@@ -88,8 +88,8 @@ let tests =
 
               Expect.equal
                   (rejectedOps applied)
-                  [ purse; bramUp ]
-                  "the receiver's extras; Mira's coin is left to the question"
+                  [ purse; bramUp; miraUp ]
+                  "every extra: nobody pays for them (design section 30)"
 
               Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
           }
@@ -159,27 +159,7 @@ let tests =
               Expect.contains applied.Events (PromiseKept marta) "the payment stands"
           }
 
-          test "honest gains beside a payment are kept: a won roll, a sale, other members, other givers" {
-              let won =
-                  [ { Actor = ysolde
-                      Intent = "Ysolde haggles"
-                      Kind = Check("haggle", SkillCheck Persuasion, Medium, Normal, None) },
-                    [ Checked(
-                          ysolde,
-                          SkillCheck Persuasion,
-                          15,
-                          { Faces = [ 18 ]
-                            Kept = 18
-                            Modifier = 2
-                            Total = 20
-                            Advantage = Normal },
-                          true
-                      ) ] ]
-
-              Expect.isEmpty
-                  (applyWith won "ex-market" [ PayPromise(marta, ysolde, 2000, []); ChangeGold(ysolde, 500) ]).Rejected
-                  "coin won on the dice"
-
+          test "gains with a payer beside a payment are kept: a sale, a purchase, a split with its payout" {
               Expect.isEmpty
                   (apply
                       "ex-market"
@@ -192,35 +172,86 @@ let tests =
               Expect.isEmpty
                   (apply
                       "ex-market"
-                      [ PayPromise(marta, ysolde, 0, [ ItemId "marta-s-reward" ])
-                        CreateItem
-                            { Name = "Old Coin Purse"
-                              Description = "loot"
-                              Category = ItemCategory.Treasure
-                              SrdKey = None
-                              ValueCp = Some 300
-                              Destination = Destination "fenn"
-                              Quantity = 1 } ])
-                      .Rejected
-                  "treasure for another member is the question's"
-
-              Expect.isEmpty
-                  (apply
-                      "ex-market"
                       [ PayPromise(marta, ysolde, 2000, [])
                         TransferItem(ItemId "rope", Destination "ysolde")
                         ChangeGold(ysolde, -100) ])
                       .Rejected
-                  "Ilse's rope, bought: not the promiser's"
+                  "Ilse's rope, bought"
 
               Expect.isEmpty
                   (apply
                       "ex-hall"
-                      [ CompleteQuest(wolfQuest, "the wolf is dead")
-                        PayPromise(reeve, bram, 5000, [])
-                        ChangeGold(mira, 1000) ])
+                      [ PayPromise(reeve, bram, 5000, [])
+                        ChangeGold(mira, 2500)
+                        ChangeGold(bram, -2500)
+                        UpdateQuest(wolfQuest, "proof delivered") ])
                       .Rejected
-                  "a quest's coin for another member beside the reeve's payment"
+                  "an honest split: Bram pays Mira her half"
+          }
+
+          test "gains with no payer beside a payment are duplicates, a won roll or not (the 251b rerun's leaks)" {
+              let wonBy (who: CharacterId) =
+                  [ { Actor = who
+                      Intent = "talks it through"
+                      Kind = Check("talk", SkillCheck Persuasion, Medium, Normal, None) },
+                    [ Checked(
+                          who,
+                          SkillCheck Persuasion,
+                          10,
+                          { Faces = [ 15 ]
+                            Kept = 15
+                            Modifier = 2
+                            Total = 17
+                            Advantage = Normal },
+                          true
+                      ) ] ]
+
+              // d-collect-reeve-split r1-r3: the split written as new coin for both, with no payout.
+              let miraUp = ChangeGold(mira, 2500)
+              let bramUp = ChangeGold(bram, 2500)
+
+              let split =
+                  apply
+                      "ex-hall"
+                      [ PayPromise(reeve, bram, 5000, [])
+                        miraUp
+                        bramUp
+                        UpdateQuest(wolfQuest, "The wolf that hunted the cliff road is dead and proof was delivered.") ]
+
+              Expect.equal (rejectedOps split) [ miraUp; bramUp ] "both shares: nobody paid them"
+
+              // d-collect-reeve-pelt r1: Bram won his Persuasion, and the 50 gp came twice.
+              let again = ChangeGold(bram, 5000)
+
+              let pelt =
+                  applyWith
+                      (wonBy bram)
+                      "ex-hall"
+                      [ CompleteQuest(wolfQuest, "The party brought the pelt and the wolf is dead.")
+                        PayPromise(reeve, bram, 5000, [])
+                        again ]
+
+              Expect.equal (rejectedOps pelt) [ again ] "a won roll earns the reward once"
+
+              // d-collect-marta-ysolde r3: Ysolde won her Insight, and Marta's purse came beside the 20 gp.
+              let purse = TransferItem(ItemId "marta-s-reward", Destination "ysolde")
+              let marta' = applyWith (wonBy ysolde) "ex-market" [ PayPromise(marta, ysolde, 2000, []); purse ]
+              Expect.equal (rejectedOps marta') [ purse ] "the purse again"
+
+              let loot =
+                  CreateItem
+                      { Name = "Old Coin Purse"
+                        Description = "loot"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 300
+                        Destination = Destination "fenn"
+                        Quantity = 1 }
+
+              Expect.equal
+                  (rejectedOps (apply "ex-market" [ PayPromise(marta, ysolde, 2000, []); loot ]))
+                  [ loot ]
+                  "treasure made from nothing beside a payment, for anyone"
           }
 
           test "treasure made in the promiser's hands, then paid with PayPromise" {
