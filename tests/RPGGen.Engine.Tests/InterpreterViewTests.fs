@@ -249,6 +249,62 @@ let tests =
               Expect.contains ids (Id.character tam) "Old Tam, in plain sight"
           }
 
+          test "the object copier's schema offers no hidden person's id" {
+              Expect.stringContains
+                  (SideQuestions.copierSchema (Schema.Ids.ofWorld hidden))
+                  $"\"{Id.character lurker.Id}\""
+                  "the full ids offer the lurker"
+
+              let schema = SideQuestions.copierSchema (Schema.Ids.ofSeen (Interpret.view hidden pages).Seen)
+              Expect.isFalse (offers schema (Id.character lurker.Id)) "the view's ids do not"
+              Expect.isTrue (offers schema (Id.character mira)) "a party member is offered"
+          }
+
+          test "a foe tagged hidden who is in the fight stays a target" {
+              let fighting = fight hidden
+              let view = Interpret.view fighting pages
+
+              Expect.isNone
+                  (Targets.refusal view.Seen.World view.Slice "Mira attacks the Grey Lurker." lurker.Id)
+                  "the lurker is fighting: here"
+
+              let order =
+                  [ { Actor = mira
+                      Intent = "Mira attacks"
+                      Kind = Attack(lurker.Id, None) } ]
+
+              let checkedOrders = Interpret.orderChecks fighting view "Mira attacks the Grey Lurker." order
+              Expect.isFalse checkedOrders.Head.Kind.IsImpossible $"kept: %A{checkedOrders}"
+          }
+
+          test "a word of a place's name is no bare name: Vale Road does not name the absent Orrin Vale" {
+              let orrin =
+                  { oldTam with
+                      Id = CharacterId "orrin-vale"
+                      Name = "Orrin Vale"
+                      Tags = Set [ "hidden" ] }
+
+              let road =
+                  { world.Locations[here] with
+                      Id = LocationId "vale-road"
+                      Name = "Vale Road"
+                      Exits = [] }
+
+              let scene = Evolve.fold hidden [ CharacterCreated orrin; LocationCreated road ]
+              let view = Interpret.view scene pages
+
+              let onTam =
+                  [ { Actor = mira
+                      Intent = "Mira stabs"
+                      Kind = Attack(tam, None) } ]
+
+              let checkedActions = Interpret.answerChecks scene view "Mira stabs the man who came up Vale Road." onTam
+              Expect.isFalse checkedActions.Head.Kind.IsImpossible $"kept: %A{checkedActions}"
+
+              let named = Interpret.answerChecks scene view "Mira stabs Orrin, who came up Vale Road." onTam
+              Expect.isTrue named.Head.Kind.IsImpossible "Orrin, bare, is still absent"
+          }
+
           // #255 (a tag-hidden person's name in free text is not filtered) is left open: a line that names the lurker
           // may still reach the slice, but the words cannot resolve to him, since his id is in no enum.
           test "a line of lore that names a hidden person gives the Interpreter no way to name him (#255)" {

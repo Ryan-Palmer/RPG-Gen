@@ -140,7 +140,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
             span.Tag("rpggen.dcchanged", dcChanged)
-            let! checkedActions, objectCalls = checkObjects engine world input actions ct
+
+            let! checkedActions, objectCalls =
+                checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
@@ -242,7 +245,9 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 span.Fail error
                 return Error error, Some call, []
             | Ok actions ->
-                let! checkedActions, objectCalls = checkObjects engine world input actions ct
+                let! checkedActions, objectCalls =
+                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok checkedActions, Some call, objectCalls
     }

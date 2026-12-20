@@ -243,11 +243,19 @@ let private properMentions (world: World) (text: string) (words: Token array) =
 
 /// A word of a known person's name, as the name writes it (Cues.namingWords: "Corvin" or "Hale" for Corvin Hale, not
 /// "Old" for Old Tam), wherever it stands (#247): "sneaks up on Corvin" names Corvin though it is neither titled nor
-/// after an attack word.
+/// after an attack word. A word that is also a word of a known place's or thing's name is not one ("Vale" in "Vale
+/// Road"), as `properMentions` leaves a place or a thing out.
 let private nameMentions (world: World) (voice: string) =
+    let placesAndThings =
+        [ for location in world.Locations.Values -> location.Name
+          for item in world.Items.Values -> item.Name ]
+        |> List.map Cues.words
+        |> Set.unionMany
+
     world.Characters.Values
     |> Seq.collect (fun character -> Cues.namingWords character.Name)
     |> Seq.distinct
+    |> Seq.filter (fun word -> not (placesAndThings.Contains(word.ToLowerInvariant())))
     |> Seq.collect (fun word ->
         Regex.Matches(voice, Cues.boundedPattern "A-Za-z0-9" word)
         |> Seq.map (fun found ->

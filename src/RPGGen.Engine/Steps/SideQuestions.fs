@@ -200,10 +200,21 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
         return answers, asked |> List.collect snd
     }
 
+/// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's
+/// id is an enum value).
+let copierSchema (ids: Schema.Ids) = Schema.forType<CopiedObjects> ids
+
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
-/// actions and the calls (the copier, then the owner questions).
-let checkObjects (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+/// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name.
+let checkObjects
+    (engine: Engine)
+    (world: World)
+    (ids: Schema.Ids)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
     task {
         let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
@@ -213,7 +224,7 @@ let checkObjects (engine: Engine) (world: World) (input: string) (actions: Plann
             else
                 task {
                     use copySpan = Telemetry.span "objects"
-                    let schema = Schema.forType<CopiedObjects>(Schema.Ids.ofWorld world)
+                    let schema = copierSchema ids
 
                     let! copyResult, _, copyCall =
                         Llm.runJson<CopiedObjects>
