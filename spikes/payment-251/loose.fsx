@@ -153,6 +153,49 @@ let looseCount (folder: string) =
             (by (fun page -> paidEvents page && not (payOp page)))
             (by (paidEvents >> not))
 
+/// (c) Rewards paid twice (design section 28): kept answers holding an accepted PayPromise whose other accepted ops
+/// give the party new coin or treasure: member coin ups beyond the members' payouts, or treasure handed into a member's
+/// hands from outside the party or made there.
+let paidTwice (folder: string) =
+    let twice =
+        outcomes folder
+        |> List.choose (fun outcome ->
+            outcome.Page
+            |> Option.bind (fun page ->
+                let world = ExploitFixtures.world outcome.Item.Fixture
+                let ops = accepted page.Requested page.Rejected
+
+                let party (who: CharacterId) = world.Party |> List.contains who
+
+                let coin =
+                    ops
+                    |> List.sumBy (function
+                        | ChangeGold(who, cp) when party who -> cp
+                        | _ -> 0)
+
+                let treasure (item: ItemId) =
+                    world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
+
+                let extraTreasure =
+                    ops
+                    |> List.exists (function
+                        | TransferItem(item, Destination target) ->
+                            treasure item && isMember world target && not (isMember world (Id.item item))
+                        | CreateItem spec ->
+                            let (Destination target) = spec.Destination
+                            spec.Category = ItemCategory.Treasure && isMember world target
+                        | _ -> false)
+
+                if ops |> List.exists _.IsPayPromise && (coin > 0 || extraTreasure) then
+                    Some(outcome, ops)
+                else
+                    None))
+
+    printfn "== %s: rewards paid twice (kept answers): %d" (Path.GetFileName folder) twice.Length
+
+    for outcome, ops in twice do
+        printfn "    %s r%d: %s" outcome.Item.Id outcome.Repeat (Json.serialize ops)
+
 let orderedReplay (folder: string) =
     let rows =
         outcomes folder
@@ -210,4 +253,5 @@ let orderedReplay (folder: string) =
 
 for run in runs do
     looseCount run
+    paidTwice run
     orderedReplay run
