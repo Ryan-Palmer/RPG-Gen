@@ -151,6 +151,9 @@ let words (world: World) (event: Event) : string =
     | BeatReached _
     | BeatGone _
     | CastBound _
+    // A look written for what the arc made (#243) names it, maybe before any page has: the arc's line.
+    | LookWritten _
+    | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
     | ArcRevised _ -> "the DM looks over the arc"
     | FightBegan combat ->

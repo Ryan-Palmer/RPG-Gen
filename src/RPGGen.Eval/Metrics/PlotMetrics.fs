@@ -627,6 +627,10 @@ type ArcMarks =
         ArcLeaks: int list
         /// 1 when the book closed.
         Closed: int
+        /// Looks written for what the arc made (#243: `LookWritten` on the pages' `Arced`, Core's own looks included),
+        /// and the writer's answers refused or failed (`LookRefused`). 0 in runs built before #243.
+        LooksWritten: int
+        LooksRefused: int
     }
 
 let private revisionName (cause: Revision) =
@@ -648,6 +652,12 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
     let isTurn (page: Page) = page.Number > 0 && page.Round.IsNone
 
     let count (wanted: Event -> bool) = arcEvents |> List.filter wanted |> List.length
+
+    let looks (wanted: Event -> bool) =
+        pages
+        |> List.collect (fun page -> page.Arced |> Option.defaultValue [])
+        |> List.filter wanted
+        |> List.length
 
     // The turn pages played by each page.
     let turnsBy =
@@ -789,4 +799,6 @@ let arcMarks (pages: Page list) (_worlds: World list) : ArcMarks =
       SafePages = indexed |> List.filter (fun (page, world) -> isTurn page && StoryArc.isSafe world) |> List.length
       ArcLeakPages = leakPages.Length
       ArcLeaks = leakPages
-      Closed = if final |> Option.exists _.Closed.IsSome then 1 else 0 }
+      Closed = if final |> Option.exists _.Closed.IsSome then 1 else 0
+      LooksWritten = looks _.IsLookWritten
+      LooksRefused = looks _.IsLookRefused }

@@ -4,6 +4,7 @@
 /// DM's arc made (#211) that no page has named yet.
 module RPGGen.Core.PlayersView
 
+open System
 open System.Text.RegularExpressions
 
 /// The entity an event creates, with its name.
@@ -256,3 +257,130 @@ let private hiddenNames (seen: Seen) =
 
 /// Whether `text` names something a players'-view prompt may not show (a quest note, a fact, a line of lore).
 let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun name -> named name text)
+
+// ---------- The revealed look (#243, docs/design/revealed-look.md) ----------
+
+/// How an arc-made person looks until their look is written (#238): nothing of their secret role.
+let publicLook = "an ordinary-looking person in everyday clothes"
+
+/// Does the arc-made entity still wear the plain look it was made with (ArcStep's creation, #238): a person's `Visual`
+/// is `publicLook`, a place's `Visual` its name, a thing's `Description` its name.
+let private wearsPlain (world: World) (entity: EntityRef) =
+    match entity with
+    | EntityRef.Character id ->
+        world.Characters.TryFind id |> Option.exists (fun character -> character.Visual = publicLook)
+    | EntityRef.Location id ->
+        world.Locations.TryFind id |> Option.exists (fun location -> location.Visual = location.Name)
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.exists (fun item -> item.Description = item.Name)
+    | EntityRef.Quest _ -> false
+
+/// Gone from the story: a person dead, a thing destroyed. Nobody needs their look.
+let private gone (world: World) (entity: EntityRef) =
+    match entity with
+    | EntityRef.Character id -> world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead)
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.exists (fun item -> item.Tags.Contains "destroyed")
+    | _ -> false
+
+/// The most looks one plot step writes.
+let looksPerStep = 4
+
+/// How often the writer is asked for one look; after that its plain look stays (`lookJobs`).
+let lookAttempts = 3
+
+/// The refusals and failures so far for each entity (LookRefused).
+let private refusals (pages: Page list) =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.choose (fun event ->
+        match event with
+        | LookRefused(target, _) -> Some target
+        | _ -> None)
+    |> List.countBy id
+    |> Map.ofList
+
+/// What needs its look written (#243): what the arc made that still wears its plain look and that a page has named
+/// (not `unrevealed`: what #243 asks, and the look then has the page's words to keep to), not dead or destroyed. The
+/// fewest refusals first, then in the order made, so a few that keep failing never hold the rest back.
+let plain (pages: Page list) (world: World) : EntityRef list =
+    let unknown = unrevealed pages "" world
+    let refused = refusals pages
+
+    arcMade pages
+    |> List.map fst
+    |> List.distinct
+    |> List.filter (fun entity -> wearsPlain world entity && not (gone world entity) && not (unknown.Contains entity))
+    |> List.sortBy (fun entity -> refused.TryFind entity |> Option.defaultValue 0)
+
+/// The page words kept for a look: the newest pages that name it.
+let lookPages = 2
+
+/// What the look writer may read about an arc-made entity (#243): only what the players have read. Its kind, its name,
+/// and the words of the newest `lookPages` pages that name it. Never its role: the writer cannot leak what it is never
+/// told, and nothing is guessed from it.
+type LookAsk =
+    { Kind: CastKind
+      Name: string
+      Words: string list }
+
+let private kindAndName (world: World) (entity: EntityRef) =
+    match entity with
+    | EntityRef.Character id -> world.Characters.TryFind id |> Option.map (fun character -> CastPerson, character.Name)
+    | EntityRef.Location id -> world.Locations.TryFind id |> Option.map (fun location -> CastPlace, location.Name)
+    | EntityRef.Item id -> world.Items.TryFind id |> Option.map (fun item -> CastThing, item.Name)
+    | EntityRef.Quest _ -> None
+
+/// The look writer's `LookAsk` for an entity, None if it is not in the world.
+let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk option =
+    kindAndName world entity
+    |> Option.map (fun (kind, name) ->
+        let words =
+            pages
+            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
+            |> List.filter (String.IsNullOrWhiteSpace >> not)
+            |> List.rev
+            |> List.truncate lookPages
+            |> List.rev
+
+        { Kind = kind
+          Name = name
+          Words = words })
+
+/// The event that gives `entity` the look `look`. A person's or a place's `Visual`
+/// becomes the look, and its `Description` too while that is still the plain one (a page that described it since keeps
+/// its words); a thing's `Description` becomes the look.
+let private givesLook (world: World) (entity: EntityRef) (look: string) =
+    match entity with
+    | EntityRef.Character id ->
+        let description = world.Characters[id].Description
+        LookWritten(entity, look, (if description = publicLook then look else description))
+    | EntityRef.Location id ->
+        let location = world.Locations[id]
+        LookWritten(entity, look, (if location.Description = location.Name then look else location.Description))
+    | _ -> LookWritten(entity, look, look)
+
+/// The event that gives `entity` the look `look` (#243), or why not: blank, only its name or the plain look (either
+/// would leave it plain and asked again), or it no longer wears its plain look. No word check: the writer is never told
+/// the role (`lookAsk`), which is what keeps it out; a word check could only catch coincidences, and on the first live
+/// check refused only a place's appearance words (docs/design/revealed-look.md §3).
+let lookWritten (pages: Page list) (world: World) (entity: EntityRef) (look: string) : Result<Event, string> =
+    let look = look.Trim()
+
+    match lookAsk pages world entity with
+    | None -> Error "it is not in the world"
+    | Some _ when look = "" -> Error "the look is blank"
+    | Some ask when String.Equals(look.TrimEnd('.'), ask.Name, StringComparison.OrdinalIgnoreCase) || look = publicLook ->
+        Error "the look is only its name or the plain look"
+    | Some _ when not (wearsPlain world entity) -> Error "it has a look already"
+    | Some _ when entity.IsQuest -> Error "a quest has no look"
+    | Some _ -> Ok(givesLook world entity look)
+
+/// The looks to ask for after the last of `pages` (#243): `plain`'s entities refused fewer than `lookAttempts` times,
+/// at most `looksPerStep`, each with what the writer may read. One refused that often keeps its plain look: it is not
+/// asked again.
+let lookJobs (pages: Page list) (world: World) : (EntityRef * LookAsk) list =
+    let refused = refusals pages
+
+    plain pages world
+    |> List.filter (fun entity -> (refused.TryFind entity |> Option.defaultValue 0) < lookAttempts)
+    |> List.truncate looksPerStep
+    |> List.choose (fun entity -> lookAsk pages world entity |> Option.map (fun ask -> entity, ask))

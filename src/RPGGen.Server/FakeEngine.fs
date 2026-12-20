@@ -376,4 +376,5 @@ let plotter: PlotStep.Plotter =
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene))
       // No arc in the fake engine's stories (#211): its pages are canned.
-      Arc = None }
+      Arc = None
+      Looks = None }

@@ -29,6 +29,8 @@ type Plotter =
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
         /// The story arc's writer (#211). None: the step moves no arc (fakes and tests that predate it).
         Arc: ArcStep.ArcWriter option
+        /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
+        Looks: LookStep.Writer option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -48,7 +50,8 @@ let plotter (engine: Engine) : Plotter =
                 let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
                 return result |> Result.mapError firstLine
             }
-      Arc = Some(ArcStep.writer engine) }
+      Arc = Some(ArcStep.writer engine)
+      Looks = Some(LookStep.writer engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -59,7 +62,16 @@ type PlotStep =
         Arc: Event list
         /// Why the plotter wrote nothing, when it was asked and failed (it is asked again after the next page).
         Problem: string option
+        /// The looks of this step (#243): LookWritten and LookRefused, recorded after the arc's events but never a
+        /// reason on their own to record a notebook.
+        Looks: Event list
+        /// Why a look was refused or failed, one line each (asked again at the next step, up to
+        /// PlayersView.lookAttempts, then the plain look stays).
+        LookProblems: string list
     }
+
+/// How long the looks of one step may take (#243): a few short calls, inside the caller's deadline (Plots.deadline).
+let private lookDeadline = TimeSpan.FromSeconds 45.0
 
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
 /// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
@@ -71,6 +83,8 @@ type PlotStep =
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
 ///    it is still recorded. So does one that is slow (#191): the plan call has its own `planDeadline`, and when that
 ///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
+/// 4. The looks of what the arc made and a page has named (#243, LookStep), after the plan, with their own deadline;
+///    never after a round page. They are recorded with the arc's events but are not themselves a notebook change.
 /// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
 /// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
@@ -83,7 +97,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             return
                 { Notebook = None
                   Arc = []
-                  Problem = None }
+                  Problem = None
+                  Looks = []
+                  LookProblems = [] }
         | Some last ->
             let before = (Evolve.ofPages pages).Notebook
 
@@ -281,10 +297,32 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems = arcProblems @ Option.toList reviseProblem @ Option.toList problem
 
+            // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
+            // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the
+            // notebook: a step that wrote looks and nothing else records no notebook of its own.
+            let! looks =
+                match calls.Looks with
+                | Some writer when last.Round.IsNone ->
+                    task {
+                        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                        limit.CancelAfter lookDeadline
+
+                        try
+                            return! LookStep.write writer pages limit.Token
+                        with error ->
+                            return
+                                ({ Events = []
+                                   Problems = [ $"the looks failed: {error.Message}" ] }
+                                : LookStep.Looks)
+                    }
+                | _ -> Threading.Tasks.Task.FromResult({ Events = []; Problems = [] }: LookStep.Looks)
+
             return
                 { Notebook = (if planned = before && arcEvents.IsEmpty then None else Some planned)
                   Arc = arcEvents
-                  Problem = if problems.IsEmpty then None else Some(String.concat "; " problems) }
+                  Problem = if problems.IsEmpty then None else Some(String.concat "; " problems)
+                  Looks = looks.Events
+                  LookProblems = looks.Problems }
     }
 
 /// How long the plotter may take to write its plan (#191): well inside the server's own deadline for the whole step

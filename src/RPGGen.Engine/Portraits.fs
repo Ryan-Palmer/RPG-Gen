@@ -1,4 +1,5 @@
-/// Portraits that change with the character (#44). A character's look is their frozen `Visual`, and once a page
+/// Portraits that change with the character (#44). A character's look is their frozen `Visual` (written once for what
+/// the DM's arc made, #243: LookWritten), and once a page
 /// has updated their description (UpdateDescription), "Now: " and that description. Each look gets its own portrait
 /// (same seed, new prompt): the first at portraits/<id>.png, later ones at portraits/<id>/<hash of the look>.png, so a
 /// file on disk is always the picture of the look it is named for (DECISIONS, 9 Dec). Pure: paths, never files.
@@ -37,14 +38,22 @@ type private Folded =
       Updated: Set<CharacterId>
       Looks: Map<CharacterId, Look list> } // newest first while folding
 
+/// A page's events in the two parts a picture sees apart (#243): its own and its asides' (the page's picture is drawn
+/// after them), then the DM's step after it (`Arced`, `Plotted`: after the picture). A look written in the DM's step is
+/// a new look even on the page that made its owner, so the portrait drawn for the page's picture is never taken for it.
+let private parts (page: Page) =
+    let own = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+    let all = Evolve.pageEvents page
+    [ own; all |> List.skip own.Length ]
+
 /// Every character's looks over the pages, oldest first: one for the page they appear on, and one more for each page
 /// whose events change how they are drawn. A level-up or a non-visual change to the sheet adds none.
 let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
-    let step (folded: Folded) (page: Page) =
-        let world = Evolve.fold folded.World (Evolve.pageEvents page)
+    let step (folded: Folded) (page: Page, events: Event list) =
+        let world = Evolve.fold folded.World events
 
         let updated =
-            Evolve.pageEvents page
+            events
             |> List.fold
                 (fun updated event ->
                     match event with
@@ -71,6 +80,7 @@ let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
 
     pages
     |> Seq.sortBy _.Number
+    |> Seq.collect (fun page -> parts page |> List.map (fun events -> page, events))
     |> Seq.fold
         step
         { World = Evolve.empty

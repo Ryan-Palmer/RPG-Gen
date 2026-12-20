@@ -36,7 +36,8 @@ type AttackProfile =
       DamageType: DamageType
       Ranged: bool }
 
-/// A character sheet. `Visual` is frozen at creation: it feeds every illustration prompt, so it never drifts.
+/// A character sheet. `Visual` is frozen at creation: it feeds every illustration prompt, so it never drifts. The one
+/// exception: what the DM's arc made gets its look written once, in place of its plain public look (#243, LookWritten).
 type Character =
     {
         Id: CharacterId
@@ -144,7 +145,7 @@ type Location =
     { Id: LocationId
       Name: string
       Description: string
-      Visual: string // frozen like a character's
+      Visual: string // frozen like a character's (and, like one, written once if the arc made it: LookWritten)
       Exits: Exit list
       Tags: Set<string> }
 

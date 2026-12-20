@@ -242,6 +242,61 @@ let tests =
                   "named"
           }
 
+          test "once named, the book shows the look written for what the arc made, never its role (#243)" {
+              let world = Fixture.story.World
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    Denials = None
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, made, rejected =
+                  Decide.applyOps
+                      context
+                      world
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Concept = "a corrupt customs official"
+                              Visual = PlayersView.publicLook
+                              Description = PlayersView.publicLook
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              Expect.isEmpty rejected "made"
+
+              let wenna =
+                  made
+                  |> List.pick (fun event ->
+                      match event with
+                      | CharacterCreated character -> Some character.Id
+                      | _ -> None)
+
+              let look = "a thin woman in a grey oilskin, ink on her fingers"
+              let last = List.last Fixture.story.Pages
+
+              let named =
+                  { Fixture.story with
+                      Pages =
+                          Fixture.story.Pages
+                          @ [ { last with
+                                  Number = last.Number + 1
+                                  Narration = "Wenna Saltgrave looks up from her desk."
+                                  Arced = Some(made @ [ LookWritten(EntityRef.Character wenna, look, look) ]) } ] }
+
+              let view = StoryView.ofStory named
+              let person = view.People |> List.find (fun person -> person.Name = "Wenna Saltgrave")
+              Expect.equal person.Visual look "the People tab draws her look"
+              Expect.equal person.Description look "and describes her by it"
+              let json = RPGGen.Engine.Json.serialize view
+              Expect.isFalse (json.Contains PlayersView.publicLook) "the plain look is gone"
+              Expect.isFalse (json.Contains "corrupt customs") "never the role"
+          }
+
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
               let world = Fixture.story.World
 
