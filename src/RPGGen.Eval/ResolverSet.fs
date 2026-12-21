@@ -63,7 +63,8 @@ let load (path: string) =
             Dice = [ for die in entry.GetProperty("dice").EnumerateArray() -> die.GetInt32() ]
             Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
 
-/// The labelled items from play (#229) of a `play` set; an item with no labels yet is not in it. None for other sets.
+/// The labelled items from play (#229) of a `play` set; an item with no labels yet, or with no actions (its rolls did
+/// not replay), is not in it. None for other sets.
 let playItems (directory: string) (set: string) =
     let half =
         match set with
@@ -74,7 +75,7 @@ let playItems (directory: string) (set: string) =
     half
     |> Option.map (fun half ->
         [ for item in PlayItems.items directory half do
-              if not item.labels.IsEmpty then
+              if not item.labels.IsEmpty && not item.actions.IsEmpty then
                   yield
                       { Fixture = item.fixture
                         Input = item.input

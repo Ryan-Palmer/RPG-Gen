@@ -214,20 +214,43 @@ let tests =
               Expect.stringContains third.Head "already committed" "known"
           }
 
-          test "a written item reads as a Resolver set, with the page's actions and d20 faces" {
-              let out = Capture.tempFolder "harvest-resolver"
+          test "a written item reads as a Resolver set when its rolls replay, and is Interpreter only when not" {
+              let actions =
+                  [ { Actor = mira
+                      Intent = "climb the cliff"
+                      Kind = Check("it may crumble", SkillCheck Athletics, Medium, Normal, None) } ]
 
-              let candidate: Harvest.Candidate =
-                  { Story = "tale-s1"
-                    Page = refusedPage 1
-                    Before = [ opening ]
-                    Reasons = [ "rejected" ] }
+              let rolls = (Mechanics.run (Rng.fixedRolls [ 7 ]) (Evolve.ofPages [ opening ]) actions).Rolls
 
-              Harvest.write out (Path.Combine(out, "none")) [ candidate ] |> ignore
-              let item = ResolverSet.load (Directory.GetFiles out |> Array.exactlyOne) |> List.exactlyOne
-              Expect.equal item.Actions (refusedPage 1).Actions "actions"
-              Expect.equal item.Dice [ 7; 12 ] "d20 faces"
+              let written (page: Page) =
+                  let out = Capture.tempFolder "harvest-resolver"
+
+                  let candidate: Harvest.Candidate =
+                      { Story = "tale-s1"
+                        Page = page
+                        Before = [ opening ]
+                        Reasons = [ "rejected" ] }
+
+                  let said = Harvest.write out (Path.Combine(out, "none")) [ candidate ]
+                  let path = Directory.GetFiles out |> Array.exactlyOne
+                  said.Head, ResolverSet.load path |> List.exactlyOne
+
+              let said, item =
+                  written
+                      { blank 1 "Mira climbs the cliff." [] with
+                          Actions = actions
+                          Rolls = rolls }
+
+              Expect.equal item.Actions actions "actions"
+              Expect.equal item.Dice [ 7 ] "d20 faces"
               Expect.isEmpty item.Labels "blank"
+              Expect.isFalse (said.Contains "Interpreter only") said
+
+              // A refused action beside a roll it cannot have made: rolling again does not give the page's rolls.
+              let said, item = written (refusedPage 1)
+              Expect.isEmpty item.Actions "no actions"
+              Expect.isEmpty item.Dice "no dice"
+              Expect.stringContains said "Interpreter only" "said"
           }
 
           test "the half and the id depend only on the words and what came before" {

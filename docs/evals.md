@@ -1790,9 +1790,12 @@ what happened on it. `label` and `labels` are blank. A file that is there, or an
 written over. Fight round pages are listed but not written (their items are the fight orders set's shape).
 
 **Committing an item** is a separate, deliberate step, because the repository is public: the file holds the story's text
-up to that page. Do not commit text from a person's own stories. Read the file, write `label` (Interpreter set) or
+up to that page. Whether a page from a person's own story is committed is that person's call. Read the file, write `label` (Interpreter set) or
 `labels` (Resolver set), copy it to `evals/labelled/play/`, and commit it on its own. It is frozen from then.
-`dice` holds the page's d20 faces only; damage dice are not saved on a page, so check a Resolver item that rolls damage.
+`actions` and `dice` (the d20 faces) are filled only when rolling the page's actions again with them gives the page's
+own rolls. A page saves no damage dice, so some do not: the write line says "Interpreter only", both are empty and the
+Resolver sets leave the item out. The pages before the item include the DM's notebook and arc, which the players never
+saw.
 
 **Tune and confirm.** Each item has `half`, `tune` or `confirm`, fixed when it is written. It comes from a hash of the
 player's words only, so the same words are never in both halves and no later item moves an earlier one. Run the labelled
