@@ -208,20 +208,30 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
+/// A word that says what someone is, not one about something else (#112): not someone's ("the dead man's cloak"), not
+/// part of a compound ("goblin-hide").
 let private sexWords =
-    Regex(@"\b(woman|man|girl|boy|female|male|lady)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
-/// FLUX draws anyway.
-let private kindWords =
     Regex(
-        @"\b(half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarven|dwarf|elven|elf|gnome|orc|goblin|kobold)\b",
+        @"\b(woman|man|girl|boy|female|male|lady)\b(?!['’-])",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The first match in the character's `Visual`, else in their `Concept`.
+/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
+/// FLUX draws anyway. "dwarven" and "elven" count only before a person: "a dwarven warhammer" says nothing of who
+/// holds it.
+let private kindWords =
+    Regex(
+        @"\b((half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarf|elf|gnome|orc|goblin|kobold)\b(?!['’-])"
+        + @"|(dwarven|elven)(?=\s+(woman|man|girl|boy|female|male|lady)\b))",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The first match in the character's `Visual`, else in their `Concept`. A look's update is not read: it says what
+/// happened to them, and often names others.
 let private firstIn (words: Regex) (character: Character) =
-    [ character.Visual; character.Concept ]
+    let visual = character.Visual.Split(Portraits.updateMark)[0]
+
+    [ visual; character.Concept ]
     |> List.tryPick (fun text ->
         let found = words.Match text
         if found.Success then Some(found.Value.ToLowerInvariant()) else None)
