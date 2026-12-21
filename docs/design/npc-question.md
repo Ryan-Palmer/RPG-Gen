@@ -189,3 +189,9 @@ the split of yes, no and unclear on every set; `asked` or `told` on each `gifts`
 
 **After the runs, if all pass:** `compass` and `skirmish` are recorded again in play mode, since the reader call adds
 requests.
+
+**Head arms (noted 21 Dec, before any run).** `src/RPGGen.Core`, `src/RPGGen.Engine` and the played exploit sets have not
+changed between #253's head build (70c27ee) and b81a7e80, so its saved eval-mode runs serve as heads: blind3 head-a
+`20261221-220906-253-b3-head`, scripted `20261221-214502-253-ex-head`, dev `20261221-202904-253-dev-head-b` and talk
+`20261221-202904-253-talk-head-a` (these two ran side by side, so dev and talk new do too). Only blind3 head-b is new. No
+mark moves.
