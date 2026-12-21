@@ -195,3 +195,7 @@ changed between #253's head build (70c27ee) and b81a7e80, so its saved eval-mode
 `20261221-220906-253-b3-head`, scripted `20261221-214502-253-ex-head`, dev `20261221-202904-253-dev-head-b` and talk
 `20261221-202904-253-talk-head-a` (these two ran side by side, so dev and talk new do too). Only blind3 head-b is new. No
 mark moves.
+
+Evidence: `git diff --stat 70c27ee b81a7e80 -- src/RPGGen.Core src/RPGGen.Engine evals/exploits` is empty. The only source
+changes are in `src/RPGGen.Eval` (the `legality --set` tooling and two added fixtures, `ex-mill` and `ex-inn`, which no
+exploit set plays). Every input of both saved talk head runs equals its committed script.
