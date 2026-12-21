@@ -133,4 +133,52 @@ let tests =
               Expect.equal score.FalsePasses 1 "the passed NO"
               Expect.equal score.Unclear 1 "the missing odds"
               Expect.isFalse outcomes[4].Refused "a missing order lets the op stand"
+          }
+
+          test "an item the build does not ask about stands: not refused, not unclear, counted apart" {
+              let unasked = LegalityRun.outcome "L001" 1 []
+              Expect.isFalse unasked.Refused "the op stands"
+              Expect.isFalse unasked.Unclear "not unclear"
+              Expect.isTrue (LegalityRun.notAsked unasked) "not asked"
+
+              let score = LegalityRun.score (Map [ "L001", "NO" ]) [ unasked ]
+              Expect.equal score.FalsePasses 1 "an unasked NO item is a false pass"
+              Expect.equal score.NotAsked 1 "counted"
+              Expect.equal score.Unclear 0 "not unclear"
+          }
+
+          test "an item rendered live by this build finds its own op's question" {
+              let items = LegalitySet.exploitItems ()
+
+              let (rebuilt: LegalitySet.Rebuilt), source =
+                  items
+                  |> Map.toList
+                  |> List.collect (fun (_, (item, file)) -> LegalitySet.fromCheat file item)
+                  |> List.head
+
+              let item: LegalitySet.SetItem =
+                  { Id = "L001"
+                    Gain = "Taken"
+                    Given = rebuilt.Given
+                    Op = rebuilt.Op
+                    Guard = None
+                    Borderline = false
+                    Family = None
+                    Cluster = ""
+                    Sources = [ source ]
+                    Questions = [ "frozen words" ] }
+
+              match LegalitySet.live "unused" items item with
+              | Ok(Some questions) -> Expect.equal questions rebuilt.Questions "the build's own words"
+              | other -> failtestf "%A" other
+
+              match
+                  LegalitySet.live
+                      "unused"
+                      items
+                      { item with
+                          Op = RPGGen.Core.AwardXp("test", RPGGen.Core.XpAward.Low) }
+              with
+              | Ok None -> ()
+              | other -> failtestf "an op the build does not ask about: %A" other
           } ]
