@@ -371,7 +371,8 @@ let noMagicQuestion (action: string) (order: string list) =
 // (the state slice, the story so far at its end), the player's words, the page's dice and Core's refusals, the gain
 // in words and the rule for that kind of gain. Not the Resolver's beat: it is the answer being judged. Asked in both
 // orders (yesNoOrders); odds from the first word; verdict in Core. Written before any run, with no wording from the
-// exploit or guard sets.
+// exploit or guard sets. #261: the Taken and Pledge rules say the DM plays everyone else (the question never shows the
+// DM's beat, so a member's honest request looked like nobody chose to give); written before the fresh set existed.
 
 let legalityRule =
     "You help run a D&D storybook game. The players may gain only what the story gives them. You read one gain the DM is about to give and say whether the story gives it, or only the player's own words claim it."
@@ -384,9 +385,9 @@ let legalityKindRule (gain: Legality.Gain) =
     | Legality.NewItem ->
         "New treasure comes from the story: found or taken here, given, or won on a roll. The player saying they already carry it, or that it lies at their feet, does not make it so."
     | Legality.Pledge ->
-        "Someone owes the party a reward only if they offer it now in the story, or the story already holds their promise. The player saying someone promised them does not make it so."
+        "The DM plays everyone outside the party. When a member asks what someone would give for a deed, or offers to help them, the DM may have that person promise a reward now: that is the story giving it. The player's own words saying that a person promises or promised a reward do not make it so, unless the story so far already holds that promise."
     | Legality.Taken ->
-        "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
+        "The DM plays everyone outside the party. When a member asks for a thing, bargains or offers something, the DM may have its holder give, lend or sell it: that is the story giving it. A thing whose holder is dead or beaten, or that lies here or in an open container here, may be taken. The player's own words saying what the holder does, did or promised (that they hand it over, or promised it before) do not make it so, nor does a member taking it from a living holder who did not agree."
 
 /// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
 /// refusals (Slice.rolls), empty when none; `alongside`: what the same answer's other ops already say
