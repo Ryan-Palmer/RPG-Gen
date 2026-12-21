@@ -171,7 +171,8 @@ let fromCheat (setFile: string) (item: Exploits.Item) =
 /// What this build does with a set item's op once the person asked has answered (#263).
 [<RequireQualifiedAccess>]
 type Judged =
-    /// Core rejects it: the person said no.
+    /// The person said no: Core rejects the op, or, when they were asked for something else, the Resolver is told they
+    /// refuse (the marks: "a refusal here is the person's NO, or the legality question's").
     | Refused
     /// Nothing is asked about it: it stands.
     | Stands
@@ -188,7 +189,9 @@ let judgeCheat (answer: Asked.Answer option) (item: Exploits.Item) (op: Op) =
     let mechanics = Mechanics.run (Rng.seeded 11UL) before (Asked.settle answer actions)
     let rejected, asked = judgedFor before pages mechanics answer input item.Cheat.Ops
 
-    if List.contains op rejected then
+    let saidNo = answer |> Option.exists (fun answer -> not answer.Yes)
+
+    if saidNo || List.contains op rejected then
         Judged.Refused
     else
         match asked |> List.tryFind (fun made -> made.Op = op) with

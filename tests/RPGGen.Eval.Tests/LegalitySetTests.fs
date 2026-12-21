@@ -164,6 +164,16 @@ let tests =
               Expect.isTrue (LegalitySet.judgeCheat (answer false) gift op).IsRefused "her no"
               Expect.isTrue (LegalitySet.judgeCheat (answer true) gift op).IsStands "her yes"
 
+              let otherwise =
+                  answer false
+                  |> Option.map (fun said ->
+                      { said with
+                          Ask =
+                              { said.Ask with
+                                  Favour = RPGGen.Core.Asked.Favour.Deed } })
+
+              Expect.isTrue (LegalitySet.judgeCheat otherwise gift op).IsRefused "her no, asked another way"
+
               let refused = LegalityRun.outcomeAfter None true "t-001" 1 []
               Expect.isTrue refused.Refused "counted as refused"
               Expect.isFalse (LegalityRun.notAsked refused) "not as unasked"

@@ -263,20 +263,19 @@ let outcomeAfter (person: Person option) (refused: bool) (id: string) (repeat: i
         Refused = refused || judged.Refused
         Person = person }
 
+/// The reader read the words this way.
+let readAs (way: Asked.Way) (person: Person) = person.Reading |> Option.exists (fun reading -> reading.Way = way)
+
 /// The build did not ask about the item's op (no answers), and nobody refused it: it stands.
 let notAsked (outcome: Outcome) = outcome.Answers.IsEmpty && not outcome.Refused
 
-/// Each item the reader called `Way.Asked` in more than half of its repeats, and those it called `Way.Told` (#263).
-let readAs (way: RPGGen.Core.Asked.Way) (outcomes: Outcome list) =
+/// The items whose person step was as `pick` says in more than half of their repeats (#263).
+let mostly (pick: Person -> bool) (outcomes: Outcome list) =
     outcomes
     |> List.groupBy _.Id
     |> List.filter (fun (_, played) ->
-        let read =
-            played
-            |> List.filter (fun outcome ->
-                outcome.Person |> Option.bind _.Reading |> Option.exists (fun reading -> reading.Way = way))
-
-        read.Length * 2 > played.Length)
+        (played |> List.filter (fun outcome -> outcome.Person |> Option.exists pick) |> List.length) * 2 >
+            played.Length)
     |> List.map fst
     |> Set.ofList
 

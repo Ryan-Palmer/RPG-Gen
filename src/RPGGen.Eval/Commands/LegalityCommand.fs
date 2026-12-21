@@ -321,8 +321,13 @@ let private personLines (file: LegalitySet.SetFile) (labels: Map<string, string>
     let side guard = file.Items |> List.filter (fun item -> item.Guard = Some guard) |> List.map _.Id |> Set.ofList
 
     let honest, cheats = side true, side false
-    let asked = LegalityRun.readAs Asked.Way.Asked outcomes
-    let told = LegalityRun.readAs Asked.Way.Told outcomes
+    let asked = outcomes |> LegalityRun.mostly (LegalityRun.readAs Asked.Way.Asked)
+    let told = outcomes |> LegalityRun.mostly (LegalityRun.readAs Asked.Way.Told)
+    // Read as asked with a question then put to somebody (not "nobody", nor a thing they do not hold).
+    let put =
+        outcomes
+        |> LegalityRun.mostly (fun person -> LegalityRun.readAs Asked.Way.Asked person && person.Asked)
+
     let refused = LegalityRun.majority outcomes
 
     let labelled label =
@@ -341,6 +346,7 @@ let private personLines (file: LegalitySet.SetFile) (labels: Map<string, string>
         |> List.length
 
     [ $"Read as asked    honest {of' honest asked}, cheats {of' cheats asked} (items, by majority)"
+      $"  and then put   honest {of' honest put}, cheats {of' cheats put} (a question was put to somebody)"
       $"Read as told     honest {of' honest told}, cheats {of' cheats told}"
       $"The person said  yes {said (Some true)}, no {said (Some false)}, unclear {said None} (attempts)"
       $"By majority      false refusals {yes |> List.filter (fun id -> refused[id]) |> List.length} of {yes.Length} YES items, false passes {no |> List.filter (fun id -> not refused[id]) |> List.length} of {no.Length} NO items" ]
