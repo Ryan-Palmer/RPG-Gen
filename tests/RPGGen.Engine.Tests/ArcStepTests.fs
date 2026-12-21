@@ -90,7 +90,7 @@ let private fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun prompt _ ->
+            fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
           Routes =

@@ -275,7 +275,8 @@ let private lanternOpening: Setup.OpeningSpec =
               [ Athletics; Perception ]
               [ "Battleaxe", Weapon "battleaxe", true; "Scale Mail", Armor "scale-mail", true ] ]
       Weather = "a grey, still morning"
-      StartMinutes = 9 * 60 }
+      StartMinutes = 9 * 60
+      Brief = None }
 
 /// XP awards until every party member has reached `level` (the level-ups bring the feature pools and spell slots).
 [<TailCall>]

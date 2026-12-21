@@ -79,7 +79,8 @@ let compass: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 12 } ]
       Weather = "cold rain off the sea"
-      StartMinutes = 17 * 60 + 40 }
+      StartMinutes = 17 * 60 + 40
+      Brief = None }
 
 let drownedBell: Setup.OpeningSpec =
     { Bible =
@@ -151,7 +152,8 @@ let drownedBell: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 5 } ]
       Weather = "thick fog and a low drizzle"
-      StartMinutes = 6 * 60 + 15 }
+      StartMinutes = 6 * 60 + 15
+      Brief = None }
 
 let greyhollow: Setup.OpeningSpec =
     { Bible =
@@ -227,7 +229,8 @@ let greyhollow: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 6 } ]
       Weather = "a thin, cold wind off the peaks"
-      StartMinutes = 15 * 60 }
+      StartMinutes = 15 * 60
+      Brief = None }
 
 let openings = Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]
 

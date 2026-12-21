@@ -29,7 +29,8 @@ let empty: World =
       Dcs = []
       Arc = None
       Judged = Map.empty
-      Promises = [] }
+      Promises = []
+      Brief = None }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -458,6 +459,7 @@ let evolve (world: World) (event: Event) : World =
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | ArcRevised _ -> world
+    | BriefGiven brief -> { world with Brief = Some brief }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

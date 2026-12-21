@@ -47,6 +47,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="BriefTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

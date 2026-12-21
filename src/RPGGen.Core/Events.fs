@@ -113,3 +113,5 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    /// What the player asked for in the quest builder (#222), among the opening page's setup events.
+    | BriefGiven of QuestBrief
