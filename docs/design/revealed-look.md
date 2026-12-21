@@ -213,9 +213,15 @@ replays took about 25 s together. Read by hand under the rule above:
 4. Met: no failed call, no blank or name-only look.
 5. Met: the places and the thing keep their staircase and alcoves, and none says what someone does.
 
-Why: for Silas, Elara and Elias the page's only words about them are the action, and the next rule ("Keep to what the
-story's words say about it... Never contradict the story") wins; the line takes the moment out only where the page
-gives something else (Elowen's clothes, the messenger's look). As the brief said, one line does not beat that rule, so
-the prompt is unchanged and a second line was not tried. Next steps are Ryan's: let the writer invent an everyday look
-where the page has only an action (a change to the keep-to-the-words rule), or write the look later, once a page
-describes the person.
+The failure does not hang on this rule being stricter than the issue's "3 of 5": of the issue's own three people,
+Elara and Elias keep the action 3/3, and only Elowen loses her scream.
+
+Why (a reading, not measured): for Silas, Elara and Elias the page's only words about them are the action, and the next
+rule ("Keep to what the story's words say about it... Never contradict the story") may win; the line takes the moment
+out mostly where the page gives something else (Elowen's clothes). Against that: Elias gains an invented "sturdy build"
+3/3 and still strains, so the writer does invent and keeps the action anyway. Only one wording at one place was tried
+(in the instructions' list); a note after the request (`LookPrompts.user`, the lever `docs/holly-lessons.md` measured)
+is untried, and a pass on a second try over the same 5 people would be weaker evidence. The brief allowed one line, so
+the prompt is unchanged. Ryan's call: try the line as a note after the request, let the writer invent an everyday look
+where the page has only an action, write the look later once a page describes the person, or keep this line for its
+small gain.
