@@ -225,3 +225,8 @@ is untried, and a pass on a second try over the same 5 people would be weaker ev
 the prompt is unchanged. Ryan's call: try the line as a note after the request, let the writer invent an everyday look
 where the page has only an action, write the look later once a page describes the person, or keep this line for its
 small gain.
+
+**Second try (Ryan, 21 Dec, written before the run): the same sentence after the request.** The sentence moves out of
+the instructions and goes last in `LookPrompts.user`, after "WRITE NOW". The marks above stay the same, and so does the
+head (`20261221-184826-258-head`). The new arm is the same replay. This is a second try on the same 5 people against
+the same frozen marks, so a pass is weaker evidence than a first try would be.
