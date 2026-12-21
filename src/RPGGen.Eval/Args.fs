@@ -92,6 +92,11 @@ let commands =
           [ set; "--words", Switch; "--probe", Switch; repeats; label ]
           "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
       spec
+          [ "setpieces" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set dev|blind] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
