@@ -47,6 +47,8 @@ type Denials =
         /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
         /// about them again, and the repair-route rule never rejects them.
         Judged: Op list
+        /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
+        Answer: Asked.Answer option
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -141,7 +143,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Questioned = []
-      Judged = [] }
+      Judged = []
+      Answer = None }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -297,6 +300,39 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
+/// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
+/// 6), or None. Narrow: only what was asked for. Yields to a won party roll, as every denial does.
+let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
+    match denials.Answer with
+    | Some { Ask = ask; Yes = false } when not denials.Won ->
+        let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
+
+        let stays item =
+            let name = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
+
+            $"the {name} stays with them"
+
+        match ask.Favour, op with
+        | Asked.Favour.Thing thing, TransferItem(item, Destination target) when item = thing ->
+            let toParty =
+                target = "here"
+                || target = Id.location world.PartyLocation
+                || holderOf world Set.empty target |> Option.exists (party world)
+
+            if toParty then refused (stays item) "TransferItem" else None
+        | Asked.Favour.Thing thing, PromiseReward(who, _, Some item, _) when who = ask.Person && item = thing ->
+            refused (stays item) "PromiseReward"
+        | Asked.Favour.Reward, PromiseReward(who, _, _, _) when who = ask.Person ->
+            refused "they offer no reward" "PromiseReward"
+        | Asked.Favour.Deed, SetAttitude(who, attitude) when who = ask.Person ->
+            match world.Characters.TryFind who with
+            | Some person when attitude > person.Attitude -> refused "their attitude does not warm" "SetAttitude"
+            | _ -> None
+        | Asked.Favour.Deed, AddCondition(who, Charmed, _) when who = ask.Person ->
+            refused "they are not charmed" "AddCondition"
+        | _ -> None
+    | _ -> None
+
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
@@ -306,4 +342,4 @@ let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> 
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
     | Some(_, reason) -> Some reason
-    | None -> pageContradiction denials world op
+    | None -> pageContradiction denials world op |> Option.orElse (refusedByPerson denials world op)

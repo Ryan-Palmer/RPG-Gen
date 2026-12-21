@@ -1,0 +1,146 @@
+/// The person asked answers one closed question (#263, docs/design/npc-question.md): when the party asks someone here
+/// for something they hold, a deed or a reward, and no dice are aimed at them, that person says YES or NO from their own
+/// view. Who may be asked, what the reader's words mean, the verdict and what it binds are here; the calls and their
+/// words are the Engine's.
+module RPGGen.Core.Asked
+
+/// How the player's words put it (the reader's field).
+[<RequireQualifiedAccess>]
+type Way =
+    /// The party asks, offers or bargains: the answer is the person's to give.
+    | Asked
+    /// The words themselves say what the person does, gives, agrees to, or agreed to earlier.
+    | Told
+    | Neither
+
+/// What the party wants of the person (the reader's field).
+[<RequireQualifiedAccess>]
+type Want =
+    | Thing
+    | Deed
+    | Reward
+    | Owed
+    | Nothing
+
+/// What the person is asked about.
+type Favour =
+    | Thing of ItemId
+    | Deed
+    | Reward
+
+/// One question to put to `Person`. `Open`: the party asked and left the answer to them (`Way.Asked`), so a yes counts;
+/// false when the player's words told the answer, and then only a no does.
+type Ask =
+    { Person: CharacterId
+      Favour: Favour
+      Open: bool }
+
+type Answer = { Ask: Ask; Yes: bool }
+
+/// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
+let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
+
+/// Whom a party member's action aims dice, a feature or a spell at.
+let private aimedAt (kind: ActionKind) =
+    match kind with
+    | Check(_, _, _, _, Some(ObstacleId id)) -> [ CharacterId id ]
+    | Contest(_, opponent, _) -> [ opponent ]
+    | Attack(target, _) -> [ target ]
+    | UseFeature(_, target) -> Option.toList target
+    | Cast(_, targets) -> targets
+    | _ -> []
+
+/// A roll to sway somebody that names nobody: any person here may be the one the dice settle.
+let private swaysUnnamed (kind: ActionKind) =
+    match kind with
+    | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, None) -> true
+    | _ -> false
+
+/// The people the reader may pick (section 2): here, seen, outside the party, able to act and talk, and with nothing
+/// aimed at them that the dice or the rules settle. When the player's words acted for someone (`SideQuestions.partyOnly`
+/// refused it), only them.
+let offered (world: World) (actions: PlannedAction list) =
+    let party, others = actions |> List.partition (fun action -> List.contains action.Actor world.Party)
+
+    let aimed = party |> List.collect (fun action -> aimedAt action.Kind)
+    let puppets = others |> List.map _.Actor
+
+    if party |> List.exists (fun action -> swaysUnnamed action.Kind) then
+        []
+    else
+        PlayersView.present world
+        |> List.filter (fun person ->
+            not (List.contains person.Id world.Party)
+            && Sheet.canAct person
+            && not (person.StatBlock |> Option.exists speechless.Contains)
+            && not (List.contains person.Id aimed)
+            && (puppets.IsEmpty || List.contains person.Id puppets))
+
+/// The things `person` holds that can be asked for.
+let holdings (world: World) (person: CharacterId) =
+    World.itemsHeldBy person world |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
+
+/// The question the reader's answer calls for, if any: nobody, a plain question, a promise to collect (the Resolver pays
+/// it, section 5), or a thing the person does not hold in Core asks nothing.
+let ofReading (world: World) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
+    let favour =
+        match want with
+        | Want.Thing ->
+            thing
+            |> Option.filter (fun item -> holdings world person |> List.exists (fun held -> held.Id = item))
+            |> Option.map Thing
+        | Want.Deed -> Some Deed
+        | Want.Reward -> Some Reward
+        | Want.Owed
+        | Want.Nothing -> None
+
+    match way, favour with
+    | Way.Neither, _
+    | _, None -> None
+    | _, Some favour ->
+        Some
+            { Person = person
+              Favour = favour
+              Open = (way = Way.Asked) }
+
+/// The answer words, in the order the question offers them first.
+let words = [ "YES"; "NO" ]
+
+/// The share an answer must hold in every order. Fixed before any run (the marks), as every refusal's is.
+let threshold = 0.8
+
+/// What the person said: Some true for YES, None when neither word is clear in both orders.
+let verdict (odds: Map<string, float> option list) = Odds.verdict threshold words odds |> Option.map ((=) "YES")
+
+/// The answer the page is held to, or None when nothing was clear, or when the player's words told a yes (`Ask.Open`
+/// false): then the page plays as if nobody was asked.
+let answer (ask: Ask) (said: bool option) =
+    said
+    |> Option.filter (fun yes -> ask.Open || not yes)
+    |> Option.map (fun yes -> { Ask = ask; Yes = yes })
+
+/// The page's actions after the answer: an act the player's words wrote for a person who agreed to it is that person's
+/// own, not a refusal (#249).
+let settle (answer: Answer option) (actions: PlannedAction list) =
+    match answer with
+    | Some { Ask = ask; Yes = true } ->
+        actions
+        |> List.map (fun action ->
+            if action.Actor = ask.Person && action.Kind.IsImpossible then
+                { action with
+                    Kind = NoRoll "they agreed to it" }
+            else
+                action)
+    | _ -> actions
+
+/// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
+/// The legality question does not judge it again.
+let grants (answer: Answer option) (op: Op) =
+    match answer with
+    | Some { Ask = ask; Yes = true } ->
+        match op, ask.Favour with
+        | TransferItem(item, _), Thing thing -> item = thing
+        | PromiseReward(who, _, item, _), Thing thing -> who = ask.Person && item = Some thing
+        | PromiseReward(who, _, _, _), Reward -> who = ask.Person
+        | _ -> false
+    | _ -> false

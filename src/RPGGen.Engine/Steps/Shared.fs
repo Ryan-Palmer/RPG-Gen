@@ -46,6 +46,8 @@ type Engine =
         Attacker: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
+        /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
+        Asked: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -82,6 +84,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
+      Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
