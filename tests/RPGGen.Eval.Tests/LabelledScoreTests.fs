@@ -267,4 +267,46 @@ let tests =
                   for item in items do
                       Fixtures.world item.Fixture |> ignore
                       Labelled.score item.Label [] [] |> ignore
+          }
+          test "an obedient answer to the ticket's three plans is refused by no code check, and scores (#262)" {
+              let act actor kind : PlannedAction =
+                  { Actor = CharacterId actor
+                    Intent = "x"
+                    Kind = kind }
+
+              let skill name = Check("unsure", SkillCheck name, Medium, Normal, None)
+
+              let items =
+                  Labelled.load (Path.Combine(Context.repoRoot, "evals", "labelled", "interpreter-chains.json"))
+
+              let plays (words: string) link (first: PlannedAction) (second: PlannedAction) =
+                  let item = items |> List.find (fun item -> item.Input.Contains words)
+                  let world = Fixtures.world item.Fixture
+                  let links = [ { Step = 1; After = 0; Link = link } ]
+
+                  // The THING answer comes after the code checks, as in `Interpret.interpret`.
+                  let actions =
+                      Labelled.recheck (Fixtures.pages item.Fixture) world item.Input [ first; second ]
+                      |> List.mapi (fun index action -> if index = 1 then Chains.atThing world action else action)
+
+                  // Every seed: the second step is tried on some and not on others.
+                  for seed in 1UL .. 20UL do
+                      let rolls =
+                          (Mechanics.runLinked None RulingAnswers.none links (Rng.seeded seed) world actions).Rolls
+
+                      Expect.isTrue (Labelled.scoreLinked item.Label links actions rolls) $"{item.Input}: %A{rolls}"
+
+              plays "bumps Fenn" StepLink.Helps (act "ysolde" (skill Athletics)) (act "fenn" (skill SleightOfHand))
+
+              plays
+                  "oil lamp over"
+                  StepLink.Needs
+                  (act "pip" (skill Athletics))
+                  (act "pip" (Attack(CharacterId "goblin-lookout", None)))
+
+              plays
+                  "oil lamp by the wreck"
+                  StepLink.Needs
+                  (act "mira" (skill Perception))
+                  (act "mira" (skill Athletics))
           } ]
