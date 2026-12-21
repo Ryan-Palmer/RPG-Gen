@@ -252,4 +252,58 @@ let gaps =
 
               let shown = Slice.playersSlice (PlayersView.seen pages "" open') pages
               Expect.stringContains shown "carrying his nets" "a promise the players know of"
+          }
+
+          test "free text naming a person the world hides is left out like other unrevealed names (#255)" {
+              let person (id: string) (name: string) (tags: string list) =
+                  { oldTam with
+                      Id = CharacterId id
+                      Name = name
+                      Tags = Set tags }
+
+              let people =
+                  [ person "wenna" "Wenna Saltgrave" [ "hidden" ] // two words
+                    person "old-ned" "Old Ned" [ "hidden" ] // "old" describes, it does not name
+                    person "pell" "Pell" [] ] // revealed
+
+              let known = Evolve.fold world [ for character in people -> CharacterCreated character ]
+              let seen = PlayersView.seen pages "" known
+
+              for text in [ "Saltgrave owes the harbour."; "Wenna Saltgrave waits."; "Ask Ned about the nets." ] do
+                  Expect.isTrue (PlayersView.namesHidden seen text) $"names a hidden person: {text}"
+
+              for text in [ "The old tree by the quay."; "Pell mends nets." ] do
+                  Expect.isFalse (PlayersView.namesHidden seen text) $"names no hidden person: {text}"
+
+              let told =
+                  Evolve.fold
+                      known
+                      [ LoreAdded "Wenna Saltgrave hides in the loft."
+                        LoreAdded "Pell mends nets."
+                        FactSet("debt", "Saltgrave is owed.")
+                        QuestStarted
+                            { Id = QuestId "find-ned"
+                              Title = "Find Old Ned"
+                              Goal = "Ask Ned about the tide."
+                              Notes = []
+                              Status = Active }
+                        PromiseMade
+                            { Id = PromiseId "pell-1"
+                              From = CharacterId "pell"
+                              Cp = 100
+                              Item = None
+                              For = "keeping Wenna Saltgrave's secret"
+                              Made = known.Clock
+                              Open = true } ]
+
+              let slice = Slice.playersSlice (PlayersView.seen pages "" told) pages
+
+              let facts =
+                  Slice.playersFacts seen known told [ LoreAdded "Wenna Saltgrave hides." ] |> String.concat "\n"
+
+              for hiddenText in [ "Saltgrave"; "Find Old Ned"; "Ask Ned" ] do
+                  Expect.isFalse (slice.Contains hiddenText) $"slice leaves out {hiddenText}"
+
+              Expect.isFalse (facts.Contains "Saltgrave") "facts leave out the hidden name"
+              Expect.stringContains slice "Pell mends nets." "a revealed person's line stays"
           } ]

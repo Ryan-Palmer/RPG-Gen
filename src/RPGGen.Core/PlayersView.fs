@@ -239,8 +239,9 @@ let rec private shownWhere (seen: Seen) (inside: Set<ItemId>) (id: ItemId) =
 /// not hidden, and lying in a known place, held by someone shown or inside something shown.
 let showsItem (seen: Seen) (id: ItemId) = held seen.World Set.empty id || shownWhere seen Set.empty id
 
-/// The names a players'-view prompt may not use: the places it does not know, and what the arc made that it may not
-/// show (only the arc's names: a hidden guard's Club is no reason to drop a line about clubs).
+/// The names a players'-view prompt may not use: the places it does not know, any person it may not show (arc-made or
+/// tagged hidden, #255), and what the arc made that it may not show (only the arc's names for things: a hidden guard's
+/// Club is no reason to drop a line about clubs).
 let private hiddenNames (seen: Seen) =
     let world = seen.World
 
@@ -249,7 +250,10 @@ let private hiddenNames (seen: Seen) =
           | Some location -> location.Name
           | None -> ()
       for character in world.Characters.Values do
-          if seen.ArcMade.Contains(EntityRef.Character character.Id) && not (showsCharacter seen character.Id) then
+          if
+              (seen.ArcMade.Contains(EntityRef.Character character.Id) || character.Tags.Contains "hidden")
+              && not (showsCharacter seen character.Id)
+          then
               character.Name
       for item in world.Items.Values do
           if seen.ArcMade.Contains(EntityRef.Item item.Id) && not (showsItem seen item.Id) then
