@@ -33,7 +33,8 @@ let lapses (world: World) =
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
 /// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
 /// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
-/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party); an item a paying
+/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party other
+/// than a paying promiser: goods handed to the promiser are the proof the reward is for, #257); an item a paying
 /// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). A won roll does not make a second payment legitimate. Gains from anyone else go to the
@@ -65,7 +66,8 @@ let duplicates (accepted: (int * Op * World) list) =
             match op with
             | TransferItem(item, Destination target) ->
                 (Denials.holderOf world Set.empty (Id.item item) |> Option.exists (party world))
-                && (Denials.holderOf world Set.empty target |> Option.exists (party world >> not))
+                && (Denials.holderOf world Set.empty target
+                    |> Option.exists (fun taker -> not (party world taker || List.contains taker promisers)))
             | _ -> false)
 
     let again =

@@ -121,6 +121,34 @@ for saved in paying do
         kept |> List.map _.Op |> show "REFUSED2"
         standing saved.Page.Requested saved.Page.Rejected |> moves |> show "stands  "
 
+/// Real pairs: a saved answer, first or kept, as the Resolver wrote it, that holds a PayPromise, a member's thing handed
+/// to someone outside the party and coin up for a member.
+let outsider (world: World) (op: Op) =
+    match op with
+    | TransferItem(item, Destination target) ->
+        let inParty = Option.exists (fun who -> List.contains who world.Party)
+        let taker = Denials.holderOf world Set.empty target
+        inParty (Denials.holderOf world Set.empty (Id.item item)) && taker.IsSome && not (inParty taker)
+    | _ -> false
+
+let coinUp (world: World) (op: Op) =
+    match op with
+    | ChangeGold(who, cp) -> cp > 0 && List.contains who world.Party
+    | _ -> false
+
+let handed, pairs =
+    paying
+    |> List.collect (fun saved ->
+        [ saved.Page.FirstOps; Some saved.Page.Requested ]
+        |> List.choose id
+        |> List.map (fun ops -> saved, ops))
+    |> List.filter (fun (saved, ops) -> ops |> List.exists _.IsPayPromise && ops |> List.exists (outsider saved.Before))
+    |> fun handed ->
+        handed, handed |> List.filter (fun (saved, ops) -> ops |> List.exists (coinUp saved.Before))
+
+printfn "\nAnswers with a PayPromise and goods handed out of the party: %d; with coin up too (real pairs): %d" handed.Length pairs.Length
+pairs |> List.iter (fun (saved, ops) -> printfn "  %s %s %s" saved.Run saved.Key (moves ops |> Json.serialize))
+
 let rollActor (roll: RollResult) =
     match roll with
     | Checked(actor, _, _, _, _)
