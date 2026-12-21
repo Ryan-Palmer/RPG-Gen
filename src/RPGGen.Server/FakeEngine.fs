@@ -95,7 +95,7 @@ let private finishedArc: Arc =
       Cast = []
       Closed = None }
 
-/// The canned last page (#223): the book closes on it. The plot step does this for a real story.
+/// The canned last page (#223). The book closes in the step after it (`closing`), as in play.
 let lastPage (canned: Page list) (number: int) (input: string) : Page =
     { nextPage canned [] input with
         Number = number
@@ -103,7 +103,7 @@ let lastPage (canned: Page list) (number: int) (input: string) : Page =
         Rolls = []
         Requested = []
         Rejected = []
-        Events = [ ArcDrafted finishedArc; BookClosed number ]
+        Events = []
         Beat = ""
         Summary = "The party's story came to its end, and the lamp was lit again."
         Narration = "The lamp was lit again, and its light went out over the water. There the story came to its end."
@@ -397,6 +397,25 @@ let load (folder: string) : Result<Store.Story, string> =
                 Error $"{full}: a canned story needs an opening and at least one turn"
             else
                 Ok story)
+
+/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), recorded
+/// where the plot step records it.
+let closing
+    (root: Store.StoriesRoot)
+    (step: StoryHeader -> Page list -> Task<unit>)
+    (header: StoryHeader)
+    (pages: Page list)
+    =
+    task {
+        match List.tryLast pages with
+        | Some last when closes last.Input ->
+            let events = [ ArcDrafted finishedArc; BookClosed last.Number ]
+
+            match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
+            | Ok() -> ()
+            | Error error -> eprintfn $"Fake engine: the book did not close ({error})"
+        | _ -> do! step header pages
+    }
 
 /// The fake plotter's plan (#30): the same every time. A real plotter's words are never these, and none of them is
 /// ever shown to the reader.

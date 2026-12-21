@@ -70,6 +70,9 @@ let tests =
                   let last = FakeEngine.lastPage canned 1 "happily ever after"
                   Expect.isOk (Store.append stories header.Id last) "the last page"
 
+                  let pages = (Expect.wantOk (Store.load stories header.Id) "loads").Pages
+                  do! FakeEngine.closing stories (fun _ _ -> Task.FromResult()) header pages
+
                   let! (status: int), (id: string), (text: string) = post stories header.Id
                   Expect.equal status 200 "begun"
                   Expect.isFalse (text.Contains "event: Failed") "no failure"

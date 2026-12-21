@@ -41,10 +41,14 @@ let private tale (pages: Page list) =
     @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
     |> String.concat " "
 
-/// What an entity cannot be without: a person's place, a thing's holder.
+/// What an entity cannot be without: a person's place and what they wear or wield, a thing's holder.
 let private needs (world: World) (entity: EntityRef) =
     match entity with
-    | Character id -> World.tryCharacter id world |> Option.map (fun character -> Location character.Location)
+    | Character id ->
+        World.tryCharacter id world
+        |> Option.map (fun character ->
+            Location character.Location :: (character.Equipped |> Seq.map Item |> Seq.toList))
+        |> Option.defaultValue []
     | Item id ->
         World.tryItem id world
         |> Option.map (fun item ->
@@ -52,8 +56,9 @@ let private needs (world: World) (entity: EntityRef) =
             | InLocation place -> Location place
             | HeldBy who -> Character who
             | InContainer container -> Item container)
+        |> Option.toList
     | Location _
-    | Quest _ -> None
+    | Quest _ -> []
 
 /// `kept` with each of `entities` and everything it needs.
 [<TailCall>]
@@ -61,7 +66,7 @@ let rec private withNeeds (world: World) (kept: Set<EntityRef>) (entities: Entit
     match entities with
     | [] -> kept
     | entity :: rest when kept.Contains entity -> withNeeds world kept rest
-    | entity :: rest -> withNeeds world (kept.Add entity) (Option.toList (needs world entity) @ rest)
+    | entity :: rest -> withNeeds world (kept.Add entity) (needs world entity @ rest)
 
 let private entityName (world: World) (entity: EntityRef) =
     match entity with
@@ -99,7 +104,21 @@ let private carried (title: string) (pages: Page list) : World =
     let world = Evolve.ofPages pages
     // Tagged hidden here: what the arc made that no page named, and the ways to it.
     let seen = PlayersView.seen pages "" world
-    let unmet = PlayersView.unrevealed pages "" world
+    let unnamed = PlayersView.unrevealed pages "" world
+
+    // What someone the players know wears or wields is no secret, though no page named it.
+    let worn =
+        world.Characters.Values
+        |> Seq.filter (fun character -> not (unnamed.Contains(Character character.Id)))
+        |> Seq.collect _.Equipped
+        |> Set.ofSeq
+
+    let unmet =
+        unnamed
+        |> Set.filter (fun entity ->
+            match entity with
+            | Item id -> not (worn.Contains id)
+            | _ -> true)
 
     let everything =
         [ yield! world.Characters.Keys |> Seq.map Character
@@ -108,9 +127,9 @@ let private carried (title: string) (pages: Page list) : World =
 
     let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
 
-    let droppedNames = everything |> List.filter (kept.Contains >> not) |> List.choose (entityName world)
+    let secretNames = unmet |> Set.toList |> List.choose (entityName world)
 
-    let tells (text: string) = not (droppedNames |> List.exists (fun name -> PlayersView.named name text))
+    let tells (text: string) = not (secretNames |> List.exists (fun name -> PlayersView.named name text))
 
     let person (character: Character) =
         let character = rested character
@@ -145,7 +164,10 @@ let private carried (title: string) (pages: Page list) : World =
                 seen.World.Characters
                 |> Map.filter (fun id _ -> kept.Contains(Character id))
                 |> Map.map (fun _ character -> person character)
-            Items = seen.World.Items |> Map.filter (fun id _ -> kept.Contains(Item id))
+            Items =
+                seen.World.Items
+                |> Map.filter (fun id _ -> kept.Contains(Item id))
+                |> Map.map (fun id item -> if worn.Contains id then world.Items[id] else item)
             Locations =
                 seen.World.Locations
                 |> Map.filter (fun id _ -> kept.Contains(Location id))

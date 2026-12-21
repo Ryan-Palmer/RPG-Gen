@@ -70,7 +70,8 @@ let private person name place : Character =
         Id = CharacterId(Slug.ofName name)
         Name = name
         Concept = "the secret murderer"
-        Location = place }
+        Location = place
+        Equipped = Set.empty }
 
 [<Tests>]
 let tests =
@@ -151,6 +152,36 @@ let tests =
               let bram = next.Characters[CharacterId "bram"]
               Expect.equal (bram.Kind, bram.Life) (NonPlayer, Dead) "a body"
               Expect.equal (next.Quests.Keys |> Seq.toList) [ QuestId "the-ferry" ] "only the open quest"
+          }
+
+          test
+              "a known person keeps the weapon no page named; an unmet holder of a known thing is kept hidden, and never told of" {
+              let here = world.PartyLocation
+
+              let thing name holder : Item =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId(Slug.ofName name)
+                      Name = name
+                      Holder = holder }
+
+              let club = thing "Boathook" (HeldBy(CharacterId "netta-crane"))
+
+              let made =
+                  [ CharacterCreated
+                        { person "Netta Crane" here with
+                            Equipped = Set.ofList [ club.Id ] }
+                    ItemCreated club
+                    CharacterCreated(person "Oriel Vane" here)
+                    ItemCreated(thing "Salt Ledger" (HeldBy(CharacterId "oriel-vane")))
+                    FactSet("vane", "Oriel Vane did it") ]
+
+              let next = (sequelOf (closedBook [] "Netta Crane speaks of the Salt Ledger." made)).World
+
+              Expect.equal next.Items[club.Id].Holder club.Holder "the club"
+              Expect.isFalse (next.Items[club.Id].Tags.Contains "hidden") "seen on her"
+              Expect.isTrue (next.Characters[CharacterId "oriel-vane"].Tags.Contains "hidden") "kept hidden"
+              Expect.isFalse (next.Facts.ContainsKey "vane") "not told of"
+              Expect.equal (Invariants.check Evolve.empty next) [] "invariants"
           }
 
           test "what the arc made and no page named is left out; one who was named goes on without the secret role" {

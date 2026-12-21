@@ -29,7 +29,7 @@ page pictures, audio and the cover.
 
 **What the arc made and no page named** (`PlayersView.unrevealed`) is dropped, with every fact, line of lore, quest
 or note that names it: it was the finished arc's secret. If something known depends on it (a known letter held by a
-person nobody met), it is kept and tagged hidden. A person the arc made has the arc's secret role as their Concept
+person nobody met), it is kept and tagged hidden. What a known person wears or wields is known with them. A person the arc made has the arc's secret role as their Concept
 (#238). In the new book the Concept says only that the party knows them from the first book.
 
 **Visited places start again.** Places, Chapters and the map count a visit in this book only. A hidden way the party

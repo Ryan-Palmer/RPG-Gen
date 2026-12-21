@@ -129,6 +129,9 @@ let tests =
                   "not made twice"
 
               // The fixture's Old Tam wears a copy of Mira's gear, so the carried world breaks a rule of its own already.
+              let broken = Invariants.check Evolve.empty
+              Expect.equal (broken sequel.World) (broken (Evolve.ofPages book)) "the fixture's own"
+
               Expect.equal
                   (Invariants.check Evolve.empty opened)
                   (Invariants.check Evolve.empty sequel.World)
@@ -165,14 +168,11 @@ let tests =
                   Expect.isOk (Store.append stories "closed" book[0]) "page 0"
                   Expect.isFalse (Store.mayFollow stories "closed") "open"
 
-                  Expect.isOk
-                      (Store.append
-                          stories
-                          "closed"
-                          { book[1] with
-                              Events = book[1].Events @ closing
-                              Arced = None })
-                      "page 1"
+                  Expect.isOk (Store.append stories "closed" { book[1] with Arced = None }) "page 1"
+                  Expect.isFalse (Store.mayFollow stories "closed") "still open"
+
+                  // As in play: the plot step after the page closes the book.
+                  Expect.isOk (Store.appendPlot stories "closed" 1 world.Notebook closing) "closed"
 
                   Expect.isTrue (Store.mayFollow stories "closed") "closed"
                   Expect.isNone (Expect.wantOk (Store.load stories "closed") "loads").Header.Follows "a first book")
@@ -211,7 +211,14 @@ let tests =
                   Expect.equal (File.ReadAllBytes(file "second" (Portraits.original member'))) [| 2uy |] "the scar"
                   Expect.isFalse (File.Exists(file "second" (Portraits.original netta.Id))) "never drawn"
 
+                  let opening = [ { blank 0 with Events = sequel.Setup } ]
+
+                  Expect.equal
+                      (Portraits.paths opening |> Map.find member')
+                      [ Portraits.original member' ]
+                      "its one look there"
+
                   // The look a sequel would draw is the one the copied portrait shows.
                   let look pages = Portraits.looksOf pages |> Map.find member' |> List.last |> _.Text
-                  Expect.equal (look [ { blank 0 with Events = sequel.Setup } ]) (look pages) "the same look")
+                  Expect.equal (look opening) (look pages) "the same look")
           } ]

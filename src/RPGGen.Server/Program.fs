@@ -321,7 +321,8 @@ let createStory (services: Services) : HttpHandler =
         }
 
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
-/// story's is. 409 when the book has not closed, or nobody in the party is alive.
+/// story's is. 409 when the book has not closed, or nobody in the party is alive. The first book is read once and never
+/// written, so its pen is not needed.
 let beginSequel (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
@@ -671,16 +672,21 @@ let main args =
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
 
-    // The backend and the plot step's calls (#30).
+    // The backend and the plot step (#30).
+    let plots calls = Plots.recorder calls stories (eprintfn "Notebook: %s")
+
     let written, plotter =
         match settings.Fake with
-        | None -> Backend.live ()
+        | None ->
+            let backend, calls = Backend.live ()
+            backend, plots calls
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace, FakeEngine.plotter
+                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
+                FakeEngine.closing stories (plots FakeEngine.plotter)
             | Error error -> failwith $"fake engine: {error}"
 
     let pictures =
@@ -707,8 +713,7 @@ let main args =
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
 
     // The DM's notebook (#30): after each stored page, last of all.
-    let pictures =
-        pictures |> Pictures.withPlotter (Plots.recorder plotter stories (eprintfn "Notebook: %s"))
+    let pictures = pictures |> Pictures.withPlotter plotter
 
     let voice =
         match settings.Voice with
