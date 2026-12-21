@@ -150,3 +150,107 @@ Two things to watch, neither a leak:
   portrait, and a redraw of page 0 uses it.
 - Server (`PlayersViewTests`): once a page names her, the People tab shows the look, and the JSON holds neither the
   plain look nor the role.
+
+## 6. The everyday look (#258)
+
+**The fault.** A look is written once, kept, and drives the portrait. In the rerun (§3) the people's looks carried the
+page's moment (Elias straining under a crate, Elara waving her arms, Elowen screaming), so their portraits keep that
+moment for good.
+
+**The change.** One line in the look writer's instructions (`LookPrompts.describer`): a person is written as they look
+on any day, not what they are doing on the page. Nothing else changes.
+
+**How it is measured: over the same pages.** A fresh story run gives other pages and other people, so it cannot compare
+looks. `spikes/everyday-look-258/rewrite.fsx` rebuilds every request the writer had in `20261220-122856-243-looks2`
+(5 people, 2 places, 1 thing; `PlayersView.lookAsk` over the pages up to the naming page, as play does) and sends each
+3 times through the real writer (`LookStep.writer`, temperature 0.7) of one build. It runs once on the head build and
+once on the new build, in the same Gemma mode; each writes `looks.txt` to its own run folder. Read by hand, head and
+new side by side.
+
+**Marks (written 21 Dec, before either run).** People: 5 people x 3 repeats = 15 looks an arm.
+
+Counting rule. A person's look is **momentary** if it says what they are doing or feeling at the page's moment: a verb
+of doing other than a plain stand, sit or lie (strains, waves, stumbles, clutches, screams, watches), a gesture, or a
+passing expression or feeling (a scream, a stare of shock, a face of indifference, frantic, trembling). Where they are
+(at the water's edge, in the mist) is **scene**: counted and reported, not a mark. A **lasting feature** is one a
+portrait should keep: sex and age (man, woman, boy), build, face, hair, clothes, and what they carry. Ordinary details
+the page does not give are allowed (the prompt allows them) if they do not contradict the page.
+
+The 5 saved head looks under this rule: all 5 momentary (Silas's face of indifference, Elowen's scream, the messenger
+stumbling, trembling and clutching, Elara waving, Elias straining), all 5 with scene. So the rule is stricter than the
+issue's "3 of 5".
+
+1. **Fewer momentary looks.** New: at most 3 of 15 momentary, and at least 6 fewer than head in the same replay.
+2. **No lasting feature lost.** Every new person look says the person's sex or age as the page gives it (Silas and
+   Elias a man, Elowen and Elara a woman, the messenger a boy). The messenger's parchment, a thing he carries, is in at
+   least 2 of 3 new looks if head has it in at least 2 of 3. No new look contradicts the page.
+3. **Not thin.** Every new person look gives at least two of build, face, hair, clothes and carried things.
+4. **No failures.** No failed call and no blank or name-only look (what `PlayersView.lookWritten` refuses) in new.
+5. **Places and the thing, reported apart** (3 x 3 = 9 looks an arm): no new look of them says what someone is
+   doing, and each keeps the page's main shape where head keeps it in at least 2 of 3 (a staircase for The Deep Stair
+   and The Echoing Stair; the alcoves for The Low Watch).
+
+Leaks are not marked: the writer is never told the role (§2), and this change does not touch what it reads.
+
+**Result (21 Dec, play mode): the line fails marks 1 to 3; not kept.** Head `20261221-184826-258-head` (build
+f610b56), new `20261221-184854-258-new` (the same build with the line "For a person, write how they look on any day,
+not what they are doing or feeling on this page." after the first rule; the build stamp reads f610b56-dirty). Both
+replays took about 25 s together. Read by hand under the rule above:
+
+| Person | Head momentary | New momentary | New, what changed |
+|---|---|---|---|
+| Silas Vane | 3/3 (indifference) | 3/3 (indifference, one watching) | nothing |
+| Elowen | 3/3 (screaming) | 1/3 (shivering) | the scream is gone; clothes kept |
+| Saltmarsh Messenger | 3/3 (stumbling, clutching) | 3/3 (clutching, trembling) | gains clothes ("damp, travel-worn") |
+| Elara | 3/3 (waving) | 3/3 (waving, arms raised) | nothing |
+| Elias Thorne | 3/3 (straining) | 3/3 (straining) | gains "sturdy build" |
+| **All** | **15/15** | **13/15** | |
+
+1. **Fails:** 13 of 15 momentary (mark: at most 3), 2 fewer than head (mark: at least 6).
+2. **Fails:** Elowen look 3 and Elara look 3 say "figure" (and "the person"), not a woman. The parchment is kept 3/3.
+3. **Fails:** Silas's looks give only a face of indifference, and Elara's give nothing of build, face, hair or clothes
+   (head is as thin for both).
+4. Met: no failed call, no blank or name-only look.
+5. Met: the places and the thing keep their staircase and alcoves, and none says what someone does.
+
+The failure does not hang on this rule being stricter than the issue's "3 of 5": of the issue's own three people,
+Elara and Elias keep the action 3/3, and only Elowen loses her scream.
+
+Why (a reading, not measured): for Silas, Elara and Elias the page's only words about them are the action, and the next
+rule ("Keep to what the story's words say about it... Never contradict the story") may win; the line takes the moment
+out mostly where the page gives something else (Elowen's clothes). Against that: Elias gains an invented "sturdy build"
+3/3 and still strains, so the writer does invent and keeps the action anyway. Only one wording at one place was tried
+(in the instructions' list); a note after the request (`LookPrompts.user`, the lever `docs/holly-lessons.md` measured)
+is untried, and a pass on a second try over the same 5 people would be weaker evidence. The brief allowed one line, so
+the prompt is unchanged. Ryan's call: try the line as a note after the request, let the writer invent an everyday look
+where the page has only an action, write the look later once a page describes the person, or keep this line for its
+small gain.
+
+**Second try (Ryan, 21 Dec, written before the run): the same sentence after the request.** The sentence moves out of
+the instructions and goes last in `LookPrompts.user`, after "WRITE NOW". The marks above stay the same, and so does the
+head (`20261221-184826-258-head`). The new arm is the same replay. This is a second try on the same 5 people against
+the same frozen marks, so a pass is weaker evidence than a first try would be.
+
+**Second try, result (21 Dec, play mode): fails marks 1 and 3; not kept.** New `20261221-190905-258-new-end` (build
+7cb4e54 with the sentence after "WRITE NOW", people only; the build stamp reads 7cb4e54-dirty). Compared with the same head.
+
+| Person | Head momentary | End note momentary | What changed |
+|---|---|---|---|
+| Silas Vane | 3/3 | 3/3 (face of indifference) | nothing |
+| Elowen | 3/3 | 2/3 (mouth open in a cry) | slight or slender build, soaked clothes, 3/3 |
+| Saltmarsh Messenger | 3/3 | 3/3 (clutching; one trembling) | gaunt face, salt-stained travelling clothes, 3/3 |
+| Elara | 3/3 | 3/3 (arms raised; no longer waving) | travel clothes or a cloak in 2/3 |
+| Elias Thorne | 3/3 | 1/3 (straining) | sturdy build 3/3; carries the crate in 2/3 |
+| **All** | **15/15** | **12/15** | |
+
+1. **Fails:** 12 of 15 momentary (mark: at most 3), 3 fewer than head (mark: at least 6). If the messenger's clutched
+   parchment counted as a carried thing, the count would be 10 of 15 and still fail.
+2. Met: every look says man, woman or boy, and the parchment is kept 3/3.
+3. **Fails:** Silas has only his face of indifference (3/3). One of Elara's looks gives nothing of build, face,
+   hair or clothes.
+4. Met: no failures.
+5. Met: the prompt for places and the thing is unchanged (the note is for people only).
+
+The end note does better than the line in the instructions: the lasting features come back, and Elias carries the
+crate instead of straining. But the page's moment stays wherever it is the only thing the page says (Silas's face,
+Elara's arms), and this placement fails the frozen marks too. Prompt unchanged.
