@@ -23,7 +23,10 @@ let pairs (actions: PlannedAction list) =
     |> List.pairwise
     |> List.map (fun ((earlier, _), (later, _)) -> earlier, later)
 
-/// The strike at the thing an earlier step threw or dropped (the AIMS answer): a check to hit it, not an attack on
+/// The reason on a check that `atThing` made, so a reader can tell it from the Interpreter's own.
+let thingReason = "hitting the thing"
+
+/// The strike at the thing an earlier step threw or dropped (the THING answer): a check to hit it, not an attack on
 /// whomever the id enum forced. Dexterity with a ranged weapon, Strength with any other. Easy: the SRD gives glass AC 13,
 /// and an attack roll would add the proficiency bonus that a check leaves out.
 let atThing (world: World) (action: PlannedAction) =
@@ -32,7 +35,7 @@ let atThing (world: World) (action: PlannedAction) =
         let ability = if (Sheet.attackWith world actor weapon).Ranged then Dexterity else Strength
 
         { action with
-            Kind = Check("hitting the thing", AbilityCheck ability, Easy, Normal, None) }
+            Kind = Check(thingReason, AbilityCheck ability, Easy, Normal, None) }
     | _ -> action
 
 /// How a step went, from the rolls it made; None when it needed no roll.

@@ -25,5 +25,5 @@ test("linked steps: each roll, the link between them, and a step that is not tri
   await expect(badges.nth(2).locator(".badge-faces span")).toHaveCount(2); // Advantage: two dice
   await expect(badges.nth(3).locator(".badge-sum")).toHaveText("the step before failed, so this is not tried");
   await expect(badges.nth(3).locator(".seal-number")).toHaveCount(0);
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, "chain.png") });
+  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, "chain.png"), animations: "disabled" });
 });
