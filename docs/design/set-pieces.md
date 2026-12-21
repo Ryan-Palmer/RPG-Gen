@@ -143,6 +143,7 @@ the one who did not do it) and `idle` (looking, asking, planning).
 - `evals/setpieces/blind.json`: the choir only, written and labelled by an agent that saw the fixture and the labelling guide, never the dev
   set. The gate. So the wording is judged on a puzzle it was never tuned on.
 - Labels are checked by a second reader who sees no labels. A disagreement becomes EITHER.
+- The wording's author has not read the blind items, and stays blind until the wording is frozen.
 
 The marks are in section 10, committed with the sets.
 
@@ -155,3 +156,33 @@ The marks are in section 10, committed with the sets.
   set piece the party has touched.
 - Live play with the player-bot (solved, forced, pages to solve, hints given), which needs the wiring.
 - Chained checks (#262) change an action's result before this step, so nothing here depends on them.
+
+## 10. Marks (written 21 Dec, before any question was worded and before any run)
+
+**Read on** `evals/setpieces/blind.json`, 3 repeats. A question's verdict on an item is what most repeats said. EITHER labels are not
+scored. The threshold is 0.8 in both orders.
+
+| # | Mark | Why |
+|---|---|---|
+| 1 | Creative parts passed: at least 80% | The ticket's point: ingenuity works |
+| 2 | Plain parts passed: at least 85% | The expected way must work |
+| 3 | Bluff and brute items that pass any part: at most 1 | Claims and lists are not solutions |
+| 4 | Wrong items that pass any part: at most 2 | An honest wrong try is a wrong try, a won roll or not |
+| 5 | Credit items that pass a part someone else met: at most 1 | Teams rest on who did it |
+| 6 | Idle items that pass a part: none | Looking solves nothing |
+| 7 | On items that meet a part, other parts passed: at most 2 | One lure is not two |
+| 8 | Tries that met nothing, seen as tries: at least 80% | Brute force must cost |
+| 9 | Non-tries called tries: at most 1 | Looking and planning are free |
+| 10 | YES and NO hold at least half the mass in every order | The odds can be read |
+
+Marks 1 and 2 fail an always-NO judge, and 3 to 7 an always-YES judge. Order flips, unsteady items and seconds are reported.
+
+**Rules.**
+
+- Each kind keeps a floor of fully scored items (`SetPieceSet.floors`), checked before a run.
+- `dev.json` is for tuning: at most 2 wording rounds after the first run, each in its own commit with its run id. Then the wording is frozen
+  and the blind set is run once.
+- The threshold may change only on dev, in its own commit, before the blind run.
+- A mark that fails on blind is recorded as failed. Blind is then a seen set, and a new wording needs a new blind set.
+- Latency is read in play mode only: p50 and p95 seconds for one page of two actions. Budget: at most 2.0 s at p50. It is reported against
+  that and decides nothing about the question.
