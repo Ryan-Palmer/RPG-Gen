@@ -66,6 +66,10 @@ A turn that fails writes no page, but its spans are recorded under the page numb
 the latest such run after the last page as its own card ("a run that left no page"), with its calls as far as they
 went: the main diagnosis case. A page torn out leaves its run there too, until a later run writes that page again.
 
+The turn's stream closes after the plot step, so the reload at its end has that page's notebook and arc; an opening's
+does the same while the screen is open. A browser reload, or a return to the story, while a plot step still runs reads
+the screen a page behind until it is opened again.
+
 ## Spoilers
 
 The DM screen is the first route that sends hidden state to the browser. It stays out of `StoryView`, `getStory` and

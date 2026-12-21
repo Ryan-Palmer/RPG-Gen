@@ -603,6 +603,8 @@ async function beginStory(beginning: api.Beginning): Promise<boolean> {
     if (shown && storyId) {
       await shown;
       pictureDone(storyId, 0);
+      // The stream ends after the opening's plot step: a DM screen opened meanwhile was read too soon.
+      if (state.panel === "screen") void loadScreen();
       return true;
     }
     const id = response.headers.get("X-Story-Id");

@@ -166,6 +166,7 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   const cast = arc.locator(".arc-cast");
   await expect(cast).toHaveCount(2);
   await expect(cast.nth(0)).toContainText("Old Keeper");
+  await expect(cast.nth(0).locator("strong")).toHaveText(`${mark} Old Keeper`);
   await expect(cast.nth(0)).toContainText("Old Keeper's part in it.");
   await expect(cast.nth(0)).toContainText("to be paid and left alone.");
   await expect(cast.nth(1)).toContainText("in the world from page 9");

@@ -40,7 +40,7 @@ let private askRuling () =
         span.Tag("rpggen.odds", odds)
 
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
-let arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
+let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
 /// The fake story arc, drafted on `page` with the party at `here`: one act in play with a beat reached, one open, one
 /// not reached and its turning point; a second act still a sketch. None of its words are ever shown to the players.
@@ -51,7 +51,7 @@ let arc (page: int) (here: LocationId) : Arc =
     let entry key kind name wants bound : CastEntry =
         { Key = CastKey key
           Kind = kind
-          Name = name
+          Name = mark name
           Role = mark $"{name}'s part in it."
           Wants = wants
           Bound = bound

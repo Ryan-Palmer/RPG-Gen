@@ -179,6 +179,9 @@ function unwrittenCard(unwritten: UnwrittenScreen): HTMLElement {
 
 const onPage = (number: number) => (number === 0 ? "the opening" : `page ${number}`);
 
+/** The model's words as a sentence: a full stop where they end without one, so the next sentence does not run on. */
+const sentence = (text: string) => (/[.!?…]["'’”)]*$/.test(text) ? text : `${text}.`);
+
 /** Where the story is now: the act in play, the beat it leans toward, how far its front has run, and the place. */
 function whereNow(arc: StoryArc): string {
   if (arc.Closed !== undefined) return `The book closed after ${onPage(arc.Closed)}.`;
@@ -188,7 +191,7 @@ function whereNow(arc: StoryArc): string {
   const aim = act.Beats.find((beat) => beat.Aim);
   const front = act.Front.Filled === undefined ? "" : ` The front is at step ${act.Front.Filled} of ${act.Front.Steps.length}.`;
   const place = arc.Safe ? "a safe place, so nothing presses" : "not a safe place";
-  return `Act ${act.Number} of ${arc.Acts.length}. ${aim ? `Leaning toward: ${aim.What}` : "No beat to lean toward."}${front} The party is in ${place}.`;
+  return `Act ${act.Number} of ${arc.Acts.length}. ${aim ? `Leaning toward: ${sentence(aim.What)}` : "No beat to lean toward."}${front} The party is in ${place}.`;
 }
 
 function beatItem(beat: ArcBeat): HTMLElement {
@@ -212,7 +215,7 @@ function actBlock(act: ArcAct): HTMLElement {
     el("p", { class: "arc-question", text: act.Question }),
     el("p", {
       class: "arc-front",
-      text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}. Wants: ${front.Wants}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
+      text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}. Wants: ${sentence(front.Wants)}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
     }),
     lines(front.Steps),
     el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)),

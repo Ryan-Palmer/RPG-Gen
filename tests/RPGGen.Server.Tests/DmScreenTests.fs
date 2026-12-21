@@ -503,7 +503,53 @@ let spoilers =
                               [ "person", true, false; "place", false, true ]
                               "the cast"
 
-                          Expect.equal arc.Acts.Head.Front.Owner (Some "Old Keeper") "the owner by name"
+                          Expect.all
+                              arc.Cast
+                              (fun cast -> cast.Name.StartsWith(mark, StringComparison.Ordinal))
+                              "names marked"
+
+                          Expect.equal arc.Acts.Head.Front.Owner (Some $"{mark} Old Keeper") "the owner by name"
+                      })
+          }
+
+          testTask "an arc recorded by the plot step (Arced) stays behind its route" {
+              do!
+                  withStory "arc-recorded" (fun stories ->
+                      task {
+                          let mark = "Fake arc:"
+                          let last = Fixture.story.Pages.Length - 1
+                          let here = (Evolve.ofPages Fixture.story.Pages).PartyLocation
+                          let drafted = FakeEngine.arc last here
+
+                          // As Plots.recorder writes it: the arc's events and the notebook on one notebook.jsonl line.
+                          Expect.isOk
+                              (Store.appendPlot
+                                  stories
+                                  "arc-recorded"
+                                  last
+                                  Evolve.empty.Notebook
+                                  [ ArcDrafted drafted; BeatGone(BeatKey "a3", last) ])
+                              "the plot step's line"
+
+                          let stored = Expect.wantOk (Store.load stories "arc-recorded") "loads"
+                          Expect.isSome (List.last stored.Pages).Arced "merged onto the page as Arced"
+                          Expect.isSome (List.last stored.Pages).Plotted "and its notebook"
+
+                          let services = services stories
+
+                          for query in [ ""; "?notebook=1" ] do
+                              let context = request "GET" query ""
+                              let! _ = Program.screen services "arc-recorded" finish context
+                              Expect.isFalse ((responseText context).Contains mark) $"not on the screen{query}"
+
+                          let view = request "GET" "" ""
+                          let! _ = Program.getStory services "arc-recorded" finish view
+                          Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
+
+                          let asked = request "GET" "" ""
+                          let! _ = Program.screenArc services "arc-recorded" finish asked
+                          Expect.stringContains (responseText asked) $"{mark} will the light burn again?" "the arc"
+                          Expect.stringContains (responseText asked) "\"State\":\"lost\"" "with the later step"
                       })
           }
 
