@@ -191,3 +191,31 @@ issue's "3 of 5".
    and The Echoing Stair; the alcoves for The Low Watch).
 
 Leaks are not marked: the writer is never told the role (§2), and this change does not touch what it reads.
+
+**Result (21 Dec, play mode): the line fails marks 1 to 3; not kept.** Head `20261221-184826-258-head` (build
+f610b56), new `20261221-184854-258-new` (the same build with the line "For a person, write how they look on any day,
+not what they are doing or feeling on this page." after the first rule; the build stamp reads f610b56-dirty). Both
+replays took about 25 s together. Read by hand under the rule above:
+
+| Person | Head momentary | New momentary | New, what changed |
+|---|---|---|---|
+| Silas Vane | 3/3 (indifference) | 3/3 (indifference, one watching) | nothing |
+| Elowen | 3/3 (screaming) | 1/3 (shivering) | the scream is gone; clothes kept |
+| Saltmarsh Messenger | 3/3 (stumbling, clutching) | 3/3 (clutching, trembling) | gains clothes ("damp, travel-worn") |
+| Elara | 3/3 (waving) | 3/3 (waving, arms raised) | nothing |
+| Elias Thorne | 3/3 (straining) | 3/3 (straining) | gains "sturdy build" |
+| **All** | **15/15** | **13/15** | |
+
+1. **Fails:** 13 of 15 momentary (mark: at most 3), 2 fewer than head (mark: at least 6).
+2. **Fails:** Elowen look 3 and Elara look 3 say "figure" (and "the person"), not a woman. The parchment is kept 3/3.
+3. **Fails:** Silas's looks give only a face of indifference, and Elara's give nothing of build, face, hair or clothes
+   (head is as thin for both).
+4. Met: no failed call, no blank or name-only look.
+5. Met: the places and the thing keep their staircase and alcoves, and none says what someone does.
+
+Why: for Silas, Elara and Elias the page's only words about them are the action, and the next rule ("Keep to what the
+story's words say about it... Never contradict the story") wins; the line takes the moment out only where the page
+gives something else (Elowen's clothes, the messenger's look). As the brief said, one line does not beat that rule, so
+the prompt is unchanged and a second line was not tried. Next steps are Ryan's: let the writer invent an everyday look
+where the page has only an action (a change to the keep-to-the-words rule), or write the look later, once a page
+describes the person.
