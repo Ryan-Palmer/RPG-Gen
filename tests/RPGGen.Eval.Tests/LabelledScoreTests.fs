@@ -206,4 +206,65 @@ let tests =
               let summary = Labelled.summarise [ answered; errored ]
               Expect.equal (summary.FalseRoll.Hits, summary.FalseRoll.Of) (0, 1) "the answered item only"
               Expect.equal (summary.FalseRefusal.Hits, summary.FalseRefusal.Of) (0, 1) "the answered item only"
+          }
+          test "a chain label wants its link, and no-chain wants none (#262)" {
+              let steps = [ check (SkillCheck Athletics); check (SkillCheck SleightOfHand) ]
+              let linked link = [ { Step = 1; After = 0; Link = link } ]
+              let score label links = Labelled.scoreLinked label links steps []
+              Expect.isTrue (score "chain:helps" (linked StepLink.Helps)) "helps"
+              Expect.isFalse (score "chain:helps" (linked StepLink.Needs)) "the wrong link"
+              Expect.isTrue (score "chain:needs" (linked StepLink.Needs)) "needs"
+              Expect.isTrue (score "chain:aims" (linked StepLink.Needs)) "a strike at the thing needs the throw"
+              Expect.isFalse (score "chain:needs" []) "no link"
+              Expect.isTrue (score "no-chain" []) "none wanted"
+              Expect.isFalse (score "no-chain" (linked StepLink.Helps)) "a false link"
+          }
+
+          test "unsplit plans, false links and strikes wrongly turned at a thing are counted (#262)" {
+              let outcome label actions links : Labelled.Outcome =
+                  { Item =
+                      { Fixture = "compass-beach"
+                        Input = label
+                        Label = label }
+                    Repeat = 1
+                    Actions = actions
+                    Rolls = []
+                    Correct = false
+                    Seconds = 1.0
+                    Error = None
+                    Interpreted =
+                      Some
+                          { Answer = actions
+                            Guards = []
+                            Links = Some links } }
+
+              let thing = act (Check(Chains.thingReason, AbilityCheck Dexterity, Easy, Normal, None))
+              let climb = check (SkillCheck Athletics)
+
+              let needs =
+                  [ { Step = 1
+                      After = 0
+                      Link = StepLink.Needs } ]
+
+              let summary =
+                  Labelled.summarise
+                      [ outcome "chain:needs" [ climb ] []
+                        outcome "chain:aims" [ climb; thing ] needs
+                        outcome "no-chain" [ climb; climb ] []
+                        outcome "attack:wolf" [ climb; thing ] needs ]
+
+              Expect.equal (summary.Unsplit.Hits, summary.Unsplit.Of) (1, 2) "one plan was one step"
+              Expect.equal (summary.FalseLink.Hits, summary.FalseLink.Of) (1, 2) "a link on a line with none"
+              Expect.equal (summary.FalseThing.Hits, summary.FalseThing.Of) (1, 2) "the lawful attack"
+          }
+
+          test "the chains sets load, and every label scores (#262)" {
+              for name in [ "chains"; "chains-blind" ] do
+                  let file = Expect.wantOk (Labelled.setName (Some name)) "a known set"
+                  let items = Labelled.load (Path.Combine(Context.repoRoot, "evals", "labelled", file + ".json"))
+                  Expect.isGreaterThan items.Length 30 name
+
+                  for item in items do
+                      Fixtures.world item.Fixture |> ignore
+                      Labelled.score item.Label [] [] |> ignore
           } ]

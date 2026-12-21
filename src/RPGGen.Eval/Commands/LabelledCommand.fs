@@ -45,6 +45,9 @@ let run (set: string) (repeats: int) (label: string) =
                    FalseRoll = Stats.format summary.FalseRoll
                    FalseRefusal = Stats.format summary.FalseRefusal
                    ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
+                   Unsplit = Stats.format summary.Unsplit
+                   FalseLink = Stats.format summary.FalseLink
+                   FalseThing = Stats.format summary.FalseThing
                    ByClass =
                     summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =
@@ -53,7 +56,8 @@ let run (set: string) (repeats: int) (label: string) =
                 |> List.map (fun outcome ->
                     {| Input = outcome.Item.Input
                        Label = outcome.Item.Label
-                       Got = outcome.Actions |> List.map (fun action -> Json.serialize action.Kind) |}) |}
+                       Got = outcome.Actions |> List.map (fun action -> Json.serialize action.Kind)
+                       Links = outcome.Interpreted |> Option.bind _.Links |> Option.map Json.serialize |}) |}
 
         let json = JsonSerializer.Serialize(report, Runner.reportOptions)
         File.WriteAllText(Path.Combine(folder, "summary.json"), json)
