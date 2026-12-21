@@ -22,10 +22,9 @@ A set piece is a beat of the arc that carries conditions. The beat stays a beat 
 - **Alarm**: 3 to 6 steps that wrong tries bring on. The last step is the guards waking.
 - **Guards**: the cast who fight when the alarm is full. At least one, so failure is a fight.
 
-The types are in a module of their own in `World.fs`, not opened: `Opening` and `Opened` already mean other things in the arc.
+The types are in a module of their own in `World.fs`, opened only by set-piece code: `Opening` and `Opened` already mean other things in the arc.
 
 ```fsharp
-[<RequireQualifiedAccess>]
 module Puzzle =
     type PartKey = PartKey of string
     type Meeting = { By: CharacterId; Page: int }
