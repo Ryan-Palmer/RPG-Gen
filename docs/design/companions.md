@@ -1,0 +1,127 @@
+# Companions (#224)
+
+21 Dec. Some of the arc's people can join the party and leave it, as in Baldur's Gate 3 (Ryan, 17 Dec;
+`story-arc.md` §12). Written before any code.
+
+## 1. What joining means
+
+**A companion is a full party member.** The person's `Kind` becomes `PlayerCharacter` and their id joins
+`World.Party`, in one event. One new field on the character says that they are not one of the story's own:
+`Joined: GameTime option` (the clock when they joined; None for everyone else and in every older log).
+
+Why not a third status: today `Kind = PlayerCharacter` and "in `World.Party`" always mean the same people, and about
+100 places in `src` read one or the other. A status between the two would need a decision at each of them, and each
+sibling ticket would have to know it. With full membership the two stay equal, and that becomes an invariant.
+
+| Question | Answer |
+|---|---|
+| Who acts for them | The player, as for every member. The party is already 1 to 4 characters played by one person. A member given no order in a fight already gets code's default order. |
+| Fights | On the party's side, death saves at 0 HP. Nobody joins or leaves during a fight. |
+| Encounter budget | Counts them, as the SRD does: a bigger party meets more. |
+| XP | A full share, as every living member. |
+| Coin and things | What they hold is the party's to use while they are in it. |
+| How many | At most 5 living members in all. A fight holds 8 combatants, so 3 places stay for foes. |
+| Movement | With the party, always (`PartyMoved` lists the party). |
+
+## 2. Their sheet
+
+The arc's people are made as commoners (10 in every ability, 4 HP). That is no use beside a level 4 party, so
+joining writes a class sheet, by code:
+
+- **Class:** the only choice. It is a model's choice from the 12 SRD keys (§6). Someone who joins again keeps theirs.
+- **Scores:** the class's Standard Array (`Creation.suggested`). Skills: the first of the class's list.
+- **Level:** the party's level (`Harm.partyLevel`), reached by the same level-up code as everyone's. Someone who joins
+  again is raised to it if they fell behind, never lowered.
+- **Gear:** the class's starting kit, on the first joining only, and no coin. Their own things stay theirs.
+- **Wounds and conditions** are kept: joining heals nobody.
+- **Name and looks** are kept, so their portrait does not change.
+
+`CompanionJoined` carries the finished sheet, as `CharacterCreated` does. `Evolve` copies it in.
+
+## 3. Who may join
+
+Core refuses anyone unless all of these hold:
+
+- A cast person of the arc, bound to them, with `MayJoin`. The player cannot recruit just anyone by saying so.
+- Not the owner of the front of an act that has not ended. The villain does not join.
+- Here, alive, able to act, not hidden, not Hostile.
+- No fight is on, and there is room.
+
+## 4. How they leave
+
+| Way | What happens |
+|---|---|
+| Parting | `CompanionLeft`: `Kind` back to `NonPlayer`, out of `World.Party`, `Joined` None. They stand where the party is; the story moves them after that with `MoveCharacter`, as anyone. |
+| Betrayal | The same event with the attitude Hostile. They fight as a foe from the next fight on. |
+| Death | They stay in the party as a dead member, as a dead player character does. Nobody dead leaves. |
+| End of the arc | Nothing: the book closes with them in the party. A sequel (#223) carries them, `Joined` included. |
+
+- **What they take:** what they hold, and their purse. Nothing is handed back by code.
+- **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member is
+  alive (a story needs its party).
+- **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
+  lines of the weapons they hold, or an Unarmed Strike.
+
+The story is over when every member is dead, companions included (`World.partyDead`, unchanged).
+
+## 5. Secrets and guards
+
+- **Concept is the arc's secret role** for arc-made people (#238). A member's Concept is shown on the Party tab, in the
+  bound book and in every prompt. So joining replaces it with "a fighter who has joined the party". The role stays in
+  the arc's cast entry, which only the DM's prompts read. This also holds after they leave.
+- **Agenda:** kept in the notebook, not told to the Resolver while they are in the party (`agendasHere` reads
+  non-players), and told again if they leave.
+- **Trust.** The legality question, the denials and the promise rules treat a member as trusted: things move freely
+  inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
+  arc people, the page itself must show the joining (§6), and a kit is given once. Taking a willing companion's
+  things is allowed, as in BG3.
+- **Promises:** an open promise from someone who joins lapses. The party does not owe itself.
+
+## 6. Who decides, in play
+
+**Two narrow questions on the page's beat, not Resolver ops.** The ticket expected the Resolver's schema to change.
+A focused question is better here:
+
+- The Resolver rarely uses a rare choice: the `"new"` place value was written 0 times in 504 answers (#137), and
+  party movement was solved by a question after it (#182).
+- Its request stays byte-identical, so no cassette breaks and no Resolver A/B is needed.
+- The question reads the page's beat only, never the player's line, so a claim ("Oriel joins us") is not evidence.
+
+The ops exist in Core (`JoinParty`, `LeaveParty`), `[<ModelHidden>]`, so code writes them, `Decide` checks them, and
+the page's log and the DM screen show them.
+
+| Question | Asked when | Answers |
+|---|---|---|
+| Joined | An exploration page names someone who may join now (§3) | YES / NO, both orders, threshold 0.8 |
+| Class | Joined is YES and they have no class | One of the 12 keys, one call |
+| Parted | An exploration page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
+| How | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude` |
+
+Any failure, missing odds or a split changes nothing.
+
+**`MayJoin`** is set by code when the arc is drafted: every cast person may, and §3's front rule keeps the villains
+out. So the arc writer's request does not change either.
+
+## 7. Places that assumed a fixed party
+
+| Place | Change |
+|---|---|
+| `Invariants.check` "the party changed" | Newcomers must have `Joined`; whoever left must have had it, and be alive |
+| `Invariants.check` | New: `World.Party` is exactly the characters whose `Kind` is `PlayerCharacter` |
+| `StoryArc.castOf` refuses a cast name that is a party member | An act break that names a companion again would fail the act's draft. A name already in the cast is now looked up first |
+| `StoryView`, `Bound`, the slice show a member's Concept | §5 |
+| Bestiary lists non-players | A companion is on the Party tab while a member, and back in the Bestiary after |
+| `Metrics/FightMetrics.fs:561` reads the last page's party for every page | Reported only; a companion's earlier fights count as theirs. Left alone (a metric), noted for its own ticket |
+| `Runner`, `Quiz`, `Exploits` read `world.Party` per page | Right as they are |
+
+## 8. Stored logs
+
+`Joined` is an option: missing reads as None. The two events are new cases, so every older log loads and folds as
+before. Undo and fork need nothing: both events are on the page that made them.
+
+## 9. Order of work
+
+1. Core: the field, two events, two ops, `Companions.fs`, invariants, tests.
+2. The Party tab marks a companion. The fake engine has someone join and part. Playwright.
+3. The frozen set of beats and the marks, committed before the questions are worded.
+4. The questions, and the eval command that scores them.
