@@ -650,6 +650,7 @@ type LinkKind =                     // no case has a field, so it can become a s
     | ParentOf | SiblingOf | SpouseOf | RelativeOf
     | Serves                        // person to person or faction
     | MemberOf | Leads              // person to faction
+    | BasedAt                       // person or faction to place (a home, a seat)
     | Concerns                      // secret to anyone or anything
 
 type Link = { From: Node; Kind: LinkKind; To: Node }        // a claim, true or not; its own key
@@ -671,7 +672,7 @@ type LinkRecord = { Link: Link; Holds: bool; KnownBy: Set<Knower>; Supposed: Set
 | `Found name` | A new faction. Its id is unique across all kinds of id |
 | `Make(link, openly)` | It holds. `openly` know it, and know that the others know. The person it starts from always knows it, except for kinship (a lost child may not know) |
 | `End link` | It no longer holds. The person it starts from knows (except for kinship); everyone else goes on believing it |
-| `Tell(link, by, hearers, overheard)` | True or not. Both groups believe it. Speaker and hearers know that they all know. An eavesdropper knows that they know, and they do not know about the eavesdropper. All must be up (not down or dead) and in one place |
+| `Tell(link, by, hearers, overheard)` | True or not. Both groups believe it, except the person the link starts from: nobody can be told what they feel or whom they serve. Speaker and hearers know that they all know. An eavesdropper knows that they know, and they do not know about the eavesdropper. All must be up (not down or dead) and in one place |
 | `FindOut(who, link)` | They learn whether it holds |
 
 - **Checks.** Both ends exist and differ, and the kind fits them. A sibling, spouse or relative link is the same link

@@ -9,6 +9,7 @@ open RPGGen.Core.Tests.Fixture
 
 let private person name = Node.Entity(Character(CharacterId name))
 let private guild = Node.Faction(FactionId "the-quiet-hand")
+let private cave = Node.Entity(Location(LocationId "ledge-cave"))
 let private secret = Node.Secret(BeatKey "a1")
 
 let private link from kind toward : Link =
@@ -47,6 +48,35 @@ let private arc: Arc =
       Cast = []
       Closed = None }
 
+let private blankPage: Page =
+    { Number = 0
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = None
+      Interpreted = None
+      Cast = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
 let private after (world: World) requests =
     requests
     |> List.fold
@@ -54,9 +84,11 @@ let private after (world: World) requests =
         world
 
 /// The fixture with Hilde and Oriel here, an arc with one beat and a guild.
-let private start =
-    let peopled, _ = apply world [ npc "Hilde" None; npc "Oriel" None ]
-    after (Evolve.fold peopled [ ArcDrafted arc ]) [ Links.Request.Found "The Quiet Hand" ]
+let private start, private startEvents =
+    let peopled, made = apply world [ npc "Hilde" None; npc "Oriel" None ]
+    let founded = Expect.wantOk (Links.change peopled (Links.Request.Found "The Quiet Hand")) "a guild"
+    let later = ArcDrafted arc :: founded
+    Evolve.fold peopled later, setupEvents @ made @ later
 
 let private refused (world: World) request (why: string) =
     let problems = Expect.wantError (Links.change world request) why
@@ -80,12 +112,13 @@ let private kinds =
       LinkKind.Serves
       LinkKind.MemberOf
       LinkKind.Leads
+      LinkKind.BasedAt
       LinkKind.Concerns ]
 
 let private genRequest: Gen<Links.Request> =
     let anyone = Gen.elements people |> Gen.map CharacterId
     // Few of them, so that links meet: rivals, lies about what holds, and old news.
-    let node = Gen.elements ((people |> List.map person) @ [ guild; guild; secret ])
+    let node = Gen.elements ((people |> List.map person) @ [ guild; guild; secret; cave ])
     let anyLink = Gen.map3 link node (Gen.elements kinds) node
     let some = Gen.choose (0, 3) |> Gen.bind (fun count -> Gen.listOfLength count anyone)
 
@@ -206,6 +239,22 @@ let tests =
               Expect.isEmpty (Graph.believedBy (npcOf hilde) kin) "kinship may be known to nobody"
           }
 
+          test "nobody can be told what they feel or whom they serve" {
+              let warm = link (person "hilde") LinkKind.FriendlyTo (person "old-tam")
+              let cold = { warm with Kind = LinkKind.HostileTo }
+
+              let told =
+                  after start [ Links.Request.Make(warm, [ tam ]); Links.Request.Tell(cold, oriel, [ hilde; tam ], []) ]
+
+              Expect.equal (Graph.believedBy (npcOf hilde) told) [ warm ] "she knows her own mind"
+              Expect.equal (Graph.believedBy (npcOf tam) told) [ cold ] "Tam is fooled"
+              Expect.equal (Graph.supposedOf (npcOf hilde) (npcOf tam) told) [ cold ] "and she heard him be told"
+              let member' = link (person "mira") LinkKind.MemberOf guild
+              let accused = after start [ Links.Request.Tell(member', oriel, [ mira; tam ], []) ]
+              Expect.isEmpty (Graph.believedBy Knower.Party accused) "nor can the party"
+              Expect.equal (Graph.mistakesOf (npcOf tam) accused) [ member' ] "Tam believes it"
+          }
+
           test "a mutual link is the same both ways round" {
               let one = link (person "old-tam") LinkKind.SiblingOf (person "hilde")
               let other = link (person "hilde") LinkKind.SiblingOf (person "old-tam")
@@ -231,6 +280,7 @@ let tests =
               refused start (make (link (person "oriel") LinkKind.MemberOf (person "hilde"))) "not a faction"
               refused start (make (link guild LinkKind.Serves (person "hilde"))) "a faction serves nobody"
               refused start (make (link (person "oriel") LinkKind.Concerns guild)) "only a secret concerns"
+              refused start (make (link cave LinkKind.BasedAt guild)) "a place is based nowhere"
               refused start (make (link (person "mira") LinkKind.HostileTo (person "oriel"))) "the player's choice"
               refused start (make (link (person "oriel") LinkKind.HostileTo (person "mira"))) "that is Attitude"
               refused start (Links.Request.End thief) "it never held"
@@ -313,24 +363,73 @@ let tests =
               for after in worlds do
                   Expect.isEmpty (Invariants.check start after) $"%A{after.Links}")
 
-          testPropertyWithConfig config "the web is the fold of its events" (fun (requests: Links.Request list) ->
+          testPropertyWithConfig config "the web follows the log, a page at a time, and tear-out" (fun requests ->
+              // Two pages, each request's events after the page's own (`Arced`), as the DM's step stores them.
+              let first = requests |> List.take (requests.Length / 2)
+              let halfWorlds, firstEvents, _ = play first
               let worlds, events, _ = play requests
-              Expect.equal (Evolve.fold start events) (List.head worlds) "")
 
-          testPropertyWithConfig config "only what someone was told, found or is reaches them" (fun requests ->
-              let worlds, _, _ = play requests
+              let page number own arced =
+                  { blankPage with
+                      Number = number
+                      Events = own
+                      Arced = arced }
 
-              // Newest first: each pair is a world and the one before it.
-              for now, before in List.pairwise worlds do
-                  for who in Knower.Party :: ([ tam; hilde; oriel ] |> List.map npcOf) do
-                      let learned = Graph.believedBy who now |> List.except (Graph.believedBy who before)
-                      Expect.isLessThanOrEqual learned.Length 1 "one request teaches one link")
+              let pages =
+                  [ page 0 startEvents None
+                    page 1 [] (Some firstEvents)
+                    page 2 [] (Some(events |> List.skip firstEvents.Length)) ]
+
+              Expect.equal (Evolve.ofPages pages) (List.head worlds) "reloaded"
+              Expect.equal (Evolve.ofPages (List.take 2 pages)) (List.head halfWorlds) "the last page torn out")
+
+          testPropertyWithConfig
+              config
+              "only those a request names, or the link's own person, learn it"
+              (fun requests ->
+                  requests
+                  |> List.fold
+                      (fun before request ->
+                          match Links.change before request with
+                          | Error _ -> before
+                          | Ok made ->
+                              let now = Evolve.fold before made
+
+                              let own (about: Link) =
+                                  match about.From with
+                                  | Node.Entity(Character id) -> [ id ]
+                                  | _ -> []
+
+                              let link, named =
+                                  match request with
+                                  | Links.Request.Found _ -> None, []
+                                  | Links.Request.Make(link, openly) -> Some link, openly @ own link
+                                  | Links.Request.End link -> Some link, []
+                                  | Links.Request.Tell(link, _, hearers, overheard) -> Some link, hearers @ overheard
+                                  | Links.Request.FindOut(who, link) -> Some link, [ who ]
+
+                              let named = named |> List.map (Links.knower before) |> Set.ofList
+
+                              for who in Knower.Party :: ([ tam; hilde; oriel ] |> List.map npcOf) do
+                                  match Graph.believedBy who now |> List.except (Graph.believedBy who before) with
+                                  | [] -> ()
+                                  | learned ->
+                                      Expect.equal
+                                          learned
+                                          (link |> Option.map Links.normal |> Option.toList)
+                                          "that link"
+
+                                      Expect.isTrue (named.Contains who) $"{who} learned it from %A{request}"
+
+                              now)
+                      start
+                  |> ignore)
 
           testPropertyWithConfig config "within and path agree with distances worked out another way" (fun requests ->
               let worlds, _, _ = play requests
               // Every link anyone ever claimed: a denser web than the truth alone.
               let links = (List.head worlds).Links |> List.map _.Link
-              let nodes = (people |> List.map person) @ [ guild; secret ]
+              let nodes = (people |> List.map person) @ [ guild; secret; cave ]
 
               for from in nodes do
                   let far = distances from links

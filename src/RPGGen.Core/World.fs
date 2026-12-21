@@ -546,6 +546,8 @@ type LinkKind =
     | Serves
     | MemberOf
     | Leads
+    /// A person's home or a faction's seat; where someone is now is `Character.Location`.
+    | BasedAt
     /// A secret is about someone or something.
     | Concerns
 

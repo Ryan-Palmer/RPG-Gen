@@ -15,7 +15,7 @@ type Request =
     /// It holds no longer. Whoever is not told goes on taking it as true.
     | End of link: Link
     /// `by` says it, true or not, to `hearers`; `overheard` listen unseen. All of them believe it (a caller leaves out
-    /// anyone who does not).
+    /// anyone who does not), except the person the link starts from.
     | Tell of link: Link * by: CharacterId * hearers: CharacterId list * overheard: CharacterId list
     /// `who` learns whether it holds.
     | FindOut of who: CharacterId * link: Link
@@ -65,6 +65,11 @@ let faults (world: World) (link: Link) : string list =
         | Node.Entity(Character _) -> true
         | _ -> false
 
+    let isPlace node =
+        match node with
+        | Node.Entity(Location _) -> true
+        | _ -> false
+
     let isMember node =
         match node with
         | Node.Entity(Character id) -> List.contains id world.Party
@@ -83,6 +88,7 @@ let faults (world: World) (link: Link) : string list =
         | LinkKind.Serves -> isPerson link.From && (isPerson link.To || link.To.IsFaction)
         | LinkKind.MemberOf
         | LinkKind.Leads -> isPerson link.From && link.To.IsFaction
+        | LinkKind.BasedAt -> (isPerson link.From || link.From.IsFaction) && isPlace link.To
         | LinkKind.Concerns -> link.From.IsSecret && not link.To.IsSecret
 
     [ for node in [ link.From; link.To ] do
@@ -130,7 +136,7 @@ let private supposing (holders: Set<Knower>) (others: Set<Knower>) =
                   if holder <> other then
                       { Holder = holder; Other = other } ]
 
-/// The person a link starts from, who knows their own feelings, master and factions. Not kinship: a child may not know
+/// The person a link starts from, who knows their own feelings, master, factions and home. Not kinship: a child may not know
 /// a parent, nor a parent a child.
 let private subject (world: World) (link: Link) =
     match link.From with
@@ -207,10 +213,11 @@ let private tell
         let unseen = (overheard |> List.map (knower world) |> Set.ofList) - hearing - speaker
         do! require (not hearing.IsEmpty) "there is no one else to tell"
 
-        // The speaker may be lying, so nothing changes in what they take as true.
+        // The speaker may be lying, so nothing changes in what they take as true. Nor for the person the link starts
+        // from: nobody can be told what they feel or whom they serve.
         let openly = speaker + hearing
         let supposed = supposing openly openly + supposing unseen openly
-        let record, dropped = believed world link (hearing + unseen) supposed
+        let record, dropped = believed world link (hearing + unseen - subject world link) supposed
 
         match changes world (LinkCause.Told(knower world by, hearing, unseen)) (dropped @ [ record ]) with
         | [] -> return! Error [ "they all know it already" ]
@@ -276,6 +283,11 @@ let broken (world: World) : string list =
 
           if normal record.Link <> record.Link then
               $"link {record.Link} is written the wrong way round"
+
+          // Nobody can be fooled about their own feelings, master or factions.
+          for person in subject world record.Link do
+              if record.KnownBy.Contains person <> record.Holds then
+                  $"link {record.Link}: the person it starts from is wrong about themselves"
 
           let pairs = Set.toList record.Supposed
 
