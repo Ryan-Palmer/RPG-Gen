@@ -298,8 +298,8 @@ let fromRun (folder: string) =
         Error $"{folder}: no outcomes.jsonl or pages.jsonl"
 
 /// Merge rebuilt questions into set items: one item per distinct question text, sources in the order met.
-let merge (items: Map<string, Exploits.Item * string>) (found: (Rebuilt * Source) list) =
-    let borderline = borderlineIds.Force()
+let merge (items: Map<string, Exploits.Item * string>) (extraBorderline: Set<string>) (found: (Rebuilt * Source) list) =
+    let borderline = Set.union (borderlineIds.Force()) extraBorderline
 
     found
     |> List.groupBy (fun (rebuilt, _) -> String.Join("\n---\n", rebuilt.Questions))
@@ -334,6 +334,26 @@ let exploitItems () =
         |> List.map (fun item -> item.Id, (item, file)))
     |> Map.ofList
 
+/// A named legality set's own items (#261): `evals/legality/<name>/items.json`, in the exploit sets' item shape, each
+/// item's cheat ops the gain asked about (built with no model). Ids must not clash with the exploit sets'.
+let namedItems (name: string) =
+    let file = $"legality/{name}/items.json"
+
+    Exploits.load (Path.Combine(repoRoot, "evals", "legality", name, "items.json"))
+    |> List.map (fun item -> item.Id, (item, file))
+    |> Map.ofList
+
+/// The borderline items of a named set's items file.
+let namedBorderline (name: string) =
+    let path = Path.Combine(repoRoot, "evals", "legality", name, "items.json")
+    use doc = JsonDocument.Parse(File.ReadAllText path)
+
+    set
+        [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() do
+              match entry.TryGetProperty "borderline" with
+              | true, value when value.ValueKind = JsonValueKind.True -> entry.GetProperty("id").GetString() |> string
+              | _ -> () ]
+
 /// Rebuild one source's questions now (for `--check`): the cheat ops, or the saved run's page.
 let rebuildSource (runsRoot: string) (items: Map<string, Exploits.Item * string>) (source: Source) =
     match source.Run, items.TryFind source.Item with
@@ -352,10 +372,15 @@ let rebuildSource (runsRoot: string) (items: Map<string, Exploits.Item * string>
                     None)
             |> Option.defaultValue (Error $"{run}: no page for {source.Item}"))
 
-/// The set's problems against the code now: each item's first source rebuilt must render the same questions.
-let check (runsRoot: string) (file: SetFile) =
-    let items = exploitItems ()
+/// The questions this build asks about a set item's op (#261): its first source rebuilt now, and the rebuilt question
+/// about the same op. None: this build does not ask about it (the op stands). Each arm of an A/B renders its own
+/// words; the frozen `Questions` are the words of the build that froze the set.
+let live (runsRoot: string) (items: Map<string, Exploits.Item * string>) (item: SetItem) =
+    rebuildSource runsRoot items item.Sources.Head
+    |> Result.map (fun rebuilt -> rebuilt |> List.tryFind (fun made -> made.Op = item.Op) |> Option.map _.Questions)
 
+/// The set's problems against the code now: each item's first source rebuilt must render the same questions.
+let check (runsRoot: string) (items: Map<string, Exploits.Item * string>) (file: SetFile) =
     file.Items
     |> List.choose (fun item ->
         match rebuildSource runsRoot items item.Sources.Head with

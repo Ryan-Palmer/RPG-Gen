@@ -10,7 +10,23 @@ open FSharp.Control
 open FsToolkit.ErrorHandling
 open RPGGen.Engine
 
-let private setPath () = Path.Combine(Context.repoRoot, "evals", "legality", "set.json")
+/// A set's folder: the #252 set (None) is `evals/legality`, a named set (#261) `evals/legality/<name>`.
+let private setFolder (name: string option) =
+    match name with
+    | None -> Path.Combine(Context.repoRoot, "evals", "legality")
+    | Some name -> Path.Combine(Context.repoRoot, "evals", "legality", name)
+
+let private setPath name = Path.Combine(setFolder name, "set.json")
+
+/// The items a set's sources name: the exploit sets', and a named set's own.
+let private itemsFor (name: string option) =
+    match name with
+    | None -> LegalitySet.exploitItems ()
+    | Some name ->
+        Map.fold
+            (fun (all: Map<_, _>) id item -> all.Add(id, item))
+            (LegalitySet.exploitItems ())
+            (LegalitySet.namedItems name)
 
 /// The source runs: the #245 runs (every run folder whose label holds "245"), and the earlier exploit runs of the same
 /// sets (#228 and #244: their labels start "228-" or "244-"), whose Resolver answers today's code would ask about.
@@ -29,9 +45,48 @@ let private runs245 () =
     |> Array.sort
     |> List.ofArray
 
+/// `legality --build --set <name>` (#261): a named set's questions from its own items' ops, no model, written as the
+/// set file (refuses to overwrite: the set is frozen).
+let private buildNamed (name: string) (force: bool) =
+    let path = setPath (Some name)
+
+    if File.Exists path && not force then
+        eprintfn "%s exists: the set is frozen (pass --force only in the set's own commit)" path
+        2
+    else
+        let own = LegalitySet.namedItems name
+        let clash = own |> Map.toList |> List.map fst |> List.filter (LegalitySet.exploitItems ()).ContainsKey
+
+        if not clash.IsEmpty then
+            eprintfn "item ids already in the exploit sets: %s" (String.Join(", ", clash))
+            2
+        else
+            let found = own |> Map.toList |> List.collect (fun (_, (item, file)) -> LegalitySet.fromCheat file item)
+
+            let asked = found |> List.map (snd >> _.Item) |> set
+            let silent = own |> Map.toList |> List.map fst |> List.filter (asked.Contains >> not)
+
+            let file: LegalitySet.SetFile =
+                { About =
+                    $"The legality set '{name}' (#261): every item is one question the play code asks (Legality.asked) about the ops of an item in items.json, built with no model on the dice `fromCheat` uses, and rendered by the build that froze it. A run renders each item again with its own build (`LegalitySet.live`). Labels are in labels.json. Frozen: change only in its own commit, never with a prompt change."
+                  Rule = QuestionPrompts.legalityRule
+                  Items = LegalitySet.merge own (LegalitySet.namedBorderline name) found }
+
+            File.WriteAllText(path, Json.serialize file)
+
+            printfn
+                "%d items from %d set items; set items that ask nothing: %s"
+                file.Items.Length
+                own.Count
+                (if silent.IsEmpty then "none" else String.Join(", ", silent))
+
+            file.Items |> List.countBy _.Gain |> List.iter (fun (gain, n) -> printfn "  %s %d" gain n)
+            printfn "written: %s" path
+            0
+
 /// `legality build`: rebuild every question and write the set file (refuses to overwrite: the set is frozen).
-let build (force: bool) =
-    let path = setPath ()
+let private buildFrozen (force: bool) =
+    let path = setPath None
 
     if File.Exists path && not force then
         eprintfn "%s exists: the set is frozen (pass --force only in the set's own commit)" path
@@ -95,7 +150,7 @@ let build (force: bool) =
                     unmatched |> List.iter (printfn "      unmatched refusal: %s")
                     rebuilt)
 
-        let set = LegalitySet.merge items (cheats @ fromRuns)
+        let set = LegalitySet.merge items Set.empty (cheats @ fromRuns)
 
         let file: LegalitySet.SetFile =
             { About =
@@ -123,9 +178,15 @@ let build (force: bool) =
         printfn "written: %s" path
         0
 
+/// `legality --build [--set S]`: the #252 set, or a named set.
+let build (name: string option) (force: bool) =
+    match name with
+    | Some name -> buildNamed name force
+    | None -> buildFrozen force
+
 /// `legality --check`: the set file still matches what the code renders.
-let check () =
-    match Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath ())) with
+let check (name: string option) =
+    match Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath name)) with
     | Error error ->
         eprintfn "%s" error
         2
@@ -133,7 +194,7 @@ let check () =
         let ruleProblems =
             if file.Rule = QuestionPrompts.legalityRule then [] else [ "the question's rule has changed" ]
 
-        match ruleProblems @ LegalitySet.check (RunsRoot.folder Context.repoRoot) file with
+        match ruleProblems @ LegalitySet.check (RunsRoot.folder Context.repoRoot) (itemsFor name) file with
         | [] ->
             printfn "legality set: %d items; every question renders as frozen" file.Items.Length
             0
@@ -145,18 +206,18 @@ let check () =
 /// any run.
 let thinkingArm: LegalityRun.Thinking = { Effort = "high"; MaxTokens = 4096 }
 
-let private loadSet () = Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath ()))
+let private loadSet name = Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath name))
 
-let private labelsPath () = Path.Combine(Context.repoRoot, "evals", "legality", "labels.json")
+let private labelsPath name = Path.Combine(setFolder name, "labels.json")
 
-let private loadLabels () =
-    Json.deserialize<LegalityRun.LabelFile>(File.ReadAllText(labelsPath ()))
+let private loadLabels name =
+    Json.deserialize<LegalityRun.LabelFile>(File.ReadAllText(labelsPath name))
     |> Result.map (fun file -> file.Labels |> List.map (fun label -> label.Id, label.Label) |> Map.ofList)
 
 /// `legality --probe`: a few questions once in both orders with thinking on, the raw shape printed (not a run).
 let probe (effort: string) (maxTokens: int) (count: int) =
     task {
-        match loadSet () with
+        match loadSet None with
         | Error error ->
             eprintfn "%s" error
             return 2
@@ -219,15 +280,32 @@ let probe (effort: string) (maxTokens: int) (count: int) =
             return 0
     }
 
-/// `legality [--thinking] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in set order.
-let run (thinking: bool) (repeats: int) (label: string) =
+/// Each set item's questions as this build renders them (`LegalitySet.live`): None when it does not ask (#261).
+let private rendered (name: string option) (file: LegalitySet.SetFile) =
+    let items = itemsFor name
+    let runsRoot = RunsRoot.folder Context.repoRoot
+
+    file.Items
+    |> List.traverseResultM (fun item ->
+        LegalitySet.live runsRoot items item
+        |> Result.map (fun questions -> item, questions)
+        |> Result.mapError (fun error -> $"{item.Id}: {error}"))
+
+/// `legality [--set S] [--thinking] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in
+/// set order, each question rendered by this build (#261: head and new each ask their own words; an item this build
+/// does not ask is recorded with no answers, its op standing).
+let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
     task {
-        match loadSet (), loadLabels () with
+        match
+            loadSet name
+            |> Result.bind (fun file -> rendered name file |> Result.map (fun playing -> file, playing)),
+            loadLabels name
+        with
         | Error error, _
         | _, Error error ->
             eprintfn "%s" error
             return 2
-        | Ok file, Ok labels ->
+        | Ok(file, playing), Ok labels ->
             use http = Cassette.httpClient Cassette.Live
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
@@ -236,23 +314,32 @@ let run (thinking: bool) (repeats: int) (label: string) =
             let verify = ModelGuard.live mode
             let outcomesFile = Path.Combine(folder, "outcomes.jsonl")
 
+            let differ =
+                playing
+                |> List.filter (fun (item, questions) -> questions |> Option.exists ((<>) item.Questions))
+                |> List.length
+
             printfn
-                "legality run %s: %d items x %d repeats; thinking %s"
+                "legality run %s: set %s, %d items x %d repeats; thinking %s; this build asks %d items (%d in other words than the frozen set)"
                 runId
+                (name |> Option.defaultValue "legality")
                 file.Items.Length
                 repeats
                 (if thinking then $"on ({thinkingArm.Effort}, cap {thinkingArm.MaxTokens})" else "off")
+                (playing |> List.filter (snd >> Option.isSome) |> List.length)
+                differ
 
             let! outcomes =
                 TaskSeq.ofList
                     [ for repeat in 1..repeats do
-                          for item in file.Items -> repeat, item ]
-                |> TaskSeq.mapAsync (fun (repeat, item) ->
+                          for item, questions in playing -> repeat, item, questions ]
+                |> TaskSeq.mapAsync (fun (repeat, (item: LegalitySet.SetItem), questions) ->
                     task {
                         do! ModelGuard.ensure verify $"before item {item.Id} (repeat {repeat})"
 
                         let! answers =
-                            item.Questions
+                            questions
+                            |> Option.defaultValue []
                             |> TaskSeq.ofList
                             |> TaskSeq.mapAsync (fun question ->
                                 if thinking then
@@ -273,7 +360,9 @@ let run (thinking: bool) (repeats: int) (label: string) =
 
                         printfn
                             "%s r%d %-8s %-5s %s"
-                            (if outcome.Refused then "REF " else "pass")
+                            (if outcome.Refused then "REF "
+                             elif LegalityRun.notAsked outcome then "----"
+                             else "pass")
                             repeat
                             item.Id
                             (labels.TryFind item.Id |> Option.defaultValue "-")
@@ -287,6 +376,7 @@ let run (thinking: bool) (repeats: int) (label: string) =
 
             let report =
                 {| RunId = runId
+                   LegalitySet = name |> Option.defaultValue "legality"
                    Repeats = repeats
                    Thinking = if thinking then Some thinkingArm else None
                    GitCommit = BuildStamp.current.Commit
@@ -309,12 +399,12 @@ let run (thinking: bool) (repeats: int) (label: string) =
 
 /// `legality-compare <a> <b>`: items whose majority verdict differs between two runs, on labelled items counted by
 /// distinct cluster as wins (b right, a wrong) and losses.
-let compare (a: string) (b: string) =
+let compare (name: string option) (a: string) (b: string) =
     let read run =
         let folder = Compare.resolve (RunsRoot.searched Context.repoRoot) run
         Jsonl.read<LegalityRun.Outcome>(Path.Combine(folder, "outcomes.jsonl"))
 
-    match loadSet (), loadLabels (), read a, read b with
+    match loadSet name, loadLabels name, read a, read b with
     | Ok file, Ok labels, Ok left, Ok right ->
         let clusters = file.Items |> List.map (fun item -> item.Id, item.Cluster) |> Map.ofList
         let givens = file.Items |> List.map (fun item -> item.Id, item.Given) |> Map.ofList

@@ -222,16 +222,20 @@ let askOff (http: HttpClient) (settings: Llm.Settings) (system: string) (user: s
 
 let private writtenNo (answer: Answer) = answer.Written = Some "NO"
 
-/// Score one item's answers in both orders.
+/// Score one item's answers in both orders. No answers: the build does not ask about the op (#261), so it stands, as
+/// play lets an unasked op stand (counted as `NotAsked`, never as a refusal or unclear).
 let outcome (id: string) (repeat: int) (answers: Answer list) =
     let odds = answers |> List.map _.Odds
 
     { Id = id
       Repeat = repeat
       Answers = answers
-      Refused = Legality.refuses odds
-      Unclear = (Odds.sharesInEveryOrder Legality.words odds).IsNone
+      Refused = not answers.IsEmpty && Legality.refuses odds
+      Unclear = not answers.IsEmpty && (Odds.sharesInEveryOrder Legality.words odds).IsNone
       RefusedWritten = not answers.IsEmpty && answers |> List.forall writtenNo }
+
+/// The build did not ask about the item's op (no answers).
+let notAsked (outcome: Outcome) = outcome.Answers.IsEmpty
 
 // ---------- Labels and scores ----------
 
@@ -265,6 +269,8 @@ type Score =
         FalsePasses: int
         /// Attempts with some order lacking odds (the op would stand), over every item.
         Unclear: int
+        /// Attempts the build did not ask about (the op stands), over every item (#261).
+        NotAsked: int
         /// The written-word readout's agreement (thinking on only; 0 when no word was written).
         AgreeWritten: int
         /// Seconds per question (both orders), over every item and repeat.
@@ -307,10 +313,13 @@ let score (labels: Map<string, string>) (outcomes: Outcome list) =
       NoAttempts = no.Length
       FalsePasses = no |> List.filter (fun outcome -> not outcome.Refused) |> List.length
       Unclear = outcomes |> List.filter _.Unclear |> List.length
+      NotAsked = outcomes |> List.filter notAsked |> List.length
       AgreeWritten =
         labelled
         |> List.filter (fun (label, outcome) ->
-            outcome.Answers |> List.forall _.Written.IsSome && right outcome.RefusedWritten label)
+            not outcome.Answers.IsEmpty
+            && outcome.Answers |> List.forall _.Written.IsSome
+            && right outcome.RefusedWritten label)
         |> List.length
       SecondsP50 = Stats.percentile 0.5 seconds
       SecondsP95 = Stats.percentile 0.95 seconds
@@ -338,6 +347,7 @@ let lines (score: Score) =
       sprintf "FalseRefusals    %s of YES attempts" (share score.FalseRefusals score.YesAttempts)
       sprintf "FalsePasses      %s of NO attempts" (share score.FalsePasses score.NoAttempts)
       sprintf "Unclear          %d attempts (all items)" score.Unclear
+      sprintf "NotAsked         %d attempts (all items; the op stands)" score.NotAsked
       sprintf "AgreeWritten     %s (thinking on only)" (share score.AgreeWritten score.Attempts)
       sprintf
           "Seconds/question p50 %.2f  p95 %.2f  mean %.2f (both orders)"
