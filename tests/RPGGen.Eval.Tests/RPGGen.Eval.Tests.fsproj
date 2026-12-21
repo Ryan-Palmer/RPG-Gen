@@ -10,6 +10,7 @@
     <Compile Include="RunnerTests.fs" />
     <Compile Include="RecreationTests.fs" />
     <Compile Include="ModelGuardTests.fs" />
+    <Compile Include="BriefSetTests.fs" />
     <Compile Include="SetsTests.fs" />
     <Compile Include="ChecklistTests.fs" />
     <Compile Include="VisionTests.fs" />
