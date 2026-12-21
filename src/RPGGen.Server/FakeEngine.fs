@@ -45,7 +45,8 @@ let arcStarts (input: string) = input.Contains("prophecy", StringComparison.Ordi
 /// The fake story arc, drafted on `page` with the party at `here`: one act in play with a beat reached, one open, one
 /// not reached and its turning point; a second act still a sketch. None of its words are ever shown to the players.
 let arc (page: int) (here: LocationId) : Arc =
-    let mark (words: string) = $"The fake engine's arc: {words}"
+    // No apostrophe: the server writes one as \u0027, and the leak tests look for this mark in raw replies.
+    let mark (words: string) = $"Fake arc: {words}"
 
     let entry key kind name wants bound : CastEntry =
         { Key = CastKey key

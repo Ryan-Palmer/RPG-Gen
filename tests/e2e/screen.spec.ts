@@ -113,7 +113,7 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   request,
 }) => {
   const id = await fork(request, 8);
-  const mark = "The fake engine's arc:";
+  const mark = "Fake arc:";
   // Every reply the page gets from the app, the turn's event stream included.
   const replies: Promise<string>[] = [];
   const arcAsked: string[] = [];
@@ -170,11 +170,16 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   await expect(cast.nth(0)).toContainText("to be paid and left alone.");
   await expect(cast.nth(1)).toContainText("in the world from page 9");
   expect(arcAsked.length).toBeGreaterThan(0);
+  // The same search finds the mark in a raw reply once asked, so the check above could have failed.
+  expect((await Promise.all(replies)).some((reply) => reply.includes(mark))).toBe(true);
   if (takeScreens) {
     await panel.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
+      await arc.locator(".arc-throughline").scrollIntoViewIfNeeded();
       await page.screenshot({ path: path.join(screens, `dm-screen-arc-${colorScheme}.png`) });
+      await cast.last().scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(screens, `dm-screen-arc-cast-${colorScheme}.png`) });
     }
   }
 

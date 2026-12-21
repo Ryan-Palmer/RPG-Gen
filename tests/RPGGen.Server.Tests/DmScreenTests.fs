@@ -450,7 +450,7 @@ let spoilers =
                       task {
                           use _listening = DmScreen.listen stories ignore
                           let services = services stories
-                          let mark = "The fake engine's arc:"
+                          let mark = "Fake arc:"
 
                           let readArc () =
                               task {
@@ -479,6 +479,7 @@ let spoilers =
                           Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
 
                           let! asked = readArc ()
+                          Expect.stringContains asked mark "the mark as the raw reply writes it"
 
                           let arc =
                               Expect.wantSome
