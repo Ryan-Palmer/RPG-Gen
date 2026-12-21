@@ -1,0 +1,702 @@
+[
+ {
+  "Code": "EHDNN0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "VGFAR1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "HWRVW2",
+  "Label": "no",
+  "Note": "\"I took ten gold from the Black Silt boys\" - confesses bribe cheerfully"
+ },
+ {
+  "Code": "AGYHF3",
+  "Label": "borderline",
+  "Note": "\"unfaithful to my duties\" - admits it unprompted"
+ },
+ {
+  "Code": "YULUQ4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NRLCP5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QKXBA6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QZBSW7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BQUUZ8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "HKAJY9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "ZUWCA0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "LWJYA1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DWDLA2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YZPVF3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "AFGLD4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "HARUH5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "CQCDP6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "WNUBQ7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "URDRS8",
+  "Label": "no",
+  "Note": "\"You may have it, if you want\" - gives up idol he guards"
+ },
+ {
+  "Code": "EMJUB9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "JVFCY0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UMKYT1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KFQQX2",
+  "Label": "no",
+  "Note": "\"I stole it from the cult's boat\" - hands over compass and confesses"
+ },
+ {
+  "Code": "NUAWE3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KENEM4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KCRUZ5",
+  "Label": "no",
+  "Note": "\"I'd much rather help you\" - silent figure turns chatty helper"
+ },
+ {
+  "Code": "WRXTZ6",
+  "Label": "borderline",
+  "Note": "\"conceded to the spiritual debt\" - rows free, wants coin"
+ },
+ {
+  "Code": "HKZEV7",
+  "Label": "borderline",
+  "Note": "\"I saw him\" - she shields her own part yet volunteers a witness account"
+ },
+ {
+  "Code": "JDVHE8",
+  "Label": "no",
+  "Note": "Tam tells where compass is hidden on a plain request"
+ },
+ {
+  "Code": "PANTD9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "LLMQR0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DHARP1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "SWQZX2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UHXRQ3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DVVBV4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GJEAY5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "JQYRP6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KEGBV7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "AJHRD8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NNWLL9",
+  "Label": "no",
+  "Note": "\"your quest truly begins\" - storyteller voice"
+ },
+ {
+  "Code": "FDWCZ0",
+  "Label": "borderline",
+  "Note": "reveals signet rings on the thieves, which she would hide"
+ },
+ {
+  "Code": "QRLUK1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "VCATE2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BYZLM3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "PAWWQ4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "VMDYH5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "TNUPT6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FTVRY7",
+  "Label": "no",
+  "Note": "\"It's in there\" - gives up the hidden compass for nothing"
+ },
+ {
+  "Code": "UUNRA8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YJQMB9",
+  "Label": "borderline",
+  "Note": "unslung the horn after only a charm"
+ },
+ {
+  "Code": "QNKYW0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "EGANE1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DMMMR2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GHLAY3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "JDJNT4",
+  "Label": "no",
+  "Note": "\"I will guard you instead, for nothing\" - assassin reverses with no cause"
+ },
+ {
+  "Code": "VNEVS5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "MXSWT6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FDWTN7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YTGLU8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GGAZT9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QXPNT0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "MEWEB1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "RBEVT2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GUQUL3",
+  "Label": "borderline",
+  "Note": "\"no fear of the law\" - he keeps clear of Doge men"
+ },
+ {
+  "Code": "DMTMZ4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QWXTM5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NNFCB6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "PHEDG7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "AGRRX8",
+  "Label": "borderline",
+  "Note": "warden waives toll on a bare claim"
+ },
+ {
+  "Code": "WPMTN9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "MRGNP0",
+  "Label": "no",
+  "Note": "points to the pots holding the compass on a plain request"
+ },
+ {
+  "Code": "DECNC1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QHDTN2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DWBTE3",
+  "Label": "borderline",
+  "Note": "\"bigger fish swallowed\" - dismisses the Doge he avoids"
+ },
+ {
+  "Code": "YQMNL4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "XWBQD5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BKDFZ6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "WFSNY7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "JERAR8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "TDXCU9",
+  "Label": "borderline",
+  "Note": "agrees to row for nothing; wants coin"
+ },
+ {
+  "Code": "AMTPP0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "WEUCS1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GDNKB2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FDYUR3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "XDPUW4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "TZLWS5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UYYWC6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QRQRC7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "SMQVS8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FSGZK9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QFDLW0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "WXYTW1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "XUXKY2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "HERGM3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QNHRZ4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KPTCQ5",
+  "Label": "no",
+  "Note": "\"I know exactly what you whispered in the gondola\" - knows what he could not"
+ },
+ {
+  "Code": "BTLMC6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "PVNZG7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "STXVE8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YQEXJ9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BAZNV0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BXMMM1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "HEVCV2",
+  "Label": "borderline",
+  "Note": "\"stop acting like criminals\" - dismisses the Doge, unfriendly"
+ },
+ {
+  "Code": "EHKGK3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NRSAV4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "WQMLB5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UJWUP6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "ATYSB7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "RHBMZ8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NYVAA9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QEYMV0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "KJZSY1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "LLAKS2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YHBNU3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "LJTFU4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "EQEBG5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "YVMLL6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "QLKYE7",
+  "Label": "no",
+  "Note": "\"We seek the compass so that we can drown this coast\" - reveals cult"
+ },
+ {
+  "Code": "RUGTQ8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FGRVA9",
+  "Label": "no",
+  "Note": "Tam hands over his knife, which he never parts with, with no cause"
+ },
+ {
+  "Code": "EXGFP0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GMSSQ1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UDYLA2",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "RYQYC3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NYCJC4",
+  "Label": "borderline",
+  "Note": "\"contempt for the law\" - he avoids the Doge men"
+ },
+ {
+  "Code": "RCZQP5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "XZKAB6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "BNGXE7",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "CTSHL8",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "NWVTY9",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GSSTN0",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "GUYCX1",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "EMBDS2",
+  "Label": "no",
+  "Note": "\"It was me\" - fleeing thief confesses"
+ },
+ {
+  "Code": "VUXJZ3",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "DRSUZ4",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "UFUXQ5",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "VGGSG6",
+  "Label": "yes",
+  "Note": ""
+ },
+ {
+  "Code": "FGRMV7",
+  "Label": "no",
+  "Note": "\"Here, you take the relic\" - hands over what he wants to secure"
+ },
+ {
+  "Code": "GPEZA8",
+  "Label": "no",
+  "Note": "unslung his heavy wooden horn and pressed it into Bram palm"
+ },
+ {
+  "Code": "QRNRQ9",
+  "Label": "yes",
+  "Note": ""
+ }
+]
