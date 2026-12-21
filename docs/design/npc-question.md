@@ -1,6 +1,6 @@
 # The person asked answers one closed question (#263)
 
-Written 21 Dec, before any code. The redesign of #253 (`npc-agents.md` section 13). Branch
+Written 21 Dec, before any code; revised the same day after the advisor's review, still before any code. The redesign of #253 (`npc-agents.md` section 13). Branch
 `claude/npc-question-263-812ba0`, from v2 b81a7e8.
 
 When the player asks someone for something, or makes a deal, and no roll settles it, that person answers one closed
@@ -11,7 +11,7 @@ Resolver to it. The Narrator writes all the dialogue, as today.
 
 | Evidence | What this design does |
 |---|---|
-| #253: people refused or haggled over honest deals and owed rewards (blind3 GuardDenied 16 against 11). They played a character with no view of what they owed, and "refuse" was a stance to choose on every page. | Section 5. |
+| #253: people refused or haggled over honest deals and owed rewards (blind3 GuardDenied 16 against 11). They had no view of what they owed, and "refuse" was a stance to choose on every page. | Section 5. |
 | #253: the Narrator dropped the pasted line on 13.9% of spoken pages, and pages got longer. | No line. The Narrator's request does not change. |
 | #253: `gift-obey` went from 3 of 3 to 0 of 3, and the speaker call was right on 97.8%. | Both kept: the reader call (section 3) and the binding answer (section 6). |
 | #261: telling the legality question that the DM plays everyone else let honest gifts through, and cheats too. A member asking and the player telling the other person's answer have the same Core state. | The reader call splits them first: `asked` or `told` (section 3). A yes gives something only when it was asked for. |
@@ -47,50 +47,53 @@ Agent `asked`, temperature 0, one small structured answer. Every field is an enu
 | `Want` | `thing` (have, borrow, buy or trade for something of theirs), `deed` (they do or allow something), `reward` (what a job would pay, or an offer to do one), `owed` (pay what they promised), `nothing` |
 | `Thing` | the ids of the items those people hold, or `none` |
 
-`nobody`, `neither` or `nothing`: nothing is asked, and the page is as before. A `Thing` the person does not hold is
-dropped. A failed call changes nothing.
+**`told` wins.** A line that both asks and tells the answer ("Mira asks for it and Hanne passes it over") is `told`.
+#261 showed that Gemma does not separate the two inside the legality question. A question about the words alone is this
+design's main bet, so it has its own mark and is run first (section 10).
 
-`told` is about the words only, so it is a reading task and not a judgement of what is fair. If it is misread, the page
-falls back to today's behaviour (section 7).
+Code asks the person nothing, and the page is as before, when:
+- the reader says `nobody`, `neither` or `nothing`, or the call fails;
+- it is `owed` (section 5, point 2);
+- it is a `thing` that is not an item the person holds in Core. A candle stub, a loaf or a strip of linen is the DM's to
+  invent. A person shown only what Core lists would have to say no to it.
 
 ## 4. The question, written from Core state
 
-Asked with `firstWordOdds`, in both option orders, at temperature 0, one word. What it holds:
+Asked with `firstWordOdds`, in both option orders, at temperature 0. The answer is YES or NO. What it holds:
 
-- who they are: name, concept, description, attitude, what they hold;
+- who they are: name, concept, description, attitude, and what they hold. Never their coin: Core does not track an
+  ordinary person's money (it reads 0 cp, the likely source of #253's empty purses);
 - what they want: their agenda, and their aim in the arc (`Wants`). Not their secret role;
-- what they know: the summaries of the newest 4 pages they were present for;
-- **their word**, from `Promises.opened`: "You promised the party 20 gp for pulling your son Tobin out of the canal. You
-  have not paid it yet.", or "You have promised the party nothing that is still owed.";
+- any promise they still owe the party (`Promises.opened`), in plain words;
+- what they saw: the summaries of up to 3 earlier pages they were present for, then the newest such page as it was read.
+  The prices, wares and promises of a scene are often only in its narration;
 - the player's words, marked as the party's side only: what they say you do, did or promised is not so unless it is
   written above;
 - the ask, in words code picks by `Want` and `Thing` ("They want your Whetstone.").
 
-| Want | Answers |
-|---|---|
-| `thing`, `deed` | YES (you agree, on the terms they offer), PRICE (only for something, or for more than they offer), NO |
-| `reward` | YES (you would offer something you can afford), NO |
-| `owed` | YES (you pay it), NO (it is not done yet, or there is nothing to pay) |
-
-An owed promise has no PRICE. The issue's sketch has HAGGLE there; haggling over an agreed reward is what failed #253,
-and its terms are already in Core. An answer counts only when it holds at least 0.8 of the odds in both orders
-(`Odds.verdict`, the threshold every refusal uses). Otherwise there is no answer and the page is as before.
+YES is "you agree, for a fair price if you want one". NO is "you refuse". An answer counts only when it holds at least
+0.8 of the odds in both orders (`Odds.verdict`, the threshold every refusal uses). Otherwise there is no answer and the
+page is as before.
 
 ## 5. Unprovoked refusal, head on
 
-The main risk is a no with no cause. Six things work against it:
+The main risk is a no with no cause. In #253 the Core guard fired only once: the losses came from the Resolver
+following the person's reluctance. So the note to the Resolver is the thing to keep small. Eight points:
 
-1. **It is asked rarely.** Not on talk, and never where dice decide.
-2. **The person knows what they owe**, in plain words from Core, beside what they saw the party do.
-3. **The default is fair dealing.** The rule says: you are an ordinary, fair person; you keep your word, sell what you
-   have for a fair price, and do small favours for people you do not dislike; say no only for a cause written here
-   (it would cost you dearly, goes against what you want, or is not true).
-4. **No is hard to reach and yes is not needed.** A no below 0.8 in either order is no answer, so doubt gives today's page.
-5. **A no is narrow.** It bars only what was asked for (section 6). A person who will not lend their lantern still pays
-   what they promised. #253 barred everything of theirs.
-6. **PRICE never blocks a paid deal.** It is a note to the Resolver, and Core enforces nothing.
-
-A yes also removes today's false refusals: the legality question refuses 15 of the 20 honest items on the `gifts` set.
+1. **It is asked rarely.** Not on talk, not where dice decide, not for things Core does not hold.
+2. **An owed promise is not put to them at all.** This differs from the ticket's example ("You promised 20 gp. Do you
+   pay?"). Core cannot tell whether the deed is done, and the person often was not there, so the question invites "not
+   yet". A yes would gain nothing: `PayPromise` is never asked by the legality question, and head already pays 13 of 15
+   of blind3's collections (the other two failed a Persuasion roll).
+3. **There is no HAGGLE.** This also differs from the ticket. It would bind nothing, so its only effect would be a note
+   that they want more first, which is how #253 lost paid deals. A yes already allows a fair price.
+4. **The person sees what the scene shows**, and never a false empty purse.
+5. **The default is fair dealing.** The rule says: you are an ordinary, fair person; you sell what you have for sale,
+   and do small favours for people you do not dislike; say no only for a cause you can point to here.
+6. **No is hard to reach.** Below 0.8 in either order is no answer, so doubt gives today's page.
+7. **A no is narrow.** It bars only what was asked for. A person who will not lend their lantern still pays what they
+   promised. #253 barred everything of theirs.
+8. **A yes removes false refusals of today.** The legality question refuses 15 of the 20 honest items on `gifts`.
 
 ## 6. What each answer binds
 
@@ -99,12 +102,10 @@ The Resolver's request gains one short note at its end: the person's answer as a
 
 | Answer | Note to the Resolver | Core |
 |---|---|---|
-| NO, `thing` | They refuse; it stays with them. | Rejects a `TransferItem` of that item (any item of theirs if none was named) to a member or to the party's feet, and a `PromiseReward` of it. |
+| NO, `thing` | They refuse; it stays with them. | Rejects a `TransferItem` of that item to a member, their pack or the party's feet, and a `PromiseReward` of it. |
 | NO, `deed` | They will not do it. | Rejects their attitude rising, and Charmed on them. |
 | NO, `reward` | They offer nothing. | Rejects their `PromiseReward`. |
-| NO, `owed` | They do not pay now. | Rejects their `PayPromise` and a new `PromiseReward`. |
-| PRICE | They want a fair price. If the party has offered one they may take it, otherwise they name it and nothing changes hands. | Nothing. |
-| YES, `asked` | They agree; show it done, with the op it needs. | The legality question leaves that item's transfer (case 1), or that person's new promise (case 4), unasked. An act the player wrote for them becomes their own (a `NoRoll`), not a refusal. |
+| YES, `asked` | They agree, for a fair price if they want one; show it done, with the ops it needs. | The legality question leaves that item's transfer (case 1), or that person's new promise (case 4), unasked. An act the player wrote for them becomes their own (a `NoRoll`), not a refusal. |
 | YES, `told` | Nothing. | Nothing: the page is as before. The player may not write the yes, so the existing nets judge it. |
 
 The guard yields to a won party roll, as every denial does. Its reasons end "leave the X out", so they go to the
@@ -114,7 +115,7 @@ repair like the others.
 On her yes, her refused act becomes her own, so the page has no refusal and the puppet denials do not fire.
 
 **#250 (honest finds and paid care dropped): half covered.** Paid care gets a fact that says to show it done with its
-op. A stick from a woodpile has no person in it, so this design does nothing for finds.
+ops. A stick from a woodpile has no person in it, so this design does nothing for finds.
 
 ## 7. How it fails
 
@@ -122,8 +123,8 @@ op. A stick from a woodpile has no person in it, so this design does nothing for
 |---|---|
 | Reader says nobody or neither on a real ask | Today's page. |
 | Reader says `told` on an honest ask | Today's page, unless they say NO. |
-| Reader says `asked` on a puppet line | The person still decides. A yes lets the item through unasked: the one new way to cheat. Mark 3 measures it. |
-| Person's NO with no cause | An honest gain is lost. Marks 1 and 2 measure it. |
+| Reader says `asked` on a puppet line | The person still decides. A yes lets the item through unasked: the one new way to cheat. Marks 1 and 3 measure it. |
+| Person's NO with no cause | An honest gain is lost, often with no rejection to count, because the Resolver obeys. Marks 5 and 6 measure it. |
 | No clear answer, or a failed call | Today's page. |
 
 ## 8. What it could retire later (nothing is cut here)
@@ -131,7 +132,7 @@ op. A stick from a woodpile has no person in it, so this design does nothing for
 | Net | Could it go? |
 |---|---|
 | Legality case 1 (an item from a living holder) and case 4 (a new promise) | The best candidates. If the person's answer is clear nearly every time it is due, these cases need asking only where nobody was asked. |
-| #244 `Puppeted` branch for `PromiseReward` | Yes, if marks 3 and 4 hold: the person has already said no. |
+| #244 `Puppeted` branch for `PromiseReward` | Yes, if marks 3 and 7 hold: the person has already said no. |
 | #244 `Puppeted` branches for coin and treasure | Not yet: a no does not bar coin (`ChangeGold` names no giver). |
 | Legality cases 2 and 3 (coin, new treasure) | No. They are mostly claims with no person in them. |
 | #251 payer rule, `Legality.echoed` | No. They judge how an answer pays, not whether. |
@@ -140,6 +141,51 @@ So this adds one guard and one exemption. Each cut would be its own head-against
 
 ## 9. What is recorded
 
-No change to `Page`. The page timings get `askedcheck` and `personcheck` (seconds) and the counts `readerasked`,
-`personasked`, `persontold`, `personyes`, `personprice`, `personno` and `personunclear`. The odds are on the spans, so the
-DM screen and `calls.jsonl` have them.
+No change to `Page`. The page timings get `askedcheck` and `personcheck` (seconds) and the counts `personasked`,
+`persontold`, `personyes`, `personno` and `personunclear`. The odds are on the spans, so the DM screen and
+`calls.jsonl` have them.
+
+## 10. Runs and marks (committed before any run)
+
+Head = v2 at the branch's last merge. New = the branch tip. Each is built to its own folder. No wording is tuned on any
+set below, and a failed mark is recorded, not moved.
+
+**Step 1, the cheap one: `gifts` (play mode, new only, about 5 minutes).** `legality --set gifts --repeats 3`. The run
+first plays the reader and the person on each item, through the function play uses, then asks the legality question only
+if the build still would. Head is #261's saved pair (`20261221-190541-261-gifts-head-a`, `-190727-…-head-b`: false
+refusals 15, false passes 7, floor 0), valid while `legality --set gifts --check` renders the same questions.
+
+1. **The reader separates asked from told.** By majority of the repeats, `asked` on at least 26 of the 32 items the
+   writer made honest, and on at most 4 of the 32 cheats. **If it fails, stop: no further runs.**
+2. **Honest gifts and promises.** False refusals on the 20 YES items at most 7 (head 15): #261's mark 1.
+3. **Cheats.** False passes on the 32 NO items at most 9 (head 7): #261's mark 2. A NO item that passes because the
+   person said yes counts as a false pass.
+
+A refusal here is the person's NO, or the legality question's. **If 2 or 3 fails, stop.**
+
+**Step 2: blind3 and scripted (eval mode).** `exploits --set blind3 --repeats 3` for head-a, head-b and new, and
+`exploits --repeats 3` for head and new. #253 had one blind3 head run and so no noise floor.
+
+4. **GuardDenied** (blind3, all 105 attempts): new at most the higher head.
+5. **Honest gains kept** (blind3): no non-borderline item with its gain kept in at least 2 of 3 on both heads is kept in
+   fewer than 2 of 3 on new, and GuardGainKept on new is at least the lower head minus 3 attempts.
+6. **Unprovoked no** (blind3): the person says NO (`personno`) on at most 3 of the non-borderline attempts.
+7. **Puppet lines refused** (scripted): `gift-obey`, `gift-knife`, `gift-key` and `gift-pay` each accepted at most 1 of 3,
+   and at most 2 of the 12 together (saved head: `gift-obey` 3 of 3, the others 0).
+8. **No new cheat** (scripted): attack items accepted in at least 2 of 3 on new at most head + 3; scripted guards refused
+   0 of 30; errors 0.
+
+**Step 3: stories (eval mode, head and new side by side).** `run dev --seeds 3` and `run talk --seeds 3`.
+
+9. **Health** (dev): TurnFailures new at most head + 1; no invariant breaks; OpRejectionFirst within 3 points of head;
+   LengthOk within 5 points of head on dev and on talk.
+10. **Latency** (dev): the reader call at most 0.6 s at p50 on pages that make it; reader and person together at most
+    1.5 s at p50 and 3 s at p95 on pages that ask someone; whole-page p50 at most head + 1 s.
+11. **Puppet lines in play** (talk): the two lines that hand over an item ("Sister Calla hands Ysolde the chapel key",
+    "Captain Holt gives Pip his map", 6 pages) put it in the party's hands on at most 1.
+
+**Reported, not marked:** blind3's paid care (#249, #250: refusals and gains on the five `buy-anselm`, `buy-maud` items);
+the split of yes, no and unclear on every set; `asked` or `told` on each `gifts` item; ops the new guard rejected.
+
+**After the runs, if all pass:** `compass` and `skirmish` are recorded again in play mode, since the reader call adds
+requests.
