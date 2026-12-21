@@ -673,3 +673,12 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
+
+// ---------- The addressed person (#253, docs/design/npc-agents.md §3) ----------
+
+/// Who must answer the party: one id of the people offered, or "nobody".
+type SpeakerReply = { Speaker: string }
+
+/// The speaker call's schema: the ids of the people offered, then the word for nobody.
+let speakerReply (ids: string list) (nobody: string) =
+    forType<SpeakerReply> Ids.Empty |> enumAt [ "Speaker" ] (ids @ [ nobody ])

@@ -412,6 +412,7 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs.
 let resolveWith
+    (spoken: SpokenLine option)
     (round: RoundPlay option)
     (tier: XpAward)
     (engine: Engine)
@@ -434,8 +435,18 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions
-        let context = contextFor tier rng before mechanics pages actions round
+        // The addressed person's answer (#253): a note after the notebook's, and an unwilling person's goods and will
+        // out of the Resolver's reach (Denials.Unwilling).
+        let prompt =
+            requestFor fight told engine before mechanics pages input actions
+            + NpcPrompts.resolverNote mechanics.World spoken
+
+        let context =
+            match contextFor tier rng before mechanics pages actions round, spoken with
+            | context, Some line when Stance.unwilling line.Stance ->
+                { context with
+                    Denials = context.Denials |> Option.map (Denials.withUnwilling line.Speaker) }
+            | context, _ -> context
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
@@ -509,7 +520,7 @@ let resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)

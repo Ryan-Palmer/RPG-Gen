@@ -14,6 +14,7 @@
     <Compile Include="Prompts\LookPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
+    <Compile Include="Prompts\NpcPrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Store.fs" />
@@ -30,6 +31,7 @@
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\LookStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
+    <Compile Include="Steps\Npc.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />
   </ItemGroup>

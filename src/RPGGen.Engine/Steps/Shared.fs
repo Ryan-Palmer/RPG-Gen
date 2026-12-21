@@ -65,6 +65,10 @@ type Engine =
         ArcWriter: Llm.Agent
         /// The look writer (#243): the look of what the arc made, from what the players may know; in the plot step.
         Describer: Llm.Agent
+        /// Who must answer the party (#253): one of the people here, or nobody; part of a turn.
+        Speaker: Llm.Agent
+        /// The addressed person speaking for itself (#253): a stance, an offer and a line; part of a turn.
+        Npc: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -92,6 +96,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
+      Speaker = Llm.agent client "speaker" NpcPrompts.speaker 0.0f
+      Npc = Llm.agent client "npc" NpcPrompts.npc 0.7f
       Http = http
       Settings = settings
       Notebook = true }

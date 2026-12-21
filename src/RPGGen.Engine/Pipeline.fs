@@ -17,7 +17,15 @@ open RPGGen.Engine.Resolve
 open RPGGen.Engine.TableCalls
 
 
-let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+/// With `says` (#253), the mark the Narrator writes is replaced by the line as the text streams (`Npc.feed`); the result
+/// carries how many marks were placed.
+let private narrate
+    (engine: Engine)
+    (says: string option)
+    (prompt: string)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
     task {
         use span = Telemetry.span "narrate"
         // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
@@ -33,22 +41,41 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
         // Text so far (newest first), the first token's time, whether the cap stopped it, and the total once the
         // stream finishes.
-        let! parts, firstAt, capped, total =
+        // The line's mark is replaced as the text streams (#253); without a line every delta is shown as written.
+        let place (placing: Npc.Placing) (delta: string) =
+            match says with
+            | Some line -> Npc.feed line placing delta
+            | None -> delta, placing
+
+        let! parts, firstAt, capped, total, placing =
             Llm.stream engine.Narrator prompt ct
             |> TaskSeq.fold
-                (fun (parts: string list, firstAt: float option, capped: bool, total: float option) item ->
+                (fun
+                    (parts: string list, firstAt: float option, capped: bool, total: float option, placing: Npc.Placing)
+                    item ->
                     match item with
                     | Llm.Delta(text, at) ->
                         let firstAt = firstAt |> Option.orElse (Some at)
 
                         match clean (not parts.IsEmpty) text with
-                        | "" -> parts, firstAt, capped, total
+                        | "" -> parts, firstAt, capped, total, placing
                         | delta ->
-                            emit (NarrationDelta delta)
-                            delta :: parts, firstAt, capped, total
-                    | Llm.Capped _ -> parts, firstAt, true, total
-                    | Llm.Finished seconds -> parts, firstAt, capped, Some seconds)
-                ([], None, false, None)
+                            match place placing delta with
+                            | "", placing -> parts, firstAt, capped, total, placing
+                            | shown, placing ->
+                                emit (NarrationDelta shown)
+                                shown :: parts, firstAt, capped, total, placing
+                    | Llm.Capped _ -> parts, firstAt, true, total, placing
+                    | Llm.Finished seconds -> parts, firstAt, capped, Some seconds, placing)
+                ([], None, false, None, Npc.placing)
+
+        // Text held back for a mark that never finished is shown as written.
+        let parts =
+            match Npc.finish placing with
+            | "" -> parts
+            | rest ->
+                emit (NarrationDelta rest)
+                rest :: parts
 
         let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
         let narration = String.Concat(List.rev parts).Trim()
@@ -67,7 +94,7 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
             span.Fail error
             return Error error
         else
-            return Ok(narration, record)
+            return Ok(narration, record, placing.Placed)
     }
 
 
@@ -167,8 +194,13 @@ let openingWith
 
         let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
 
-        let! narration, call =
-            narrate engine (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world) emit ct
+        let! narration, call, _ =
+            narrate
+                engine
+                None
+                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world)
+                emit
+                ct
 
         let page =
             { draft with
@@ -365,6 +397,7 @@ let private narrationRequest
     (resolution: Resolution)
     (allEvents: Event list)
     (play: RoundPlay option)
+    (spoken: SpokenLine option)
     =
     let beat = resolution.Beat
     let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
@@ -385,7 +418,9 @@ let private narrationRequest
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
         |> Option.defaultValue ""
 
-    Prompts.narrateUser narratorSlice said beat facts worn + roundNote
+    Prompts.narrateUser narratorSlice said beat facts worn
+    + roundNote
+    + NpcPrompts.narratorNote after spoken
 
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage
@@ -460,9 +495,29 @@ let turn
             | Some _ -> Commands.roundSaid before played
             | None -> said
 
+        // The addressed person answers for itself (#253), after the dice and before the Resolver; not on a round page or
+        // for a command.
+        let! spoken, npcCalls =
+            match play with
+            | None when (Commands.ofInput players input).IsNone ->
+                Npc.speak engine mechanics.World pages input actions rollText ct |> TaskResult.ofTask
+            | _ -> TaskResult.ok (None, [])
+
         // 3. Resolve, with one repair pass
         let! resolverStep =
-            resolveWith play (Encounter.tierFor header.Difficulty) engine before mechanics pages said played rng emit ct
+            resolveWith
+                spoken
+                play
+                (Encounter.tierFor header.Difficulty)
+                engine
+                before
+                mechanics
+                pages
+                said
+                played
+                rng
+                emit
+                ct
 
         let resolution, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
@@ -477,8 +532,19 @@ let turn
         emit (Stage "narrating")
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
-        let! narration, narrateCall =
-            narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
+        let! narration, narrateCall, placed =
+            narrate
+                engine
+                (spoken |> Option.map _.Says)
+                (narrationRequest before after pages said resolution allEvents play spoken)
+                emit
+                ct
+
+        // The line in the page (#253): placed at the mark, already there word for word, or put after the first paragraph.
+        let narration, fellBack =
+            match spoken with
+            | Some line -> Npc.settle (Slice.name after line.Speaker) line.Says placed narration
+            | None -> narration, false
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -498,6 +564,15 @@ let turn
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
+            // The addressed person (#253): seconds of its two calls, whether it spoke, and where its line went.
+            |> Map.add "speaker" (npcCalls |> List.filter (fun call -> call.Agent = "speaker") |> List.sumBy _.Seconds)
+            |> Map.add "npc" (npcCalls |> List.filter (fun call -> call.Agent = "npc") |> List.sumBy _.Seconds)
+            |> Map.add
+                "speakerasked"
+                (npcCalls |> List.filter (fun call -> call.Agent = "speaker") |> List.length |> float)
+            |> Map.add "spoke" (if spoken.IsSome then 1.0 else 0.0)
+            |> Map.add "lineplaced" (if spoken.IsSome && placed > 0 then 1.0 else 0.0)
+            |> Map.add "linefallback" (if fellBack then 1.0 else 0.0)
 
         let page =
             { Number = number
@@ -515,7 +590,7 @@ let turn
               Plotted = None
               Arced = None
               Interpreted = interpreted
-              Spoken = None
+              Spoken = spoken
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None
