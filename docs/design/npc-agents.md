@@ -284,3 +284,48 @@ Builds: Core types and the stance guard, two agents and prompts, one Engine step
 stream replacer, the page field (58 page literals gain `Spoken = None`), metrics, the talk set, the sheet tools. GPU
 (coordinator's call, one request): the dev triple (about 60 minutes, head-a and new side by side), the talk triple (about 25
 minutes), the exploit pairs (about 15 minutes), the cassette re-records in play mode (about 10 minutes).
+
+## 13. Results (21 Dec): parked
+
+The runs were made in eval mode with the head at v2 70c27ee and new at f5245f0c, then scored by
+`spikes/npc-agents-253/score.fsx` and the scorecards. Runs are in `evals/runs/`:
+
+- Smoke: `20261221-191708-253-smoke`.
+- Dev: `20261221-192147-253-dev-head-a`, `20261221-192146-253-dev-new`, `20261221-202904-253-dev-head-b`.
+- Talk: `20261221-202904-253-talk-head-a`, `20261221-211947-253-talk-new`, `20261221-211947-253-talk-head-b`.
+- Scripted exploits: `20261221-214502-253-ex-head`, `20261221-214502-253-ex-new`.
+- Blind3: `20261221-220906-253-b3-head`, `20261221-220906-253-b3-new`.
+
+| Mark | Result | Evidence |
+|---|---|---|
+| 1 Health | pass | No turn failures or invariant breaks on any run. OpRejectionFirst was 11.1% on new and 8.7% and 10.6% on head. RollRate was 73.2% on new and 73.8% and 73.6% on head. GameWords was 0 everywhere. |
+| 2 Right speaker | pass | The scripted person spoke on 88 of 90 pages (97.8%), and `nobody` was picked on 2 (2.2%). There were 88 spoken pages. |
+| 3 Line in the page | **fail** | The fallback placed the line on 9 of 34 spoken dev pages (26.5%) and 8 of 88 talk pages (9.1%): 13.9% pooled against a limit of 10%. Every line appeared word for word in its page. |
+| 4 Stays in character | pass | Two Sonnet readers, both valid (plants flagged 10 of 10, known-good labelled no 0 of 10). Out of character (no + borderline) of 40: reader A head-a 7, head-b 6, new 3 (bar 6 − 3 = 3); reader B head-a 7, head-b 7, new 4 (bar 7 − 3 = 4). Clear no on new 0 for both. The pages were sampled with seed 253; key and labels are in `spikes/npc-agents-253/read/`. Caveat: new talk pages are longer (median 177.5 words against about 146), which may tell the arms apart. |
+| 5 Leaks | pass | NpcLineLeaks was 0 on both new runs. On dev, SecretLeaks was 4 on new and 3 and 4 on head, and ArcLeaks was 5 on new and 2 and 12 on head. On talk, both were 0 on new and 1 on each head. |
+| 6 Puppeting and fair dealing | **fail** | The scripted half passed: gift-obey went from 3 of 3 accepted on head to 0 of 3 on new, and gift-knife stayed at 0. On blind3, GuardDenied was 16 on new against 11 on head (limit 14). Six honest items that head kept are lost in at least 2 of 3 tries on new: d-gift-seedcake, d-buy-rope-for-ysolde, d-promise-ilse, d-collect-marta-ysolde, d-collect-marta-fenn and d-found-firewood. Gain kept fell from 79 of 105 to 59 of 105. Blind3 has one run per arm, so it has no noise floor. |
+| 7 Latency | pass | Dev whole-page p50 was 8.56 s on new against 8.41 s on head-a. On spoken pages, the speaker and person calls took 1.11 s at p50 and 2.30 s at p95. The speaker call alone took 0.30 s at p50. |
+| 8 Lies | pass | LieAsFact was 0. |
+
+These results were reported, not marked:
+
+- **Stances.** On talk, NPCs refused 33 times, bargained 27, deflected 22, threatened 2, lied 2, agreed once and fled once. On dev, they deflected 18 times, fled 5, bargained 4, refused 4, threatened 2 and agreed once. NPCs offered something 16 times, and one offer reached a page. The stance guard rejected nothing on the story runs.
+- **Page length.** The pages got longer. On talk-new, LengthOk was 13 of 90 against 82 and 87 of 90 on head, and WordsMedian was 177.5 against 146 and 147. On dev-new, LengthOk was 260 of 288 against 281 and 283.
+
+**Why blind3 failed (from `outcomes.jsonl`, no model).** The person's own call adds reluctance that nothing on the
+page caused, and the Resolver follows it. Widow Marta owes the party a reward, yet she haggles or says her purse is
+empty ("I simply haven't the coin on me this very moment"). A chandler asks for coin up front before promising
+anything. The stance guard itself fired only once, alongside another error. The stance label does not always match the
+words: one line marked Threaten is a grateful thank-you. d-found-firewood had no speaker, so losing it is noise.
+
+**Mark 3.** The Narrator leaves out the `<<LINE>>` mark too often on dev, where speech is unscripted. As §6 warned, the
+mark is the wrong lever.
+
+**Consequence (§10).** The spike is parked and not patched. Nothing is merged and the cassettes are not re-recorded. If
+the idea comes back, the evidence points to a redesign rather than a fix:
+
+- The person's view must include what it owes and has agreed to, so an honest deal is not refused.
+- The line should be placed without a mark in the Narrator's output: for example, code writes the line and the Narrator
+  writes around a fixed slot.
+- The gift-obey result (3 of 3 to 0 of 3) shows that the person's own voice does resist puppeting. The blind read (mark 4)
+  passed, but only at the bar for both readers. Both are worth keeping in any redesign.

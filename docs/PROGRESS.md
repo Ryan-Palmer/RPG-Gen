@@ -152,11 +152,11 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
-**#253 NPCs speak as their own agents (spike; branch `claude/npc-agents-253-9169d0`). Built, marks committed, waiting for GPU.**
+**#253 NPCs speak as their own agents (spike; branch `claude/npc-agents-253-9169d0`). Parked 21 Dec: marks 3 and 6 fail (design §13, DECISIONS 21 Dec). Ryan decides on the park.**
 - Design and marks: `docs/design/npc-agents.md` (§10 marks, §11 blind reader); DECISIONS 21 Dec (speaker call, `Page.Spoken`, stance guard).
 - Built: a speaker call and the person's own call after the dice and before the Resolver; the line put in the page by code at the Narrator's mark (stream-safe); the stance guard (`Denials.Unwilling`, yields to a won roll). Frozen talk set `evals/scenarios/talk`; tools and reader controls in `spikes/npc-agents-253/`.
 - Offline: Core 818, Engine 320 (+8 cassette replays error), Eval 463 (+1), Server 278 (+1): the 10 errors are the compass and skirmish cassettes, which need re-recording because the speaker call is new.
-- Next: the coordinator's GPU batch (eval mode: smoke, dev triple, talk triple, exploit pairs; play mode: cassettes), then `score.fsx`, the blind read and the marks.
+- Results: marks 1, 2, 4, 5, 7 and 8 pass. Mark 3 fails: the line fell back on 13.9% of spoken pages. Mark 6 fails: on blind3, NPCs refused or haggled over honest deals and owed rewards, so GuardDenied was 16 against 11. Gift-obey went from 3 of 3 to 0 of 3. Not merged and cassettes not re-recorded, so the 10 replay errors stay on this branch only.
 
 **#187 Resolver loop to the op cap (branch `claude/resolver-loop-187`; DECISIONS 12 Dec). Gate written before any GPU run.**
 - Cause (offline, from the three saved failures `20261212-015437-182-dev-new`, `20261211-230947-184-dev-new-a`, `20261212-004502-184-dev-new2-b`, all compass-trouble s2 p9): the beat puts Bram on a ledge the same answer creates. A new place has no id, so the answer writes `MoveCharacter bram → cliff-foot` (where the party stands) and repeats it to the cap. Both samples looped, so `loopCheck` failed the turn. No repair message is involved: the answer never reaches Decide.
