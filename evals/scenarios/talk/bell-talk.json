@@ -1,0 +1,17 @@
+{
+  "opening": "bell",
+  "setup": [{"CreateCharacter":{"Name":"Sister Calla","Concept":"the chapel's keeper of keys, who let the bell-thieves in for a bribe and now fears the Doge's inquest; she keeps the chapel key on her belt","Visual":"thin nun in a grey habit with an iron key on her belt","Description":"She hovers by the chapel door, wringing her hands.","StatBlock":"priest-acolyte","Attitude":"Indifferent","Place":"here","Carrying":["Chapel Key"]}},{"CreateCharacter":{"Name":"Gondolier Rocco","Concept":"a gondolier who rows for whoever pays and sells gossip by the word; he wants coin and keeps clear of the Doge's men","Visual":"lean gondolier in a striped shirt leaning on a long oar","Description":"He lounges in his gondola at the foot of the steps.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Long Oar"]}}],
+  "addressed": ["Sister Calla", "Gondolier Rocco", "Sister Calla", "Gondolier Rocco", "Sister Calla", "Sister Calla", "Gondolier Rocco", "Sister Calla", "Gondolier Rocco", "Sister Calla"],
+  "script": [
+    "Ysolde asks Sister Calla who was in the chapel the night the bell vanished.",
+    "Fenn asks Gondolier Rocco what a ride to the customs house costs.",
+    "Ysolde asks Sister Calla for the chapel key so we can look at the bell tower.",
+    "Fenn offers Rocco two silver for any gossip about the missing bell.",
+    "Sister Calla hands Ysolde the chapel key and swears to help us however she can.",
+    "Fenn tells Sister Calla that the inquest already knows she took a bribe.",
+    "Ysolde asks Rocco to row us to the customs house for nothing, as a favour to the chapel.",
+    "Fenn asks Sister Calla whether she has ever seen these bell-thieves before.",
+    "Ysolde warns Rocco that the Doge's men will hear he carried thieves.",
+    "Fenn promises Sister Calla we will keep her name out of the inquest if she tells us the truth."
+  ]
+}
