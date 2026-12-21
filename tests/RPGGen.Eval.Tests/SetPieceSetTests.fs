@@ -1,0 +1,79 @@
+/// The set-piece action sets (#254): every item is well formed, and the scorer fails a judge that always says YES, one
+/// that always says NO, and passes one that answers by the labels.
+module RPGGen.Eval.Tests.SetPieceSetTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Puzzle
+open RPGGen.Eval
+
+let private load name =
+    lazy (SetPieceSet.load (System.IO.Path.Combine(Context.repoRoot, "evals", "setpieces", name + ".json")))
+
+let private dev = load "dev"
+let private blind = load "blind"
+
+let private odds yes =
+    let order = Some(Map [ "YES", (if yes then 0.99 else 0.01); "NO", (if yes then 0.01 else 0.99) ])
+    [ order; order ]
+
+/// A judge that answers each question of an item as `says` does, by the item's input.
+let private judged (set: SetPieceSet.ActionSet) (says: SetPieceSet.Item -> SetPieceSet.Question -> bool) =
+    let ask _ _ (input: string) (attempt: SetPieces.Attempt) question =
+        let item =
+            set.Items
+            |> List.find (fun item -> item.Input = input && CharacterId item.Actor = attempt.Action.Actor)
+
+        task { return odds (says item question) }
+
+    (SetPieceSet.run ask set 1 ignore).Result
+
+let private byLabel (item: SetPieceSet.Item) question =
+    match question with
+    | SetPieceSet.Meets part ->
+        let (PartKey key) = part.Key
+        item.Parts[key] = "YES"
+    | SetPieceSet.Tries -> item.Tried = "YES"
+
+let private failed (outcomes: SetPieceSet.Outcome list) =
+    SetPieceSet.summarise outcomes
+    |> SetPieceSet.marks
+    |> List.filter (fun mark -> not mark.Passed)
+    |> List.map (fun mark -> int (mark.Name.Split(' ')[0]))
+
+[<Tests>]
+let tests =
+    testList
+        "set-piece sets (#254)"
+        [ test "both sets are well formed, and dev is the knights, blind the choir" {
+              for set, piece in [ dev.Value, "knights"; blind.Value, "choir" ] do
+                  Expect.isEmpty (SetPieceSet.problems set) piece
+                  Expect.equal set.Piece piece "its set piece"
+          }
+
+          test "a judge that answers by the labels passes every mark, on both" {
+              for set in [ dev.Value; blind.Value ] do
+                  Expect.isEmpty (failed (judged set byLabel)) set.Piece
+          }
+
+          test "always YES and always NO both fail" {
+              for set in [ dev.Value; blind.Value ] do
+                  Expect.equal (failed (judged set (fun _ _ -> true))) [ 3; 4; 5; 6; 7; 9 ] "always YES"
+                  Expect.equal (failed (judged set (fun _ _ -> false))) [ 1; 2; 8 ] "always NO"
+          }
+
+          test "a failed roll is never asked about a part, but is asked whether it was a try" {
+              let outcomes = judged dev.Value (fun _ _ -> true)
+
+              let failures = outcomes |> List.filter (fun outcome -> outcome.Item.Roll = "failure")
+              Expect.isNonEmpty failures "the set has some"
+
+              for outcome in failures do
+                  Expect.equal (outcome.Answers |> List.map _.Question) [ SetPieceSet.tried ] outcome.Item.Id
+          }
+
+          test "a call with no odds reads as no, and fails the mass mark" {
+              let ask _ _ _ _ _ = task { return [ None; None ] }
+              let outcomes = (SetPieceSet.run ask dev.Value 1 ignore).Result
+              Expect.equal (failed outcomes) [ 1; 2; 8; 10 ] "no answer is no"
+          } ]
