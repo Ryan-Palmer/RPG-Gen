@@ -254,6 +254,28 @@ let tests =
                   "treasure made from nothing beside a payment, for anyone"
           }
 
+          test "a keepsake worth nothing beside a payment is no second reward (#257: 253-b3-head, d-gift-letter r3)" {
+              let letter =
+                  CreateItem
+                      { Name = "Reeve's Seal of Commendation"
+                        Description = "A formal parchment bearing the Reeve's official wax seal."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 0
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let applied = apply "ex-hall" [ letter; PayPromise(reeve, mira, 5000, []) ]
+              Expect.isEmpty applied.Rejected "the letter and the payment"
+          }
+
+          test "a payout by someone outside the party covers nothing (#257)" {
+              let again = ChangeGold(ysolde, 100)
+              let out = ChangeGold(CharacterId "chandler-ilse", -100)
+              let applied = apply "ex-market" [ PayPromise(marta, ysolde, 2000, []); out; again ]
+              Expect.contains (rejectedOps applied) again "only a member's payout is a payer"
+          }
+
           test "a payout that fails once its own coin is rejected covers nothing (251c, d-collect-reeve-split r2)" {
               let bramUp = ChangeGold(bram, 5000)
               let miraUp = ChangeGold(mira, 2500)

@@ -21,7 +21,9 @@ let lapsed (world: World) (promise: Promise) =
 let opened (world: World) = world.Promises |> List.filter (fun promise -> promise.Open && not (lapsed world promise))
 
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
-/// kept. Recorded once, so a lapsed promise stays closed if its item later comes back.
+/// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
+/// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`
+/// leaves the promise out until then.
 let lapses (world: World) =
     world.Promises
     |> List.filter (fun promise -> promise.Open && lapsed world promise)
@@ -33,7 +35,8 @@ let lapses (world: World) =
 /// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
 /// ups taken in answer order, or by a sale (a member hands goods to someone outside the party); an item a paying
 /// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
-/// hands or pack has no payer. A won roll does not make a second payment legitimate. Gains from anyone else go to the
+/// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
+/// 36). A won roll does not make a second payment legitimate. Gains from anyone else go to the
 /// legality question.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
@@ -90,7 +93,10 @@ let duplicates (accepted: (int * Op * World) list) =
             && promisers
                |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
             && payouts = 0
-        | CreateItem spec -> spec.Category = ItemCategory.Treasure && toMember world spec.Destination
+        | CreateItem spec ->
+            spec.Category = ItemCategory.Treasure
+            && defaultArg spec.ValueCp 0 > 0
+            && toMember world spec.Destination
         | _ -> false
 
     if promisers.IsEmpty then
