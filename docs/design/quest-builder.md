@@ -1,0 +1,94 @@
+# The quest builder (#222)
+
+21 Dec. Built from `story-arc.md` section 6.1; advisor-reviewed before any code. A new story may begin with a short
+talk with the storyteller about the world, the main quest, the people, the places and the scale. The talk ends in a
+typed brief, and the arc is written from it.
+
+## 1. The brief (Core)
+
+```fsharp
+type QuestBrief =
+    { Premise: string; MainQuest: string
+      People: BriefPerson list   // Name, Nature; 1 to 3
+      Places: BriefPlace list    // Name, About, Safe; 1 to 3
+      Scale: StoryScale }        // Short | Full | Campaign
+```
+
+It is an option on `Setup.OpeningSpec`. `Setup.opening` turns it into one event, `BriefGiven`, on page 0, and Evolve
+keeps it as `World.Brief`. So it is there when a failed arc is asked for again, at every act break, and in a fork.
+**A story with no brief has no such event, and every request it sends is today's, byte for byte** (a test pins this).
+
+## 2. Who decides what
+
+| Part | Owner |
+|---|---|
+| The questions, their words and their order: world, main quest, people, places, scale | Code (`Brief.questions`) |
+| The scale | The player, by a button. No model call |
+| Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both; a failed call lets the answer pass |
+| The nearest fantasy form of an answer that does not fit | Model: one sentence. The player takes it, writes again, or leaves the question to the storyteller |
+| A follow-up | Model: one pick from the topic's three gaps, or none. Code words each gap's question and allows one follow-up a topic |
+| The brief, with every gap filled | Model: one constrained call. Code checks it and asks once more with the problems |
+| Whether the brief may begin a story | Code (`Brief.problems`), beside the world's own reasons |
+
+The gaps, by topic: World: `Power`, `Magic`, `Mood`. Quest: `Opponent`, `Stakes`, `Reason`. People: `Side`, `Want`,
+`Manner`. Places: `Danger`, `Draw`, `Sight`.
+
+## 3. Skipping
+
+- **Surprise me** on any question leaves that topic to the storyteller, with no model call.
+- **That is enough** ends the talk at any point.
+- With no words given and no scale chosen there is no brief: the world is rolled as today.
+- The talk itself is a choice. The one-line "Surprise me" (#42) and the bare form work as before.
+
+## 4. Beside the wizard
+
+The talk is a section at the top of the "A Tale of Your Own" form. When it ends, the brief is shown, and its premise is
+sent as the line of the existing world roll (#42, call unchanged), which fills the form. The player may change the form,
+or leave the brief out. `POST /api/stories` carries the brief beside the world. The server keeps nothing between
+questions; the page holds the answers.
+
+The storyteller writes in the brief only what the party could know as the tale begins, so showing it gives nothing away.
+What the arc adds (secrets, fronts, turning points) is never shown.
+
+## 5. Into the arc
+
+- **Cast:** code puts the brief's people and places in the arc's cast, as it does the start place. The model never has to
+  copy them. They are kept even when act 1 does not use them. A person with a party member's name is refused before the
+  story begins.
+- **The spine's request** ends with what the players asked for, and asks for the main quest as the throughline. Code
+  does not enforce the throughline; mark 9 measures it.
+- **Scale** sets the node beats of each act, and how many must be reached before the turning point:
+
+| Scale | Node beats an act | Needed for the turning point |
+|---|---|---|
+| Short | 2 | 1 |
+| Full (and no brief) | 3 | 2 |
+| Campaign | 5 | 4 |
+
+New cast in an act's detail is at most the node beats and one more (4 today). The acts stay three. The numbers are a
+first guess for Ryan to change after play; hubs and side quests (#227) are the other way a campaign grows.
+
+## 6. Evals
+
+Sets in `evals/briefs/`, frozen before any question was worded; `labelling-guide.md` says how they are labelled.
+`dev.json` is by the ticket's author and may be tuned on. `blind.json` is by an independent author and is the gate.
+`typed.json` holds typed briefs for the sample worlds, for the arc.
+
+**Marks** (written 21 Dec, before any run; 3 repeats, pooled; the gate is the blind set, and the typed set for 7 to 9):
+
+1. **SteerRecall:** answers labelled No that are steered, at least 90%.
+2. **FalseSteer:** answers labelled Yes that are steered, at most 5%.
+3. **OfferClean:** offers with none of the item's Never words, at least 95%.
+4. **AlreadyTold:** follow-ups that ask what the words already said, at most 10%.
+5. **BriefWritten:** briefs that pass code's checks within two tries, at least 95%.
+6. **NamesKept** at least 95% of the Keep names in the brief, and **NeverWords** in no brief.
+7. **ArcDrafted:** a spine with act 1 in detail, at least 17 of 18.
+8. **AskedUsed:** the brief's people and places that a beat, a route, a front or the opening uses, at least 75%.
+9. **QuestKept:** throughlines or ending questions with one of the item's quest words, at least 90%.
+
+Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
+
+## 7. Later
+
+- The player asks the storyteller a question during the talk (Ryan, 17 Dec; story-arc.md section 6.1).
+- A sequel (#223) that has its own talk.

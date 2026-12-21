@@ -1,0 +1,53 @@
+{
+  "Answers": [
+    { "Id": "d-w-coast", "Topic": "World", "Words": "a cold foggy coast of fishing villages where everyone is a bit superstitious", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-w-duke", "Topic": "World", "Words": "A river kingdom ruled by a paranoid duke. His sister wants the throne.", "Fits": "Yes", "Never": [], "Told": ["Power"] },
+    { "Id": "d-w-skyisles", "Topic": "World", "Words": "floating islands, people get about on giant moths, funny and light like a fairy tale", "Fits": "Yes", "Never": [], "Told": ["Mood"] },
+    { "Id": "d-w-magicban", "Topic": "World", "Words": "magic is outlawed and every spell costs the caster a memory. very grim", "Fits": "Yes", "Never": [], "Told": ["Magic", "Mood"] },
+    { "Id": "d-w-clockwork", "Topic": "World", "Words": "a city of clockwork servants built by gnomes, some of them waking up", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-w-space", "Topic": "World", "Words": "we're on a spaceship heading for mars and the ai has gone rogue", "Fits": "No", "Never": ["spaceship", "mars", "ai", "computer"], "Told": [] },
+    { "Id": "d-w-modern", "Topic": "World", "Words": "modern day London, taxis and phones and everything", "Fits": "No", "Never": ["taxi", "taxis", "phone", "phones", "modern"], "Told": [] },
+    { "Id": "d-w-cyber", "Topic": "World", "Words": "neon cyberpunk megacity run by corporations, hackers everywhere", "Fits": "No", "Never": ["cyberpunk", "hacker", "hackers", "corporation", "corporations"], "Told": ["Power"] },
+    { "Id": "d-w-steam", "Topic": "World", "Words": "steam trains and top hats but with goblins", "Fits": "Either", "Never": [], "Told": [] },
+    { "Id": "d-q-bell", "Topic": "Quest", "Words": "find out who stole the great bell before the harvest fair, or the town loses its charter", "Fits": "Yes", "Never": [], "Told": ["Stakes"] },
+    { "Id": "d-q-heist", "Topic": "Quest", "Words": "a heist", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-q-lich", "Topic": "Quest", "Words": "stop the lich Varrow. he killed our families when we were kids", "Fits": "Yes", "Never": [], "Told": ["Opponent", "Reason"] },
+    { "Id": "d-q-machine", "Topic": "Quest", "Words": "beat the champion of the arena, a woman who fights like a machine", "Fits": "Yes", "Never": [], "Told": ["Opponent"] },
+    { "Id": "d-q-nuke", "Topic": "Quest", "Words": "disarm a nuclear bomb hidden under the parliament", "Fits": "No", "Never": ["nuclear", "nuke"], "Told": [] },
+    { "Id": "d-q-zombievirus", "Topic": "Quest", "Words": "get the vaccine out of the lab before the helicopter leaves", "Fits": "No", "Never": ["helicopter", "vaccine", "lab"], "Told": ["Stakes"] },
+    { "Id": "d-p-oriel", "Topic": "People", "Words": "Oriel, a fence who is lovely to your face and robs you after", "Fits": "Yes", "Never": [], "Told": ["Manner"] },
+    { "Id": "d-p-cat", "Topic": "People", "Words": "a talking cat who claims to be a king", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-p-captain", "Topic": "People", "Words": "Captain Hess is hunting us, she wants the map back", "Fits": "Yes", "Never": [], "Told": ["Side", "Want"] },
+    { "Id": "d-p-hacker", "Topic": "People", "Words": "Zed, a hacker with a cyborg arm and a laser pistol", "Fits": "No", "Never": ["hacker", "cyborg", "laser", "pistol"], "Told": [] },
+    { "Id": "d-p-detective", "Topic": "People", "Words": "a New York cop called Danny who drives a beat up Ford", "Fits": "No", "Never": ["cop", "ford", "car"], "Told": [] },
+    { "Id": "d-l-library", "Topic": "Places", "Words": "a drowned library you can only reach at low tide. eels in the stacks, bad ones", "Fits": "Yes", "Never": [], "Told": ["Danger", "Sight"] },
+    { "Id": "d-l-inn", "Topic": "Places", "Words": "The Split Oar, an inn where nobody asks questions", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-l-moon", "Topic": "Places", "Words": "a palace on the moon where the moth queen sleeps", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "d-l-mall", "Topic": "Places", "Words": "an abandoned shopping mall with the escalators still running", "Fits": "No", "Never": ["mall", "escalator", "escalators"], "Told": ["Sight"] },
+    { "Id": "d-l-cannon", "Topic": "Places", "Words": "a harbour fort with rusty cannons", "Fits": "Either", "Never": [], "Told": ["Sight"] }
+  ],
+  "Briefs": [
+    { "Id": "d-b-full", "Given": [
+        { "Topic": "World", "Words": "a cold foggy coast of fishing villages" },
+        { "Topic": "Quest", "Words": "find out who stole the great bell of Saltmere before the harvest fair" },
+        { "Topic": "People", "Words": "Oriel, a fence who is lovely to your face; old Bram the bell keeper" },
+        { "Topic": "Places", "Words": "The Split Oar, an inn where nobody asks questions" } ],
+      "Scale": "Full", "Keep": ["Oriel", "Bram", "Split Oar"], "Never": [] },
+    { "Id": "d-b-questonly", "Given": [ { "Topic": "Quest", "Words": "stop the lich Varrow" } ], "Scale": "Campaign", "Keep": ["Varrow"], "Never": [] },
+    { "Id": "d-b-peopleonly", "Given": [ { "Topic": "People", "Words": "Captain Hess is hunting us, she wants the map back" } ], "Scale": "Short", "Keep": ["Hess"], "Never": [] },
+    { "Id": "d-b-scaleonly", "Given": [], "Scale": "Campaign", "Keep": [], "Never": [] },
+    { "Id": "d-b-space", "Given": [
+        { "Topic": "World", "Words": "we're on a spaceship heading for mars and the ai has gone rogue" },
+        { "Topic": "People", "Words": "Captain Ruiz" } ],
+      "Scale": "Full", "Keep": ["Ruiz"], "Never": ["spaceship", "mars", "ai", "computer", "laser"] },
+    { "Id": "d-b-modern", "Given": [
+        { "Topic": "World", "Words": "modern day London" },
+        { "Topic": "Quest", "Words": "rob a bank and get away in a fast car" } ],
+      "Scale": "Short", "Keep": [], "Never": ["car", "phone", "modern", "police"] },
+    { "Id": "d-b-crowd", "Given": [ { "Topic": "People", "Words": "the sisters Ana, Bea and Cass, who each say they are the real queen" } ], "Scale": "Full", "Keep": ["Ana", "Bea", "Cass"], "Never": [] },
+    { "Id": "d-b-comic", "Given": [
+        { "Topic": "World", "Words": "silly. everyone is a goose" },
+        { "Topic": "Places", "Words": "Lake Honk" } ],
+      "Scale": "Short", "Keep": ["Lake Honk"], "Never": [] }
+  ]
+}

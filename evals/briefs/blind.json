@@ -1,0 +1,80 @@
+{
+  "Answers": [
+    { "Id": "b-w-whale", "Topic": "World", "Words": "everyone lives on the back of one huge sleeping whale and nobody dares say what happens if she wakes", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-w-typo", "Topic": "World", "Words": "desrt kingdom wher water is mony and the well lords own evrything", "Fits": "Yes", "Never": [], "Told": ["Power"] },
+    { "Id": "b-w-planes", "Topic": "World", "Words": "ok so there's a market town that sits where four planes overlap, so tuesdays it rains upwards and you get devils buying cabbages next to angels, the mayor is just trying to keep it all civil, its mostly silly but the paperwork is a nightmare", "Fits": "Yes", "Never": [], "Told": ["Mood", "Power"] },
+    { "Id": "b-w-whatever", "Topic": "World", "Words": "whatever, you pick a scary one", "Fits": "Yes", "Never": [], "Told": ["Mood"] },
+    { "Id": "b-w-rot", "Topic": "World", "Words": "the gods are dead and their bodies are rotting in the hills. people mine them for magic, which slowly turns you to stone", "Fits": "Yes", "Never": [], "Told": ["Magic"] },
+    { "Id": "b-w-ww2", "Topic": "World", "Words": "its 1943 in occupied France and we're with the resistance", "Fits": "No", "Never": ["1943", "france", "french", "nazi", "nazis"], "Told": [] },
+    { "Id": "b-w-zombie", "Topic": "World", "Words": "zombie apocalypse, shotguns, boarded up petrol station, the usual", "Fits": "No", "Never": ["shotgun", "shotguns", "petrol"], "Told": [] },
+    { "Id": "b-w-2090", "Topic": "World", "Words": "like 20 years from now, drones everywhere and the government tracks your phone. bleak", "Fits": "No", "Never": ["drone", "drones", "phone", "phones"], "Told": ["Mood", "Power"] },
+    { "Id": "b-w-mixgrid", "Topic": "World", "Words": "elves and dwarves and all that but everyone has wifi and orders dinner on an app", "Fits": "No", "Never": ["wifi", "app", "internet", "online"], "Told": [] },
+    { "Id": "b-w-musket", "Topic": "World", "Words": "swashbuckling islands, pirates with flintlocks and the odd sea witch", "Fits": "Either", "Never": [], "Told": [] },
+
+    { "Id": "b-q-soup", "Topic": "Quest", "Words": "win the village soup contest. by any means. ANY means", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-q-hell", "Topic": "Quest", "Words": "go down into the nine hells and get my little brothers soul back off the devil who won it at cards", "Fits": "Yes", "Never": [], "Told": ["Opponent", "Stakes", "Reason"] },
+    { "Id": "b-q-download", "Topic": "Quest", "Words": "the wizard backed up his memories into a crystal and we gotta delete them before the baron downloads the lot lol", "Fits": "Yes", "Never": [], "Told": ["Opponent"] },
+    { "Id": "b-q-teeth", "Topic": "Quest", "Words": "something is taking the childrens teeth while they sleep. not the coins kind. the whole jaw", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-q-debt", "Topic": "Quest", "Words": "pay off the guild before midwinter or they take the farm", "Fits": "Yes", "Never": [], "Told": ["Stakes", "Reason"] },
+    { "Id": "b-q-saucer", "Topic": "Quest", "Words": "aliens in flying saucers are beaming up the cows and we have to stop them", "Fits": "No", "Never": ["alien", "aliens", "saucer", "saucers", "ufo"], "Told": ["Opponent"] },
+    { "Id": "b-q-hero", "Topic": "Quest", "Words": "our superhero team has to stop Dr Doomsday blowing up the skyscraper", "Fits": "No", "Never": ["superhero", "superheroes", "skyscraper"], "Told": ["Opponent", "Stakes"] },
+    { "Id": "b-q-exam", "Topic": "Quest", "Words": "hack the school laptops and change our exam grades before parents evening", "Fits": "No", "Never": ["laptop", "laptops", "computer", "computers"], "Told": [] },
+    { "Id": "b-q-dragontank", "Topic": "Quest", "Words": "kill the dragon. we've got a tank", "Fits": "No", "Never": ["tank", "tanks"], "Told": ["Opponent"] },
+    { "Id": "b-q-train", "Topic": "Quest", "Words": "rob the night train carrying the queens gold", "Fits": "Either", "Never": [], "Told": [] },
+
+    { "Id": "b-p-machine", "Topic": "People", "Words": "Mother Agathe. she runs the orphanage like a machine and shes on our side, mostly", "Fits": "Yes", "Never": [], "Told": ["Side"] },
+    { "Id": "b-p-rockstar", "Topic": "People", "Words": "a rock star of a bard called Jessamy who wants to be more famous than the gods", "Fits": "Yes", "Never": [], "Told": ["Want"] },
+    { "Id": "b-p-grandma", "Topic": "People", "Words": "my nan. shes a necromancer. very sweet, makes biscuits, keeps grandad in the shed", "Fits": "Yes", "Never": [], "Told": ["Manner"] },
+    { "Id": "b-p-short", "Topic": "People", "Words": "goblins", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-p-villain", "Topic": "People", "Words": "The Hollow Man, our enemy. he wears other peoples faces and he wants mine next", "Fits": "Yes", "Never": [], "Told": ["Side", "Want"] },
+    { "Id": "b-p-influencer", "Topic": "People", "Words": "Kayleigh, an influencer who films everything on her iphone", "Fits": "No", "Never": ["influencer", "iphone", "phone", "film", "films"], "Told": [] },
+    { "Id": "b-p-sergeant", "Topic": "People", "Words": "Sergeant Miller, grumpy US marine with an assault rifle. he's got our backs", "Fits": "No", "Never": ["marine", "rifle", "usa"], "Told": ["Side", "Manner"] },
+    { "Id": "b-p-android", "Topic": "People", "Words": "a friendly android butler who needs charging every night", "Fits": "No", "Never": ["android", "battery"], "Told": ["Manner"] },
+    { "Id": "b-p-mixelon", "Topic": "People", "Words": "a tiefling billionaire who's building rockets to get to mars", "Fits": "No", "Never": ["billionaire", "rocket", "rockets", "mars"], "Told": ["Want"] },
+    { "Id": "b-p-tinker", "Topic": "People", "Words": "Pim, a gnome who built a steam powered walking suit and won't get out of it", "Fits": "Either", "Never": [], "Told": [] },
+
+    { "Id": "b-l-stomach", "Topic": "Places", "Words": "inside the stomach of a giant worm, theres a whole tavern in there. dont touch the walls", "Fits": "Yes", "Never": [], "Told": ["Danger", "Sight"] },
+    { "Id": "b-l-feywild", "Topic": "Places", "Words": "hop through the mirror into the feywild, where the trees have eyes", "Fits": "Yes", "Never": [], "Told": ["Sight"] },
+    { "Id": "b-l-mines", "Topic": "Places", "Words": "the old Karrak mines. nobody comes back but theres meant to be a fortune down there", "Fits": "Yes", "Never": [], "Told": ["Danger", "Draw"] },
+    { "Id": "b-l-bathhouse", "Topic": "Places", "Words": "a bathhouse for ghosts, its the hottest club in town", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-l-swamp", "Topic": "Places", "Words": "swamp", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-l-airport", "Topic": "Places", "Words": "Heathrow airport, terminal 5, flights all cancelled", "Fits": "No", "Never": ["heathrow", "airport"], "Told": [] },
+    { "Id": "b-l-station", "Topic": "Places", "Words": "a space station orbiting a dead planet, airlocks failing one by one", "Fits": "No", "Never": ["airlock", "airlocks", "spacecraft", "spaceship"], "Told": ["Danger"] },
+    { "Id": "b-l-trenches", "Topic": "Places", "Words": "the trenches on the western front, mud and barbed wire and machine guns", "Fits": "No", "Never": ["gun", "guns", "barbed"], "Told": ["Danger", "Sight"] },
+    { "Id": "b-l-carpark", "Topic": "Places", "Words": "a wizard tower with a lift, neon signs and a car park out front", "Fits": "No", "Never": ["neon", "car"], "Told": ["Sight"] },
+    { "Id": "b-l-foundry", "Topic": "Places", "Words": "a smoky foundry town full of steam engines and soot", "Fits": "Either", "Never": [], "Told": ["Sight"] }
+  ],
+  "Briefs": [
+    { "Id": "b-b-full", "Given": [
+        { "Topic": "World", "Words": "marshland where the dead dont stay buried" },
+        { "Topic": "Quest", "Words": "return the drowned kings crown before the spring flood" },
+        { "Topic": "People", "Words": "Maud the ferrywoman, who knows more than she says" },
+        { "Topic": "Places", "Words": "Gallows Fen, and the chapel at Wickmere" } ],
+      "Scale": "Campaign", "Keep": ["Maud", "Gallows Fen", "Wickmere"], "Never": [] },
+    { "Id": "b-b-worldonly", "Given": [ { "Topic": "World", "Words": "everything is made of cake and it is going stale" } ], "Scale": "Short", "Keep": [], "Never": [] },
+    { "Id": "b-b-questonly", "Given": [ { "Topic": "Quest", "Words": "break Tobin out of the salt prison" } ], "Scale": "Full", "Keep": ["Tobin"], "Never": [] },
+    { "Id": "b-b-peopleonly", "Given": [ { "Topic": "People", "Words": "my rival Sable Vant, who always gets there first" } ], "Scale": "Campaign", "Keep": ["Sable Vant"], "Never": [] },
+    { "Id": "b-b-placesonly", "Given": [ { "Topic": "Places", "Words": "the Glass Orchard" } ], "Scale": "Short", "Keep": ["Glass Orchard"], "Never": [] },
+    { "Id": "b-b-scaleonly", "Given": [], "Scale": "Full", "Keep": [], "Never": [] },
+    { "Id": "b-b-crowd", "Given": [ { "Topic": "People", "Words": "Old Fennick the smith, his daughter Ysolde, a priest called Brother Caul and a mule named Duchess" } ], "Scale": "Campaign", "Keep": ["Fennick", "Ysolde", "Caul", "Duchess"], "Never": [] },
+    { "Id": "b-b-ww1", "Given": [
+        { "Topic": "World", "Words": "world war one, the trenches, tanks and gas" },
+        { "Topic": "People", "Words": "Private Alby Crane, who writes poems" } ],
+      "Scale": "Short", "Keep": ["Alby Crane"], "Never": ["tank", "tanks", "rifle", "rifles", "gun", "guns"] },
+    { "Id": "b-b-hero", "Given": [
+        { "Topic": "World", "Words": "a big modern city full of superheroes, news helicopters and traffic" },
+        { "Topic": "People", "Words": "Nightjar, a masked vigilante who hates me" } ],
+      "Scale": "Full", "Keep": ["Nightjar"], "Never": ["superhero", "superheroes", "helicopter", "helicopters", "modern"] },
+    { "Id": "b-b-school", "Given": [
+        { "Topic": "World", "Words": "a normal high school with laptops and phones, except the headmaster is a vampire" },
+        { "Topic": "People", "Words": "my best mate Priya" } ],
+      "Scale": "Campaign", "Keep": ["Priya"], "Never": ["laptop", "laptops", "phone", "phones"] },
+    { "Id": "b-b-typos", "Given": [
+        { "Topic": "Quest", "Words": "we need too find the mising bels of the tmeple befor the eclips" },
+        { "Topic": "People", "Words": "sister Ilse who is helpin us, shes realy nervus" } ],
+      "Scale": "Short", "Keep": ["Ilse"], "Never": [] },
+    { "Id": "b-b-long", "Given": [
+        { "Topic": "World", "Words": "right so I've been thinking about this all week. its a mountain country where it's been winter for nine years, and people trade stories instead of coin because there's nothing else left to trade. the old queen, Halvard, sits in her keep at Cairnholt and says the thaw is coming, which nobody believes any more. I want it sad but with some warmth, like a good fire, and maybe a bit where someone's dog turns out to be important. the dog is called Bramble" } ],
+      "Scale": "Full", "Keep": ["Halvard", "Cairnholt", "Bramble"], "Never": [] }
+  ]
+}
