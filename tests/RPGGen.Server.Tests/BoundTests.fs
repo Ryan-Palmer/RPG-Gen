@@ -132,6 +132,23 @@ let tests =
               Expect.isFalse ((section "page-1" html).Contains "marginalia") "no margin notes without dice"
           }
 
+          test "a link between two steps reads as words, never as a roll of 0 (#262)" {
+              let bram = CharacterId "bram"
+
+              let html =
+                  withPageChanged 3 (fun page ->
+                      { page with
+                          Rolls =
+                              [ Chained(bram, StepLink.Helps, StepOutcome.Worked)
+                                Chained(bram, StepLink.Needs, StepOutcome.Failed) ] })
+                  |> bind
+                  |> section "page-3"
+
+              Expect.stringContains html "the step before worked, so this is easier." "the link"
+              Expect.stringContains html "the step before failed, so this is not tried." "the step not tried"
+              Expect.isFalse (html.Contains "= 0") "no dice line"
+          }
+
           test "a contest reads 'vs', not 'against vs'" {
               let roll total =
                   { Faces = [ total - 2 ]
