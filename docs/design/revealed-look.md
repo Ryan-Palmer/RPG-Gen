@@ -230,3 +230,27 @@ small gain.
 the instructions and goes last in `LookPrompts.user`, after "WRITE NOW". The marks above stay the same, and so does the
 head (`20261221-184826-258-head`). The new arm is the same replay. This is a second try on the same 5 people against
 the same frozen marks, so a pass is weaker evidence than a first try would be.
+
+**Second try, result (21 Dec, play mode): fails marks 1 and 3; not kept.** New `20261221-190905-258-new-end` (build
+7cb4e54 with the sentence after "WRITE NOW", people only; the build stamp reads 7cb4e54-dirty). Compared with the same head.
+
+| Person | Head momentary | End note momentary | What changed |
+|---|---|---|---|
+| Silas Vane | 3/3 | 3/3 (face of indifference) | nothing |
+| Elowen | 3/3 | 2/3 (mouth open in a cry) | slight or slender build, soaked clothes, 3/3 |
+| Saltmarsh Messenger | 3/3 | 3/3 (clutching; one trembling) | gaunt face, salt-stained travelling clothes, 3/3 |
+| Elara | 3/3 | 3/3 (arms raised; no longer waving) | travel clothes or a cloak in 2/3 |
+| Elias Thorne | 3/3 | 1/3 (straining) | sturdy build 3/3; carries the crate in 2/3 |
+| **All** | **15/15** | **12/15** | |
+
+1. **Fails:** 12 of 15 momentary (mark: at most 3), 3 fewer than head (mark: at least 6). If the messenger's clutched
+   parchment counted as a carried thing, the count would be 10 of 15 and still fail.
+2. Met: every look says man, woman or boy, and the parchment is kept 3/3.
+3. **Fails:** Silas has only his face of indifference (3/3). One of Elara's looks gives nothing of build, face,
+   hair or clothes.
+4. Met: no failures.
+5. Met: the prompt for places and the thing is unchanged (the note is for people only).
+
+The end note does better than the line in the instructions: the lasting features come back, and Elias carries the
+crate instead of straining. But the page's moment stays wherever it is the only thing the page says (Silas's face,
+Elara's arms), and this placement fails the frozen marks too. Prompt unchanged.
