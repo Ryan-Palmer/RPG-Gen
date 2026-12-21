@@ -28,6 +28,7 @@
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
+    <Compile Include="Chains.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
     <Compile Include="Mundane.fs" />

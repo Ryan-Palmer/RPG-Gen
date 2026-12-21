@@ -27,10 +27,12 @@ const outcomeWords = {
     initiative: "Initiative",
     skipped: "Turn lost",
     closed: "Closes in",
+    chained: "Follows on",
+    dropped: "Not tried",
 };
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
-const noDieMarks = { refused: "✕", skipped: "–", closed: "→" };
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+const noDieMarks = { refused: "✕", skipped: "–", closed: "→", chained: "→", dropped: "–" };
+/** A badge with no die: a refused action, the link between two steps, or a round's lost or spent turn. */
 function markBadge(roll, side) {
     const refused = roll.Outcome === "refused";
     const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;

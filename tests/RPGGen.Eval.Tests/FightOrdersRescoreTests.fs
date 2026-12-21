@@ -89,7 +89,8 @@ let tests =
                     Guards =
                       [ { Guard = "dropForTheFallen"
                           Asked = 1
-                          Fired = 0 } ] }
+                          Fired = 0 } ]
+                    Links = None }
 
               let traced =
                   { saved leap [ answer "bram" "attack" (Some "scarred-wolf") ] with

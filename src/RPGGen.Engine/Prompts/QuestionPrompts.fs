@@ -97,6 +97,27 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
     let lines, words = rulingLines order
     $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
 
+// ---------- The link question (#262, docs/design/chained-checks.md) ----------
+// Worded after the set evals/labelled/interpreter-chains.json was written, and before its blind half was read.
+
+let linkRule =
+    "You help run a D&D 5e storybook game. The player's plan has two steps, each with its own dice roll. You say whether the second step depends on how the first one goes. Often it does not: two characters each do their own thing, or one character does two separate things."
+
+/// How a second step may depend on the first (`Chains`). A strike can only be aimed at the first step's thing.
+let linkOptions (strike: bool) =
+    if strike then
+        [ "THING", "it is a blow or shot at the object that the first step threw, dropped or moved"
+          "APART", "it is a blow or shot at anyone or anything else" ]
+    else
+        [ "EASIER", "it can be tried either way, but the first step is meant to make it easier"
+          "REQUIRES", "it cannot be tried at all unless the first step works"
+          "APART", "the first step makes no difference to it" ]
+
+let linkQuestion (input: string) (first: string) (second: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+
+    $"The player writes: {input}\nFirst step: {first}\nSecond step: {second}\nWhat is true of the second step?\n{lines}\nAnswer with one word: {words}."
+
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
 
