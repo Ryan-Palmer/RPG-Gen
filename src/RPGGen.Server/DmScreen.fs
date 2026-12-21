@@ -97,6 +97,9 @@ let words (world: World) (event: Event) : string =
     | CharacterMoved(who, toward) -> $"{character who} goes to {place toward}"
     | PartyMoved(toward, members) ->
         $"""the party goes to {place toward} ({String.Join(", ", members |> List.map character)})"""
+    | CompanionJoined joined ->
+        $"""{joined.Name} joins the party ({joined.Class |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
+    | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
     | Damaged(who, amount, damageType, reason, after) ->

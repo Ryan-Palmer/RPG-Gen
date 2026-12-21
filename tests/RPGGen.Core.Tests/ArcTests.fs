@@ -224,6 +224,26 @@ let private spineTests =
               Expect.isFalse (beats |> List.exists _.Turn) "nodes"
           }
 
+          test "an act that names a companion again keeps the entry they have (#224)" {
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
+              let entry = arc.Cast |> List.find (fun entry -> entry.Name = "Old Tam")
+
+              let mayJoin =
+                  { arc with
+                      Cast =
+                          arc.Cast
+                          |> List.map (fun cast -> if cast.Key = entry.Key then { cast with MayJoin = true } else cast) }
+
+              let joined, _ = apply { world with Arc = Some mayJoin } [ JoinParty(tam, "ranger") ]
+
+              let again =
+                  { detail with
+                      Cast = detail.Cast @ [ cast "Old Tam" ArcDraft.Person "the ferryman" ] }
+
+              let _, added = Expect.wantOk (StoryArc.ofDetail joined 3 1 mayJoin again) "passes"
+              Expect.equal (added |> List.map _.Name) [ "Customs Ledger" ] "he is cast already"
+          }
+
           test "the detail fails with two beats or an unknown need" {
               let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
 

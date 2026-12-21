@@ -30,13 +30,16 @@ joining writes a class sheet, by code:
 
 - **Class:** the only choice. It is a model's choice from the 12 SRD keys (§6). Someone who joins again keeps theirs.
 - **Scores:** the class's Standard Array (`Creation.suggested`). Skills: the first of the class's list.
-- **Level:** the party's level (`Harm.partyLevel`), reached by the same level-up code as everyone's. Someone who joins
-  again is raised to it if they fell behind, never lowered.
-- **Gear:** the class's starting kit, on the first joining only, and no coin. Their own things stay theirs.
+- **Level:** the party's level (`Harm.partyLevel`) with that level's lowest XP, reached by the same level-up code as
+  everyone's (`Xp.gain`). Someone who joins again is raised to it if they fell behind, never lowered.
+- **Gear:** the class's starting kit, worn, on the first joining only, and no coin. Their own things stay with them,
+  carried.
+- **Their stat block goes**, for good.
 - **Wounds and conditions** are kept: joining heals nobody.
 - **Name and looks** are kept, so their portrait does not change.
 
-`CompanionJoined` carries the finished sheet, as `CharacterCreated` does. `Evolve` copies it in.
+`CompanionJoined` carries the finished sheet, as `CharacterCreated` does. `Evolve` copies it in. No XP or level event is
+made, so nothing is told or counted as news. The kit follows as `ItemCreated` and `Equipped`.
 
 ## 3. Who may join
 
@@ -61,6 +64,9 @@ Core refuses anyone unless all of these hold:
   alive (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
   lines of the weapons they hold, or an Unarmed Strike.
+- **What a betrayer is worth:** 10 XP and 10 XP of the encounter budget, as a commoner, since they have no stat block
+  (`docs/rules-cuts.md`). Turning on the party this way is not checked against the budget: with 10 XP it would never
+  matter.
 
 The story is over when every member is dead, companions included (`World.partyDead`, unchanged).
 
@@ -110,6 +116,11 @@ out. So the arc writer's request does not change either.
 | `Invariants.check` | New: `World.Party` is exactly the characters whose `Kind` is `PlayerCharacter` |
 | `StoryArc.castOf` refuses a cast name that is a party member | An act break that names a companion again would fail the act's draft. A name already in the cast is now looked up first |
 | `StoryView`, `Bound`, the slice show a member's Concept | §5 |
+| `Setup.fs`, `Creation.fs` compiled after `Decide.fs` | Moved before it, so an op can make a class sheet |
+| `StoryView.pageDice` read the latest party for an old page's sides | Reads the party of that page |
+| `StoryArc.present`: "with the party" is "at the party's place" | A companion the arc needs is always present, so beats and clues that lean on them are always on offer. Right: they are there |
+| `Notebook.fs:428`, `:464`: clue sites and clock owners are non-players | A new secret or clock does not use a companion. Those written before stay |
+| #223 `Sequel.fs` makes a dead member a non-player | `Joined` may stay on one, so no invariant forbids it |
 | Bestiary lists non-players | A companion is on the Party tab while a member, and back in the Bestiary after |
 | `Metrics/FightMetrics.fs:561` reads the last page's party for every page | Reported only; a companion's earlier fights count as theirs. Left alone (a metric), noted for its own ticket |
 | `Runner`, `Quiz`, `Exploits` read `world.Party` per page | Right as they are |

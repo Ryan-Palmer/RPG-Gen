@@ -405,10 +405,11 @@ module StoryArc =
 
             if name = "" then
                 entries, problems @ [ "a cast entry has no name" ]
-            elif partyMember world name then
-                entries, problems @ [ $"{name} is a party member, and party members are never cast" ]
+            // Already cast: also someone of the cast who has since joined the party (#224).
             elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
                 entries, problems
+            elif partyMember world name then
+                entries, problems @ [ $"{name} is a party member, and party members are never cast" ]
             elif tidy draft.Role = "" then
                 entries, problems @ [ $"{name} has no role" ]
             else

@@ -79,6 +79,9 @@ type Character =
         /// A downed party member's death saves (#26). None while up, and for one down with no save yet (0/0; logs
         /// written before #26 read as None). Kept across fights: the downed roll outside fights too (#110).
         DeathSaves: DeathSaves option
+        /// The clock when this companion joined the party (#224, Companions.fs). None for the story's own characters, for
+        /// everyone outside the party, and in logs written before #224.
+        Joined: GameTime option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -526,7 +529,7 @@ type World =
         Items: Map<ItemId, Item>
         Locations: Map<LocationId, Location>
         Quests: Map<QuestId, Quest>
-        Party: CharacterId list // the player characters, in sheet order
+        Party: CharacterId list // the player characters, in sheet order, then the companions as they joined (#224)
         PartyLocation: LocationId
         Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
         Lore: string list // canon notes, newest last

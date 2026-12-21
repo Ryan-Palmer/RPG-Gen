@@ -101,3 +101,8 @@ type Op =
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
     /// model until its measured prompt change.
     | [<ModelHidden>] StartFight of foes: CharacterId list * surprised: bool * reason: string
+    /// One of the arc's people joins the party (#224, Companions.fs), with the SRD class code writes their sheet from.
+    /// Written by code, never by the Resolver.
+    | [<ModelHidden>] JoinParty of who: CharacterId * classKey: string
+    /// A companion leaves the party (#224): how they stand to it now. Written by code, never by the Resolver.
+    | [<ModelHidden>] LeaveParty of who: CharacterId * attitude: Attitude

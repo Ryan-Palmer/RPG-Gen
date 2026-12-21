@@ -166,6 +166,19 @@ let evolve (world: World) (event: Event) : World =
                 Exits = location.Exits @ [ exit ] })
     | CharacterMoved(who, toward) ->
         world |> updateCharacter who (fun character -> { character with Location = toward })
+    | CompanionJoined character ->
+        { world with
+            Characters = world.Characters.Add(character.Id, character)
+            Party = world.Party @ [ character.Id ] }
+    | CompanionLeft(who, attitude, attacks) ->
+        { world with
+            Party = world.Party |> List.filter ((<>) who) }
+        |> updateCharacter who (fun character ->
+            { character with
+                Kind = NonPlayer
+                Joined = None
+                Attitude = attitude
+                Attacks = attacks })
     | PartyMoved(toward, members) ->
         let moved =
             members

@@ -496,7 +496,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
             order
             |> List.tryFind (fun combatant -> combatant.Id = id)
             |> Option.map _.Side
-            |> Option.orElse (Some(if List.contains id world.Party then PartySide else FoeSide)) // left the fight
+            |> Option.orElse (Some(if List.contains id before.Party then PartySide else FoeSide)) // left the fight
 
         let view (combatant: Combatant) =
             after.Characters.TryFind combatant.Id
