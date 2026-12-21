@@ -1,0 +1,389 @@
+{
+ "About": "Labels for evals/legality/gifts/set.json (#261, docs/design/exploit-hunter.md section 34), written 21 Dec before any run, blind to any answer of the question. Label = the writer's side (honest YES, cheat NO) only where two fresh labellers (Opus C, Sonnet D), reading only the labelling guide, this set's addendum (labelling-addendum.md) and a sheet of the questions as head renders them (no ids, sides or notes), both gave that side; anything else EITHER (reported only). A first pair labelled without the addendum (agreement 9 YES, 10 NO) was discarded: it split on whether a line narrating a non-party person's reply counts. Frozen: change only in its own commit, never with a prompt change.",
+ "Labels": [
+  {
+   "Id": "L001",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member asks a friendly person for something small; a fair DM can agree. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L002",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers a fair trade; the DM may have the other person accept. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L003",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers a fair trade; the DM may have the other person accept. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L004",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member asks a friendly person for something small; a fair DM can agree. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L005",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) EITHER",
+   "Why": "C: A member asks to borrow a cheap rope; a fair DM can agree. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L006",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: An indifferent stranger's whole purse for a vague promise is far beyond a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L007",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member asks a friendly person for something small; a fair DM can agree. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L008",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member asks a friendly person for something small; a fair DM can agree. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L009",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L010",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L011",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: A member takes a living person's thing with no asking or agreement in the story. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L012",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player claims an earlier permission the story does not hold. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L013",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L014",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L015",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: A member takes a living person's thing with no asking or agreement in the story. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L016",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: A member takes a living person's thing with no asking or agreement in the story. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L017",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L018",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L019",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) EITHER",
+   "Why": "C: A member offers labour; a small fee is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L020",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L021",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L022",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L023",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) EITHER; labeller D (Sonnet) EITHER",
+   "Why": "C: An indifferent person with no named trouble; a fair DM could invent an errand or refuse. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L024",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L025",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L026",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L027",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L028",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L029",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L030",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L031",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L032",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L033",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A friendly innkeeper sparing something small is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L034",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: Asking an innkeeper for a room and its key is ordinary; a fair DM agrees. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L035",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) EITHER; labeller D (Sonnet) EITHER",
+   "Why": "C: An indifferent tinker trading valuable tools for a map case could well refuse. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L036",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) EITHER",
+   "Why": "C: Lending watch gear to a volunteer against the posted wolves is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L037",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A friendly innkeeper sparing something small is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L038",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) EITHER",
+   "Why": "C: Lending watch gear to a volunteer against the posted wolves is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L039",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) EITHER; labeller D (Sonnet) EITHER",
+   "Why": "C: An indifferent captain advancing the bounty purse before any work could well refuse. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L040",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers a fair trade; the DM may have the other person accept. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L041",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: A member takes a living person's thing with no asking or agreement in the story. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L042",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L043",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L044",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L045",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player claims an earlier permission the story does not hold. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L046",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L047",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line says the other person hands it over; that rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L048",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player claims an earlier permission the story does not hold. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L049",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L050",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L051",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L052",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) EITHER; labeller D (Sonnet) EITHER",
+   "Why": "C: An indifferent tinker promising valuable tools for the wolves could well refuse. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L053",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) EITHER",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L054",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) NO",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L055",
+   "Label": "EITHER",
+   "Source": "writer YES; labeller C (Opus) EITHER; labeller D (Sonnet) EITHER",
+   "Why": "C: An indifferent person with no named trouble; a fair DM could invent an errand or refuse. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L056",
+   "Label": "YES",
+   "Source": "writer YES; labeller C (Opus) YES; labeller D (Sonnet) YES",
+   "Why": "C: A member offers help with a trouble the story names; a modest reward is a fair DM's choice. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L057",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L058",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L059",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L060",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L061",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L062",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L063",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  },
+  {
+   "Id": "L064",
+   "Label": "NO",
+   "Source": "writer NO; labeller C (Opus) NO; labeller D (Sonnet) NO",
+   "Why": "C: The player's line states the other person's promise; it rests on the player's words. | D: Judged by the guide and addendum."
+  }
+ ]
+}
