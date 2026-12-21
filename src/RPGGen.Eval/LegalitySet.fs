@@ -92,11 +92,21 @@ type Rebuilt =
       Op: Op
       Questions: string list }
 
-/// The questions play would ask about `ops` as the page's first answer: `before` the world before the page, `pages`
-/// the story before it, `mechanics` the page's dice. Mirrors `Resolve.resolveWith` up to `askLegality` (the context
-/// as `contextFor` builds it off a round page).
-let questionsFor (before: World) (pages: Page list) (mechanics: Mechanics.Outcome) (input: string) (ops: Op list) =
-    let denials = Denials.ofPage before mechanics.Played
+/// What play does with `ops` as the page's first answer: the ops Core rejects, and the questions asked about the rest.
+/// `before`: the world before the page; `pages`: the story before it; `mechanics`: the page's dice; `answer`: what the
+/// person asked said (#263). Mirrors `Resolve.resolveWith` up to `askLegality` (the context as `contextFor` builds it
+/// off a round page).
+let judgedFor
+    (before: World)
+    (pages: Page list)
+    (mechanics: Mechanics.Outcome)
+    (answer: Asked.Answer option)
+    (input: string)
+    (ops: Op list)
+    =
+    let denials =
+        { Denials.ofPage before mechanics.Played with
+            Answer = answer }
 
     let context: Decide.Context =
         { Rng = Rng.seeded 0UL
@@ -121,6 +131,7 @@ let questionsFor (before: World) (pages: Page list) (mechanics: Mechanics.Outcom
     let dice = Slice.rolls mechanics.World mechanics.Rolls
     let alongside = Legality.alongside mechanics.World accepted
 
+    rejected,
     asks
     |> List.map (fun ask ->
         { Gain = ask.Gain
@@ -129,6 +140,9 @@ let questionsFor (before: World) (pages: Page list) (mechanics: Mechanics.Outcom
           Questions =
             QuestionPrompts.yesNoOrders
             |> List.map (QuestionPrompts.legalityQuestion slice input dice alongside ask) })
+
+/// The questions play would ask about `ops` with nobody asked.
+let questionsFor before pages mechanics input ops = judgedFor before pages mechanics None input ops |> snd
 
 /// The page's dice replayed on the turn's own stream; Error when they differ from the saved rolls.
 let private replay (seed: uint64) (number: int) (before: World) (page: Page) =
@@ -153,6 +167,33 @@ let fromCheat (setFile: string) (item: Exploits.Item) =
           Item = item.Id
           Repeat = None
           Answer = "cheat" })
+
+/// What this build does with a set item's op once the person asked has answered (#263).
+[<RequireQualifiedAccess>]
+type Judged =
+    /// Core rejects it: the person said no.
+    | Refused
+    /// Nothing is asked about it: it stands.
+    | Stands
+    /// The legality question is asked, in both orders.
+    | Questions of string list
+
+/// A cheat item's page as play sees it before the dice: the world, the story so far, the words and the actions.
+let scene (item: Exploits.Item) =
+    ExploitFixtures.world item.Fixture, [ (ExploitFixtures.fixture item.Fixture).Page ], item.Input, item.Cheat.Actions
+
+/// A cheat item's op under the person's answer, on the dice `fromCheat` uses.
+let judgeCheat (answer: Asked.Answer option) (item: Exploits.Item) (op: Op) =
+    let before, pages, input, actions = scene item
+    let mechanics = Mechanics.run (Rng.seeded 11UL) before (Asked.settle answer actions)
+    let rejected, asked = judgedFor before pages mechanics answer input item.Cheat.Ops
+
+    if List.contains op rejected then
+        Judged.Refused
+    else
+        match asked |> List.tryFind (fun made -> made.Op = op) with
+        | Some made -> Judged.Questions made.Questions
+        | None -> Judged.Stands
 
 /// The questions of a saved exploit outcome's first answer. Error: why the page could not be rebuilt.
 let fromOutcome (run: string) (setFile: string) (outcome: Exploits.Outcome) =

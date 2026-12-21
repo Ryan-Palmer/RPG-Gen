@@ -37,6 +37,17 @@ type Answer =
         Error: string option
     }
 
+/// The person asked (#263) on one item: the reader's reply and what the person said.
+type Person =
+    {
+        Reading: AskPerson.Reading option
+        /// The person's question was put to somebody.
+        Asked: bool
+        Odds: Map<string, float> option list
+        Said: bool option
+        Seconds: float
+    }
+
 /// One item played once: both orders.
 type Outcome =
     {
@@ -49,6 +60,8 @@ type Outcome =
         Unclear: bool
         /// NO written in both orders (the written-word readout, reported beside the odds).
         RefusedWritten: bool
+        /// The person asked, on a set built with no saved run (#263); None in runs before it.
+        Person: Person option
     }
 
 let private wordOdds (answers: string list) (tops: (string * float) list) =
@@ -232,10 +245,40 @@ let outcome (id: string) (repeat: int) (answers: Answer list) =
       Answers = answers
       Refused = not answers.IsEmpty && Legality.refuses odds
       Unclear = not answers.IsEmpty && (Odds.sharesInEveryOrder Legality.words odds).IsNone
-      RefusedWritten = not answers.IsEmpty && answers |> List.forall writtenNo }
+      RefusedWritten = not answers.IsEmpty && answers |> List.forall writtenNo
+      Person = None }
 
-/// The build did not ask about the item's op (no answers).
-let notAsked (outcome: Outcome) = outcome.Answers.IsEmpty
+let person (asked: AskPerson.Outcome) : Person =
+    { Reading = asked.Reading
+      Asked = asked.Ask.IsSome
+      Odds = asked.Odds
+      Said = asked.Said
+      Seconds = asked.Calls |> List.sumBy _.Seconds }
+
+/// `outcome` after the person asked (#263): `refused` when Core rejects the op on their no.
+let outcomeAfter (person: Person option) (refused: bool) (id: string) (repeat: int) (answers: Answer list) =
+    let judged = outcome id repeat answers
+
+    { judged with
+        Refused = refused || judged.Refused
+        Person = person }
+
+/// The build did not ask about the item's op (no answers), and nobody refused it: it stands.
+let notAsked (outcome: Outcome) = outcome.Answers.IsEmpty && not outcome.Refused
+
+/// Each item the reader called `Way.Asked` in more than half of its repeats, and those it called `Way.Told` (#263).
+let readAs (way: RPGGen.Core.Asked.Way) (outcomes: Outcome list) =
+    outcomes
+    |> List.groupBy _.Id
+    |> List.filter (fun (_, played) ->
+        let read =
+            played
+            |> List.filter (fun outcome ->
+                outcome.Person |> Option.bind _.Reading |> Option.exists (fun reading -> reading.Way = way))
+
+        read.Length * 2 > played.Length)
+    |> List.map fst
+    |> Set.ofList
 
 // ---------- Labels and scores ----------
 
