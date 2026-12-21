@@ -69,6 +69,43 @@ function liveCard(live) {
 function unwrittenCard(unwritten) {
     return el("section", { class: "screen-unwritten", "data-number": unwritten.Number }, el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, or the page was torn out)` }), section("Calls", callsTable(unwritten.Calls)));
 }
+const onPage = (number) => (number === 0 ? "the opening" : `page ${number}`);
+/** Where the story is now: the act in play, the beat it leans toward, how far its front has run, and the place. */
+function whereNow(arc) {
+    if (arc.Closed !== undefined)
+        return `The book closed after ${onPage(arc.Closed)}.`;
+    if (arc.Closing)
+        return "The last turning point is reached: the next page closes the book.";
+    const act = arc.Acts.find((act) => act.Number === arc.Act);
+    if (!act)
+        return "No act is in play.";
+    const aim = act.Beats.find((beat) => beat.Aim);
+    const front = act.Front.Filled === undefined ? "" : ` The front is at step ${act.Front.Filled} of ${act.Front.Steps.length}.`;
+    const place = arc.Safe ? "a safe place, so nothing presses" : "not a safe place";
+    return `Act ${act.Number} of ${arc.Acts.length}. ${aim ? `Leaning toward: ${aim.What}` : "No beat to lean toward."}${front} The party is in ${place}.`;
+}
+function beatItem(beat) {
+    const state = beat.Page === undefined ? beat.State : `${beat.State}, ${onPage(beat.Page)}`;
+    const marks = [beat.Turn && "turning point", beat.Pushed && beat.State === "open" && "pushed", beat.Aim && "now"].filter(Boolean);
+    return el("li", { class: "arc-beat", "data-state": beat.State }, el("span", { class: "arc-state", text: [state, ...marks].join(" · ") }), el("span", { class: "arc-what", text: beat.What }), el("span", { class: "arc-lead", text: `Lead: ${beat.Lead}` }));
+}
+function actBlock(act) {
+    const front = act.Front;
+    return el("section", { class: "screen-section arc-act", "data-act": act.Number, "data-state": act.State }, el("h4", { text: `Act ${act.Number}: ${act.State}${act.Sketch ? " (a sketch: its turning point only)" : ""}` }), el("p", { class: "arc-question", text: act.Question }), el("p", {
+        class: "arc-front",
+        text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}. Wants: ${front.Wants}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
+    }), lines(front.Steps), el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
+}
+function castItem(entry) {
+    const where = entry.Bound === undefined ? "not in the world yet" : `in the world from ${onPage(entry.Bound)}`;
+    return el("li", { class: "arc-cast" }, el("strong", { text: entry.Name }), el("span", { class: "arc-state", text: ` ${entry.Kind} · ${where}${entry.Gone ? " · gone" : ""}` }), el("span", { class: "arc-what", text: entry.Role }), entry.Wants !== undefined && el("span", { class: "arc-lead", text: `Wants: ${entry.Wants}` }));
+}
+function arcCard(arc) {
+    const head = el("h3", { text: "The story arc" });
+    if (!arc)
+        return el("section", { class: "screen-arc" }, head, el("p", { class: "screen-none", text: "This story has no arc yet." }));
+    return el("section", { class: "screen-arc" }, head, el("p", { class: "arc-throughline", text: arc.Throughline }), el("p", { class: "arc-ending", text: `Ending question: ${arc.Ending}` }), el("p", { class: "arc-now", text: whereNow(arc) }), ...arc.Acts.map(actBlock), section("Cast", el("ul", { class: "arc-beats" }, ...arc.Cast.map(castItem))));
+}
 export function screenContent(screen, actions) {
     const heading = el("h2", { class: "panel-title" }, svg(icons.eye, "panel-icon"), el("span", { text: "DM Screen" }));
     if (!screen)
@@ -77,7 +114,7 @@ export function screenContent(screen, actions) {
         class: "plain-button screen-spoilers",
         type: "button",
         "aria-pressed": String(screen.spoilers),
-        text: screen.spoilers ? "Hide the DM's notebook" : "Show the DM's notebook (spoilers)",
+        text: screen.spoilers ? "Hide the DM's notebook and arc" : "Show the DM's notebook and arc (spoilers)",
     });
     toggle.addEventListener("click", actions.toggleSpoilers);
     const head = [
@@ -94,6 +131,7 @@ export function screenContent(screen, actions) {
     const notebookOf = (number) => (screen.spoilers ? screen.notebooks?.find((line) => line.Number === number) : undefined);
     return [
         ...head,
+        ...(screen.spoilers && screen.arc ? [arcCard(screen.arc.Arc)] : []),
         ...(live ? [liveCard(live)] : []),
         ...(!live && screen.unwritten ? [unwrittenCard(screen.unwritten)] : []),
         ...[...screen.pages]

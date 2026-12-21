@@ -108,6 +108,82 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   expect(((await after.json()) as { Pages: unknown[] }).Pages).toHaveLength(10);
 });
 
+test("the story arc is behind the spoiler toggle, and never reaches the browser before it is opened", async ({
+  page,
+  request,
+}) => {
+  const id = await fork(request, 8);
+  const mark = "The fake engine's arc:";
+  // Every reply the page gets from the app, the turn's event stream included.
+  const replies: Promise<string>[] = [];
+  const arcAsked: string[] = [];
+  page.on("request", (sent) => {
+    if (sent.url().includes("/screen/arc")) arcAsked.push(sent.url());
+  });
+  page.on("response", (response) => {
+    if (response.url().includes("/api/") && !response.url().includes("/api/voice")) replies.push(response.text());
+  });
+
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "8");
+  await page.getByRole("button", { name: "DM Screen" }).click();
+  const panel = page.locator("#panel");
+  await expect(panel.locator(".screen-page")).toHaveCount(9);
+
+  // FakeEngine.arcStarts: the turn that says "prophecy" drafts the fake arc.
+  const turn = page.waitForResponse((response) => response.url().includes("/turns"));
+  await page.locator("#input").fill("We ask about the prophecy.");
+  await page.locator("#input").press("Enter");
+  await (await turn).finished();
+  await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9", { timeout: 20_000 });
+  await expect(panel.locator(".screen-page").first().locator(".screen-events")).toContainText("the DM's arc changes");
+
+  // Closed: not asked for, in no reply, nowhere in the page.
+  const before = await Promise.all(replies);
+  expect(before.some((reply) => reply.includes("PageShown"))).toBe(true);
+  expect(before.filter((reply) => reply.includes(mark))).toEqual([]);
+  expect(await page.content()).not.toContain(mark);
+  expect(arcAsked).toEqual([]);
+
+  const toggle = panel.locator(".screen-spoilers");
+  await toggle.click();
+  const arc = panel.locator(".screen-arc");
+  await expect(arc.locator(".arc-ending")).toHaveText(`Ending question: ${mark} will the light burn again?`);
+  await expect(arc.locator(".arc-now")).toContainText("Act 1 of 2.");
+  await expect(arc.locator(".arc-now")).toContainText("the receipt turns up.");
+  await expect(arc.locator(".arc-now")).toContainText("a safe place");
+  await expect(arc.locator(".arc-act")).toHaveCount(2);
+  await expect(arc.locator('.arc-act[data-act="1"]')).toHaveAttribute("data-state", "in play");
+  await expect(arc.locator('.arc-act[data-act="2"] h4')).toContainText("a sketch");
+  const beats = arc.locator('.arc-act[data-act="1"] .arc-beat');
+  await expect(beats).toHaveCount(4);
+  await expect(beats.nth(0)).toHaveAttribute("data-state", "reached");
+  await expect(beats.nth(0).locator(".arc-state")).toHaveText("reached, page 9");
+  await expect(beats.nth(1)).toHaveAttribute("data-state", "open");
+  await expect(beats.nth(1).locator(".arc-state")).toContainText("now");
+  await expect(beats.nth(2)).toHaveAttribute("data-state", "not reached");
+  await expect(beats.nth(3).locator(".arc-state")).toContainText("turning point");
+  const cast = arc.locator(".arc-cast");
+  await expect(cast).toHaveCount(2);
+  await expect(cast.nth(0)).toContainText("Old Keeper");
+  await expect(cast.nth(0)).toContainText("Old Keeper's part in it.");
+  await expect(cast.nth(0)).toContainText("to be paid and left alone.");
+  await expect(cast.nth(1)).toContainText("in the world from page 9");
+  expect(arcAsked.length).toBeGreaterThan(0);
+  if (takeScreens) {
+    await panel.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.screenshot({ path: path.join(screens, `dm-screen-arc-${colorScheme}.png`) });
+    }
+  }
+
+  // Hidden again on asking.
+  await toggle.click();
+  await expect(arc).toHaveCount(0);
+  expect(await page.content()).not.toContain(mark);
+});
+
 test("the players' story view carries no DM screen", async ({ request }) => {
   const response = await request.get("/api/stories/silver-compass");
   const text = await response.text();
