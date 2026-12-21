@@ -1,7 +1,7 @@
 namespace RPGGen.Core
 
 // The pure round runner (docs/combat-rounds.md §4-§8, #96): initiative, default orders, and one round's turns in
-// initiative order. Nothing in the Engine calls it yet (ticket 5a wires it into the turn pipeline). Orders are
+// initiative order. The Engine's fight turns call it (`Pipeline.fs`). Orders are
 // stored actions (`PlannedAction`); a Dodge is `ActionKind.Dodge`, hidden from the model's exploration schema (#98).
 // Foes act with `Attack(target, None)`, which uses their first stat-block line, until `Strike` arrives. Code picks the
 // foes' targets and their morale by temperament (#100, `foeOrders`, `moraleWith`); no model call.
