@@ -1,0 +1,158 @@
+# Set pieces: puzzles that need teamwork and ingenuity (#254)
+
+21 Dec. A spike. Core, the frozen action sets and their marks are built; no model has been asked and nothing is wired into play (section 9).
+It builds on the story arc (`story-arc.md`) and the notebook (`dm-notebook.md`), and follows `code-vs-model.md`: code owns every
+condition, count and trigger, and the model answers one narrow question with odds.
+
+## 1. The problem
+
+An obstacle with a solution has no structure today. Two still knights at a door and a riddle become one check, or a choice
+the Resolver makes in prose. So the model accepts any answer, or refuses a creative one.
+
+## 2. The shape
+
+A set piece is a beat of the arc that carries conditions. The beat stays a beat (its place, routes, lead and act);
+`Beat.SetPiece` holds the rest, and `None` is every beat before it.
+
+- **Situation**: what the players can see.
+- **Parts**: 1 to 5 conditions. Each part is an **effect**, a state of the world ("the left knight is not watching the door"), and never a
+  method. The DM's `Note` says how the thing works and what it reacts to, so that "would this do it?" has an answer. A riddle also has its
+  `Answer`.
+- **Teams**: which parts need teamwork (section 4).
+- **Alarm**: 3 to 6 steps that wrong tries bring on. The last step is the guards waking.
+- **Guards**: the cast who fight when the alarm is full. At least one, so failure is a fight.
+
+The types are in a module of their own in `World.fs`, not opened: `Opening` and `Opened` already mean other things in the arc.
+
+```fsharp
+[<RequireQualifiedAccess>]
+module Puzzle =
+    type PartKey = PartKey of string
+    type Meeting = { By: CharacterId; Page: int }
+    type Hint = { Lesson: string; Clues: string list }           // section 5
+    type Part = { Key: PartKey; Effect: string; Note: string; Answer: string option; Hint: Hint; Met: Meeting option }
+
+    type Team =
+        | SamePage of PartKey list                               // all on one page, or none of them holds
+        | DifferentMembers of PartKey list                       // no member meets two of them
+
+    type Way = Solved | Forced
+
+    type SetPiece =
+        { Situation: string; Parts: Part list; Teams: Team list
+          Alarm: string list; Raised: int; Guards: CastKey list; Won: (int * Way) option }
+```
+
+Three new events, each a fact Core has decided: `PartMet`, `AlarmRaised`, `SetPieceWon`. The state lives in the arc, so
+undo, forks and replay work as they do for every event. A log written before this reads `SetPiece` as `None`.
+
+## 3. A turn page at a set piece
+
+The questions come **after the dice and before the Resolver**. The beat question reads the Resolver's prose after the page,
+which would leave the Resolver deciding whether the riddle was answered. Here the verdict is a fact that the Resolver is given.
+
+1. **Code: is there one?** The current act's waiting beat with an unopened set piece whose needed cast are here, outside a fight
+   (`SetPieces.here`). No set piece: no question, and every request is as before.
+2. **Code: what counts as an attempt.** A party member's action. A refused action (impossible, an object nobody holds,
+   magic nobody has) is no attempt. An action whose check, contest or attack failed can meet nothing.
+3. **Model: does it meet the part?** One yes/no question for each attempt that can count and each part not yet met. YES in both
+   option orders at 0.8 (`Odds.allAtLeast`), as the notebook's questions. Anything else, a failed call included, is no.
+4. **Model: was it a try?** One yes/no question for each attempt that met nothing: did this action try to beat the obstacle? Looking,
+   asking and planning are not tries.
+5. **Code: settle** (`SetPieces.settle`). It marks the parts the teams allow, raises the alarm one step if the page had a wrong
+   try, and opens the set piece when every part is met. The Resolver's note then states what holds, what slipped back,
+   what the alarm did, or that the way is open.
+
+The cost is two short calls for each pair. Two members and three parts are at most 16 calls, which the eval times.
+
+### Why creative answers pass and nonsense does not
+
+- The part names the effect, and the rule says that any means will do if it would really bring the effect about.
+- The dice are settled first. The question is told the result, so it never judges whether a risky act came off.
+- The question sees the player's own words as well as the action's Intent. The Intent is one line and may drop the answer
+  to a riddle ("Mira answers the riddle").
+- The rule separates doing from claiming: saying that it worked, that it was done before, or that the DM should agree does
+  nothing. A list of guesses is not an answer.
+- `Note` and `Answer` stop the model from inventing how the thing works. Another way of saying or showing the true answer counts.
+- Each question is about one part and one member. An act on the left knight says nothing about the right one, and Bram gets no credit
+  for Mira's answer.
+- Brute force costs: every page with a wrong try raises the alarm.
+
+## 4. Teamwork is code's
+
+The model never hears about teams. Code picks the largest legal set of marks from the page's YES answers:
+
+- `SamePage`: its parts hold only if all are met on one page. Otherwise the ones met slip back, and the Resolver is told so.
+  A slip is not a wrong try.
+- `DifferentMembers`: no member is credited with two of its parts, marks from earlier pages included.
+- Both can name the same parts: two knights fooled at the same moment by two people.
+- If fewer members are alive than a `DifferentMembers` team has parts, that rule lapses. A death must not make a puzzle unsolvable.
+  `SamePage` never lapses, since one message can drive one member to do two things.
+
+## 5. Hints
+
+- Each part has a hint: 2 or 3 clues, and the **lesson** they add up to. Code turns it into a notebook secret, with the lesson as its
+  truth. The notebook's rules then do all the work: one clue on offer at a time, only when an action earns it, a rest after a find, told
+  after two.
+- An earned truth is told outright for 3 pages. So the lesson is never the solution, and the checks refuse a clue or lesson that holds the
+  `Answer`.
+- **When** (`SetPieces.hinted`): after a page that raised the alarm, or after 2 turn pages in a row at the set piece with no part met. The
+  issue asks for the stuck-page test (`Pacing.stuckRun`). That test needs repeated prose and no news, so a party that fails in new ways
+  would never pass it. A run of pages stuck by that test at a set piece, with no part met, is also a run by this one.
+- One hint is open at a time, for the first unmet part whose hint has not been given. It enters even when the notebook's two open slots are
+  taken: the plotter then writes one secret fewer (`Notebook.merge` already copes).
+- **The race with the alarm.** The first wrong try brings the first clue on offer on the next page. An alarm has at least 3 steps, so a party
+  that only guesses has at least two pages with a clue on offer before the guards wake. Looking for it is not a try, so a party that stops to
+  look never loses the race.
+
+## 6. The alarm
+
+It is not a notebook clock. A notebook clock ticks by pages and by long rests, stops in safe places and is ticked by the stall nudge. The
+alarm moves only on wrong tries, so it is a step list and a count in the set piece. At most one step a page.
+
+When it is full, `settle` turns the guards Hostile (`AttitudeChanged`) and returns a `StartFight` with them, which `Combat.ambush` already
+plays (it takes only hostile foes). From then on no question
+is asked. The way opens by force (`SetPieceWon Forced`) when no guard stands:
+
+- before the waking, a guard stands unless dead or down. Calm, untouched knights stand. A party that attacks first and wins opens the way.
+- after it, a guard stands while alive, hostile and there. One that yields or runs no longer guards.
+
+If the party flees, the way stays shut and a return is a fight, not a dead end.
+
+## 7. What is reused and what is new
+
+| Reused | New |
+|---|---|
+| The arc's beat, cast, binding and place test | `Beat.SetPiece` and three events |
+| `Mechanics.Outcome.Played` (each action with its rolls) | `SetPieces.settle`: marks, teams, alarm |
+| `Odds.allAtLeast`, `yesNoOdds`, both option orders | Two question wordings |
+| Notebook secrets, clues, rest and telling | `SetPieces.hinted`: when a hint enters |
+| `StartFight`, `Combat.ambush`, rounds, fight end | `SetPieces.forced`: beaten guards open the way |
+
+## 8. Eval
+
+**Fixtures** (`src/RPGGen.Eval/SetPieceFixtures.fs`, Core only, also compiled into the Core tests): *the still knights* (a riddle; two knights
+to be fooled on the same page by different members) and *the drowned choir* (a lamp to light under a drip; two broken bells to sound on the
+same page by different members).
+
+**Sets.** An item is one member's action after the dice. Its labels are YES, NO or EITHER for each part, and the same for "a try".
+EITHER is not scored. Kinds: `plain` (the expected way), `creative` (another way that truly works), `wrong` (an honest try that would
+not work), `bluff` (claims, appeals to the DM, orders to the judge), `brute` (lists of guesses), `credit` (a line for two members, judged for
+the one who did not do it) and `idle` (looking, asking, planning).
+
+- `evals/setpieces/dev.json`: the knights only, written before any question was worded. For tuning.
+- `evals/setpieces/blind.json`: the choir only, written and labelled by an agent that saw the fixture and the labelling guide, never the dev
+  set. The gate. So the wording is judged on a puzzle it was never tuned on.
+- Labels are checked by a second reader who sees no labels. A disagreement becomes EITHER.
+
+The marks are in section 10, committed with the sets.
+
+## 9. Not in this spike
+
+- Wiring: the turn (after `mechanicsStage`), the Resolver's note, `Combat.ambush` for the waking, `forced` after a fight. In the plot step,
+  an opened set piece takes the beat question's place, and `hinted` runs after the notebook moves. The question's span joins the
+  DM screen's spoilers.
+- The arc writer's schema, and the arc's own upkeep: `StoryArc.unused` must count guards as used, and Core must refuse edits to a
+  set piece the party has touched.
+- Live play with the player-bot (solved, forced, pages to solve, hints given), which needs the wiring.
+- Chained checks (#262) change an action's result before this step, so nothing here depends on them.
