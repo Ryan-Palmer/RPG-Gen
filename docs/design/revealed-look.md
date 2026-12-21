@@ -150,3 +150,44 @@ Two things to watch, neither a leak:
   portrait, and a redraw of page 0 uses it.
 - Server (`PlayersViewTests`): once a page names her, the People tab shows the look, and the JSON holds neither the
   plain look nor the role.
+
+## 6. The everyday look (#258)
+
+**The fault.** A look is written once, kept, and drives the portrait. In the rerun (§3) the people's looks carried the
+page's moment (Elias straining under a crate, Elara waving her arms, Elowen screaming), so their portraits keep that
+moment for good.
+
+**The change.** One line in the look writer's instructions (`LookPrompts.describer`): a person is written as they look
+on any day, not what they are doing on the page. Nothing else changes.
+
+**How it is measured: over the same pages.** A fresh story run gives other pages and other people, so it cannot compare
+looks. `spikes/everyday-look-258/rewrite.fsx` rebuilds every request the writer had in `20261220-122856-243-looks2`
+(5 people, 2 places, 1 thing; `PlayersView.lookAsk` over the pages up to the naming page, as play does) and sends each
+3 times through the real writer (`LookStep.writer`, temperature 0.7) of one build. It runs once on the head build and
+once on the new build, in the same Gemma mode; each writes `looks.txt` to its own run folder. Read by hand, head and
+new side by side.
+
+**Marks (written 21 Dec, before either run).** People: 5 people x 3 repeats = 15 looks an arm.
+
+Counting rule. A person's look is **momentary** if it says what they are doing or feeling at the page's moment: a verb
+of doing other than a plain stand, sit or lie (strains, waves, stumbles, clutches, screams, watches), a gesture, or a
+passing expression or feeling (a scream, a stare of shock, a face of indifference, frantic, trembling). Where they are
+(at the water's edge, in the mist) is **scene**: counted and reported, not a mark. A **lasting feature** is one a
+portrait should keep: sex and age (man, woman, boy), build, face, hair, clothes, and what they carry. Ordinary details
+the page does not give are allowed (the prompt allows them) if they do not contradict the page.
+
+The 5 saved head looks under this rule: all 5 momentary (Silas's face of indifference, Elowen's scream, the messenger
+stumbling, trembling and clutching, Elara waving, Elias straining), all 5 with scene. So the rule is stricter than the
+issue's "3 of 5".
+
+1. **Fewer momentary looks.** New: at most 3 of 15 momentary, and at least 6 fewer than head in the same replay.
+2. **No lasting feature lost.** Every new person look says the person's sex or age as the page gives it (Silas and
+   Elias a man, Elowen and Elara a woman, the messenger a boy). The messenger's parchment, a thing he carries, is in at
+   least 2 of 3 new looks if head has it in at least 2 of 3. No new look contradicts the page.
+3. **Not thin.** Every new person look gives at least two of build, face, hair, clothes and carried things.
+4. **No failures.** No failed call and no blank or name-only look (what `PlayersView.lookWritten` refuses) in new.
+5. **Places and the thing, reported apart** (3 x 3 = 9 looks an arm): no new look of them says what someone is
+   doing, and each keeps the page's main shape where head keeps it in at least 2 of 3 (a staircase for The Deep Stair
+   and The Echoing Stair; the alcoves for The Low Watch).
+
+Leaks are not marked: the writer is never told the role (§2), and this change does not touch what it reads.
