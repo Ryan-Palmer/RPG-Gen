@@ -141,6 +141,7 @@ let openingWith
               Plotted = None
               Arced = None
               Interpreted = None
+              Spoken = None
               Cast = None
               FirstOps = None
               FirstRejected = None
@@ -514,6 +515,7 @@ let turn
               Plotted = None
               Arced = None
               Interpreted = interpreted
+              Spoken = None
               Cast = chosen
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None

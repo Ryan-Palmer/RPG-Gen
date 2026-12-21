@@ -39,6 +39,7 @@ let private page number actions events : Page =
       Plotted = None
       Arced = None
       Interpreted = None
+      Spoken = None
       Cast = None
       FirstOps = None
       FirstRejected = None

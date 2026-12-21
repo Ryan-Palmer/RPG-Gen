@@ -23,6 +23,7 @@ let private page number events : Page =
       Plotted = None
       Arced = None
       Interpreted = None
+      Spoken = None
       Cast = None
       FirstOps = None
       FirstRejected = None

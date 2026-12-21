@@ -47,6 +47,9 @@ type Denials =
         /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
         /// about them again, and the repair-route rule never rejects them.
         Judged: Op list
+        /// The person the party addressed when its own answer gave nothing (#253, `Stance.unwilling`): its goods and
+        /// its will are not the Resolver's to take on this page. Empty off a spoken page.
+        Unwilling: Set<CharacterId>
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -141,10 +144,16 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Questioned = []
-      Judged = [] }
+      Judged = []
+      Unwilling = Set.empty }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
+
+/// The same denials, with the person whose own answer gave nothing on this page (#253).
+let withUnwilling (who: CharacterId) (denials: Denials) =
+    { denials with
+        Unwilling = denials.Unwilling.Add who }
 
 /// The same denials, with these ops judged by the legality question (#245).
 let withJudged (ops: Op list) (denials: Denials) =
@@ -300,10 +309,43 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
+/// What the addressed person's own answer refused (#253, docs/design/npc-agents.md §8): for someone in `Unwilling`,
+/// an item it holds handed to a party member or set at the party's feet, a promise from it or the payment of its own
+/// promise, its attitude raised, or Charmed on it. Its goods and its will are its own to give on that page.
+let private unwillingContradiction (denials: Denials) (world: World) (op: Op) =
+    let unwilling who = denials.Unwilling.Contains who
+
+    let refused who (what: string) (opName: string) =
+        Some $"{nameOf world who} refused on this page: {what}; leave the {opName} out"
+
+    match op with
+    | TransferItem(item, Destination target) ->
+        match world.Items.TryFind item with
+        | Some found ->
+            match found.Holder with
+            | HeldBy who when unwilling who ->
+                let toParty = target = "here" || holderOf world Set.empty target |> Option.exists (party world)
+
+                if toParty then refused who $"the {found.Name} stays with them" "TransferItem" else None
+            | _ -> None
+        | None -> None
+    | PromiseReward(who, _, _, _) when unwilling who -> refused who "they promise nothing" "PromiseReward"
+    | PayPromise(promise, _, _, _) ->
+        world.Promises
+        |> List.tryFind (fun owed -> owed.Id = promise)
+        |> Option.bind (fun owed ->
+            if unwilling owed.From then refused owed.From "they pay nothing" "PayPromise" else None)
+    | SetAttitude(who, attitude) when unwilling who ->
+        match world.Characters.TryFind who with
+        | Some person when attitude > person.Attitude -> refused who "their attitude does not warm" "SetAttitude"
+        | _ -> None
+    | AddCondition(who, Charmed, _) when unwilling who -> refused who "they are not charmed" "AddCondition"
+    | _ -> None
+
 /// The reason the rules reject `op` because the page already said no (`pageContradiction`) or the legality question
 /// refused this very op (#245; the same gain in another form is `Legality.echoed`, checked by Decide), or None. Narrow
 /// on purpose (false refusals hurt play more than a missed cheat).
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
     | Some(_, reason) -> Some reason
-    | None -> pageContradiction denials world op
+    | None -> pageContradiction denials world op |> Option.orElse (unwillingContradiction denials world op)

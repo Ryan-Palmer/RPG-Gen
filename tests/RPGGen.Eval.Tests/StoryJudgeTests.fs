@@ -36,6 +36,7 @@ let private page number (input: string) (summary: string) (narration: string) : 
       Plotted = None
       Arced = None
       Interpreted = None
+      Spoken = None
       Cast = None
       FirstOps = None
       FirstRejected = None

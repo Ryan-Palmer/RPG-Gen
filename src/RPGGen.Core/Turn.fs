@@ -294,6 +294,40 @@ type InterpreterTrace =
     { Answer: PlannedAction list
       Guards: GuardVerdict list }
 
+/// How the person the party addresses answers (#253, docs/design/npc-agents.md), picked by that person's own call.
+[<RequireQualifiedAccess>]
+type Stance =
+    | Agree
+    | Refuse
+    | Bargain
+    | Deflect
+    | Lie
+    | Threaten
+    | Flee
+
+module Stance =
+    /// The stances that give nothing (§8): the person's goods and will are not the Resolver's to take on that page.
+    let unwilling (stance: Stance) =
+        match stance with
+        | Stance.Refuse
+        | Stance.Deflect
+        | Stance.Threaten
+        | Stance.Flee -> true
+        | Stance.Agree
+        | Stance.Bargain
+        | Stance.Lie -> false
+
+/// The line the addressed person speaks on a page (#253), put in the page word for word by code; tagged by speaker for
+/// voices (#46). A `Lie` is kept here so later checks do not read the words as fact.
+type SpokenLine =
+    {
+        Speaker: CharacterId
+        Stance: Stance
+        Says: string
+        /// The op the person offered, as given to the Resolver (it may or may not be on the page).
+        Offered: Op option
+    }
+
 type Page =
     {
         Number: int // 0 is the opening page (story setup)
@@ -347,6 +381,8 @@ type Page =
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option
+        /// The addressed person's line (#253); None when nobody spoke, and in older logs. Missing = None.
+        Spoken: SpokenLine option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

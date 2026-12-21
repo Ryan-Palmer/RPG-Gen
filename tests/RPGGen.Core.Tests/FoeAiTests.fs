@@ -600,6 +600,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Plotted = None
       Arced = None
       Interpreted = None
+      Spoken = None
       Cast = None
       FirstOps = None
       FirstRejected = None
