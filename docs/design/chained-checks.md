@@ -1,6 +1,10 @@
 # Chained checks (#262)
 
-Written 21 Dec, before any code. Branch `claude/chained-checks-262-f37789`, from v2 b81a7e80.
+Written 21 Dec, before any code; sections 2 to 6 corrected the same day to match the code, and the marks (section 8)
+added, before any run. Branch `claude/chained-checks-262-f37789`, from v2 b81a7e80.
+
+**Limit: a plan inside a running fight is not chained.** A round gives each member one action. "Creeps up and stabs him"
+also starts a round, so it plays as before.
 
 A plan often holds two rolls, and the second depends on the first. Two examples from a real table (Ryan, 21 Dec):
 
@@ -21,18 +25,17 @@ A plan often holds two rolls, and the second depends on the first. Two examples 
 
 ## 2. The links
 
-A step can link only to **the roll just before it** in the same turn. A plan of three steps is two links. No step
-numbers, so a dropped or added action cannot leave a link pointing at the wrong one.
+A step can link only to **the roll just before it** in the same turn. A plan of three steps is two links. The
+model never writes a step number: code keeps each link by the two steps' places in the page's actions.
 
-| Link | Meaning | Offered when the later step is |
-|---|---|---|
-| `Helps` | The first step makes this one easier. It can still be tried if the first fails. | a check or a contest |
-| `Needs` | This step can only be tried if the first one works. | a check or a contest |
-| `Aims` | This strike is at the thing the first step threw, dropped or moved. | an attack |
-| none | Two separate acts. | always offered |
+| Answer word | Meaning | Offered when the later step is | Stored as |
+|---|---|---|---|
+| `EASIER` | The first step makes this one easier. It can still be tried if the first fails. | a check or a contest | `Helps` |
+| `REQUIRES` | This step can only be tried if the first one works. | a check or a contest | `Needs` |
+| `THING` | This strike is at the thing the first step threw, dropped or moved. | an attack | `Needs` |
+| `APART` | Two separate acts. | always | no link |
 
-`Aims` is `Needs` for a strike. Code turns that attack into a check to hit the thing (section 4), then treats it as
-`Needs`, so only `Helps` and `Needs` are stored.
+`THING` also turns the attack into a check to hit the thing (section 4).
 
 ## 3. What the first roll does to the later one
 
@@ -48,6 +51,15 @@ numbers, so a dropped or added action cannot leave a link pointing at the wrong 
 - On a `Helps` step, code first drops an Advantage the Interpreter wrote: it was given for the help before the dice were
   known. Its Disadvantage (darkness) stays.
 - A first step that needed no roll makes no link.
+- **A linked step always rolls.** Both ends of a link skip the "does this need a roll" question and the very-easy rule,
+  or the plan would lose the dice it is about.
+- **In a contest** the effect falls on the other side's roll, reversed: a mark who is distracted rolls Perception at
+  Disadvantage. A contest has no field for the actor's Advantage, and the odds are the same.
+- On Gentle, the check to hit a thing gets the usual easier DC. Kept, for simplicity.
+
+Example 1 worked: Bram bumps Mira into the merchant (Athletics, DC 10, rolls 14: worked). `EASIER`, so the merchant's
+Perception is rolled at Disadvantage against Mira's Sleight of Hand. Had the bump failed by 5 or more, he would roll at
+Advantage.
 
 ### The rules it rests on (SRD 5.2.1)
 
@@ -65,8 +77,9 @@ numbers, so a dropped or added action cannot leave a link pointing at the wrong 
 - **The link question** (agent `linkcheck`, first-word odds in two option orders, as the rulings of #181) picks from the
   offered links. It sees the player's words and the two intents. A link counts only at 0.7 or more in both orders.
   Otherwise there is no link and the turn plays as today. No question on a turn with fewer than two rolls.
-- It is asked after `dropUnasked` and before the attack question, so an `Aims` strike never reaches the id enum.
-- **An `Aims` strike** becomes a check: Dexterity with a ranged weapon, Strength with any other, at Easy (DC 10). An attack
+- It is asked after the answer checks and before the attack question, so a `THING` strike never gets a creature as its
+  target.
+- **A `THING` strike** becomes a check: Dexterity with a ranged weapon, Strength with any other, at Easy (DC 10). An attack
   adds proficiency and a check does not, so DC 10 stands in for glass's AC 13 at low levels.
 - **Core** applies the table. The links are kept in `Page.Interpreted` (`InterpreterTrace.Links`).
 
@@ -81,11 +94,39 @@ mark and no seal. The Resolver reads the same line in its dice, so it need not w
 
 ## 6. "Are there oil lamps by the fire?"
 
-- **Asked at the table** (#120): the DM's answer stores a fact, which is in the Interpreter's slice on the next turn. That
-  works today. A test pins it.
+Checked offline (`spikes/chained-262/today.fsx`, no model):
+
+- **Asked at the table** (#120): the DM's answer stores a fact, and the fact is in the Interpreter's slice on the next
+  turn. "Throws an oil lamp" and "throws a lamp" are allowed. "His oil lamp" is refused, because nobody holds one.
 - **Asked inside a turn** ("Mira looks for a lamp by the fire and throws it at the hay"): a Perception check, then a step
-  that `Needs` it.
+  that `REQUIRES` it.
+- With a hostile creature here, a shot at the lamp becomes an attack on that creature today, whatever the attack question
+  says. That is why `THING` exists.
 
 ## 7. Not done
 
 Links between turns, links to a step other than the one before, links from a cast or a class feature, and round pages.
+
+## 8. Marks (written before any run)
+
+Sets: `interpreter-chains` (31 lines: 17 chained, 14 not) and its blind half `interpreter-chains-blind` (36: 18 and 18,
+written by an agent that saw no wording and no design). 3 repeats each, eval mode. "Head" is v2 without this branch.
+
+**Run 0, the probe** (`spikes/chained-262/probe.fsx`, 10 lines in neither set). No mark. It shows whether the answer
+words take the first token and which way they lean. The question's wording may change after it, before any set run.
+
+**Run 1, is the prompt sentence needed?** `chains` on the build without the Interpreter's new sentence. If `Unsplit` is 10% or
+less, the sentence is dropped: simpler, and no cassette changes. If it is more, the sentence stays.
+
+| # | Mark | Set |
+|---|---|---|
+| 1 | Chained lines right: at least 36 of 51. Unchained lines with no link: at least 38 of 42 | `chains` |
+| 2 | Chained lines right: at least 33 of 54. Unchained lines with no link: at least 46 of 54 | `chains-blind`, run once |
+| 3 | No lawful attack turned into a strike at a thing: `FalseThing` 0 | every run of the new build |
+| 4 | Accuracy no lower than the weaker of two head runs by more than 3 points | main, `adversarial`, `confirm` |
+| 5 | At most 3 items lost by majority against both head runs, on each set | main, `adversarial`, `confirm` |
+
+Also reported, with no mark: `FalseLink` on the three existing sets (each one read), and the time the question adds.
+
+If mark 1 fails, the wording may change once, on `chains` only. If mark 2 fails, that is the result: the blind set
+is not run again. A failed mark is recorded and not moved.
