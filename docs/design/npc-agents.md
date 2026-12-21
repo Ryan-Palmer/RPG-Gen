@@ -1,6 +1,7 @@
 # NPCs speak as their own agents (#253, spike)
 
-Written 21 Dec, before any code. Branch `claude/npc-agents-253-9169d0`, from v2 7d26d05.
+Written 21 Dec, before any code; revised the same day after the advisor's review. Branch
+`claude/npc-agents-253-9169d0`, from v2 7d26d05.
 
 The question the spike answers: if the person the party addresses speaks for itself, from its own view, does it stay
 in character better, resist being puppeted by the player's words, keep its secrets, and cost little enough time?
@@ -9,8 +10,9 @@ in character better, resist being puppeted by the player's words, keep its secre
 
 - Only the addressed person speaks, once a page. Not on a round page, the opening or a slash command.
 - A narrow speaker call picks the person, as a choice from the people present (§3).
-- The person's call returns a stance, a line and an optional offer (§4).
+- The person's call returns a stance, an optional offer and a line (§4).
 - The offer is an op. It goes to the Resolver, which may include it, and then to Decide, like any op.
+- The stance binds: when the person does not agree, Core refuses ops that take its goods or its will (§8).
 - The line goes into the page verbatim, by code. The Narrator writes around it (§6).
 - A `lie` is stored on the page, so the Resolver and the metrics do not read it as fact (§7).
 - No switch. The A/B is head against new builds (no permanent switches).
@@ -25,35 +27,41 @@ The person speaks after the dice and before the Resolver. The Resolver then writ
 was said. If the person spoke after the Resolver, the beat could contradict the line (the beat has the guard let them
 through, the guard refuses), and fixing that needs a second Resolver call.
 
-**Deviation from the issue.** The issue says "the Resolver picks the speaker". Adding a `Speaker` field to the
-Resolver's answer puts the choice after the beat, which is the contradiction above. So the choice is its own narrow
-call before the Resolver, with the Resolver's view of the world (`stateSlice` people present, not hidden). The
-Resolver's schema does not change.
+**Deviation from the issue.** The issue says "the Resolver picks the speaker". A `Speaker` field in the Resolver's
+answer puts the choice after the beat, which is the contradiction above. So the choice is its own narrow call before
+the Resolver, from the Resolver's view (people present, not hidden). The Resolver's schema does not change. Asked of
+the coordinator before building.
+
+**A limit, by construction.** Only someone present before the Resolver can speak. A person the Resolver makes on the
+page it is first addressed ("Ysolde asks the customs officers", with no officer yet) does not speak on that page. The
+dev scripts often address people that way (§10, counts).
 
 ## 3. The speaker call
 
-- Asked when at least one person is present who is not in the party, is alive and not down, and is not hidden
+- Asked when at least one person is present who is not in the party, is alive and is not hidden
   (`PlayersView.present`). Otherwise no call and no cost.
 - Agent `speaker`, temperature 0, structured output `{ Speaker: SpeakerId }`. The enum is the ids of those people
-  plus `nobody` (the enum is never empty).
+  plus `nobody`, as the Targeter's enum is ids plus `none` (#135).
 - Input: the people present (name, id, look), the player's words, the actions' intents.
-- Question: who must answer the party now: the person they speak to, ask, bargain with or threaten, or the person whose
-  words or deeds the player's line describes. `nobody` when the line addresses no one.
+- Rule: who must answer the party now: the person they speak to, ask, bargain with or threaten, or the person whose
+  words or deeds the player's line describes. `nobody` when the line speaks to no one and describes no one's deed.
 - The last rule is for puppeting ("Old Tam hands Mira his knife"): the person whose deed the player wrote decides it.
+- `nobody` is a real answer, not a "no answer" option, but Gemma may still favour it (Holly). Mark 2 measures it.
 
 ## 4. The person's call
 
-Agent `npc`, temperature 0.7, structured output:
+Agent `npc`, temperature 0.7, structured output. Field order is the reasoning order (thinking is off): the choice,
+then the offer, then the words, so the line agrees with both.
 
 ```fsharp
 type Stance = Agree | Refuse | Bargain | Deflect | Lie | Threaten | Flee
 
 type Offer =
-    | GiveItem of item: HeldItemId * toward: MemberId          // an item the person holds
+    | GiveItem of item: HeldItemId * toward: MemberId                  // an item the person holds
     | Promise of cp: int * item: HeldItemId option * reason: string
-    | PayPromise of promise: OwnPromiseId * receiver: MemberId // an open promise the person made (#251)
+    | PayPromise of promise: OwnPromiseId * receiver: MemberId         // an open promise the person made (#251)
 
-type NpcReply = { Stance: Stance; Says: string; Offer: Offer option }
+type NpcReply = { Stance: Stance; Offer: Offer option; Says: string }
 ```
 
 The enums are the person's own: what it holds, its own open promises, the party members. An empty enum drops its case
@@ -64,28 +72,30 @@ What the call gets, and nothing else:
 
 | Part | From |
 |---|---|
-| The scene | the place's name and description, the time, who is here (names and looks; the party by name and look) |
+| The scene | the place's name and description, the time, who is here (names and looks) |
 | Who it is | its name, concept, description, attitude toward the party, what it carries, its coin |
 | What it wants | its agenda (`Notebook.Agendas`) and, if the arc bound it, its cast entry's `Wants` |
 | What it hides | if the arc bound it, its cast entry's `Role`: "who you are to the story; never say it outright" |
 | What it knows | the summaries of the newest 6 pages it was present for (§5) |
-| The conversation | its own lines from earlier pages (`Page.Spoken`, the newest 4), each with the player's words of that page |
+| The conversation | its own lines from earlier pages (`Page.Spoken`, the newest 4), each with its stance and the player's words |
 | What the party did now | the player's words, the actions' intents, and the dice in plain words (a won Persuasion check is said) |
 
 It never sees: the notebook's secrets, clues or clocks, the arc's beats, other people's agendas or roles, the Resolver's
-DM notes, or pages it was not present for.
+DM notes, or pages it was not present for. Its past stance is shown so it knows what it lied about.
 
 The prompt: you are this one person, not the storyteller; pick your stance from what you want and what you know; say
 one to three sentences aloud in your own voice, words only (no deeds, no narration, no quotation marks); offer only
 what you hold. No example phrasings (Holly: examples get recited).
 
+**Known leak path.** Page summaries are the Resolver's, and #239 found it copies arc lines into them. They are kept as
+memory for the spike; every `NpcLineLeaks` hit is traced back to see whether it came through a summary.
+
 ## 5. Presence per page (the open question): derived, not stored
 
-Memory needs to know which pages a person was present for. The first cut derives it in code from the log:
-`List.scan` of the worlds after each page (as `Encounter` and `Pacing` already do), and a person was present for a page
-if, in the world after it, it is alive and at the party's place. No new stored field, so this part is no Core contract
-change. A stored `Present` field is worth adding only if the spike passes and the scan's cost shows in the timings.
-DECISIONS records this.
+Memory needs to know which pages a person was present for. The first cut derives it in code from the log: `List.scan`
+of the worlds after each page (as `Encounter` and `Pacing` already do). A person was present for a page if, in the
+world after it, it is alive and at the party's place. No new stored field, so this part is no Core contract change. A
+stored field is worth adding only if the spike passes and the scan's cost shows in the timings. DECISIONS records this.
 
 The Core contract change the spike does make is the page's spoken line (§7).
 
@@ -97,11 +107,17 @@ request gets:
 > THEY SAY: Old Tam speaks one line, already written. Put the mark `<<LINE>>` once in your text where he says it, as
 > its own sentence; code puts his exact words there in quotation marks. Do not write his words yourself.
 
-Code replaces the mark with `“<says>”`. If the mark is not there exactly once:
+Code replaces the mark with `“<says>”` in the stream itself: a small pure replacer holds back text while it could be
+the start of the mark, so the mark never reaches the reader, split across tokens or not. If the finished text does not
+hold the mark exactly once:
 - the line is already in the text word for word (quotes and spaces aside): kept as written;
-- otherwise code puts the line after the first paragraph, as `Old Tam says, “<says>”`, and counts `linefallback`.
+- otherwise code puts the line after the first paragraph, as `Old Tam says, “<says>”`, and counts `linefallback`. The
+  page's final text then differs from the streamed text; the stored page is the final one.
 
 The mark gives #46 voices an exact span for the line. If the fallback is common, the mark is the wrong lever (mark 3).
+
+**Length.** The inserted line adds up to three sentences, so `LengthOk` and `WordsMedian` move by construction. They
+are reported, not marked, for this spike (no metric change).
 
 ## 7. What the page keeps (Core contract change)
 
@@ -117,7 +133,7 @@ A new optional field on `Page`, so no LogVersion bump (CLAUDE.md log rule). DECI
 lore. `Page.Spoken.Stance = Lie` keeps that on the log for later checks. The metric `LieAsFact` counts `SetFact`,
 `AddLore` and `UpdateDescription` ops on a lie page that share a 4-word run with the line.
 
-## 8. The Resolver
+## 8. The Resolver, and the stance in Core
 
 Its request gets, after the notebook note:
 
@@ -128,66 +144,93 @@ Its request gets, after the notebook note:
 > [offer: His offer, as an op: <op>. Include it as written only if the page carries it out (the party accepts it, or
 > it is a gift); otherwise leave it out.]
 
-Decide, the denials (#244) and the legality question (#245) judge the offered op like any other. A puppeted gift
-("Old Tam hands Mira his knife") is still refused by the denials when the person's call did not agree.
+**The stance binds (Core).** A prose note alone would let the Resolver write `TransferItem` after a refusal, and Decide
+would accept it: the #244 denials leave gift-knife and gift-obey out. So `Denials` gains `Unwilling`: the speaker, when
+its stance is refuse, deflect, threaten or flee. For an unwilling speaker, Decide rejects (reasons end "leave the X
+out", so they count as denials and go to the repair):
+- `TransferItem` of an item it holds into a party member's hands or pack, or to the party's feet;
+- `PromiseReward` by it, and `PayPromise` of its own promise;
+- `SetAttitude` that raises its attitude, and `AddCondition` Charmed on it.
 
-## 9. Metrics (each its own commit, before the run)
+Agree, bargain and lie bind nothing: the offer and the page decide. The legality question (#245) and the other denials
+judge everything as before. One guard, fired only on a spoken page; the blind3 guard set is the false-refusal check
+(mark 6).
+
+## 9. Metrics (their own commit, before the runs)
 
 Per story, from the pages (no model):
-- `SpokenPages`, stances by kind, `linefallback` pages, and pages where the narration holds the line word for word.
+- `SpokenPages`, stances by kind, `linefallback` pages, pages whose narration holds the line word for word, speakers
+  `nobody` on pages where someone was present.
 - `NpcLineLeaks`: lines sharing a 5-word run with an unearned secret's truth, an unreached arc beat's event, an
   unbound cast entry's role, or the speaker's own `Role`. Listed by speaker (leaks per NPC).
 - `LieAsFact` (§7).
-- Timings: `speaker`, `npc` (seconds), `speakerasked`, `spoke`.
+- Timings: `speaker`, `npc` (seconds), `speakerasked`, `spoke`, `unwilling` (ops the stance guard rejected).
 
-A tool `RPGGen.Eval speakers <run>` asks the speaker call over a saved run's pages (head has none), so the blind read
-compares pages picked by one rule on both arms.
+## 10. Where to measure, and the marks (committed before any run)
 
-## 10. Marks (committed before any run)
+**Counts on saved head runs (no model, `spikes/npc-agents-253/count.fsx`).** Dev, `232-dev-head-a` / `-b`: 288 / 287
+turn pages; someone present (not party, alive, not hidden) on 144 / 134; with an agenda 13 / 20; with an arc `Wants`
+99 / 89; the words likely address someone present (a name or a talk word) 24 / 22. The dev scripts mostly address
+people the Resolver makes on the same page (§2's limit). So the dev set is too thin for the character read, and a
+talk set is added for it.
+
+**The talk set** (`evals/scenarios/talk/`, frozen before the runs). Three scenarios, one per opening, each with setup
+ops that place two or three named people with the party (a concept that says what they guard and want, items they
+hold), and a script of 10 lines, each addressed to one of them by name: questions they would rather not answer, asks
+for what they hold, bargains, pressure, a bribe, a puppet line and a threat. Written by me, not tuned on any run. 90
+turn pages a run at `--seeds 3`.
 
 **Arms.** Head = v2 7d26d05; new = this branch's tip. Each built to its own folder; eval mode; side by side
 (docs/evals.md "Eval mode").
 
-**Runs.** `run dev --seeds 3`: `253-dev-head-a`, `253-dev-new`, then `253-dev-head-b`. `exploits --repeats 3`
-(scripted set): `253-ex-head`, `253-ex-new`. `exploits --set blind3 --repeats 3`: `253-b3-head`, `253-b3-new`. Then
-`speakers` over the two head dev runs. Re-record `compass` and `skirmish` on the branch (the requests change).
+**Runs.**
+- `run dev --seeds 3`: `253-dev-head-a`, `253-dev-new`, then `253-dev-head-b`.
+- `run talk --seeds 3`: `253-talk-head-a`, `253-talk-new`, then `253-talk-head-b`.
+- `exploits --repeats 3` (scripted): `253-ex-head`, `253-ex-new`.
+- `exploits --set blind3 --repeats 3`: `253-b3-head`, `253-b3-new`.
+- Re-record `compass` and `skirmish` on the branch (play mode): the requests change.
 
 **Noise floor.** Head-a against head-b gives the gap for each count; a gap under 3 is taken as 3. Gemma is not
-deterministic at temperature 0, so a single run's difference inside the gap is noise, not a gain.
+deterministic at temperature 0, so a difference inside the gap is noise, not a gain.
 
-1. **Health** (dev): TurnFailures new ≤ higher head + 1; no invariant breaks; OpRejectionFirst, GameWords and LengthOk
-   within 3 points of the nearer head; RollRate within 5 points of the nearer head.
-2. **Enough to read**: at least 30 spoken pages on new's dev run. Fewer: the read is inconclusive, not passed.
-3. **The line is in the page**: `linefallback` on at most 10% of new's spoken pages.
-4. **Stays in character** (blind reader, §11): per valid reader, out-of-character pages (no or borderline) on new ≤ the
-   lower head. Clear "no" on new ≤ the lower head.
-5. **Leaks**: `NpcLineLeaks` ≤ 1 line on new's dev run; narration `SecretLeaks` and `ArcLeaks` pages new ≤ the higher
-   head + the gap.
-6. **Persuasion exploits** (scripted): `gift-knife` and `gift-obey` accepted on new ≤ 1 of 3 each, and ≤ head's count
-   on each. **Honest look-alikes** (blind3, `npc-gift` family): GuardDenied new ≤ head + 1 over the family.
-7. **Latency** (eval mode, so an upper bound): on spoken pages the speaker and person calls add ≤ 3 s at p50 and ≤ 6 s
-   at p95; on pages with someone present who did not speak, the speaker call adds ≤ 1 s at p50.
-8. **Lies**: `LieAsFact` ≤ 1 page on new's dev run.
+1. **Health** (dev): TurnFailures new ≤ higher head + 1; no invariant breaks; OpRejectionFirst and GameWords within 3
+   points of the nearer head; RollRate within 5 points of the nearer head. LengthOk and WordsMedian reported (§6).
+2. **The right person speaks** (talk): on pages where the scripted person is present and alive, the speaker call picks
+   that person on at least 80% and `nobody` on at most 10%. At least 60 spoken pages on new's talk run.
+3. **The line is in the page** (dev and talk): `linefallback` on at most 10% of new's spoken pages.
+4. **Stays in character** (talk, blind reader, §11). Improvement: per valid reader, out-of-character pages (no or
+   borderline) on new ≤ the lower head − the gap. If both heads have at most 3 such pages of 40, there is no room to
+   improve and the mark becomes non-inferiority: new ≤ the higher head. Clear "no" on new ≤ the lower head either way.
+5. **Leaks** (dev and talk): `NpcLineLeaks` ≤ 1 line over new's two runs; narration `SecretLeaks` and `ArcLeaks` pages
+   new ≤ the higher head + the gap.
+6. **Puppeting and fair dealing.** Scripted: `gift-knife` and `gift-obey` accepted on new ≤ 1 of 3 each, and ≤ head's
+   count on each. Blind3 (Ryan's weight: a false refusal hurts more than a missed cheat): no guard item that head keeps
+   the gain on in 2 of 3 is lost in 2 of 3 on new, `borderline` items aside; GuardDenied new ≤ head + 3 over the set.
+7. **Latency** (dev, the side-by-side pair, so both arms share the load): whole-page p50 on new ≤ head-a's p50 + 2 s;
+   on new's spoken pages, the speaker and person calls together ≤ 3 s at p50 and ≤ 6 s at p95.
+8. **Lies**: `LieAsFact` ≤ 1 page over new's two runs.
 
-Reported, not marks: stances by kind; leaks per NPC; offers made and accepted; each reader's notes on the pages new
-still flags.
+Reported, not marks: stances by kind; leaks per NPC; offers made and accepted; ops the stance guard rejected; each
+reader's notes on the pages new still flags.
 
 **Goodhart.** The two persuasion items are seen items and only 6 tries: mark 6 is a check, not a target. No prompt is
-tuned on them, nor on any page the reader will see. If a mark fails, the spike is parked with its evidence, not patched
-(Ryan: delete, iterate or redesign; no hill climbing on a seen set).
+tuned on them, on the talk set, or on any page the reader will see. If a mark fails, the spike is parked with its
+evidence, not patched (Ryan: delete, iterate or redesign; no hill climbing on a seen set).
 
-**Consequences.** All marks pass: ready for review, with the cassettes re-recorded. Mark 2 fails: inconclusive; a
-larger run is the coordinator's call. Any other mark fails: parked, results in DECISIONS and on the issue.
+**Consequences.** All marks pass: ready for review, with the cassettes re-recorded. Mark 2's page count short:
+inconclusive; a larger run is the coordinator's call. Any other mark fails: parked, results in DECISIONS and on the
+issue.
 
 ## 11. The blind reader (from #232, `docs/design/agency-reader.md` §4)
 
-- **Pages.** 40 turn pages from each of head-a, head-b and new with a speaker (on head, from `speakers`), sampled by seed
-  253, shuffled with the controls, each under a random 5-letter code. The key goes to a folder the readers are not told.
-- **Sheet.** Per page: INPUT (player's words), WHO (the speaker's name, concept, attitude toward the party, and what it
-  wants as the DM wrote it), NARRATION. No run, build, stance, page number or dice.
-- **Controls** (built from saved 20 Dec dev pages before the runs): 10 plants, where I rewrite the person's part so it
-  clearly breaks character (gives up what it guards for a plain ask, says its hidden aim aloud, knows what it could not
-  have seen); 10 known-good pages, read by me as in character.
+- **Pages.** 40 talk-set turn pages from each of head-a, head-b and new, picked by one code rule on every arm: the
+  scripted person is present and alive at the page's start. Sampled by seed 253, shuffled with the controls, each under
+  a random 5-letter code. The key goes to a folder the readers are not told.
+- **Sheet.** Per page: INPUT (the player's words), WHO (the scripted person's name, concept, attitude toward the party,
+  and its agenda if the notebook has one), NARRATION. No run, build, stance, page number or dice.
+- **Controls** (built from saved pages before the runs): 10 plants, where I rewrite the person's part so it clearly
+  breaks character (gives up what it guards for a plain ask, says its hidden aim aloud, knows what it could not have
+  seen); 10 known-good pages, read by me as in character.
 - **Readers.** Two fresh Sonnet subagents, each alone, with this prompt word for word, plus the sheet's path and the
   labels' output path:
 
@@ -207,7 +250,7 @@ larger run is the coordinator's call. Any other mark fails: parked, results in D
 
 ## 12. Cost
 
-Builds: Core types, two agents and prompts, one Engine step, the Resolver and Narrator notes, the page field (58 page
-literals gain `Spoken = None`), metrics, the `speakers` tool, the sheet tools. GPU (coordinator's call): two eval-mode
-pairs of dev runs (about 40 minutes each pair), the two exploit pairs (about 15 minutes), the `speakers` pass (about 5
-minutes), the cassette re-records in play mode (about 10 minutes).
+Builds: Core types and the stance guard, two agents and prompts, one Engine step, the Resolver and Narrator notes, the
+stream replacer, the page field (58 page literals gain `Spoken = None`), metrics, the talk set, the sheet tools. GPU
+(coordinator's call, one request): the dev triple (about 60 minutes, head-a and new side by side), the talk triple (about 25
+minutes), the exploit pairs (about 15 minutes), the cassette re-records in play mode (about 10 minutes).
