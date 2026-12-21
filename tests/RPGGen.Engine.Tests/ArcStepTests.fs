@@ -31,7 +31,7 @@ let private act question owner what needs : ArcDraft.Act =
           Lead = $"lead-to {what}"
           Needs = needs } }
 
-let private spine: ArcDraft.Spine =
+let spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
       Ending = "ending-question-words?"
       Cast =
@@ -72,12 +72,12 @@ let private routes (beats: string list) : ArcDraft.Routes =
                   { Text = $"route-ledger-{beat}"
                     Via = "Salt Ledger" } ] }) }
 
-type private Fake =
+type Fake =
     { Asked: ConcurrentQueue<string * string>
       Writer: ArcStep.ArcWriter }
 
 /// A fake arc writer: spines from `spines` in turn (the last repeats), the detail and routes above.
-let private fakeWriter (spines: ArcDraft.Spine list) =
+let fakeWriter (spines: ArcDraft.Spine list) =
     let asked = ConcurrentQueue<string * string>()
     let count = ref 0
 

@@ -74,22 +74,25 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
 let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
-/// The opening page: setup events from the spec, then the story arc drafted by `writer` (#211 §6: before the opening,
+/// The opening page: the setup's events, then the story arc drafted by `writer` (#211 §6: before the opening,
 /// which is written from the arc's opening; its people are made where the story starts), then the storyteller sets
 /// the scene. A spine that fails twice leaves the story with no arc: it is asked for after the next turn page.
-let openingWith
+/// `brief` ends the storyteller's request ("" for none).
+let private openingFrom
     (writer: ArcStep.ArcWriter option)
     (engine: Engine)
-    (spec: Setup.OpeningSpec)
+    (setup: Event list)
+    (brief: string)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
     taskResult {
         let total = Stopwatch.StartNew()
         use span = Telemetry.span "opening"
-        span.Tag("rpggen.title", spec.Bible.Title)
-        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
         let setupWorld = Evolve.fold Evolve.empty setup
+        span.Tag("rpggen.title", setupWorld.Bible.Title)
+        let start = setupWorld.Locations[setupWorld.PartyLocation].Name
+        let party = setupWorld.Party |> List.map (fun id -> setupWorld.Characters[id].Name)
         let arcClock = Stopwatch.StartNew()
 
         let! arcEvents =
@@ -146,8 +149,7 @@ let openingWith
               FirstRejected = None
               Events = events
               Beat = ""
-              Summary =
-                $"""The story began at {spec.StartName} with {String.Join(" and ", spec.Party |> List.map _.Name)}."""
+              Summary = $"""The story began at {start} with {String.Join(" and ", party)}."""
               Narration = ""
               Shot = None
               ImagePrompt = None
@@ -167,7 +169,11 @@ let openingWith
         let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
 
         let! narration, call =
-            narrate engine (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world) emit ct
+            narrate
+                engine
+                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world + brief)
+                emit
+                ct
 
         let page =
             { draft with
@@ -184,10 +190,46 @@ let openingWith
         return page
     }
 
+/// The opening page of a new world and party.
+let openingWith
+    (writer: ArcStep.ArcWriter option)
+    (engine: Engine)
+    (spec: Setup.OpeningSpec)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
+        return! openingFrom writer engine setup "" emit ct
+    }
+
+/// The opening page of a closed book's sequel (#223): the carried world, and a new arc told what the first book settled.
+let sequelWith
+    (writer: ArcStep.ArcWriter option)
+    (engine: Engine)
+    (sequel: Sequel.Sequel)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    let told =
+        writer
+        |> Option.map (fun writer ->
+            { writer with
+                Spine = fun prompt ct -> writer.Spine (prompt + ArcPrompts.sequelSpine sequel) ct })
+
+    openingFrom told engine sequel.Setup ArcPrompts.sequelOpening emit ct
+
+/// The arc writer of every new story, unless the notebook is off.
+let private arcWriter (engine: Engine) = if engine.Notebook then Some(ArcStep.writer engine) else None
+
 /// The opening page with the story arc drafted by the model first (#211): every new story's. The arc moves in the
 /// DM's plot step, so with the notebook off (`RPGGen.Eval run --no-notebook`) there is none.
 let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
-    openingWith (if engine.Notebook then Some(ArcStep.writer engine) else None) engine spec emit ct
+    openingWith (arcWriter engine) engine spec emit ct
+
+/// A sequel's opening page (`sequelWith`), its arc drafted by the model.
+let sequel (engine: Engine) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    sequelWith (arcWriter engine) engine sequel emit ct
 
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.

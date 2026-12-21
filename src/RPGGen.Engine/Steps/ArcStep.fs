@@ -364,8 +364,22 @@ let private creation (entry: CastEntry) : Op =
               Destination = Destination "here"
               Quantity = 1 }
 
+/// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
+/// the story starts.
+let private openingArrivals (world: World) (arc: Arc) : Event list =
+    arc.Opening.Present
+    |> List.choose (fun key -> StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf)
+    |> List.distinct
+    |> List.choose (fun entity ->
+        match entity with
+        | Character id ->
+            World.tryCharacter id world
+            |> Option.filter (fun who -> who.Life = Alive && who.Location <> world.PartyLocation)
+            |> Option.map (fun _ -> CharacterMoved(id, world.PartyLocation))
+        | _ -> None)
+
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
-/// setup's. Only cast people who are not in the world yet.
+/// setup's. Cast people already in the world are only brought there.
 let openingPeople (world: World) : Event list =
     match world.Arc with
     | None -> []
@@ -377,7 +391,7 @@ let openingPeople (world: World) : Event list =
             |> List.map creation
 
         if ops.IsEmpty then
-            []
+            openingArrivals world arc
         else
             let context: Decide.Context =
                 { Rng = Rng.seeded 11UL
@@ -388,7 +402,7 @@ let openingPeople (world: World) : Event list =
                   Budget = Decide.Budget.Unchecked }
 
             let after, events, _ = Decide.applyOps context world ops
-            events @ StoryArc.bind after 0 events
+            events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
 /// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an

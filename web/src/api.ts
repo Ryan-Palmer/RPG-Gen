@@ -12,6 +12,10 @@ export interface StoryHeader {
   Cover?: string;
   Style?: string; // the art style preset its pictures are drawn in (#10); none: the world's own
   Difficulty?: Difficulty; // chosen in the wizard (#154); none: played as Hard
+  /** Set on a sequel (#223): the book it goes on from, and which book this is. */
+  Follows?: { Story: string; Book: number };
+  /** The book has closed and someone in the party is alive: the next book may begin (#223). */
+  MayFollow: boolean;
 }
 
 export interface Shot {
@@ -221,7 +225,7 @@ export interface StoryView {
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
-  /** Every player character is dead (#126): the tale ends, and the server refuses new turns. */
+  /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
   Dice: PageDice[];
   Names: Record<string, string>;
@@ -668,6 +672,10 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
+
+/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
+export const beginSequel = (id: string, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
+  streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, {}, onEvent, onOpen);
 
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {

@@ -1,0 +1,243 @@
+/// The next book (#223, docs/design/sequel-books.md): a closed book's world and party carried into a new story. Pure:
+/// the new story's page 0 makes the carried world from nothing with ordinary events, so the fold is the state.
+module RPGGen.Core.Sequel
+
+open FsToolkit.ErrorHandling
+
+/// What a new book begins from.
+type Sequel =
+    {
+        /// The world as the new book finds it.
+        World: World
+        /// Page 0's events that make it: `Evolve.fold Evolve.empty Setup` is `World`.
+        Setup: Event list
+        /// The finished book's throughline and ending question, for the arc writer only.
+        Throughline: string
+        Ending: string
+    }
+
+/// Whether another book may follow: this one has closed, and someone in the party is alive.
+let mayFollow (world: World) = StoryArc.closed world && not (World.partyDead world) && not world.Party.IsEmpty
+
+/// The most page summaries told after the latest chronicle entry (an entry is due every few pages).
+let private maxSummaries = 12
+
+/// The finished book in short, from what the players have read: the latest chronicle entry's whole story (#29), then
+/// the summaries of the pages after it.
+let private tale (pages: Page list) =
+    let chronicled =
+        pages
+        |> List.choose (fun page -> page.Chronicle |> Option.map (fun chronicle -> page.Number, chronicle.WholeStory))
+        |> List.tryLast
+
+    let after = chronicled |> Option.map fst |> Option.defaultValue -1
+
+    let summaries =
+        pages
+        |> List.filter (fun page -> page.Number > after && page.Summary.Trim() <> "")
+        |> List.map _.Summary.Trim()
+
+    (chronicled |> Option.map snd |> Option.toList)
+    @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
+    |> String.concat " "
+
+/// What an entity cannot be without: a person's place, a thing's holder.
+let private needs (world: World) (entity: EntityRef) =
+    match entity with
+    | Character id -> World.tryCharacter id world |> Option.map (fun character -> Location character.Location)
+    | Item id ->
+        World.tryItem id world
+        |> Option.map (fun item ->
+            match item.Holder with
+            | InLocation place -> Location place
+            | HeldBy who -> Character who
+            | InContainer container -> Item container)
+    | Location _
+    | Quest _ -> None
+
+/// `kept` with each of `entities` and everything it needs.
+[<TailCall>]
+let rec private withNeeds (world: World) (kept: Set<EntityRef>) (entities: EntityRef list) =
+    match entities with
+    | [] -> kept
+    | entity :: rest when kept.Contains entity -> withNeeds world kept rest
+    | entity :: rest -> withNeeds world (kept.Add entity) (Option.toList (needs world entity) @ rest)
+
+let private entityName (world: World) (entity: EntityRef) =
+    match entity with
+    | Character id -> World.tryCharacter id world |> Option.map _.Name
+    | Item id -> World.tryItem id world |> Option.map _.Name
+    | Location id -> World.tryLocation id world |> Option.map _.Name
+    | Quest id -> World.tryQuest id world |> Option.map _.Title
+
+/// Rested between the books: whole, with every pool full and nothing in effect. The dead stay as they are.
+let private rested (character: Character) =
+    if character.Life = Dead then
+        character
+    else
+        { character with
+            Hp =
+                { character.Hp with
+                    Current = character.Hp.Max
+                    Temp = 0 }
+            HitDice =
+                { character.HitDice with
+                    Current = character.HitDice.Max }
+            Resources = character.Resources |> Map.map (fun _ pool -> { pool with Current = pool.Max })
+            Conditions = Map.empty
+            Exhaustion = 0
+            Life = Alive
+            Concentration = None
+            Active = None
+            DeathSaves = None }
+
+/// About a week later, at 08:00.
+let private nextMorning (clock: GameTime) = GameTime((World.minutes clock / 1440 + 7) * 1440 + 8 * 60)
+
+/// The world the next book finds after `pages`, the pages of the book `title`.
+let private carried (title: string) (pages: Page list) : World =
+    let world = Evolve.ofPages pages
+    // Tagged hidden here: what the arc made that no page named, and the ways to it.
+    let seen = PlayersView.seen pages "" world
+    let unmet = PlayersView.unrevealed pages "" world
+
+    let everything =
+        [ yield! world.Characters.Keys |> Seq.map Character
+          yield! world.Items.Keys |> Seq.map Item
+          yield! world.Locations.Keys |> Seq.map Location ]
+
+    let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
+
+    let droppedNames = everything |> List.filter (kept.Contains >> not) |> List.choose (entityName world)
+
+    let tells (text: string) = not (droppedNames |> List.exists (fun name -> PlayersView.named name text))
+
+    let person (character: Character) =
+        let character = rested character
+
+        { character with
+            Kind = if character.Life = Dead then NonPlayer else character.Kind
+            Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
+            Concept =
+                if seen.ArcMade.Contains(Character character.Id) then
+                    $"someone the party knows from \"{title}\""
+                else
+                    character.Concept }
+
+    let place (location: Location) =
+        { location with
+            Exits =
+                location.Exits
+                |> List.filter (fun way -> kept.Contains(Location way.To))
+                |> List.map (fun way ->
+                    if seen.Used.Contains(location.Id, way.To) then
+                        { way with
+                            Tags = way.Tags.Remove "hidden" }
+                    else
+                        way) }
+
+    let clock = nextMorning world.Clock
+
+    let next =
+        { Evolve.empty with
+            Bible = world.Bible
+            Characters =
+                seen.World.Characters
+                |> Map.filter (fun id _ -> kept.Contains(Character id))
+                |> Map.map (fun _ character -> person character)
+            Items = seen.World.Items |> Map.filter (fun id _ -> kept.Contains(Item id))
+            Locations =
+                seen.World.Locations
+                |> Map.filter (fun id _ -> kept.Contains(Location id))
+                |> Map.map (fun _ location -> place location)
+            Quests =
+                world.Quests
+                |> Map.filter (fun _ quest -> quest.Status = Active && tells $"{quest.Title}. {quest.Goal}")
+                |> Map.map (fun _ quest ->
+                    { quest with
+                        Notes = quest.Notes |> List.filter tells })
+            Party =
+                world.Party
+                |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
+            PartyLocation = world.PartyLocation
+            Facts = world.Facts |> Map.filter (fun key value -> tells $"{key} {value}")
+            Lore = (world.Lore |> List.filter tells) @ [ $"In the earlier book \"{title}\": {tale pages}" ]
+            Clock = clock
+            LastLongRest = Some clock
+            Weather = world.Weather
+            Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Promises =
+                world.Promises
+                |> List.filter (fun promise ->
+                    promise.Open
+                    && kept.Contains(Character promise.From)
+                    && promise.Item |> Option.forall (fun item -> kept.Contains(Item item))
+                    && tells promise.For) }
+
+    // What was in effect may have counted in a member's Armour Class.
+    { next with
+        Characters =
+            next.Characters
+            |> Map.map (fun _ character ->
+                if character.Kind = PlayerCharacter then
+                    { character with
+                        ArmorClass = Sheet.armorClass next character }
+                else
+                    character) }
+
+/// The events that make `world` from nothing. `redescribed`: the people a page of the first book described anew; the
+/// same description said again keeps the look they are drawn with (Portraits).
+let private making (redescribed: Set<CharacterId>) (world: World) : Event list =
+    let party, others =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.partition (fun character -> character.Kind = PlayerCharacter)
+
+    [ yield StoryBegan(world.Bible, world.PartyLocation)
+      yield! world.Locations.Values |> Seq.map LocationCreated
+      // In sheet order: each one made joins the end of the party.
+      yield!
+          party
+          |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
+          |> List.map CharacterCreated
+      yield! others |> List.map CharacterCreated
+      yield!
+          party @ others
+          |> List.filter (fun character -> redescribed.Contains character.Id)
+          |> List.map (fun character -> DescriptionUpdated(Character character.Id, character.Description))
+      yield! world.Items.Values |> Seq.map ItemCreated
+      yield! world.Quests.Values |> Seq.map QuestStarted
+      yield! world.Facts |> Map.toList |> List.map FactSet
+      yield! world.Lore |> List.map LoreAdded
+      yield! world.Promises |> List.map PromiseMade
+      yield! world.Judged |> Map.toList |> List.map PlaceJudged
+      yield TimeAdvanced(World.minutes world.Clock)
+      yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
+      yield WeatherSet world.Weather ]
+
+/// The next book after the closed book `title`, or why there is none.
+let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
+    result {
+        let finished = Evolve.ofPages pages
+        do! StoryArc.closed finished |> Result.requireTrue "the book has not closed yet"
+        do! mayFollow finished |> Result.requireTrue "nobody in the party is alive to go on"
+
+        let! arc = finished.Arc |> Result.requireSome "the book has no arc"
+
+        let redescribed =
+            pages
+            |> List.collect Evolve.pageEvents
+            |> List.choose (fun event ->
+                match event with
+                | DescriptionUpdated(Character id, _) -> Some id
+                | _ -> None)
+            |> Set.ofList
+
+        let world = carried title pages
+
+        return
+            { World = world
+              Setup = making redescribed world
+              Throughline = arc.Throughline
+              Ending = arc.Ending }
+    }

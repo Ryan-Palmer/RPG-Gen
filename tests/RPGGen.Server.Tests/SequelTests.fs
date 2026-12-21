@@ -1,0 +1,91 @@
+/// Beginning the book after a closed one through the API (#223), with the fake engine: refused while the book is open,
+/// then a new story with the carried party, linked to the one it follows.
+module RPGGen.Server.Tests.SequelTests
+
+open System
+open System.IO
+open System.Text
+open System.Threading.Tasks
+open Expecto
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
+open Giraffe
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private canned = Fixture.story.Pages
+
+let private post (stories: Store.StoriesRoot) (id: string) =
+    task {
+        let context = DefaultHttpContext()
+        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes "{}")
+
+        context.RequestServices <-
+            ServiceCollection()
+                .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
+                .BuildServiceProvider()
+
+        context.Response.Body <- new MemoryStream()
+        let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+
+        let services: Program.Services =
+            { Stories = stories
+              Backend = FakeEngine.create Fixture.story.Header.Title canned 0.0
+              Pictures = Pictures.none ()
+              Voice = Voice.silent () }
+
+        let! _ = Program.beginSequel services id finish context
+        context.Response.Body.Position <- 0L
+        let! text = (new StreamReader(context.Response.Body)).ReadToEndAsync()
+        return context.Response.StatusCode, string context.Response.Headers["X-Story-Id"], text
+    }
+
+[<Tests>]
+let tests =
+    testList
+        "sequel"
+        [ testTask "a sequel is refused while the book is open, then begins with its party, style and difficulty" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-sequel-api-{Guid.NewGuid():N}")
+              let stories = Store.StoriesRoot root
+
+              let header =
+                  { Fixture.story.Header with
+                      Id = "first-book"
+                      Style = Some "ink-and-wash"
+                      Difficulty = Some StoryDifficulty.Gentle }
+
+              try
+                  Expect.isOk (Store.create stories header) "created"
+                  Expect.isOk (Store.append stories header.Id canned.Head) "page 0"
+
+                  let! (missing: int), (_: string), (_: string) = post stories "no-such-story"
+                  Expect.equal missing 404 "unknown"
+
+                  let! (status: int), (_: string), (text: string) = post stories header.Id
+                  Expect.equal status 409 "open"
+                  Expect.stringContains text "has not closed" "says why"
+                  Expect.equal (Store.list stories).Length 1 "nothing was begun"
+
+                  let last = FakeEngine.lastPage canned 1 "happily ever after"
+                  Expect.isOk (Store.append stories header.Id last) "the last page"
+
+                  let! (status: int), (id: string), (text: string) = post stories header.Id
+                  Expect.equal status 200 "begun"
+                  Expect.isFalse (text.Contains "event: Failed") "no failure"
+                  let next = Expect.wantOk (Store.load stories id) "stored"
+                  Expect.equal next.Header.Follows (Some { Story = header.Id; Book = 2 }) "linked"
+                  Expect.isNone next.Header.Parent "not a fork"
+                  Expect.equal (next.Header.Style, next.Header.Difficulty) (header.Style, header.Difficulty) "kept"
+                  let earlier = Expect.wantOk (Store.load stories header.Id) "the first book"
+                  Expect.equal next.World.Party earlier.World.Party "the same party"
+                  Expect.isTrue (StoryView.ofStory earlier).Header.MayFollow "offered on the closed book"
+                  Expect.isFalse (StoryView.ofStory next).Header.MayFollow "not on the open one"
+
+                  Expect.isFalse
+                      ((Json.serialize (StoryView.ofStory next)).Contains "fake engine's throughline")
+                      "the settled arc is never shown"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          } ]

@@ -53,6 +53,7 @@
     <Compile Include="Ask.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />

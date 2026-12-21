@@ -56,9 +56,10 @@ let private loadOpened (services: Services) (id: string) =
         else
             Ok story)
 
-/// A story's header for the library, with its cover when drawn (#38).
+/// A story's header for the library, with its cover when drawn (#38), and whether another book may follow it (#223).
 let private shelved (services: Services) (header: StoryHeader) =
-    StoryView.headerDrawn (fun _ -> Pictures.hasCover services.Stories header.Id) header
+    { StoryView.headerDrawn (fun _ -> Pictures.hasCover services.Stories header.Id) header with
+        MayFollow = Store.mayFollow services.Stories header.Id }
 
 let listStories (services: Services) : HttpHandler =
     fun next ctx -> json (Store.list services.Stories |> List.map (shelved services)) next ctx
@@ -228,6 +229,75 @@ let checkBeginning (services: Services) : HttpHandler =
                         ctx
         }
 
+/// What the header of a story about to begin holds, besides its id and seed.
+type private NewStory =
+    { Title: string
+      Beginning: Beginning
+      Difficulty: StoryDifficulty option
+      Follows: FollowsLink option }
+
+/// Begin a story: its folder and header, then `prepare` (before anything is drawn), then its opening page, streamed.
+let private beginStory (services: Services) (story: NewStory) (prepare: StoryHeader -> unit) : HttpHandler =
+    fun next ctx ->
+        task {
+            let now = DateTimeOffset.UtcNow
+            let seed = uint64 (Random.Shared.NextInt64())
+
+            let header id =
+                { LogVersion = Store.currentLogVersion
+                  Id = id
+                  Title = story.Title
+                  Seed = seed
+                  Created = now
+                  Parent = None
+                  Style = Backend.styleOf story.Beginning
+                  Difficulty = story.Difficulty
+                  Follows = story.Follows }
+
+            // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
+            match Store.createUnique services.Stories header (Store.newStoryId story.Title now) with
+            | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
+            | Ok header ->
+                prepare header
+                ctx.Response.Headers["X-Story-Id"] <- header.Id
+                let watched = screenWanted ctx
+
+                do!
+                    Sse.streamWith ctx (fun emit show ->
+                        underScreen watched header.Id 0 show (fun () ->
+                            task {
+                                // A failed opening leaves no story behind (a header with no pages cannot be played).
+                                // Only this request's own story: createUnique made it. Once stored, nothing after
+                                // fails it (pageThenPicture), and discard never removes a story with a page (#241).
+                                let discard () =
+                                    match Store.discard services.Stories header.Id with
+                                    | Ok() -> ()
+                                    | Error error -> eprintfn $"Opening: {error}"
+
+                                try
+                                    let! stored =
+                                        Pictures.pageThenPicture
+                                            services.Pictures
+                                            services.Stories
+                                            header
+                                            []
+                                            (services.Backend.Opening story.Beginning header)
+                                            ignore
+                                            (forPlayersAndScreen watched [] emit show)
+                                            ctx.RequestAborted
+
+                                    if stored.IsError then
+                                        discard ()
+
+                                    return stored
+                                with error ->
+                                    discard ()
+                                    return Error(Failures.ofException "an opening failed" error)
+                            }))
+
+                return Some ctx
+        }
+
 let createStory (services: Services) : HttpHandler =
     fun next ctx ->
         task {
@@ -237,60 +307,51 @@ let createStory (services: Services) : HttpHandler =
                 // Wait for any picture still being drawn before the model calls (DECISIONS, 9 Dec), and before the
                 // header exists, so no page-less story sits in the library meanwhile.
                 do! Pictures.settled services.Pictures
-                let now = DateTimeOffset.UtcNow
-                let seed = uint64 (Random.Shared.NextInt64())
 
-                let header id =
-                    { LogVersion = Store.currentLogVersion
-                      Id = id
-                      Title = title
-                      Seed = seed
-                      Created = now
-                      Parent = None
-                      Style = Backend.styleOf beginning
-                      Difficulty = difficulty }
+                return!
+                    beginStory
+                        services
+                        { Title = title
+                          Beginning = beginning
+                          Difficulty = difficulty
+                          Follows = None }
+                        ignore
+                        next
+                        ctx
+        }
 
-                // Two stories begun in the same second get distinct ids; an existing story is never overwritten.
-                match Store.createUnique services.Stories header (Store.newStoryId title now) with
-                | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
-                | Ok header ->
-                    ctx.Response.Headers["X-Story-Id"] <- header.Id
-                    let watched = screenWanted ctx
+/// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
+/// story's is. 409 when the book has not closed, or nobody in the party is alive.
+let beginSequel (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            // The book closes in the step after its last page: wait for it, and for any picture.
+            do! Pictures.settled services.Pictures
 
-                    do!
-                        Sse.streamWith ctx (fun emit show ->
-                            underScreen watched header.Id 0 show (fun () ->
-                                task {
-                                    // A failed opening leaves no story behind (a header with no pages cannot be played).
-                                    // Only this request's own story: createUnique made it. Once stored, nothing after
-                                    // fails it (pageThenPicture), and discard never removes a story with a page (#241).
-                                    let discard () =
-                                        match Store.discard services.Stories header.Id with
-                                        | Ok() -> ()
-                                        | Error error -> eprintfn $"Opening: {error}"
+            match loadOpened services id with
+            | Error error -> return! problem 404 error next ctx
+            | Ok earlier ->
+                match Sequel.ofBook earlier.Header.Title earlier.Pages with
+                | Error reason -> return! problem 409 reason next ctx
+                | Ok sequel ->
+                    let book, title = Store.sequelTitle earlier.Header
 
-                                    try
-                                        let! stored =
-                                            Pictures.pageThenPicture
-                                                services.Pictures
-                                                services.Stories
-                                                header
-                                                []
-                                                (services.Backend.Opening beginning header)
-                                                ignore
-                                                (forPlayersAndScreen watched [] emit show)
-                                                ctx.RequestAborted
-
-                                        if stored.IsError then
-                                            discard ()
-
-                                        return stored
-                                    with error ->
-                                        discard ()
-                                        return Error(Failures.ofException "an opening failed" error)
-                                }))
-
-                    return Some ctx
+                    return!
+                        beginStory
+                            services
+                            { Title = title
+                              Beginning = NextBook(sequel, earlier.Header.Style)
+                              Difficulty = earlier.Header.Difficulty
+                              Follows = Some { Story = id; Book = book } }
+                            (fun header ->
+                                Store.carryPortraits
+                                    (eprintfn "Store: %s")
+                                    services.Stories
+                                    earlier
+                                    header
+                                    sequel.Setup)
+                            next
+                            ctx
         }
 
 /// The player's words from a turn's body, trimmed; an Error with the reason for a body that is not JSON with some words
@@ -479,7 +540,8 @@ let endpoints (services: Services) =
                 (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
-            routef "/api/stories/%s/fork" (Replies.storyId (fork services)) ] ]
+            routef "/api/stories/%s/fork" (Replies.storyId (fork services))
+            routef "/api/stories/%s/sequel" (Replies.storyId (beginSequel services)) ] ]
 
 /// The only files /story-files serves: pictures and sound, by extension in any case. story.json, pages.jsonl and
 /// anything else in a story folder are not served (no content type, and unknown types are refused).
