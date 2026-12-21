@@ -157,6 +157,9 @@ let words (world: World) (event: Event) : string =
     | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
     | ArcRevised _ -> "the DM looks over the arc"
+    // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
+    | FactionFounded _
+    | LinkChanged _ -> "the DM's web of links changes"
     | FightBegan combat ->
         let order =
             combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")
