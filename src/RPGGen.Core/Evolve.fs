@@ -94,6 +94,14 @@ let private updateBeat key update (arc: Arc) =
     { arc with
         Beats = arc.Beats |> List.map (fun beat -> if beat.Key = key then update beat else beat) }
 
+let private updateSetPiece key (update: Puzzle.SetPiece -> Puzzle.SetPiece) (world: World) =
+    world
+    |> updateArc (
+        updateBeat key (fun beat ->
+            { beat with
+                SetPiece = beat.SetPiece |> Option.map update })
+    )
+
 let private updateAct number update (arc: Arc) =
     { arc with
         Acts = arc.Acts |> List.map (fun act -> if act.Number = number then update act else act) }
@@ -458,6 +466,20 @@ let evolve (world: World) (event: Event) : World =
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | ArcRevised _ -> world
+    | PartMet(key, part, by, page) ->
+        world
+        |> updateSetPiece key (fun piece ->
+            { piece with
+                Parts =
+                    piece.Parts
+                    |> List.map (fun held ->
+                        if held.Key = part then
+                            { held with
+                                Met = Some { By = by; Page = page } }
+                        else
+                            held) })
+    | AlarmRaised(key, _) -> world |> updateSetPiece key (fun piece -> { piece with Raised = piece.Raised + 1 })
+    | SetPieceWon(key, way, page) -> world |> updateSetPiece key (fun piece -> { piece with Won = Some(page, way) })
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

@@ -224,3 +224,102 @@ let withHint (place: LocationId) (piece: SetPiece) (notebook: DmNotebook) : DmNo
                               Site = AtPlace place
                               FoundOn = None })
                       EarnedOn = None } ] }
+
+// ---------- In the story ----------
+
+/// The set piece the party faces: the current act's first waiting beat with one whose way is shut, every cast entry it
+/// needs with them, outside a fight.
+let here (world: World) : (Beat * SetPiece) option =
+    match world.Arc, world.Combat with
+    | Some arc, None ->
+        StoryArc.current arc
+        |> Option.bind (fun act ->
+            StoryArc.beatsOf act.Number arc
+            |> List.filter (fun beat ->
+                StoryArc.waiting beat
+                && beat.Needs
+                   |> List.forall (fun key -> StoryArc.tryCast key arc |> Option.exists (StoryArc.present world)))
+            |> List.tryPick (fun beat ->
+                beat.SetPiece |> Option.filter _.Won.IsNone |> Option.map (fun piece -> beat, piece)))
+    | _ -> None
+
+let private living (world: World) =
+    world.Party
+    |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
+    |> List.length
+
+/// The set piece's guards who still stand in its way. Before they wake, any that is not dead or down (a calm one too);
+/// after it, those alive, hostile and there.
+let standing (world: World) (piece: SetPiece) : Character list =
+    piece.Guards
+    |> List.choose (fun key ->
+        world.Arc
+        |> Option.bind (StoryArc.tryCast key)
+        |> Option.bind StoryArc.entityOf
+        |> Option.bind (fun entity ->
+            match entity with
+            | Character id -> World.tryCharacter id world
+            | _ -> None))
+    |> List.filter (fun guard ->
+        guard.Life = Alive
+        && (not (woken piece) || (guard.Attitude = Hostile && guard.Location = world.PartyLocation)))
+
+/// The events of a settled page, and the fight the guards start when they wake (for `Combat.ambush`, which takes only
+/// hostile foes).
+let events (world: World) (page: int) (beat: Beat) (piece: SetPiece) (settled: Settled) : Event list * Op list =
+    let guards = if settled.Woke then standing world piece |> List.map _.Id else []
+
+    [ for part, who in settled.Met do
+          yield PartMet(beat.Key, part, who, page)
+      if settled.Raised then
+          yield AlarmRaised(beat.Key, page)
+      if settled.Solved then
+          yield SetPieceWon(beat.Key, Solved, page)
+      for guard in guards do
+          yield AttitudeChanged(guard, Hostile) ],
+    (if guards.IsEmpty then [] else [ StartFight(guards, false, List.last piece.Alarm) ])
+
+/// `settle` for the set piece the party faces.
+let play (world: World) (page: int) (verdicts: Verdict list) : (Settled * Event list * Op list) option =
+    here world
+    |> Option.map (fun (beat, piece) ->
+        let settled = settle (living world) piece verdicts
+        let events, fight = events world page beat piece settled
+        settled, events, fight)
+
+/// The way opened by force: the party stands at the set piece, no fight runs and no guard stands. Asked after every
+/// page, a fight's last one too. A set piece whose guards are not in the world yet is not open.
+let forced (world: World) (page: int) : Event list =
+    match here world with
+    | Some(beat, piece) when
+        (standing world piece).IsEmpty
+        && piece.Guards
+           |> List.forall (fun key -> world.Arc |> Option.bind (StoryArc.tryCast key) |> Option.exists _.Bound.IsSome)
+        ->
+        [ SetPieceWon(beat.Key, Forced, page) ]
+    | _ -> []
+
+/// The party is stuck at the set piece after the last of `pages`: the page raised the alarm, or it and the turn pages
+/// before it, `hintAfter` in a row, were played there with no part met.
+let stuck (pages: Page list) : bool =
+    let turns =
+        List.zip pages (Pacing.worldsOf pages)
+        |> List.pairwise
+        |> List.map (fun ((_, before), (page, _)) -> page, here before |> Option.map (fun (beat, _) -> beat.Key))
+        |> List.filter (fun (page, _) -> page.Round.IsNone)
+
+    match List.tryLast turns with
+    | Some(last, Some key) ->
+        let idle (page: Page, at: BeatKey option) = at = Some key && not (page.Events |> List.exists _.IsPartMet)
+
+        last.Events |> List.exists _.IsAlarmRaised
+        || (turns |> List.rev |> List.takeWhile idle |> List.length) >= hintAfter
+    | _ -> false
+
+/// The notebook after the last of `pages`, with the next hint in it when the party is stuck at a set piece still in play.
+let hinted (pages: Page list) (notebook: DmNotebook) : DmNotebook =
+    let world = Evolve.ofPages pages
+
+    match here world with
+    | Some(_, piece) when playable piece && stuck pages -> withHint world.PartyLocation piece notebook
+    | _ -> notebook

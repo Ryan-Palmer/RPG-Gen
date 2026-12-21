@@ -395,6 +395,8 @@ type Beat =
         Reached: int option
         /// The page on which it became unreachable (it is replaced, never deleted).
         Lost: int option
+        /// Its obstacle, when the beat is a set piece (#254). None: any other beat, and logs from before it.
+        SetPiece: Puzzle.SetPiece option
     }
 
 type Front =

@@ -113,3 +113,10 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    // Set pieces (#254, docs/design/set-pieces.md). SetPieces.fs decides each before it is made.
+    /// A part of the beat's set piece was met, by this member.
+    | PartMet of beat: BeatKey * part: Puzzle.PartKey * by: CharacterId * page: int
+    /// A wrong try: the next alarm step.
+    | AlarmRaised of beat: BeatKey * page: int
+    /// The way is open.
+    | SetPieceWon of beat: BeatKey * way: Puzzle.Way * page: int

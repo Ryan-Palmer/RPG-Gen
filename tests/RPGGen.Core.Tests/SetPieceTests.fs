@@ -270,5 +270,165 @@ let private hintTests =
                   "then the left knight's"
           } ]
 
+// ---------- In the story ----------
+
+let private hall = SetPieceFixtures.atKnights Fixture.world
+let private guards = [ CharacterId "left-knight"; CharacterId "right-knight" ]
+
+let private blank: Page =
+    { Number = 0
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = None
+      Interpreted = None
+      Cast = None
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = ""
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty }
+
+/// The opening page: everything that makes the hall's world.
+let private opened =
+    { blank with
+        Events =
+            Fixture.setupEvents
+            @ [ LocationCreated hall.Locations[hall.PartyLocation]
+                PartyMoved(hall.PartyLocation, hall.Party)
+                yield! guards |> List.map (fun id -> CharacterCreated hall.Characters[id])
+                ArcDrafted hall.Arc.Value ] }
+
+/// The story with one more turn page of these answers, and the notebook after it. `found`: every clue on offer is found.
+let private turn (found: bool) (pages: Page list, _: DmNotebook) (verdicts: SetPieces.Verdict list) =
+    let number = pages.Length
+    let world = Evolve.ofPages pages
+
+    let page =
+        { blank with
+            Number = number
+            Events =
+                match SetPieces.play world number verdicts with
+                | Some(_, events, _) -> events
+                | None -> [] }
+
+    let answers =
+        { Notebook.noAnswers with
+            Found = if found then Notebook.cluesOnOffer world number |> List.map fst else [] }
+
+    let after = Notebook.advance (pages @ [ page ]) answers |> SetPieces.hinted (pages @ [ page ])
+    pages @ [ { page with Plotted = Some after } ], after
+
+let private play found = List.fold (turn found) ([ opened ], DmNotebook.Empty)
+
+let private piece (pages: Page list) = (Evolve.ofPages pages).Arc.Value.Beats.Head.SetPiece.Value
+
+let private storyTests =
+    testList
+        "in the story"
+        [ test "the party faces the set piece only while it stands there with the way shut" {
+              Expect.isSome (SetPieces.here hall) "in the hall"
+              Expect.isNone (SetPieces.here Fixture.world) "no arc"
+              let away = Evolve.fold hall [ PartyMoved(LocationId "cliff-foot", hall.Party) ]
+              Expect.isNone (SetPieces.here away) "back on the beach"
+              let won = Evolve.fold hall [ SetPieceWon(BeatKey "a1", Solved, 3) ]
+              Expect.isNone (SetPieces.here won) "the way is open"
+          }
+
+          test "a solved story: the riddle, a slip, then both knights" {
+              let pages, _ =
+                  play
+                      false
+                      [ [ meets mira [ riddle ] ]
+                        [ meets bram [ left ] ]
+                        [ meets bram [ left ]; meets mira [ right ] ] ]
+
+              Expect.equal (piece pages).Won (Some(3, Solved)) "won on page 3"
+
+              Expect.equal
+                  ((piece pages).Parts |> List.map _.Met)
+                  [ Some { By = mira; Page = 1 }; Some { By = bram; Page = 3 }; Some { By = mira; Page = 3 } ]
+                  "who met what, and when"
+          }
+
+          test "a party that only guesses has a clue on offer from the page after its first wrong try" {
+              let pages, _ = play false (List.replicate 4 [ tried mira ])
+              Expect.isTrue (SetPieces.woken (piece pages)) "awake after four"
+
+              // The world before each page, as the Resolver is shown it.
+              let offered =
+                  [ 1..4 ]
+                  |> List.filter (fun number ->
+                      not (Notebook.cluesOnOffer (Evolve.ofPages (List.truncate number pages)) number).IsEmpty)
+
+              Expect.equal offered [ 2; 3; 4 ] "so on two pages or more with the shortest alarm"
+          }
+
+          test "a wrong try, then looking about: the lesson is earned and the alarm stands still" {
+              let pages, notebook = play true [ [ tried mira ]; [ idle mira ]; [ idle bram ]; [ idle mira ] ]
+              Expect.equal (piece pages).Raised 1 "one step only"
+              Expect.equal notebook.Secrets.Head.EarnedOn (Some 4) "found on 2, rest on 3, found on 4"
+          }
+
+          test "two pages with no part met bring a hint; a met part starts the count again" {
+              let hints verdicts = (play false verdicts |> snd).Secrets.Length
+              Expect.equal (hints [ [ idle mira ] ]) 0 "one page"
+              Expect.equal (hints [ [ idle mira ]; [ idle mira ] ]) 1 "two"
+              Expect.equal (hints [ [ idle mira ]; [ meets mira [ riddle ] ]; [ idle mira ] ]) 0 "a part between"
+          }
+
+          test "the last alarm step turns the guards hostile and starts their fight" {
+              let pages, _ = play false (List.replicate 3 [ tried mira ])
+              let world = Evolve.ofPages pages
+              let _, events, fight = (SetPieces.play world 4 [ tried bram ]).Value
+              Expect.equal fight [ StartFight(guards, false, "The knights wake and attack.") ] "the fight"
+              let awake = Evolve.fold world events
+              let began, _ = Combat.ambush 7UL 4 awake fight
+              Expect.exists began _.IsFightBegan "Combat takes it"
+              Expect.isEmpty (SetPieces.forced awake 4) "and the way stays shut"
+          }
+
+          test "the way is forced only when no guard stands" {
+              let fate events = SetPieces.forced (Evolve.fold hall events) 5
+              let dead = guards |> List.map (fun id -> LifeChanged(id, Dead))
+              Expect.isEmpty (fate []) "calm knights still stand"
+              Expect.isEmpty (fate [ dead.Head ]) "one is left"
+              Expect.equal (fate dead) [ SetPieceWon(BeatKey "a1", Forced, 5) ] "both dead"
+
+              let awake =
+                  List.replicate 4 (AlarmRaised(BeatKey "a1", 4))
+                  @ (guards |> List.map (fun id -> AttitudeChanged(id, Hostile)))
+
+              let gone = CharacterMoved(guards.Head, LocationId "cliff-foot")
+              Expect.isEmpty (fate awake) "awake and hostile"
+              Expect.isEmpty (fate (awake @ [ gone ])) "one fled, one stands"
+
+              Expect.isNonEmpty
+                  (fate (awake @ [ gone; AttitudeChanged(guards[1], Indifferent) ]))
+                  "one fled, one yielded"
+          }
+
+          test "a death lapses the different-members rule in play" {
+              let widowed = Evolve.fold hall [ LifeChanged(bram, Dead) ]
+              let settled, _, _ = (SetPieces.play widowed 2 [ meets mira [ left; right ] ]).Value
+              Expect.equal settled.Met.Length 2 "Mira may fool both"
+          } ]
+
 [<Tests>]
-let tests = testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests ]
+let tests =
+    testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests; storyTests ]
