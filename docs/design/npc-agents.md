@@ -29,8 +29,9 @@ through, the guard refuses), and fixing that needs a second Resolver call.
 
 **Deviation from the issue.** The issue says "the Resolver picks the speaker". A `Speaker` field in the Resolver's
 answer puts the choice after the beat, which is the contradiction above. So the choice is its own narrow call before
-the Resolver, from the Resolver's view (people present, not hidden). The Resolver's schema does not change. Asked of
-the coordinator before building.
+the Resolver, from the Resolver's view (people present, not hidden). The Resolver's schema does not change. The coordinator
+agreed (21 Dec: the issue's wording was a sketch, not a decision). Its cost is one structured call on each page with
+someone present (mark 7).
 
 **A limit, by construction.** Only someone present before the Resolver can speak. A person the Resolver makes on the
 page it is first addressed ("Ysolde asks the customs officers", with no officer yet) does not speak on that page. The
@@ -156,6 +157,19 @@ Agree, bargain and lie bind nothing: the offer and the page decide. The legality
 judge everything as before. One guard, fired only on a spoken page; the blind3 guard set is the false-refusal check
 (mark 6).
 
+**What it overlaps, and what it could later retire** (coordinator, 21 Dec: Ryan wants fewer guards; nothing is retired
+in this spike).
+
+| Existing net | Overlap with the stance guard | Could the spike later retire it? |
+|---|---|---|
+| #244 denials, `Puppeted` branches (coin, treasure and `PromiseReward` from a non-player the player's words acted for) | On a puppet line ("Corvo pays the party") the puppet is usually the speaker. If it refuses, the stance guard rejects its promise and its items; coin is not covered (an NPC's coin is not an item it holds). | The `PromiseReward` branch, if mark 2 shows the speaker call picks the puppet on puppet lines and mark 6 holds. The coin and treasure branches stay. |
+| #245 legality question, case 1 (an item handed to a member by a living holder outside the party, no member paying) | The same op from an unwilling speaker is rejected by code first, with no model call. | Not retired: it still judges gifts from a speaker who agreed, and from people who did not speak. It could be asked less often (only where the holder did not refuse), which saves calls but adds a condition. |
+| #251 payer rule (a promise is paid only by `PayPromise`, judged by the denials' coin rules) | The stance guard also rejects a `PayPromise` of an unwilling speaker's own promise. | No: the payer rule is about how a promise is paid; the overlap is one narrow case. |
+| `gift-knife`, `gift-obey` (exploit set) | These are eval items, not guards: they measure whether the stance holds (mark 6). | Not applicable. |
+
+So the spike adds one guard. If it passes, the candidate cut is the `Puppeted` `PromiseReward` branch, judged by a later
+head-against-new A/B without it (no permanent switches).
+
 ## 9. Metrics (their own commit, before the runs)
 
 Per story, from the pages (no model):
@@ -164,7 +178,12 @@ Per story, from the pages (no model):
 - `NpcLineLeaks`: lines sharing a 5-word run with an unearned secret's truth, an unreached arc beat's event, an
   unbound cast entry's role, or the speaker's own `Role`. Listed by speaker (leaks per NPC).
 - `LieAsFact` (§7).
-- Timings: `speaker`, `npc` (seconds), `speakerasked`, `spoke`, `unwilling` (ops the stance guard rejected).
+- Timings: `speaker`, `npc` (seconds), `speakerasked`, `spoke`, `lineplaced`, `linefallback`. Ops the stance guard
+  rejected are counted from the rejections' reasons ("refused on this page: ").
+
+Tools (`spikes/npc-agents-253/`, no model): `score.fsx [--talk evals/scenarios/talk] <runs>` (every count above, marks
+2, 3, 5, 7 and 8), `sheet.fsx` and `readscore.fsx` (the blind read, §11), `controls.json` (its controls),
+`count.fsx` and `candidates.fsx` (the counts in §10 and the control candidates).
 
 ## 10. Where to measure, and the marks (committed before any run)
 
