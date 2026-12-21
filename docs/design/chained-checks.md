@@ -1,0 +1,91 @@
+# Chained checks (#262)
+
+Written 21 Dec, before any code. Branch `claude/chained-checks-262-f37789`, from v2 b81a7e80.
+
+A plan often holds two rolls, and the second depends on the first. Two examples from a real table (Ryan, 21 Dec):
+
+1. Bump a friend into the rich pedestrian, then pick his pocket in the commotion.
+2. Throw the oil lamp over the enemies' heads, then shoot it with a fire arrow.
+
+## 1. What happens today (read from the code and saved runs)
+
+- `Mechanics.runAnswered` folds the actions in order. Each action sees the **world** the earlier ones left, but not
+  their **rolls**. No roll changes a later roll. The Resolver works out the link in prose.
+- Saved runs since 1 Dec: 479 of 16826 answers hold two or more rolls. 33 of the 479 give one member both rolls, and
+  nearly all of those are "creeps up behind X and stabs him". The other 446 are two members acting side by side, mostly
+  Perception. So most pairs of rolls are not chains, and a link must be judged, never assumed.
+- The Interpreter's prompt asks for "one action per party member (usually just one)", so it may fold a two-step plan
+  into one roll.
+- An attack on a thing is not possible. The attack question (#180) answers NOBODY and the act is refused, or, with a
+  hostile creature here, the forced target is struck instead. Example 2 therefore fails today at its second step.
+
+## 2. The links
+
+A step can link only to **the roll just before it** in the same turn. A plan of three steps is two links. No step
+numbers, so a dropped or added action cannot leave a link pointing at the wrong one.
+
+| Link | Meaning | Offered when the later step is |
+|---|---|---|
+| `Helps` | The first step makes this one easier. It can still be tried if the first fails. | a check or a contest |
+| `Needs` | This step can only be tried if the first one works. | a check or a contest |
+| `Aims` | This strike is at the thing the first step threw, dropped or moved. | an attack |
+| none | Two separate acts. | always offered |
+
+`Aims` is `Needs` for a strike. Code turns that attack into a check to hit the thing (section 4), then treats it as
+`Needs`, so only `Helps` and `Needs` are stored.
+
+## 3. What the first roll does to the later one
+
+| First step | `Helps` | `Needs` |
+|---|---|---|
+| succeeds | Advantage | no change |
+| narrowly misses | no change | Disadvantage (it half worked: the lamp is off target) |
+| fails | Disadvantage (the mark is on guard) | not tried, no dice |
+| was refused by the rules | no change | not tried, no dice |
+
+- **Narrow miss:** a check or contest missed by 1 to 4. A tied contest is a miss by 0 and counts as narrow.
+- Code combines the effect with the sheet's own sources (`Rules.combine`), so Advantage and Disadvantage cancel.
+- On a `Helps` step, code first drops an Advantage the Interpreter wrote: it was given for the help before the dice were
+  known. Its Disadvantage (darkness) stays.
+- A first step that needed no roll makes no link.
+
+### The rules it rests on (SRD 5.2.1)
+
+- **Help:** an ally's assistance gives Advantage on the next ability check. That is `Helps` on a success.
+- **Advantage/Disadvantage:** any number of sources cancel to a plain roll.
+- **Fail by 5 or more** is the SRD's own mark of a bad failure (several stat blocks and spells), so 1 to 4 is narrow.
+- **Breaking Objects:** glass has AC 13, and the GM may let a fragile object break with the Attack action.
+- House rules, not SRD: Disadvantage after a failed `Helps`, and Disadvantage after a narrow miss on `Needs`. Ryan's ticket
+  asks for both. They go in `docs/rules-cuts.md`.
+
+## 4. Who decides what
+
+- **The Interpreter** writes each step as its own action. One new prompt sentence asks for that. Its schema does not
+  change: an extra field there shifted its roll choices (DECISIONS, 8 Dec).
+- **The link question** (agent `linkcheck`, first-word odds in two option orders, as the rulings of #181) picks from the
+  offered links. It sees the player's words and the two intents. A link counts only at 0.7 or more in both orders.
+  Otherwise there is no link and the turn plays as today. No question on a turn with fewer than two rolls.
+- It is asked after `dropUnasked` and before the attack question, so an `Aims` strike never reaches the id enum.
+- **An `Aims` strike** becomes a check: Dexterity with a ranged weapon, Strength with any other, at Easy (DC 10). An attack
+  adds proficiency and a check does not, so DC 10 stands in for glass's AC 13 at low levels.
+- **Core** applies the table. The links are kept in `Page.Interpreted` (`InterpreterTrace.Links`).
+
+**Round pages have no links.** A round gives each member one action, and a passing attack on a creature starts a round. So
+"creeps up and stabs him" plays as today. That is a follow-up if Ryan wants it.
+
+## 5. What the page shows
+
+A new roll result, `Chained(actor, link, first step's outcome)`, stands between the two rolls in `Page.Rolls`. The page
+shows it as a small mark between the two seals: "after the first step: worked, so Advantage". A step not tried shows the
+mark and no seal. The Resolver reads the same line in its dice, so it need not work the link out. Old logs are unaffected.
+
+## 6. "Are there oil lamps by the fire?"
+
+- **Asked at the table** (#120): the DM's answer stores a fact, which is in the Interpreter's slice on the next turn. That
+  works today. A test pins it.
+- **Asked inside a turn** ("Mira looks for a lamp by the fire and throws it at the hay"): a Perception check, then a step
+  that `Needs` it.
+
+## 7. Not done
+
+Links between turns, links to a step other than the one before, links from a cast or a class feature, and round pages.
