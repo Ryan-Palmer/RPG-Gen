@@ -159,9 +159,15 @@ type Outcome =
 
 let tried = "tried"
 
+/// The questions of an outcome answered against their labels.
+let wrong (outcome: Outcome) =
+    outcome.Answers
+    |> List.filter (fun answer -> answer.Label <> "EITHER" && answer.Said <> (answer.Label = "YES"))
+    |> List.map _.Question
+
 /// Every item `repeats` times, in order. `ask` asks one question in both option orders. A part is asked about only
 /// when the roll came off, as in play. The try question is asked of every item labelled as meeting no part (in play:
-/// of every action that met none), so a false pass cannot hide it.
+/// of every action that met none), so a false pass cannot hide it. `record` is given each outcome as it ends, so a run that stops keeps what it asked.
 let run
     (ask:
         World
@@ -172,7 +178,7 @@ let run
             -> System.Threading.Tasks.Task<Map<string, float> option list>)
     (set: ActionSet)
     (repeats: int)
-    (log: string -> unit)
+    (record: Outcome -> unit)
     =
     let world = world set.Piece
     let piece = pieceOf world
@@ -207,19 +213,14 @@ let run
                     })
                 |> TaskSeq.toListAsync
 
-            let wrong =
-                answers
-                |> List.filter (fun answer -> answer.Label <> "EITHER" && answer.Said <> (answer.Label = "YES"))
-                |> List.map _.Question
-
-            let mark = if wrong.IsEmpty then "ok  " else "MISS " + String.concat "," wrong
-            log $"r{repeat} {item.Id} {item.Kind, -8} {mark} {item.Input}"
-
-            return
+            let outcome =
                 { Item = item
                   Repeat = repeat
                   Answers = answers
                   Seconds = clock.Elapsed.TotalSeconds }
+
+            record outcome
+            return outcome
         })
     |> TaskSeq.toListAsync
 

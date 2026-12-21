@@ -76,4 +76,26 @@ let tests =
               let ask _ _ _ _ _ = task { return [ None; None ] }
               let outcomes = (SetPieceSet.run ask dev.Value 1 ignore).Result
               Expect.equal (failed outcomes) [ 1; 2; 8; 10 ] "no answer is no"
+          }
+
+          test "a run keeps every outcome as it comes, and its summary" {
+              let folder = System.IO.Directory.CreateTempSubdirectory("setpieces").FullName
+
+              try
+                  let ask _ _ _ _ _ = task { return odds true }
+                  let outcomes = (SetPieceSet.run ask dev.Value 1 (SetPiecesCommand.record folder)).Result
+                  SetPiecesCommand.report folder "test-run" "dev" 1 (ModelGuard.recorded ModelGuard.Play) outcomes
+
+                  let kept = Jsonl.read<SetPieceSet.Outcome>(System.IO.Path.Combine(folder, "outcomes.jsonl"))
+
+                  Expect.equal kept (Ok outcomes) "read back as they were"
+
+                  use summary =
+                      System.Text.Json.JsonDocument.Parse(
+                          System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "summary.json"))
+                      )
+
+                  Expect.equal (summary.RootElement.GetProperty("Marks").GetArrayLength()) 10 "every mark"
+              finally
+                  System.IO.Directory.Delete(folder, true)
           } ]
