@@ -71,6 +71,31 @@ let tests =
               Expect.equal (judged [ tamId ] [ charm ]) [ charm ] "charmed"
           }
 
+          test "a party roll won on the page outweighs the stance" {
+              let d20 =
+                  { Faces = [ 18 ]
+                    Kept = 18
+                    Modifier = 2
+                    Total = 20
+                    Advantage = Normal }
+
+              let persuaded =
+                  { Actor = miraId
+                    Intent = "Mira talks Old Tam round"
+                    Kind = Check("persuade", SkillCheck Persuasion, Medium, Normal, None) },
+                  [ Checked(miraId, SkillCheck Persuasion, 15, d20, true) ]
+
+              let denials = Denials.ofPage armed [ persuaded ] |> Denials.withUnwilling tamId
+
+              let context =
+                  { ctx [ 4 ] with
+                      Denials = Some denials }
+
+              let toMira = TransferItem(knifeId, Destination "mira")
+              let _, _, rejected = Decide.applyOps context armed [ toMira ]
+              Expect.isEmpty rejected "the won roll decides"
+          }
+
           test "the reason is a denial, and other ops pass" {
               let denials = Denials.ofPage armed [] |> Denials.withUnwilling tamId
 

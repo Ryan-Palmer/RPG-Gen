@@ -72,3 +72,97 @@ let tests =
               let schema = Schema.speakerReply [ "old-tam"; "corvo" ] NpcPrompts.nobody
               Expect.stringContains schema "\"enum\":[\"old-tam\",\"corvo\",\"nobody\"]" "ids then nobody"
           } ]
+
+/// The compass party with Old Tam (a knife), a quiet onlooker (nothing held), Warden Brannoch (a promise still owed) and
+/// a wolf.
+let private beach =
+    let ctx: Decide.Context =
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let person name statBlock carrying =
+        CreateCharacter
+            { Name = name
+              Concept = $"{name}, who wants the party gone"
+              Visual = name
+              Description = ""
+              StatBlock = statBlock
+              Attitude = Indifferent
+              Place = Place "here"
+              Carrying = carrying }
+
+    let opened =
+        match Setup.opening Samples.compass with
+        | Ok events -> Evolve.fold Evolve.empty events
+        | Error errors -> failwithf "%A" errors
+
+    let built, _, rejected =
+        Decide.applyOps
+            ctx
+            opened
+            [ person "Old Tam" (Some "commoner") [ "Fishing Knife" ]
+              person "Onlooker" (Some "commoner") []
+              person "Warden Brannoch" (Some "guard") []
+              person "Wolf" (Some "wolf") []
+              PromiseReward(CharacterId "warden-brannoch", 500, None, "for clearing the shore") ]
+
+    if not rejected.IsEmpty then
+        failwithf "rejected: %A" rejected
+
+    built
+
+let private schemaTests =
+    testList
+        "the addressed person's own schema and answers (#253)"
+        [ test "each person's schema offers only its own things" {
+              let schemaOf id = Npc.schemaFor beach beach.Characters[CharacterId id]
+              let tam = schemaOf "old-tam"
+              Expect.stringContains tam "GiveItem" "Tam can give"
+              Expect.stringContains tam "fishing-knife" "his knife"
+              Expect.isFalse (tam.Contains "PayPromise") "Tam owes nothing"
+              Expect.isFalse (tam.Contains "chain-shirt") "not the warden's gear"
+              Expect.stringContains (schemaOf "onlooker") "Promise" "anyone can promise"
+              Expect.stringContains (schemaOf "warden-brannoch") "PayPromise" "the warden owes"
+          }
+
+          test "answers read: no offer, a gift, a promise" {
+              let read (text: string) = Expect.wantOk (Json.deserialize<Npc.NpcReply> text) "reads"
+
+              let refused = read """{"Stance":"Refuse","Offer":null,"Says":"No."}"""
+              Expect.equal refused.Stance Stance.Refuse "refuse"
+              Expect.isNone refused.Offer "no offer"
+
+              let given =
+                  read
+                      """{"Stance":"Agree","Offer":{"GiveItem":{"item":"fishing-knife","toward":"mira"}},"Says":"Take it."}"""
+
+              Expect.equal given.Offer (Some(Npc.GiveItem(ItemId "fishing-knife", MemberId "mira"))) "gift"
+
+              let promised =
+                  read
+                      """{"Stance":"Bargain","Offer":{"Promise":{"cp":500,"item":null,"reason":"the compass"}},"Says":"Find it first."}"""
+
+              Expect.equal promised.Offer (Some(Npc.Promise(500, None, "the compass"))) "promise"
+          }
+
+          test "a beast is never spoken to; the people are" {
+              let names = Npc.candidates beach |> List.map _.Name
+              Expect.containsAll names [ "Old Tam"; "Onlooker"; "Warden Brannoch" ] "people"
+              Expect.isFalse (List.contains "Wolf" names) "no wolf"
+          }
+
+          test "the person's request has no empty wants and hides nothing it was not given" {
+              let tam = beach.Characters[CharacterId "old-tam"]
+              let view = Npc.view beach [] tam
+              let request = NpcPrompts.npcUser beach view "Mira asks Old Tam for his knife." [] ""
+              Expect.isFalse (request.Contains "WHAT YOU WANT") "no agenda, no section"
+              Expect.isFalse (request.Contains "WHAT YOU HIDE") "no arc role, no section"
+              Expect.stringContains request "Old Tam, who wants the party gone" "the concept carries the aim"
+          } ]
+
+[<Tests>]
+let npcSchemaTests = schemaTests

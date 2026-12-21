@@ -48,13 +48,24 @@ let entries (run: string) =
                       | Some name ->
                           match Npc.candidates world |> List.tryFind (fun person -> person.Name = name) with
                           | Some person ->
-                              yield $"{run} {scenario}/{storySeed} p{page.Number}", page.Input, who world person, page.Narration
+                              yield $"{run} {scenario}/{storySeed} p{page.Number}", page.Input, who world person, page.Narration, person.Name
                           | None -> ()
                       | None -> () ]
 
-let sampled (run: string) =
+let sampledNamed (run: string) =
     let rng = Random seed
     entries run |> List.sortBy (fun _ -> rng.Next()) |> List.truncate perRun
+
+/// A run's sampled pages, and how many of them were eligible and how many narrations name the person.
+let sampled (run: string) =
+    let picked = sampledNamed run
+    let naming = picked |> List.filter (fun (_, _, _, narration, name) -> PlayersView.named name narration) |> List.length
+    printfn "%s: eligible %d, sampled %d, narration names the person %d" run (entries run).Length picked.Length naming
+    picked |> List.map (fun (source, input, person, narration, _) -> source, input, person, narration)
+
+/// Quotation marks made straight, so code's curly ones do not tell the arms apart.
+let straight (text: string) =
+    text.Replace("\u201C", "\"").Replace("\u201D", "\"").Replace("\u2018", "'").Replace("\u2019", "'")
 
 /// The controls: a good one's page read from its run, a plant as written.
 let controls =
@@ -89,7 +100,7 @@ let all =
 let sheet =
     all
     |> List.map (fun (code, (_, input, person, narration)) ->
-        $"=== {code}\nINPUT: {input}\nWHO: {person}\nNARRATION:\n{narration}\n")
+        $"=== {code}\nINPUT: {straight input}\nWHO: {person}\nNARRATION:\n{straight narration}\n")
     |> String.concat "\n"
 
 File.WriteAllText(sheetFile, sheet)
@@ -99,4 +110,4 @@ File.WriteAllText(
     JsonSerializer.Serialize(all |> List.map (fun (code, (source, _, _, _)) -> dict [ "Code", code; "Source", source ]))
 )
 
-printfn "%d pages (%s), %d controls" (all.Length - controls.Length) (runs |> List.map (fun run -> $"{run} {(sampled run).Length}") |> String.concat ", ") controls.Length
+printfn "%d pages, %d controls" (all.Length - controls.Length) controls.Length

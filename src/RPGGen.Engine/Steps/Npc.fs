@@ -21,10 +21,16 @@ type NpcReply =
       Offer: Offer option
       Says: string }
 
-/// Who could be spoken to: present, seen by the players, not in the party, alive.
+/// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): they never get a spoken line.
+let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
+
+/// Who could be spoken to: present, seen by the players, not in the party, alive, and able to talk.
 let candidates (world: World) =
     PlayersView.present world
-    |> List.filter (fun person -> not (List.contains person.Id world.Party) && person.Life = Alive)
+    |> List.filter (fun person ->
+        not (List.contains person.Id world.Party)
+        && person.Life = Alive
+        && not (person.StatBlock |> Option.exists speechless.Contains))
 
 /// The worlds after each page, beside their pages.
 let private afterEach (pages: Page list) =
@@ -85,6 +91,10 @@ let private idsFor (world: World) (person: Character) =
             |> List.filter (fun promise -> promise.From = person.Id)
             |> List.map (fun promise -> let (PromiseId id) = promise.Id in id) }
 
+
+/// The person's answer schema: its own items and open promises, the party members (an empty enum drops its case).
+let schemaFor (world: World) (person: Character) = Schema.forType<NpcReply>(idsFor world person)
+
 /// The offer as the op it stands for (§4).
 let offerOp (world: World) (speaker: CharacterId) (offer: Offer) =
     match offer with
@@ -143,7 +153,7 @@ let speak
                     Llm.runJson<NpcReply>
                         engine.Npc
                         "NpcReply"
-                        (Schema.forType<NpcReply>(idsFor world person))
+                        (schemaFor world person)
                         (NpcPrompts.npcUser world (view world pages person) input actions rollText)
                         ct
 

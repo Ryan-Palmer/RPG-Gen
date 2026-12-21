@@ -309,11 +309,14 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
-/// What the addressed person's own answer refused (#253, docs/design/npc-agents.md §8): for someone in `Unwilling`,
+/// What the addressed person's own answer refused (#253, docs/design/npc-agents.md §8), on a page where no party roll
+/// was won: for someone in `Unwilling`,
 /// an item it holds handed to a party member or set at the party's feet, a promise from it or the payment of its own
 /// promise, its attitude raised, or Charmed on it. Its goods and its will are its own to give on that page.
 let private unwillingContradiction (denials: Denials) (world: World) (op: Op) =
-    let unwilling who = denials.Unwilling.Contains who
+    // A party roll won on the page outweighs the stance (a won Persuasion, Intimidation or Sleight of Hand): the dice
+    // decide, as in the other denials. Wide on purpose: a false refusal hurts play more than a missed cheat.
+    let unwilling who = not denials.Won && denials.Unwilling.Contains who
 
     let refused who (what: string) (opName: string) =
         Some $"{nameOf world who} refused on this page: {what}; leave the {opName} out"

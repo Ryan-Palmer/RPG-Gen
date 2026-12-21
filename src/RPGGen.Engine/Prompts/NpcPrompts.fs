@@ -81,8 +81,8 @@ let npcUser (world: World) (view: NpcView) (input: string) (actions: PlannedActi
     let wants =
         [ yield! Option.toList view.Agenda; yield! Option.toList view.Wants ]
         |> function
-            | [] -> "nothing beyond your daily life"
-            | aims -> String.Join("; ", aims)
+            | [] -> ""
+            | aims -> "\n\nWHAT YOU WANT:\n" + String.Join("; ", aims)
 
     let hides =
         view.Hides
@@ -110,10 +110,7 @@ let npcUser (world: World) (view: NpcView) (input: string) (actions: PlannedActi
     let deeds = actions |> List.map (fun action -> $"- {Slice.name world action.Actor}: {action.Intent}")
 
     $"""YOU ARE {person.Name}: {person.Concept}. {person.Description}
-Your attitude toward the party: {person.Attitude}. You carry: {carrying}. Your coin: {person.Gold} cp.
-
-WHAT YOU WANT:
-{wants}{hides}
+Your attitude toward the party: {person.Attitude}. You carry: {carrying}. Your coin: {person.Gold} cp.{wants}{hides}
 
 WHERE YOU ARE: {here.Name}. {here.Description}
 Also here:

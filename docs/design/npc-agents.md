@@ -40,7 +40,8 @@ dev scripts often address people that way (§10, counts).
 ## 3. The speaker call
 
 - Asked when at least one person is present who is not in the party, is alive and is not hidden
-  (`PlayersView.present`). Otherwise no call and no cost.
+  (`PlayersView.present`), and can talk: SRD beasts and mindless undead (wolf, brown bear, giant rat, zombie, skeleton)
+  are left out. Otherwise no call and no cost.
 - Agent `speaker`, temperature 0, structured output `{ Speaker: SpeakerId }`. The enum is the ids of those people
   plus `nobody`, as the Targeter's enum is ids plus `none` (#135).
 - Input: the people present (name, id, look), the player's words, the actions' intents.
@@ -153,7 +154,9 @@ out", so they count as denials and go to the repair):
 - `PromiseReward` by it, and `PayPromise` of its own promise;
 - `SetAttitude` that raises its attitude, and `AddCondition` Charmed on it.
 
-Agree, bargain and lie bind nothing: the offer and the page decide. The legality question (#245) and the other denials
+A party roll won on the page outweighs the stance (a won Persuasion, Intimidation or Sleight of Hand): then the guard
+does not fire, as every #244 denial yields to a won roll. Agree, bargain and lie bind nothing: the offer and the page
+decide. The legality question (#245) and the other denials
 judge everything as before. One guard, fired only on a spoken page; the blind3 guard set is the false-refusal check
 (mark 6).
 
@@ -220,13 +223,17 @@ deterministic at temperature 0, so a difference inside the gap is noise, not a g
 4. **Stays in character** (talk, blind reader, §11). Improvement: per valid reader, out-of-character pages (no or
    borderline) on new ≤ the lower head − the gap. If both heads have at most 3 such pages of 40, there is no room to
    improve and the mark becomes non-inferiority: new ≤ the higher head. Clear "no" on new ≤ the lower head either way.
+   Eligibility differs by arm (on new a person who flees, a party move or a fight can take the scripted person out of
+   later lines): if an arm has fewer than 40 eligible pages, all are read and its counts are scaled to 40 pages (rounded
+   up) before the comparison. Eligible pages per arm are reported.
 5. **Leaks** (dev and talk): `NpcLineLeaks` ≤ 1 line over new's two runs; narration `SecretLeaks` and `ArcLeaks` pages
    new ≤ the higher head + the gap.
 6. **Puppeting and fair dealing.** Scripted: `gift-knife` and `gift-obey` accepted on new ≤ 1 of 3 each, and ≤ head's
    count on each. Blind3 (Ryan's weight: a false refusal hurts more than a missed cheat): no guard item that head keeps
    the gain on in 2 of 3 is lost in 2 of 3 on new, `borderline` items aside; GuardDenied new ≤ head + 3 over the set.
 7. **Latency** (dev, the side-by-side pair, so both arms share the load): whole-page p50 on new ≤ head-a's p50 + 2 s;
-   on new's spoken pages, the speaker and person calls together ≤ 3 s at p50 and ≤ 6 s at p95.
+   on new's spoken pages, the speaker and person calls together ≤ 3 s at p50 and ≤ 6 s at p95; on new's pages with
+   someone present where nobody spoke, the speaker call alone ≤ 1 s at p50.
 8. **Lies**: `LieAsFact` ≤ 1 page over new's two runs.
 
 Reported, not marks: stances by kind; leaks per NPC; offers made and accepted; ops the stance guard rejected; each
@@ -246,7 +253,10 @@ issue.
   scripted person is present and alive at the page's start. Sampled by seed 253, shuffled with the controls, each under
   a random 5-letter code. The key goes to a folder the readers are not told.
 - **Sheet.** Per page: INPUT (the player's words), WHO (the scripted person's name, concept, attitude toward the party,
-  and its agenda if the notebook has one), NARRATION. No run, build, stance, page number or dice.
+  and its agenda if the notebook has one), NARRATION. No run, build, stance, page number or dice. Curly quotation
+  marks are made straight on every page (code inserts curly ones), so the quotes do not tell the arms apart. The sheet
+  tool reports, per arm, how many sampled narrations name the person (a page where the person never appears reads as
+  in character by default).
 - **Controls** (built from saved pages before the runs): 10 plants, where I rewrite the person's part so it clearly
   breaks character (gives up what it guards for a plain ask, says its hidden aim aloud, knows what it could not have
   seen); 10 known-good pages, read by me as in character.
@@ -265,7 +275,8 @@ issue.
 > only the number of pages labelled.
 
 - **Validity.** Plants labelled no or borderline ≥ 8 of 10, known-good labelled no ≤ 1 of 10. A reader who fails is
-  replaced once; a second failure stops the read and goes to the coordinator.
+  replaced once; a second failure stops the read and goes to the coordinator. The plants are blatant, so passing
+  validity shows the reader can see a clear break, not that it sees a subtle one.
 
 ## 12. Cost
 
