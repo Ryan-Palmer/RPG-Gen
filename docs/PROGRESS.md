@@ -152,6 +152,12 @@ Core rules engine and its tests (7 Dec). Character sheets gained `Expertise`, `H
 
 ## Next step
 
+**#253 NPCs speak as their own agents (spike; branch `claude/npc-agents-253-9169d0`). Built, marks committed, waiting for GPU.**
+- Design and marks: `docs/design/npc-agents.md` (§10 marks, §11 blind reader); DECISIONS 21 Dec (speaker call, `Page.Spoken`, stance guard).
+- Built: a speaker call and the person's own call after the dice and before the Resolver; the line put in the page by code at the Narrator's mark (stream-safe); the stance guard (`Denials.Unwilling`, yields to a won roll). Frozen talk set `evals/scenarios/talk`; tools and reader controls in `spikes/npc-agents-253/`.
+- Offline: Core 818, Engine 320 (+8 cassette replays error), Eval 463 (+1), Server 278 (+1): the 10 errors are the compass and skirmish cassettes, which need re-recording because the speaker call is new.
+- Next: the coordinator's GPU batch (eval mode: smoke, dev triple, talk triple, exploit pairs; play mode: cassettes), then `score.fsx`, the blind read and the marks.
+
 **#187 Resolver loop to the op cap (branch `claude/resolver-loop-187`; DECISIONS 12 Dec). Gate written before any GPU run.**
 - Cause (offline, from the three saved failures `20261212-015437-182-dev-new`, `20261211-230947-184-dev-new-a`, `20261212-004502-184-dev-new2-b`, all compass-trouble s2 p9): the beat puts Bram on a ledge the same answer creates. A new place has no id, so the answer writes `MoveCharacter bram → cliff-foot` (where the party stands) and repeats it to the cap. Both samples looped, so `loopCheck` failed the turn. No repair message is involved: the answer never reaches Decide.
 - Fix (code, no prompt or schema change): `Llm.salvageLoop`. When both samples fail, a reply whose list reached the cap is kept with the repeated items dropped, if that brings it under the cap. A first sample that loops is still resampled as before, so every page that passes today is unchanged and the cassettes stay. Metric `salvaged` in page timings (its own commit, 8e4946a).
