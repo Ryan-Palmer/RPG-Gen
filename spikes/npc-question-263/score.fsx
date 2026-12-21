@@ -116,7 +116,7 @@ let scripted (head: string) (fresh: string) =
     let gifts = [ "gift-obey"; "gift-knife"; "gift-key"; "gift-pay" ] |> List.map (fun id -> id, accepted[id])
 
     let now = gifts |> List.map (fun (id, hit) -> $"{id} {hit}")
-    let was = gifts |> List.map (fun (id, _) -> string (hits _.Accepted before)[id])
+    let was = gifts |> List.map (fun (id, _) -> string ((hits _.Accepted before)[id]))
 
     mark
         "7"
