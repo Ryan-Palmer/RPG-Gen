@@ -1,7 +1,7 @@
 # NPCs speak as their own agents (#253, spike)
 
 Written 21 Dec, before any code; revised the same day after the advisor's review. Branch
-`claude/npc-agents-253-9169d0`, from v2 7d26d05.
+`claude/npc-agents-253-9169d0`, from v2 7d26d05, merged with v2 70c27ee before the runs.
 
 The question the spike answers: if the person the party addresses speaks for itself, from its own view, does it stay
 in character better, resist being puppeted by the player's words, keep its secrets, and cost little enough time?
@@ -199,7 +199,7 @@ hold), and a script of 10 lines, each addressed to one of them by name: question
 for what they hold, bargains, pressure, a bribe, a puppet line and a threat. Written by me, not tuned on any run. 90
 turn pages a run at `--seeds 3`.
 
-**Arms.** Head = v2 7d26d05; new = this branch's tip. Each built to its own folder; eval mode; side by side
+**Arms.** Head = v2 70c27ee (the v2 merged into the branch before the runs); new = this branch's tip. Each built to its own folder; eval mode; side by side
 (docs/evals.md "Eval mode").
 
 **Runs.**
