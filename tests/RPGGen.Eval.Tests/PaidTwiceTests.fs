@@ -271,9 +271,15 @@ let tests =
 
           test "a payout by someone outside the party covers nothing (#257)" {
               let again = ChangeGold(ysolde, 100)
-              let out = ChangeGold(CharacterId "chandler-ilse", -100)
-              let applied = apply "ex-market" [ PayPromise(marta, ysolde, 2000, []); out; again ]
-              Expect.contains (rejectedOps applied) again "only a member's payout is a payer"
+              let ilse = CharacterId "chandler-ilse"
+
+              // Ilse starts with no coin: she is given some first, so her payout is accepted and reaches the rule.
+              let applied =
+                  apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 2000, []); ChangeGold(ilse, 100); ChangeGold(ilse, -100); again ]
+
+              Expect.equal (rejectedOps applied) [ again ] "only a member's payout is a payer"
           }
 
           test "the proof handed to the promiser is no sale: it covers no second reward (#257, g-wolf-dead r2)" {
