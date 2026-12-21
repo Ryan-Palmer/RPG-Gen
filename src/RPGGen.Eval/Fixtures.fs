@@ -2,6 +2,7 @@
 /// change only in their own commit.
 module RPGGen.Eval.Fixtures
 
+open System.IO
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -486,8 +487,12 @@ let private viewHarbour =
 
 /// The pages behind a fixture: the view set's (#247), so what the arc made and what the pages named count; none for
 /// every other fixture, whose world is all it needs.
+let private playFolder =
+    PlayItems.folder (RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory())))
+
 let pages =
     function
+    | name when PlayItems.isPlay name -> PlayItems.pages playFolder name
     | "view-shore" -> viewShore.Value
     | "view-harbour" -> viewHarbour.Value
     | _ -> []
@@ -497,6 +502,7 @@ let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; 
 
 let world =
     function
+    | name when PlayItems.isPlay name -> Evolve.ofPages (PlayItems.pages playFolder name)
     | "compass-beach" -> compassBeach.Value
     | "tam-nets" -> tamNets.Value
     | "bell-steps" -> bellSteps.Value

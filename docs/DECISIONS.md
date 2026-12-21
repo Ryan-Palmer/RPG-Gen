@@ -474,3 +474,5 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
   - **Failed:** the Narrator left out the `<<LINE>>` mark on 13.9% of spoken pages (dev 26.5%). On blind3, GuardDenied was 16 against 11 (limit 14), and six honest items were lost. The cause is the person's own call adding unprovoked reluctance (refusing or haggling over a reward it owes), not the stance guard, which fired once.
   - **Pages:** talk pages were longer (LengthOk 13 of 90).
   - **Consequence:** not patched, not merged, cassettes not re-recorded. Ryan decides on the park. A redesign would give the person its debts and agreements, and place the line without a Narrator mark.
+
+- 2026-12-21 — **#229 items from play.** `RPGGen.Eval harvest` writes self-contained candidates (item, pages before it, what happened) to the ignored `evals/runs/harvest/`; committing one to `evals/labelled/play/` is deliberate. The tune or confirm half is a hash of the player's words alone, so the same words are never in both and no later item moves one (docs/evals.md "Items from play").

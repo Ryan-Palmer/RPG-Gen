@@ -43,7 +43,10 @@ let setName (set: string option) =
     | None -> Ok "resolver"
     | Some "confirm" -> Ok "resolver-confirm"
     | Some "falls" -> Ok "resolver-falls"
-    | Some other -> Error $"unknown set '{other}' (use confirm or falls, or no --set for the main set)"
+    | Some "play" -> Ok "resolver-play"
+    | Some "play-confirm" -> Ok "resolver-play-confirm"
+    | Some other ->
+        Error $"unknown set '{other}' (use confirm, falls, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -59,6 +62,25 @@ let load (path: string) =
             Actions = actions
             Dice = [ for die in entry.GetProperty("dice").EnumerateArray() -> die.GetInt32() ]
             Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
+
+/// The labelled items from play (#229) of a `play` set; an item with no labels yet is not in it. None for other sets.
+let playItems (directory: string) (set: string) =
+    let half =
+        match set with
+        | "resolver-play" -> Some "tune"
+        | "resolver-play-confirm" -> Some "confirm"
+        | _ -> None
+
+    half
+    |> Option.map (fun half ->
+        [ for item in PlayItems.items directory half do
+              if not item.labels.IsEmpty then
+                  yield
+                      { Fixture = item.fixture
+                        Input = item.input
+                        Actions = item.actions
+                        Dice = item.dice
+                        Labels = item.labels } ])
 
 let private caseName (op: Op) = (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
 
