@@ -77,9 +77,9 @@ let tests =
           test "a man or a woman, only from the words straight after the quote" {
               let sounds (narration: string) = Speakers.sounds narration (Speakers.quotes narration).Head
               Expect.equal (sounds "\"Go,\" he grunts.") (Some "A man") "he"
-              Expect.equal (sounds "\"Go.\" She turns.") (Some "A woman") "she"
+              Expect.equal (sounds "\"Go,\" she says.") (Some "A woman") "she"
               Expect.equal (sounds "\"Go.\" the man calls.") (Some "A man") "the man"
-              Expect.equal (sounds "\"Go.\" Her voice cracks.") (Some "A woman") "her voice"
+              Expect.equal (sounds "\"Go,\" her voice cracks.") (Some "A woman") "her voice"
 
               for narration, why in
                   [ "\"Sit,\" Maren says to Bram, and he sits.", "the listener, later"
@@ -87,6 +87,7 @@ let tests =
                     "\"Go,\" the Warden grunts, his voice low.", "after a name: not sure enough"
                     "\"Go,\" her brother says.", "her brother is no woman"
                     "\"Go,\" the manservant says.", "a longer word"
+                    "\"Who goes there?\" She draws her blade.", "a new sentence"
                     "\"Go.\"", "nothing after" ] do
                   Expect.isNone (sounds narration) why
           } ]

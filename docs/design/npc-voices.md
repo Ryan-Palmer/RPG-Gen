@@ -89,7 +89,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
 - **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
-  and he sits` that is the listener, and a voice is made once. Otherwise the look alone decides. Never the name (no voice
+  and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
   is to sound like a real person), and never the concept (for arc-made people it is their secret role).
 - **One bounded try.** The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
   too short for its words, because a bad clip would be kept. When the server gives up, the design stops, so the

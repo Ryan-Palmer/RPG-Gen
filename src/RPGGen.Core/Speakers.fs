@@ -70,11 +70,12 @@ let verdict
     |> Option.filter (fun person -> not (List.contains person.Id party))
 
 /// What says straight after the quote whether the speaker is a man or a woman: `he`, `his voice`, `the man`. Nothing later
-/// in the sentence: in `Maren says to Bram, and he sits` that is the listener, and a voice is made once and kept.
+/// in the sentence: in `Maren says to Bram, and he sits` that is the listener, and a voice is made once and kept. Nor with
+/// a capital: `"Who goes there?" She drew her blade.` is a new sentence, perhaps about someone else.
 let private saysWhich =
     Regex(
         @"^\s*(?:(?<man>he|the\s+man|his\s+(?:voice|words|tone))|she|the\s+woman|her\s+(?:voice|words|tone))\b",
-        RegexOptions.Compiled ||| RegexOptions.IgnoreCase
+        RegexOptions.Compiled
     )
 
 /// "A man" or "A woman", when the words straight after the quote say which (`he muttered`): a look rarely does, and a
