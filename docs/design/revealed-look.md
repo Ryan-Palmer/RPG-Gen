@@ -402,3 +402,32 @@ arm, 50 looks, new and head (18be7d1c) in the same slot, eval mode. §6's old fi
 
 Settled for the reader before the run, since §7's count hung on them: a trade or title alone ("the Ferryman") does not give
 the sex; weathered skin and lines are lasting; flushed, weary, nervous, darting and twitching are passing.
+
+### Result (22 Dec, eval mode): marks 2 and 5 fail
+
+New build db2df033, head 18be7d1c, one after another in one slot, 115 looks. Runs `20261222-042513-258v2-gate-new`,
+`-042553-258v2-old5-new`, `-042608-258v2-gate-head`. Counted by a new reader (a Sonnet agent), both arms shuffled under
+plain ids.
+
+| Mark | New | Head | |
+|---|---|---|---|
+| 1 Momentary, gate | 0 of 50 | 50 of 50 | Met |
+| 1 Momentary, old five | 0 of 15 | (14 of 15, §7) | Met |
+| 2 Contradicts the page | 4 of 50 gate, 0 of 15 old five | 1 of 50 | **Fails**: the mark is at most 2 |
+| 2 Keeps the page's lasting features, gate | 43 of 44 (98%) | 32 of 44 (73%) | Met |
+| 3 Without hair or clothes | 0 of 65 | every one | Met |
+| 4 Failures | none; no look needed a second try | none | Met |
+| 5 Odd cases | 4 fail | 5 fail | **Fails**: the mark is none |
+| 6 Places and things | pinned by tests | | Met |
+
+**One fault, in two of the 25 names.** The four looks that fail mark 2 are the same four that fail mark 5: both looks of
+the Grey Fog and both of the-shattered-sentinel, which the arc cast as people and are not. The page shows a fog bank, and
+for the sentinel only a thudding and a scrape of metal. The writer gave each the look of a party member on the page: Bram's
+breastplate and shield, Hilde's braids and plate. The answer was a man or a woman, not a Creature, so `Kind` again was
+never used. Here the new build is worse than head, which wrote a mist and a shape in the dark: a portrait would show the
+wrong person, for good. Why it did so is not measured.
+
+Reported, not marked: the looks are much alike. Of the gate's 50, 38 have wool, 30 are sturdy and 30 have weathered skin,
+whether or not the page gives it.
+
+Not merged, and nothing was tuned on this result. This was the last round, so the choice is Ryan's. The gate is now seen.
