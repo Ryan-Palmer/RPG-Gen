@@ -412,8 +412,10 @@ let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
 /// The stat blocks a guard may have: those whose XP fits a moderate fight for this party. The strongest first.
 let guardBlocks (world: World) = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
 
-/// The most words a gap's noun may have.
+/// The most words, and the most letters in all, a gap's noun may have.
 let maxNoun = 3
+
+let maxNounLength = 30
 
 /// A noun for a gap: small letters, no article. None when it is not one.
 let private noun (text: string) =
@@ -430,7 +432,12 @@ let private noun (text: string) =
         bare
         |> List.forall (Seq.forall (fun letter -> System.Char.IsLetter letter || letter = '-' || letter = '\''))
 
-    if bare.IsEmpty || bare.Length > maxNoun || not letters then None else Some(String.concat " " bare)
+    let joined = String.concat " " bare
+
+    if bare.IsEmpty || bare.Length > maxNoun || joined.Length > maxNounLength || not letters then
+        None
+    else
+        Some joined
 
 /// The writer's choice as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
 let ofDraft
@@ -442,7 +449,8 @@ let ofDraft
     : Result<Beat list * CastEntry list, string list> =
     let named gap text =
         noun text
-        |> Result.requireSome $"{gap} '{text}' is not a plain noun of one to {maxNoun} words, with letters only"
+        |> Result.requireSome
+            $"{gap} '{text}' is not a plain noun of one to {maxNoun} words and at most {maxNounLength} letters, with letters only"
 
     validation {
         let! _ =

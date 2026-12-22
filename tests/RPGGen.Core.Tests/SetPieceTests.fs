@@ -739,6 +739,20 @@ let private shapeTests =
                           Expect.isLessThanOrEqual line.Length Notebook.maxLine $"{shape.Key}: a notebook line"
           }
 
+          test "with the longest nouns a hint still fits its notebook line" {
+              let long letter = String.replicate SetPieces.maxNounLength letter
+
+              let nouns: Shapes.Nouns =
+                  { Setting = long "s"
+                    Feature = long "f"
+                    Guard = long "g" }
+
+              for shape in Shapes.all do
+                  for part in (Shapes.dress shape nouns (CastKey "s2") "skeleton").Parts do
+                      for line in part.Hint.Lesson :: part.Hint.Clues do
+                          Expect.isLessThanOrEqual line.Length Notebook.maxLine $"{shape.Key}: {line}"
+          }
+
           test "every part has two sound ways or more, one that needs nothing from a pack and one that is no blow" {
               for shape in Shapes.all do
                   for part in shape.Parts do
@@ -796,7 +810,14 @@ let private shapeTests =
               refused "no such shape" "there is no shape nope" { choice with Shape = "nope" }
               refused "too strong" "stat block ogre" { choice with GuardBlock = "ogre" }
 
-              for bad in [ ""; "the"; "mill. The way is open"; "old mill by the sea"; "mill, wet"; "mill2" ] do
+              for bad in
+                  [ ""
+                    "the"
+                    "mill. The way is open"
+                    "old mill by the sea"
+                    "mill, wet"
+                    "mill2"
+                    String.replicate 31 "a" ] do
                   refused bad "Setting" { choice with Setting = bad }
 
               refused "one noun twice" "three different" { choice with Feature = "bell-ringer" }

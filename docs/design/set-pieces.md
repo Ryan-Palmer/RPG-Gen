@@ -587,11 +587,30 @@ build of 22 Dec, and no run D used them. All parties there are two people, so th
 The reader also found one unclear sentence in `draught` (a big fire "there"), which was fixed before any run. The guard's death needs no words in the notes: with no guard
 standing, the way opens as forced.
 
-**The group check on the two smoke runs,** by reading their saved rolls. On 15 played pages one bell was struck by one member while the other member's blow at the other
-bell failed. The failed act was not asked about then, so this takes its aim from the player's line. With the rule, all three solving scripts would have opened the way in
+**The group check on the two smoke runs,** by reading their saved rolls. On 16 played pages (counted by a
+script over the lines, rolls and questions) one bell was struck by one member while the other member's blow at the other bell failed. The failed act was not asked about then, so this takes its aim from the player's line. With the rule, all three solving scripts would have opened the way in
 both runs (pages 2, 2 and 4, then 2, 3 and 4), where one of six did, on page 6.
 
 **One known gap:** a member with two acts on a page (climb, then strike) meets a part when either comes off. In the second smoke run Ysolde climbed to the bell and then
 missed it, and the question said YES to the climb. The group check would have opened the way there, a page too early. One case of one story; to be counted in run P.
 
+**The Narrator is never shown the dice of a turn page** (only the Resolver's account and the facts), so a carried roll cannot be told as failed for that reason.
+
+**Before run F: the shapes do not fit the places of these stories.** The 24 stories' places for a set piece were read by hand, by the builder, against what the three shapes
+need (a flooded hall of worship, open country with a gap between cliffs, a long room or passage indoors). 4 stories have a place that plainly fits one (`foe-15`, `foe-22`,
+`foe-25`, `foe-29`). 11 have one that might (customs houses, underground stairs, a tavern). 9 have none: fish markets, ferry landings and alleys. The model must choose a
+shape all the same, so at best 15 of 24 (63%) can fit, and mark F2 (80%) would fail. The mark stands. The choice is the coordinator's: a "none of these" answer that leaves
+the act plain, more shapes for streets and waterfronts, or both.
+
 **What run P plays:** `run setpieces` (the choir) and `run shapes` (`evals/scenarios/shapes/`, two solving scripts and one bluffing script for each new shape).
+
+**GPU runs asked for** (eval mode, in this order, stopping at the first that fails):
+
+| Run | What | Length |
+|---|---|---|
+| Q | `setpieces --set thorns` and `--set draught`, 3 repeats: 1,776 calls | 8 min |
+| F | `setpieces fit 20261222-154046-286-b-new --take 24` | 3 min |
+| P | `run setpieces --seeds 3` (15 stories) and `run shapes --seeds 3` (18 stories) | 55 min |
+
+The lengths come from the blind run of section 11 and the second smoke run. Still owed after them: the `choir` recording (3 min, play mode), S (whole stories against head)
+and L (latency), whose lengths are to be worked out after P.
