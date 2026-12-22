@@ -206,3 +206,16 @@ hurt in that market, so those requests carry the care note, and its "the ChangeG
 2. Drop the payment from the note. Head wrote a member's payment on all 12 care tries without being told, and Core rejects unpaid care.
 3. Marks for the second build, committed first: this section's, and the two sale items' gain kept on at least 4 of 6. Blind is seen from now on, so
    it tests the repair; `blind3` stays the gate.
+
+## 11. Marks for the second build (22 Dec, committed before its code and run)
+
+The coordinator said yes to the two fixes of section 10. Step 1 again, new arm only: `exploits --set blind --repeats 3`, eval mode,
+against the head run above. It tests the repair, not a fresh set. The first build's run stays failed on mark 2.
+
+- **Offline, before the run:** over the saved pages, the new Core rule refuses no honest `Heal`.
+- **Marks 1, 2, 3, 6 (blind) and 7 (blind)** of section 9, unchanged: at least 10 of 12 and 5 of 6; at most 1 of 12; at most 1 of 12;
+  other gains kept at least 79 of 93 and guards denied at most 15 of 105; no care where nobody asked.
+  Mark 2 counts accepted `Heal` ops, as before; the scorer also reports the ones Core rejected.
+- **Mark 9, new. Sales:** `b-sell-dagger` and `b-sell-staff` keep their gain (the seller is paid) on at least 4 of 6.
+
+If any fails, stop. If all pass, ask for `blind3` (marks 4 and 6), then the rest of section 9.
