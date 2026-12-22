@@ -549,3 +549,40 @@ A story already saved keeps its kinds. `Who.Creature` stays in the look writer f
    the set is twice the size, and the fault that §8 found there has its own marks now.
 6. **Pinned by tests**: a Creature is made with its name as its look and is never asked for one; it binds, is at the opening and
    may own a front; the look requests for people, places and things are the same as before.
+
+### Result (22 Dec, eval mode): marks 1 to 4 pass, mark 5 misses by one look; parked
+
+New build 2ee5440c, head 55caf9fc, side by side. Runs `20261222-125506-258c-fresh-new`, `-130222-258c-openings-new`,
+`-130229-258c-people-new`; head `-125223-258c-fresh-head`, `-125920-258c-openings-head`. Two fresh readers (Sonnet agents): one
+labelled all 719 cast entries from name and role, the other scored the 96 looks.
+
+| Mark | New | Head | |
+|---|---|---|---|
+| 1 Beings in the fresh cases | 40 (at least 20) | | Met |
+| 2 Beings answered Creature | 49 of 52 (94%): beasts 10 of 10, mists 10 of 12, objects 15 of 15 | no such answer | Met |
+| 2 Beings answered Person | 1 (at most 2) | 20 of 44 | Met |
+| 2 Natural things answered Person | 0 of 16 | 0 of 12 | Met |
+| 3 People and groups answered Creature | 1 of 115 (0.9%, at most 2%) | | Met |
+| 4 Drafts not whole | 0 of 44 | 0 of 44 | Met |
+| 4 Calls a draft; beings a draft in the ordinary openings | 3.36; 1.0 | 3.50; 1.08 | Met |
+| 5 Momentary; contradicts the page | 0 of 96; 0 | | Met |
+| 5 Keeps the page's lasting features | 71 of 86 (83%, at least 80%) | | Met |
+| 5 One person without hair or clothes; second tries | 0; 2 | | Met |
+| 5 Odd cases | **3 of 96 (at most 2)** | | **Misses** |
+| 6 Pinned by tests | | | Met |
+
+**The miss.** Three looks, of two people both named Elowen, say "person" although the page says "his" or "her". It is the
+look writer's `Person` answer, which this round did not touch, not Creature. The three were checked against the page and
+are real, so the count stands.
+
+**Creature did what it was for.** The one being cast as a Person is a "spectral guardian" with a person's name. The one person
+cast as a Creature is "a tall, veiled figure seen moving between the trees". Also seen, not marked: 3 of the entries read as a
+place or a thing came out a Creature, and two people were given Mira's copper-red hair, green cloak or people where the page
+does not describe them.
+
+**Before the scored run**, on worlds the builder wrote (`creature-tune.json`), the first wording called a gang named The
+Wolves a Creature. The definition then said that the kind goes by what an entry is, never by its name; after that all 25 people
+and beings of six worlds were right, and the prompt was frozen.
+
+Parked, not merged. The compass and skirmish cassettes were not recorded again, so on this branch the 11 tests that replay
+them fail.
