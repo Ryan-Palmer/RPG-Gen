@@ -96,3 +96,26 @@ once. If a mark lands within 3 pages of its limit, I ask for a second run.
 
 The replay can be built: playing the saved orders of all 45 fight pages again gives the same dice and the same deaths
 (`rebuild.fsx`, no model), so the Narrator's request can be made again for all 80.
+
+## Results (22 Dec, one run of each arm, eval mode)
+
+| Mark | Head | New | Limit | |
+|---|---|---|---|---|
+| 1. Page tells it, outside a fight | 12 of 35 | 18 of 35 | at least 32 | **failed** |
+| 1. Page tells it, in a fight | 26 of 45 | 38 of 45 | at least 40 | **failed**, by 2 |
+| 2. Next page writes the dead as living | 33 of 73 | 4 of 73 | at most 7, and at most half of head's | passed |
+| 3. Nothing else moves | | cassettes replay; 599 of 599 quiet pages identical | | passed |
+
+No turn failed. The two readers agreed on 297 of 308 entries; a third read the other 11. The sentence in the beat stays: new is
+6 and 12 pages ahead of head, more than 3.
+
+**Second run.** The rule asks for one when a mark lands within 3 of its limit. Mark 2 (4 against 7) and the fight half of mark
+1 (38 against 40) both do. It cannot rescue mark 1, whose other half is 14 pages short. Not run.
+
+**Why mark 1 failed (looked at after scoring).** The Narrator had "Mira is dead." and "Mira dies" in all 80 requests. It
+writes a death as an image: "the light faded from her eyes", "plummeted into the void". The readers' rule counts those as NO.
+The caption under the picture does say "Mira is dead." on every one of these pages.
+
+**Moving the death save would not pass it either.** Of the 17 pages missed outside a fight, 10 are falls or other damage, which
+the move does not touch. If it mended all the other 7, that is 25 of 35. So the "next thing to put to Ryan" above is no longer
+worth its cost.
