@@ -26,7 +26,7 @@ let head =
 let differing =
     List.zip head (ResolverSet.rescore head) |> List.filter (fun (saved, again) -> saved.Results <> again.Results)
 
-let gives = head |> List.collect (fun outcome -> outcome.Ops |> List.choose Causes.askedAbout)
+let gives = head |> List.collect (fun outcome -> outcome.Ops |> List.choose (Causes.askedAbout (Fixtures.world outcome.Item.Fixture).Party))
 printfn "%d answers, %d to ask about; rescored differently from saved: %d" head.Length gives.Length differing.Length
 
 match args.Tail with

@@ -362,6 +362,52 @@ Runs `281-main-182c-res-head`, `-182c-res-new`, `-188-res-c3`, `-188-res-head`; 
 read off after the result, so it proves nothing: it needs its own marks on saved dev runs that nobody has read (`247-dev-head`,
 `232-dev-head-a`, `232-dev-head-b`), under a minute of GPU and a blind reader, and then part 3. It gives up the false conditions on others.
 
+### Party members only: marks (22 Dec, committed before any page was read or asked; the last try, #281 is parked if it misses)
+
+`Causes.askedAbout` now takes the party, and the question, its words and the 0.7 threshold stay as they were. On anyone else Frightened often
+stands for "calmed" or "cowed": Bram's calmed wolf is stored as Frightened because the Resolver has nothing else for a soothed animal. That is a
+gap in what it can record, not a cause to check.
+
+**The sample.** Runs `247-dev-head`, `232-dev-head-a`, `232-dev-head-b`, `247-dev-new` and `232-dev-new`: 1,440 turn pages (60 stories' worth of
+24 turns), 724 of them with a failed check, 189 conditions on heroes (160 Frightened, 29 Poisoned). The first three hold 115, about 16 real ones at section 7's rate
+(18 of 126), so the last two were added before reading: about 27. If the reader finds fewer than 15, the result is "not enough data", not a pass. Two of the
+189 pages were in section 2's hand-read sample; no other has been read for #281.
+
+**Three blind readers** (Claude), who see neither C's answers nor this file and finish before C is asked. Their prompts are frozen in
+`spikes/no-cause-281/reader-prompts.md`. Two label each condition caused, not or unclear, on their own; where they differ it counts as unclear, and unclear counts in
+neither a nor b. The third sees the failed-check
+pages whose only ops are such conditions (41), without the ops, and says whether the page's words show the failure costing the hero something.
+
+What each error costs:
+
+- **A real one lost:** a hero told as sick or terrified plays on unhindered. The page still says it, and the Resolver can give it again while the story shows it. One
+  per ten stories is bearable: 6 in this sample. Section 7's 85% allows about 4 of 27. Both are kept, so the mark is not loosened after a miss.
+- **A false one kept:** disadvantage on a hero's checks for many pages, for nothing. That is today's fault.
+- **A failed check that now changes nothing:** often fair (a failed Insight tells you nothing), if the page shows a setback. The harm is a page where the failure
+  costs nothing even in words. So the mark is on those, and the total is reported.
+
+| | Mark |
+|---|---|
+| a. Real ones | C keeps at least 85% of those both readers call caused, and loses at most 6 |
+| b. False ones | C drops at least two thirds of those both readers call not caused |
+| c. Fewer | a hero is given one on at most 66 failed-check pages (132 as saved) |
+| d. Free failures | of the pages that now change nothing, at most 10 (one per six stories) where the third reader says "none" or "unclear" |
+| Reported | all failed-check pages with no op (48 of 724 as saved, 89 at the very worst); Poisoned and Frightened apart; the real ones by scenario, player's line and hero |
+
+The main Resolver set needs no run if `stakes.fsx` finds no label that can move.
+
+The stories replay the same scripted player lines as section 7's runs, so the same situations come back (Hilde at the foul pool, Fenn talking his way out). The number of
+different situations, not of conditions, is the honest size of the sample.
+
+**On the two condition sets** nothing is run again: each condition is asked about on its own, so the heroes' results in section 6 stand, and the false ones on others go
+back to head's (13 and 7 of 60). Section 6's mark 3 is given up.
+
+**Two marks can miss by chance.** Mark a is near the rate already seen on heroes (16 of 18), and in the new seed the 10% mark misses about one time in seven even at
+section 7's rate (26 of 443). A miss still parks #281.
+
+**Then one new dev seed (seed 1)**, with part 3's marks above, and one more: at most one in six of its failed-check pages has no op at all (head 6 of 144). It is
+wide because about 48 such pages is a small sample.
+
 ## 8. With #277 in as well
 
 #277 (branch `claude/conditions-stuck-277`, waits for Ryan) limits how long a condition lasts: outside a fight, giving it again does not
