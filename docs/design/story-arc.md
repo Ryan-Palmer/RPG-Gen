@@ -762,152 +762,67 @@ type LinkRecord = { Link: Link; Holds: bool; KnownBy: Set<CharacterId>; Supposed
   half of head.
 - Reported: links per story by kind, `SetLink` and `EndLink` rejections on the first answer, slice length.
 
-## 15. Side quests (Ryan, 17 Dec; design settled 22 Dec, #227)
+## 15. Side quests (Ryan, 17 Dec)
 
-The arc's pacing applies to the main quest only. A side quest is a small standalone adventure in the same world: a job
-taken in the village, done, and paid for. This section replaces the sketch of 17 Dec. The changes from that sketch, with
-the reason for each, are in §15.7.
+The arc's pacing applies to the main quest only. A side quest can be a rich, fairly standalone adventure in the
+same world.
 
-### 15.1 Hooks
+- **Its own small arc, drafted when taken up.** A side quest is not written up front. It has the five room dungeon's
+  shape (§2): hook, obstacle (a guardian or a puzzle or talk), setback or twist, climax, reward. That makes five
+  beats in one act, with the same `Beat`, `Route` and `CastEntry` types and the same checks (three routes a beat). It
+  has no front and no throughline. When the party takes up a hook, one arc-writer call (calls 2 and 3 in one) drafts
+  it as `SideQuestDrafted`, tied to the `QuestId` of the quest that the page started. A side quest ends when its
+  climax beat is reached, or when the quest ends by any other way (`QuestEnded`).
+- **Where hooks come from** (Ryan, 17 Dec). A hook is one line with the place or person that holds it. It is only
+  words until the party takes it up; only then is it drafted into a side quest.
+  - **Hubs.** A place may be a hub: a notice board in the village, a tavern keeper's counter, a guild hall. A hub
+    holds 2 or 3 hooks that the party can browse; the Resolver's note lists them when the party is there and asks.
+    Whether a place is a hub is the arc writer's choice for its own places (an enum beside Safe or Dangerous), and
+    for a new place one narrow yes/no question, asked with the safe-place question and stored the same way
+    (`PlaceJudged` gains `hub: bool`). When a hub's hooks are taken or gone, the next act break seeds new ones.
+  - **People.** A non-player may hold a hook as part of who they are: a worry, a trade, a grudge. Where §14 links
+    exist, the hook may follow one (a grudge against someone they `Feels` Hostile toward). The note offers it when
+    the person is present, like a due cast entry.
+  - **Seeding.** The arc writer seeds hooks on hubs and people when it details each act (2 or 3 a hub, at most one a
+    person). The plotter may offer more, one at a time, as a scene. A hook reaches
+  the Resolver as one line in the note, offered like a due cast entry. The party takes it up when a page starts a
+  quest whose title matches the hook (code's word match, as for cast names); a near miss is the same known risk as
+  binding (§6).
+- **Givers and hand-ins** (Ryan, 17 Dec: take a job in the village, solve it, come back for the reward). A side arc
+  has `Giver: CastKey option` (who offered the hook) and `HandIn: CastKey option` (a person or place the party
+  returns to). With a hand-in, the reward beat needs the hand-in present: after the climax the quest waits for the
+  party to return, and the reward beat's "next turn" line comes when they stand before the hand-in. The return trip
+  is the party's choice: no push, no drift and no stall while the quest waits, and safe-place rules apply as
+  anywhere. Without a hand-in the reward comes at the climax's place, as before. Not every quest has either.
+- **Varied shapes, stakes tied to people.** Fetch quests get dull. The drafter picks a `Shape` from a closed list
+  (our names, after Gnome Stew's varied forms of the five room dungeon [13]): `Rescue`, `Hunt`, `Mystery`, `Heist`,
+  `Defence` (hold a place or person), `Escort`, `Feud` (settle a quarrel), `Race` (beat a rival to it), `Fetch`.
+  Code offers an enum without the shapes of the story's last 3 side quests, so shapes vary. Each side arc names its
+  `Stakes`: a cast person and what they lose if it fails (one line), so every side quest matters to someone in the
+  world, as BG3's do. Code checks that the person is in the cast.
+- **Which quest a page serves.** Code decides, after each turn page: the side quest whose open beat's cast or place
+  is present, else the main arc's aim beat when its cast or place is present, else the quest the last page served.
+  Only when both quests' cast are present does a narrow question choose, with the two quests as an enum. The answer
+  is stored on the plot step's line (`Serves: QuestId option`, None for the main quest).
+- **The main arc waits.** On a page that serves a side quest, the main fronts do not push, there is no push or
+  stall nudge for the main arc, and the page counts as neither main-arc drift nor a stall, as in a safe place (§7).
+  **Main fronts do not tick either**, unless the arc writer marked the front `TimeBound` (a new `bool` on `Front`: a
+  ritual on the new moon, a ship that sails at the week's end). A time-bound front keeps ticking, and the note tells
+  the plotter so, so the player feels the cost of the detour.
+- **Ties back lightly, never required.** A side quest may give the main arc a reward, an ally (a cast entry that may
+  join, the companions ticket), a clue (an extra route to a waiting main beat, added by the side quest's draft as an
+  `AddRoute` that Core checks), or carry a companion's personal quest (#224). Nothing in the main arc needs a side
+  quest: Core refuses a main beat whose only route comes from a side quest.
+- **Metrics per quest.** Thread counts (`ThreadsOpened`, `ThreadsClosed`) and idle-page counts (`LongestUnlinkedRun`,
+  stalls, stuck pages, drift) are counted for each quest over the pages that serve it. A side-quest page is scored by
+  the side quest's own threads, never as main-arc drift. Reported per story: side quests taken, finished and left,
+  pages each, and ties back used. The marks of §11 read main-quest pages, and are unchanged otherwise.
 
-A **hook** is a job someone or somewhere holds: a title and one line saying what is asked and when it is done. It is
-only words until the party takes it.
-
-- **Holder.** A place (a notice board, a tavern counter, a guild hall) or a person there, as part of who they are.
-- **A hub is a place judged safe** (§7). There is no second judgement. A village, an inn or a guild hall is safe, a
-  bandit camp is not, and that answer is already stored.
-- **Seeding.** Code says when (`SideQuests.toSeed`): the party stands in a safe place with an arc in play, no side quest
-  running, no hook still open there, and none seeded there in this act. One call then writes up to 3 hooks, each with
-  its holder from an enum (this place, or a person here who is alive, not hidden and not Hostile): at most 2 held by the
-  place and 1 by any person. So a hub is refilled once an act, and only when it is empty. The answer is recorded with its
-  place and page even when no hook is kept, or play would ask again on every page there.
-- **On offer.** The Resolver's note lists at most 3 hooks whose holder is with the party. None while a side quest runs,
-  in a fight, or when the book is closing. Hooks reach no players'-view prompt until a page tells them.
-
-### 15.2 Taking one up
-
-**Code knows by a narrow question after the page**, in the plot step, like the beat question: "Did the party agree to
-do this job?" YES or NO, both option orders, threshold 0.8, asked only for the hooks that were in that page's note. The
-first YES counts. Any failure changes nothing.
-
-It is not the title word match of the sketch, and not a Resolver op. The Resolver almost never uses a rare choice (0 of
-504 for `"new"`, #137), and its request stays byte-identical this way.
-
-On YES, `HookTaken` ties the hook to a quest: the one that the page started, if it started exactly one; otherwise code
-starts one from the hook's title and line (`QuestStarted`, in the plot step's events). The draft is a separate step. A
-draft that fails is asked for again after the next pages, 3 times in all, and after that the job is an ordinary quest.
-
-### 15.3 The side quest
-
-`SideQuestDrafted`, from one arc-writer call. Five beats, always in this order (the five room dungeon, §2):
-
-| Beat | What it is | Opens |
-|---|---|---|
-| Hook | The job is taken | It has happened: `HookTaken` |
-| Obstacle | A guardian, a puzzle or a talk | At once: the hook says where to go |
-| Setback | A twist or a cost | When the obstacle has happened |
-| Climax | The job is settled | When the setback has happened |
-| Reward | What it was worth | When the climax has happened |
-
-- **The next beat is the only one open**, and each beat's `Lead` says what the party learns that points to it. There are
-  no routes, clues or notebook secrets. Three routes exist so that a party can find a beat among several; here the beat
-  before leads to the next one. It also keeps side quests out of the notebook's two secret slots, which the main aim and
-  the plotter can already fill.
-- **When it happens** is as for the main arc (§7): its line is in the note once every bound person, place and thing it
-  needs is with the party, needed cast that is not in the world yet is offered by exact name, and the beat question
-  decides.
-- **`Shape`** is an enum: Rescue, Hunt, Mystery, Heist, Defence, Escort, Feud, Race, Fetch. The enum leaves out the
-  shapes of the last 3 side quests.
-- **`Stakes`**: a cast person and what they lose if the job fails.
-- **`HandIn`**: whom or where the party returns to, or nobody. It must be someone or somewhere the party has seen; being
-  in the world is not enough. The hook's holder is always in the quest's cast.
-- **A hunt's quarry** (a person its climax needs, but not the holder or the hand-in) may not be someone that a waiting
-  main beat needs.
-
-### 15.4 One at a time
-
-A side quest **runs** from its draft until its climax. At most one runs. While it runs:
-
-- no other hook is on offer;
-- the main front's clock neither waits nor ticks, a long rest included, and the stall nudge never picks it;
-- the page adds nothing to main drift, there is no main push, no main beat is brought to the party, and no drift
-  revision is made. A main beat that does happen on such a page breaks the drift run, as on any page. Whether a page
-  counts is read on the world before it, so a draft or an end made after the page never makes the count jump. The push
-  fires at a count of at least 16, once for a beat;
-- main clues, due cast and an open main beat stay on offer: walking into the main story is the party's choice.
-
-**The side quest's own pacing.** Only turn pages outside safe places count. After 12 without a side beat happening, a
-cast entry bound or the draft itself, the party has left it behind and it ends. Without this a job taken and ignored
-would freeze the main arc for the rest of the book. Nothing brings a side beat to the party: a push like the main arc's
-waits until a run shows the need.
-
-**The way back.** With a hand-in, the climax ends the running part (`SideQuestReturning`): the main arc moves again, and
-the reward waits, without any push or limit, until the party stands before the hand-in. A side quest that waits does not
-count as running, so the party can take another job on the way. Without a hand-in the reward beat is simply next.
-
-### 15.5 How it ends
-
-All by code (`SideQuestEnded` with one of these):
-
-| End | When |
-|---|---|
-| `Rewarded` | The reward beat happened |
-| `QuestOver` | The tied quest failed, or was completed with no hand-in to visit. Completed with a hand-in, before the climax or after it, the reward waits |
-| `Broken` | The reward can no longer happen: whom the party was to return to is dead, or only the reward is left and someone or something it needs is gone |
-| `LeftBehind` | 12 pages outside safe places with nothing (above) |
-
-The quest's status is read from the world, not from the last page, so a plot step that times out loses nothing. An act
-that ends in mid-quest changes nothing for the job, and the new act's front waits. Once the last act has ended, a side
-quest has no line, no due cast and no limit; it stays as it was when the book closes.
-
-**Other cast that dies ends nothing.** The usual way to win a hunt is to kill the beast in a fight, and a fight's pages
-are asked no beat question. So an obstacle or setback whose cast is gone counts as happened, and the next beat opens. At
-the climax code cannot tell a slain beast (done) from a slain captive (failed): the Resolver's `CompleteQuest` or
-`FailQuest` says so. Until it does, the climax is not due, and the 12-page limit still holds.
-
-The quest itself stays in the log as it was: a side quest that breaks or is left behind becomes an ordinary quest, which
-the Resolver may still finish or fail. Code never writes a quest's outcome, since that is told on a page and carries XP.
-
-### 15.6 State and contract
-
-`World` gains `Hooks` and `Sides`. Neither is stored: they are folded from new events, so every older log loads with
-both empty, and undo and fork need nothing. No existing event or type changes shape. A side quest has its own beat type
-and its own cast list (keys `s1k1`, never `k1`), so the main arc's rules, metrics and prompts do not see them. The code
-is `SideQuests.fs`; the main arc asks only `World.sideRunning`.
-
-### 15.7 What changed from the sketch of 17 Dec
-
-| Sketch | Now | Why |
-|---|---|---|
-| Each beat has three routes | None: each beat leads to the next | §15.3. It also makes the draft one call. In step 4 the main arc reached 7 beats in 6 stories of 24 pages, so a side quest that needs two clues a beat would outlast the act |
-| Hook taken when a quest's title matches | A narrow question | Word matching misses, and a miss is silent |
-| `hub: bool` on `PlaceJudged`, its own question | A hub is a safe place | One stored answer less, no change to a stored event |
-| Every page judged for which quest it serves, a question on ties, `Serves` stored | At most one runs, and it pauses the main arc | No model decision, no per-page state |
-| Several open at once | One runs; any number may wait for the way back | As above |
-
-Kept from the sketch: shapes, stakes, giver and hand-in, ties back never required. `TimeBound` waits for the ticket that
-can set it (§15.8).
-
-### 15.8 Not built yet (each lands apart, with its own frozen set or spike)
-
-Parts 1 and 2 are planned in `side-quests-in-play.md`, with marks and costs (22 Dec).
-
-1. **Hooks in play:** the seeding call, the note's lines, the taken question. Frozen set of pages for the question.
-2. **The draft in play:** the call, its schema (which leaves out the last 3 shapes: Core does not check that again), the
-   note's lines, due cast, the beat question for side beats. The draft comes last in the plot step, after the main push
-   and the revision trigger, since both are held back once it runs.
-   A spike as §11 step 1, then a story run. Two points it must settle:
-   - *The plotter.* `ArcPrompts.plotLines` still leans it toward the main aim; while a side quest runs it must lean toward
-     the side beat.
-   - *The reward.* With a hand-in it is paid on a page that completes no quest, so the legality question (#245) may ask
-     about the coin or the item and refuse it. The likely fix is an open promise, made at the taking and paid by
-     `PayPromise`, whose terms the draft or the hook names.
-3. **`TimeBound`** (a front that keeps moving during a side quest): nothing sets or reads it yet. A field in the spine's
-   schema would change every story's request, so it is a yes/no question asked when the first side quest of an act is
-   taken.
-4. **Ties back** (an extra route to a main beat, an ally, a companion's own quest) and **counts for each quest**: side
-   quests taken, finished and left, pages each. Taking side-quest pages out of the main stall and thread counts changes
-   metrics, so it is its own commit before any run it scores.
+**Status, 22 Dec.** Ryan keeps this sketch ("Keep my sketch"), and agrees the pay: 0, 5, 15 or 40 gp for each party level.
+#227 put a simpler Core in v2: beats without routes, one job at a time, a 12-page limit, a hub as any safe place. No story
+uses it. `side-quests-in-play.md` is the plan to bring it back to the sketch and into play. It also settles what the
+sketch leaves open: which quest's lines the note holds, and what happens to a forgotten job.
+The §15.1 to §15.8 that code comments cite are this file at `f1ff7af3`; the plan's slice 1 rewrites them.
 
 ## Sources
 

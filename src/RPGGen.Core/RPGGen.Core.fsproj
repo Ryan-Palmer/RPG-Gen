@@ -26,6 +26,7 @@
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
+    <Compile Include="PersonLook.fs" />
     <Compile Include="SetPieces.fs" />
     <Compile Include="SideQuests.fs" />
     <Compile Include="Links.fs" />
@@ -57,7 +58,9 @@
     <Compile Include="Completion.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
+    <Compile Include="PayerGear.fs" />
     <Compile Include="PartyMove.fs" />
+    <Compile Include="Pay.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />

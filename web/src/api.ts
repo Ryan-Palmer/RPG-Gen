@@ -379,7 +379,7 @@ export interface ArcAct {
 
 export interface ArcCast {
   Name: string;
-  Kind: "person" | "place" | "thing";
+  Kind: "person" | "creature" | "place" | "thing";
   Role: string;
   Wants?: string;
   Bound?: number;

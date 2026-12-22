@@ -1,0 +1,34 @@
+572 stories with an arc
+aim -> opened by its clues, every page         n  691, happened  460; by page 2   0%, 4  29%, 8  49%, 12  74%, 24  90%; median 9
+aim -> opened by its clues, not safe places    n  678, happened  404; by page 2   0%, 4  28%, 8  46%, 12  73%, 24  90%; median 9
+clue on offer -> first clue                    n  668, happened  594; by page 2  66%, 4  78%, 8  86%, 12  95%, 24  98%; median 2
+first clue -> second clue                      n  552, happened  457; by page 2  66%, 4  76%, 8  89%, 12  92%, 24  95%; median 1
+line in the note -> happened, all              n  341, happened  152; by page 2  22%, 4  33%, 8  49%, 12  56%, 24  71%; median 9
+  not brought                                  n  250, happened  109; by page 2  23%, 4  36%, 8  52%, 12  62%, 24  84%; median 8
+  not brought, all it needs is here            n  174, happened   74; by page 2  21%, 4  33%, 8  50%, 12  63%, 24 100%; median 9
+  not brought, a need not in the world         n  101, happened   35; by page 2  26%, 4  37%, 8  57%, 12  64%, 24  64%; median 8
+  brought                                      n  141, happened   43; by page 2  18%, 4  26%, 8  39%, 12  46%, 24  54%; median 20
+
+  0 to 12 words                                n    2, happened    1; by page 2   0%, 4  50%, 8  50%, 12  50%, 24  50%; median 3
+  13 to 16 words                               n   40, happened   19; by page 2  23%, 4  37%, 8  52%, 12  52%, 24  61%; median 8
+  17 to 20 words                               n  124, happened   48; by page 2  24%, 4  32%, 8  50%, 12  66%, 24 100%; median 8
+  21 to 99 words                               n   85, happened   41; by page 2  22%, 4  39%, 8  55%, 12  67%, 24  78%; median 6
+  one part (no comma, and, while)              n   12, happened    4; by page 2   8%, 4  17%, 8  33%, 12  50%, 24  50%; median 9
+  two parts or more                            n  239, happened  105; by page 2  24%, 4  37%, 8  53%, 12  63%, 24 100%; median 8
+  names a place                                n  172, happened   67; by page 2  21%, 4  32%, 8  48%, 12  54%, 24 100%; median 10
+  names no place                               n   81, happened   42; by page 2  27%, 4  45%, 8  61%, 12  77%, 24  77%; median 6
+  needs 0                                      n    1, happened    0; by page 2   0%, 4   0%, 8   0%, 12   0%, 24   0%; median over 40
+  needs 1                                      n  122, happened   55; by page 2  24%, 4  36%, 8  52%, 12  65%, 24 100%; median 8
+  needs 2                                      n  105, happened   47; by page 2  25%, 4  38%, 8  58%, 12  58%, 24  58%; median 6
+  needs 3                                      n   22, happened    7; by page 2  14%, 4  21%, 8  21%, 12  52%, 24 100%; median 9
+  a node                                       n  248, happened  109; by page 2  23%, 4  36%, 8  52%, 12  62%, 24  84%; median 8
+  a turning point                              n    2, happened    0; by page 2   0%, 4   0%, 8   0%, 12   0%, 24   0%; median over 40
+
+side quest paid, three beats with clues     : a quarter by page 53, half by page never; by page 24   1%, by 48  20%
+side quest paid, two beats with clues       : a quarter by page 42, half by page never; by page 24   4%, by 48  33%
+side quest paid, no clues at all            : a quarter by page 23, half by page 37; by page 24  28%, by 48  58%
+side quest paid, three, steps aside after 8 : a quarter by page 43, half by page 57; by page 24   1%, by 48  36%
+side quest paid, three, steps aside after 4 : a quarter by page 38, half by page 52; by page 24   2%, by 48  45%
+1 side beats happened: a quarter by page 12, half by page 20; by 24 63%, by 48 76%
+2 side beats happened: a quarter by page 30, half by page 46; by 24 15%, by 48 52%
+3 side beats happened: a quarter by page 51, half by page never; by 24 1%, by 48 22%

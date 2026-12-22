@@ -174,6 +174,22 @@ let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
         )
     | [] -> pages
 
+let private sideBeat key reached : Beat =
+    { Key = BeatKey key
+      Act = 0
+      What = "w"
+      Lead = "l"
+      Turn = false
+      Needs = [ CastKey "s1k1" ]
+      Routes =
+        [ { Text = "t"
+            Via = Some(CastKey "s1k1") }
+          { Text = "u"; Via = None } ]
+      Opened = None
+      Pushed = None
+      Reached = reached
+      Lost = None }
+
 let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
 
 [<Tests>]
@@ -453,12 +469,7 @@ let tests =
 
               Expect.isTrue (pushes idle) "sixteen idle pages push"
 
-              let sideBeat: SideBeat =
-                  { What = "w"
-                    Lead = "l"
-                    Needs = []
-                    Reached = None }
-
+              // Nothing of it is here: its cast is empty.
               let side: SideQuest =
                   { Key = SideKey "s1"
                     Hook = HookKey "h1"
@@ -467,24 +478,15 @@ let tests =
                     Stakes = { Who = CastKey "s1k1"; Loses = "x" }
                     HandIn = None
                     Cast = []
-                    Obstacle = sideBeat
-                    Setback = sideBeat
-                    Climax = sideBeat
-                    Reward = sideBeat
+                    Beats = [ sideBeat "s1b1" None ]
                     Drafted = 17
                     Stage = SideRunning }
 
-              let during = idle @ [ at 17 [ SideQuestDrafted side ]; at 18 [] ]
-              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter + 1) "page 18 adds nothing"
-              Expect.isFalse (pushes during) "not while it is in play"
+              let during = idle @ [ at 17 (SideQuests.drafted side 17); at 18 [] ]
+              Expect.isFalse (pushes during) "not while it is served"
 
-              // Page 16's push was held back: the count is past sixteen when the side quest is over.
-              let over =
-                  during
-                  @ [ { at 19 [] with
-                          Arced = Some [ SideQuestEnded(side.Key, LeftBehind, 19) ] }
-                      at 20 [] ]
-
+              // Page 16's push was held back: the count is past sixteen when the main story is served again.
+              let over = during @ [ at 19 [ QuestServed(None, 19) ]; at 20 [] ]
               Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
               Expect.isTrue (pushes over) "the push still comes"
 
@@ -502,12 +504,6 @@ let tests =
           }
 
           test "the side-quest events survive the log (#227)" {
-              let sideBeat reached : SideBeat =
-                  { What = "w"
-                    Lead = "l"
-                    Needs = [ CastKey "s1k1" ]
-                    Reached = reached }
-
               let key = SideKey "s1"
 
               let side handIn stage : SideQuest =
@@ -518,10 +514,7 @@ let tests =
                     Stakes = { Who = CastKey "s1k1"; Loses = "x" }
                     HandIn = handIn
                     Cast = []
-                    Obstacle = sideBeat (Some 3)
-                    Setback = sideBeat None
-                    Climax = sideBeat None
-                    Reward = sideBeat None
+                    Beats = [ sideBeat "s1b1" (Some 3); sideBeat "s1b2" None ]
                     Drafted = 2
                     Stage = stage }
 
@@ -541,8 +534,8 @@ let tests =
                     SideQuestDrafted(side None SideRunning)
                     SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
                     SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
-                    SideCastBound(key, CastKey "s1k1", Character person, 3)
-                    SideBeatReached(key, SideClimax, 4)
+                    QuestServed(Some key, 2)
+                    QuestServed(None, 3)
                     SideQuestReturning(key, 4)
                     SideQuestEnded(key, Rewarded, 5) ]
 
@@ -738,9 +731,9 @@ let tests =
 
 /// A fake look writer: every prompt is kept; the answer is `answer prompt`.
 let private lookWriter (prompts: ConcurrentQueue<string>) (answer: string -> Result<string, string>) : LookStep.Writer =
-    fun prompt _ ->
+    fun _ prompt _ ->
         prompts.Enqueue prompt
-        Task.FromResult(answer prompt |> Result.map (fun look -> ({ Look = look }: Schema.LookDraft)))
+        Task.FromResult(answer prompt)
 
 let private withLooks (writer: LookStep.Writer) (calls: PlotStep.Plotter) = { calls with Looks = Some writer }
 
@@ -832,18 +825,23 @@ let lookTests =
                               else
                                   entry) }
 
-              let fake = fakeWriter [ disguised ]
-              let prompts = ConcurrentQueue<string>()
+              // The request lists every people for everyone (#258), so the proof is that the secrets change nothing in it.
+              let asked (drafting: ArcDraft.Spine) =
+                  let prompts = ConcurrentQueue<string>()
 
-              let calls =
-                  plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+                  let calls =
+                      plotter (fun _ -> false) (fakeWriter [ drafting ])
+                      |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
 
-              let pages = namingPages calls (openingFrom disguised)
-              step calls pages |> ignore
-              Expect.isNonEmpty (List.ofSeq prompts) "asked"
+                  step calls (namingPages calls (openingFrom drafting)) |> ignore
+                  List.ofSeq prompts
+
+              let prompts = asked disguised
+              Expect.isNonEmpty prompts "asked"
+              Expect.equal prompts (asked spine) "the same requests, whatever the role and the wants"
 
               for prompt in prompts do
-                  for secret in [ "goblin"; "halfling"; "spy"; "elf"; "queen" ] do
+                  for secret in [ "spy"; "net-mender"; "queen" ] do
                       Expect.isFalse (prompt.Contains secret) $"never '{secret}'"
           }
 
@@ -872,6 +870,97 @@ let lookTests =
               let second = step working next
               let after = Evolve.ofPages (recordedWithLooks second next)
               Expect.equal (person after "Netta Crane").Visual look "written at the next step"
+          }
+
+          test "a creature's look is its name, and the look writer is never asked for it (#258)" {
+              let creatures =
+                  { spine with
+                      Cast =
+                          spine.Cast
+                          |> List.map (fun entry ->
+                              if entry.Name = "Netta Crane" then { entry with Kind = ArcDraft.Creature } else entry) }
+
+              let prompts = ConcurrentQueue<string>()
+
+              let calls =
+                  plotter (fun _ -> false) (fakeWriter [ creatures ])
+                  |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+
+              let pages = namingPages calls (openingFrom creatures)
+              let result = step calls pages
+              let netta = person (Evolve.ofPages (recordedWithLooks result pages)) "Netta Crane"
+              Expect.equal (netta.Visual, netta.Description) ("Netta Crane", "Netta Crane") "its name alone, once named"
+              Expect.isFalse (prompts |> Seq.exists _.Contains(": Netta Crane")) "never asked"
+              Expect.isNonEmpty prompts "the others are"
+          }
+
+          test "a person is asked for fields, a place and a thing for one look, as before (#258)" {
+              let fake = fakeWriter [ spine ]
+              let kinds = ConcurrentQueue<CastKind * string>()
+
+              let recording: LookStep.Writer =
+                  fun kind prompt _ ->
+                      kinds.Enqueue(kind, prompt)
+                      Task.FromResult(Ok "a gaunt figure")
+
+              let calls = plotter (fun _ -> false) fake |> withLooks recording
+              step calls (namingPages calls (openingPage ())) |> ignore
+
+              for kind, prompt in kinds do
+                  Expect.equal (prompt.Contains "- Who: ") (kind = CastPerson) "fields for a person only"
+                  Expect.equal (prompt.Contains "THE PERSON: ") (kind = CastPerson) "the kind is the entity's"
+
+              Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastPerson)) "a person asked"
+              Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastThing)) "a thing asked"
+
+              // Every choice the schema offers is written out in the request, not picked blind.
+              let personPrompt = kinds |> Seq.find (fun (kind, _) -> kind = CastPerson) |> snd
+
+              for choices in
+                  [ "one of Woman, Man, Girl, Boy, Person, Band, Creature."
+                    "one of Human, Dwarf, Elf, HalfElf, Halfling, Gnome, Orc, HalfOrc, Goblin, Hobgoblin, Kobold, Dragonborn, Tiefling, Goliath, Other."
+                    "one of Young, MiddleAged, Old."
+                    "one of Small, Slight, Tall, Sturdy, Stout, Average."
+                    "one of CloudedEyes, MissingEye, MissingEar, MissingHand, ScarredFace, CrookedNose, WeatheredSkin, Freckles, Tattoo, NoMark." ] do
+                  Expect.stringContains personPrompt choices "the whole list"
+
+              // Pinned: the looks of places and things were measured with this request and schema (§6, §7 mark 6).
+              let bible =
+                  { world.Bible with
+                      Genre = "Low fantasy."
+                      Tone = "Grim." }
+
+              for kind, heading, word in [ CastPlace, "PLACE", "place"; CastThing, "THING", "thing" ] do
+                  Expect.equal
+                      (LookPrompts.user
+                          bible
+                          { Kind = kind
+                            Name = "Gull Tower"
+                            Words = [ " Gull Tower leans. " ] })
+                      (String.concat
+                          "\n"
+                          [ "THE WORLD: Low fantasy.. Grim."
+                            ""
+                            $"THE {heading}: Gull Tower"
+                            ""
+                            "THE STORY'S WORDS ABOUT IT:"
+                            "- Gull Tower leans."
+                            ""
+                            $"WRITE NOW: Look: how the {word} looks, in one or two sentences." ])
+                      $"a {word}'s request"
+
+              Expect.equal
+                  Schema.look
+                  """{"type":"object","properties":{"Look":{"type":"string"}},"required":["Look"],"additionalProperties":false}"""
+                  "and its schema"
+
+              Expect.equal
+                  (System.Security.Cryptography.SHA256.HashData(
+                      System.Text.Encoding.UTF8.GetBytes LookPrompts.describer
+                   )
+                   |> System.Convert.ToHexString)
+                  "61A582941BE71674D217F2CEC388AE63234F978C73C1BE49E1DD0622B0DAA46F"
+                  "and its instructions (a hash: changing them needs a new measurement)"
           }
 
           test "looks alone are no notebook change: a step that only wrote looks leaves Notebook None (#243)" {
@@ -920,7 +1009,7 @@ let lookTests =
           test "a writer that does not answer within the looks' deadline is a refusal (#243)" {
               let fake = fakeWriter [ spine ]
               let pages = namingPages (plotter (fun _ -> false) fake) (openingPage ())
-              let never: LookStep.Writer = fun _ _ -> TaskCompletionSource<_>().Task
+              let never: LookStep.Writer = fun _ _ _ -> TaskCompletionSource<_>().Task
               use limit = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
               let looks = run (LookStep.write never pages limit.Token)
               Expect.isNonEmpty looks.Events "something recorded"

@@ -120,16 +120,17 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
-    // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
+    // Side quests (#227, docs/design/side-quests-in-play.md). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.
     | HooksSeeded of place: LocationId * page: int * hooks: Hook list
     /// The party took a job on: the quest it is.
     | HookTaken of hook: HookKey * quest: QuestId * page: int
     | SideQuestDrafted of SideQuest
-    | SideCastBound of side: SideKey * cast: CastKey * entity: EntityRef * page: int
-    | SideBeatReached of side: SideKey * part: SidePart * page: int
-    /// The job is settled, and only the way back to the hand-in is left: the main arc moves again.
+    /// The story this page served, when it is another than the page before's: a side quest, or None for the main arc.
+    /// A side quest's beats and cast move by the arc's own events (BeatOpened, CastBound and the like).
+    | QuestServed of side: SideKey option * page: int
+    /// The job is settled, and only the reward is left.
     | SideQuestReturning of side: SideKey * page: int
     | SideQuestEnded of side: SideKey * how: SideEnd * page: int
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.

@@ -160,8 +160,7 @@ let words (world: World) (event: Event) : string =
     | HooksSeeded _
     | HookTaken _
     | SideQuestDrafted _
-    | SideCastBound _
-    | SideBeatReached _
+    | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
     | ArcRevised _ -> "the DM looks over the arc"
@@ -471,6 +470,7 @@ let arc (world: World) : ArcScreen option =
               Kind =
                 match cast.Kind with
                 | CastPerson -> "person"
+                | CastCreature -> "creature"
                 | CastPlace -> "place"
                 | CastThing -> "thing"
               Role = cast.Role
