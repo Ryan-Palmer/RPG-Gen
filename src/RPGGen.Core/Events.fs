@@ -120,3 +120,7 @@ type Event =
     | AlarmRaised of beat: BeatKey * page: int
     /// The way is open.
     | SetPieceWon of beat: BeatKey * way: Puzzle.Way * page: int
+    // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
+    | FactionFounded of Faction
+    /// A link's record after a change, and why it changed.
+    | LinkChanged of record: LinkRecord * cause: LinkCause
