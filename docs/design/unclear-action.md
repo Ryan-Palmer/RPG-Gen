@@ -131,7 +131,7 @@ go through the other Interpreter and would not be questioned. Look at this again
 |---|---|
 | `evals/scenarios/combat` | Left as it is, for old builds. On a new build its "We keep fighting." lines play code's defaults, not the model's picks |
 | `evals/scenarios/combat-clear` | New: the same scripts with "We each strike at the nearest foe." in those places. Same file names, so the same dice |
-| `skirmishScript` and its cassette | One "We keep fighting." stays, to replay the question. The other three have the new line. The cassette must be recorded again (GPU); **until then the five skirmish tests fail** |
+| `skirmishScript` and its cassette | One "We keep fighting." stays, to replay the question. The other three have the new line. The cassette must be recorded again (GPU); **until then the five skirmish tests fail**. Checked 22 Dec: with the old script and the old recording, the four earlier tests pass on the new code |
 | Fight orders sets | No change: they call `interpretOrders` directly |
 | Page timings | New: `actcheck` (seconds) and `actnone` (1 when the words gave nobody an act) |
 
@@ -164,6 +164,10 @@ the DM then misses some lines, which play as before. If only 7 fails, the coordi
 **GPU: about 40 minutes, all in play mode** (estimated from 2 to 4 s an orders call): tuning 3 (two tries), blind 8,
 guard 5, `combat-clear` about 20, the skirmish recording 2. Head is not played beside it: the orders call is unchanged, and
 mark 6 needs no pair.
+
+Order: tune, freeze and commit the wording, then blind, guard, `combat-clear`, and the recording last, since the cassette
+is keyed on the prompt. Mark 6 is read from `"actnone":1` in the run's `pages.jsonl` files. The recording passes only if
+the model reads "We keep fighting." as giving nobody an act.
 
 **Checked without the GPU:** who is left out and the question's words (Core), the event, the pen and the answer (Server),
 the voice, the eval's sets and score, and the card, kept words and next page (Playwright).
