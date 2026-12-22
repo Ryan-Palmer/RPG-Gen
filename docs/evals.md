@@ -707,6 +707,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+- `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
+  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
