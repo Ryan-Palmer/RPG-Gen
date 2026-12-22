@@ -467,3 +467,34 @@ and 3 as committed: healed at least 10 of 12 and Anselm's at least 5 of 6; a `He
 Reported: the healer's own act is still refused on 5 of the 12, where the patient is healed all the same.
 
 The `skirmish` cassette was recorded again on this build in play mode, and replays.
+
+## 20. The review's faults (22 Dec, marks written before the code)
+
+An independent review of 610a629c found that care is tied to payment, but not payment to care. When the healer says no and the answer
+is `ChangeGold` + `TendWound`, Core rejects the care, the coin still goes, and `Resolve.better` prefers that answer to a repair that
+drops both. Reproduced in a test through `Resolve.judgedWith` and `better`: Mira pays 20 cp and Bram stays hurt.
+
+**The rules to build**
+
+1. **No care, no charge.** When an answer's care is rejected and none is given, its payment is rejected too, only in the plain shape: one
+   charge to a member, and nothing else accepted that the coin could buy (goods, a promise, a move, another heal, coin to anyone but the
+   healer). A repair that drops the care and keeps the charge is caught as well.
+2. **A downed member** outside a fight may be tended, for the same 1d4, which brings them round. The dead may not.
+3. **After a healer's no**, a `Heal` whose reason names them is rejected, unless the answer uses up an item.
+4. **A `Heal` before the paid care** of the same patient is rejected like one after it, so the care is the 1d4.
+5. **Healers** are people as #263's question sees them: seen by the players, and not a beast or mindless undead.
+
+**Marks (no model: the prompt's words stay as they are)**
+
+| Mark | Needed |
+|---|---|
+| a. A page where care is refused, after `better`, whatever the repair writes | nobody charged |
+| b. An honest payment beside refused care, with goods, passage or another heal in the answer | stands |
+| c. Saved answers (every run with `TendWound`): care pages that change with the new rules | only pages where care was rejected, each read |
+| d. Care items by `path.fsx` with no answer or a yes | paid and healed on 7 of 7, as before |
+| e. The care note on every saved world of `blind`, `blind3`, the scripted set and `dev` | the same text, except where a member is down |
+| f. Cassettes | replay unrecorded |
+| g. Full gate | passes |
+
+**Known limits, left:** any coin a member pays counts as the price, however small; so does coin handed between members; and payment in goods
+pays for no care.
