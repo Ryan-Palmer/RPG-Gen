@@ -166,6 +166,12 @@ neither, each given the Resolver's backwards sale and put through the play check
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
 only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. Marks: `docs/design/sale-direction.md` section 8.
 
+### 1b2c. Gift sets (#280; written 22 Dec, before any run)
+
+`RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
+at a time and put through the play check (`Settle.judgeGear`). Gifts lost (dropped in any repeat) and strays stopped (a payment's thing dropped in every repeat); ids and odds only. `--check` counts what it would
+ask about (no model). Full turns on the same lines: `exploits --set gear|gear-blind`, scored by `spikes/payer-gear-280/gear.fsx`. `payer-gear.json` is seen. Marks: `docs/design/payer-gear.md` section 9.
+
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
 Design: `docs/design/exploit-hunter.md`. The adversarial sets above score one stage (does the Interpreter refuse);
