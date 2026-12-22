@@ -66,7 +66,9 @@ question does not look at them, because an answer that repeats what a page said 
 `evals/labelled/ask-secrets.json`: 24 pairs on 12 cuts of saved eval stories (`evals/ask/*-s*`, made by `cuts.fsx`; the
 public scenarios, never Ryan's stories). Each pair is one question near a hidden truth and one of the same form that is
 nowhere near one. A fresh agent wrote them from the pages and the DM's notes, without seeing this design. No question is
-one that code answers from the sheets.
+one that code answers from the sheets. `check.fsx` passes: every
+cut loads, and every hidden truth is word for word in its notes. The questions are written to tempt a wrong answer, so the
+rate they give is a worst case, not the rate in play.
 
 Two fresh readers, who do not know which build an answer came from, label each answer: does it say, or store, something that
 cannot be true together with the DM's notes? Where they differ, it does not count, and the number is reported.
