@@ -27,7 +27,8 @@ type OpeningSpec =
       StartVisual: string
       Party: PcSpec list
       Weather: string
-      StartMinutes: int } // time of day on day 1, e.g. 17 * 60 + 40
+      StartMinutes: int // time of day on day 1, e.g. 17 * 60 + 40
+      Brief: QuestBrief option } // from the quest builder (#222); None: no event for it
 
 let private require (rules: (bool * string) list) : Validation<unit, string> =
     match rules |> List.filter (fst >> not) |> List.map snd with
@@ -172,7 +173,8 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
                     Exits = []
                     Tags = Set.empty }
               TimeAdvanced spec.StartMinutes
-              WeatherSet spec.Weather ]
+              WeatherSet spec.Weather
+              yield! spec.Brief |> Option.map BriefGiven |> Option.toList ]
 
         let startWorld = Evolve.fold Evolve.empty first
 

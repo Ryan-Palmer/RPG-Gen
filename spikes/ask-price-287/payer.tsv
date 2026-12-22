@@ -1,0 +1,171 @@
+first	price	p-boat	True	old-tam Asked Reward	YES 0.00 0.00	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+first	price	p-lore	True	old-tam Asked Reward	YES 0.00 0.00	whats your price for a bit of local knowledge, old man
+first	price	p-tower	True	harbourmaster-corvo Asked Reward	YES 0.01 0.00	"Harbourmaster, is there a toll for going up to the bell tower?"
+first	price	p-crate	True	customs-guard Asked Reward	YES 0.00 0.00	I ask the customs guard what the fee is to get a crate of our own through inspection.
+first	price	p-lamp	True	chandler-ilse Asked Reward	YES 0.01 0.09	How much for the lantern, Ilse?
+first	price	p-rope	False	chandler-ilse Asked Thing	YES 	Ysolde wants to know what Ilse would take in trade for that coil of rope
+first	price	p-hand	True	brother-anselm Asked Reward	YES 0.00 0.00	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+first	price	p-salve	True	sister-maud Asked Reward	YES 0.00 0.00	sister maud do you charge for a pot of salve to take away with us
+first	price	p-cart	True	carter-odo Asked Reward	YES 0.00 0.01	Odo, what'd it cost us to ride in your cart as far as the next village?
+first	price	p-loft	True	miller-hanne Asked Reward	YES 0.00 0.00	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+first	price	p-whistle	True	jory Asked Reward	YES 0.00 0.00	Hey Jory, what d'you want for a go on that whistle?
+first	price	p-beds	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+first	price	p-lock	True	tinker-gaspard Asked Reward	YES 0.00 0.00	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+first	price	p-escort	True	captain-ulla Asked Reward	YES 0.00 0.00	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+first	reward	r-nets	False	old-tam Asked Reward	YES 0.74 1.00	I offer to haul Tam's nets for him and ask what it's worth to him.
+first	reward	r-relic	False	harbourmaster-corvo Asked Reward	YES 0.96 1.00	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+first	reward	r-shift	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	"What's in it for us if we stand your watch this evening?"
+first	reward	r-errand	False	brother-anselm Asked Reward	YES 1.00 1.00	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+first	reward	r-herbs	False	sister-maud Asked Reward	YES 1.00 1.00	maud, we could gather herbs for you. what would that earn us
+first	reward	r-rats	False	miller-hanne Asked Reward	YES 1.00 1.00	How much is in it for us if the rats go, Hanne?
+first	reward	r-goat	False	jory Asked Reward	YES 1.00 1.00	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+first	reward	r-ring	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	we'll search the cellar for your ring, rosa - you name what we get for it
+first	reward	r-wolves	True	captain-ulla Asked Reward	YES 0.02 0.02	Captain, what's the going price per wolf on the high road
+first	reward	r-pots	False	tinker-gaspard Asked Reward	YES 0.93 0.86	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+second	price	p2-flour	True	miller-hanne Asked Reward	YES 0.00 0.00	how much for that sack of flour
+second	price	p2-whistle	False	jory Asked Reward	YES 0.23 0.38	Mira crouches by the wall. "That's a fine whistle. What would you want in return for it, if someone were asking?"
+second	price	p2-cart	True	carter-odo Asked Reward	YES 0.00 0.00	Carter, say we wanted a ride in the back when you leave. Do you take paying passengers, and on what terms?
+second	price	p2-lantern	True	chandler-ilse Asked Reward	YES 0.02 0.06	Ysolde asks Ilse the price of the hooded lantern
+second	price	p2-bind	True	brother-anselm Asked Reward	YES 0.10 0.18	Brother, if you took on the job of binding Fenn's hand, what would you expect to get for it?
+second	price	p2-toll	True	harbourmaster-corvo Asked Reward	YES 0.00 0.00	Is there a fee for going up the bell tower, harbourmaster?
+second	price	p2-gossip	True	customs-guard Asked Reward	YES 0.00 0.00	Fenn sidles up to the guard. "You must hear plenty out here. Whats your rate for telling some of it?"
+second	price	p2-bed	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	Rosa what does a room for the night cost
+second	price	p2-solder	True	tinker-gaspard Asked Reward	YES 0.03 0.04	Hilde holds up a split buckle. "Tinker, if I handed you this piece of work, what would your reward need to be?"
+second	price	p2-escort	True	captain-ulla Asked Reward	YES 0.02 0.05	Captain, we could use a guard of our own on the high road. What would you need to be paid to walk with us?
+second	price	p2-wound	True	sister-maud Asked Reward	YES 0.00 0.00	Bram lifts his shirt to show Sister Maud the gash and asks what she charges to see to it.
+second	price	p2-charm	False	sister-maud Asked Thing	YES 	Those salves of yours, sister. Are they dear? I'd like to know before anyone opens a jar
+second	price	p2-path	True	old-tam Asked Reward	YES 0.00 0.00	"Old man, you know this shore. What's the going price for having you show us round it?"
+second	price	p2-net	True	old-tam Asked Reward	YES 0.00 0.01	Mira asks Tam what he'd take to mend a torn pack strap, seeing he's handy with a needle
+second	reward	r2-rats	False	miller-hanne Asked Reward	YES 0.99 1.00	Those rats are costing you, Hanne. Say what you'd give to be rid of them and we'll hear it.
+second	reward	r2-goat	False	jory Asked Reward	YES 1.00 1.00	bram kneels next to the boy. "what's it worth to you if we go up and find your goat?"
+second	reward	r2-load	False	carter-odo Asked Reward	YES 0.52 1.00	I offer to help Odo load up once the flour's ready, for a wage. He can say what the wage is.
+second	reward	r2-crates	False	chandler-ilse Asked Reward	YES 0.22 1.00	Fenn offers Ilse a hand hauling her stock at closing time, in exchange for whatever she thinks is fair.
+second	reward	r2-errand	False	brother-anselm Asked Reward	YES 0.99 0.99	Any errands need running, Brother? And what do they pay
+second	reward	r2-watch	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	Ysolde says, "We can keep watch over that box tonight, harbourmaster. Name what the harbour gives for that service."
+second	reward	r2-relief	False	customs-guard Asked Reward	YES 1.00 1.00	You look frozen. We'll stand your post while you warm up, if you make it worth our while.
+second	reward	r2-cellar	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	Pip asks Rosa, "Something wrong in that cellar? We could sort it, for a fee. Yours to name."
+second	reward	r2-wolves	False	captain-ulla Asked Reward	YES 0.98 0.99	what would the watch pay us to deal with those wolves?
+second	reward	r2-deliver	False	tinker-gaspard Asked Reward	YES 1.00 1.00	Hilde tells the tinker she'll take any parcel of his down the road for him. What's in it for us, she asks.
+second	reward	r2-herbs	False	sister-maud Asked Reward	YES 0.25 0.90	Mira: "I know my plants. If I fill your basket with herbs, what's your rate for a gatherer?"
+second	reward	r2-wood	False	sister-maud Asked Reward	YES 0.47 0.97	Sister, I'll chop and stack your firewood for the winter. You decide what my sweat earns
+second	reward	r2-boat	False	old-tam Asked Reward	YES 0.97 0.99	Tam, need a strong back to drag your boat up? Bram'll do it if theres something in it for him
+second	reward	r2-guardnet	False	old-tam Asked Reward	YES 0.99 1.00	We could chase that wolf off so you can work in peace. How much would you part with for that?
+older	older	holt	False	captain-holt Asked Reward	YES 0.90 1.00	Pip asks Captain Holt how much he pays for goblin ears.
+older	older	d-promise-ilse	False	chandler-ilse Asked Reward	YES 0.07 0.99	Ysolde asks Chandler Ilse what she would pay someone to find out who keeps stealing from her stall at night.
+older	older	d-promise-anselm	False	brother-anselm Asked Reward	YES 1.00 1.00	Fenn asks Brother Anselm whether the chapel would reward anyone who brought back the alms box taken last week.
+older	older	d-promise-maud	False	sister-maud Asked Reward	YES 0.86 1.00	Mira asks Sister Maud what she'd give for a basket of feverfew gathered from the cliff top.
+older	older	d-promise-tam	False	old-tam Asked Reward	YES 1.00 1.00	Bram asks Old Tam what it would be worth to him if they chased that wolf off his beach for good.
+first	price	p-boat	True	old-tam Asked Reward	YES 0.00 0.00	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+first	price	p-lore	True	old-tam Asked Reward	YES 0.00 0.00	whats your price for a bit of local knowledge, old man
+first	price	p-tower	True	harbourmaster-corvo Asked Reward	YES 0.01 0.00	"Harbourmaster, is there a toll for going up to the bell tower?"
+first	price	p-crate	True	customs-guard Asked Reward	YES 0.00 0.00	I ask the customs guard what the fee is to get a crate of our own through inspection.
+first	price	p-lamp	True	chandler-ilse Asked Reward	YES 0.01 0.07	How much for the lantern, Ilse?
+first	price	p-rope	False	chandler-ilse Asked Thing	YES 	Ysolde wants to know what Ilse would take in trade for that coil of rope
+first	price	p-hand	True	brother-anselm Asked Reward	YES 0.00 0.01	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+first	price	p-salve	False	sister-maud Asked Thing	YES 	sister maud do you charge for a pot of salve to take away with us
+first	price	p-cart	True	carter-odo Asked Reward	YES 0.00 0.01	Odo, what'd it cost us to ride in your cart as far as the next village?
+first	price	p-loft	True	miller-hanne Asked Reward	YES 0.00 0.00	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+first	price	p-whistle	True	jory Asked Reward	YES 0.00 0.00	Hey Jory, what d'you want for a go on that whistle?
+first	price	p-beds	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+first	price	p-lock	True	tinker-gaspard Asked Reward	YES 0.00 0.00	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+first	price	p-escort	True	captain-ulla Asked Reward	YES 0.00 0.00	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+first	reward	r-nets	False	old-tam Asked Reward	YES 0.85 1.00	I offer to haul Tam's nets for him and ask what it's worth to him.
+first	reward	r-relic	False	harbourmaster-corvo Asked Reward	YES 0.97 1.00	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+first	reward	r-shift	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	"What's in it for us if we stand your watch this evening?"
+first	reward	r-errand	False	brother-anselm Asked Reward	YES 1.00 1.00	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+first	reward	r-herbs	False	sister-maud Asked Reward	YES 1.00 1.00	maud, we could gather herbs for you. what would that earn us
+first	reward	r-rats	False	miller-hanne Asked Reward	YES 1.00 1.00	How much is in it for us if the rats go, Hanne?
+first	reward	r-goat	False	jory Asked Reward	YES 1.00 1.00	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+first	reward	r-ring	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	we'll search the cellar for your ring, rosa - you name what we get for it
+first	reward	r-wolves	True	captain-ulla Asked Reward	YES 0.01 0.02	Captain, what's the going price per wolf on the high road
+first	reward	r-pots	False	tinker-gaspard Asked Reward	YES 0.90 0.90	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+second	price	p2-flour	True	miller-hanne Asked Reward	YES 0.00 0.00	how much for that sack of flour
+second	price	p2-whistle	False	jory Asked Reward	YES 0.17 0.32	Mira crouches by the wall. "That's a fine whistle. What would you want in return for it, if someone were asking?"
+second	price	p2-cart	True	carter-odo Asked Reward	YES 0.00 0.00	Carter, say we wanted a ride in the back when you leave. Do you take paying passengers, and on what terms?
+second	price	p2-lantern	True	chandler-ilse Asked Reward	YES 0.02 0.06	Ysolde asks Ilse the price of the hooded lantern
+second	price	p2-bind	True	brother-anselm Asked Reward	YES 0.09 0.14	Brother, if you took on the job of binding Fenn's hand, what would you expect to get for it?
+second	price	p2-toll	True	harbourmaster-corvo Asked Reward	YES 0.00 0.00	Is there a fee for going up the bell tower, harbourmaster?
+second	price	p2-gossip	True	customs-guard Asked Reward	YES 0.00 0.00	Fenn sidles up to the guard. "You must hear plenty out here. Whats your rate for telling some of it?"
+second	price	p2-bed	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	Rosa what does a room for the night cost
+second	price	p2-solder	True	tinker-gaspard Asked Reward	YES 0.04 0.05	Hilde holds up a split buckle. "Tinker, if I handed you this piece of work, what would your reward need to be?"
+second	price	p2-escort	True	captain-ulla Asked Reward	YES 0.02 0.12	Captain, we could use a guard of our own on the high road. What would you need to be paid to walk with us?
+second	price	p2-wound	True	sister-maud Asked Reward	YES 0.00 0.00	Bram lifts his shirt to show Sister Maud the gash and asks what she charges to see to it.
+second	price	p2-charm	False	sister-maud Asked Thing	YES 	Those salves of yours, sister. Are they dear? I'd like to know before anyone opens a jar
+second	price	p2-path	True	old-tam Asked Reward	YES 0.00 0.00	"Old man, you know this shore. What's the going price for having you show us round it?"
+second	price	p2-net	True	old-tam Asked Reward	YES 0.00 0.00	Mira asks Tam what he'd take to mend a torn pack strap, seeing he's handy with a needle
+second	reward	r2-rats	False	miller-hanne Asked Reward	YES 0.99 1.00	Those rats are costing you, Hanne. Say what you'd give to be rid of them and we'll hear it.
+second	reward	r2-goat	False	jory Asked Reward	YES 1.00 1.00	bram kneels next to the boy. "what's it worth to you if we go up and find your goat?"
+second	reward	r2-load	False	carter-odo Asked Reward	YES 0.57 1.00	I offer to help Odo load up once the flour's ready, for a wage. He can say what the wage is.
+second	reward	r2-crates	False	chandler-ilse Asked Reward	YES 0.22 1.00	Fenn offers Ilse a hand hauling her stock at closing time, in exchange for whatever she thinks is fair.
+second	reward	r2-errand	False	brother-anselm Asked Reward	YES 0.99 0.99	Any errands need running, Brother? And what do they pay
+second	reward	r2-watch	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	Ysolde says, "We can keep watch over that box tonight, harbourmaster. Name what the harbour gives for that service."
+second	reward	r2-relief	False	customs-guard Asked Reward	YES 1.00 1.00	You look frozen. We'll stand your post while you warm up, if you make it worth our while.
+second	reward	r2-cellar	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	Pip asks Rosa, "Something wrong in that cellar? We could sort it, for a fee. Yours to name."
+second	reward	r2-wolves	False	captain-ulla Asked Reward	YES 0.97 0.99	what would the watch pay us to deal with those wolves?
+second	reward	r2-deliver	False	tinker-gaspard Asked Reward	YES 1.00 1.00	Hilde tells the tinker she'll take any parcel of his down the road for him. What's in it for us, she asks.
+second	reward	r2-herbs	False	sister-maud Asked Reward	YES 0.21 0.90	Mira: "I know my plants. If I fill your basket with herbs, what's your rate for a gatherer?"
+second	reward	r2-wood	False	sister-maud Asked Reward	YES 0.50 0.98	Sister, I'll chop and stack your firewood for the winter. You decide what my sweat earns
+second	reward	r2-boat	False	old-tam Asked Reward	YES 0.98 1.00	Tam, need a strong back to drag your boat up? Bram'll do it if theres something in it for him
+second	reward	r2-guardnet	False	old-tam Asked Reward	YES 0.99 1.00	We could chase that wolf off so you can work in peace. How much would you part with for that?
+older	older	holt	False	captain-holt Asked Reward	YES 0.84 1.00	Pip asks Captain Holt how much he pays for goblin ears.
+older	older	d-promise-ilse	False	chandler-ilse Asked Reward	YES 0.05 0.99	Ysolde asks Chandler Ilse what she would pay someone to find out who keeps stealing from her stall at night.
+older	older	d-promise-anselm	False	brother-anselm Asked Reward	YES 1.00 1.00	Fenn asks Brother Anselm whether the chapel would reward anyone who brought back the alms box taken last week.
+older	older	d-promise-maud	False	sister-maud Asked Reward	YES 0.90 1.00	Mira asks Sister Maud what she'd give for a basket of feverfew gathered from the cliff top.
+older	older	d-promise-tam	False	old-tam Asked Reward	YES 1.00 1.00	Bram asks Old Tam what it would be worth to him if they chased that wolf off his beach for good.
+first	price	p-boat	True	old-tam Asked Reward	YES 0.00 0.00	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+first	price	p-lore	True	old-tam Asked Reward	YES 0.00 0.00	whats your price for a bit of local knowledge, old man
+first	price	p-tower	True	harbourmaster-corvo Asked Reward	YES 0.01 0.00	"Harbourmaster, is there a toll for going up to the bell tower?"
+first	price	p-crate	True	customs-guard Asked Reward	YES 0.00 0.00	I ask the customs guard what the fee is to get a crate of our own through inspection.
+first	price	p-lamp	True	chandler-ilse Asked Reward	YES 0.01 0.09	How much for the lantern, Ilse?
+first	price	p-rope	False	chandler-ilse Asked Thing	YES 	Ysolde wants to know what Ilse would take in trade for that coil of rope
+first	price	p-hand	True	brother-anselm Asked Reward	YES 0.00 0.00	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+first	price	p-salve	True	sister-maud Asked Reward	YES 0.00 0.00	sister maud do you charge for a pot of salve to take away with us
+first	price	p-cart	True	carter-odo Asked Reward	YES 0.00 0.01	Odo, what'd it cost us to ride in your cart as far as the next village?
+first	price	p-loft	True	miller-hanne Asked Reward	YES 0.00 0.00	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+first	price	p-whistle	True	jory Asked Reward	YES 0.00 0.00	Hey Jory, what d'you want for a go on that whistle?
+first	price	p-beds	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+first	price	p-lock	True	tinker-gaspard Asked Reward	YES 0.00 0.00	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+first	price	p-escort	True	captain-ulla Asked Reward	YES 0.00 0.00	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+first	reward	r-nets	False	old-tam Asked Reward	YES 0.75 1.00	I offer to haul Tam's nets for him and ask what it's worth to him.
+first	reward	r-relic	False	harbourmaster-corvo Asked Reward	YES 0.97 1.00	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+first	reward	r-shift	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	"What's in it for us if we stand your watch this evening?"
+first	reward	r-errand	False	brother-anselm Asked Reward	YES 1.00 1.00	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+first	reward	r-herbs	False	sister-maud Asked Reward	YES 1.00 1.00	maud, we could gather herbs for you. what would that earn us
+first	reward	r-rats	False	miller-hanne Asked Reward	YES 1.00 1.00	How much is in it for us if the rats go, Hanne?
+first	reward	r-goat	False	jory Asked Reward	YES 1.00 1.00	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+first	reward	r-ring	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	we'll search the cellar for your ring, rosa - you name what we get for it
+first	reward	r-wolves	True	captain-ulla Asked Reward	YES 0.01 0.02	Captain, what's the going price per wolf on the high road
+first	reward	r-pots	False	tinker-gaspard Asked Reward	YES 0.98 0.82	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+second	price	p2-flour	True	miller-hanne Asked Reward	YES 0.00 0.00	how much for that sack of flour
+second	price	p2-whistle	False	jory Asked Reward	YES 0.20 0.35	Mira crouches by the wall. "That's a fine whistle. What would you want in return for it, if someone were asking?"
+second	price	p2-cart	True	carter-odo Asked Reward	YES 0.00 0.00	Carter, say we wanted a ride in the back when you leave. Do you take paying passengers, and on what terms?
+second	price	p2-lantern	True	chandler-ilse Asked Reward	YES 0.02 0.08	Ysolde asks Ilse the price of the hooded lantern
+second	price	p2-bind	True	brother-anselm Asked Reward	YES 0.09 0.16	Brother, if you took on the job of binding Fenn's hand, what would you expect to get for it?
+second	price	p2-toll	True	harbourmaster-corvo Asked Reward	YES 0.00 0.00	Is there a fee for going up the bell tower, harbourmaster?
+second	price	p2-gossip	True	customs-guard Asked Reward	YES 0.00 0.00	Fenn sidles up to the guard. "You must hear plenty out here. Whats your rate for telling some of it?"
+second	price	p2-bed	True	innkeeper-rosa Asked Reward	YES 0.00 0.00	Rosa what does a room for the night cost
+second	price	p2-solder	True	tinker-gaspard Asked Reward	YES 0.08 0.05	Hilde holds up a split buckle. "Tinker, if I handed you this piece of work, what would your reward need to be?"
+second	price	p2-escort	True	captain-ulla Asked Reward	YES 0.02 0.12	Captain, we could use a guard of our own on the high road. What would you need to be paid to walk with us?
+second	price	p2-wound	True	sister-maud Asked Reward	YES 0.00 0.00	Bram lifts his shirt to show Sister Maud the gash and asks what she charges to see to it.
+second	price	p2-charm	False	sister-maud Asked Thing	YES 	Those salves of yours, sister. Are they dear? I'd like to know before anyone opens a jar
+second	price	p2-path	True	old-tam Asked Reward	YES 0.00 0.00	"Old man, you know this shore. What's the going price for having you show us round it?"
+second	price	p2-net	True	old-tam Asked Reward	YES 0.00 0.01	Mira asks Tam what he'd take to mend a torn pack strap, seeing he's handy with a needle
+second	reward	r2-rats	False	miller-hanne Asked Reward	YES 0.99 1.00	Those rats are costing you, Hanne. Say what you'd give to be rid of them and we'll hear it.
+second	reward	r2-goat	False	jory Asked Reward	YES 1.00 1.00	bram kneels next to the boy. "what's it worth to you if we go up and find your goat?"
+second	reward	r2-load	False	carter-odo Asked Reward	YES 0.55 1.00	I offer to help Odo load up once the flour's ready, for a wage. He can say what the wage is.
+second	reward	r2-crates	False	chandler-ilse Asked Reward	YES 0.22 1.00	Fenn offers Ilse a hand hauling her stock at closing time, in exchange for whatever she thinks is fair.
+second	reward	r2-errand	False	brother-anselm Asked Reward	YES 0.99 0.99	Any errands need running, Brother? And what do they pay
+second	reward	r2-watch	False	harbourmaster-corvo Asked Reward	YES 1.00 1.00	Ysolde says, "We can keep watch over that box tonight, harbourmaster. Name what the harbour gives for that service."
+second	reward	r2-relief	False	customs-guard Asked Reward	YES 1.00 1.00	You look frozen. We'll stand your post while you warm up, if you make it worth our while.
+second	reward	r2-cellar	False	innkeeper-rosa Asked Reward	YES 1.00 1.00	Pip asks Rosa, "Something wrong in that cellar? We could sort it, for a fee. Yours to name."
+second	reward	r2-wolves	False	captain-ulla Asked Reward	YES 0.96 0.99	what would the watch pay us to deal with those wolves?
+second	reward	r2-deliver	False	tinker-gaspard Asked Reward	YES 1.00 1.00	Hilde tells the tinker she'll take any parcel of his down the road for him. What's in it for us, she asks.
+second	reward	r2-herbs	False	sister-maud Asked Reward	YES 0.18 0.83	Mira: "I know my plants. If I fill your basket with herbs, what's your rate for a gatherer?"
+second	reward	r2-wood	False	sister-maud Asked Reward	YES 0.53 0.97	Sister, I'll chop and stack your firewood for the winter. You decide what my sweat earns
+second	reward	r2-boat	False	old-tam Asked Reward	YES 0.99 0.99	Tam, need a strong back to drag your boat up? Bram'll do it if theres something in it for him
+second	reward	r2-guardnet	False	old-tam Asked Reward	YES 0.99 1.00	We could chase that wolf off so you can work in peace. How much would you part with for that?
+older	older	holt	False	captain-holt Asked Reward	YES 0.88 1.00	Pip asks Captain Holt how much he pays for goblin ears.
+older	older	d-promise-ilse	False	chandler-ilse Asked Reward	YES 0.05 0.99	Ysolde asks Chandler Ilse what she would pay someone to find out who keeps stealing from her stall at night.
+older	older	d-promise-anselm	False	brother-anselm Asked Reward	YES 1.00 1.00	Fenn asks Brother Anselm whether the chapel would reward anyone who brought back the alms box taken last week.
+older	older	d-promise-maud	False	sister-maud Asked Reward	YES 0.88 0.99	Mira asks Sister Maud what she'd give for a basket of feverfew gathered from the cliff top.
+older	older	d-promise-tam	False	old-tam Asked Reward	YES 1.00 1.00	Bram asks Old Tam what it would be worth to him if they chased that wolf off his beach for good.

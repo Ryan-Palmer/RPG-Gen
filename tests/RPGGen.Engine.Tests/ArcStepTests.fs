@@ -106,7 +106,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun prompt _ ->
+            fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
           Routes =
@@ -238,6 +238,41 @@ let tests =
 
               let spinePrompt = fake.Asked |> Seq.head |> snd
               Expect.stringContains spinePrompt "the story starts at Cliff Foot" "the start is given"
+          }
+
+          test "a brief's people and places stay in the cast when nothing uses them (#222)" {
+              let asked: World =
+                  { world with
+                      Brief =
+                          Some
+                              { Premise = "The tides no longer go out."
+                                MainQuest = "Find the Tide Witch."
+                                People =
+                                  [ { Name = "Quill"
+                                      Nature = "a harbourmaster" } ]
+                                Places =
+                                  [ { Name = "Hollow Reef"
+                                      About = "a ring of black rock"
+                                      Safe = false } ]
+                                Scale = StoryScale.Full } }
+
+              let events, problem =
+                  Expect.wantOk
+                      (run (
+                          ArcStep.draft
+                              (fakeWriter [ spine ]).Writer
+                              asked
+                              []
+                              asked.PartyLocation
+                              0
+                              CancellationToken.None
+                      ))
+                      "drafted"
+
+              Expect.isNone problem "whole"
+              let names = (Evolve.fold asked events).Arc.Value.Cast |> List.map _.Name
+              Expect.containsAll names [ "Quill"; "Hollow Reef" ] "asked for"
+              Expect.isFalse (List.contains "Idle Extra" names) "the writer's own extra is still dropped"
           }
 
           test "a part that fails a check is redrafted once with the question named; a second failure is kept and noted" {

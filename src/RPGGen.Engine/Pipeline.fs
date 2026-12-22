@@ -80,8 +80,8 @@ type private Following =
         Picks: Sequel.Picks
         /// The words code writes above the storyteller's.
         Recall: string
-        /// The earlier books' tale, added to the world after the page is written.
-        Tale: Event list
+        /// Added to page 0 after it is written: the kind of threat picked, and the earlier books' tale.
+        Told: Event list
     }
 
 /// The opening page: the setup's events, then the story arc drafted by `writer` (#211 §6: before the opening,
@@ -214,7 +214,7 @@ let private openingFrom
 
         let page =
             { draft with
-                Events = events @ (following |> Option.map _.Tale |> Option.defaultValue [])
+                Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
                 Narration = above + narration
                 Timings =
                     Map
@@ -258,7 +258,7 @@ let sequelWith
         let following =
             { Picks = picks
               Recall = Sequel.recall sequel
-              Tale = sequel.Tale |> List.map LoreAdded }
+              Told = ThreatPicked picks.Threat :: List.map LoreAdded sequel.Tale }
 
         let held = ArcStep.holding picks sequel writer
         return! openingFrom (Some held) engine sequel.Setup (Some following) emit ct

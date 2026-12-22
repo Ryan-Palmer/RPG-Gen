@@ -316,6 +316,80 @@ let tests =
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
+          test "paid care is offered only with a hurt member and someone here to tend them (#250)" {
+              let schemaOf scene = Schema.forType<Resolution>(Schema.Ids.ofWorld scene)
+
+              let hurtMember (scene: World) =
+                  let mira = scene.Characters[CharacterId "mira"]
+
+                  { scene with
+                      Characters =
+                          scene.Characters.Add(
+                              mira.Id,
+                              { mira with
+                                  Hp =
+                                      { mira.Hp with
+                                          Current = mira.Hp.Max - 2 } }
+                          ) }
+
+              for name, scene in [ "nobody hurt", withTam false; "nobody to tend them", hurtMember world ] do
+                  Expect.isFalse ((schemaOf scene).Contains "TendWound") $"{name}: not in the schema"
+                  Expect.equal (Prompts.careNote scene) "" $"{name}: no note"
+
+              let scene = hurtMember (withTam false)
+
+              Expect.stringContains
+                  (schemaOf scene)
+                  """"healer":{"type":"string","enum":["old-tam"]}"""
+                  "only Old Tam may be the healer"
+
+              Expect.stringContains (Prompts.careNote scene) "Old Tam [old-tam]" "the note names him"
+          }
+
+          test "care refused costs nothing: neither the first answer nor its repair charges, though he walks off (#250)" {
+              let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Gold
+
+              let scene =
+                  let here = withTam false
+                  let bram = here.Characters[CharacterId "bram"]
+
+                  { here with
+                      Characters =
+                          here.Characters.Add(
+                              bram.Id,
+                              { bram with
+                                  Hp = { bram.Hp with Current = 3 } }
+                          ) }
+
+              let no: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Deed
+                        Open = true
+                        Named = true }
+                    Yes = false }
+
+              let context =
+                  { context () with
+                      Denials =
+                          Some
+                              { Denials.ofPage scene [] with
+                                  Answer = Some no } }
+
+              let pay = ChangeGold(mira, -20)
+              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
+              let leaves = MoveCharacter(tam, Place "ledge-cave")
+              let odds, _ = legalOdds 0.0
+              let first, repairContext, _, _ = judge odds scene context (answer (Care.once [ pay; tend; leaves ]))
+              Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
+
+              for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
+                  let repair = attempt repairContext scene false (answer ops)
+                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
+          }
+
           test "a yes to a purchase whose payment was rejected is asked about like any gift (#263)" {
               let mira = CharacterId "mira"
               let tam = CharacterId "old-tam"

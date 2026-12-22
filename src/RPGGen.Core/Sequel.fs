@@ -14,6 +14,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
 
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
+      yield! world.Scale |> Option.map ScaleKept |> Option.toList
       yield! world.Locations.Values |> Seq.map LocationCreated
       // In sheet order: each one made joins the end of the party.
       yield!
@@ -33,6 +34,15 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
       yield WeatherSet world.Weather ]
 
+/// Another book begun after the same one, by its page 0.
+type Begun =
+    {
+        /// The kind of threat code picked for it. None if it was begun before that was kept.
+        Threat: string option
+        /// Where it starts.
+        Place: string
+    }
+
 /// What a new book begins from.
 type Sequel =
     {
@@ -49,6 +59,8 @@ type Sequel =
         /// The finished book in short, a line of lore each. Page 0 adds them after its words are written, so the later
         /// pages know them and nothing that shapes the new story does (§9).
         Tale: string list
+        /// The other books already begun after this one: the new one is told apart from them too.
+        Others: Begun list
     }
 
     /// Page 0's events that make the world: `Evolve.fold Evolve.empty Setup` is `World`.
@@ -275,7 +287,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     not (unmet.Contains(Character promise.From))
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
-            Factions = world.Factions }
+            Factions = world.Factions
+            Scale = world.Scale }
 
     // Without the finished arc's secrets, and what was left out: a link with an end missing from the new world.
     let links =
@@ -325,7 +338,8 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 |> List.map (fun id ->
                     let who = finished.Characters[id]
                     who.Name, finished.Locations[who.Location].Name)
-              Tale = tale }
+              Tale = tale
+              Others = [] }
     }
 
 /// The heroes' own lines (Concept) as the player reworded them for the new book (Ryan, 22 Dec: a line the first book
@@ -342,6 +356,23 @@ let withLines (lines: (CharacterId * string) list) (sequel: Sequel) : Sequel =
         World = lines |> List.fold reword sequel.World }
 
 // ---------- What code picks before the model writes (§9) ----------
+
+/// The sequel, told apart from the books `openings` are page 0 of: those already begun after the same book. A player may
+/// begin another when one feels like the last book again (Ryan, 22 Dec).
+let besides (openings: Page list) (sequel: Sequel) : Sequel =
+    let begun (opening: Page) =
+        let world = Evolve.ofPages [ opening ]
+
+        { Threat =
+            opening.Events
+            |> List.tryPick (fun event ->
+                match event with
+                | ThreatPicked threat -> Some threat
+                | _ -> None)
+          Place = World.tryLocation world.PartyLocation world |> Option.map _.Name |> Option.defaultValue "" }
+
+    { sequel with
+        Others = openings |> List.map begun }
 
 /// The kinds of threat a story may have.
 let threats =
@@ -413,16 +444,20 @@ let private threadOf (sequel: Sequel) : Thread option =
 let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
 
 /// The new story's picks, by its seed. `old`: the finished book's kinds of threat, none of them picked again, nor one
-/// alike.
+/// alike, nor that of another book begun after the same one while any other kind is left.
 let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
     let old =
         old
         @ (alike |> List.filter (fun kinds -> old |> List.exists kinds.Contains) |> List.collect Set.toList)
 
+    let others = sequel.Others |> List.choose _.Threat
+
     let kinds =
-        match threats |> List.except old with
-        | [] -> threats
-        | kinds -> kinds
+        [ threats |> List.except old |> List.except others
+          threats |> List.except old
+          threats |> List.except others ]
+        |> List.tryFind (List.isEmpty >> not)
+        |> Option.defaultValue threats
 
     let count = uint64 kinds.Length
 
@@ -438,7 +473,7 @@ let private tellingWords (name: string) =
     StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
 
 /// Where the new story starts, of the places offered: one with words, that shares none in its name with anybody or any
-/// place of the earlier books nor has a stock name. Which one, by the seed.
+/// place of the earlier books nor has a stock name; nor in the name of a place another book after the same one starts at. Which one, by the seed.
 let choosePlace
     (seed: uint64)
     (sequel: Sequel)
@@ -448,7 +483,8 @@ let choosePlace
 
     let heard =
         [ yield! world.Locations.Values |> Seq.map _.Name
-          yield! world.Characters.Values |> Seq.map _.Name ]
+          yield! world.Characters.Values |> Seq.map _.Name
+          yield! sequel.Others |> List.map _.Place ]
         |> List.map tellingWords
         |> Set.unionMany
         |> Set.union stockWords

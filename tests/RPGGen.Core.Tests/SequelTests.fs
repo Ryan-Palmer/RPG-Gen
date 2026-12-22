@@ -148,6 +148,32 @@ let tests =
                       let lost = Set.filter kept unmet - secret - worn - Set.singleton (Location next.PartyLocation)
                       Expect.isEmpty lost "a kept secret is still one")
 
+          test "the length asked for goes on from book to book, and nothing else of the brief (#222)" {
+              let brief: QuestBrief =
+                  { Premise = "A cold coast."
+                    MainQuest = "Find the lost bell."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let next = sequelOf (closedBook [ BriefGiven brief ] "" [])
+
+              let after =
+                  match closedBook [] "" [] with
+                  | first :: rest -> sequelOf ({ first with Events = next.Setup } :: rest)
+                  | [] -> failtest "no pages"
+
+              for sequel in [ next; after ] do
+                  let opened = Evolve.fold Evolve.empty sequel.Setup
+                  Expect.equal opened sequel.World "through the log"
+                  Expect.equal (StoryArc.nodesOf opened) 5 "as long"
+                  Expect.isNone opened.Brief "not what was asked for"
+
+              Expect.isFalse
+                  ((sequelOf (closedBook [] "" [])).Setup |> List.exists _.IsScaleKept)
+                  "no length asked for: the events are as before"
+          }
+
           test "no book follows an open one, nor one whose party is dead" {
               let opened = [ { blank with Events = setupEvents } ]
               Expect.isError (Sequel.ofBook "Mill Ford" opened) "open"
@@ -281,6 +307,41 @@ let tests =
                   let picked = [ for seed in 0UL .. 29UL -> (Sequel.pick seed [ old ] sequel).Threat ] |> Set.ofList
 
                   Expect.equal picked (Set.ofList (List.except [ curse; rite ] Sequel.threats)) old
+          }
+
+          test
+              "another book after the same one has none of the others' threats while any is left, and no place like theirs" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let old = [ Sequel.threats[0] ]
+
+              let opening (place: string) (threat: string) =
+                  let start: ArcDraft.NewPlace =
+                      { Name = place
+                        Description = "a town"
+                        Visual = "a town" }
+
+                  { blank with
+                      Events = (Sequel.startingAt start sequel).Setup @ [ ThreatPicked threat ] }
+
+              // One more each time, as a player who is never content would begin them.
+              let picked =
+                  ([], [ 1..11 ])
+                  ||> List.fold (fun begun _ ->
+                      let next = Sequel.pick 7UL old (Sequel.besides begun sequel)
+                      begun @ [ opening "Glasswater" next.Threat ])
+                  |> fun begun -> (Sequel.besides begun sequel).Others |> List.choose _.Threat
+
+              Expect.equal (Set.ofList picked) (Set.ofList (List.except old Sequel.threats)) "every kind once"
+
+              let others = Sequel.besides [ opening "Glasswater" Sequel.threats[5] ] sequel
+
+              let offer: ArcDraft.NewPlace =
+                  { Name = "Glasswater"
+                    Description = "a town"
+                    Visual = "a town" }
+
+              Expect.isOk (Sequel.choosePlace 0UL sequel [ offer ]) "free"
+              Expect.isError (Sequel.choosePlace 0UL others [ offer ]) "taken"
           }
 
           test "one thing comes back: an owed promise first, else a quest, else someone known, never a secret or a foe" {

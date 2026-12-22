@@ -163,14 +163,19 @@ module StoryArc =
     /// Acts in a story.
     let actCount = 3
 
-    /// Node beats in a detailed act.
-    let nodes = 3
+    /// Node beats in a detailed act, by the scale the player asked for (#222). None asked for: as `Full`.
+    let nodesOf (world: World) =
+        match world.Scale with
+        | Some StoryScale.Short -> 2
+        | None
+        | Some StoryScale.Full -> 3
+        | Some StoryScale.Campaign -> 5
 
     /// Routes each beat needs.
     let routes = 3
 
-    /// Node beats reached before the turning point is in reach.
-    let nodesForTurn = 2
+    /// Node beats reached before the turning point is in reach: all but one, so any one may be missed.
+    let nodesForTurn (world: World) = nodesOf world - 1
 
     /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
     /// revision is due; twice this and the aim comes to the party (§7, the push).
@@ -257,8 +262,8 @@ module StoryArc =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
     /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
-    let turnInReach (number: int) (arc: Arc) =
-        reachedNodes number arc >= nodesForTurn || turnOf number arc |> Option.exists _.Opened.IsSome
+    let turnInReach (world: World) (number: int) (arc: Arc) =
+        reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
 
     /// The party stands in a place judged safe.
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
@@ -280,7 +285,7 @@ module StoryArc =
         |> Option.bind (fun arc ->
             current arc
             |> Option.bind (fun act ->
-                if turnInReach act.Number arc then
+                if turnInReach world act.Number arc then
                     turnOf act.Number arc |> Option.filter waiting
                 else
                     beatsOf act.Number arc
@@ -590,6 +595,37 @@ module StoryArc =
 
         drafts |> List.fold folder ([], [])
 
+    /// The brief's people and places (#222) as cast drafts, so the model never has to copy them.
+    let private askedCast (world: World) : ArcDraft.Cast list =
+        match world.Brief with
+        | None -> []
+        | Some brief ->
+            (brief.People
+             |> List.filter (fun person -> not (partyMember world person.Name))
+             |> List.map (fun person ->
+                 { Name = person.Name
+                   Kind = ArcDraft.Person
+                   Role = person.Nature
+                   Wants = ""
+                   Safety = ArcDraft.Dangerous }))
+            @ (brief.Places
+               |> List.map (fun place ->
+                   { Name = place.Name
+                     Kind = ArcDraft.Place
+                     Role = place.About
+                     Wants = ""
+                     Safety = if place.Safe then ArcDraft.Safe else ArcDraft.Dangerous }))
+
+    /// The player asked for this cast entry (#222): it stays in the cast even while nothing uses it.
+    let askedFor (world: World) (entry: CastEntry) =
+        askedCast world |> List.exists (fun draft -> sameName draft.Name entry.Name)
+
+    /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
+    let askedLook (world: World) (name: string) : string option =
+        world.Brief
+        |> Option.bind (fun brief -> brief.People |> List.tryFind (fun person -> sameName person.Name name))
+        |> Option.map _.Nature.TrimEnd('.')
+
     let keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
 
@@ -627,7 +663,7 @@ module StoryArc =
                   MayJoin = false })
             |> Option.toList
 
-        let drafted, castProblems = castOf "k" world page startEntry spine.Cast
+        let drafted, castProblems = castOf "k" world page startEntry (askedCast world @ spine.Cast)
         let cast = startEntry @ drafted
 
         let acts, actProblems =
@@ -752,6 +788,7 @@ module StoryArc =
         : Result<Beat list * CastEntry list, string list> =
         let added, castProblems = castOf "k" world page arc.Cast detail.Cast
         let cast = arc.Cast @ added
+        let nodes = nodesOf world
         let drafts = detail.Beats |> List.truncate nodes
 
         let beats, beatProblems =

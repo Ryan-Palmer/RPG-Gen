@@ -265,15 +265,68 @@ let tests =
           }
 
           test "a sequel is titled by its number" {
-              Expect.equal (Store.sequelTitle (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
-
-              let second = Some { Story = "a"; Book = 2 }
-              Expect.equal (Store.sequelTitle (header "b" "Mill Ford, book 2" second)) (3, "Mill Ford, book 3") "third"
+              Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 
               Expect.equal
-                  (Store.sequelTitle (header "b" "Mill Ford, book 2, another telling" second))
+                  (Store.sequelTitle 1 (header "a" "Mill Ford" None))
+                  (2, "Mill Ford, book 2, tale 2")
+                  "another after the same book"
+
+              let second = Some { Story = "a"; Book = 2 }
+
+              Expect.equal
+                  (Store.sequelTitle 0 (header "b" "Mill Ford, book 2" second))
+                  (3, "Mill Ford, book 3")
+                  "third"
+
+              Expect.equal
+                  (Store.sequelTitle 0 (header "b" "Mill Ford, book 2, another telling" second))
                   (3, "Mill Ford, book 3, another telling")
                   "after a fork"
+          }
+
+          testTask "a second sequel of the same book has another threat, and does not start where the first did" {
+              let carried = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+              let! (first: Page), (_: (string * string) list), (_: string) = open' (sequelBy carried)
+
+              let threat (page: Page) =
+                  page.Events
+                  |> List.pick (fun event ->
+                      match event with
+                      | ThreatPicked threat -> Some threat
+                      | _ -> None)
+
+              let startOf (page: Page) =
+                  let world = Evolve.ofPages [ page ]
+                  world.Locations[world.PartyLocation].Name
+
+              // The same seed and the same places offered: only the first sequel makes the difference.
+              let! (second: Page), (asked: (string * string) list), (_: string) =
+                  open' (sequelBy (Sequel.besides [ first ] carried))
+
+              Expect.notEqual (threat second) (threat first) "another threat"
+              Expect.stringContains (planned asked |> List.head |> snd) $"The threat is {threat second}." "asked for"
+              Expect.notEqual (startOf second) (startOf first) "another place"
+          }
+
+          test "the books begun after a story are found by their first pages, a fork not counted" {
+              withStories (fun stories ->
+                  let after = Some { Story = "closed"; Book = 2 }
+                  let parent = Some { Story = "one"; Page = 0 }
+
+                  for next in
+                      [ header "closed" "Mill Ford" None
+                        header "one" "Mill Ford, book 2" after
+                        { header "fork" "Mill Ford, book 2, another telling" after with
+                            Parent = parent }
+                        header "empty" "Mill Ford, book 2, tale 2" after ] do
+                      Expect.isOk (Store.create stories next) "created"
+
+                  for id in [ "closed"; "one"; "fork" ] do
+                      Expect.isOk (Store.append stories id book[0]) "page 0"
+
+                  Expect.equal (Store.sequels stories "closed").Length 1 "one book, with a page"
+                  Expect.isEmpty (Store.sequels stories "one") "none after it")
           }
 
           test "a header from before sequels still loads, and only a closed book may be followed" {

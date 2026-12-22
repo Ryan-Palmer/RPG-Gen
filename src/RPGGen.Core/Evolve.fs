@@ -30,6 +30,8 @@ let empty: World =
       Arc = None
       Judged = Map.empty
       Promises = []
+      Brief = None
+      Scale = None
       Hooks = []
       Seeded = Map.empty
       Serving = None
@@ -482,8 +484,14 @@ let evolve (world: World) (event: Event) : World =
                     { side with
                         Cast = side.Cast |> List.map (fun entry -> if entry.Key = key then bound entry else entry) }) }
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
+    | BriefGiven brief ->
+        { world with
+            Brief = Some brief
+            Scale = Some brief.Scale }
+    | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
-    | SecretsCarried _ -> world
+    | SecretsCarried _
+    | ThreatPicked _ -> world
     | HooksSeeded(place, page, hooks) ->
         { world with
             Hooks = world.Hooks @ hooks

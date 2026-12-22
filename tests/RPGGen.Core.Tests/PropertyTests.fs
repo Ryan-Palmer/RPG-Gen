@@ -94,6 +94,12 @@ let genOp (current: World) : Gen<Op> =
               (pick [ Fire; Cold ])
           Gen.map2 (fun character feet -> Fall(character, feet, "fell")) anyCharacter (pick [ -10; 5; 10; 30; 250 ])
           Gen.map2 (fun character size -> Heal(character, "potion", size)) anyCharacter (pick [ Light; Greater; Full ])
+          Gen.map4
+              (fun healer patient payer price -> TendWound(HealerId(Id.character healer), patient, payer, price))
+              anyCharacter
+              anyCharacter
+              anyCharacter
+              (pick [ -5; 0; 10; 20; 1_000_000 ])
           Gen.map3
               (fun character condition duration -> AddCondition(character, condition, duration))
               anyCharacter

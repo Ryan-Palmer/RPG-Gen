@@ -222,6 +222,16 @@ is appended as it is scored. **Head runs (18 Dec, 2caebe2):** `20261218-202344-2
 ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 6 items**
 (`docs/design/exploit-hunter.md` section 4).
 
+### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
+
+`evals/briefs/dev.json` (seen; may be tuned on), `blind.json` (seen since 22 Dec), `blind2.json` (an independent author's; the gate) and `typed.json`
+(finished briefs for the sample worlds, for the arc); labels in `evals/briefs/labelling-guide.md`, the marks in
+`docs/design/quest-builder.md` section 6. Run: `RPGGen.Eval briefs [--set blind|blind2] --repeats 3 --label <name>` (each answer
+read, each talk's brief written: marks 1 to 6) and `briefs --arcs --repeats 3 --label <name>` (marks 7 to 9). Outcomes
+are appended as they are made; `summary.json` has the marks and the misses. Items with a `Gap` or a
+`FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
+control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`).
+
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
 `evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page
