@@ -4,20 +4,11 @@
 /// orders) asks which it is, only when an answer has that shape, and a clear SELL turns the coin round.
 module RPGGen.Core.Sales
 
-open System
-open System.Text.RegularExpressions
-
 /// A thing a member holds, handed to someone outside the party.
 type Sale =
     { Item: Item
       Seller: Character
       Buyer: Character }
-
-/// The words name the thing, by its name's last word ("his old quarterstaff", "the pelt").
-let private names (input: string) (item: Item) =
-    item.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-    |> Array.tryLast
-    |> Option.exists (fun noun -> Regex.IsMatch(input, $@"\b{Regex.Escape noun}(?:s|es)?\b", RegexOptions.IgnoreCase))
 
 let private holderOf (world: World) (target: string) =
     Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
@@ -42,7 +33,11 @@ let asked (world: World) (input: string) (ops: Op list) : Sale option =
 
         match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
         | Some item, Some seller, Some buyer when
-            seller.Id = payer && buyer.Id = payee && inParty seller && not (inParty buyer) && names input item
+            seller.Id = payer
+            && buyer.Id = payee
+            && inParty seller
+            && not (inParty buyer)
+            && Cues.namesThing input item
             ->
             Some
                 { Item = item
