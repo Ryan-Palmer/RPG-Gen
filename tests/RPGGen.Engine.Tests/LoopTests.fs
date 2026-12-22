@@ -4,8 +4,13 @@
 module RPGGen.Engine.Tests.LoopTests
 
 open System
+open System.Collections.Concurrent
 open System.IO
+open System.Net
+open System.Net.Http
+open System.Text
 open System.Threading
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -24,6 +29,41 @@ let private distinctOps (count: int) =
         |> String.concat ", "
 
     $$"""{"Ops": [{{ops}}]}"""
+
+/// A server whose every answer is `content`, cut off at the token cap; it keeps the request bodies.
+type private CutOff(content: string) =
+    inherit HttpMessageHandler()
+    let requests = ConcurrentQueue<string>()
+    member _.Requests = List.ofSeq requests
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | sent -> sent.ReadAsStringAsync ct
+
+            requests.Enqueue body
+
+            let completion =
+                Json.serialize
+                    {| id = "cut"
+                       ``object`` = "chat.completion"
+                       created = 0
+                       model = Llm.defaults.Model
+                       choices =
+                        [ {| index = 0
+                             finish_reason = "length"
+                             message =
+                              {| role = "assistant"
+                                 content = content |} |} ] |}
+
+            return
+                new HttpResponseMessage(
+                    HttpStatusCode.OK,
+                    Content = new StringContent(completion, Encoding.UTF8, "application/json")
+                )
+        }
 
 [<Tests>]
 let tests =
@@ -109,4 +149,29 @@ let tests =
 
               Expect.isError result "a loop with no repeats fails the call"
               Expect.isFalse call.Salvaged "nothing salvaged"
+          }
+
+          testTask "a cut-off chronicle answer is asked for once, capped, and code writes the entry (#292)" {
+              let server = new CutOff("""{"ThesePages": "The party went north and""")
+              // The engine as play builds it, so the chronicler's own settings are what is tested.
+              let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+              let pages =
+                  [ for number in 0 .. TablePrompts.chronicleEvery ->
+                        { IllustrateTests.pageOf number [] None with
+                            Summary = $"Page {number}." } ]
+
+              let! written =
+                  TableCalls.chronicleEntry (TableCalls.chronicle engine) "Title" pages CancellationToken.None
+
+              match written with
+              | Some(Ok(entry, Some reason)) ->
+                  Expect.stringContains entry.WholeStory $"Page {TablePrompts.chronicleEvery}." "the page summaries"
+                  Expect.stringContains reason "could not be read" "why the answer was not kept"
+              | other -> failtest $"expected the entry code writes, got {other}"
+
+              let request = Expect.wantSome (List.tryExactlyOne server.Requests) "one call, no second"
+              Expect.stringContains request "\"max_completion_tokens\":800" "the chronicler's cap"
+              Expect.equal engine.Resolver.MaxTokens 3000 "the others keep theirs"
+              Expect.isTrue engine.Resolver.AsksAgain "and still ask again"
           } ]
