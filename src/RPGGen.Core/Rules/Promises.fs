@@ -55,10 +55,10 @@ let sharesOf (ops: Op list) (accepted: (int * Op * World) list) =
             | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some(index, who, cp)
             | _ -> None)
 
-    let paysOut =
-        accepted
-        |> List.exists (fun (_, op, world) ->
-            match op with
+    // Any payout the answer writes, accepted or not: one refused for want of coin can succeed once a share comes first.
+    let paysOut (world: World) =
+        ops
+        |> List.exists (function
             | ChangeGold(who, cp) -> cp < 0 && inParty world who
             | _ -> false)
 
@@ -69,15 +69,15 @@ let sharesOf (ops: Op list) (accepted: (int * Op * World) list) =
             | PayPromise(id, _, cp, []) ->
                 world.Promises
                 |> List.tryFind (fun promise -> promise.Id = id)
-                |> Option.map (fun promise -> index, id, cp, promise.From)
+                |> Option.map (fun promise -> index, id, cp, promise.From, world)
             | _ -> None)
 
     match payment with
-    | Some(position, id, cp, promiser) when
+    | Some(position, id, cp, promiser, world) when
         (ops |> List.filter _.IsPayPromise).Length = 1
         && List.sumBy (fun (_, _, share) -> share) ups = cp
         && (ups |> List.distinctBy (fun (_, who, _) -> who)).Length > 1
-        && not paysOut
+        && not (paysOut world)
         && not (accepted |> List.exists (fun (_, op, world) -> sells world [ promiser ] op))
         ->
         let parts = ups |> List.map (fun (_, who, share) -> PayPromise(id, who, share, []))

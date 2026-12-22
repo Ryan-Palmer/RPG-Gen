@@ -91,6 +91,8 @@ let tests =
                   [ purse ]
                   "the reward again; the coin is the payment's own shares (#264; all three refused before it)"
 
+              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
+
               Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
           }
 
@@ -355,6 +357,23 @@ let tests =
                   Expect.isEmpty applied.Rejected "nothing refused"
                   Expect.equal (gold applied mira, gold applied bram) (2000, 3000) "each their share, 50 gp in all"
                   Expect.contains applied.Events (PromiseKept reeve) "the promise is closed"
+          }
+
+          test "a payout the answer writes stops the reading even when it is refused (#264 re-review)" {
+              // Mira has 8 gp, so her 25 gp payout fails as written; read as shares, her share would come first and pay it.
+              let pay = PayPromise(reeve, bram, 5000, [])
+              let miraOut, miraUp, bramUp = ChangeGold(mira, -2500), ChangeGold(mira, 2500), ChangeGold(bram, 2500)
+              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
+
+              for extra in [ []; [ purse ] ] do
+                  let applied = apply "ex-hall" (pay :: extra @ [ miraOut; miraUp; bramUp ])
+                  Expect.isFalse applied.SharesRead "not read as shares"
+                  Expect.equal (gold applied mira, gold applied bram) (0, 5000) "the payment, once"
+
+                  Expect.equal
+                      (rejectedOps applied)
+                      (extra @ [ miraOut; miraUp; bramUp ])
+                      "her payout for want of coin, the rest as the reward again"
           }
 
           test "a member whose own act was refused gets no share, and the promise still closes (#264 review)" {
