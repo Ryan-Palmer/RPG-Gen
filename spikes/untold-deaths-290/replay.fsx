@@ -221,7 +221,7 @@ match part with
                     File.AppendAllText(Path.Combine(output, "next.jsonl"), Json.serialize line + "\n")
                 | _ -> ()
 
-                printfn $"{DateTime.Now:HH:mm:ss} {name}"
+                printfn "%s %s" (DateTime.Now.ToString "HH:mm:ss") name
         }
 
     work.GetAwaiter().GetResult()
