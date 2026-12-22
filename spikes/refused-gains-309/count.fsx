@@ -3,8 +3,8 @@
 //
 // kept      the gain is still among the kept answer's refused ops
 // dropped   the first answer's gain was refused, and the kept repair left it out
-// Left out, and counted: a page where the kept answer gave the same kind of gain anyway (`Same` below): a duplicate of a
-// payment, or a repair that put it right.
+// Which gains are lost is the app's own rule, `LostGains.ofPage`. Counted apart: pages where the party gained it anyway,
+// and promises refused only for their own shape.
 //
 // Prints counts only. Writes the pages, with their words, to the folder named (ignored by git: stories are private).
 // Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/refused-gains-309/count.fsx <out folder> <folder of runs or stories> [...]
@@ -91,112 +91,56 @@ let stories (run: string) (file: string) =
                 Evolve.empty
             |> fst)
 
-type Gain =
-    | Coin of cp: int
-    | Thing of name: string
-    | Promised of what: string
-    | Paid of what: string
-
-let kindOf gain =
-    match gain with
-    | Coin _ -> "coin"
-    | Thing _ -> "item"
-    | Promised _ -> "promise"
-    | Paid _ -> "promise paid"
-
-/// What `op` would have given the party, in `world` (the page's start) and `after` (its end: things made on it have ids there).
-let gainOf (world: World) (after: World) (op: Op) =
-    let party who = List.contains who world.Party
-    let nameOf item = after.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
-    let holder (Destination target) = Denials.holderOf after Set.empty target
-    let who id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
-
-    match op with
-    | ChangeGold(who, cp) when cp > 0 && party who -> Some(Coin cp)
-    | CreateItem spec when holder spec.Destination |> Option.exists party -> Some(Thing spec.Name)
-    | TransferItem(item, toward) when
-        holder toward |> Option.exists party
-        && not (Denials.holderOf world Set.empty (Id.item item) |> Option.exists party)
-        ->
-        Some(Thing(nameOf item))
-    | PromiseReward(from, cp, item, reason) ->
-        let what = item |> Option.map nameOf |> Option.defaultValue $"{float cp / 100.0} gp"
-        Some(Promised $"{who from} promises the party {what} ({reason})")
-    | PayPromise(promise, receiver, cp, items) ->
-        let things = items |> List.map nameOf |> String.concat ", "
-        Some(Paid $"{who receiver} is paid {float cp / 100.0} gp {things}")
-    | _ -> None
-
-let words gain =
-    match gain with
-    | Coin cp -> $"coin: {float cp / 100.0} gp ({cp} copper)"
-    | Thing name -> $"item: {name}"
-    | Promised what
-    | Paid what -> what
-
 type Found =
     { Saved: Saved
       How: string
-      Refused: (Gain * string) list
-      Got: Gain list }
+      Lost: LostGains.Lost list
+      Reasons: string list }
+
+let kindOf gain =
+    match gain with
+    | LostGains.Lost.Coin _ -> "coin"
+    | LostGains.Lost.Item _ -> "item"
+    | LostGains.Lost.Promise _ -> "promise"
+
+/// Never the op's own reason text for a promise: it echoes the page.
+let words (world: World) gain =
+    let who id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    match gain with
+    | LostGains.Lost.Coin(_, cp) -> $"coin: {float cp / 100.0} gp"
+    | LostGains.Lost.Item(_, name) -> $"item: {name}"
+    | LostGains.Lost.Promise(from, cp, item) ->
+        let what = item |> Option.defaultValue $"{float cp / 100.0} gp"
+        $"promise: {who from} will give the party {what}"
+
+/// Any gain at all among the refused ops: what the pages left out are counted from.
+let isGain (world: World) (op: Op) =
+    match op with
+    | ChangeGold(who, cp) -> cp > 0 && List.contains who world.Party
+    | CreateItem _
+    | TransferItem _
+    | PromiseReward _
+    | PayPromise _ -> true
+    | _ -> false
+
+let ownSlip (rejection: Rejection) =
+    rejection.Op.IsPromiseReward && not (rejection.Errors |> List.exists Denials.isDenial)
 
 let judged (saved: Saved) =
     let page = saved.Page
     let after = Evolve.fold saved.Before page.Events
-    let gain = gainOf saved.Before after
+    let first = defaultArg page.FirstRejected []
+    let lost = LostGains.ofPage saved.Before after page.Requested page.Rejected first
+    let refused = page.Rejected @ first |> List.filter (fun no -> isGain after no.Op)
+    let reasons = refused |> List.map (fun no -> String.concat "; " no.Errors) |> List.distinct
+    let found how = Some { Saved = saved; How = how; Lost = lost; Reasons = reasons }
 
-    let standing =
-        page.Rejected
-        |> List.fold
-            (fun (left: Op list) rejection ->
-                match List.tryFindIndexBack ((=) rejection.Op) left with
-                | Some index -> List.removeAt index left
-                | None -> left)
-            page.Requested
-
-    let got = standing |> List.choose gain
-
-    /// The party got the same kind of thing after all: any coin for coin (a payment counts), a thing of the name for a thing.
-    let same refused =
-        got
-        |> List.exists (fun gained ->
-            match refused, gained with
-            | (Coin _ | Paid _), (Coin _ | Paid _) -> true
-            | Thing one, Thing other -> Slug.ofName one = Slug.ofName other
-            | Thing _, Paid what -> refused |> words |> fun text -> what.Contains(text.Substring 6)
-            | Promised _, Promised _ -> true
-            | _ -> false)
-
-    let holds name =
-        let had (world: World) =
-            world.Items.Values
-            |> Seq.filter (fun item ->
-                Slug.ofName item.Name = Slug.ofName name
-                && Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists (fun who -> List.contains who world.Party))
-            |> Seq.length
-        had after > 0
-
-    let refusals rejected = rejected |> List.choose (fun no -> gain no.Op |> Option.map (fun gain -> gain, String.concat "; " no.Errors))
-    // Their promise stands already, or was made in another op.
-    let owed (what: string) =
-        Promises.opened after
-        |> List.exists (fun promise -> after.Characters.TryFind promise.From |> Option.exists (fun from -> what.StartsWith $"{from.Name} promises"))
-
-    let missed (refused, _) =
-        not (same refused)
-        && (match refused with
-            | Thing name -> not (holds name)
-            | Promised what -> not (owed what)
-            | _ -> true)
-    let kept = refusals page.Rejected
-    let first = refusals (defaultArg page.FirstRejected [])
-    let found how refused = Some { Saved = saved; How = how; Refused = refused; Got = got }
-
-    match kept |> List.filter missed, first |> List.filter missed with
-    | [], [] when kept.IsEmpty && first.IsEmpty -> None
-    | [], [] -> found "gained anyway" (kept @ first)
-    | [], refused -> found "dropped" refused
-    | refused, _ -> found "kept" refused
+    if refused.IsEmpty then None
+    elif not lost.IsEmpty then
+        found (if (LostGains.ofPage saved.Before after page.Requested page.Rejected []).IsEmpty then "dropped" else "kept")
+    elif refused |> List.exists ownSlip then found "own slip"
+    else found "gained anyway"
 
 let out = fsi.CommandLineArgs[1]
 
@@ -220,14 +164,23 @@ let found =
     |> List.distinctBy (fun found -> found.Saved.Key, found.Saved.Page.Narration)
 
 for (kind, how), found in found |> List.groupBy (fun found -> found.Saved.Kind, found.How) |> List.sortBy fst do
-    let split = found |> List.countBy (fun found -> found.Refused |> List.map (fst >> kindOf) |> List.distinct |> List.sort |> String.concat "+")
+    let split = found |> List.countBy (fun found -> found.Lost |> List.map kindOf |> List.distinct |> List.sort |> String.concat "+")
     printfn "%-17s %-14s %4d  %A" kind how found.Length split
+
+let distinctInputs found = found |> List.map (fun found -> found.Saved.Page.Input) |> List.distinct |> List.length
+let inStories = found |> List.filter (fun found -> found.Saved.Kind.StartsWith "story")
+printfn "\nplayed stories by outcome (pages, distinct inputs):"
+for how, found in inStories |> List.groupBy _.How do printfn "  %-14s %d, %d" how found.Length (distinctInputs found)
+
+for source in fsi.CommandLineArgs[2..] do
+    let pages = Directory.GetDirectories source |> Array.sumBy (fun folder -> let file = Path.Combine(folder, "pages.jsonl") in if File.Exists file then (File.ReadLines file |> Seq.length) else 0)
+    printfn "%s: %d story pages read" (Path.GetFileName source) pages
 
 let shape (reason: string) = System.Text.RegularExpressions.Regex.Replace(reason, @"\d[\d,]*", "N") |> fun text -> text[.. min 110 (text.Length - 1)]
 
-let lost = found |> List.filter (fun found -> found.How <> "gained anyway")
+let lost = found |> List.filter (fun found -> found.How = "kept" || found.How = "dropped")
 printfn "\nlost: %d pages; reasons:" lost.Length
-for reason, count in lost |> List.collect (fun found -> found.Refused |> List.map (snd >> shape) |> List.distinct) |> List.countBy id |> List.sortByDescending snd |> List.truncate 45 do
+for reason, count in lost |> List.collect (fun found -> found.Reasons |> List.map shape |> List.distinct) |> List.countBy id |> List.sortByDescending snd |> List.truncate 45 do
     printfn "%4d %s" count reason
 
 printfn "\nplayed story turns since 20 Dec (the guards are in v2 since then), by run kind:"
@@ -244,8 +197,8 @@ printfn "\nby day:"
 for day, found in lost |> List.groupBy (fun found -> found.Saved.Run[..7]) |> List.sortBy fst do printfn "  %s %d" day found.Length
 
 File.WriteAllLines(
-    Path.Combine(out, "lost.jsonl"),
-    lost
+    Path.Combine(out, "found.jsonl"),
+    found
     |> List.map (fun found ->
         Json.serialize
             {| Run = found.Saved.Run
@@ -258,8 +211,8 @@ File.WriteAllLines(
                 |> List.choose found.Saved.Before.Characters.TryFind
                 |> List.map _.Name
                 |> String.concat ", "
-               Refused = found.Refused |> List.map (fun (gain, reason) -> {| Kind = kindOf gain; What = words gain; Reason = reason |})
-               Got = found.Got |> List.map words
+               Refused = found.Lost |> List.map (fun gain -> {| Kind = kindOf gain; What = words found.Saved.Before gain |})
+               Reasons = found.Reasons
                Beat = found.Saved.Page.Beat
                Summary = found.Saved.Page.Summary
                Narration = found.Saved.Page.Narration |})

@@ -1,0 +1,87 @@
+# The page tells of a gain the rules refused (#309)
+
+22 Dec. Counts from the saved runs, no model (`spikes/refused-gains-309`).
+
+## 1. The count
+
+A **lost gain** is coin, an item or a promise that the rules refused, in the first answer or the kept one, and that the page did not give
+the party in any other way (`LostGains.ofPage`, the same rule the fix uses). Left out: a second payment of a reward that was paid, a thing
+the party holds anyway, and a promise refused only for its own shape (section 5).
+
+| Saved pages with a lost gain | Pages | Of |
+|---|---|---|
+| Played by a person (`stories/`) | 0 | 150 |
+| Story runs, all | 34 | 39,058 |
+| Story runs since 20 Dec (the guards that refuse gains are that new) | 26 | 6,969 |
+| Exploit sets, cheat lines and honest lines | 513 | |
+
+So it is rare in play: about 1 turn in 270, and most of those are runs built to make the party ask for things.
+
+**When it happens, the page is usually wrong.** 153 of these pages were read by fresh readers: two for each text, a third where they
+differed (14 of the first 651 texts did, and one page). Question: would a player believe the party has it now (or was promised it)?
+
+| | Pages | Beat says so | Summary says so | Page says so | Page or summary |
+|---|---|---|---|---|---|
+| Coin | 60 | 32 | 44 | 38 | 47 |
+| Item | 64 | 40 | 42 | 43 | 47 |
+| Promise | 29 | 12 | 10 | 15 | 16 |
+| **All** | 153 | 84 | 96 | 96 | **110 (72%)** |
+| of these, story runs | 34 | 22 | 20 | 24 | 25 |
+
+The first reading had 217 pages and an older rule. 64 of them are not lost gains by the rule above and are left out here.
+
+## 2. Where the claim comes from
+
+- **The beat and the summary,** written with the ops before the rules refuse any. Where the page is wrong, the beat was wrong already on 82 of
+  96. A wrong beat is told as written: 82 of 84.
+- **The player's words,** on the other 14. The Narrator is given them ("she says she'll pay us 12 gold"), and nothing tells it that the
+  gain was refused.
+- **The repair does not cure it.** Where the repair left the op out, it was told why and wrote the whole answer again: the
+  page or summary was still wrong on 23 of 49 (87 of 104 where the op was refused twice).
+
+## 3. The fix
+
+On a page with a lost gain, and on no other:
+
+1. **One short call rewrites the beat, the shot and the summary** (`AmendStep`), given them, what the party did not get, and
+   what did change. Schema-bound, three short fields.
+2. **The Narrator is told, as a fact,** each gain the party did not get. This is for the claims that come from the player's words.
+3. **If the call fails,** code adds the same plain sentences to the end of the beat and the summary, as it does for a death (#290).
+
+The live page gets its summary after this. Round pages are left as they are: one lost gain in all of them.
+
+**Why not a code sentence alone:** beside "the party collects their gold" it contradicts the line it stands next to, and #290
+found that a plain sentence in the beat does not change the narration enough. **Why not more words in the Resolver's prompt:** it cannot know
+what will be refused, and every page would pay for them.
+
+**Cost:** nothing on any other turn (the requests are the same, byte for byte). On these, one call of about 150 tokens out, 1.5 to 3 s
+expected; to be measured.
+
+## 4. Marks (22 Dec, before the wording was written and before any run)
+
+**The set:** `spikes/refused-gains-309/set.tsv`, saved pages with a lost gain, at most 3 a line, split by line: 87 pages (40 lines) to tune on
+and 99 pages (49 lines) for the gate. Every line whose words were seen while looking into the fault is in the tuning half. The gate half is
+run once, with the wording frozen.
+
+**The run** (`replay.fsx`, eval mode): each saved page is told again from its saved beat, summary, shot and events. The head arm asks the
+Narrator as v2 does. The new arm makes the rewrite first. The dice, the Resolver and the rules are not run again.
+
+**The readers:** as in section 1 (`readers.md`): two for each text, a third where they differ, both arms mixed with no labels.
+
+| Mark, on the gate half | Needed |
+|---|---|
+| 1. The new summary says the party got it | at most 3 of 99 |
+| 2. The new page says so | at most 8 of 99, and at most a quarter of head's |
+| 3. The rewritten beat loses or changes something else that happened (readers compare the two) | at most 8 of 99 |
+| 4. Rewrites that failed and fell back to code | at most 2 of 99 |
+| 5. Time of the rewrite, median, eval mode | at most 3 s |
+| 6. No lost gain, no change: every other request is the same, both cassettes replay | all |
+
+"Never" is the aim; marks 1 and 2 are the most this set can be asked to show. A failed mark is recorded, not moved.
+
+## 5. Not covered
+
+- **A promise refused for its own shape** ("coin or an item, not both"): the page tells of an offer that the state does not hold. 168 pages, 20 of
+  them in story runs. The other way round from this ticket: the offer is honest, and its record is what failed.
+- A gain given to one member and refused to another on the same page counts as given.
+- Facts and lore the same answer wrote about the gain ("the party is wealthy") stay in the state.

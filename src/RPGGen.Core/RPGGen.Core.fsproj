@@ -49,6 +49,7 @@
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Rules/PageLimit.fs" />
+    <Compile Include="Rules/LostGains.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
