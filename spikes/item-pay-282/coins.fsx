@@ -194,3 +194,21 @@ for (shape, saved, made, coin), entries in
          |> String.concat ", "))
     |> List.sortBy fst do
     printfn "NH x%d [%s] %s | %s | > %s" entries.Length shape made coin saved
+
+// Treasure of any name made in the hands of a member whose own thing goes to an outsider: is a name list needed at all?
+printfn "\nany treasure beside a handover, not named as coin"
+all
+|> List.collect (fun saved ->
+    saved.Answers
+    |> List.collect (fun ops ->
+        let givers = handedOver saved ops |> List.map (fun (giver, _, _) -> giver)
+
+        ops
+        |> List.choose (function
+            | CreateItem spec when spec.Category = ItemCategory.Treasure && not (coinName.IsMatch(spec.Name.Trim())) ->
+                let (Destination target) = spec.Destination
+                if givers |> List.map Id.character |> List.contains target then Some(saved.Input, spec.Name) else None
+            | _ -> None)))
+|> List.countBy id
+|> List.sort
+|> List.iter (fun ((input, name), count) -> printfn "OT x%d %s | > %s" count name input)
