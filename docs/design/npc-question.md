@@ -286,3 +286,8 @@ on 23 pages, 0.07 s a page on average. **The person's own question was never tim
 
 **After the v2 merge of 22 Dec** the results still stand: every reader request, person question and Resolver note rendered
 over the six step 3 runs is byte-identical between the measured build (4bc46e40) and the merged one.
+
+**Cassettes** (22 Dec): `skirmish` was recorded again and replays; `compass` still replayed and was kept. **Neither holds a
+call of this step** (the message of commit 3b5be236 says otherwise, and is wrong). In the new `skirmish` no page names Old Man
+Harl, so the players cannot see him and he is not offered to the reader; in the old one a page had named him. The step's calls
+are covered by `AskPersonTests` with a stand-in for the model, and by the eval runs above, not by a replay.
