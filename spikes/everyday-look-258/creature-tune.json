@@ -1,0 +1,58 @@
+[
+ {
+  "Id": "t1",
+  "Sort": "object",
+  "Party": "greyhollow",
+  "Title": "The Empty Watch",
+  "Genre": "mountain ruins",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "The Broken Gate",
+  "StartDescription": "A ruined gate under a cold peak. A suit of plate with nobody in it walks the stair each night and lets no one down. The goat-herds want their well back.",
+  "StartVisual": "a broken stone gate on a mountain"
+ },
+ {
+  "Id": "t2",
+  "Sort": "beast",
+  "Party": "compass",
+  "Title": "The Salt Orchard",
+  "Genre": "orchard country in autumn",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "Cider Lane",
+  "StartDescription": "Apple rows behind a cider house. Something with tusks tears up the roots each night, and the pickers have seen its eyes.",
+  "StartVisual": "apple trees and a cider house at dusk"
+ },
+ {
+  "Id": "t3",
+  "Sort": "mist",
+  "Party": "bell",
+  "Title": "The White Hour",
+  "Genre": "marsh towns",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "Reed Quay",
+  "StartDescription": "A quay on a still marsh. At dawn a white mist comes up against the wind, calls people by name, and leads them into the reeds.",
+  "StartVisual": "a wooden quay in pale mist"
+ },
+ {
+  "Id": "t4",
+  "Sort": "trap",
+  "Party": "compass",
+  "Title": "The Wolves of Hask",
+  "Genre": "border farms in spring",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "Hask Bridge",
+  "StartDescription": "A toll bridge between two farms. The Wolves, a gang of hill men in grey pelts, hold it, led by a goblin woman called the Ghost.",
+  "StartVisual": "a stone toll bridge in green hills"
+ }
+]
