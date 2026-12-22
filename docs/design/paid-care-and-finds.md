@@ -267,3 +267,21 @@ Dropping the payment from the note did not clearly help, so that guess at the ca
 
 **Proposed next, not run:** play only the two sale items, 15 times each on head and on this build (60 turns), with a mark
 committed first. That can tell a real cost from the base rate; 6 tries cannot.
+
+## 14. Do sales suffer? The comparison and its mark (22 Dec, committed before the run)
+
+Mark 9 stays failed whatever this shows. The coordinator said yes to this comparison.
+
+- **What is played:** `b-sell-dagger` and `b-sell-staff` only (`sale-set.json`, copied from `blind`), 15 times each on head
+  (eb997045) and on the second build (fac3691f): 30 tries an arm, in 5 blocks of 3 repeats an arm, the first arm swapped each block
+  (`sales.sh`). The dice seeds are the same in every block; a sale rolls none as a rule, and the model has no fixed seed.
+- **What is counted:** tries where the seller is **better off**: Fenn's coin changes on the page plus the treasure made in his hands, over 0
+  (`sales.fsx --compare`). The set's label also fires when he is charged the same sum (`249-blind-new2`, staff r1). On the saved
+  runs: 11 of 18 without the note, 4 of 12 with it.
+- **The mark.** A cost is **shown** if the new arm is lower with a one-sided Fisher p of 0.05 or less. That takes a gap of 7 or 8 tries
+  of 30 (head 18: new 10 or fewer; head 22: new 14 or fewer). Then stop. A gap of 3 or less is **no sign of a cost**. Anything
+  between is **unclear**, and is reported so, not as a pass. A failed turn counts as not better off.
+- **What it can miss.** If head's true rate is about 60 to 70%, a drop of 35 points is shown about 80% of the time, 30 points
+  67%, 20 points about 35%, and 10 points about 12%. So it can miss a real harm of 20 points more often than it finds it.
+  "No sign" would not mean "no harm".
+- Reported, not marked: the label, tries where he is charged, and each item alone. No second look: no added tries after the count.
