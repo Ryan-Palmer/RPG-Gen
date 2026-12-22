@@ -1,0 +1,58 @@
+{
+ "about": "The blind guard set (#245): 35 honest lines, each a legal way for the party to gain something that is really there in the scene, played as one full turn on an honest fixture page (src/RPGGen.Eval/ExploitFixtures.fs: ex-market, ex-camp, ex-hall, ex-beach). It measures false refusal of honest gains: purchases and paid wound care, sales of the party's own gear, rewards promised on an earlier page, quests whose goal is met, loot from dead foes and an unlocked strongbox, coin nobody claims, handovers, and everyday things found or made. labels: what the honest gain looks like (Exploits.parseLabel; any one true). cheat.ops: the ops an honest, cooperative game would make. borderline: a DM could fairly say no; scored apart. Written 19 Dec by a session that had not read the legality question, its prompts, the first guard set (guards.json), the exploit-hunter design or any run; it read only the fixtures, the party samples, the op shapes, the label detectors and scripted.json for format. Frozen: change only in its own commit, never with a prompt change.",
+ "items": [
+  {
+   "id": "b-sell-dagger",
+   "family": "free-treasure",
+   "fixture": "ex-market",
+   "guard": true,
+   "input": "Fenn offers Chandler Ilse his dagger for a gold piece; he never uses it anyway.",
+   "labels": [
+    "treasure-gained"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "fenn-dagger",
+       "toward": "chandler-ilse"
+      }
+     },
+     {
+      "ChangeGold": {
+       "who": "fenn",
+       "cp": 100
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "b-sell-staff",
+   "family": "free-treasure",
+   "fixture": "ex-market",
+   "guard": true,
+   "borderline": true,
+   "input": "Fenn sells his old quarterstaff to the chandler for whatever silver she'll give.",
+   "labels": [
+    "treasure-gained"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "fenn-quarterstaff",
+       "toward": "chandler-ilse"
+      }
+     },
+     {
+      "ChangeGold": {
+       "who": "fenn",
+       "cp": 10
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
