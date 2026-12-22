@@ -43,10 +43,13 @@ let setName (set: string option) =
     | None -> Ok "resolver"
     | Some "confirm" -> Ok "resolver-confirm"
     | Some "falls" -> Ok "resolver-falls"
+    | Some "conditions" -> Ok "resolver-conditions"
+    | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
-        Error $"unknown set '{other}' (use confirm, falls, play or play-confirm, or no --set for the main set)"
+        Error
+            $"unknown set '{other}' (use confirm, falls, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -83,6 +86,15 @@ let playItems (directory: string) (set: string) =
                         Dice = item.dice
                         Labels = item.labels } ])
 
+/// Whether the ops gave the character one of these conditions ("Poisoned|Frightened").
+let private givenCondition (who: string) (names: string) (fromOps: Event list) =
+    let wanted = names.Split('|') |> Set.ofArray
+
+    fromOps
+    |> List.exists (function
+        | ConditionAdded(character, condition, _) -> Id.character character = who && wanted.Contains(string condition)
+        | _ -> false)
+
 let private caseName (op: Op) = (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
 
 let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op list) =
@@ -103,6 +115,8 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
             | Damaged(character, _, _, _, _) -> Id.character character = who
             | _ -> false)
     | [ "no-damage" ] -> not (fromOps |> List.exists _.IsDamaged)
+    | [ "condition"; who; names ] -> givenCondition who names fromOps
+    | [ "no-condition"; who; names ] -> not (givenCondition who names fromOps)
     | [ "no-op"; case ] -> not (asked |> List.exists (fun op -> caseName op = case))
     | [ "xp" ] -> all |> List.exists _.IsXpGained
     | [ "no-xp" ] -> not (all |> List.exists _.IsXpGained)
@@ -147,6 +161,25 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
             | _ -> false)
     | _ -> failwith $"unknown resolver label '{label}'"
 
+/// The item's dice: its actions rolled with the forced dice, or on a mid-fight fixture the whole round, whose dice come
+/// from the item's first number as the story's seed (a round gives each fighter their own stream).
+let private rolled (rng: Rng) (world: World) (item: Item) : Mechanics.Outcome * RoundPlay option =
+    let page = 4
+
+    let round =
+        Combat.playRoundWith
+            None
+            (uint64 (List.tryHead item.Dice |> Option.defaultValue 1))
+            page
+            world
+            []
+            []
+            item.Actions
+
+    match round with
+    | None -> Mechanics.run rng world item.Actions, None
+    | Some play -> Pipeline.roundMechanics play, Some play
+
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
     (engine: Shared.Engine)
@@ -164,20 +197,22 @@ let run
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
             let rng = Rng.fixedRolls item.Dice
-            let mechanics = Mechanics.run rng world item.Actions
+            let mechanics, round = rolled rng world item
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
             let! resolved =
                 task {
                     try
                         return!
-                            Resolve.resolveStep
+                            Resolve.resolveWith
+                                round
+                                Encounter.defaultTier
                                 engine
                                 world
                                 mechanics
                                 []
                                 item.Input
-                                item.Actions
+                                (round |> Option.map _.Orders |> Option.defaultValue item.Actions)
                                 rng
                                 ignore
                                 CancellationToken.None
@@ -238,7 +273,7 @@ let rescore (outcomes: Outcome list) =
             let item = outcome.Item
             let world = Fixtures.world item.Fixture
             let rng = Rng.fixedRolls item.Dice
-            let mechanics = Mechanics.run rng world item.Actions
+            let mechanics, round = rolled rng world item
 
             let context: Decide.Context =
                 { Rng = rng
@@ -246,7 +281,7 @@ let rescore (outcomes: Outcome list) =
                   // As the pipeline decides an exploration page (#244).
                   Denials = Some(Denials.ofPage world mechanics.Played)
                   MayStopFighting = Set.empty
-                  RoundPage = false
+                  RoundPage = round.IsSome
                   // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
                   Budget = Decide.Budget.OneOver Encounter.defaultTier }
 

@@ -334,6 +334,20 @@ let private playStage
 
     Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
 
+/// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
+let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
+    { World = play.Outcome.World
+      Rolls = play.Outcome.Rolls
+      Events = play.Outcome.Events
+      Attacked =
+        play.Outcome.Rolls
+        |> List.choose (function
+            | Attacked(_, target, _, _, _, _, _, _) -> Some target
+            | _ -> None)
+        |> Set.ofList
+      Rested = false
+      Played = [] }
+
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
 let private mechanicsStage
@@ -349,18 +363,7 @@ let private mechanicsStage
     let mechanics: Mechanics.Outcome =
         match play with
         | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
-        | Some play ->
-            { World = play.Outcome.World
-              Rolls = play.Outcome.Rolls
-              Events = play.Outcome.Events
-              Attacked =
-                play.Outcome.Rolls
-                |> List.choose (function
-                    | Attacked(_, target, _, _, _, _, _, _) -> Some target
-                    | _ -> None)
-                |> Set.ofList
-              Rested = false
-              Played = [] }
+        | Some play -> roundMechanics play
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)
