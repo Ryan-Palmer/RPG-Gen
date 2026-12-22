@@ -50,6 +50,7 @@
     <Compile Include="ArcTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
+    <Compile Include="RecruitTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />

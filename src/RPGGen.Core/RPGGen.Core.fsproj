@@ -49,6 +49,7 @@
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Rules/Companions.fs" />
+    <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />

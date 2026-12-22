@@ -58,3 +58,26 @@ let callingUser (name: string) (concept: string) (visual: string) (description: 
           $"WHAT HAPPENED:\n{beat}"
           $"{name} joins the party. Give the Class that fits who they are and what they can do best." ]
     )
+
+/// How willing someone asked to join is (section 11). They answer for themselves, from what they know; the player's words
+/// are not shown to them, so words cannot make them willing.
+let willingRule =
+    "You play one person in a D&D storybook game, and only that person. Judge by what is written here about your life, what you want and what you have seen, and by nothing else."
+
+let willing (known: AskedPrompts.Known) (order: string list) =
+    let options =
+        Map
+            [ "READY", "you want to go, or need what going gives you, and nothing written here really holds you back"
+              "OPEN",
+              "you could be talked round: nothing written here pulls you strongly either way, or one thing draws you there and another keeps you"
+              "BOUND",
+              "something written here holds you firmly: a duty, someone who needs you, a life you love, fear, distrust, or an aim that going would ruin" ]
+
+    String.Join(
+        "\n",
+        [ yield! AskedPrompts.knownLines known
+          yield
+              "The party asks you to join them: to leave what you do now and travel on with them as one of them, for good, into whatever danger they meet. Being fond of them is not enough to go, and being a stranger to them is not enough to stay. How do you stand?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
