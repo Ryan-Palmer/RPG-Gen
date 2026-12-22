@@ -1726,6 +1726,26 @@ the name match than the frozen set is.
 `Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
 result.
 
+### #112 Hilde redraw (marks written 22 Dec, before the draw and before base-b was judged)
+
+Question: with the sex-and-people lead (#112), is Hilde drawn as a woman, and does nobody else get worse? Drawn:
+`images draw --scenarios greyhollow-descent,greyhollow-trouble` (26 pages, their portraits). Baselines:
+`20261209-161932-img-base-a` (judged 10 Dec) and `20261209-173908-img-base-b` (its pictures recovered 22 Dec,
+greyhollow judged the same night as the new draw, twice, for the judge's flips). The other six scenarios are not
+drawn, so this says nothing about them.
+
+1. **Judge, Hilde.** "stocky dwarf woman" passes on both new portraits (base-a 0/2) and on at least 20 of 26 pages
+   (base-a 2/26). CastAccurate is at least 9 of 13 in each scenario (base-a 1/13 and 0/13).
+2. **Eye.** Both new portraits of Hilde read as a woman at a glance. A portrait that could be either sex fails.
+   Ryan's eye decides over the judge.
+3. **No other character gets worse.** For Pip, and for Hilde's other attributes, each attribute's and Present's pass
+   count over the 26 pages is no more than 2 below the lower of the two baselines; a portrait attribute that passed
+   in both baselines still passes; and `images compare` calls no class Worse. The things that are not party members
+   are reported, not marked (too few questions). By eye, Pip is still a young man.
+
+If mark 1 (portraits) or mark 2 fails: one reworded lead, written down here before it is drawn, then report. The
+frozen set's `Visual` text does not change.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
