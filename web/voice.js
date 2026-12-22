@@ -22,7 +22,7 @@ export class Voice {
     view;
     /** The rate of the live sentence for the page on view; unset when what arrives is for another page. */
     liveRate;
-    /** The live page is over (saved, dropped or silent): the player goes idle once its sound has played. */
+    /** The live page is over (saved or silent): the player goes idle once its sound has played. */
     liveOver = false;
     /** Bumped by every stop: a saved file that arrives after a stop is not played. */
     generation = 0;
@@ -47,6 +47,7 @@ export class Voice {
             this.listening = event.detail;
             this.setVolume();
         });
+        muteButton.disabled = false; // it needs only the script (#268)
         this.setState("idle");
         this.connect();
     }

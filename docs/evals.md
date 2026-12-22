@@ -82,6 +82,12 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
+### Chained-lines sets (#262; parked, both seen)
+
+`evals/labelled/interpreter-chains.json` (31 lines) and `interpreter-chains-blind.json` (36): plans whose second step leans
+on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
+only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
@@ -143,6 +149,15 @@ Plain, tricky (#172) and negative phrasings. Two arms per item through the real 
 and the focused question (`Pipeline.askRuling`; the words when its odds are unclear). `RPGGen.Eval rulings --repeats
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
+
+### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
+
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
+player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
+it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
+the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
+section 10.
 
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
@@ -692,6 +707,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+- `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
+  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
@@ -1924,6 +1941,22 @@ change is judged by them. A change to the scoring goes in its own commit, apart 
 Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
+
+### Who speaks each quote (#46; the set and marks committed 22 Dec in d57ebd14, before any scoring)
+
+`evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
+person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
+`RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+`summary.json`. `--check` checks the labels alone (no model).
+
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
+  beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
+- **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
+
+Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
+right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

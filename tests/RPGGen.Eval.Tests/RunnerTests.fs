@@ -159,10 +159,11 @@ let tests =
                   "only the last page"
           }
 
-          testTask "a failed chronicle entry is logged and still timed; the page keeps no entry (#34)" {
+          testTask "a failed chronicle call is logged and still timed; the page keeps no entry (#34)" {
               let logged = ResizeArray<string>() // a test fake's sink
 
-              let write (_: string) (_: CancellationToken) = Task.FromResult(Error "the model said nothing")
+              let write (_: string) (_: CancellationToken) : Task<Result<Schema.ChronicleReply, string>> =
+                  failwith "the model said nothing"
 
               let pages = [ for number in 0 .. TablePrompts.chronicleEvery -> { opening [] with Number = number } ]
 
@@ -173,7 +174,7 @@ let tests =
               Expect.isNone last.Chronicle "no entry"
               Expect.isTrue (last.Timings.ContainsKey "chronicle") "the attempt is timed"
               Expect.equal logged.Count 1 "logged once"
-              Expect.stringContains logged[0] "NO CHRONICLE: the model said nothing" "why"
+              Expect.stringContains logged[0] "NO CHRONICLE: transport: the model said nothing" "why"
           }
 
           testTask "a transport error is retried once; a model error is not" {

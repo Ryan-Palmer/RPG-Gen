@@ -11,6 +11,7 @@ open System.Threading.Tasks
 open FSharp.Control
 open Expecto
 open FsCheck
+open RPGGen.Core
 open RPGGen.Engine
 
 /// Feed `deltas` one by one, then flush: every chunk, in order.
@@ -64,7 +65,7 @@ let private speakWith (sidecar: FakeSidecar) (first: bool) : Task<Result<int * b
     task {
         let speaker = Speech.sidecar (new HttpClient(sidecar)) Speech.defaultAddress
 
-        match! speaker.Speak "The bell rings." first CancellationToken.None with
+        match! speaker.Speak "The bell rings." None first CancellationToken.None with
         | Error error -> return Error error
         | Ok speech ->
             let! chunks = speech.Pcm |> TaskSeq.toListAsync
@@ -162,7 +163,67 @@ let tests =
               Expect.equal path "/speak" "/speak"
               Expect.stringContains body "\"text\":\"The bell rings.\"" "the text"
               Expect.stringContains body "\"trim_lead\":true" "trim_lead for the first sentence"
+              Expect.stringContains body "\"voice\":null" "the narrator"
           }
+
+          testTask "a person's clip goes with the sentence, and a new one is designed from a description (#46)" {
+              let sidecar = new FakeSidecar(HttpStatusCode.OK, None, [| 1uy; 2uy |], 8)
+              let speaker = Speech.sidecar (new HttpClient(sidecar)) Speech.defaultAddress
+
+              let clip: Speech.Clip =
+                  { Text = "Well now."
+                    Wav = [| 1uy; 2uy; 3uy |] }
+
+              let! spoken = speaker.Speak "Go home." (Some clip) false CancellationToken.None
+              Expect.isOk spoken "spoken"
+              let! designed = speaker.Design "A man, stooped" "Well now." CancellationToken.None
+              Expect.equal (Expect.wantOk designed "designed") [| 1uy; 2uy |] "the WAV as it came"
+
+              match sidecar.Seen with
+              | [ "/speak", speak; "/design", design ] ->
+                  Expect.stringContains speak "\"voice\":{\"text\":\"Well now.\",\"wav\":\"AQID\"}" "the clip"
+                  Expect.stringContains design "\"description\":\"A man, stooped\"" "the description"
+                  Expect.stringContains design "\"text\":\"Well now.\"" "what it says"
+              | other -> failtest $"unexpected calls: {other}"
+          }
+
+          test "a page is cut at the quotes with a voice, and a quote of one word stays with the narrator (#46)" {
+              let page = "The keeper turns. \"Halt!\" he cries. \"The bell is gone. Go home,\" he adds, and sits."
+              let voiced = Speakers.quotes page |> List.map (fun quote -> quote, "keeper")
+
+              Expect.equal
+                  (Speech.lines voiced page)
+                  [ "The keeper turns.", None
+                    "\"Halt!\" he cries.", None
+                    "\"The bell is gone.", Some "keeper"
+                    "Go home,\"", Some "keeper"
+                    "he adds, and sits.", None ]
+                  "narrator and keeper in turn"
+          }
+
+          testProperty "whoever speaks, the words are those of the page, in order (#46)"
+          <| fun (voices: bool list) (parts: NonEmptyArray<int>) ->
+              let pool =
+                  [ "The fog lifts."
+                    "\"Who goes there?\""
+                    "she asks, and waits."
+                    "\"No!\""
+                    "\u201CTake the lamp. Go now,\u201D"
+                    "\n\n"
+                    "a voice says." ]
+
+              let page = parts.Get |> Array.map (fun part -> pool[abs (part % pool.Length)]) |> String.concat " "
+              let voices = voices @ List.replicate parts.Get.Length true
+
+              let voiced =
+                  Speakers.quotes page
+                  |> List.zip (List.truncate (Speakers.quotes page).Length voices)
+                  |> List.choose (fun (voice, quote) -> if voice then Some(quote, ()) else None)
+
+              let words (sentences: string list) =
+                  (String.concat " " sentences).Split([| ' '; '\n' |], StringSplitOptions.RemoveEmptyEntries)
+
+              words (Speech.lines voiced page |> List.map fst) = words (Speech.sentences page)
 
           testTask "an answer that is not 200 is an Error" {
               let sidecar =

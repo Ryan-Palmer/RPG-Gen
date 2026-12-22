@@ -17,15 +17,19 @@ type Tale =
       Party: string list }
 
 /// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard, with the art
-/// style preset chosen there (#10; an `Illustrate.styles` key, already checked; None: the bible's own ArtStyle).
+/// style preset chosen there (#10; an `Illustrate.styles` key, already checked; None: the bible's own ArtStyle), or a
+/// closed book's world and party (#223), drawn in that book's style.
 type Beginning =
     | FromTale of key: string
     | Written of Setup.OpeningSpec * style: string option
+    | NextBook of Sequel.Sequel * style: string option
 
-/// The art style preset a new story's header keeps (#10): the wizard's pick; a tale draws in its bible's style.
+/// The art style preset a new story's header keeps (#10): the wizard's pick, or the earlier book's; a tale draws in its
+/// bible's style.
 let styleOf (beginning: Beginning) =
     match beginning with
-    | Written(_, style) -> style
+    | Written(_, style)
+    | NextBook(_, style) -> style
     | FromTale _ -> None
 
 type Backend =
@@ -61,7 +65,8 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 let private samples =
     [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 
-/// The real pipeline against LM Studio, and its plot step's calls (#30: the DM's notebook, always on in play).
+/// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
+/// page's quotes (#46).
 let live () =
     let http = Cassette.httpClient Cassette.Live
     let engine = Shared.create http Llm.defaults
@@ -74,6 +79,7 @@ let live () =
         ChapterTitles.opening titler (fun beginning _ emit ct ->
             match beginning with
             | Written(spec, _) -> Pipeline.opening engine spec emit ct
+            | NextBook(sequel, _) -> Pipeline.sequel engine sequel emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
@@ -83,4 +89,5 @@ let live () =
       Ask = TableCalls.ask engine
       RollWorld = TableCalls.rollWorld engine
       Chronicle = TableCalls.chronicle engine },
-    PlotStep.plotter engine
+    PlotStep.plotter engine,
+    SideQuestions.voicedQuotes (SideQuestions.speakerOdds engine)

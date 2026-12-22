@@ -25,6 +25,8 @@
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
+    <Compile Include="SetPieces.fs" />
+    <Compile Include="SideQuests.fs" />
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
@@ -39,6 +41,7 @@
     <Compile Include="Rules/Clock.fs" />
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
+    <Compile Include="Rules/Asked.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Legality.fs" />
@@ -47,6 +50,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
+    <Compile Include="Speakers.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
@@ -57,6 +61,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />
