@@ -273,6 +273,16 @@ let tests =
               Expect.contains Sequel.threats (Sequel.pick 5UL Sequel.threats sequel).Threat "all of them old: any"
           }
 
+          test "after a curse the next book has no rite, and after a rite no curse" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let curse, rite = Sequel.threats[2], Sequel.threats[3]
+
+              for old in [ curse; rite ] do
+                  let picked = [ for seed in 0UL .. 29UL -> (Sequel.pick seed [ old ] sequel).Threat ] |> Set.ofList
+
+                  Expect.equal picked (Set.ofList (List.except [ curse; rite ] Sequel.threats)) old
+          }
+
           test "one thing comes back: an owed promise first, else a quest, else someone known, never a secret or a foe" {
               let thread events made = (Sequel.pick 1UL [] (sequelOf (closedBook events "" made))).Thread
 
@@ -587,6 +597,7 @@ let tests =
 
               let begun = (Sequel.startingAt Sequel.wayside sequel).World
               Expect.notEqual begun.Characters[wolf].Location begun.PartyLocation "a week's travel from the wolf"
+              Expect.notEqual begun.Weather world.Weather "and other weather"
 
               let shown = Sequel.scene (Sequel.pick 1UL [] sequel) begun
               Expect.equal (shown.Characters.Keys |> Set.ofSeq) (Set.ofList begun.Party) "only the party is there"
@@ -604,6 +615,20 @@ let tests =
               let next = (sequelOf (closedBook events "" [])).World.Characters[tam]
               Expect.equal next.Description "a bent old man with one white eye" "the written look"
               Expect.equal next.Visual "a bent old man with one white eye" "and drawn so"
+          }
+
+          test "someone outside the party is described by their look, and not by what they were about when last seen" {
+              let scene =
+                  "A frantic man with white-knuckled hands hunches over a bloodied, empty crate near a slick ferry landing, scrubbing at the salt."
+
+              let described events = (sequelOf (closedBook events "" [])).World.Characters[tam].Description
+
+              Expect.equal
+                  (described [ DescriptionUpdated(Character tam, scene) ])
+                  world.Characters[tam].Visual
+                  "his look"
+
+              Expect.equal (described [ LookWritten(Character tam, scene, scene) ]) "" "a scene in place of a look"
           }
 
           test "the web of links goes on, with who knows of each, but not a link to someone left out" {

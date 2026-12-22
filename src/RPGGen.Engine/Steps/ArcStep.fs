@@ -354,7 +354,8 @@ let draftWith
 
 let draft (calls: ArcWriter) = draftWith None calls
 
-/// The finished book's kinds of threat (#223): each that gets a YES in both orders. A question with no answer is a NO.
+/// The finished book's kinds of threat (#223): each that gets a YES in either order, since a kind too many costs nothing.
+/// A question with no answer is a NO.
 let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken) =
     task {
         let! asked =
@@ -364,7 +365,9 @@ let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken
                     let! odds =
                         calls.Odds "threatcheck" ArcPrompts.threatRule (ArcPrompts.threatQuestion finished threat) ct
 
-                    return if Odds.allAtLeast 0.5 [ "YES"; "NO" ] "YES" odds then Some threat else None
+                    let yes (order: Map<string, float> option) = Odds.allAtLeast 0.5 [ "YES"; "NO" ] "YES" [ order ]
+
+                    return if List.exists yes odds then Some threat else None
                 })
 
         return List.choose id asked

@@ -323,12 +323,26 @@ left out. What comes back: someone known in 309, a promise in 26, a quest in 8, 
 **Known limits:** if act 1's beats fail twice, they are asked for again after page 1 in the usual way, with the tale in
 view. The calls at later act breaks and the DM's notebook read the tale too.
 
+### Tuning (22 Dec, the six seen books)
+
+`20261222-120501-223-tune`: 6 of 6 made an arc with act 1 in detail, nobody dead or made twice, no secret told; about 45 s
+an opening. Read by the session that built it, so not a score. Four faults, each mended in code:
+
+| Fault | Mended by |
+|---|---|
+| Code's recall was written again by the storyteller in 5 of 6 pages: the request quoted it | The request says it is told, and does not quote it |
+| Silas scrubbed the same bloodied crate as in the first book: a person's description is where they were last seen, and a look written from a page can be too | In the new book people are described by their look, and not at all if it is over 100 characters (in a sample from 106 saved looks, those over 100 were nearly all scenes) |
+| Sea spray in a mountain village: the first book's weather was carried | Code sets a plain weather |
+| Two books were given a forbidden rite: one after restless dead, much the same story; one after a book that had a rite, which the question had missed | A curse and a rite rule each other out; a YES in either order rules a kind out |
+
+Against the kinds set by hand in step 1, the questions found 8 of 11 and named 3 more.
+
 ### The gate: its books and marks (committed before any run of the built version)
 
 No saved story has ended yet (0 of 554), so the app writes each book's last page: its acts are marked as ended, and one
 real turn closes it ("Together we see this through to its end.").
 
-*Tuning,* once, on the six seen books, one opening each: wording may change after it. *The gate,* once, on six new books, two
+*Tuning,* on the six seen books, one opening each: anything but the marks may change after it. *The gate,* once, on six new books, two
 openings each, with everything frozen. The books were picked by rule, from stories under 40 pages with somebody alive: the
 28 longer ones were read for #288. For each world, the longest (the newest, highest seed; for The Drowned Bell the one with a
 promise owed), and the longest where a member of the party died:

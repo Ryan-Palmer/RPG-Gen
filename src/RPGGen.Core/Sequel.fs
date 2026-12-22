@@ -130,6 +130,15 @@ let private firstLooks (pages: Page list) =
     |> _.Characters
     |> Map.map (fun _ character -> character.Description)
 
+/// The longest look that says how somebody looks. A longer one tells what they did on a page ("hunches over a bloodied,
+/// empty crate near the ferry landing"), and the new book's first page would have them at it still.
+let private longestLook = 100
+
+/// How somebody outside the party is described in the new book: by their look alone. Their description says where they
+/// stood and what they were about in the last one.
+let private described (character: Character) =
+    if character.Visual.Trim().Length <= longestLook then character.Visual else ""
+
 /// Rested between the books: whole, with every pool full and nothing in effect. The dead are in their graves.
 let private rested (character: Character) =
     if character.Life = Dead then
@@ -199,7 +208,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         let character =
             rested
                 { character with
-                    Description = looks[character.Id] }
+                    Description = if character.Kind = PlayerCharacter then looks[character.Id] else described character }
 
         { character with
             Kind = if character.Life = Dead then NonPlayer else character.Kind
@@ -400,8 +409,16 @@ let private threadOf (sequel: Sequel) : Thread option =
     |> Option.orElseWith (fun () -> world.Quests.Values |> Seq.tryHead |> Option.map Errand)
     |> Option.orElseWith known
 
-/// The new story's picks, by its seed. `old`: the finished book's kinds of threat, none of them picked again.
+/// Kinds that make much the same story: after a curse, a rite to raise the dead is no new one.
+let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
+
+/// The new story's picks, by its seed. `old`: the finished book's kinds of threat, none of them picked again, nor one
+/// alike.
 let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
+    let old =
+        old
+        @ (alike |> List.filter (fun kinds -> old |> List.exists kinds.Contains) |> List.collect Set.toList)
+
     let kinds =
         match threats |> List.except old with
         | [] -> threats
@@ -452,6 +469,10 @@ let wayside: ArcDraft.NewPlace =
       Description = "An old inn where two roads cross, full of travellers and their news."
       Visual = "a long low timber inn at a crossroads, lamplight in its windows, carts in the yard" }
 
+/// The weather a new book may open in: it is a week later and somewhere else. Each fits any place, under the ground too.
+let private weathers =
+    [ "dry and still"; "a light wind"; "cool, with a high thin cloud"; "mild and grey" ]
+
 /// The party at `place`, about a week's travel from where the earlier book ended, with a road back.
 let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
     let world = sequel.World
@@ -479,6 +500,7 @@ let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
         World =
             { world with
                 PartyLocation = id
+                Weather = weathers[(World.minutes world.Clock / 1440 + place.Name.Length) % weathers.Length]
                 Locations = world.Locations.Add(id, start).Add(last.Id, last)
                 Characters =
                     world.Characters

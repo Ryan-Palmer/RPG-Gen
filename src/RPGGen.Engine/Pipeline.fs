@@ -198,7 +198,7 @@ let private openingFrom
 
         let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) scene
 
-        let brief = following |> Option.map (_.Recall >> ArcPrompts.sequelOpening) |> Option.defaultValue ""
+        let brief = if following.IsSome then ArcPrompts.sequelOpening else ""
 
         let above = following |> Option.map (fun sequel -> sequel.Recall + "\n\n") |> Option.defaultValue ""
 

@@ -358,9 +358,10 @@ let openingBrief (world: World) =
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
 
-/// The Narrator's opening request in a sequel (#223), after the usual one. `recall`: the words code put at the page's top.
-let sequelOpening (recall: string) =
-    $"\nThis page opens a new book about a party the reader knows. It already begins with these words, which stand above yours: {recall}\nWrite what comes after them, and never repeat them. The party is rested and on its feet, and the earlier book is over: say nothing more of it, and begin the new story."
+/// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
+/// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.
+let sequelOpening =
+    "\nThis page opens a new book about a party the reader knows. The time gone by since the earlier book, and who died in it, are told already, just above your words: begin with the place, and tell nothing of the time gone by. The party is rested and on its feet, and the earlier book is over: say nothing more of it, and begin the new story."
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 

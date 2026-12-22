@@ -151,8 +151,8 @@ let tests =
                         world.Characters[world.Party.Head].Concept ] do
                       Expect.isFalse (request.Contains word) $"{call}: {word}"
 
-              // One storyteller's request: the new place and code's recall, with nothing else of the first book.
-              Expect.stringContains heard (Sequel.recall sequel) "what stands above"
+              // One storyteller's request: the new place and that the recall is told, with nothing else of the first book.
+              Expect.stringContains heard "are told already" "what stands above"
               Expect.stringContains heard "Glasswater" "the new place"
 
               for word in [ "settled-throughline"; "burned"; "Far Mill"; old.Name ] do
@@ -189,6 +189,10 @@ let tests =
 
               Expect.stringContains (planned asked |> List.head |> snd) "Netta Crane, whom the party has met" "the pick"
               Expect.stringContains heard "Netta Crane" "shown to the storyteller"
+
+              Expect.isFalse
+                  (heard.Contains "A week had gone by")
+                  "code's words are not quoted, or it writes them again"
           }
 
           testTask
@@ -204,8 +208,9 @@ let tests =
                               if agent = "threatcheck" then
                                   let yes = if (question [ "YES"; "NO" ]).Contains "Is a sickness at" then 0.0 else 1.0
 
-                                  let odds = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
-                                  Task.FromResult [ odds; odds ]
+                                  // One order's YES is enough.
+                                  let odds yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+                                  Task.FromResult [ odds yes; odds 0.0 ]
                               else
                                   writer.Odds agent rule question ct }
 
