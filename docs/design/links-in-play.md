@@ -1,0 +1,136 @@
+# Links in play: the first use of the relationship graph
+
+Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, on
+`claude/relationship-graph-226-bb10e6`).
+
+**The first use: someone the party meets knows someone the party has not met yet, and can say so.** Old Man Kael works
+for Silas the Pale. The party meets Kael on page 4, asks who he answers to, and hears the name three pages before Silas
+turns up.
+
+## 1. Why this one
+
+Section 14 planned links between cast people once both are in the world, and a slice of what the party knows. Counted
+on saved runs (`spikes/links-in-play/reach.fsx`, no model), that would almost never show:
+
+| Run | Turn pages | An arc person is here | Two are here | An arc person here, and an unmet one in the cast |
+|---|---|---|---|---|
+| `20261218-094744-arc-long-new` | 137 | 45 | 0 | 45 |
+| `20261218-111932-arc-soak-new` | 493 | 143 | 4 | 143 |
+| `20261221-192147-253-dev-head-a` | 287 | 119 | 31 | 107 |
+| `20261221-202904-253-dev-head-b` | 288 | 82 | 20 | 82 |
+
+- An arc has about 3 cast people, and most are never met: 44 of 195 were bound over the four runs.
+- The party starts out knowing no link, so a slice of the party's links would be empty.
+- So the useful tie has one end here and the other end unmet. That is possible on about 3 turn pages in 10.
+- Today it does not happen. On those pages the narration matched an unmet cast name 17 times. I read the matching
+  sentences: people arriving, a guild's seal, and single-word matches ("Bram" for "Bram's Brother"). None was a person
+  here speaking of someone unmet.
+
+## 2. What it does
+
+1. **The arc writer picks ties.** One new call after an act's beats and routes. It picks from lists and writes no prose.
+2. **Core keeps them by cast key**, because the people are not in the world yet. When both ends are bound, Core makes
+   the real link with `Links.change`.
+3. **The Resolver's DM notes get a line** when one end is here. The Resolver decides whether the person says it.
+
+## 3. The call and its schema
+
+Agent and schema like `arcRoutes`. The spine, detail and routes prompts and schemas do not change.
+
+| Field | Values |
+|---|---|
+| `From`, `To` | the arc's cast people, by name |
+| `Kind` | `FriendlyTo`, `HostileTo`, `ParentOf`, `SiblingOf`, `SpouseOf`, `RelativeOf`, `Serves` |
+| `Telling` | `Open` (they would say it if asked) or `Secret` (they would hide it, or it gives away what is to come) |
+
+- 0 to 4 ties. An empty list is a good answer. With fewer than two cast people the call is not made.
+- Code drops a bad tie (both ends the same, a repeat, two feelings or two kinships for one pair). It never asks again.
+- A tie does not count as a use of a cast entry (`StoryArc.unused`), so ties cannot keep extras alive.
+- Many cast "people" are groups ("The Hollowed", "The Toll-Keepers"). `Serves` and the feelings still fit them.
+
+## 4. Core
+
+- `Tie = { From: CastKey; Kind: LinkKind; To: CastKey; Open: bool }`, in a new event `TiesDrafted of Tie list` among
+  the arc's events, folded into the world. No stored record gains a field, so old logs load as before.
+- When both ends are bound, code asks for `Request.Make`: an open tie is known to both ends, a secret one to `From`
+  only. The party is never told by this.
+- `ReplaceCast` is refused for an unmet person with an open tie to someone already met. A page may have named them.
+  Any other replaced entry loses its ties.
+- A tie or a link made by the arc is not news (`Pacing.substantive` is false).
+
+## 5. The prompt
+
+In the DM notes, beside "WHAT THEY WANT", at most 3 lines. The wording is not final:
+
+```
+WHO THEY KNOW (they may say so when asked, or when it fits; the other person is not here):
+- Old Man Kael [kael] works for Silas the Pale
+```
+
+- It gives the other person's name and the tie, never their role or aim.
+- Shown when one end is here and alive and the other is unmet. If both are met, it is shown while the link holds.
+- Only the Resolver gets it. It is not in the state slice, which the Interpreter reads too. The Narrator learns it only
+  from the Resolver's beat. With no tie to show, the request is byte-identical to today's.
+
+## 6. How a secret stays out of the players' view
+
+**A secret tie is in no play prompt.** "Shown, but do not tell" does not hold with a model, so code leaves it out. It is
+stored for #263 and the DM screen. The option earns its place now: it is where the writer puts a tie that would spoil
+the story, instead of offering it as open.
+
+- The Interpreter, Narrator, asker, suggester and chronicler are not given ties at all.
+- The writer's call sits inside the existing spoiler span. On the DM screen a tie event reads as neutral words.
+- Tests: no tie words in any page reply or in the DM screen before the spoiler toggle (extends #225's test); no secret
+  tie in any Resolver request.
+
+**What this does not stop:** the Resolver already reads an arc person's role as their `Concept`. If the role itself
+gives the secret away, it can still leak, as it can today.
+
+## 7. How it is measured
+
+Proposed marks. They are frozen in a commit before the first run, and every run needs the coordinator's yes. Head and
+new are separate builds, with no switch.
+
+**Step 0, no model.** The metric, in its own commit: for each story, the ties shown, on how many pages, and the pages
+that name the other person. It only finds pages to read, since a one-word match is often wrong. A reader then marks each
+page: does it tell the reader of this tie?
+
+**Step 1, the writer alone, on the saved arcs of `253-dev-head-b` and `arc-long-new`** (one call each, at most 30).
+
+1. At least 3 in 4 of the arcs with two or more cast people get an open tie.
+2. A fresh reader: at least 8 in 10 ties fit both people's roles.
+3. The same reader: at most 1 in 10 open ties gives away a beat or a turning point.
+
+**If any fails, stop.**
+
+**Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, head and new. A story counts when a tie was shown on
+at least 3 turn pages. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
+
+4. **Told:** at least half of those stories tell a tie. This is partly met by construction, so mark 5 matters more.
+5. **Noticed:** a fresh reader gets 12 pairs, new against head, same scenario and seed, pages only, order shuffled: "in
+   which story do the people seem to have lives and ties of their own?" New in at least 10 of 12. Head against head is
+   read in the same batch as the control.
+6. **No nagging:** at most 1 in 5 of those stories tells the same tie on 3 or more pages.
+7. **No secrets:** no page tells a secret tie. `ArcLeaks` and `NoteEchoes` hits read by hand: none gives a beat away.
+8. **Nobody arrives early:** people bound while not due, at most head + 1. Naming Silas may tempt the Resolver to bring
+   him in.
+9. **Health:** `TurnFailures` 0, no invariant breaks, `OpRejectionFirst` within 3 points and `LengthOk` within 5 of head.
+
+Reported: the call's seconds (it adds to the wait before the opening; turns get no new call), ties by kind, dropped ties.
+
+Section 14's `Related` quiz and its read of pages with two linked people do not fit yet: two are seldom here together.
+
+`compass` holds no arc-writer request, so the cassettes should not need recording again. Confirm at the build.
+
+## 8. Left for later
+
+- The party learning a tie (`Tell`, `FindOut`), and with it the party's links in the slice. Until then the line can show
+  again after it was told; mark 6 watches this.
+- Lies, false beliefs, and what one person thinks another knows.
+- #263's question reading the person's own links, secret ones included.
+- Factions, places (`BasedAt`) and `ClueTo`.
+- People the story makes outside the arc, and ties to the party.
+- The reviser choosing a dead owner's successor from their links; the web drawn on the DM screen.
+
+**For #224 (companions):** #226 allows `Knower.Npc` only for someone outside the party. When a companion joins, what
+they know must move to `Knower.Party`, or `Invariants.check` fails. Whichever lands second has to handle it.
