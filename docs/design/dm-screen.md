@@ -21,6 +21,7 @@ diagnosis, like Holly's monitor (`I:\Repos\Holly\app\monitor.py`). It is **read-
 | Stage times | the page's own timings | `Page.Timings` |
 | Model calls | stage, start, seconds, failure, question, odds, trace link | `calls.jsonl` (below), live over SSE |
 | The DM's notebook | secrets, clues, clocks, scene question | `Page.Plotted` (`notebook.jsonl`), **behind a toggle** |
+| The story arc (#225) | once for the story, not per page: throughline, ending question, where it is now, acts with their front and beats, cast with roles and wants | the world after the latest page (`DmScreen.arc`), **behind the same toggle** |
 
 Side questions are asked once per option order (`Prompts.yesNoOrders`, the ruling and move orders). Each order is
 its own span, so the screen shows one line per order, in the order asked: the odds in both orders sit side by side.
@@ -65,6 +66,10 @@ A turn that fails writes no page, but its spans are recorded under the page numb
 the latest such run after the last page as its own card ("a run that left no page"), with its calls as far as they
 went: the main diagnosis case. A page torn out leaves its run there too, until a later run writes that page again.
 
+The turn's stream closes after the plot step, so the reload at its end has that page's notebook and arc; an opening's
+does the same while the screen is open. A browser reload, or a return to the story, while a plot step still runs reads
+the screen a page behind until it is opened again.
+
 ## Spoilers
 
 The DM screen is the first route that sends hidden state to the browser. It stays out of `StoryView`, `getStory` and
@@ -78,6 +83,8 @@ The DM screen is the first route that sends hidden state to the browser. It stay
   call runs, not its name: the plot step and the arc writer run under a span tagged `rpggen.spoiler`
   (`Telemetry.spoilerSpan`), and every call under one is recorded with `Spoiler: true` in `calls.jsonl`, so a new
   question there is blanked by default. The names cover lines recorded before #238.
+- The story arc (#225) is under the same toggle and fetched only then (`GET /api/stories/{id}/screen/arc`). Its events
+  read "the DM's arc changes" on the screen, with the toggle on or off.
 - `NotebookUpdated` events read "the DM's notebook changes".
 - The rest (hidden exits, attitudes, HP of foes, the beat) is shown: that is what the tab is for.
 
@@ -85,6 +92,8 @@ The DM screen is the first route that sends hidden state to the browser. It stay
 
 - `GET /api/stories/{id}/screen[?notebook=1]`: every page's screen, oldest first, with its calls.
 - `GET /api/stories/{id}/screen/notebook`: the notebook after each page that has one.
+- `GET /api/stories/{id}/screen/arc`: `{ "Arc": ... }`, the arc as it stands; `{}` for a story with none. A beat's state
+  is reached, lost, open (its lead earned or pushed) or not reached; an act is done, in play or to come.
 - `POST /api/stories/{id}/turns?screen=1`, `POST /api/stories?screen=1`: as before, plus `Screen` events.
 
 ## The fake engine
@@ -92,7 +101,7 @@ The DM screen is the first route that sends hidden state to the browser. It stay
 The fake engine makes the same spans (interpret, a ruling question in both orders with canned odds, resolve, narrate)
 through `Telemetry.span`, so the listener, `calls.jsonl` and the live stream run the same code as with the model, and
 Playwright can test the tab without the GPU. The canned log (`tests/fixtures/silver-compass`) has rejections, repairs
-and a refused order.
+and a refused order. A turn whose words say "prophecy" gives the story a fixed fake arc (`FakeEngine.arc`).
 
 ## Limits
 
@@ -103,4 +112,4 @@ and a refused order.
 - The page asks for `Screen` events on turns only; an opening's spans are recorded and read from the log.
 - Recording is a flushed append per span on the thread that ends it (a few milliseconds a span); a single writer
   could take it off the turn if that ever shows in the stage times.
-- The story arc (#211): it goes under the same toggle when it exists.
+- With spoilers on, an arc event still reads "the DM's arc changes": the arc card shows the state, not each change.

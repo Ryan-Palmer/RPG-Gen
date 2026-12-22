@@ -49,6 +49,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         // An unknown --set is an error, never a silent run of the main set.
         | set ->
             Labelled.setName set
+            |> Result.bind (fun set ->
+                match Labelled.playItems (PlayItems.folder Context.repoRoot) set with
+                | Some [] -> Error $"the set '{set}' has no labelled items yet (evals/labelled/play)"
+                | _ -> Ok set)
             |> Result.map (fun set ->
                 fun () -> Context.wait (LabelledCommand.run set repeats (label |> Option.defaultValue "labelled")))
     | [ "resolver-labelled" ], [] ->
@@ -56,6 +60,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "resolver"
 
         ResolverSet.setName (text "--set")
+        |> Result.bind (fun set ->
+            match ResolverSet.playItems (PlayItems.folder Context.repoRoot) set with
+            | Some [] -> Error $"the set '{set}' has no labelled items yet (evals/labelled/play)"
+            | _ -> Ok set)
         |> Result.map (fun set -> fun () -> Context.wait (ResolverCommand.run set repeats label))
     | [ "ask-labelled" ], [] ->
         let repeats = count "--repeats" 3
@@ -174,6 +182,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> RescoreCommand.fightOrders (RunsRoot.resolve Context.repoRoot run) out)
     | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.labelled (RunsRoot.resolve Context.repoRoot run))
     | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.resolver (RunsRoot.resolve Context.repoRoot run))
+    | [ "harvest" ], [ source ] ->
+        // Pages of saved play worth labelling (#229; docs/evals.md "Items from play"); no model. Candidates go to the
+        // runs folder (ignored by git, in the main checkout) unless `--out` says otherwise.
+        let folder = RunsRoot.resolve Context.repoRoot source
+        let threshold = Args.fraction "--uncertain" parsed |> Option.defaultValue Harvest.defaultUncertain
+
+        let out =
+            text "--out" |> Option.defaultValue (Path.Combine(RunsRoot.folder Context.repoRoot, "harvest"))
+
+        let wanted = text "--write"
+        Ok(fun () -> Harvest.run folder threshold wanted out (PlayItems.folder Context.repoRoot))
     | [ "latency" ], [ runs ] ->
         // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
         let budgets =
