@@ -414,6 +414,18 @@ convinced 6 of 6, very unwilling 5 of 6; no opposites. Two of the three misses a
 over, which the page shows and nobody says. The blind set can be opened once, so it stays closed while the first of the
 two rewordings says that plainly.
 
+**First rewording** (`20261222-113255-224-recruit-tune-w1`): failed. 11 of 18; very unwilling 2 of 6. In the first wording's
+run the real people passed mark 3: 2 of 60 were ever eager, 10 very unwilling (`20261222-113110-224-recruit-people`).
+
+**The second and last change:** the label rule is two facts, so they are asked as two yes/no questions, each in both orders:
+does something hold you firmly here, and does something draw you to go? Held and not drawn is very unwilling; drawn and
+not held is eager; both, neither or any doubt is the middle. In the one question the middle answer stood second in both
+orders, so turning the order round could not cancel its place. Cost: 4 short questions, only on a page where someone is asked.
+
+**Which one goes to the blind set, fixed before this run:** the two questions, if they get at least 16 of 18, 5 of 6 in each
+tier and no opposites. Otherwise the first wording, which passed. Either way the blind set is opened once, and mark 3 must
+hold for the one chosen.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 

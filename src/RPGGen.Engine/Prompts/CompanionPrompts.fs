@@ -64,21 +64,25 @@ let callingUser (name: string) (concept: string) (visual: string) (description: 
 let willingRule =
     "You play one person in a D&D storybook game, and only that person. Judge by what is written here about your life, what you want and what you have seen, and by nothing else."
 
-let willing (known: AskedPrompts.Known) (order: string list) =
-    let options =
-        Map
-            [ "READY",
-              "you have little left to stay for where you are, or what you most want lies on the road with them, and nothing written here really holds you back; you need not have said so aloud"
-              "OPEN",
-              "you have a place where you are, and would leave it only for a good reason: nothing written here pulls you strongly either way, or one thing draws you away and another keeps you"
-              "BOUND",
-              "something written here holds you firmly: a duty, someone who needs you, a life you love, fear, distrust, or an aim that going would ruin" ]
-
+let private willing (question: string) (yes: string) (no: string) (known: AskedPrompts.Known) (order: string list) =
     String.Join(
         "\n",
         [ yield! AskedPrompts.knownLines known
           yield
-              "The party asks you to join them: to leave what you do now and travel on with them as one of them, for good, into whatever danger they meet. Being fond of them is not enough to go, and being a stranger to them is not enough to stay. How do you stand?"
-          yield! QuestionPrompts.optionLines options order
+              "The party asks you to join them: to leave what you do now and travel on with them as one of them, for good."
+          yield question
+          yield! QuestionPrompts.optionLines (Map [ "YES", yes; "NO", no ]) order
           yield QuestionPrompts.oneWord order ]
     )
+
+let held =
+    willing
+        "Does something written here hold you firmly where you are, or set you firmly against going? It may be a duty, someone who needs you, work or a life you love, fear, distrust, or an aim that going would ruin."
+        "something written here holds you firmly or sets you against going"
+        "nothing written here holds you firmly; you could leave"
+
+let drawn =
+    willing
+        "Does something written here draw you strongly to go with them? It may be that your life here is over or hard to bear, or that what you most want lies on the road with them. You need not have said so aloud, and liking them is not enough."
+        "something written here draws you strongly to go"
+        "nothing written here draws you strongly to go"
