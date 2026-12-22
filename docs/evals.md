@@ -1771,7 +1771,25 @@ the old words: they belong to pictures already drawn.
 
 **Marked draw (22 Dec, `20261222-013241-hilde-d2`, 26 pages; peak 26,634 MiB).** An earlier `-005316-hilde-d` was cut
 off by a blue screen and is not used. Mark 2 passes by Claude's eye: both portraits read as a woman, no page that shows
-her face has a beard, and Pip is still a young man. Ryan's eye decides. Marks 1 and 3 wait for the judge.
+her face has a beard, and Pip is still a young man. Ryan's eye decides.
+
+**Judged (22 Dec, eval mode): marks 1 and 2 pass, mark 3 fails on two of Pip's attributes.** hilde-d2 once (348
+questions), base-b greyhollow twice, base-a as judged on 10 Dec.
+
+| greyhollow, pass counts | base-a | base-b | hilde-d2 |
+|---|---|---|---|
+| Hilde "stocky dwarf woman", pages / portraits | 2/26, 0/2 | 1/26, 0/2 | 23/26, 2/2 |
+| CastAccurate, descent / trouble | 1, 0 of 13 | 3, 0 of 13 | 12, 13 of 13 |
+| Hilde Present; plate; shield; warhammer (pages) | 2; 25; 22; 25 | 4; 23; 22; 19 | 26; 26; 23; 22 |
+| Pip Present; jerkin; map case; "wiry young man" (pages) | 25; 25; 7; 24 | 25; 25; 7; 25 | 25; 26; 13; 23 |
+| Pip "short sword" (pages) | 19 | 19 | **16** (floor 17) |
+
+- **Failed:** "short sword" is one under its floor, and Pip's "longbow across his back" on the trouble portrait, a pass
+  in both baselines, is a NO. By eye the bow is on his back in that portrait. The mark stands as failed.
+- `images compare`: PagePresent, PageShown, Recognisable and CastAccurate Better; PortraitShown and FiguresEnough
+  Noise; no class Worse.
+- Not measured: today's checklist asks hair and the longbow on portraits only, so base-a's page counts for them
+  have no partner.
 
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 

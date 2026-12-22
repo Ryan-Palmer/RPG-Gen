@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#112 Hilde (branch `claude/hilde-redraw-112-fd029b`, not merged; the `lead` fix is with the coordinator): Ryan picked look D; drawn as `20261222-013241-hilde-d2`, a woman by eye. **Next:** judge it and base-b (greyhollow only) when the coordinator gives the slot, against the marks in docs/evals.md "#112 Hilde redraw".
+#112 Hilde (branch `claude/hilde-redraw-112-fd029b`, not merged; the `lead` fix is with the coordinator): Ryan picked look D; drawn as `20261222-013241-hilde-d2`, a woman by eye. Judged: marks 1 and 2 pass, mark 3 fails narrowly on Pip (docs/evals.md "#112 Hilde redraw"). **Next:** coordinator merges, or Ryan says otherwise.
 
 #229 items from play (21 Dec, branch `claude/play-items-229-101d32`): `RPGGen.Eval harvest` lists and writes candidates (docs/evals.md "Items from play"). No item is labelled or committed yet; fight round pages are listed but not written.
 #226 web of links, Core only (branch `claude/relationship-graph-226-bb10e6`, not merged; design `docs/design/story-arc.md` section 14). Typed links between people, places, factions and arc secrets, each with who takes it as true and who thinks who does, so a lie or old news is a false belief in the log (`Core/Links.fs`, `Core/Graph.fs`, events `FactionFounded` and `LinkChanged`). Queries: who knows what, within N links, shortest path. Nothing in play writes or reads links yet. No GPU used. **Next:** the coordinator's review and merge, then the later tickets listed in section 14.
