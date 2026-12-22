@@ -22,9 +22,9 @@ on saved runs (`spikes/links-in-play/reach.fsx`, no model), that would almost ne
 - An arc has about 3 cast people, and most are never met: 44 of 195 were bound over the four runs.
 - The party starts out knowing no link, so a slice of the party's links would be empty.
 - So the useful tie has one end here and the other end unmet. That is possible on about 3 turn pages in 10.
-- Today it does not happen. On those pages the narration matched an unmet cast name 17 times. I read the matching
-  sentences: people arriving, a guild's seal, and single-word matches ("Bram" for "Bram's Brother"). None was a person
-  here speaking of someone unmet.
+- We found no case of it today. On those pages the narration matched an unmet cast name 17 times. In 11 the name's
+  distinctive word is not there at all: the match was on a shared word ("Bram" for "Bram's Brother"). The other 6 were
+  read: people arriving, a mention by the storyteller, a guild's seal. None was a person here speaking of someone unmet.
 
 ## 2. What it does
 
@@ -51,9 +51,11 @@ Agent and schema like `arcRoutes`. The spine, detail and routes prompts and sche
 ## 4. Core
 
 - `Tie = { From: CastKey; Kind: LinkKind; To: CastKey; Open: bool }`, in a new event `TiesDrafted of Tie list` among
-  the arc's events, folded into the world. No stored record gains a field, so old logs load as before.
+  the arc's events, folded into a new list `World.Ties` (not into `Arc`, which `ArcDrafted` stores). No stored record
+  gains a field, so old logs load as before.
 - When both ends are bound, code asks for `Request.Make`: an open tie is known to both ends, a secret one to `From`
-  only. The party is never told by this.
+  only. Code names those people in `openly`, because Core gives a kinship no knower of its own. The party is never told
+  by this.
 - `ReplaceCast` is refused for an unmet person with an open tie to someone already met. A page may have named them.
   Any other replaced entry loses its ties.
 - A tie or a link made by the arc is not news (`Pacing.substantive` is false).
@@ -68,7 +70,9 @@ WHO THEY KNOW (they may say so when asked, or when it fits; the other person is 
 ```
 
 - It gives the other person's name and the tie, never their role or aim.
-- Shown when one end is here and alive and the other is unmet. If both are met, it is shown while the link holds.
+- Shown when one end is here and alive and the other is unmet. Once both are met, it is no longer shown.
+- **It stops.** Code drops the line once a page shown it names the other person (by a word the two names do not share),
+  or after 4 pages. Both are read from the saved pages, so nothing new is stored. A false match only costs the line.
 - Only the Resolver gets it. It is not in the state slice, which the Interpreter reads too. The Narrator learns it only
   from the Resolver's beat. With no tie to show, the request is byte-identical to today's.
 
@@ -83,6 +87,10 @@ the story, instead of offering it as open.
 - Tests: no tie words in any page reply or in the DM screen before the spoiler toggle (extends #225's test); no secret
   tie in any Resolver request.
 
+**A name heard is not a person seen.** Today `PlayersView.unrevealed` counts an arc-made person as known once any page
+names them. If Kael names Silas on page 4 and the arc quietly places Silas on page 7, the players' view would show him
+there at once. So for people the arc places after a page, only the words of later pages count. A test covers it.
+
 **What this does not stop:** the Resolver already reads an arc person's role as their `Concept`. If the role itself
 gives the secret away, it can still leak, as it can today.
 
@@ -95,7 +103,9 @@ new are separate builds, with no switch.
 that name the other person. It only finds pages to read, since a one-word match is often wrong. A reader then marks each
 page: does it tell the reader of this tie?
 
-**Step 1, the writer alone, on the saved arcs of `253-dev-head-b` and `arc-long-new`** (one call each, at most 30).
+**Step 1, the writer alone, on saved arcs** (one call each). Wording is tuned on `arc-long-new`, whose casts were read for
+this note. The marks are read once, on the 24 arcs of `253-dev-head-b`. Two of its casts were partly seen (both
+`compass-woods`, seeds 2 and 3), so they are left out.
 
 1. At least 3 in 4 of the arcs with two or more cast people get an open tie.
 2. A fresh reader: at least 8 in 10 ties fit both people's roles.
@@ -103,18 +113,19 @@ page: does it tell the reader of this tie?
 
 **If any fails, stop.**
 
-**Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, head and new. A story counts when a tie was shown on
+**Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story counts when a tie was shown on
 at least 3 turn pages. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
 
 4. **Told:** at least half of those stories tell a tie. This is partly met by construction, so mark 5 matters more.
 5. **Noticed:** a fresh reader gets 12 pairs, new against head, same scenario and seed, pages only, order shuffled: "in
-   which story do the people seem to have lives and ties of their own?" New in at least 10 of 12. Head against head is
-   read in the same batch as the control.
+   which story do the people seem to have lives and ties of their own?" New in at least 10 of 12. Head-a against
+   head-b is read in the same batch as the control.
 6. **No nagging:** at most 1 in 5 of those stories tells the same tie on 3 or more pages.
 7. **No secrets:** no page tells a secret tie. `ArcLeaks` and `NoteEchoes` hits read by hand: none gives a beat away.
-8. **Nobody arrives early:** people bound while not due, at most head + 1. Naming Silas may tempt the Resolver to bring
-   him in.
-9. **Health:** `TurnFailures` 0, no invariant breaks, `OpRejectionFirst` within 3 points and `LengthOk` within 5 of head.
+8. **Nobody arrives early:** people bound while not due, at most the higher head + 1. Naming Silas may tempt the Resolver
+   to bring him in. A person the player's own words went looking for does not count: that is the feature working.
+9. **Health:** `TurnFailures` 0, no invariant breaks, `OpRejectionFirst` within 3 points and `LengthOk` within 5 of the
+   nearer head.
 
 Reported: the call's seconds (it adds to the wait before the opening; turns get no new call), ties by kind, dropped ties.
 
@@ -124,8 +135,8 @@ Section 14's `Related` quiz and its read of pages with two linked people do not 
 
 ## 8. Left for later
 
-- The party learning a tie (`Tell`, `FindOut`), and with it the party's links in the slice. Until then the line can show
-  again after it was told; mark 6 watches this.
+- The party learning a tie (`Tell`, `FindOut`), and with it the party's links in the slice. Until then code only guesses from the page's
+  words that a tie was told.
 - Lies, false beliefs, and what one person thinks another knows.
 - #263's question reading the person's own links, secret ones included.
 - Factions, places (`BasedAt`) and `ClueTo`.
