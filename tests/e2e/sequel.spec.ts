@@ -29,7 +29,9 @@ const viewOf = async (request: APIRequestContext, id: string) =>
 
 const storyIn = (page: BrowserPage) => new URL(page.url()).hash.split("/")[1]!;
 
-test("a closed book offers the next one, which opens with the same party and its gear", async ({ page, request }) => {
+// Skipped (#223, 22 Dec): the page does not offer the next book until sequels tell new stories (docs/design/sequel-books.md
+// section 8). Unskip when the offer is back.
+test.skip("#223, offer hidden: a closed book offers the next one, which opens with the same party and its gear", async ({ page, request }) => {
   const first = await newStory(request);
   expect((await request.post(`/api/stories/${first}/sequel`, { data: {} })).status()).toBe(409);
 
@@ -70,7 +72,9 @@ test("a closed book offers the next one, which opens with the same party and its
   await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
 });
 
-test("the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
+// Skipped (#223, 22 Dec): the page does not offer the next book until sequels tell new stories (docs/design/sequel-books.md
+// section 8). Unskip when the offer is back.
+test.skip("#223, offer hidden: the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
   const first = await newStory(request);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
 
@@ -93,6 +97,34 @@ test("the library offers the next book under a closed volume only, and shelves i
   expect(ids.indexOf(second)).toBe(ids.indexOf(first) + 1);
   await scrollTo(volume);
   await snap(page, "sequel-library-shelf");
+});
+
+test("a closed book offers no next one (#223), and a sequel already begun still opens and plays", async ({ page, request }) => {
+  const first = await newStory(request);
+  await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
+  await page.goto(`/#/${first}`);
+  await expect(page.locator("#tale-end-note")).toHaveText("The book has come to its end. Go back to tell it another way.");
+  await expect(page.getByRole("button", { name: "Begin the next book" })).toHaveCount(0);
+
+  const begun = await request.post(`/api/stories/${first}/sequel`, { data: {} });
+  expect(begun.ok()).toBeTruthy();
+  await begun.body();
+  const second = begun.headers()["x-story-id"]!;
+
+  await page.reload();
+  await page.getByRole("button", { name: "Library" }).click();
+  const volume = page.locator(`.volume[data-story="${second}"]`);
+  await expect(volume.locator(".volume-parent")).toContainText("Goes on from");
+  await expect(page.getByRole("button", { name: "Begin the next book" })).toHaveCount(0);
+  await scrollTo(volume);
+  await volume.click();
+  await expect(page.locator("#story-title")).toHaveText(/, book 2$/);
+  await expect(page.locator("#right-page")).toContainText("A week had gone by");
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await page.locator("#input").fill("We look around");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
 });
 
 test("a dead party's tale offers no next book", async ({ page, request }) => {

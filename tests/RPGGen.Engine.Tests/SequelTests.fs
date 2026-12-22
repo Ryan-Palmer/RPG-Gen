@@ -114,7 +114,7 @@ let tests =
               Expect.stringContains spine "settled-throughline" "the throughline"
               Expect.stringContains spine "settled-ending?" "the ending question"
               Expect.stringContains spine "In the earlier book \"Mill Ford\"" "its story"
-              Expect.stringContains heard ArcPrompts.sequelOpening "a new book"
+              Expect.stringContains heard (ArcPrompts.sequelOpening sequel) "a new book"
               Expect.isFalse (heard.Contains "settled-throughline") "the secret never reaches the storyteller"
 
               Expect.equal (List.take sequel.Setup.Length page.Events) sequel.Setup "page 0 makes the carried world"
@@ -199,13 +199,34 @@ let tests =
               Expect.isFalse (opened.Characters[netta.Id].Tags.Contains "hidden") "seen"
           }
 
+          testTask "a member who died is said to be buried, and is not shown in the scene" {
+              let fallen = world.Party.Head
+              let looked = world.Characters[fallen].Visual
+
+              let sequel =
+                  Expect.wantOk
+                      (Sequel.ofBook
+                          "Mill Ford"
+                          [ book[0]
+                            { book[1] with
+                                Events = book[1].Events @ [ LifeChanged(fallen, Dead) ] } ])
+                      "a sequel"
+
+              let! (_: Page), (_: string), (heard: string) =
+                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+
+              Expect.stringContains heard $"{world.Characters[fallen].Name} died in the earlier book" "said"
+              Expect.isFalse (heard.Contains $"[{Id.character fallen}]") "not in the scene"
+              Expect.isFalse (heard.Contains looked) "nor their look"
+          }
+
           testTask "a first book's opening says nothing of an earlier one" {
               let! (_: Page), (spine: string), (heard: string) =
                   open' (fun writer engine ->
                       Pipeline.openingWith writer engine Samples.compass ignore CancellationToken.None)
 
               Expect.isFalse (spine.Contains "NEW BOOK") "the arc writer"
-              Expect.isFalse (heard.Contains ArcPrompts.sequelOpening) "the storyteller"
+              Expect.isFalse (heard.Contains "earlier book") "the storyteller"
           }
 
           test "a sequel is titled by its number" {
@@ -239,7 +260,7 @@ let tests =
                   Expect.isNone (Expect.wantOk (Store.load stories "closed") "loads").Header.Follows "a first book")
           }
 
-          test "each person's latest look goes on as their first portrait; one not drawn is left to be drawn" {
+          test "each person's first look goes on as their first portrait; one not drawn is left to be drawn" {
               withStories (fun stories ->
                   let member' = world.Party.Head
                   let scar = DescriptionUpdated(EntityRef.Character member', "a fresh scar across the cheek")
@@ -267,9 +288,13 @@ let tests =
                   draw (List.item 1 looks[member']) [| 2uy |]
                   let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
 
-                  Store.carryPortraits failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
 
-                  Expect.equal (File.ReadAllBytes(file "second" (Portraits.original member'))) [| 2uy |] "the scar"
+                  Expect.equal
+                      (File.ReadAllBytes(file "second" (Portraits.original member')))
+                      [| 1uy |]
+                      "as first seen"
+
                   Expect.isFalse (File.Exists(file "second" (Portraits.original netta.Id))) "never drawn"
 
                   let opening = [ { blank 0 with Events = sequel.Setup } ]
@@ -280,6 +305,59 @@ let tests =
                       "its one look there"
 
                   // The look a sequel would draw is the one the copied portrait shows.
-                  let look pages = Portraits.looksOf pages |> Map.find member' |> List.last |> _.Text
+                  let look pages = Portraits.looksOf pages |> Map.find member' |> List.head |> _.Text
                   Expect.equal (look opening) (look pages) "the same look")
+          }
+
+          test "a person's voice goes on with the look it was made from, and with no other (#46)" {
+              withStories (fun stories ->
+                  let someone id name look =
+                      { netta with
+                          Id = CharacterId id
+                          Name = name
+                          Visual = look }
+
+                  let written id =
+                      LookWritten(EntityRef.Character(CharacterId id), "a tall woman in green", "a tall woman")
+
+                  let made =
+                      [ someone "sexton" "Sexton" "a weathered face"
+                        someone "ferryman" "Ferryman" "a man in a wet cloak"
+                        someone "innkeeper" "Innkeeper" PlayersView.publicLook
+                        someone "gondolier" "Gondolier" "a man in a striped shirt"
+                        someone "gondolier-2" "Gondolier 2" "a boy with a pole" ]
+
+                  let pages =
+                      [ book[0]
+                        { book[1] with
+                            Events =
+                                book[1].Events
+                                @ (made |> List.map CharacterCreated)
+                                @ [ written "ferryman"; written "innkeeper" ]
+                            Narration =
+                                "The Sexton, the Ferryman, the Innkeeper, the Gondolier and Gondolier 2 are here." } ]
+
+                  let earlier = header "first" "Mill Ford" None
+                  let next = header "second" "Mill Ford, book 2" (Some { Story = "first"; Book = 2 })
+                  Expect.isOk (Store.create stories earlier) "created"
+                  Expect.isOk (Store.create stories next) "created"
+                  let clip id (person: Character) = Path.Combine(Store.folder stories id, Clips.path person)
+
+                  for index, person in List.indexed made do
+                      Store.writeWhole (clip "first" person) [| byte index |]
+
+                  let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
+
+                  for person in made do
+                      Expect.isTrue (sequel.World.Characters.ContainsKey person.Id) $"{person.Name} goes on"
+
+                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+
+                  Expect.equal
+                      (made |> List.filter (clip "second" >> File.Exists) |> List.map _.Name)
+                      [ "Sexton"; "Innkeeper" ]
+                      "not one whose look changed, nor two looks on one clip"
+
+                  Expect.equal (File.ReadAllBytes(clip "second" made.Head)) [| 0uy |] "the same voice"
+                  Expect.isFalse (File.Exists(clip "second" netta)) "never made")
           } ]

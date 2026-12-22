@@ -287,7 +287,8 @@ the sets keep their bible, place and party, and only the opening page differs be
 **Cast already in the world.** The world may hold places, people and things before the arc is drafted (the start
 place, and in a later book everything of the earlier one). Calls 1 and 2 may name them as cast by id, from an enum
 of the world's non-player ids (the plotter's `OwnerId` does the same), and such entries are bound at once. Party
-members are never cast.
+members are never cast: code drops one that a draft names (22 Dec; it refused the draft before, and the retry often
+named them again, #223).
 
 **Companions' stakes.** Call 1 is asked to tie at least one beat of each act to a party member's concept line (BG3,
 §2). Code does not check it; step 1's read does.

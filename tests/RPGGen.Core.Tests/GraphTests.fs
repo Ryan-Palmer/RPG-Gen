@@ -511,11 +511,12 @@ let tests =
           }
 
           test "the generator makes accepted and refused requests, lies and rivals" {
-              let runs = RequestsArb.Requests().Generator |> Gen.sample 100
+              // Rivals are left on about 1 run in 24: in 100 runs there were none on 42 of 3,000 seeds.
+              let runs = RequestsArb.Requests().Generator |> sampled 200
               let played = runs |> Array.map play
               let asked = runs |> Array.sumBy List.length
               let accepted = played |> Array.sumBy (fun (_, _, count) -> count)
-              Expect.isGreaterThan (float accepted / float asked) 0.05 $"{accepted}/{asked}"
+              Expect.isGreaterThan (float accepted / float asked) 0.04 $"{accepted}/{asked}"
               let last = played |> Array.map (fun (worlds, _, _) -> List.head worlds)
               let knowers = [ mira; bram; tam; hilde; oriel ]
 

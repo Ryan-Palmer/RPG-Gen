@@ -333,6 +333,48 @@ let tests =
               Expect.isEmpty (sequelOf killed).World.Promises "ended with its promiser"
           }
 
+          test
+              "a week has passed: nobody is described as the last scene left them, the dead are buried, and no foe stands over the party" {
+              let bram = CharacterId "bram"
+              let wolf = CharacterId "wolf"
+
+              let events =
+                  [ DescriptionUpdated(Character bram, "prone and bleeding in the mud")
+                    LifeChanged(world.Party.Head, Dead)
+                    ConditionAdded(world.Party.Head, Prone, None)
+                    AttitudeChanged(wolf, Hostile) ]
+
+              let finished = Evolve.ofPages (closedBook events "" [])
+              Expect.equal finished.Characters[wolf].Location finished.PartyLocation "the wolf was here"
+
+              let sequel = sequelOf (closedBook events "" [])
+              let next = sequel.World
+              Expect.equal next.Characters[bram].Description world.Characters[bram].Description "as first seen"
+
+              let fallen = next.Characters[world.Party.Head]
+              Expect.equal sequel.Fallen [ fallen.Name ] "who fell"
+              Expect.stringContains fallen.Description "buried" "in the grave"
+              Expect.isEmpty fallen.Conditions "with nothing else to say of the body"
+              Expect.equal fallen.Life Dead "still dead"
+
+              let place = next.Characters[wolf].Location
+              Expect.notEqual place next.PartyLocation "the wolf has gone"
+              Expect.isTrue (next.Locations.ContainsKey place) "to a place there is"
+          }
+
+          test "a look written for someone lasts; what a page said of them before or after it does not" {
+              let tamIs = Character tam
+
+              let events =
+                  [ DescriptionUpdated(tamIs, "shivering by the fire")
+                    LookWritten(tamIs, "a bent old man with one white eye", "shivering by the fire")
+                    DescriptionUpdated(tamIs, "asleep") ]
+
+              let next = (sequelOf (closedBook events "" [])).World.Characters[tam]
+              Expect.equal next.Description "a bent old man with one white eye" "the written look"
+              Expect.equal next.Visual "a bent old man with one white eye" "and drawn so"
+          }
+
           test "the web of links goes on, with who knows of each, but not a link to someone left out" {
               let node name = Node.Entity(Character(CharacterId name))
 

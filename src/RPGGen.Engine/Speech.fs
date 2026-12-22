@@ -11,6 +11,7 @@ open System.Text.RegularExpressions
 open System.Threading
 open System.Threading.Tasks
 open FSharp.Control
+open RPGGen.Core
 
 // ---------- Sentences ----------
 
@@ -130,6 +131,36 @@ let sentences (text: string) =
 
     chunks @ flush state
 
+/// The narration as it is read aloud (#46): cut at each quote that has a voice (`voiced`, in the page's order), and
+/// each part into sentences, with each sentence's voice (None: the narrator). The words are those of `sentences`, in
+/// order. The page's first sentence may end at a clause break (the voice starts sooner). A quote of fewer words than
+/// `MinWords` stays with the narrator: VoxCPM2 mumbles a word said alone.
+let lines (voiced: (Speakers.Quote * 'voice) list) (narration: string) : (string * 'voice option) list =
+    let voiced =
+        voiced |> List.filter (fun (quote, _) -> words (Speakers.text narration quote) >= chunker.MinWords)
+
+    // Where each voiced quote ends: the narrator's next part begins there.
+    let ends = 0 :: (voiced |> List.map (fun (quote, _) -> quote.Start + quote.Length))
+    let starts = (voiced |> List.map (fun (quote, _) -> quote.Start)) @ [ narration.Length ]
+    let told = List.map2 (fun from until -> narration.Substring(from, until - from), None) ends starts
+    let quoted = voiced |> List.map (fun (quote, voice) -> Speakers.text narration quote, Some voice)
+
+    let cut (firstClauseWords: int) (text: string) =
+        let state, chunks =
+            feed
+                { chunker with
+                    FirstClauseWords = firstClauseWords }
+                text
+
+        chunks @ flush state |> List.filter (Seq.exists Char.IsLetterOrDigit)
+
+    // The narrator's parts and the quotes, in turn: told, quoted, told, ..., told.
+    told.Head :: (List.zip quoted told.Tail |> List.collect (fun (quote, after) -> [ quote; after ]))
+    |> List.mapi (fun index (text, voice) ->
+        cut (if index = 0 then chunker.FirstClauseWords else Int32.MaxValue) text
+        |> List.map (fun sentence -> sentence, voice))
+    |> List.concat
+
 // ---------- Sound ----------
 
 /// The sidecar speaks 16-bit little-endian mono PCM.
@@ -170,11 +201,17 @@ let wholeSamples (carried: byte array) (chunk: byte array) : byte array * byte a
 /// Spoken text: the sample rate and the 16-bit mono PCM as it is made, in whole samples.
 type Speech = { Rate: int; Pcm: TaskSeq<byte array> }
 
+/// A person's frozen voice (#46): a clip (WAV) and what it says.
+type Clip = { Text: string; Wav: byte array }
+
 /// What reads the narration aloud. The engine talks to this record only, so the voice can change later (PLAN, Voice).
 type Speaker =
     {
-        /// Speak one sentence; `first`: the page's first, whose leading silence is trimmed (Holly's trim_lead).
-        Speak: string -> bool -> CancellationToken -> Task<Result<Speech, string>>
+        /// Speak one sentence in the clip's voice, or the narrator's (None); `first`: the page's first, whose leading
+        /// silence is trimmed (Holly's trim_lead).
+        Speak: string -> Clip option -> bool -> CancellationToken -> Task<Result<Speech, string>>
+        /// A new voice from a description, saying these words (#46): a whole WAV.
+        Design: string -> string -> CancellationToken -> Task<Result<byte array, string>>
         /// Move the voice model out of GPU memory (before a picture is drawn: PLAN, VRAM).
         Park: CancellationToken -> Task<Result<unit, string>>
         /// Bring it back (Speak also brings it back on demand).
@@ -231,17 +268,28 @@ let private command (http: HttpClient) (address: Uri) (path: string) (ct: Cancel
             return Error $"the voice at {address} did not answer {path}: {error.Message}"
     }
 
-/// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /park and /unpark). `http` should have no
-/// timeout of its own: the caller's token bounds each sentence.
+/// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /design answers a WAV, /park and /unpark).
+/// `http` should have no timeout of its own: the caller's token bounds each sentence.
 let sidecar (http: HttpClient) (address: Uri) : Speaker =
-    let speak (text: string) (first: bool) (ct: CancellationToken) =
+    let speak (text: string) (clip: Clip option) (first: bool) (ct: CancellationToken) =
         task {
             try
                 let request =
                     new HttpRequestMessage(
                         HttpMethod.Post,
                         Uri(address, "/speak"),
-                        Content = JsonContent.Create {| text = text; trim_lead = first |}
+                        Content =
+                            JsonContent.Create
+                                {| text = text
+                                   trim_lead = first
+                                   // The voice of the person speaking (#46); null is the narrator.
+                                   voice =
+                                    clip
+                                    |> Option.map (fun clip ->
+                                        box
+                                            {| text = clip.Text
+                                               wav = Convert.ToBase64String clip.Wav |})
+                                    |> Option.toObj |}
                     )
 
                 let! response = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct)
@@ -275,6 +323,27 @@ let sidecar (http: HttpClient) (address: Uri) : Speaker =
                 return Error $"the voice at {address} did not answer: {error.Message}"
         }
 
+    let design (description: string) (words: string) (ct: CancellationToken) =
+        task {
+            try
+                use content =
+                    JsonContent.Create
+                        {| description = description
+                           text = words |}
+
+                use! response = http.PostAsync(Uri(address, "/design"), content, ct)
+
+                if response.IsSuccessStatusCode then
+                    let! wav = response.Content.ReadAsByteArrayAsync ct
+                    return Ok wav
+                else
+                    let! error = failure response ct
+                    return Error error
+            with error ->
+                return Error $"the voice at {address} did not answer /design: {error.Message}"
+        }
+
     { Speak = speak
+      Design = design
       Park = command http address "/park"
       Unpark = command http address "/unpark" }
