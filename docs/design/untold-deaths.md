@@ -88,11 +88,11 @@ Code tests, not marks: the stored summary names every dead member (81 of 81), an
 
 A failed mark is recorded, not moved.
 
-## GPU cost
+## The run
 
-In play mode, Gemma only, from the saved timings: narrator 80 pages x 2 arms x 1.5 s, about 4 minutes; next pages 73 x 2
-arms x 7.6 s, about 19 minutes. **About 25 minutes in one run,** with no pictures or voice. One run per arm: with 73 to 80
-pages, a gap this size does not need repeats. If a mark lands within 3 pages of its limit, I ask for a second run.
+Gemma in eval mode, both arms side by side (`replay.sh`; the coordinator's choice, since this measures words, not time). Each
+arm tells the 80 death pages and plays the 73 pages after them: about 13 minutes an arm at play-mode speed, more with two at
+once. If a mark lands within 3 pages of its limit, I ask for a second run.
 
 The replay can be built: playing the saved orders of all 45 fight pages again gives the same dice and the same deaths
 (`rebuild.fsx`, no model), so the Narrator's request can be made again for all 80.
