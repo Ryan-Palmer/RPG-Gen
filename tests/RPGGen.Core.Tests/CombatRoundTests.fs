@@ -668,6 +668,20 @@ let private roundTests =
                   "fight orders mean nothing outside a fight"
           }
 
+          test "a typed /flee or /yield takes both heroes out of the fight (#304)" {
+              let current = arena |> fighting [ party miraId 20; party bramId 15 ]
+              let exit = (Commands.exits current).Head
+
+              for line in [ $"/flee {exit.Label}"; "/yield" ] do
+                  let orders =
+                      match Commands.ofInput current line with
+                      | Some(Ok orders) -> orders
+                      | other -> failtestf "%s: %A" line other
+
+                  let outcome = freshRound (dice [ miraId, []; bramId, [] ]) current orders
+                  Expect.equal outcome.Rolls [ Unrolled miraId; Unrolled bramId ] $"{line}: neither is refused"
+          }
+
           test "who may give and take orders: the standing who can act, the other side's standing, every foe line once" {
               let current =
                   arena

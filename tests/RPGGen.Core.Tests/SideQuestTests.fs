@@ -1,4 +1,4 @@
-/// Side quests (#227, docs/design/story-arc.md §15), on the fixture story (Mira and Bram at Cliff Foot, Old Tam and a
+/// Side quests in Core (#227, #272, docs/design/side-quests-in-play.md), on the fixture story (Mira and Bram at Cliff Foot, Old Tam and a
 /// wolf with them, Ledge Cave above) and a hand-written job: Old Tam's nephew is held in the salt mill.
 module RPGGen.Core.Tests.SideQuestTests
 
@@ -125,7 +125,14 @@ let private hookDraft title holder : SideDraft.Hook =
 let private beat what needs : SideDraft.Beat =
     { What = what
       Lead = $"the way to: {what}"
-      Needs = needs }
+      Needs = needs
+      Routes =
+        [ { Text = $"a rumour of: {what}"
+            Via = "anywhere" }
+          { Text = $"Tam's word on: {what}"
+            Via = "Old Tam" }
+          { Text = $"marks at the mill of: {what}"
+            Via = "Salt Mill" } ] }
 
 let private draft: SideDraft.Quest =
     { Shape = Rescue
@@ -151,7 +158,9 @@ let private draft: SideDraft.Quest =
       Setback = beat "The mill floor gives way." [ "Salt Mill" ]
       Climax = beat "Pell is tied beside the grinding stone." [ "Salt Mill"; "Pell" ]
       HandIn = "Old Tam"
-      Reward = beat "Tam gives up his boat's silver." [] }
+      Reward =
+        { What = "Tam gives up his boat's silver."
+          Needs = [] } }
 
 let private opened = Evolve.fold world [ ArcDrafted arc; PlaceJudged(here, true) ]
 
@@ -182,7 +191,7 @@ let private noHandIn =
 let private story safe (side: SideQuest) =
     [ page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, safe) ])
       page 1 [ HooksSeeded(here, 1, hooks) ]
-      page 2 (taking @ [ SideQuestDrafted side ]) ]
+      page 2 (taking @ SideQuests.drafted side 2) ]
 
 let private worldOf (pages: Page list) = Evolve.ofPages pages
 let private sideIn (world: World) = world.Sides.Head
@@ -194,10 +203,33 @@ let private binding name entity (side: SideQuest) =
             side.Cast
             |> List.map (fun entry -> if entry.Name = name then { entry with Bound = Some(entity, 2) } else entry) }
 
-/// The page of a side beat that happened, as the plot step records it.
-let private happened (side: SideQuest) number parts =
+let private obstacle (side: SideQuest) = side.Beats[0]
+let private setback (side: SideQuest) = side.Beats[1]
+let private climax (side: SideQuest) = side.Beats[2]
+let private reward (side: SideQuest) = side.Beats[3]
+
+/// `side` with other needs for these beats, by place.
+let private needing (changes: (int * CastKey list) list) (side: SideQuest) =
+    { side with
+        Beats =
+            side.Beats
+            |> List.mapi (fun index beat ->
+                match changes |> List.tryFind (fst >> (=) index) with
+                | Some(_, needs) -> { beat with Needs = needs }
+                | None -> beat) }
+
+/// The page of side beats that happened, as the plot step records it.
+let private happened (side: SideQuest) number beats =
     { page number [] with
-        Arced = Some(parts |> List.collect (fun part -> SideQuests.reached side part number)) }
+        Arced = Some(beats |> List.collect (SideQuests.reached side number)) }
+
+let private job side = [ obstacle side; setback side; climax side ]
+
+/// What code does after the last page.
+let private settle (pages: Page list) = SideQuests.after (worldOf pages) (List.last pages).Number
+
+/// The served story's line on the next page.
+let private line (world: World) = StoryArc.nextTurn world |> Option.map (_.Key >> StoryArc.beatKey)
 
 let private hookTests =
     testList
@@ -288,7 +320,7 @@ let private hookTests =
               let failed = Evolve.fold taken [ QuestEnded(QuestId "the-salt-mill", Failed "no") ]
               Expect.isNone (SideQuests.undrafted failed 3) "its quest is over"
               let drafted = Evolve.fold taken [ SideQuestDrafted withHandIn ]
-              Expect.isEmpty (SideQuests.offered drafted 6) "none while one is in play"
+              Expect.isEmpty (SideQuests.offered drafted 6) "none while one is open"
           } ]
 
 let private draftTests =
@@ -302,13 +334,18 @@ let private draftTests =
 
               Expect.equal withHandIn.Cast.Head.Bound (Some(Character tam, 2)) "Tam is bound"
               Expect.equal withHandIn.HandIn (Some(ContactPerson tam)) "back to Tam"
-              Expect.equal withHandIn.Reward.Needs [ CastKey "s1k1" ] "the reward waits for him"
+              Expect.equal (reward withHandIn).Needs [ CastKey "s1k1" ] "the reward waits for him"
 
               Expect.equal
                   withHandIn.Stakes
                   { Who = CastKey "s1k1"
                     Loses = "his only kin" }
                   "stakes"
+
+              Expect.equal
+                  (withHandIn.Beats |> List.map (fun beat -> StoryArc.beatKey beat.Key, beat.Turn, beat.Routes.Length))
+                  [ "s1b1", false, 3; "s1b2", false, 3; "s1b3", true, 3; "s1b4", false, 0 ]
+                  "the same beats as the arc's: three ways into each, but none into the reward"
           }
 
           test "refused: a hand-in never seen, stakes on no one, an empty beat, a dead person" {
@@ -320,6 +357,15 @@ let private draftTests =
               refused [] { draft with HandIn = "Whoever" } "the party has seen"
               refused [] { draft with Who = "Salt Mill" } "not a person"
               refused [] { draft with Climax = beat "" [] } "the climax is empty"
+
+              refused
+                  []
+                  { draft with
+                      Setback =
+                          { draft.Setback with
+                              Routes = List.truncate 2 draft.Setback.Routes } }
+                  "s1b2"
+
               refused [ LifeChanged(tam, Dead) ] draft "Old Tam is dead"
 
               let shapes = SideQuests.shapes (Evolve.fold opened [ SideQuestDrafted withHandIn ])
@@ -394,9 +440,16 @@ let private draftTests =
 let private playTests =
     testList
         "in play"
-        [ test "the beats open in order, each line due once its cast is here; unbound cast is offered" {
+        [ test "one beat at a time: its clues' places are offered, then what it needs; its line waits for the clues" {
               let start = worldOf (story false withHandIn)
-              Expect.equal (SideQuests.due start |> List.map _.Name) [ "Salt Mill" ] "the mill is offered"
+              Expect.equal start.Serving (Some withHandIn.Key) "served from the page it was drafted after"
+
+              Expect.equal
+                  (StoryArc.aim start |> Option.map _.Key)
+                  (Some (obstacle withHandIn).Key)
+                  "the obstacle first"
+
+              Expect.equal (StoryArc.due start |> List.map _.Name) [ "Salt Mill" ] "a clue's place is offered"
 
               let made, events =
                   apply
@@ -410,182 +463,137 @@ let private playTests =
                               WayBack = "back"
                               PartyEntersNow = false } ]
 
-              let bound = SideQuests.bind made 3 events
               let mill = LocationId "salt-mill"
+              let bound = StoryArc.bind made 3 events
 
               Expect.equal
                   bound
-                  [ SideCastBound(withHandIn.Key, CastKey "s1k2", Location mill, 3); PlaceJudged(mill, false) ]
+                  [ CastBound(CastKey "s1k2", Location mill, 3); PlaceJudged(mill, false) ]
                   "bound by name, with the writer's judgement"
 
-              let known = Evolve.fold made bound
-              Expect.isNone (SideQuests.nextTurn known) "the party is elsewhere"
+              let there = Evolve.fold made (bound @ [ PartyMoved(mill, made.Party) ])
+              Expect.isNone (line there) "no line before its clues are found"
 
-              Expect.equal
-                  (StoryArc.nextTurn known |> Option.map _.Key)
-                  (Some(BeatKey "a2"))
-                  "the main beat is still open here"
+              let opens (beat: Beat) world = Evolve.fold world [ BeatOpened(beat.Key, 4) ]
 
-              let there = Evolve.fold known [ PartyMoved(mill, known.Party) ]
-              let part world = SideQuests.nextTurn world |> Option.map (fun (_, part, _) -> part)
-              Expect.equal (part there) (Some SideObstacle) "at the mill"
-              Expect.isNone (StoryArc.nextTurn there) "where the main beat is not"
+              let happens (beat: Beat) world = Evolve.fold world (SideQuests.reached (sideIn world) 5 beat)
 
-              let happens world =
-                  let side, part, _ = (SideQuests.nextTurn world).Value
-                  Evolve.fold world (SideQuests.reached side part 5)
+              let first = opens (obstacle withHandIn) there
+              Expect.equal (line first) (Some "s1b1") "at the mill, once opened"
+              Expect.isNone (line (Evolve.fold first [ PartyMoved(here, first.Party) ])) "not away from it"
 
-              let second = happens there
-              Expect.equal (part second) (Some SideSetback) "then the setback"
-              let third = happens second
-              Expect.equal (part third) (Some SideClimax) "then the climax"
-              Expect.equal (SideQuests.due third |> List.map _.Name) [ "Pell" ] "Pell is offered with it"
-              let settled = happens third
+              let third =
+                  first |> happens (obstacle withHandIn) |> happens (setback withHandIn) |> opens (climax withHandIn)
+
+              Expect.equal (line third) (Some "s1b3") "then the setback and the climax"
+              Expect.equal (StoryArc.due third |> List.map _.Name) [ "Pell" ] "Pell is offered with it"
+
+              let settled = happens (climax withHandIn) third
               Expect.equal (sideIn settled).Stage (SideReturning 5) "the way back"
-              Expect.isNone (World.sideRunning settled) "no longer in play"
-              Expect.isNone (SideQuests.nextTurn settled) "Tam is at the cliff foot"
+              Expect.isNone (line settled) "Tam is at the cliff foot"
               let home = Evolve.fold settled [ PartyMoved(here, settled.Party) ]
-              Expect.equal (part home) (Some SideReward) "before Tam"
-              Expect.equal (sideIn (happens home)).Stage (SideEnded(5, Rewarded)) "over"
+              Expect.equal (line home) (Some "s1b4") "before Tam, with no clue to find"
+              let over = happens (reward withHandIn) home
+              Expect.equal (sideIn over).Stage (SideEnded(5, Rewarded)) "over"
+              Expect.isNone over.Serving "the main story goes on"
           }
 
-          test "with no hand-in the reward is simply next" {
-              let start = worldOf (story false noHandIn)
+          test "a main beat with the same people is not due while the job is served" {
+              // "a2" is open at the cliff foot, where the party stands.
+              let start = story false withHandIn
+              Expect.isNone (line (worldOf start)) "the job's story, whose beat is not open"
 
-              let climax =
-                  Evolve.fold
-                      start
-                      ([ SideObstacle; SideSetback; SideClimax ]
-                       |> List.collect (fun part -> SideQuests.reached noHandIn part 6))
-
-              Expect.isSome (World.sideRunning climax) "still in play"
-
-              Expect.equal
-                  (SideQuests.nextTurn climax |> Option.map (fun (_, part, _) -> part))
-                  (Some SideReward)
-                  "the reward is due"
-          }
-
-          test "an idle side quest is left behind after 12 pages, safe pages and rounds not counted" {
-              let after safe last = SideQuests.after (story safe withHandIn @ quiet 3 last)
-              Expect.isEmpty (after false 13) "eleven pages"
-              Expect.equal (after false 14) [ SideQuestEnded(withHandIn.Key, LeftBehind, 14) ] "twelve"
-              Expect.isEmpty (after true 20) "never from a safe place"
-
-              let moved =
-                  story false withHandIn @ quiet 3 13 @ [ happened withHandIn 14 [ SideObstacle ]; page 15 [] ]
-
-              Expect.equal (SideQuests.idle moved) 1 "a beat is progress"
-              let round = story false withHandIn @ quiet 3 13 @ [ { page 14 [] with Round = Some 1 } ]
-              Expect.isEmpty (SideQuests.after round) "nothing after a fight round"
+              let main = start @ [ page 3 [ QuestServed(None, 3) ] ]
+              Expect.equal (line (worldOf main)) (Some "a2") "the main story's line again"
+              Expect.equal (sideIn (worldOf main)).Stage SideRunning "and the job is not over"
           }
 
           test "it ends with its quest; completed with a hand-in, the reward still waits" {
-              let ends side status = SideQuests.after (story false side @ [ page 3 [ QuestEnded(side.Quest, status) ] ])
+              let settles (side: SideQuest) = [ BeatOpened((reward side).Key, 3); SideQuestReturning(side.Key, 3) ]
+              let ends side status = settle (story false side @ [ page 3 [ QuestEnded(side.Quest, status) ] ])
 
               Expect.equal (ends withHandIn (Failed "x")) [ SideQuestEnded(withHandIn.Key, QuestOver, 3) ] "failed"
-              Expect.equal (ends withHandIn (Completed "x")) [ SideQuestReturning(withHandIn.Key, 3) ] "the way back"
+              Expect.equal (ends withHandIn (Completed "x")) (settles withHandIn) "the way back"
               Expect.equal (ends noHandIn (Completed "x")) [ SideQuestEnded(noHandIn.Key, QuestOver, 3) ] "done"
 
               let climaxToo =
                   story false withHandIn
-                  @ [ { happened withHandIn 3 [ SideObstacle; SideSetback; SideClimax ] with
+                  @ [ { happened withHandIn 3 (job withHandIn) with
                           Events = [ QuestEnded(withHandIn.Quest, Completed "x") ] } ]
 
-              Expect.isEmpty (SideQuests.after climaxToo) "the same page's climax counts once"
+              Expect.isEmpty (settle climaxToo) "the same page's climax counts once"
           }
 
           test "a job completed or failed on a page whose step was lost is settled after the next page" {
               let later side status =
-                  SideQuests.after (story false side @ [ page 3 [ QuestEnded(side.Quest, status) ]; page 4 [] ])
+                  settle (story false side @ [ page 3 [ QuestEnded(side.Quest, status) ]; page 4 [] ])
 
               Expect.equal (later withHandIn (Failed "x")) [ SideQuestEnded(withHandIn.Key, QuestOver, 4) ] "failed"
-              Expect.equal (later withHandIn (Completed "x")) [ SideQuestReturning(withHandIn.Key, 4) ] "completed"
+
+              Expect.contains (later withHandIn (Completed "x")) (SideQuestReturning(withHandIn.Key, 4)) "completed"
           }
 
           test "the quest completed after the climax, away from the giver, leaves the reward waiting" {
               let back =
                   story false withHandIn
-                  @ [ happened withHandIn 3 [ SideObstacle; SideSetback; SideClimax ]
+                  @ [ happened withHandIn 3 (job withHandIn)
                       page 4 [ PartyMoved(cave, opened.Party); QuestEnded(withHandIn.Quest, Completed "x") ] ]
 
-              Expect.isEmpty (SideQuests.after back) "nothing ends"
+              Expect.isEmpty (settle back) "nothing ends"
               let home = back @ [ page 5 [ PartyMoved(here, opened.Party) ] ]
-
-              Expect.equal
-                  (SideQuests.nextTurn (worldOf home) |> Option.map (fun (_, part, _) -> part))
-                  (Some SideReward)
-                  "due before Tam"
-
+              Expect.equal (line (worldOf home)) (Some "s1b4") "due before Tam"
               let failed = back @ [ page 5 [ QuestEnded(withHandIn.Quest, Failed "x") ] ]
-              Expect.equal (SideQuests.after failed) [ SideQuestEnded(withHandIn.Key, QuestOver, 5) ] "failed after all"
+              Expect.equal (settle failed) [ SideQuestEnded(withHandIn.Key, QuestOver, 5) ] "failed after all"
           }
 
           test "a reward that can no longer happen ends it at once, once only the reward is left" {
-              let pays =
-                  { binding "Pell" (Character wolf) noHandIn with
-                      Reward =
-                          { noHandIn.Reward with
-                              Needs = [ CastKey "s1k3" ] }
-                      Climax = { noHandIn.Climax with Needs = [] } }
+              let pays = binding "Pell" (Character wolf) noHandIn |> needing [ 2, []; 3, [ CastKey "s1k3" ] ]
 
               let dies = page 4 [ LifeChanged(wolf, Dead) ]
-              let settled = happened pays 3 [ SideObstacle; SideSetback; SideClimax ]
+              let settled = happened pays 3 (job pays)
 
               Expect.equal
-                  (SideQuests.after (story false pays @ [ settled; dies ]))
+                  (settle (story false pays @ [ settled; dies ]))
                   [ SideQuestEnded(pays.Key, Broken, 4) ]
                   "never reached, and over"
 
-              Expect.isEmpty
-                  (SideQuests.after (story false pays @ [ page 3 []; dies ]))
-                  "the job itself can still be done"
+              Expect.isEmpty (settle (story false pays @ [ page 3 []; dies ])) "the job itself can still be done"
           }
 
           test
               "a guardian killed in a fight is an obstacle behind the party; a dead quarry is never brought, nor breaks it" {
               // The wolf is the obstacle (`climaxToo`: and what the climax needs).
               let hunt climaxToo =
-                  { binding "Pell" (Character wolf) withHandIn with
-                      Obstacle =
-                          { withHandIn.Obstacle with
-                              Needs = [ CastKey "s1k3" ] }
-                      Climax =
-                          { withHandIn.Climax with
-                              Needs = if climaxToo then [ CastKey "s1k3" ] else [] } }
+                  binding "Pell" (Character wolf) withHandIn
+                  |> needing [ 0, [ CastKey "s1k3" ]; 2, (if climaxToo then [ CastKey "s1k3" ] else []) ]
 
               let killed extra =
                   { page 3 (LifeChanged(wolf, Dead) :: extra) with
                       Round = Some 1 }
 
               Expect.equal
-                  (SideQuests.after (story false (hunt false) @ [ killed [] ]))
-                  [ SideBeatReached(withHandIn.Key, SideObstacle, 3) ]
+                  (settle (story false (hunt false) @ [ killed [] ]))
+                  [ BeatReached((obstacle withHandIn).Key, 3) ]
                   "past it, on a round page"
 
-              Expect.equal
-                  (SideQuests.after (
-                      story false (hunt true) @ [ killed [ QuestEnded(withHandIn.Quest, Completed "x") ] ]
-                  ))
-                  [ SideQuestReturning(withHandIn.Key, 3) ]
+              Expect.contains
+                  (settle (story false (hunt true) @ [ killed [ QuestEnded(withHandIn.Quest, Completed "x") ] ]))
+                  (SideQuestReturning(withHandIn.Key, 3))
                   "the beast is dead and the quest done: the reward waits"
 
               let past =
-                  { happened withHandIn 3 [ SideObstacle; SideSetback ] with
-                      Events = [ LifeChanged(wolf, Dead) ] }
+                  { happened withHandIn 3 [ obstacle withHandIn; setback withHandIn ] with
+                      Events = [ LifeChanged(wolf, Dead); BeatOpened((climax withHandIn).Key, 3) ] }
 
-              Expect.isEmpty (SideQuests.after (story false (hunt true) @ past :: quiet 4 8)) "the climax waits"
-              Expect.isNone (SideQuests.nextTurn (worldOf (story false (hunt true) @ [ past ]))) "and is not due"
+              Expect.isEmpty (settle (story false (hunt true) @ past :: quiet 4 8)) "the climax waits"
+              Expect.isNone (line (worldOf (story false (hunt true) @ [ past ]))) "and is not due"
           }
 
           test "it breaks when whom the party returns to is dead" {
-              let dies events =
-                  SideQuests.after (story false withHandIn @ [ page 3 (events @ [ LifeChanged(tam, Dead) ]) ])
+              let dies side = settle (story false side @ [ page 3 [ LifeChanged(tam, Dead) ] ])
 
-              Expect.equal (dies []) [ SideQuestEnded(withHandIn.Key, Broken, 3) ] "no one to return to"
-
-              let without = story false noHandIn @ [ page 3 [ LifeChanged(tam, Dead) ] ]
-              Expect.isEmpty (SideQuests.after without) "Tam is not needed again"
+              Expect.equal (dies withHandIn) [ SideQuestEnded(withHandIn.Key, Broken, 3) ] "no one to return to"
+              Expect.isEmpty (dies noHandIn) "Tam is not needed again"
           }
 
           test "an act that ends in mid-quest changes nothing for the job; the book's last turn stops it" {
@@ -593,18 +601,14 @@ let private playTests =
 
               let actOver =
                   story false mid
-                  @ [ { page 3 [] with
+                  @ [ { page 3 [ BeatOpened((obstacle mid).Key, 3) ] with
                           Arced = Some(StoryArc.reached arc 3 arc.Beats.Head) } ]
 
               let world = worldOf actOver
               Expect.equal (StoryArc.current world.Arc.Value |> Option.map _.Number) (Some 2) "act 2"
               Expect.equal (World.waitingFront world) (Some "The sale") "the new act's front waits"
-              Expect.isEmpty (SideQuests.after actOver) "it goes on"
-
-              Expect.equal
-                  (SideQuests.nextTurn world |> Option.map (fun (_, part, _) -> part))
-                  (Some SideObstacle)
-                  "its line is still due"
+              Expect.isEmpty (settle actOver) "it goes on"
+              Expect.equal (line world) (Some "s1b1") "its line is still due"
 
               let last =
                   actOver
@@ -613,49 +617,118 @@ let private playTests =
 
               let ending = worldOf last
               Expect.isTrue (StoryArc.closing ending) "the next page closes the book"
-              Expect.isNone (SideQuests.nextTurn ending) "no line"
-              Expect.isEmpty (SideQuests.due ending) "no cast"
-              Expect.isEmpty (SideQuests.after (last @ quiet 5 20)) "not left behind either"
-
+              Expect.isNone (line ending) "no line"
+              Expect.isEmpty (StoryArc.due ending) "no cast"
               let failed = last @ [ page 5 [ QuestEnded(mid.Quest, Failed "x") ] ]
-              Expect.equal (SideQuests.after failed) [ SideQuestEnded(mid.Key, QuestOver, 5) ] "its quest still ends it"
+              Expect.equal (settle failed) [ SideQuestEnded(mid.Key, QuestOver, 5) ] "its quest still ends it"
+          } ]
+
+/// A place with nothing of any story in it.
+let private away: Event list =
+    [ LocationCreated
+          { Id = LocationId "moor"
+            Name = "Moor"
+            Description = ""
+            Visual = ""
+            Exits = []
+            Tags = Set.empty }
+      PartyMoved(LocationId "moor", opened.Party) ]
+
+let private servedTests =
+    testList
+        "the story a page serves"
+        [ test "the job while its people or places are here; the last one served when nothing is" {
+              let start = story false withHandIn
+
+              Expect.equal
+                  (StoryArc.serves start)
+                  (StoryArc.Unsure [ Some withHandIn.Key; None ])
+                  "Tam and the cliff foot"
+
+              let gone = start @ [ page 3 away ]
+              Expect.equal (StoryArc.serves gone) (StoryArc.Serves(Some withHandIn.Key)) "still the job"
+          }
+
+          test "the job is set aside after eight turn pages away; a fight's rounds and safe places do not count" {
+              let gone = story false withHandIn @ [ page 3 away ]
+              let set aside = StoryArc.serves aside = StoryArc.Serves None
+              Expect.isFalse (set (gone @ quiet 4 9)) "seven"
+              Expect.isTrue (set (gone @ quiet 4 10)) "eight"
+
+              let round = { page 10 [] with Round = Some 1 }
+              Expect.isFalse (set (gone @ quiet 4 9 @ [ round ])) "a round"
+
+              let safe = story false withHandIn @ [ page 3 (away @ [ PlaceJudged(LocationId "moor", true) ]) ]
+              Expect.isFalse (set (safe @ quiet 4 30)) "an inn"
+          }
+
+          test "a beat that happened starts the count again" {
+              let moved =
+                  story false withHandIn
+                  @ [ page 3 away ]
+                  @ quiet 4 7
+                  @ [ happened withHandIn 8 [ obstacle withHandIn ] ]
+
+              Expect.equal (StoryArc.serves (moved @ quiet 9 15)) (StoryArc.Serves(Some withHandIn.Key)) "seven more"
+              Expect.equal (StoryArc.serves (moved @ quiet 9 16)) (StoryArc.Serves None) "eight more"
           } ]
 
 let private waitingTests =
     testList
         "the main arc waits"
-        [ test "drift neither grows nor breaks while a side quest is in play, and moves again on the way back" {
+        [ test "the main arc's drift neither grows nor breaks while a job is served, and goes on afterwards" {
               let start = story false withHandIn
-              Expect.equal (StoryArc.drift start) 2 "pages 1 and 2: the draft came after page 2"
-              let during = start @ quiet 3 9
-              Expect.equal (StoryArc.drift during) 2 "still two"
-
-              let back =
-                  during
-                  @ [ { page 10 [] with
-                          Arced = Some [ SideQuestReturning(withHandIn.Key, 10) ] } ]
-
-              Expect.equal (StoryArc.drift back) 2 "page 10 was played with it in play, whenever it ended"
-              Expect.equal (StoryArc.drift (back @ [ page 11 [] ])) 3 "page 11"
+              Expect.equal (StoryArc.drift (List.truncate 2 start)) 1 "page 1"
+              let main number = page number [ QuestServed(None, number) ]
+              Expect.equal (StoryArc.drift (start @ quiet 3 9 @ [ main 10 ])) 2 "pages 1 and 10"
+              Expect.equal (StoryArc.drift (start @ quiet 3 9 @ [ main 10; page 11 [] ])) 3 "page 11"
           }
 
-          test "no revision for drift while a side quest is in play" {
+          test "a secret is not stranded by the pages on which its story waited" {
+              let secret: Secret =
+                  { Truth = "lead a2"
+                    Clues =
+                      [ { Text = "marks in the cave"
+                          Site = AtPlace cave
+                          FoundOn = None } ]
+                    EarnedOn = None }
+
+              let notebook =
+                  { DmNotebook.Empty with
+                      Secrets = [ secret ] }
+
+              let pages last =
+                  match story false withHandIn with
+                  | [ zero; one; two ] ->
+                      [ zero
+                        { one with
+                            Events = one.Events @ [ NotebookUpdated notebook ] }
+                        two ]
+                      @ quiet 3 9
+                      @ [ page 10 [ QuestServed(None, 10) ] ]
+                      @ quiet 11 last
+                  | _ -> failwith "three pages"
+
+              Expect.isEmpty (Notebook.stranded (pages 10)) "the job's eight pages do not count"
+              Expect.isEmpty (Notebook.stranded (pages 14)) "one page before the job and five after"
+              Expect.equal (Notebook.stranded (pages 15)) [ 0 ] "six"
+          }
+
+          test "no revision for drift while a job is served" {
               let idle last = page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ]) :: quiet 1 last
-
               let eighth events = idle 7 @ [ page 8 (HooksSeeded(here, 1, hooks) :: taking @ events) ]
-
               Expect.equal (StoryArc.trigger (eighth [])) (Some(Drift 8)) "eight pages"
-              Expect.isNone (StoryArc.trigger (eighth [ SideQuestDrafted withHandIn ])) "but one is in play"
+              Expect.isNone (StoryArc.trigger (eighth (SideQuests.drafted withHandIn 8))) "but a job is served"
           }
 
-          test "a main beat that happens during a side quest breaks the run" {
-              let during =
-                  story false withHandIn
-                  @ [ { page 3 [] with
-                          Arced = Some [ BeatReached(BeatKey "a2", 3) ] }
-                      page 4 [] ]
+          test "a job served in place without progress grows its own drift, a safe place or the way back aside" {
+              let grown safe = StoryArc.drift (story safe withHandIn @ quiet 3 9)
+              Expect.equal (grown false) 7 "pages 3 to 9: the draft was progress"
+              Expect.equal (grown true) 0 "a safe place"
 
-              Expect.equal (StoryArc.drift during) 0 "pages 1 and 2 are forgotten"
+              let settled = story false withHandIn @ [ happened withHandIn 3 (job withHandIn) ] @ quiet 4 9
+              Expect.isTrue (StoryArc.waits (worldOf settled)) "only the reward is left"
+              Expect.isNone (StoryArc.comesHome settled) "so nothing is pushed"
           }
 
           test "the front's clock stands still, a long rest included; others tick" {
@@ -677,17 +750,20 @@ let private waitingTests =
                   (Notebook.advance pages Notebook.noAnswers).Clocks |> List.map _.Filled
 
               Expect.equal (ticked []) [ 0; 1 ] "waits"
-              Expect.equal (ticked [ SideQuestReturning(withHandIn.Key, 3) ]) [ 1; 1 ] "on the way back"
+              Expect.equal (ticked [ QuestServed(None, 3) ]) [ 1; 1 ] "the main story is served"
           }
 
-          test "a fold of the whole life keeps the invariants" {
+          test "a fold of the whole life keeps the invariants; serving a job that is over breaks them" {
               let pages = story false withHandIn
               Expect.isEmpty (Invariants.check (worldOf pages[..1]) (worldOf pages)) "none broken"
 
-              let second = Evolve.fold (worldOf pages) [ SideQuestDrafted { withHandIn with Key = SideKey "s2" } ]
+              let two = Evolve.fold (worldOf pages) [ SideQuestDrafted { withHandIn with Key = SideKey "s2" } ]
+              Expect.isEmpty (Invariants.check (worldOf pages) two) "two jobs may be open"
 
-              Expect.contains (Invariants.check (worldOf pages) second) "two side quests in play" "caught"
+              let over = Evolve.fold (worldOf pages) [ SideQuestEnded(withHandIn.Key, Broken, 3) ]
+              let wrong = Evolve.fold over [ QuestServed(Some withHandIn.Key, 3) ]
+              Expect.contains (Invariants.check over wrong) "the story serves a side quest that is over" "caught"
           } ]
 
 [<Tests>]
-let tests = testList "SideQuests" [ hookTests; draftTests; playTests; waitingTests ]
+let tests = testList "SideQuests" [ hookTests; draftTests; playTests; servedTests; waitingTests ]

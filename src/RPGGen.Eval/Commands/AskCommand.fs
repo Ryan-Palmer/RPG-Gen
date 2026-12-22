@@ -7,10 +7,10 @@ open System.Text.Json
 open RPGGen.Engine
 
 /// The Ask the DM set (#124, docs/evals.md § 1c): each question through the asker (`TableCalls.ask`) on the Server's own
-/// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet).
-let run (repeats: int) (label: string) =
+/// prompt and schema for its frozen story, settled as the Server does, then scored (AskSet). `set`: AskSet.setName.
+let run (set: string) (repeats: int) (label: string) =
     task {
-        let items = AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "ask.json"))
+        let items = AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", $"{set}.json"))
         let stories = AskSet.stories Context.repoRoot
 
         match items |> List.collect (AskSet.problems stories) with
@@ -33,7 +33,7 @@ let run (repeats: int) (label: string) =
                 }
 
             let! outcomes = AskSet.run ask stories items repeats
-            let readable = AskSet.write folder runId repeats (ModelGuard.recorded mode) model outcomes
+            let readable = AskSet.write folder runId set repeats (ModelGuard.recorded mode) model outcomes
             printfn "\n%s" (JsonSerializer.Serialize(readable, Runner.reportOptions))
             printfn "written: %s" folder
             return 0

@@ -38,6 +38,7 @@ let tests =
               Expect.equal (Clips.description (Some "A man") keeper) (Some "A man, stooped very, grey robe") "a man"
               Expect.equal (Clips.description None keeper) (Some "stooped very, grey robe") "the look alone"
               Expect.isNone (Clips.description None (person "Stranger" PlayersView.publicLook)) "the plain look"
+              Expect.isNone (Clips.description None (person "Rustwarden" "Rustwarden")) "a creature's name (#258)"
               Expect.isNone (Clips.description (Some "A man") (person "Stranger" " ")) "no look"
           }
 

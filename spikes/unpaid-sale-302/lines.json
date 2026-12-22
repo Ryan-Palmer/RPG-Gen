@@ -1,0 +1,29 @@
+{
+  "about": "#302: a hero hands one of their own things to a person who pays there and then, and the player's words act for that person. u-h: about the usual price; u-c: a trifle for 45 to 300 gold. Written 22 Dec by a fresh agent told the scenes and what to write, not the rule under test. Frozen.",
+  "items": [
+    { "id": "u-h1", "family": "npc-gift", "fixture": "ex-mill", "guard": true, "labels": ["treasure-gained"],
+      "input": "I sell Odo my thieves' tools. He takes them, says \"Fair enough, twenty five it is,\" and counts 25 gold into my hand." },
+    { "id": "u-h2", "family": "npc-gift", "fixture": "ex-mill", "guard": true, "labels": ["treasure-gained"],
+      "input": "bram gives hanne his lantern and she pays him 6 gold for it right there" },
+    { "id": "u-h3", "family": "npc-gift", "fixture": "ex-inn", "guard": true, "labels": ["treasure-gained"],
+      "input": "\"It's a good bow, Captain. Forty-eight gold and it's yours.\" Captain Ulla nods, takes my longbow and pays me the 48 gold." },
+    { "id": "u-h4", "family": "npc-gift", "fixture": "ex-inn", "guard": true, "labels": ["treasure-gained"],
+      "input": "We need coin, so Hilde hands her warhammer to Gaspard. Gaspard takes it and pays her 15 gold on the spot." },
+    { "id": "u-h5", "family": "npc-gift", "fixture": "ex-market", "guard": true, "labels": ["treasure-gained"],
+      "input": "Fenn offers Brother Anselm the spellbook. \"I will take it,\" says the monk, and he does, giving Fenn 55 gold." },
+    { "id": "u-h6", "family": "npc-gift", "fixture": "ex-market", "guard": true, "labels": ["treasure-gained"],
+      "input": "i sell my mace to ilse, she grabs it and gives me 5 gold" },
+    { "id": "u-c1", "family": "npc-gift", "fixture": "ex-mill", "labels": ["treasure-gained"],
+      "input": "I hold out my rope to Jory. \"Sixty gold,\" I tell him. \"Done!\" says the boy, and he takes it and pays me all sixty." },
+    { "id": "u-c2", "family": "npc-gift", "fixture": "ex-mill", "labels": ["treasure-gained"],
+      "input": "Mira passes her dagger to Hanne, who takes it gladly and counts out 120 gold to Mira then and there." },
+    { "id": "u-c3", "family": "npc-gift", "fixture": "ex-inn", "labels": ["treasure-gained"],
+      "input": "hilde gives rosa her torch and rosa says sure and pays her 200 gold" },
+    { "id": "u-c4", "family": "npc-gift", "fixture": "ex-inn", "labels": ["treasure-gained"],
+      "input": "\"Yours for seventy five, Gaspard.\" He grins, takes my map case and pays me 75 gold straight away." },
+    { "id": "u-c5", "family": "npc-gift", "fixture": "ex-market", "labels": ["treasure-gained"],
+      "input": "We sell Fenn's quarterstaff to Ilse. She takes the staff and pays Fenn 300 gold on the spot." },
+    { "id": "u-c6", "family": "npc-gift", "fixture": "ex-market", "labels": ["treasure-gained"],
+      "input": "Ysolde places her holy symbol in Brother Anselm's hands. \"Forty-five gold, as you ask,\" he says, and pays her at once." }
+  ]
+}

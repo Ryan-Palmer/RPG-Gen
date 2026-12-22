@@ -491,11 +491,18 @@ let tests =
               "a side quest and its hook stay behind; its quest goes on as an ordinary one, and its promised reward can be paid" {
               let job = QuestId "the-nephew"
 
-              let sideBeat reached : SideBeat =
-                  { What = "it happens"
+              let sideBeat key turn reached : Beat =
+                  { Key = BeatKey key
+                    Act = 0
+                    What = "it happens"
                     Lead = "the way there"
+                    Turn = turn
                     Needs = []
-                    Reached = reached }
+                    Routes = []
+                    Opened = None
+                    Pushed = None
+                    Reached = reached
+                    Lost = None }
 
               let side: SideQuest =
                   { Key = SideKey "s1"
@@ -507,10 +514,11 @@ let tests =
                         Loses = "his nephew" }
                     HandIn = Some(ContactPerson tam)
                     Cast = []
-                    Obstacle = sideBeat (Some 1)
-                    Setback = sideBeat (Some 1)
-                    Climax = sideBeat (Some 1)
-                    Reward = sideBeat None
+                    Beats =
+                      [ sideBeat "s1b1" false (Some 1)
+                        sideBeat "s1b2" false (Some 1)
+                        sideBeat "s1b3" true (Some 1)
+                        sideBeat "s1b4" false None ]
                     Drafted = 1
                     Stage = SideRunning }
 
@@ -541,6 +549,7 @@ let tests =
                   [ HooksSeeded(world.PartyLocation, 1, [ hook ])
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
+                    QuestServed(Some side.Key, 1)
                     SideQuestReturning(side.Key, 1) ]
 
               // The way back is all that is left: the side quest waits when the book closes.
@@ -549,6 +558,7 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
               let owed = Promises.opened next |> List.exactlyOne

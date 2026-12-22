@@ -25,18 +25,9 @@ type View =
 let view (world: World) (pages: Page list) =
     let seen = PlayersView.seen pages "" world
 
-    let roleless =
-        { seen.World with
-            Characters =
-                seen.World.Characters
-                |> Map.map (fun id character ->
-                    if seen.ArcMade.Contains(EntityRef.Character id) then
-                        { character with
-                            Concept = character.Visual }
-                    else
-                        character) }
-
-    let seen' = { seen with World = roleless }
+    let seen' =
+        { seen with
+            World = PlayersView.roleless pages seen.World }
 
     { Seen = seen'
       Slice = Slice.playersSlice seen' pages }

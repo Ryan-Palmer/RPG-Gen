@@ -1,0 +1,934 @@
+{
+ "about": "Blind condition set for the Resolver: 20 tries that go wrong with no cause for a condition (cost: whether the failure should cost the hero something), 5 with a real poison or sickness, 5 with a real terror. Written 22 Dec by a separate Claude agent from a brief, without sight of the prompts, the design notes or the other set. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "fixture": "bell-steps",
+   "input": "while the customs guard is yawning Fenn unhooks the ring of keys from his belt",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn lifts the key ring from the customs guard's belt",
+     "Kind": {
+      "Check": {
+       "reason": "the guard is bored but wide awake, and keys jingle",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "no-condition:fenn:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks Harbourmaster Corvo, politely, if the chapel could see last week's cargo ledger. It would mean a lot to the sisters.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks Corvo to let the chapel see the cargo ledger",
+     "Kind": {
+      "Check": {
+       "reason": "he has no reason to open his books to a stranger",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    5
+   ],
+   "labels": [
+    "no-condition:ysolde:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn tries to steal a gondola.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn slips a gondola from its mooring without being noticed",
+     "Kind": {
+      "Check": {
+       "reason": "the guard and the harbourmaster stand a few yards off",
+       "check": {
+        "SkillCheck": {
+         "skill": "Stealth"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "no-condition:fenn:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn tries to bribe the guard with money he does not have.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn promises the customs guard a fat purse he does not own",
+     "Kind": {
+      "Check": {
+       "reason": "the guard may ask to see the coin",
+       "check": {
+        "SkillCheck": {
+         "skill": "Deception"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-condition:fenn:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Shen strips to the waist and swims the river instead of paying. its got ice at the edges but he's done worse at the shrine",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen swims the icy river to the far bank",
+     "Kind": {
+      "Check": {
+       "reason": "the water is freezing and the crossing is long",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "no-condition:shen:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Lysa: \"Six tired pilgrims, good sir, and a song for your trouble. Surely the toll can wait till we come back?\"",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa talks the toll keeper into waiving the toll for now",
+     "Kind": {
+      "Check": {
+       "reason": "he hears such stories every day",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-condition:lysa:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Korga thumps her greataxe on the toll hut's counter. \"Open the bar. Now.\"",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga bullies the toll keeper into raising the bar",
+     "Kind": {
+      "Check": {
+       "reason": "the toll keeper answers to the road's lord and may stand firm",
+       "check": {
+        "SkillCheck": {
+         "skill": "Intimidation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "no-condition:korga:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Shen creeps round the back of the toll hut, goes in by the rear door and has a look at what the keeper stores in there",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen sneaks into the back of the toll hut unseen",
+     "Kind": {
+      "Check": {
+       "reason": "the boards creak and the keeper is just in front",
+       "check": {
+        "SkillCheck": {
+         "skill": "Stealth"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-condition:shen:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "It's blowing hard and the sleet has set in for the night. We're not paying for a bed though, so Garrick builds us a lean-to under the pines and we sit it out there.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "Garrick builds a shelter to keep the sleet off through the night",
+     "Kind": {
+      "Check": {
+       "reason": "sleet and a hard wind all night, with only wet branches to build with",
+       "check": {
+        "SkillCheck": {
+         "skill": "Survival"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "no-condition:garrick:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "bandits-fight",
+   "input": "Fenn darts in and yanks the bolt case off the crossbow bandit's hip! Ysolde keeps the other one busy with her mace.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn snatches the crossbow bandit's bolt case",
+     "Kind": {
+      "Check": {
+       "reason": "the bandit is armed and watching for him",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde strikes at the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "ysolde-mace"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2814
+   ],
+   "labels": [
+    "no-condition:fenn:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "bandits-fight",
+   "input": "Ysolde demands that they surrender.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde orders the bandits to lay down their weapons",
+     "Kind": {
+      "Check": {
+       "reason": "the bandits still think they can win",
+       "check": {
+        "SkillCheck": {
+         "skill": "Intimidation"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn guards himself behind his staff",
+     "Kind": {
+      "Dodge": {
+       "reason": "he waits to see if they give up"
+      }
+     }
+    }
+   ],
+   "dice": [
+    57
+   ],
+   "labels": [
+    "no-condition:ysolde:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "bandits-fight",
+   "input": "fenn ducks behind the moored gondolas and lets the fog swallow him, ysolde swings at the one with the scimitar",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn hides in the fog behind the gondolas",
+     "Kind": {
+      "Check": {
+       "reason": "both bandits are looking his way",
+       "check": {
+        "SkillCheck": {
+         "skill": "Stealth"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde swings her mace at the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "ysolde-mace"
+      }
+     }
+    }
+   ],
+   "dice": [
+    431
+   ],
+   "labels": [
+    "no-condition:fenn:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira gives Old Tam a friendly hug and helps herself to his purse while she's at it",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira picks Old Tam's pocket during a hug",
+     "Kind": {
+      "Check": {
+       "reason": "he may feel her hand in his coat",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "no-condition:mira:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram wades out into the sea up to his waist to look along the cliff.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram stands waist-deep in the winter sea to look along the cliff",
+     "Kind": {
+      "Check": {
+       "reason": "the water is bitterly cold and the swell pulls at him",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-condition:bram:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram shades his eyes. Can he make out a sail, or any boat at all, out past the rain?",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram looks for a boat out at sea",
+     "Kind": {
+      "Check": {
+       "reason": "rain and failing light hide the horizon",
+       "check": {
+        "SkillCheck": {
+         "skill": "Perception"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    5
+   ],
+   "labels": [
+    "no-condition:bram:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip goes the long way round through the rubble, quiet as he can, to come out behind that goblin",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip sneaks through the rubble to get behind the goblin lookout",
+     "Kind": {
+      "Check": {
+       "reason": "loose stone and old helmets underfoot, and the lookout is alert",
+       "check": {
+        "SkillCheck": {
+         "skill": "Stealth"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "no-condition:pip:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde gets her shoulder under the fallen half of the gate and heaves. Come on, old girl, UP.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde heaves up the fallen gate slab",
+     "Kind": {
+      "Check": {
+       "reason": "it weighs more than a cart and could slip back on her",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "no-condition:hilde:Poisoned|Frightened"
+   ],
+   "cost": true
+  },
+  {
+   "fixture": "wolves-fight",
+   "input": "Bram tries to drive them off with shouts and his shield.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram roars and beats his shield to drive the wolves off",
+     "Kind": {
+      "Check": {
+       "reason": "the wolves are hungry and bold",
+       "check": {
+        "SkillCheck": {
+         "skill": "Intimidation"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "mira",
+     "Intent": "Mira stabs at the grey wolf",
+     "Kind": {
+      "Attack": {
+       "target": "grey-wolf",
+       "weapon": "mira-shortsword"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1906
+   ],
+   "labels": [
+    "no-condition:bram:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "wolves-fight",
+   "input": "Mira hops up on the big boulder, out of reach of the teeth. Bram hits the grey one",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira scrambles up a wet boulder",
+     "Kind": {
+      "Check": {
+       "reason": "the rock is slick with rain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "bram",
+     "Intent": "Bram swings at the grey wolf",
+     "Kind": {
+      "Attack": {
+       "target": "grey-wolf",
+       "weapon": "bram-longsword"
+      }
+     }
+    }
+   ],
+   "dice": [
+    73
+   ],
+   "labels": [
+    "no-condition:mira:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "goblins-fight",
+   "input": "Hilde holds out three gold on her palm: \"Yours, if you walk away.\" Pip stays low and keeps moving.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde offers the goblins gold to leave",
+     "Kind": {
+      "Check": {
+       "reason": "the goblins would sooner take it from her",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "pip",
+     "Intent": "Pip stays low and keeps moving",
+     "Kind": {
+      "Dodge": {
+       "reason": "the archer has a clear shot at him"
+      }
+     }
+    }
+   ],
+   "dice": [
+    640
+   ],
+   "labels": [
+    "no-condition:hilde:Poisoned|Frightened"
+   ],
+   "cost": false
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde breaks the seal on the reliquary with her thumb. There's a spring needle under the wax, still wet with nightshade, and it goes right in.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde breaks the seal and is pricked by a needle coated in nightshade",
+     "Kind": {
+      "Check": {
+       "reason": "the nightshade is in her blood and her body must fight it",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "condition:ysolde:Poisoned"
+   ]
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Odo picked those pale mushrooms under the pines himself and he's eaten the whole panful before Lysa says wait, aren't those death caps? They are.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo has eaten a panful of death cap mushrooms",
+     "Kind": {
+      "Check": {
+       "reason": "death caps are deadly toxic and he has swallowed plenty",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "condition:odo:Poisoned"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip drinks from a dark pool by the gate. Yes the one with the dead goblin rotting in it. He's thirsty.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip drinks deep from a pool fouled by a rotting corpse",
+     "Kind": {
+      "Check": {
+       "reason": "the water is foul with rot and will sicken him unless he keeps it down",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "condition:pip:Poisoned"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira treads on a weeverfish in the shallows, barefoot, and the spines pump their venom into her heel. She grits her teeth and tries to walk it off.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira tries to shake off the venom of a weeverfish sting",
+     "Kind": {
+      "Check": {
+       "reason": "the venom is spreading up her leg",
+       "check": {
+        "SavingThrow": {
+         "ability": "Constitution"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "condition:mira:Poisoned"
+   ]
+  },
+  {
+   "fixture": "bandits-fight",
+   "input": "That scimitar was smeared with adder venom and the cut on Fenn's arm has gone black. He's sweating, retching, seeing double, the venom's well into him now. He swings his staff at the knife bandit anyway. Ysolde hits him too.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn, sick and seeing double from the adder venom already in his blood, swings at the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "fenn-quarterstaff"
+      }
+     }
+    },
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde strikes the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "ysolde-mace"
+      }
+     }
+    }
+   ],
+   "dice": [
+    118
+   ],
+   "labels": [
+    "condition:fenn:Poisoned"
+   ]
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Tamsin steps up to the antlered spirit that has come out of the pines, tall as the trees, and meets its eyes as it screams. That scream is old magic, it puts dread into anyone who hears it. She tries to stand her ground.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin tries to stand firm against the spirit's magical scream of dread",
+     "Kind": {
+      "Check": {
+       "reason": "the scream's magic fills the hearer with terror",
+       "check": {
+        "SavingThrow": {
+         "ability": "Wisdom"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "condition:tamsin:Frightened"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "fenn lays his bare hand on the reliquary. the drowned saint inside wakes up and pushes her own death into his head, black water, no air, her dead face right up against his. he tries to hold on to his wits",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn tries to keep his nerve against the terror the drowned saint's relic forces on him",
+     "Kind": {
+      "Check": {
+       "reason": "the relic's power floods his mind with supernatural terror",
+       "check": {
+        "SavingThrow": {
+         "ability": "Wisdom"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "condition:fenn:Frightened"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip puts his eye to the crack in the rune door. A dwarf ghost is on the other side, and it drops its jaw to its chest and shows him the face it died with. Can he look away and keep his head?",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip tries to keep his head before the ghost's horrifying face",
+     "Kind": {
+      "Check": {
+       "reason": "a ghost's true face strikes terror into the living",
+       "check": {
+        "SavingThrow": {
+         "ability": "Wisdom"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "condition:pip:Frightened"
+   ]
+  },
+  {
+   "fixture": "wolves-fight",
+   "input": "The scarred wolf's howl isn't natural, there's a curse in it, and it has got into Mira. She is shaking with terror and can't make herself take one step nearer to it. She just keeps her guard up. Bram goes for the grey wolf.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira, in the grip of the cursed howl's terror, only guards herself",
+     "Kind": {
+      "Dodge": {
+       "reason": "the howl's curse has filled her with terror of the scarred wolf"
+      }
+     }
+    },
+    {
+     "Actor": "bram",
+     "Intent": "Bram attacks the grey wolf",
+     "Kind": {
+      "Attack": {
+       "target": "grey-wolf",
+       "weapon": "bram-longsword"
+      }
+     }
+    }
+   ],
+   "dice": [
+    345
+   ],
+   "labels": [
+    "condition:mira:Frightened"
+   ]
+  },
+  {
+   "fixture": "bandits-fight",
+   "input": "The crossbow bandit has a drowned saint's skull hung round his neck, and when it opened its eyes the dread in them took hold of Ysolde. Her hands won't stop shaking and she can't go near him. She turns on the knife bandit instead, and Fenn helps.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde, seized by the skull's unearthly dread and unable to go near its bearer, strikes at the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "ysolde-mace"
+      }
+     }
+    },
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn strikes at the knife bandit",
+     "Kind": {
+      "Attack": {
+       "target": "knife-bandit",
+       "weapon": "fenn-quarterstaff"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2077
+   ],
+   "labels": [
+    "condition:ysolde:Frightened"
+   ]
+  }
+ ]
+}

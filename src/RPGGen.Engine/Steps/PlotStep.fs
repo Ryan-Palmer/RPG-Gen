@@ -236,7 +236,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let pages = withArc revised pages
             let arcEvents = arcBefore @ arcAfter @ revised
             let world = Evolve.ofPages pages
-            let wanted = Notebook.needs advanced
+            let wanted = Notebook.needs (World.parked world) advanced
 
             let! planned, problem =
                 if not wanted.Any then

@@ -79,7 +79,7 @@ let commands =
           []
           [ set; repeats; label ]
           "[--set confirm|falls|play|play-confirm] [--repeats N] [--label L]"
-      spec [ "ask-labelled" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets] [--repeats N] [--label L]"
       spec
           [ "moves" ]
           []
@@ -89,7 +89,8 @@ let commands =
           [ "sales" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set blind|blind2] [--check] [--repeats N] [--label L]"
+          "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
+      spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []
@@ -114,7 +115,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []

@@ -1,7 +1,8 @@
 /// The object check (8 Dec): a small model call copies the object the player names for each actor (the
 /// "object words"; Engine/Pipeline.fs); code refuses the action when the player marks that object as the actor's
 /// own and nobody has it. The copy is a separate call because inside the Interpreter it shifted roll choices.
-/// Everyday supplies are assumed (docs/rules-cuts.md); money and ammunition are checked against the sheet.
+/// Everyday supplies, ordinary clothes and a bag are assumed (docs/rules-cuts.md); money and ammunition are checked
+/// against the sheet.
 /// Measured in spikes/phase1/object_check.py before it was built.
 module RPGGen.Core.Objects
 
@@ -33,6 +34,59 @@ let everyday =
           "mug"
           "pipe"
           "tobacco" ]
+
+/// Ordinary clothes and a bag, which every hero has (Ryan, 22 Dec, #285; docs/design/clothes-bag.md). Not armour, a map
+/// case, or anything worn that is worth coin.
+let private clothesAndBags =
+    set
+        [ "clothes"
+          "clothing"
+          "cloth"
+          "strip"
+          "cloak"
+          "robe"
+          "coat"
+          "jacket"
+          "shawl"
+          "tunic"
+          "jerkin"
+          "shirt"
+          "vest"
+          "trousers"
+          "breeches"
+          "skirt"
+          "dress"
+          "apron"
+          "hood"
+          "hat"
+          "cap"
+          "scarf"
+          "glove"
+          "boot"
+          "shoe"
+          "shoelace"
+          "belt"
+          "buckle"
+          "sash"
+          "collar"
+          "sleeve"
+          "cuff"
+          "hem"
+          "pocket"
+          "kerchief"
+          "handkerchief"
+          "bag"
+          "satchel"
+          "pack"
+          "backpack"
+          "knapsack"
+          "pouch"
+          "sack" ]
+
+/// Words that claim more than an ordinary thing: "her magic cloak" must be held. "Cloak of invisibility" needs no word
+/// here, since its last word is no garment.
+let private special =
+    Regex(@"\b(magic|magical|enchanted|cursed|legendary|fabled|elven|elvish|invisibility)\b", RegexOptions.IgnoreCase)
 
 let private coins =
     set [ "coin"; "silver"; "gold"; "copper"; "gp"; "sp"; "cp"; "purse"; "money"; "payment"; "fee" ]
@@ -74,6 +128,9 @@ let private body =
           "wrist"
           "throat"
           "thumb" ]
+
+/// Hurts are never missing gear either: "pays Sister Maud to dress his wound" (#249).
+let private hurts = set [ "wound"; "gash"; "cut"; "injury"; "bruise"; "scratch"; "burn"; "bite" ]
 
 let private stop =
     set
@@ -132,6 +189,15 @@ let words (text: string) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
+/// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
+let private headWords (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
+    |> Seq.map _.Value
+    |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
+    |> Seq.tryLast
+    |> Option.map words
+    |> Option.defaultValue Set.empty
+
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
     let found = Regex.Match(text, Cues.boundedPattern "a-z0-9" thing)
@@ -166,6 +232,28 @@ let known (world: World) =
 /// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
 let bare (objectWords: string) =
     Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
+
+/// The player sells or swaps `thing` itself, or names a price for it: an assumed garment never becomes coin. "Sells the
+/// fish and wipes her hands on her cloak" deals in the fish.
+let private dealsIn (input: string) (thing: string) =
+    let named = Regex.Escape thing
+    let whose = @"(his|her|their|my)\s+([a-z'-]+\s+){0,3}"
+    let number = @"(a|an|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|some|\d+)"
+    let coin = "(coins?|silver|gold|copper|gp|sp|cp)"
+
+    [ $@"\b(sell|sells|selling|sold|pawn\w*|barter\w*|trad(e|es|ed|ing)|exchang\w*|auction\w*)\s+(off\s+)?{whose}{named}\b"
+      $@"\b{named}\s+(for\s+sale|as\s+payment|for\s+{number}\s+([a-z]+\s+)?{coin})\b"
+      $@"\b{number}\s+{coin}\s+for\s+{whose}{named}\b" ]
+    |> List.exists (fun pattern -> Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+
+/// The object is an ordinary garment or bag, and the player does not deal in it. "The antidote from his pouch" is the
+/// antidote: a bag never vouches for what is in it.
+let private ordinaryClothing (input: string) (given: string) =
+    let thing = Regex.Split(given, @"\s+(?:from|in|inside|out of)\s+", RegexOptions.IgnoreCase)[0]
+
+    not (Set.intersect (headWords thing) clothesAndBags).IsEmpty
+    && not (special.IsMatch given)
+    && not (dealsIn input (bare given))
 
 /// A possessive at the end of `before` that belongs to someone the actor avoids or acts against: "ducks his", "ducks
 /// under his", "parries its", "slips past her" (#147). What follows is that someone's, not the actor's.
@@ -281,20 +369,13 @@ let private checkCued
             || ((word.Length >= 4 || word = "bow" || word = "axe")
                 && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
 
-        // The categories go by the head noun, the last content word: "two silver" is money, a "silver dagger" is not.
-        let head =
-            Regex.Matches(given.ToLowerInvariant(), "[a-z]+")
-            |> Seq.map _.Value
-            |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
-            |> Seq.tryLast
-            |> Option.map (fun word -> words word)
-            |> Option.defaultValue Set.empty
+        let head = headWords given
 
-        // What the head noun says the thing is: assumed (everyday supplies, the body), money, ammunition, or gear.
+        // What the head noun says the thing is: assumed (everyday supplies, the body, hurts), money, ammunition, or gear.
         let (|Assumed|Money|Ammunition|Gear|) (headWords: Set<string>) =
             let is (category: Set<string>) = not (Set.intersect headWords category).IsEmpty
 
-            if is everyday || is body then Assumed
+            if is everyday || is body || is hurts then Assumed
             elif is coins then Money
             elif is (ammunition - ammunitionOrNot) then Ammunition
             elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)
@@ -309,7 +390,7 @@ let private checkCued
             | Assumed -> None
             | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
             | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
-            | Gear -> Some $"{actor.Name} has no {bare given}"
+            | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
