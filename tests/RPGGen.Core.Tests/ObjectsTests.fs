@@ -116,7 +116,65 @@ let objects =
               for hurt in [ "wound"; "wounds"; "gash"; "cut"; "injury"; "bruises"; "scratch"; "burn"; "bite" ] do
                   allowed "bram" $"Bram pays Sister Maud two silver to look at his {hurt}." hurt
 
-              refused "bram" "Bram binds his wound with his silk scarf." "silk scarf"
+              refused "bram" "Bram sews his wound with his silver needle." "silver needle"
+          }
+
+          test "ordinary clothes and a bag are assumed, however they look (#285)" {
+              allowed "mira" "Mira wipes her hands on her cloak." "her cloak"
+              allowed "bram" "Bram stamps with his heavy boots." "heavy boots"
+              allowed "mira" "Mira searches her satchel." "her satchel"
+              allowed "mira" "Mira catches the foam in her empty pouch." "empty pouch"
+              allowed "mira" "Mira gives her cloak to the old woman." "her cloak"
+              allowed "mira" "Mira tears her cloak for bandages." "her cloak"
+              allowed "mira" "Mira tears a strip from her cloak." "strip from her cloak"
+              // Money and sales that are not of the garment.
+              allowed "mira" "Bram sells the map while Mira pulls her cloak tight." "her cloak"
+              allowed "mira" "Mira sells the fish and wipes her hands on her cloak." "her cloak"
+              allowed "mira" "Mira pays two silver for the crossing and pulls her cloak tight." "her cloak"
+              allowed "mira" "Mira exchanges a glance with Tam and pulls up her hood." "her hood"
+              allowed "mira" "Mira tucks the payment into her pouch." "her pouch"
+              allowed "mira" "Mira dries her cloak, then offers her sword for ten gold." "her cloak"
+          }
+
+          test "a special one, a sale and what a bag holds are still checked (#285)" {
+              refused "mira" "Mira wraps herself in her magic cloak." "magic cloak"
+              refused "mira" "Mira stamps with her enchanted boots." "her enchanted boots"
+              refused "mira" "Mira pulls up the hood of her elven cloak." "elven cloak"
+              refused "mira" "Mira raises her cloak of invisibility." "cloak of invisibility"
+              refused "mira" "Mira sells her cloak to the smith." "her cloak"
+              refused "mira" "Mira offers her cloak for sale." "her cloak"
+              refused "mira" "Mira gives the smith her cloak for five gold." "her cloak"
+              refused "mira" "Mira asks two silver for her old boots." "old boots"
+              refused "mira" "Mira drinks her antidote from her pouch." "antidote from her pouch"
+              refused "mira" "Mira takes a healing potion from her pack." "healing potion"
+              refused "mira" "Mira draws her dagger in her boot." "dagger in her boot"
+              refused "mira" "Mira opens her map case." "her map case"
+              refused "mira" "Mira pulls on her gauntlets." "her gauntlets"
+          }
+
+          test "a special one that is held passes (#285)" {
+              let cloaked =
+                  { world with
+                      Items =
+                          world.Items.Add(
+                              ItemId "mira-cloak",
+                              { Id = ItemId "mira-cloak"
+                                Name = "Cloak of Elvenkind"
+                                Kind = Gear
+                                Description = ""
+                                Holder = HeldBy(CharacterId "mira")
+                                Quantity = 1
+                                Tags = Set.empty }
+                          ) }
+
+              for words in [ "magic cloak"; "elven cloak"; "cloak of elvenkind" ] do
+                  Expect.isNone
+                      (Objects.check
+                          cloaked
+                          cloaked.Characters[CharacterId "mira"]
+                          $"Mira raises her {words}."
+                          (Some words))
+                      words
           }
 
           test "British spelling and more of the body pass (#148)" {
