@@ -476,3 +476,25 @@ The first set is reported beside H. C and G fall away: no other reading can chan
 | First set (seen), reported | price 13 of 14, reward 1 of 10: `r-wolves`, "what's the going price per wolf", read as a price each time |
 
 One order alone would have lost Ilse's thief (YES 0.05 one way, 0.99 the other). Needing both orders is what keeps it.
+
+**Whole turns: D fails, E and F pass** (22 Dec, eval mode, no failed turns: `20261222-132511-287-set-head`, `20261222-132624-287-set-new`,
+`20261222-143317-287-talk-new`; head is v2 c08d4c76). **Parked** (DECISIONS 22 Dec).
+
+| Mark | Limit | v2 | New |
+|---|---|---|---|
+| D. A promise kept on a price question | at most 2 of 42, and a quarter of v2's | 29 | **6: FAIL** |
+| E. A promise kept on a reward question | at least 17 of 42; at most 1 rejected by the rule | 20 | 19; 0 rejected: pass |
+| F. talk: Rocco promises; Holt promises | 0 of 3; at least 2 of 3 | - | 0; 2: pass |
+
+- **The question itself worked.** It held 27 price pages, and 26 of them made no promise.
+- **The 6 that got through all had a roll** (Persuasion or Insight) the Interpreter put on a price question. On 5 the payer question was never reached: someone the dice are
+  aimed at is not offered to the reader. On the sixth, a won roll lifted the rule.
+- **It costs the party coin.** A member paid at once on 8 of 42 price pages, against 1 on v2, and all 8 are pages the rule held. With no promise to write, the Resolver more often takes
+  the price for asking. A false promise is changed for a false charge.
+- **Reward lines, one by one** (promises in 3 tries, v2 then new). Down: `r2-goat` 3 to 1, `r2-deliver` 2 to 0, `r2-boat` 3 to 2. Up: `r2-crates` 0 to 2, `r2-herbs` 1 to 2, `r2-rats` 0 to 1.
+  The rule held none of these pages, so this is the spread between runs.
+- **Time.** The question takes 0.25 s at p50 (0.50 s at most) on a page that asks it. The whole page is 10.28 s against 9.71 s at p50, with 28 repairs against 22: a rejected promise is a repair.
+- **The toll** (reported, not fixed): asked what it is, the party paid at once in 2 of 3 talk stories (12 of 13 saved pages before). Rocco was paid 50 cp by Fenn in 1 of 3.
+
+**If it is taken up again,** fix the charge with it: a price question should move no coin either way, so one rule could bar both the promise and the payment on a page held to a price. And
+a price question should not be rolled for. Both sets are now seen, so a new one is needed.
