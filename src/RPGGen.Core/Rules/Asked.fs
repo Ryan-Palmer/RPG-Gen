@@ -4,8 +4,6 @@
 /// words are the Engine's.
 module RPGGen.Core.Asked
 
-open System.Text.RegularExpressions
-
 /// How the player's words put it (the reader's field).
 [<RequireQualifiedAccess>]
 type Way =
@@ -90,21 +88,12 @@ let carried (world: World) (person: CharacterId) =
 let holdings (world: World) (person: CharacterId) =
     carried world person |> List.filter (fun item -> not (item.Tags.Contains "hidden"))
 
-/// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
-let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
-
-/// Do the player's words name this thing?
-let private names (input: string) (item: Item) =
-    Cues.namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) input
-
-/// Do the words say what the thing is: the "pelt" of a Wolf Pelt, the "map" of a Map of the Hills? Its other words may be about
-/// something else (what would he pay to have the wolf gone).
-let private saysWhat (input: string) (item: Item) =
-    let noun =
-        item.Name.Split(" of ").[0].Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-        |> Array.tryLast
-
-    noun |> Option.exists (fun noun -> Cues.namesSomeone noun (Id.item item.Id) input)
+/// Does the text say what the thing is: the "pelt" of a Wolf Pelt, the "map" of a Map of the Hills? Its other words may
+/// be about something else (what would he pay to have the wolf gone).
+let private saysWhat (text: string) (item: Item) =
+    item.Name.Split(" of ").[0].Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+    |> Array.tryLast
+    |> Option.exists (fun noun -> Cues.namesSomeone noun (Id.item item.Id) text)
 
 /// The question the reader's answer calls for, if any. Nothing is asked for nobody, a plain question, a promise to
 /// collect (the Resolver pays it, section 5) or a thing the person does not hold in Core. Nor for a reward, or the thing
@@ -133,7 +122,7 @@ let ofReading
             holdings world person
             |> List.tryFind (fun held -> Some held.Id = thing)
             |> Option.filter (fun held -> debts |> List.forall (fun promise -> promise.Item <> Some held.Id))
-            |> Option.map (fun held -> Thing held.Id, names input held)
+            |> Option.map (fun held -> Thing held.Id, Cues.namesThing input held)
         | Want.Deed -> Some(Deed, true)
         | Want.Reward -> if debts.IsEmpty && not (selling ()) then Some(Reward, true) else None
         | Want.Owed

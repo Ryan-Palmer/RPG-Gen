@@ -192,6 +192,56 @@ let private settleSale (engine: Engine) (world: World) (input: string) (resoluti
         return { resolution with Ops = ops }, calls
     }
 
+/// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
+/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
+/// handover. Anything else, or any failure, leaves it. Returns the ops kept, each question's thing and odds, and the
+/// calls. Public for the gear sets (Eval GearCommand), so they measure this code.
+let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+    task {
+        let! settled =
+            ops
+            |> inOrder (fun op ->
+                task {
+                    match PayerGear.asked world input ops op with
+                    | None -> return Some op, None, []
+                    | Some handover ->
+                        let holds = World.itemsHeldBy handover.Giver.Id world |> List.map _.Name
+
+                        let! answers =
+                            QuestionPrompts.gearOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "gearcheck"
+                                    QuestionPrompts.gearRule
+                                    (QuestionPrompts.gearQuestion handover holds input order)
+                                    PayerGear.answers
+                                    ct)
+
+                        let odds = answers |> List.map fst
+                        let kept = PayerGear.isKept odds
+
+                        // Counted in the page timings: asked, and dropped.
+                        return
+                            (if kept then None else Some op),
+                            Some(handover.Item.Id, odds),
+                            (answers |> List.map snd)
+                            @ [ marker "gearasked" ]
+                            @ markers "geardropped" (if kept then 1 else 0)
+                })
+
+        return
+            settled |> List.choose (fun (op, _, _) -> op),
+            settled |> List.choose (fun (_, asked, _) -> asked),
+            settled |> List.collect (fun (_, _, calls) -> calls)
+    }
+
+let private settleGear (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let! ops, _, calls = judgeGear engine world input resolution.Ops ct
+        return { resolution with Ops = ops }, calls
+    }
+
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
@@ -314,9 +364,13 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        let! afterSales, saleCalls = settleSale engine world input afterSlips ct
+        // Before the sale check: a stray beside a plain sale would hide its shape.
+        let! afterGear, gearCalls = settleGear engine world input afterSlips ct
+        let! afterSales, saleCalls = settleSale engine world input afterGear ct
         let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSales ct
-        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ saleCalls @ moveCalls
+
+        return
+            afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.
