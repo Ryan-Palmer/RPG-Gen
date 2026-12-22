@@ -10,9 +10,9 @@ import { storyFile } from "./api.js";
 
 type Said =
   | { kind: "hello"; on: boolean }
-  | { kind: "sentence"; story: string; page: number; index: number; text: string; rate: number }
+  | { kind: "sentence"; story: string; page?: number; index: number; text: string; rate: number }
   | { kind: "saved"; story: string; page: number; audio: string }
-  | { kind: "silent"; story: string; page: number };
+  | { kind: "silent"; story: string; page?: number };
 
 /** The page the reader has on view: its story, number and saved audio, if any. */
 interface OnView {
@@ -39,6 +39,9 @@ export class Voice {
   private liveRate?: number;
   /** The live page is over (saved or silent): the player goes idle once its sound has played. */
   private liveOver = false;
+  /** What plays live is the DM's question (#297), which is the story's and no page's: the book goes back a page under
+   *  it, and it plays on. */
+  private question = false;
   /** Bumped by every stop: a saved file that arrives after a stop is not played. */
   private generation = 0;
   private muted = localStorage.getItem(storageKey) === "muted";
@@ -80,7 +83,7 @@ export class Voice {
     } else if (view && view.storyId === storyId && view.number === number) {
       if (audio) view.audio = audio;
     } else {
-      this.stop();
+      if (play || !this.question || view?.storyId !== storyId) this.stop();
       this.view = { storyId, number, audio };
       if (play && audio && !this.muted) void this.playSaved();
     }
@@ -142,6 +145,7 @@ export class Voice {
     this.nextAt = 0;
     this.liveRate = undefined;
     this.liveOver = false;
+    this.question = false;
     this.heard = 0;
     this.setState("idle");
   }
@@ -191,8 +195,9 @@ export class Voice {
     this.play(buffer, at, "live");
   }
 
-  private onView(story: string, page: number): boolean {
-    return this.view?.storyId === story && this.view.number === page;
+  /** No page: a line of the story's, heard on any of its pages. */
+  private onView(story: string, page?: number): boolean {
+    return this.view?.storyId === story && (page === undefined || this.view.number === page);
   }
 
   private hear(said: Said): void {
@@ -204,6 +209,7 @@ export class Voice {
         // Live only for the page on view, and not over its saved audio being read.
         if (this.onView(said.story, said.page) && this.root.dataset.state !== "saved") {
           this.liveRate = said.rate;
+          this.question = said.page === undefined;
           this.liveOver = false;
         } else this.liveRate = undefined;
         break;

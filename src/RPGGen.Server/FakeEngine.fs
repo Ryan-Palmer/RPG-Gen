@@ -39,6 +39,14 @@ let private askRuling () =
         span.Tag("rpggen.question", question)
         span.Tag("rpggen.odds", odds)
 
+/// The DM's question (#297) for a turn whose words are "keep fighting" while the canned fight runs.
+let private asksInstead (world: World) (input: string) =
+    world.Combat
+    |> Option.filter (fun _ -> input.Contains("keep fighting", StringComparison.OrdinalIgnoreCase))
+    |> Option.map (fun fight -> CombatOrders.leftOut world fight [])
+    |> Option.filter (List.isEmpty >> not)
+    |> Option.map (CombatOrders.question world)
+
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
@@ -348,8 +356,9 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         cancel
             }
       Turn =
-        fun _ pages input emit cancel ->
+        fun _ pages sent emit cancel ->
             task {
+                let input = sent.Input
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
@@ -358,6 +367,10 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 // canned page carries the command's actions in place of the Interpreter's.
                 match Commands.ofInput (PlayersView.world pages world) input with
                 | Some(Error reason) -> return Error reason
+                | None when not sent.Answering && (asksInstead world input).IsSome ->
+                    emit (Shared.Stage "interpreting")
+                    do! pause pauses.Interpret cancel
+                    return Ok(Shared.DmAsks (asksInstead world input).Value)
                 | command ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
@@ -406,7 +419,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         do! pause pauses.Resolve cancel
                         (resolving :> IDisposable).Dispose()
                         emit (Shared.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                        return! narrate page emit cancel
+                        let! written = narrate page emit cancel
+                        return written |> Result.map Shared.Written
             }
       Suggest =
         fun _ cancel ->

@@ -20,7 +20,18 @@ type TurnEvent =
     | PictureReady of Store.Picture
     /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
     | ChronicleReady of Store.ChronicleLine
+    /// The DM asks what the heroes do (#297): no page was written, and the turn is still the player's.
+    | Questioned of question: string
     | Failed of error: string
+
+/// What the player sent for a turn. `Answering`: they have been asked about this page already (#297), so it is written
+/// with what they gave; nobody is asked twice.
+type PlayerTurn = { Input: string; Answering: bool }
+
+/// What a turn came to (#297): its page, or the DM's question, with nothing rolled and nothing to store.
+type Turned =
+    | Written of Page
+    | DmAsks of question: string
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
 type CopiedObject = { Actor: CharacterId; Words: string }

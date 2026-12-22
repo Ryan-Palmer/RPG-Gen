@@ -24,6 +24,9 @@ export class Voice {
     liveRate;
     /** The live page is over (saved or silent): the player goes idle once its sound has played. */
     liveOver = false;
+    /** What plays live is the DM's question (#297), which is the story's and no page's: the book goes back a page under
+     *  it, and it plays on. */
+    question = false;
     /** Bumped by every stop: a saved file that arrives after a stop is not played. */
     generation = 0;
     muted = localStorage.getItem(storageKey) === "muted";
@@ -64,7 +67,8 @@ export class Voice {
                 view.audio = audio;
         }
         else {
-            this.stop();
+            if (play || !this.question || view?.storyId !== storyId)
+                this.stop();
             this.view = { storyId, number, audio };
             if (play && audio && !this.muted)
                 void this.playSaved();
@@ -128,6 +132,7 @@ export class Voice {
         this.nextAt = 0;
         this.liveRate = undefined;
         this.liveOver = false;
+        this.question = false;
         this.heard = 0;
         this.setState("idle");
     }
@@ -179,8 +184,9 @@ export class Voice {
         this.nextAt = at + buffer.duration;
         this.play(buffer, at, "live");
     }
+    /** No page: a line of the story's, heard on any of its pages. */
     onView(story, page) {
-        return this.view?.storyId === story && this.view.number === page;
+        return this.view?.storyId === story && (page === undefined || this.view.number === page);
     }
     hear(said) {
         switch (said.kind) {
@@ -191,6 +197,7 @@ export class Voice {
                 // Live only for the page on view, and not over its saved audio being read.
                 if (this.onView(said.story, said.page) && this.root.dataset.state !== "saved") {
                     this.liveRate = said.rate;
+                    this.question = said.page === undefined;
                     this.liveOver = false;
                 }
                 else

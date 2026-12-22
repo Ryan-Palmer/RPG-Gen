@@ -99,6 +99,34 @@ let tests =
                   Expect.contains guards "settleTrivial" "and settleTrivial, last of the order checks"
           }
 
+          testTask
+              "words that give nobody an act: the DM asks about everyone who can act, and nothing is written (#297)" {
+              let! all = playAll ()
+              let http = Cassette.httpClient (Cassette.Replay cassette)
+              let engine = Shared.create http Llm.defaults
+              let events = Collections.Concurrent.ConcurrentQueue<Shared.TurnEvent>()
+
+              let! turned =
+                  Pipeline.turnOrAsk
+                      engine
+                      header
+                      (List.take 2 all)
+                      { Input = Samples.skirmishScript[1]
+                        Answering = false }
+                      events.Enqueue
+                      CancellationToken.None
+
+              http.Dispose()
+              Expect.equal turned (Ok(Shared.DmAsks "What do Mira and Bram do?")) "both, by name"
+              Expect.isTrue (events |> Seq.forall _.IsStage) "no dice, no page"
+
+              // Answered with nothing more, the page is written: code's defaults for both, no orders of the model's.
+              let page = all[2]
+              Expect.equal page.Timings["actnone"] 1.0 "read as giving nobody an act"
+              Expect.isNone page.Interpreted "no orders call"
+              Expect.equal (page.Defaulted |> Option.map List.length) (Some 2) "both on code's default"
+          }
+
           testTask "round pages keep every invariant, carry their counts, and take no harm or XP from the Resolver" {
               let! pages = playAll ()
               let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty

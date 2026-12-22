@@ -247,10 +247,17 @@ let sequel (engine: Engine) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (c
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
 let private commandCall = marker "command"
 
+/// Why a turn writes no page: the DM asks the player first (#297), or it failed.
+type private Unwritten =
+    | Asks of question: string
+    | Broke of error: string
+
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
-/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
+/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that leave a
+/// hero with nothing to do stop the turn with the DM's question (#297), unless it was asked already: then code's
+/// defaults play for those left out (`CombatOrders.withDefaults`). A command gives one hero's order and is never asked about.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
 /// answer with its checks' verdicts (#259; None for a command).
@@ -260,7 +267,7 @@ let private interpretStage
     (before: World)
     (players: World)
     (view: Interpret.View)
-    (input: string)
+    ({ Input = input; Answering = answering }: PlayerTurn)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
@@ -278,22 +285,34 @@ let private interpretStage
                 interpreted
                 |> withExtras
                 |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
+                |> Result.mapError Broke
         }
     | None, Some fight ->
         task {
             emit (Stage "interpreting")
-            let! result, call, extra = interpretOrders engine before fight view input ct
+            let! read = readFightWords engine before fight view input ct
 
             return
-                result
-                |> Result.map (fun (actions, trace) ->
-                    biased actions, call |> Option.defaultValue commandCall, extra, input, trace)
+                read
+                |> Result.mapError Broke
+                |> Result.bind (fun words ->
+                    if answering || words.LeftOut.IsEmpty then
+                        Ok(
+                            biased words.Orders,
+                            words.Call |> Option.defaultValue commandCall,
+                            words.Extra,
+                            input,
+                            words.Trace
+                        )
+                    else
+                        Error(Asks(CombatOrders.question before words.LeftOut)))
         }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 
         parsed
         |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
+        |> Result.mapError Broke
         |> Threading.Tasks.Task.FromResult
 
 /// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
@@ -464,17 +483,20 @@ let private timingsStage
         |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
+        // The act question (#297): its seconds, and whether the words gave nobody an act.
+        |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
+        |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 
-/// Take a turn on a story. Returns the finished page (not yet stored).
-let turn
+let private writeTurn
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
-    (input: string)
+    (sent: PlayerTurn)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
-    =
+    : Tasks.Task<Result<Page, Unwritten>> =
     taskResult {
+        let input = sent.Input
         let total = Stopwatch.StartNew()
         let number = pages.Length
         use span = Telemetry.span "turn"
@@ -489,7 +511,7 @@ let turn
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said, interpreted =
-            interpretStage engine header before players view input span emit ct
+            interpretStage engine header before players view sent span emit ct
 
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
@@ -539,6 +561,7 @@ let turn
                 rng
                 emit
                 ct
+            |> TaskResult.mapError Broke
 
         let answered, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
@@ -565,6 +588,7 @@ let turn
 
         let! narration, narrateCall =
             narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
+            |> TaskResult.mapError Broke
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -616,4 +640,30 @@ let turn
 
         emit (PageReady page)
         return page
+    }
+
+/// Take a turn on a story: the finished page (not yet stored), or the DM's question when the player's words in a fight
+/// leave a hero with nothing to do (#297). A question rolls nothing, so the page written after it has the same dice.
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        match! writeTurn engine header pages sent emit ct with
+        | Ok page -> return Ok(Written page)
+        | Error(Asks question) -> return Ok(DmAsks question)
+        | Error(Broke error) -> return Error error
+    }
+
+/// A turn by a player who adds nothing when the DM asks (the evals and tests): always a page, or an error.
+let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =
+    task {
+        match! turnOrAsk engine header pages { Input = input; Answering = true } emit ct with
+        | Ok(Written page) -> return Ok page
+        | Ok(DmAsks question) -> return Error $"the DM asked again: {question}"
+        | Error error -> return Error error
     }

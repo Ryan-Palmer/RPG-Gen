@@ -21,15 +21,17 @@ let private recording (inputs: ConcurrentQueue<string>) : Backend.Backend =
     { Tales = []
       Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
       Turn =
-        fun _ pages input _ _ ->
+        fun _ pages { Input = input } _ _ ->
             inputs.Enqueue input
             let last = List.last pages
 
             Task.FromResult(
-                Ok
-                    { last with
-                        Number = pages.Length
-                        Input = input }
+                Ok(
+                    Shared.Written
+                        { last with
+                            Number = pages.Length
+                            Input = input }
+                )
             )
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
@@ -131,6 +133,43 @@ let tests =
                           Expect.equal (List.ofSeq inputs) [ "Mira looks around" ] "the turn got the trimmed words"
                           let story = Expect.wantOk (Store.load services.Stories "good-body") "loads"
                           Expect.equal story.Pages.Length (Fixture.story.Pages.Length + 1) "one page added"
+                      })
+          }
+
+          testTask "the DM's question is streamed; nothing is stored, and the pen is free for the answer (#297)" {
+              do!
+                  withStory "questioned" (fun services inputs ->
+                      task {
+                          let backend: Backend.Backend =
+                              { services.Backend with
+                                  Turn =
+                                      fun header pages sent emit ct ->
+                                          if sent.Answering then
+                                              services.Backend.Turn header pages sent emit ct
+                                          else
+                                              Task.FromResult(Ok(Shared.DmAsks "What does Bram do?")) }
+
+                          let asking = { services with Backend = backend }
+
+                          let first = post """{"Input":"We keep fighting"}"""
+                          let! _ = Program.takeTurn asking "questioned" finish first
+                          first.Response.Body.Position <- 0L
+                          let stream = (new StreamReader(first.Response.Body)).ReadToEnd()
+
+                          Expect.equal
+                              (stream.Trim())
+                              "event: Questioned\ndata: {\"Questioned\":{\"question\":\"What does Bram do?\"}}"
+                              "the question, and no failure"
+
+                          let pages () =
+                              (Expect.wantOk (Store.load services.Stories "questioned") "loads").Pages.Length
+
+                          Expect.equal (pages ()) Fixture.story.Pages.Length "no page stored"
+
+                          let answer = post """{"Input":"We keep fighting. Bram guards","Answering":true}"""
+                          let! _ = Program.takeTurn asking "questioned" finish answer
+                          Expect.equal (List.ofSeq inputs) [ "We keep fighting. Bram guards" ] "the answer is played"
+                          Expect.equal (pages ()) (Fixture.story.Pages.Length + 1) "its page stored"
                       })
           }
 

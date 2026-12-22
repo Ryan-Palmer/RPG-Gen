@@ -12,7 +12,7 @@ let private canned = Fixture.story.Pages
 let private instant = FakeEngine.create Fixture.story.Header.Title canned 0.0
 
 /// Run one backend call and return its outcome with every event it emitted, in order.
-let private record (run: Backend.Emit -> CancellationToken -> System.Threading.Tasks.Task<Result<Page, string>>) =
+let private record (run: Backend.Emit -> CancellationToken -> System.Threading.Tasks.Task<Result<'outcome, string>>) =
     task {
         let events = ConcurrentQueue<Shared.TurnEvent>()
         let! outcome = run events.Enqueue CancellationToken.None
@@ -30,6 +30,7 @@ let private shape (event: Shared.TurnEvent) =
     | Shared.PageReady _ -> "PageReady"
     | Shared.PictureReady _ -> "PictureReady"
     | Shared.ChronicleReady _ -> "ChronicleReady"
+    | Shared.Questioned _ -> "Questioned"
     | Shared.Failed _ -> "Failed"
 
 let private narration (events: Shared.TurnEvent list) =
@@ -63,9 +64,19 @@ let tests =
 
           testTask "a turn streams the pipeline's events in the pipeline's order" {
               let! outcome, events =
-                  record (instant.Turn Fixture.story.Header [ canned.Head ] "We walk to the landing.")
+                  record (
+                      instant.Turn
+                          Fixture.story.Header
+                          [ canned.Head ]
+                          { Input = "We walk to the landing."
+                            Answering = false }
+                  )
 
-              let page: Page = Expect.wantOk outcome "the fake turn succeeds"
+              let page =
+                  match outcome with
+                  | Ok(Shared.Written page) -> page
+                  | other -> failtest $"no page: {other}"
+
               let shapes = events |> List.map shape |> List.filter (fun name -> name <> "NarrationDelta")
 
               Expect.equal
@@ -90,6 +101,30 @@ let tests =
               Expect.equal page.Input "We walk to the landing." "carries what the player typed"
               Expect.equal page.Events canned[1].Events "replays the canned page's events"
               Expect.equal (List.last events) (Shared.PageReady page) "ends with the page"
+          }
+
+          testTask "in the canned fight \"keep fighting\" is questioned once, then played (#297)" {
+              let fighting =
+                  match FakeFight.next (Evolve.ofPages [ canned.Head ]) 1 "Wolves come" with
+                  | Some(Ok round) -> [ canned.Head; round ]
+                  | other -> failtest $"no fight: {other}"
+
+              let send answering =
+                  record (
+                      instant.Turn
+                          Fixture.story.Header
+                          fighting
+                          { Input = "We keep fighting."
+                            Answering = answering }
+                  )
+
+              let! asked, events = send false
+              Expect.equal asked (Ok(Shared.DmAsks "What do Mira and Bram do?")) "both are asked about"
+              Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
+
+              match! send true with
+              | Ok(Shared.Written page), _ -> Expect.equal page.Round (Some 2) "the next round"
+              | other, _ -> failtest $"no page: {other}"
           }
 
           testTask "an opening streams narration then the canned opening page" {

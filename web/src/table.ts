@@ -57,6 +57,27 @@ export class TableTalk {
     this.card.hidden = false;
   }
 
+  /** The DM asks what the heroes do, about the words just sent (#297). The newest question takes the last one's place. */
+  asks(typed: string, question: string): void {
+    this.answered();
+    this.list.prepend(
+      el(
+        "li",
+        { class: "table-talk-item dm-asks" },
+        el("p", { class: "table-talk-question", text: typed }),
+        el("p", { class: "table-talk-answer", text: question }),
+      ),
+    );
+    while (this.list.children.length > kept) this.list.lastElementChild?.remove();
+    this.card.hidden = false;
+  }
+
+  /** The page was written (or torn out): the DM's question about it goes. */
+  answered(): void {
+    this.list.querySelector(".dm-asks")?.remove();
+    this.card.hidden = this.list.childElementCount === 0;
+  }
+
   /** The question was not answered: drop its pending line. */
   failed(): void {
     this.list.querySelector(".pending")?.remove();

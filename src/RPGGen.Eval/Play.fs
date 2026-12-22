@@ -29,6 +29,7 @@ let print (event: Shared.TurnEvent) =
         printfn "  timings: %s" (String.Join(", ", timings))
     | Shared.PictureReady picture -> printfn "  picture: %s" picture.Image
     | Shared.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
+    | Shared.Questioned question -> printfn "  the DM asks: %s" question
     | Shared.Failed error -> printfn "  FAILED: %s" error
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the

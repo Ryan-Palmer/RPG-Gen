@@ -256,13 +256,14 @@ let skirmishSetup: Op list =
     [ wolf "Grey Wolf" "a lean, hungry wolf" "lean grey wolf with bared teeth"
       wolf "Scarred Wolf" "a wolf with a torn ear" "big dark wolf with a torn ear and a scarred muzzle" ]
 
+/// "We keep fighting." gives nobody anything to do (#297): the replay asks about it, and plays it with code's defaults.
 let skirmishScript =
     [ "Bram swings his longsword at the grey wolf."
       "We keep fighting."
       "Mira stabs at the scarred wolf with her shortsword."
-      "We keep fighting."
-      "We keep fighting."
-      "We keep fighting."
+      "We each strike at the nearest foe."
+      "We each strike at the nearest foe."
+      "We each strike at the nearest foe."
       "We search the beach for whatever the wolves were after." ]
 
 /// The opening page with setup ops decided onto its events (fixed dice); an op the rules refuse is an error.

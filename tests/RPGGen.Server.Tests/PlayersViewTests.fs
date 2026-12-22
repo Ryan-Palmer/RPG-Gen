@@ -872,9 +872,11 @@ let tests =
                           )
 
                           Task.FromResult(
-                              Ok
-                                  { page with
-                                      Number = story.Pages.Length }
+                              Ok(
+                                  Shared.Written
+                                      { page with
+                                          Number = story.Pages.Length }
+                              )
                           )
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")

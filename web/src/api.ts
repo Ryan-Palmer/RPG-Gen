@@ -279,6 +279,8 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
+  /** The DM asks what the heroes do (#297): no page was written, and the turn is still the player's. */
+  | { kind: "Questioned"; question: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -468,6 +470,8 @@ function parseEvent(block: string): TurnEvent | undefined {
       return { kind: "PictureReady", picture: payload as unknown as Picture };
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
+    case "Questioned":
+      return { kind: "Questioned", question: String(payload["question"]) };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -517,9 +521,14 @@ async function streamPost(
   return response;
 }
 
-/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void, screen = false) =>
-  streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
+/** Take a turn; `answering`: the DM has asked about this page already, so it is written with what these words give
+ *  (#297); with `screen`, the stream carries the DM screen's events too. */
+export const takeTurn = (id: string, input: string, answering: boolean, onEvent: (event: TurnEvent) => void, screen = false) =>
+  streamPost(
+    `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
+    { Input: input, Answering: answering },
+    onEvent,
+  );
 
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 

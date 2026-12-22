@@ -39,6 +39,30 @@ async function turn(page: BrowserPage, words: string, number: number) {
 const combatants = (page: BrowserPage) => right(page).locator(".order-of-battle .combatant");
 const turnNames = (page: BrowserPage) => right(page).locator(".round-dice .turn-name");
 
+test("words that give nobody an act: the DM asks beside the book, once, and the words stay in the quill (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+
+  // No page is turned; the card asks, and the quill keeps the words with the caret after them.
+  await turn(page, "We keep fighting.", 1);
+  const asks = page.locator("#table-talk .dm-asks");
+  await expect(asks.locator(".table-talk-question")).toHaveText("We keep fighting.");
+  await expect(asks.locator(".table-talk-answer")).toHaveText("What do Mira and Bram do?");
+  await expect(page.locator("#input")).toHaveValue("We keep fighting.");
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud
+  await shot(page, "fight-dm-asks");
+
+  // The answer is added to the words. It says the same vague thing, and is played all the same: never asked twice.
+  await page.locator("#input").pressSequentially(" Bram too.");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(right(page).locator(".round-label")).toHaveText("Round 2");
+  await expect(asks).toHaveCount(0);
+  await expect(page.locator("#input")).toHaveValue("");
+});
+
 test("a fight on the page: Round N, the order of battle, dice by turn, foe seals, and no 0 seal", async ({ page, request }) => {
   const id = await newStory(request);
   await page.goto(`/#/${id}`);

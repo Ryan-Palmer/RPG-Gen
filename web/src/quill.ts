@@ -183,6 +183,7 @@ export class Quill {
     const ticket = ++this.loading;
     this.moves.reset(id);
     if (id !== this.storyShown) this.table.clear();
+    else this.table.answered();
     this.storyShown = id;
     if (!id) {
       this.verbs = [];
@@ -293,6 +294,13 @@ export class Quill {
         } else focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)
       }
     }
+  }
+
+  /** The DM asks before the page is written (#297): the question goes on the card, and the words stay in the quill to be
+   *  added to. */
+  dmAsks(typed: string, question: string): void {
+    this.table.asks(typed, question);
+    this.input.setSelectionRange(this.input.value.length, this.input.value.length);
   }
 
   private say(text: string): void {

@@ -59,6 +59,8 @@ function parseEvent(block) {
             return { kind: "PictureReady", picture: payload };
         case "ChronicleReady":
             return { kind: "ChronicleReady", number: Number(payload["Number"]) };
+        case "Questioned":
+            return { kind: "Questioned", question: String(payload["question"]) };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:
@@ -106,8 +108,9 @@ async function streamPost(path, body, onEvent, onOpen) {
     }
     return response;
 }
-/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id, input, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
+/** Take a turn; `answering`: the DM has asked about this page already, so it is written with what these words give
+ *  (#297); with `screen`, the stream carries the DM screen's events too. */
+export const takeTurn = (id, input, answering, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answering }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning) {

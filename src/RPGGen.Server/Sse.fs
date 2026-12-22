@@ -31,7 +31,7 @@ let private block (streamed: Streamed) =
 /// mid-stream: the caller's cleanup (the scribe's release) must not run while the pipeline may still append a page.
 let streamWith
     (ctx: HttpContext)
-    (run: (Shared.TurnEvent -> unit) -> (DmScreen.Screen -> unit) -> Task<Result<Page, string>>)
+    (run: (Shared.TurnEvent -> unit) -> (DmScreen.Screen -> unit) -> Task<Result<'outcome, string>>)
     =
     task {
         ctx.Response.ContentType <- "text/event-stream"
@@ -80,5 +80,5 @@ let streamWith
     }
 
 /// `streamWith` for a run with no DM screen events.
-let stream (ctx: HttpContext) (run: (Shared.TurnEvent -> unit) -> Task<Result<Page, string>>) =
+let stream (ctx: HttpContext) (run: (Shared.TurnEvent -> unit) -> Task<Result<'outcome, string>>) =
     streamWith ctx (fun emit _ -> run emit)

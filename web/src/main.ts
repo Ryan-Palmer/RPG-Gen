@@ -492,6 +492,10 @@ function onScreen(storyId: string, number: number, event: api.ScreenEvent): void
   if (state.panel === "screen") renderPanel();
 }
 
+/** The page the DM has asked about (#297), as "story/number": what is sent for it next is the answer, so the DM does not
+ *  ask twice. A reload forgets it. */
+let questioned: string | undefined;
+
 async function play(typed: string): Promise<void> {
   const view = state.view;
   if (!view || state.writing) return;
@@ -504,6 +508,8 @@ async function play(typed: string): Promise<void> {
   state.writing = true;
   state.index = latest();
   const storyId = view.Header.Id;
+  const turn = `${storyId}/${page.Number}`;
+  let question: string | undefined;
   // The server holds this turn until the last page's picture is drawn.
   const waiting = state.engraving?.storyId === storyId;
   if (waiting) live.setStage("waiting");
@@ -516,16 +522,19 @@ async function play(typed: string): Promise<void> {
   const watched = state.panel === "screen";
   try {
     await book.turn("forward", spreadAt(state.index));
-    await api.takeTurn(storyId, typed, (event) => {
+    await api.takeTurn(storyId, typed, questioned === turn, (event) => {
       if (event.kind === "Screen") onScreen(storyId, page.Number, event.screen);
       else if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
-      else if (event.kind === "PageReady") shown = turnShown(storyId);
+      else if (event.kind === "PageReady") {
+        questioned = undefined;
+        shown = turnShown(storyId);
+      } else if (event.kind === "Questioned") question = event.question;
       else {
         if (event.kind === "Failed") failed = true;
         feed(live, event);
       }
     }, watched);
-    if (!shown && !failed) {
+    if (!shown && !failed && question === undefined) {
       // The stream closed with neither the page nor a failure. The page counts only if it was stored after all
       // (else the reader would send it twice); otherwise say so, and keep the words to send again.
       const stored = await api.getStory(storyId).then(
@@ -556,6 +565,11 @@ async function play(typed: string): Promise<void> {
       try {
         if (failed) await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
         await refresh(storyId).catch((error: Error) => say(error.message, true));
+        if (question !== undefined) {
+          questioned = turn;
+          quill.dmAsks(typed, question);
+          say("");
+        }
       } finally {
         state.writing = false;
         updateControls();
