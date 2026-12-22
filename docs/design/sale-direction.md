@@ -156,3 +156,7 @@ Code leaves a TRADE answer exactly as written (tested). PAY goes back to its rou
   blind set runs once (section 8, mark 2). If any payment is turned, this stops for good.
 - **What the blind set cannot show:** by its author's count it holds no part exchange, and 4 swaps with no coin. So a blind pass says TRADE does not harm the rest. It
   does not show that TRADE catches part exchange on new wording: the 4 tuning lines are the only evidence, and TRADE was made for them.
+
+**Round 3** (`20261222-064624-274-sale-tuning-3`): **passes.** Sales caught 36 of 36, payments turned 0 of 33, neither 0 of 6. No sale goes to TRADE in either order, so it
+costs nothing here. The four words hold at least 0.996 of the odds. One line is held narrowly: on p-29 TRADE has 0.96 in one order, but SELL has 0.88 in the
+other, so it is left only because both orders must agree. The wording is frozen from here.
