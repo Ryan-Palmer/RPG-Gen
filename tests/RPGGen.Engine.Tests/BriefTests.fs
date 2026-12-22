@@ -170,10 +170,19 @@ let tests =
                   let seen = PlayersView.seen [ page ] "" world
                   Expect.stringContains (Slice.playersSlice seen [ page ]) words "the page writer reads them"
 
+                  // As a picture reads them: the arc's roles taken out (#258), then the look of the page.
+                  let _, look = (Portraits.at [ page ] 0)[netta.Id]
+                  let drawn = Portraits.drawn look (Illustrate.worldAt [ page ] 0).Characters[netta.Id]
+
                   Expect.stringContains
-                      (Illustrate.portraitPrompt "ink" netta)
-                      (words.Substring 2)
-                      "the picture is drawn from them"
+                      (Illustrate.portraitPrompt "ink" drawn)
+                      "Netta Crane, a dwarf. A one-armed dwarf smith with a red beard. Style:"
+                      "the portrait is drawn from them"
+
+                  Expect.stringContains
+                      (Illustrate.pagePrompt "ink" { Shot = "A quay"; Mood = "" } None [ drawn ])
+                      "Netta Crane is the person in <ref_image_0>"
+                      "a person, not a figure known by name alone"
 
                   Expect.isFalse
                       (PlayersView.plain [ page ] world |> List.contains (EntityRef.Character netta.Id))
