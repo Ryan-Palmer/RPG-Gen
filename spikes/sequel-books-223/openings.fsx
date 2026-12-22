@@ -6,6 +6,8 @@
 #load "../refs.fsx"
 
 open System
+open System.Collections.Concurrent
+open System.Diagnostics
 open System.IO
 open System.Net.Http
 open System.Threading
@@ -178,6 +180,26 @@ else
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
     let engine = Shared.create http Llm.defaults
 
+    // Why an arc was not kept, and what its checks did: only the spans say.
+    let said = ConcurrentQueue<string>()
+
+    use listener =
+        new ActivityListener(
+            ShouldListenTo = (fun source -> source.Name = Telemetry.sourceName),
+            Sample = SampleActivity<ActivityContext>(fun _ -> ActivitySamplingResult.AllDataAndRecorded),
+            ActivityStopped =
+                Action<Activity>(fun activity ->
+                    for tag in [ "rpggen.arc_problem"; "rpggen.check" ] do
+                        match activity.GetTagItem tag with
+                        | null -> ()
+                        | value -> said.Enqueue $"SPAN {activity.OperationName} {tag}: {value}"
+
+                    if activity.Status = ActivityStatusCode.Error then
+                        said.Enqueue $"SPAN {activity.OperationName} failed: {activity.StatusDescription}")
+        )
+
+    ActivitySource.AddActivityListener listener
+
     for name, pages, sequel in books do
         let secrets, dead, lines = before pages sequel
         write "openings.txt" [ $"######## {name}"; yield! lines; "" ]
@@ -186,7 +208,11 @@ else
             (ModelGuard.ensure (ModelGuard.live mode) $"before {name} {repeat}").GetAwaiter().GetResult()
             write "openings.txt" [ $"---- {name}, opening {repeat}" ]
 
-            match (Pipeline.sequel engine sequel ignore CancellationToken.None).GetAwaiter().GetResult() with
+            said.Clear()
+            let opened = (Pipeline.sequel engine sequel ignore CancellationToken.None).GetAwaiter().GetResult()
+            write "openings.txt" (List.ofSeq said)
+
+            match opened with
             | Error error -> write "openings.txt" [ $"CODE: mark 1 FAILS: {error}"; "" ]
             | Ok page ->
                 write "openings.txt" [ yield! after secrets dead sequel page; "" ]
