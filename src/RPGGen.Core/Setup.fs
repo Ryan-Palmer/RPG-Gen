@@ -119,7 +119,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               Concentration = None
               Active = None
               DeathSaves = None
-              Joined = None }
+              Joined = None
+              Brought = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 

@@ -434,6 +434,7 @@ let tests =
                   { netta with
                       Kind = PlayerCharacter
                       Joined = Some(GameTime 600)
+                      Brought = Some(Set.ofList [ ItemId "longbow" ])
                       Attacks = []
                       Concept = "a ranger who joined the party" }
 
@@ -450,7 +451,7 @@ let tests =
 
               let carried = sequel.World.Characters[netta.Id]
               Expect.contains sequel.World.Party netta.Id "in the party"
-              Expect.equal carried.Joined joined.Joined "as a companion"
+              Expect.equal (carried.Joined, carried.Brought) (joined.Joined, joined.Brought) "as a companion"
               Expect.equal carried.Concept joined.Concept "known by the class, as before"
               Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
               Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"

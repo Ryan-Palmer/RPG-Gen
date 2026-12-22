@@ -212,6 +212,7 @@ let evolve (world: World) (event: Event) : World =
             { character with
                 Kind = NonPlayer
                 Joined = None
+                Brought = None
                 Attitude = attitude
                 Attacks = attacks })
     | JoinRefused(who, refusal) ->

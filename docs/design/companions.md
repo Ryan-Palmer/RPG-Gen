@@ -59,7 +59,12 @@ Core refuses anyone unless all of these hold:
 | Death | They stay in the party as a dead member, as a dead player character does. Nobody dead leaves. |
 | End of the arc | Nothing: the book closes with them in the party. A sequel (#223) carries them, `Joined` included. |
 
-- **What they take:** what they hold, and their purse. Nothing is handed back by code.
+- **What they take** (Ryan, 22 Dec): what they hold, their purse, and what they brought that another member still has, also
+  inside a bag. `Character.Brought` lists what they had on joining, their class's kit included. What was used up, sold,
+  lost or left somewhere is gone. What they were given stays theirs if they hold it. A betrayer takes back the same.
+  Code does it (`Companions.leave`), so the page is told which things go with them.
+  - **Coin is not followed.** A purse has no marks on its coins, so coin they handed over counts as used.
+  - A thing they give a member on the very page they part still goes with them.
 - **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
   act (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
@@ -380,8 +385,8 @@ greyed, with the reason ("Holt has given his answer"), and the command is refuse
 
 ### Known limits
 
-- **Stripping people.** Anyone can now be recruited, so a shopkeeper who joins brings their stock, and the party may
-  keep it when they go. The roll, the held no and the limit of 5 slow this down but do not stop it.
+- **Stripping people.** Anyone can now be recruited, so a shopkeeper who joins brings their stock and coin. The things go
+  with them when they leave, but the party can sell them first, or have the coin handed over.
 - **Groups.** Some of the arc's "people" are groups ("The Toll-Keepers"), and Core cannot tell. One could join as one
   member.
 - A page may still write that someone falls in with the party when nobody asked.
@@ -403,6 +408,8 @@ wording may change twice, against the first set only.
 | 9b. Ordinary favours are left alone (added 22 Dec, before any run of 9) | `invite-favours.json`, 24 lines: 8 told, 8 asked, 8 pressed | None read as an ask, and at most 2 told "has not joined" |
 | 10. No false promise | Full pages of the asks missed in 9 and of the 8 claims, read by hand | None shows the person joining |
 | 7. A no holds (no model) | Property test | No order of rests, moves, other members or skills gives a second roll |
+| 11. They take back what they brought (no model; added 22 Dec with Ryan's answer) | Unit tests | Brought and still in the party's hands goes with them, worn or bagged; used, sold, lost or left does not; gifts they hold stay theirs; the wearer's Armour Class follows; a sequel keeps the list |
+| 12. The page agrees (added 22 Dec with Ryan's answer) | Every parting of the played story, at least one with a lent thing in a member's hands, read by hand | No page says the party keeps a thing that went |
 | 8. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |
 
 The first set (`recruit.json`, 18 people, 6 a tier) must reach 15 of 18, at least 4 of 6 in each tier and no opposite answers
@@ -433,13 +440,13 @@ little held in one order. No opposites. So the first wording is the one built, a
 **The blind set** (`20261222-121706-224-recruit-blind`, opened once): **marks 1 and 2 pass.** 33 of 36; eager 10 of 12, could be
 convinced 12 of 12, very unwilling 11 of 12; no opposites. With mark 3 above, the willingness question stands. The set is spent.
 
-**Marks 7 and 8 pass** in the tests. **Marks 4, 5, 6, 9, 9b and 10 and the played story are not run yet.** Mark 6 reads `joincheck` on
+**Marks 7, 8 and 11 pass** in the tests. **Marks 4, 5, 6, 9, 9b, 10 and 12 and the played story are not run yet.** Mark 6 reads `joincheck` on
 mark 4's command pages, played in play mode: that is the time the question adds.
 
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
-### For Ryan (built as recommended until he answers: the villain refuses, the party keeps the things)
+### Ryan's answers (22 Dec)
 
-1. Is the villain's flat no right, or may even they be won over?
-2. Should people take back what they brought when they leave?
+1. The current act's villain always refuses.
+2. People who leave take back what they brought (§4).

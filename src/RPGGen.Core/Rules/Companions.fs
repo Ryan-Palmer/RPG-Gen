@@ -151,8 +151,17 @@ let join (world: World) (classKey: string) (person: Character) : Checked<Event l
         let after = Evolve.fold world (CompanionJoined joined :: kit)
         let armorClass = Sheet.armorClass after after.Characters[person.Id]
 
+        let brought =
+            after.Items
+            |> Map.filter (fun _ item -> World.keeperOf after item = Some person.Id)
+            |> Map.keys
+            |> Set.ofSeq
+
         return
-            [ CompanionJoined { joined with ArmorClass = armorClass }
+            [ CompanionJoined
+                  { joined with
+                      ArmorClass = armorClass
+                      Brought = Some brought }
               yield! kit |> List.filter (fun event -> not event.IsArmorClassSet) ]
     }
 
@@ -169,8 +178,49 @@ let private attackLines (world: World) (person: Character) =
         | [] -> [ Sheet.attackWith world calm None ]
         | lines -> lines |> List.distinctBy _.Name
 
-/// The companion leaves the party (§4), standing where it stands, with everything they hold.
+/// What they brought and another of the party still has, back in their hands (§4). What was used up, sold, lost or left
+/// somewhere is not the party's to give back. Whoever wore or wielded it no longer does.
+let private takenBack (world: World) (person: Character) : Event list =
+    let fromOthers (current: World) (item: Item) =
+        not (item.Tags.Contains "destroyed")
+        && World.keeperOf current item
+           |> Option.exists (fun keeper -> keeper <> person.Id && List.contains keeper world.Party)
+
+    let takeBack (events: Event list) (id: ItemId) =
+        let current = Evolve.fold world events
+
+        match current.Items.TryFind id with
+        | Some item when fromOthers current item ->
+            [ yield! events
+              for wearer in current.Characters.Values do
+                  if wearer.Equipped.Contains id then
+                      Unequipped(wearer.Id, id)
+              ItemTransferred(id, HeldBy person.Id) ]
+        | _ -> events
+
+    let events = person.Brought |> Option.defaultValue Set.empty |> Set.fold takeBack []
+
+    let after = Evolve.fold world events
+
+    let undressed =
+        events
+        |> List.choose (function
+            | Unequipped(who, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+
+    [ yield! events
+      for who in undressed do
+          let armorClass = Sheet.armorClass after after.Characters[who]
+
+          if armorClass <> after.Characters[who].ArmorClass then
+              ArmorClassSet(who, armorClass) ]
+
+/// The companion leaves the party (§4), standing where it stands, with everything they hold and what they brought.
 let leave (world: World) (attitude: Attitude) (person: Character) : Checked<Event list> =
     match leaveProblems world person with
-    | [] -> Ok [ CompanionLeft(person.Id, attitude, attackLines world person) ]
+    | [] ->
+        let back = takenBack world person
+        let after = Evolve.fold world back
+        Ok(back @ [ CompanionLeft(person.Id, attitude, attackLines after after.Characters[person.Id]) ])
     | problems -> Error problems

@@ -157,6 +157,84 @@ let tests =
                         (refusal after (PromiseReward(tam, 500, None, "nothing")))
                         "does not promise itself"
                         "and he promises no more while he is one of them"
+                }
+
+                test "who leaves takes back what they brought and the party still has, and keeps what they were given" {
+                    let gear name destination =
+                        CreateItem
+                            { Name = name
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination destination
+                              Quantity = 1 }
+
+                    let arrived, _ =
+                        apply world [ for name in [ "Pole"; "Net"; "Lamp"; "Pipe" ] -> gear name "old-tam" ]
+
+                    let joined, _ = joinTam "fighter" arrived
+
+                    let idOf (current: World) name =
+                        (current.Items.Values |> Seq.find (fun item -> item.Name = name)).Id
+
+                    // His own sword of the class's kit, in Mira's hand, and her gift to him.
+                    let sword =
+                        World.itemsHeldBy tam joined
+                        |> List.find (fun item -> item.Kind.IsWeapon && not (arrived.Items.ContainsKey item.Id))
+
+                    let armour = World.itemsHeldBy tam joined |> List.find (fun item -> item.Kind.IsArmor)
+
+                    let toMira = Destination "mira"
+
+                    let shared, _ =
+                        apply
+                            joined
+                            [ gear "Mira's Ring" "old-tam"
+                              gear "Bag" "mira"
+                              TransferItem(sword.Id, toMira)
+                              Equip(CharacterId "mira", sword.Id)
+                              TransferItem(armour.Id, Destination "bram")
+                              TransferItem(idOf joined "Pole", toMira)
+                              TransferItem(idOf joined "Net", toMira)
+                              DestroyItem(idOf joined "Net", "burnt")
+                              TransferItem(idOf joined "Lamp", Destination "here") ]
+
+                    let bagged, _ = apply shared [ TransferItem(idOf shared "Pole", Destination "bag") ]
+                    let left, _ = leaveTam Hostile bagged
+                    let holder name = left.Items[idOf left name].Holder
+
+                    Expect.equal left.Items[sword.Id].Holder (HeldBy tam) "his sword, out of Mira's hand"
+                    Expect.isFalse ((mira' left).Equipped.Contains sword.Id) "she wields it no more"
+                    Expect.exists (tamIn left).Attacks (fun line -> line.Name = sword.Name) "he may strike with it"
+                    Expect.equal left.Items[armour.Id].Holder (HeldBy tam) "his armour"
+                    Expect.equal (holder "Pole") (HeldBy tam) "his pole, out of her bag"
+                    Expect.equal (holder "Pipe") (HeldBy tam) "what he held all along"
+                    Expect.equal (holder "Mira's Ring") (HeldBy tam) "her gift"
+                    Expect.equal (holder "Bag") (HeldBy(CharacterId "mira")) "her own things stay hers"
+                    Expect.equal (holder "Net") (HeldBy(CharacterId "mira")) "what is gone is gone"
+                    Expect.equal (holder "Lamp") (InLocation world.PartyLocation) "what was left lies where it is"
+                    Expect.equal (tamIn left).Brought None "and he owes nothing on"
+                    Expect.isEmpty (Invariants.check bagged left) "invariants"
+                }
+
+                test "armour taken back lowers its wearer's Armour Class, and a sold thing stays sold" {
+                    let joined, _ = joinTam "fighter" world
+
+                    let armour = World.itemsHeldBy tam joined |> List.find (fun item -> item.Kind.IsArmor)
+
+                    let bare = joined |> change (CharacterId "mira") (fun who -> { who with Equipped = Set.empty })
+
+                    let worn, _ =
+                        apply bare [ TransferItem(armour.Id, Destination "mira"); Equip(CharacterId "mira", armour.Id) ]
+
+                    let left, _ = leaveTam Friendly worn
+                    Expect.equal (mira' left).ArmorClass (Sheet.armorClass left (mira' left)) "her own again"
+                    Expect.notEqual (mira' left).ArmorClass (mira' worn).ArmorClass "changed"
+
+                    let sold, _ = apply joined [ TransferItem(armour.Id, Destination "wolf") ]
+                    let parted, _ = leaveTam Friendly sold
+                    Expect.equal parted.Items[armour.Id].Holder (HeldBy(CharacterId "wolf")) "not the party's"
                 } ]
 
           testList
@@ -311,7 +389,7 @@ let tests =
                     let weapons = World.itemsHeldBy tam joined |> List.filter _.Kind.IsWeapon
 
                     let disarmed, _ =
-                        apply joined [ for weapon in weapons -> TransferItem(weapon.Id, Destination "bram") ]
+                        apply joined [ for weapon in weapons -> TransferItem(weapon.Id, Destination "here") ]
 
                     let left, _ = leaveTam Friendly disarmed
                     Expect.equal ((tamIn left).Attacks |> List.map _.Name) [ "Unarmed Strike" ] "fists"

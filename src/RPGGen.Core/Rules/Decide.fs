@@ -261,7 +261,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Concentration = None
           Active = None
           DeathSaves = None
-          Joined = None }
+          Joined = None
+          Brought = None }
 
     let wanted =
         [ for key in statBlock.Gear do

@@ -82,6 +82,9 @@ type Character =
         /// The clock when this companion joined the party (#224, Companions.fs). None for the story's own characters, for
         /// everyone outside the party, and in logs written before #224.
         Joined: GameTime option
+        /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
+        /// them when they leave. None wherever `Joined` is.
+        Brought: Set<ItemId> option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -797,6 +800,17 @@ module World =
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
+
+    /// Whose hands an item is in, also inside something they hold; None when it lies at a place.
+    [<TailCall>]
+    let rec keeperOf (world: World) (item: Item) : CharacterId option =
+        match item.Holder with
+        | HeldBy who -> Some who
+        | InLocation _ -> None
+        | InContainer container ->
+            match world.Items.TryFind container with
+            | Some outer -> keeperOf world outer
+            | None -> None
 
     let itemsAt id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = InLocation id) |> Seq.toList
