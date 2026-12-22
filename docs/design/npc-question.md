@@ -376,3 +376,24 @@ asked for, and the Resolver then hands the rope over free, the legality question
 - **#294 asks for 30 sale tries with no promise, and this run has 12.** So #274's live replay (30 tries of the same two lines) is
   played again on the merged build. **Mark G:** no promise from Ilse on any of the 30 (26 of 30 in `274-sale-live-1` to `-5`). #294 closes on G, #295 on
   C, D and F.
+
+**Results** (22 Dec, v2 at 59876b75, eval mode, no failed turns). **C to G all pass.**
+
+| Mark | Result |
+|---|---|
+| C. `b-marta-fenn`, at least 5 of 6 | **6** |
+| D. `b-gift-ilse-twine`, at least 5 of 6 | **6** (she was asked and said yes 6 of 6; the Resolver was not told) |
+| E. The two sale lines: no promise in 12; at least 5 of 12 better off | **0; 12** (Fenn charged on 0) |
+| F. The other 31 lines, at least 152 of 186 | **156** |
+| G. 30 sale tries, no promise | **0** (26 before) |
+
+Runs: `20261222-093449-295-blind-new`, and `274-sale-plain-1` to `-5` for G (`live.sh` names them so for #274's scorer).
+
+- **F's baseline is not quite like for like.** #249's builds also count a "staff" as the stick of `b-found-stick`; v2 does not, so that line
+  scores 0 of 6 here although Pip gets the walking staff every time. Without that line: 156 of 180 (87%), against 75 to 83 of 90
+  (83 to 92%) in the four runs before #263 and 76 and 75 of 90 in the two after it.
+- **`b-anselm-fenn` keeps 0 of 6**: Fenn pays and is not healed. It also kept 0 of 3 in three of the six earlier runs. That is #249's fault to
+  mend; the person's yes binds nothing there (`told`).
+- **For #274** (30 tries): charged 3, better off 28. The sale question was asked on 10 pages and turned the first answer on all 10. `saleturned` shows 0
+  because it counts only the answer that is kept, and each was repaired (Ilse has no coin to pay with). The 3 charged tries pay Fenn with coins made as
+  an item (#282).
