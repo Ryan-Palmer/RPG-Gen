@@ -231,6 +231,9 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
         overall.LongestStuckRunOutsideSafe
         output
 
+    for ending in overall.Ended do
+        printfn "  ended: %s s%d after page %d (%A)" ending.Scenario ending.Seed ending.Page ending.Cause
+
     printXp metrics
 
     let first = overall.OpRejectionFirst
