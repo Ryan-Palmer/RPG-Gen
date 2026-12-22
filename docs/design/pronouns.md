@@ -91,6 +91,15 @@ Live, head against this build:
 
 How a "they" voice sounds is for Ryan's ear and has no mark.
 
+How the live runs go (written before the first one). Two arms, each from its own frozen build: head d9b3a589 and new f303750b.
+
+- New, in this order: `run lone --seeds 3` (mark 5), the twelve looks (11), `labelled` (6), `resolver-labelled` (7),
+  `run talk --seeds 1` (8 and 9), `briefs --repeats 3` (10). Head beside it: `labelled`, then `resolver-labelled`.
+- Each part is read as soon as it ends, and the first failed mark stops both arms before their next part.
+- The six arcs of mark 9 are those of the three `lone` and three `talk` stories. Head draws no arcs: an arc that fails to
+  draft counts as a failure of the mark.
+- Mark 8 counts people made in play (by the Resolver or the arc), not those a scenario's own setup makes.
+
 The people of the frozen eval fixtures (`Eval/Fixtures.fs`) have pronouns too, given before any live run: new play has no world
 where the heroes have them and the others do not.
 
