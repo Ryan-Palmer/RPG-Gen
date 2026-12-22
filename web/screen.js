@@ -95,7 +95,7 @@ function actBlock(act) {
     const front = act.Front;
     return el("section", { class: "screen-section arc-act", "data-act": act.Number, "data-state": act.State }, el("h4", { text: `Act ${act.Number}: ${act.State}${act.Sketch ? " (a sketch: its turning point only)" : ""}` }), el("p", { class: "arc-question", text: act.Question }), el("p", {
         class: "arc-front",
-        text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}. Wants: ${sentence(front.Wants)}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
+        text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
     }), lines(front.Steps), el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
 }
 function castItem(entry) {
