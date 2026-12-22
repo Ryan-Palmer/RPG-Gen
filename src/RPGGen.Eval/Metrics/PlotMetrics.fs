@@ -315,7 +315,7 @@ let notebookMarks (pages: Page list) : NotebookMarks =
               | Complication _
               | SceneOver _ -> ()
           match notebook.Danger |> Option.map _.Stage with
-          | Some(DangerStage.Coming(threat, _)) -> yield threat
+          | Some(DangerStage.Coming(threat, _, _)) -> yield threat
           | _ -> () ]
 
     let echoPages =

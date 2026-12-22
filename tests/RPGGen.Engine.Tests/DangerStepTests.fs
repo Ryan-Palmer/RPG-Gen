@@ -163,7 +163,7 @@ let private turn (plotted: DmNotebook) ops =
             Pipeline.turn
                 engine
                 PipelineTests.header
-                (pagesWith setup plotted)
+                (pagesWith setup plotted @ [ turnPage 1 ])
                 "Bram waits."
                 ignore
                 CancellationToken.None
@@ -216,7 +216,8 @@ let tests =
                   "no odds: let go"
           }
 
-          test "a clock that fills with a foe brings one: made here, with a note that asks for the warning" {
+          test
+              "a clock that fills with a foe brings one: a note asks for the warning, and it is made once a page shows it" {
               let model = fake (fun agent -> agent = "clockcheck") (Ok newcomer)
               let ready = { full with Clocks = [ clock ] }
               let result = step model (pagesWith opening ready @ [ turnPage 1 ])
@@ -231,20 +232,39 @@ let tests =
               Expect.isEmpty after.Pending "not also told as something away from the party"
               Expect.isFalse (Notebook.needs after).Clock "no new clock while the danger waits"
               let world = Evolve.fold (Evolve.fold Evolve.empty opening) (result.Arc @ [ NotebookUpdated after ])
+
+              Expect.isFalse
+                  (world.Characters.Values |> Seq.exists (fun one -> one.Name = "Bristling Boar"))
+                  "not made yet"
+
+              match after.Danger |> Option.map _.Stage with
+              | Some(DangerStage.Coming(threat, 0, Some make)) ->
+                  Expect.equal (threat, make.Name) ("it finds the party's fire", "Bristling Boar") "on its way"
+              | other -> failtestf "not on its way: %A" other
+
+              let first =
+                  { turnPage 1 with
+                      Plotted = Some after
+                      Arced = Some result.Arc }
+
+              let pages = pagesWith opening ready @ [ first ]
+              let note = NotebookPrompts.notebookNote world pages false
+              Expect.stringContains note "DANGER: it finds the party's fire" "the clock's last step"
+              Expect.stringContains note "Bristling Boar" "and who comes"
+              Expect.stringContains note "do not create it" "and who makes it"
+
+              let shows = fake (fun agent -> agent = "threatcheck") noFoe
+              let second = step shows (pages @ [ turnPage 2 ])
+              Expect.equal (stage second) (Some(DangerStage.Warned 2)) "the page showed it"
+              let world = Evolve.fold world second.Arc
               let boar = world.Characters.Values |> Seq.find (fun one -> one.Name = "Bristling Boar")
               Expect.equal (boar.Attitude, boar.Location) (Hostile, world.PartyLocation) "an enemy, here"
               Expect.equal boar.StatBlock (Some "wolf") "with its stat block"
 
               Expect.equal
-                  after.Danger
-                  (Some
-                      { Foe = boar.Id
-                        Stage = DangerStage.Coming("it finds the party's fire", 0) })
-                  "on its way"
-
-              let note = NotebookPrompts.notebookNote world [ turnPage 1 ] false
-              Expect.stringContains note "DANGER: it finds the party's fire" "the clock's last step"
-              Expect.stringContains note "Bristling Boar" "and who comes"
+                  (second.Notebook |> Option.bind _.Danger |> Option.map _.Foe)
+                  (Some boar.Id)
+                  "the danger's own"
           }
 
           test "a hazard, a failed call or an arc's front leaves the clock's note as it was" {

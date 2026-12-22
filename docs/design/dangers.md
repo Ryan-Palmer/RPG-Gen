@@ -46,8 +46,9 @@ turn makes no new call.
 On the strike page code waits a page if a hero is down or won a roll: that page is an answer too, and the question is asked again. After two waits the danger ends.
 It also ends when the party has left, or the foe is dead, gone or no longer Hostile. If the party attacks first, that fight starts as today.
 
-**When a danger ends without a fight.** The foe stays as it is and is left alone for 3 pages. A clock's foe that no page showed is made Indifferent and hidden, so it cannot join
-a later fight. After any fight there are 3 pages with no new danger.
+**When a danger ends without a fight.** The foe stays as it is and is left alone for 3 pages. A clock's new foe is only a draft in the notebook until a page has shown it; code makes it
+then. So one that no page showed was never in the story: it cannot join a fight or be seen in a list too soon. After any fight there are 3 pages with no new danger, and a fight ends
+the danger in play.
 
 **Why code, and not a line in the prompt.** #288's brought beats were such a line and happened on 1 of 43 pages. `COMPLICATION` ("this happens now, in front of the
 party") was followed by a fight 3 times in 34. `StartFight` stays hidden from Gemma, so the Resolver's schema does not change.
@@ -149,3 +150,6 @@ About 2 hours 15 minutes in three parts. A failed part stops the rest. B needs a
 3. Foes already there are built first, then filled clocks, on one branch.
 4. The GPU time is approved in its three parts, each only if the one before passes.
 5. Never fairer to the foe than to the player: if the "did they deal with it" question is unsure, no strike.
+
+**Added after a fresh review of the code (22 Dec, before any GPU run).** A strike comes only on the page right after the one whose answer was judged: if that step was lost, or a fight
+came between, nothing strikes. A foe tagged hidden threatens no one. A foe that a page warned of is known to the players, whatever the page called it.

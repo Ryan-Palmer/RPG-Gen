@@ -51,26 +51,25 @@ let private success who =
         true
     )
 
-/// A clock's foe made after page 1 (as the plot step makes it), not shown yet.
+let private stalker = CharacterId "grey-stalker"
+
+/// A clock's new foe on its way after page 1, not shown and so not made yet.
 let private coming =
-    let made =
-        { wolf world with
-            Id = CharacterId "grey-stalker"
-            Name = "Grey Stalker"
-            Attitude = Hostile }
+    let make =
+        Some
+            { Name = "Grey Stalker"
+              Look = "a lean grey wolf"
+              StatBlock = "wolf" }
 
-    let before = play [] []
-
-    before
+    play [] []
     @ [ { page 1 [] with
-            Arced = Some [ CharacterCreated made ]
             Plotted =
                 Some
                     { DmNotebook.Empty with
                         Danger =
                             Some
-                                { Foe = made.Id
-                                  Stage = DangerStage.Coming("it finds their trail", 0) } } } ]
+                                { Foe = stalker
+                                  Stage = DangerStage.Coming("it finds their trail", 0, make) } } } ]
 
 /// Play on from `pages` with these (page, sure) turns.
 let private playOn pages turns =
@@ -97,12 +96,12 @@ let tests =
               "a foe already there: the page that shows the threat warns, no answer comes, then the page ends in a fight" {
               let warned = play [ hostile ] [ page 1 [], true ]
               Expect.equal (stageAfter warned) (Some(DangerStage.Warned 1)) "the page was the warning"
-              Expect.isFalse (Dangers.strikes (Evolve.ofPages warned) []) "never on the page after the warning"
+              Expect.isFalse (Dangers.strikes warned (Evolve.ofPages warned) []) "never on the page after the warning"
 
               let unanswered = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               Expect.equal (stageAfter unanswered) (Some(DangerStage.Striking(1, 0))) "a sure no: it strikes next"
               let now = Evolve.ofPages unanswered
-              Expect.isTrue (Dangers.strikes now []) "the page being written ends with the attack"
+              Expect.isTrue (Dangers.strikes unanswered now []) "the page being written ends with the attack"
 
               let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now)
 
@@ -138,10 +137,10 @@ let tests =
           test "the strike holds back for a won roll or a hero down, twice at most" {
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let now = Evolve.ofPages ready
-              Expect.isFalse (Dangers.strikes now [ success "mira" ]) "a hero won a roll"
-              Expect.isTrue (Dangers.strikes now [ success "wolf" ]) "the foe's own roll is no answer"
+              Expect.isFalse (Dangers.strikes ready now [ success "mira" ]) "a hero won a roll"
+              Expect.isTrue (Dangers.strikes ready now [ success "wolf" ]) "the foe's own roll is no answer"
               let down = Evolve.fold now [ LifeChanged(CharacterId "bram", Down) ]
-              Expect.isFalse (Dangers.strikes down []) "a hero is down"
+              Expect.isFalse (Dangers.strikes ready down []) "a hero is down"
               Expect.isEmpty (Dangers.attack down) "nor if the page put one down"
 
               let once = playOn ready [ page 3 [], true ]
@@ -208,29 +207,84 @@ let tests =
               Expect.equal (wolf (Evolve.ofPages warned)).Location here "and the world has it here too"
           }
 
-          test "a clock's foe is asked for again until a page shows it, three pages at most, then taken out of play" {
+          test "a clock's foe is asked for again until a page shows it, three pages at most, then let go" {
               let shown = playOn coming [ page 2 [], false; page 3 [], true ]
               Expect.equal (stageAfter shown) (Some(DangerStage.Warned 3)) "the second page showed it"
 
               let twice = playOn coming [ page 2 [], false; page 3 [], false ]
 
               Expect.equal
-                  (stageAfter twice)
-                  (Some(DangerStage.Coming("it finds their trail", 2)))
+                  (stageAfter twice
+                   |> Option.bind (fun stage ->
+                       match stage with
+                       | DangerStage.Coming(_, tries, _) -> Some tries
+                       | _ -> None))
+                  (Some 2)
                   "one page left to show it"
 
               let never = playOn twice [ page 4 [], false ]
               Expect.equal (stageAfter never) (Some(DangerStage.Over 4)) "let go"
-              let foe = (Evolve.ofPages never).Characters[CharacterId "grey-stalker"]
-              Expect.equal foe.Attitude Indifferent "no enemy"
-              Expect.isTrue (foe.Tags.Contains "hidden") "and out of sight"
+              Expect.isFalse ((Evolve.ofPages never).Characters.ContainsKey stalker) "and never made"
           }
 
-          test "a clock's unseen foe keeps up with the party" {
-              let moved = page 2 [ PartyMoved(cave, [ CharacterId "mira"; CharacterId "bram" ]) ]
+          test "a fight that starts first ends the danger at once: no strike, no note, nothing asked" {
+              for pages in
+                  [ play [ hostile ] [ page 1 [], true; page 2 [], true ]
+                    play [ hostile ] [ page 1 [], true ]
+                    coming ] do
+                  let number = pages.Length
+                  Expect.isSome (Dangers.live pages (Evolve.ofPages pages)) "in play before the fight"
+                  let fought = pages @ [ roundPage number; roundPage (number + 1) ]
+                  let now = Evolve.ofPages fought
+                  Expect.isFalse (Dangers.strikes fought now []) "no second fight"
+                  Expect.isNone (Dangers.live fought now) "and nobody is told of it"
+                  Expect.isNone (Dangers.question (fought @ [ page (number + 2) [] ])) "nor asked"
+          }
 
-              let after = Evolve.ofPages (playOn coming [ moved, false ])
-              Expect.equal after.Characters[CharacterId "grey-stalker"].Location cave "it followed"
+          test "a foe that is gone is in no note" {
+              let warned = play [ hostile ] [ page 1 [], true ]
+              let fell = Evolve.fold (Evolve.ofPages warned) [ LifeChanged(wolfId, Dead) ]
+              Expect.isNone (Dangers.live warned fell) "dead"
+          }
+
+          test "a page nobody judged brings no strike" {
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              let lost = ready @ [ page 3 [] ]
+              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) []) "judged: it strikes"
+              Expect.isFalse (Dangers.strikes lost (Evolve.ofPages lost) []) "page 3's plot step was lost"
+
+              let notebook = (Evolve.ofPages ready).Notebook
+
+              Expect.equal
+                  (Dangers.dropped 3 notebook |> Option.map _.Stage)
+                  (Some(DangerStage.Over 3))
+                  "a fault ends it"
+          }
+
+          test "a hidden foe threatens no one, and a foe the page warned of is known to the players by any name" {
+              let hidden = [ hostile; TagSet(Character wolfId, "hidden") ]
+              Expect.isNone (Dangers.question (play hidden [] @ [ page 1 [] ])) "hidden"
+
+              let made =
+                  { wolf world with
+                      Id = stalker
+                      Name = "Grey Stalker"
+                      Attitude = Hostile }
+
+              let shown stage =
+                  play [] []
+                  @ [ { page 1 [] with
+                          Narration = "Something lean and grey comes at them."
+                          Arced = Some [ CharacterCreated made ]
+                          Plotted =
+                              Some
+                                  { DmNotebook.Empty with
+                                      Danger = stage |> Option.map (fun stage -> { Foe = stalker; Stage = stage }) } } ]
+
+              let unknown pages = (PlayersView.unrevealed pages "" (Evolve.ofPages pages)).Contains(Character stalker)
+
+              Expect.isTrue (unknown (shown None)) "made and not named: unknown"
+              Expect.isFalse (unknown (shown (Some(DangerStage.Warned 1)))) "warned of: known"
           }
 
           test "only sure answers count, in both orders" {

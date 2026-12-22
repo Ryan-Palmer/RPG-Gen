@@ -282,15 +282,26 @@ let foeUser (world: World) (pages: Page list) (clock: ProgressClock) (known: Cha
 
 /// The danger's line in the Resolver's note (#286): the page that must show it, the page the player answers on, and
 /// the page that ends with the attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
-let private dangerLines (world: World) (strikes: bool) =
-    match Dangers.current world.Notebook with
+let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
+    match
+        Dangers.live pages world
+        |> Option.bind (fun danger -> Dangers.foeOf world danger |> Option.map (fun foe -> danger, foe))
+    with
     | None -> []
-    | Some danger ->
-        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+    | Some(danger, foe) ->
+        let foe, unmade =
+            if world.Characters.ContainsKey foe.Id then
+                $"{foe.Name} [{Id.character foe.Id}]", ""
+            else
+                match danger.Stage with
+                | DangerStage.Coming(_, _, Some make) ->
+                    foe.Name,
+                    $" {foe.Name} ({make.Look}) is added to the world for you after this page: do not create it."
+                | _ -> foe.Name, ""
 
         match danger.Stage with
-        | DangerStage.Coming(threat, _) ->
-            [ $"DANGER: {threat} It reaches the party on this page, whatever they are doing: {foe} comes at them. Say plainly in the beat that {foe} is here in front of them and means them harm. Nobody is hurt yet and no fight starts: the party must have time to answer." ]
+        | DangerStage.Coming(threat, _, _) ->
+            [ $"DANGER: {threat} It reaches the party on this page, whatever they are doing: {foe} comes at them. Say plainly in the beat that {foe} is here in front of them and means them harm. Nobody is hurt yet and no fight starts: the party must have time to answer.{unmade}" ]
         | DangerStage.Striking _ when strikes ->
             [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
         | DangerStage.Warned _
@@ -363,7 +374,7 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) =
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ dangerLines world strikes @ clues @ earned @ wants @ arcLines with
+        match sceneLines @ pending @ dangerLines world pages strikes @ clues @ earned @ wants @ arcLines with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"

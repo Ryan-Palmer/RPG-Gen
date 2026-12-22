@@ -46,7 +46,7 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       Danger =
         Some
             { Foe = who
-              Stage = RPGGen.Core.DangerStage.Coming(line "threat", 0) } },
+              Stage = RPGGen.Core.DangerStage.Coming(line "threat", 0, None) } },
     [ "truth"
       "clue"
       "site"

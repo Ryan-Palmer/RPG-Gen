@@ -199,7 +199,7 @@ let private requestFor
         | Some _ -> ""
         | None ->
             if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes mechanics.World mechanics.Rolls)
+                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
             else
                 ""
 

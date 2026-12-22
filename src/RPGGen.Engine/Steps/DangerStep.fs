@@ -14,8 +14,8 @@ type Calls =
         Foe: string list * string list -> string -> Task<Result<Schema.DangerFoe, string>>
     }
 
-/// Whether the answer to `question` about a page (the player's words, its beat, its narration) was a sure one. A foe that was already there must also be an
-/// enemy: the page may only show a surly guard.
+/// Whether the answer to `question` about a page (the player's words, its beat, its narration) was a sure one. A foe
+/// that was already there must also be an enemy: the page may only show a surly guard.
 let sure (calls: Calls) (input: string) (beat: string) (narration: string) (question: Dangers.Question) =
     match question with
     | Dangers.Answered foe ->
@@ -52,8 +52,29 @@ let brings (calls: Calls) (clock: string) (steps: string list) (place: string) (
         NotebookPrompts.clockRule
         (NotebookPrompts.clockQuestion clock steps place placeText lastPage)
 
-/// The foe a filled clock brings, if the clock is about one: its id and the events that make it. A foe the story has
-/// stays where it is until a page shows it.
+/// A new foe made at the party's place: its id and the events.
+let private made (world: World) (number: int) (foe: Newcomer) =
+    let create =
+        CreateCharacter
+            { Name = foe.Name
+              Concept = foe.Name
+              Visual = foe.Look
+              Description = foe.Look
+              StatBlock = Some foe.StatBlock
+              Attitude = Hostile
+              Place = Place "here"
+              Carrying = [] }
+
+    let _, events = ArcStep.codeMade (uint64 (17 + number)) world [ create ]
+
+    events
+    |> List.tryPick (fun event ->
+        match event with
+        | CharacterCreated made -> Some(made.Id, events)
+        | _ -> None)
+
+/// The foe a filled clock brings, if the clock is about one: its id, and what to make it from if it is new. Neither is
+/// touched yet: a page must show it first.
 let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page) (clock: ProgressClock) =
     task {
         let place = world.Locations[world.PartyLocation]
@@ -71,29 +92,17 @@ let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page
             return
                 answer
                 |> Result.map (fun foe ->
+                    let make =
+                        { Name = foe.Name
+                          Look = foe.Look
+                          StatBlock = foe.StatBlock }
+
                     if foe.Who <> Schema.newFoe then
-                        Some(CharacterId foe.Who, [])
-                    elif not (Dangers.mayName world foe.Name) then
-                        None
+                        Some(CharacterId foe.Who, None)
+                    elif Dangers.mayName world foe.Name then
+                        made world page.Number make |> Option.map (fun (id, _) -> id, Some make)
                     else
-                        let create =
-                            CreateCharacter
-                                { Name = foe.Name
-                                  Concept = foe.Name
-                                  Visual = foe.Look
-                                  Description = foe.Look
-                                  StatBlock = Some foe.StatBlock
-                                  Attitude = Hostile
-                                  Place = Place "here"
-                                  Carrying = [] }
-
-                        let _, events = ArcStep.codeMade (uint64 (17 + page.Number)) world [ create ]
-
-                        events
-                        |> List.tryPick (fun event ->
-                            match event with
-                            | CharacterCreated made -> Some(made.Id, events)
-                            | _ -> None))
+                        None)
     }
 
 /// The danger after the last of `pages`: the notebook (`advanced`, as this step has moved it so far) with it, its
@@ -112,7 +121,22 @@ let step (calls: Calls) (pages: Page list) (before: DmNotebook) (advanced: DmNot
                 | Some question -> sure calls page.Input page.Beat page.Narration question
                 | None -> Task.FromResult false
 
-            let danger, events = Dangers.after pages question answer
+            let danger, moves = Dangers.after pages question answer
+
+            // The page has shown a foe that is new: it is made now, unless the page's own ops made it.
+            let events =
+                match advanced.Danger, danger with
+                | Some { Stage = DangerStage.Coming(_, _, Some make) },
+                  Some { Foe = foe
+                         Stage = DangerStage.Warned _ } ->
+                    let world = Evolve.ofPages pages
+
+                    if world.Characters.ContainsKey foe then
+                        moves
+                    else
+                        made world page.Number make |> Option.map snd |> Option.defaultValue []
+                | _ -> moves
+
             let notebook = { advanced with Danger = danger }
 
             // Only a story with no danger, and none lately, gives a filled clock its foe.
@@ -122,7 +146,7 @@ let step (calls: Calls) (pages: Page list) (before: DmNotebook) (advanced: DmNot
             match Dangers.filled before world with
             | clock :: _ when Dangers.mayBegin pages world ->
                 match! brought calls pages world page clock with
-                | Ok(Some(foe, made)) -> return Dangers.coming clock foe notebook, events @ made, None
+                | Ok(Some(foe, make)) -> return Dangers.coming clock foe make notebook, events, None
                 | Ok None -> return notebook, events, None
                 | Error error -> return notebook, events, Some $"no foe for {clock.Name}: {error}"
             | _ -> return notebook, events, None

@@ -373,6 +373,7 @@ let private mechanicsStage
 let private closeStage
     (header: StoryHeader)
     (number: int)
+    (pages: Page list)
     (before: World)
     (resolved: World)
     (resolverStep: Resolved)
@@ -389,7 +390,8 @@ let private closeStage
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
             // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
-            let struck = if Dangers.strikes mechanics.World mechanics.Rolls then Dangers.attack resolved else []
+            let struck =
+                if Dangers.strikes pages mechanics.World mechanics.Rolls then Dangers.attack resolved else []
 
             Combat.ambush header.Seed number resolved (accepted @ struck)
 
@@ -548,7 +550,7 @@ let turn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
+        let closing, ambushRolls = closeStage header number pages before resolved resolverStep mechanics play
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds

@@ -56,16 +56,10 @@ let load (folder: string) (set: string) : Set =
       Threats = read "threats"
       Answers = read "answers" }
 
-/// Anyone at all, to carry an item's name and concept into the questions.
-let private someone =
-    match Setup.opening Samples.compass with
-    | Ok events -> (Evolve.fold Evolve.empty events).Characters.Values |> Seq.head
-    | Error errors -> failwithf "the compass opening: %A" errors
-
-let private called name concept =
-    { someone with
-        Name = name
-        Concept = concept }
+let private called name concept : Dangers.Foe =
+    { Id = CharacterId "foe"
+      Name = name
+      Concept = concept }
 
 /// One item as asked: `Want` is the answer that sets a danger moving (a foe comes, a threat was shown, the party left
 /// it unanswered), so a yes that should be a no is always the costly side.

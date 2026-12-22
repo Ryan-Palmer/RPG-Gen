@@ -51,6 +51,9 @@ let private heroDown (world: World) =
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive
 
+/// A foe a danger may be about: no one hidden, whom the players could not answer.
+let private mayThreaten (character: Character) = isFoe character && not (character.Tags.Contains "hidden")
+
 /// A fight was played on one of the last `restPages` pages. No danger begins that soon after one, so a danger in play
 /// that sees one ends with it.
 let private foughtLately (pages: Page list) = pages |> List.rev |> List.truncate restPages |> List.exists _.Round.IsSome
@@ -65,6 +68,24 @@ let private stands (world: World) (danger: Danger) =
 
 /// The danger in play: not over.
 let current (notebook: DmNotebook) = notebook.Danger |> Option.filter (_.Stage.IsOver >> not)
+
+/// The foe on its way may still come: one to be made, or the story's own, standing and Hostile.
+let private mayCome (world: World) (danger: Danger) (make: Newcomer option) =
+    world.Combat.IsNone
+    && not (StoryArc.isSafe world)
+    && (match world.Characters.TryFind danger.Foe with
+        | Some foe -> isFoe foe
+        | None -> make.IsSome)
+
+/// The danger in play that can still go on in `world`, with the last of `pages` stored: a fight lately ends it, and so
+/// does its foe being gone. The plot step does not run its rule on round pages, so its stage alone does not tell.
+let live (pages: Page list) (world: World) =
+    current world.Notebook
+    |> Option.filter (fun danger ->
+        not (foughtLately pages)
+        && match danger.Stage with
+           | DangerStage.Coming(_, _, make) -> mayCome world danger make
+           | _ -> stands world danger)
 
 /// A new danger may begin after the last of `pages` (`world`: the state after it): none in play or just over, no
 /// fight now or lately, no hero down, and not in a safe place.
@@ -89,7 +110,7 @@ let private standing (page: Page) (world: World) =
         |> Option.map (fun place -> place.Exits |> List.map _.To |> Set.ofList)
         |> Option.defaultValue Set.empty
 
-    let foes = world.Characters.Values |> Seq.filter isFoe |> Seq.toList
+    let foes = world.Characters.Values |> Seq.filter mayThreaten |> Seq.toList
     let here, elsewhere = foes |> List.partition (fun foe -> foe.Location = world.PartyLocation)
 
     let named =
@@ -99,13 +120,24 @@ let private standing (page: Page) (world: World) =
     (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
     |> List.tryFind (fun foe -> fair world [ foe ])
 
+/// A danger's foe as the questions name it. It may not be in the world yet.
+type Foe =
+    { Id: CharacterId
+      Name: string
+      Concept: string }
+
+let private asFoe (character: Character) =
+    { Id = character.Id
+      Name = character.Name
+      Concept = character.Concept }
+
 /// What the plot step must ask about the last page.
 type Question =
     /// Did the page show this foe threatening or closing in on the party? `known`: it was there before any danger,
     /// so whether it is an enemy at all is asked too.
-    | Threatens of foe: Character * known: bool
+    | Threatens of foe: Foe * known: bool
     /// Did the party deal with this foe, or get away from it?
-    | Answered of foe: Character
+    | Answered of foe: Foe
 
 /// The notebook clocks (never the arc's fronts) whose last step came in this step: running in `before`, full now.
 let filled (before: DmNotebook) (world: World) : ProgressClock list =
@@ -126,7 +158,7 @@ let known (pages: Page list) (world: World) : Character list =
     let unrevealed = PlayersView.unrevealed pages "" world
 
     world.Characters.Values
-    |> Seq.filter (fun foe -> isFoe foe && not (unrevealed.Contains(Character foe.Id)) && fair world [ foe ])
+    |> Seq.filter (fun foe -> mayThreaten foe && not (unrevealed.Contains(Character foe.Id)) && fair world [ foe ])
     |> Seq.toList
 
 /// The stat blocks a new foe may have here, strongest first; none when the foes here leave no room.
@@ -142,9 +174,20 @@ let blocks (world: World) : Srd.StatBlock list =
 let mayName (world: World) (name: string) =
     cast world |> List.forall (fun entry -> Names.nameKey entry.Name <> Names.nameKey name)
 
+/// The danger's foe: from the world, or as it will be made.
+let foeOf (world: World) (danger: Danger) : Foe option =
+    match world.Characters.TryFind danger.Foe, danger.Stage with
+    | Some character, _ -> Some(asFoe character)
+    | None, DangerStage.Coming(_, _, Some make) ->
+        Some
+            { Id = danger.Foe
+              Name = make.Name
+              Concept = make.Name }
+    | None, _ -> None
+
 /// The notebook once a filled clock's foe is on its way: the danger in place of the clock's own note, which would
 /// keep it "away from the party".
-let coming (clock: ProgressClock) (foe: CharacterId) (notebook: DmNotebook) : DmNotebook =
+let coming (clock: ProgressClock) (foe: CharacterId) (make: Newcomer option) (notebook: DmNotebook) : DmNotebook =
     let step = clock.Steps |> List.tryLast |> Option.defaultValue clock.Name
 
     { notebook with
@@ -154,7 +197,7 @@ let coming (clock: ProgressClock) (foe: CharacterId) (notebook: DmNotebook) : Dm
         Danger =
             Some
                 { Foe = foe
-                  Stage = DangerStage.Coming(step, 0) } }
+                  Stage = DangerStage.Coming(step, 0, make) } }
 
 /// The question about the last of `pages`, if there is one to ask. None after the opening or a round page.
 let question (pages: Page list) : Question option =
@@ -163,16 +206,14 @@ let question (pages: Page list) : Question option =
         let world = Evolve.ofPages pages
 
         match current world.Notebook with
-        | Some({ Stage = DangerStage.Coming _ } as danger) ->
-            world.Characters.TryFind danger.Foe |> Option.map (fun foe -> Threatens(foe, false))
-        | Some danger ->
-            if stands world danger && not (foughtLately pages) then
-                world.Characters.TryFind danger.Foe |> Option.map Answered
-            else
-                None
+        | Some _ ->
+            live pages world
+            |> Option.bind (fun danger ->
+                foeOf world danger
+                |> Option.map (fun foe -> if danger.Stage.IsComing then Threatens(foe, false) else Answered foe))
         | None ->
             if mayBegin pages world then
-                standing page world |> Option.map (fun foe -> Threatens(foe, true))
+                standing page world |> Option.map (fun foe -> Threatens(asFoe foe, true))
             else
                 None
     | _ -> None
@@ -185,22 +226,23 @@ let threatened (odds: Map<string, float> option list) = Odds.allAtLeast threshol
 /// The party surely did nothing that dealt with the foe. Anything less sure counts for the player: no strike.
 let unanswered (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "NO" odds
 
-/// A clock's foe that no page ever named is taken out of play when it is let go: hidden, and no enemy, so it cannot
-/// join a later fight. Anyone a page has named stays as they are.
-let private letGo (pages: Page list) (world: World) (foe: CharacterId) =
-    if (PlayersView.unrevealed pages "" world).Contains(Character foe) then
-        [ AttitudeChanged(foe, Indifferent); TagSet(Character foe, "hidden") ]
-    else
-        []
-
 /// The foe brought to the party's place, if it is not there.
 let private bring (world: World) (foe: CharacterId) =
     match world.Characters.TryFind foe with
     | Some character when character.Location <> world.PartyLocation -> [ CharacterMoved(foe, world.PartyLocation) ]
     | _ -> []
 
+/// The danger once page `number` could not be judged: over.
+let dropped (number: int) (notebook: DmNotebook) =
+    match current notebook with
+    | Some danger ->
+        Some
+            { danger with
+                Stage = DangerStage.Over number }
+    | None -> notebook.Danger
+
 /// The danger after the last of `pages`, given `question` and whether its answer was a sure one (`threatened` for
-/// Threatens, `unanswered` for Answered), and the events that move or hide its foe. `world` is the state after the
+/// Threatens, `unanswered` for Answered), and the events that bring its foe here. `world` is the state after the
 /// page. Nothing moves after the opening or a round page.
 let after (pages: Page list) (asked: Question option) (sure: bool) : Danger option * Event list =
     let world = Evolve.ofPages pages
@@ -223,34 +265,14 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
             bring world foe.Id
         | None, _ -> before, []
         | Some danger, _ ->
-            match danger.Stage with
-            | DangerStage.Coming(threat, tries) ->
-                let possible =
-                    world.Combat.IsNone
-                    && not (StoryArc.isSafe world)
-                    && not (foughtLately pages)
-                    && world.Characters.TryFind danger.Foe |> Option.exists isFoe
-
-                if possible && sure then
-                    at (DangerStage.Warned page.Number) danger, bring world danger.Foe
-                elif possible && tries + 1 < maxTries then
-                    // Still unseen, a foe made for the clock keeps up with the party; one the story had stays put.
-                    let follows =
-                        if (PlayersView.unrevealed pages "" world).Contains(Character danger.Foe) then
-                            bring world danger.Foe
-                        else
-                            []
-
-                    at (DangerStage.Coming(threat, tries + 1)) danger, follows
-                else
-                    over danger, letGo pages world danger.Foe
-            | DangerStage.Warned on when sure && stands world danger && not (foughtLately pages) ->
-                at (DangerStage.Striking(on, 0)) danger, []
-            | DangerStage.Striking(on, waits) when sure && stands world danger && waits + 1 < maxWaits ->
+            match (live pages world).IsSome, danger.Stage with
+            | true, DangerStage.Coming _ when sure -> at (DangerStage.Warned page.Number) danger, bring world danger.Foe
+            | true, DangerStage.Coming(threat, tries, make) when tries + 1 < maxTries ->
+                at (DangerStage.Coming(threat, tries + 1, make)) danger, []
+            | true, DangerStage.Warned on when sure -> at (DangerStage.Striking(on, 0)) danger, []
+            | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
                 at (DangerStage.Striking(on, waits + 1)) danger, []
-            | DangerStage.Warned _
-            | DangerStage.Striking _
-            | DangerStage.Over _ -> over danger, []
+            | _ -> over danger, []
     | _ -> before, []
 
 let private won (world: World) (rolls: RollResult list) =
@@ -263,12 +285,13 @@ let private won (world: World) (rolls: RollResult list) =
         | _ -> false)
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
-/// page no hero is down and none has won a roll (that too may be an answer; the page after the question decides).
-/// `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
-let strikes (world: World) (rolls: RollResult list) =
-    match current world.Notebook with
-    | Some({ Stage = DangerStage.Striking _ } as danger) ->
-        stands world danger && not (heroDown world) && not (won world rolls)
+/// page no hero is down and none has won a roll (that too may be an answer; the page after the question decides). The
+/// last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing strikes. `world`: the
+/// state after the page's dice, before the Resolver, so the Resolver can be told.
+let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
+    match live pages world |> Option.map _.Stage, List.tryLast pages with
+    | Some(DangerStage.Striking(on, waits)), Some last ->
+        last.Number = on + 1 + waits && not (heroDown world) && not (won world rolls)
     | _ -> false
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every Hostile foe

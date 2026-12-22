@@ -254,8 +254,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
-            // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault costs the
-            // danger its step, not the notebook.
+            // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault ends
+            // the danger (nobody judged the page), not the notebook.
             let! advanced, dangerEvents, dangerProblem =
                 task {
                     let dangerCalls: DangerStep.Calls =
@@ -265,7 +265,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     try
                         return! DangerStep.step dangerCalls pages before advanced
                     with error ->
-                        return advanced, [], Some $"the danger failed: {error.Message}"
+                        return
+                            { advanced with
+                                Danger = Dangers.dropped last.Number advanced },
+                            [],
+                            Some $"the danger failed: {error.Message}"
                 }
 
             let pages = withArc dangerEvents pages
