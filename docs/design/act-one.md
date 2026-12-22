@@ -51,8 +51,19 @@ Runs `20261222-080325-288-head1`, `20261222-092249-288-head2`, `20261222-095902-
 
 The rise in mark 1 is weak evidence for the change: 3 of the 4 hits were on beats that named the party's own place,
 and the arm happened to draft far fewer beats naming another one. Where a beat named another place, 1 of 9 happened
-against 1 of 39 in the heads. The head's counted pages were not read, so mark 3 does not say the change made the
-check looser.
+against 1 of 39 in the heads.
+
+**By beat.** A brought beat stays on the line until it happens, so 31 pages are only 6 beats: 4 of 6 happened in the
+arm, 1 of 6 and 0 of 2 in the heads. Total beats did not move and no act ended. The 9 pages naming another place are 2
+beats, so a story arm cannot judge what the change is aimed at.
+
+**After the marks** (not a mark): a second blind reader judged all 10 counted events of the three runs, on the account
+the beat check reads ("what happened") and on the page. Account: head1 2 of 2, head2 1 of 4, arm 3 of 4. Page: 2 of 2,
+1 of 4, 2 of 4. So the check counts loosely with the old words too, and mark 3's failure is not evidence that the
+change loosened it. One of its two misses is the Narrator's: the account had the dye stain and the page dropped it.
+With 4 counted pages the mark needed all 4.
+
+Builds: heads `2d60405f` (source as `ade5b4eb`), arm `4c28c889`; all three runs clean.
 
 ## Step 2 (design only): the clue comes to the party
 
