@@ -297,3 +297,39 @@ for condition in watched do
 
 let rests = asToday |> List.concat |> List.filter (fun step -> rested step.Page && afflicted step.Before.Party step.Held)
 printfn "rests taken while Poisoned or Frightened: %d; still so at the page's end: %d" rests.Length (rests |> count (fun step -> afflicted step.After.Party step.Left))
+
+// ---------- after the marks were scored: why the conditions stay (a look, not a mark) ----------
+
+/// A finer check of the replay: the end itself, not only whether the condition is there.
+let ends =
+    [ for step in turns asToday do
+          for who in step.After.Party do
+              for condition in watched do
+                  let saved = held condition who step.After |> Option.map minute
+                  let replayed = step.Left.TryFind(who, condition)
+                  if saved.IsSome || replayed.IsSome then saved = replayed ]
+
+printfn "\nends of held conditions that the replay gives exactly: %s" (percent (count id ends) ends.Length)
+
+let medianOf (numbers: int list) =
+    match List.sort numbers with
+    | [] -> 0
+    | sorted -> sorted[sorted.Length / 2]
+
+let clocks = turns asToday |> List.map (fun step -> World.minutes step.After.Clock - World.minutes step.Before.Clock)
+printfn "minutes a turn page takes: median %d; under 1 minute on %s" (medianOf clocks) (percent (count ((=) 0) clocks) clocks.Length)
+
+for rule, stories in byRule do
+    // Pages after the last time the hero had it ended, for each new give to a hero who had it before.
+    let gaps =
+        [ for steps in stories do
+              for step in steps do
+                  for give in step.Gives do
+                      if not give.Had then
+                          steps
+                          |> List.filter (fun earlier -> earlier.Page.Number < step.Page.Number && earlier.Left.ContainsKey(give.Who, give.Condition))
+                          |> List.tryLast
+                          |> Option.map (fun last -> step.Page.Number - last.Page.Number) ]
+
+    let back = gaps |> List.choose id
+    printfn "%s: %d new gives; %d to a hero who had it before; %d of those within 3 pages of its end" rule.Name gaps.Length back.Length (count (fun gap -> gap <= 3) back)
