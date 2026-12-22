@@ -1,0 +1,1030 @@
+{
+ "sit-01": {
+  "Shape": "Fetch",
+  "Cast": [
+   {
+    "Name": "Tilly Marrow",
+    "Kind": "Person",
+    "Role": "a groom who saw the thief",
+    "Wants": "to keep her job",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Dye Yard",
+    "Kind": "Place",
+    "Role": "a yard of vats behind the green",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Rook Haddle",
+    "Kind": "Person",
+    "Role": "a rider in debt who took the bridle",
+    "Wants": "to win the final",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Star Bridle",
+    "Kind": "Thing",
+    "Role": "the stolen bridle",
+    "Wants": "",
+    "Safety": "Dangerous"
+   }
+  ],
+  "Who": "Goodwin Tansley",
+  "Loses": "his post, if the champion cannot race",
+  "Obstacle": {
+   "What": "Two yard dogs guard the back gate of The Dye Yard and bark at every step.",
+   "Lead": "The thief went through the dye yard.",
+   "Needs": [
+    "The Dye Yard"
+   ],
+   "Routes": [
+    {
+     "Text": "Blue dye is smeared on the empty bridle hook.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Tilly saw a man with blue hands run behind the green.",
+     "Via": "Tilly Marrow"
+    },
+    {
+     "Text": "Goodwin remembers a rider who smelled of dye.",
+     "Via": "Goodwin Tansley"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Tilly Marrow admits that she left the stable door open for a coin.",
+   "Lead": "Someone inside the stables helped.",
+   "Needs": [
+    "Tilly Marrow"
+   ],
+   "Routes": [
+    {
+     "Text": "A new silver coin lies in the straw.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The yard's ledger shows a groom's mark.",
+     "Via": "The Dye Yard"
+    },
+    {
+     "Text": "Tilly cannot meet anyone's eye.",
+     "Via": "Tilly Marrow"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Rook Haddle tries to fit The Star Bridle to his own horse and will not give it up.",
+   "Lead": "Rook Haddle has the bridle and will ride with it.",
+   "Needs": [
+    "Rook Haddle",
+    "The Star Bridle"
+   ],
+   "Routes": [
+    {
+     "Text": "A slow horse has begun to win its heats.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Tilly names the rider who paid her.",
+     "Via": "Tilly Marrow"
+    },
+    {
+     "Text": "A scrap of Rook's sleeve hangs on a vat.",
+     "Via": "The Dye Yard"
+    }
+   ]
+  },
+  "HandIn": "Goodwin Tansley",
+  "Reward": {
+   "What": "Goodwin pays the party in front of the whole fair.",
+   "Needs": [
+    "The Star Bridle"
+   ]
+  }
+ },
+ "sit-02": {
+  "Shape": "Feud",
+  "Cast": [
+   {
+    "Name": "Garrod Turnstone",
+    "Kind": "Person",
+    "Role": "head of the rival family",
+    "Wants": "to be asked, not told",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Eastern Pier",
+    "Kind": "Place",
+    "Role": "the pier both families claim",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Pier Deed",
+    "Kind": "Thing",
+    "Role": "an old paper that names the pier's owner",
+    "Wants": "",
+    "Safety": "Dangerous"
+   }
+  ],
+  "Who": "Nan Whelk",
+  "Loses": "her smokehouse and her oldest friends",
+  "Obstacle": {
+   "What": "Turnstone cousins block the head of The Eastern Pier with stacked crab pots.",
+   "Lead": "The quarrel is fought out on the pier each morning.",
+   "Needs": [
+    "The Eastern Pier"
+   ],
+   "Routes": [
+    {
+     "Text": "Broken crab pots float under the stilts.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Nan says when the Turnstones come.",
+     "Via": "Nan Whelk"
+    },
+    {
+     "Text": "Fresh nails hold a new sign on the pier.",
+     "Via": "The Eastern Pier"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Garrod Turnstone shows a cut rope and blames Nan's people for a drowned boat.",
+   "Lead": "A boat was lost, and each side blames the other.",
+   "Needs": [
+    "Garrod Turnstone"
+   ],
+   "Routes": [
+    {
+     "Text": "A sailor talks about a boat adrift at night.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "A cut rope still hangs from a post.",
+     "Via": "The Eastern Pier"
+    },
+    {
+     "Text": "Garrod wears a mourning band.",
+     "Via": "Garrod Turnstone"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Nan and Garrod Turnstone stand on the pier while The Pier Deed is read aloud.",
+   "Lead": "An old deed gives the pier to both families.",
+   "Needs": [
+    "Garrod Turnstone",
+    "The Pier Deed"
+   ],
+   "Routes": [
+    {
+     "Text": "The monks keep copies of old papers.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Nan remembers her grandmother's strongbox.",
+     "Via": "Nan Whelk"
+    },
+    {
+     "Text": "Two sets of initials are carved in the first post.",
+     "Via": "The Eastern Pier"
+    }
+   ]
+  },
+  "HandIn": "Nan Whelk",
+  "Reward": {
+   "What": "Nan and the Turnstones share the first catch and pay the party.",
+   "Needs": []
+  }
+ },
+ "sit-03": {
+  "Shape": "Mystery",
+  "Cast": [
+   {
+    "Name": "Old Bettony",
+    "Kind": "Person",
+    "Role": "the town lamplighter",
+    "Wants": "to keep his round",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Oil Cellar",
+    "Kind": "Place",
+    "Role": "where the lamp oil is stored",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Soot Moth",
+    "Kind": "Person",
+    "Role": "a creature that drinks lamp flames",
+    "Wants": "warmth for its eggs",
+    "Safety": "Dangerous"
+   }
+  ],
+  "Who": "Old Bettony",
+  "Loses": "the only work he has",
+  "Obstacle": {
+   "What": "The door of The Oil Cellar is swollen shut and something flutters behind it.",
+   "Lead": "The lamps are filled from one cellar.",
+   "Needs": [
+    "The Oil Cellar"
+   ],
+   "Routes": [
+    {
+     "Text": "Every dead lamp has soot on the inside.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Bettony fills his can at the cellar.",
+     "Via": "Old Bettony"
+    },
+    {
+     "Text": "The board's notice lists the streets in order.",
+     "Via": "The Lantern Guildhall"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Old Bettony is accused by a crowd of putting out the lamps himself.",
+   "Lead": "The town has chosen someone to blame.",
+   "Needs": [
+    "Old Bettony"
+   ],
+   "Routes": [
+    {
+     "Text": "People mutter about the lamplighter.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Bettony's ladder has been smashed.",
+     "Via": "Old Bettony"
+    },
+    {
+     "Text": "A list of angry names hangs on the guild board.",
+     "Via": "The Lantern Guildhall"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "The Soot Moth settles on the last lit lamp with its wings spread.",
+   "Lead": "A creature follows the light from lamp to lamp.",
+   "Needs": [
+    "The Soot Moth"
+   ],
+   "Routes": [
+    {
+     "Text": "Grey dust falls below the lamps.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "A shed skin lies behind the oil casks.",
+     "Via": "The Oil Cellar"
+    },
+    {
+     "Text": "Bettony heard wings on his round.",
+     "Via": "Old Bettony"
+    }
+   ]
+  },
+  "HandIn": "The Lantern Guildhall",
+  "Reward": {
+   "What": "The guild strikes the job from the board and pays its price.",
+   "Needs": []
+  }
+ },
+ "sit-04": {
+  "Shape": "Hunt",
+  "Cast": [
+   {
+    "Name": "Mottle Kegg",
+    "Kind": "Person",
+    "Role": "a cattle thief who wears a white stag's hide",
+    "Wants": "to drive the herd to his own buyers",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Gallows Tor",
+    "Kind": "Place",
+    "Role": "a rock where the herd was scattered",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Chalked Hide",
+    "Kind": "Thing",
+    "Role": "a stag's hide whitened with chalk",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Gwenda Marsh",
+    "Kind": "Person",
+    "Role": "cheerful innkeeper and goose breeder",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Cadoc Brill",
+  "Loses": "the rest of his herd",
+  "Obstacle": {
+   "What": "Loose scree and a cold fog cover the climb to Gallows Tor.",
+   "Lead": "The herd broke and ran below the tor.",
+   "Needs": [
+    "Gallows Tor"
+   ],
+   "Routes": [
+    {
+     "Text": "Cattle tracks all lead away from one rock.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Cadoc heard antlers knock on stone up there.",
+     "Via": "Cadoc Brill"
+    },
+    {
+     "Text": "Gwenda's geese will not go near the north path.",
+     "Via": "Gwenda Marsh"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "The Chalked Hide hangs from a thorn bush, and it is not a stag at all.",
+   "Lead": "The pale stag that scares cattle is a man in a hide.",
+   "Needs": [
+    "The Chalked Hide"
+   ],
+   "Routes": [
+    {
+     "Text": "White chalk comes off on the grass.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Boot prints run beside the hoof prints.",
+     "Via": "Gallows Tor"
+    },
+    {
+     "Text": "Cadoc says that the stag walked upright.",
+     "Via": "Cadoc Brill"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Mottle Kegg makes his stand among the stolen cattle in a dry gully.",
+   "Lead": "The thief hides with the cattle that he has taken.",
+   "Needs": [
+    "Mottle Kegg"
+   ],
+   "Routes": [
+    {
+     "Text": "Cattle low where no herd should be.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "A buyer's list is sewn in the hide.",
+     "Via": "The Chalked Hide"
+    },
+    {
+     "Text": "Smoke rises behind the tor at dusk.",
+     "Via": "Gallows Tor"
+    }
+   ]
+  },
+  "HandIn": "Cadoc Brill",
+  "Reward": {
+   "What": "Cadoc counts his herd and pays the party.",
+   "Needs": []
+  }
+ },
+ "sit-05": {
+  "Shape": "Rescue",
+  "Cast": [
+   {
+    "Name": "Wynn Arkle",
+    "Kind": "Person",
+    "Role": "the girl who wrote the plea",
+    "Wants": "to walk her grandmother to the shrine",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Grandmother Arkle",
+    "Kind": "Person",
+    "Role": "an old woman cut off by the flood",
+    "Wants": "to see the shrine once more",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Washed Ford",
+    "Kind": "Place",
+    "Role": "where the valley path fell into the river",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Sister Philomena",
+    "Kind": "Person",
+    "Role": "stout nun who cooks for the pilgrims",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Wynn Arkle",
+  "Loses": "her grandmother, who will not see another blessing day",
+  "Obstacle": {
+   "What": "The river runs waist deep over The Washed Ford and carries whole branches.",
+   "Lead": "The path to the cottage crosses a broken ford.",
+   "Needs": [
+    "The Washed Ford"
+   ],
+   "Routes": [
+    {
+     "Text": "The plea's green ink is spotted with river mud.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Wynn has wet boots and a torn hem.",
+     "Via": "Wynn Arkle"
+    },
+    {
+     "Text": "Philomena knows where the path fell in.",
+     "Via": "Sister Philomena"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Grandmother Arkle refuses to leave without her husband's walking stick.",
+   "Lead": "The old woman has a reason to stay.",
+   "Needs": [
+    "Grandmother Arkle"
+   ],
+   "Routes": [
+    {
+     "Text": "A lamp burns in the cottage all day.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Wynn says that her grandmother is stubborn.",
+     "Via": "Wynn Arkle"
+    },
+    {
+     "Text": "A second set of prints turns back at the ford.",
+     "Via": "The Washed Ford"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "The bank gives way under Grandmother Arkle in the middle of the crossing.",
+   "Lead": "The water is still rising, and there is one chance to cross.",
+   "Needs": [
+    "Grandmother Arkle",
+    "The Washed Ford"
+   ],
+   "Routes": [
+    {
+     "Text": "Rain falls on the hills again.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The marker post at the ford is under water.",
+     "Via": "The Washed Ford"
+    },
+    {
+     "Text": "Grandmother Arkle counts the hours by the river's sound.",
+     "Via": "Grandmother Arkle"
+    }
+   ]
+  },
+  "HandIn": "Saint Averil's Shrine",
+  "Reward": {
+   "What": "The coins in the plea box are the party's, and the blessing bell rings.",
+   "Needs": []
+  }
+ },
+ "sit-06": {
+  "Shape": "Rescue",
+  "Cast": [
+   {
+    "Name": "Severin Pask",
+    "Kind": "Person",
+    "Role": "the former partner",
+    "Wants": "to sell the designs as his own",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Pask Vault",
+    "Kind": "Place",
+    "Role": "a strongroom under a counting house",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Design Book",
+    "Kind": "Thing",
+    "Role": "Ferrow's own book of drawings",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Tib",
+    "Kind": "Person",
+    "Role": "apprentice who climbs roofs when she should be sweeping",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Master Lucian Ferrow",
+  "Loses": "the only proof that his work is his own",
+  "Obstacle": {
+   "What": "A clockwork lock on The Pask Vault turns one notch each minute.",
+   "Lead": "The vault opens only at set times.",
+   "Needs": [
+    "The Pask Vault"
+   ],
+   "Routes": [
+    {
+     "Text": "The counting house bell rings at odd minutes.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Ferrow drew the lock himself.",
+     "Via": "Master Lucian Ferrow"
+    },
+    {
+     "Text": "Tib has watched the vault from the roof.",
+     "Via": "Tib"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "The Design Book has been cut in two, and only the back half lies here.",
+   "Lead": "Pask has divided the book to hide it.",
+   "Needs": [
+    "The Design Book"
+   ],
+   "Routes": [
+    {
+     "Text": "A bookbinder complains about a strange order.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Leather dust lies on a shelf.",
+     "Via": "The Pask Vault"
+    },
+    {
+     "Text": "Ferrow would know his own binding.",
+     "Via": "Master Lucian Ferrow"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Severin Pask holds the first half over a lit candle and asks what it is worth.",
+   "Lead": "Pask keeps the other half on his person.",
+   "Needs": [
+    "Severin Pask"
+   ],
+   "Routes": [
+    {
+     "Text": "Pask never takes off his long coat.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Tib saw him pat his pocket.",
+     "Via": "Tib"
+    },
+    {
+     "Text": "The vault's register has a blank line.",
+     "Via": "The Pask Vault"
+    }
+   ]
+  },
+  "HandIn": "Master Lucian Ferrow",
+  "Reward": {
+   "What": "Ferrow opens the whole book on his bench and pays the party.",
+   "Needs": []
+  }
+ },
+ "sit-07": {
+  "Shape": "Mystery",
+  "Cast": [
+   {
+    "Name": "Nettle Jack",
+    "Kind": "Person",
+    "Role": "the thief in the hedges",
+    "Wants": "a safe place until he can sell what he has",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Sunken Lane",
+    "Kind": "Place",
+    "Role": "a deep lane between old hedges",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "A Sack of Cores",
+    "Kind": "Thing",
+    "Role": "proof of who ate the apples",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Constable Alwyn Rook",
+    "Kind": "Person",
+    "Role": "part-time constable and full-time cobbler",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Widow Hepzibah Dunn",
+  "Loses": "the harvest that pays for her winter",
+  "Obstacle": {
+   "What": "Bramble snares are strung across The Sunken Lane at knee height.",
+   "Lead": "The thief comes and goes by the sunken lane.",
+   "Needs": [
+    "The Sunken Lane"
+   ],
+   "Routes": [
+    {
+     "Text": "Apple leaves lie in a line across the field.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The widow heard someone behind the west hedge.",
+     "Via": "Widow Hepzibah Dunn"
+    },
+    {
+     "Text": "The constable found a snare there last week.",
+     "Via": "Constable Alwyn Rook"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "A Sack of Cores holds a dozen small gnawed cores, for the thief feeds something.",
+   "Lead": "The thief does not eat the apples himself.",
+   "Needs": [
+    "A Sack of Cores"
+   ],
+   "Routes": [
+    {
+     "Text": "Something small cries in the hedge at night.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The widow lost only the softest apples.",
+     "Via": "Widow Hepzibah Dunn"
+    },
+    {
+     "Text": "The lane smells of warm straw.",
+     "Via": "The Sunken Lane"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Nettle Jack is cornered in his hedge camp and begs for one more night.",
+   "Lead": "The camp is at the lane's far end.",
+   "Needs": [
+    "Nettle Jack"
+   ],
+   "Routes": [
+    {
+     "Text": "A thread of smoke hangs over the hedges.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The sack has been mended with green thread.",
+     "Via": "A Sack of Cores"
+    },
+    {
+     "Text": "Fresh ash lies in the ditch.",
+     "Via": "The Sunken Lane"
+    }
+   ]
+  },
+  "HandIn": "Constable Alwyn Rook",
+  "Reward": {
+   "What": "The constable takes charge of the thief and hands over the widow's purse.",
+   "Needs": []
+  }
+ },
+ "sit-08": {
+  "Shape": "Fetch",
+  "Cast": [
+   {
+    "Name": "Marlock Weir",
+    "Kind": "Place",
+    "Role": "the weir where the cup is due",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The Reed Cup",
+    "Kind": "Thing",
+    "Role": "a cup woven of silver reed",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Jessamy Locke",
+    "Kind": "Person",
+    "Role": "captain of the rival crew",
+    "Wants": "to be first for once",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Lockkeeper Ansgar Moy",
+    "Kind": "Person",
+    "Role": "slow-spoken keeper of the lock and the village purse",
+    "Wants": "",
+    "Safety": "Safe"
+   },
+   {
+    "Name": "Delia Sparrowhawk",
+    "Kind": "Person",
+    "Role": "barge captain and three-time race winner",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Lockkeeper Ansgar Moy",
+  "Loses": "the village's honour, and its place at the weir",
+  "Obstacle": {
+   "What": "A sunken barge blocks the channel, and The Reed Cup must be lifted over it.",
+   "Lead": "The short channel is blocked.",
+   "Needs": [
+    "The Reed Cup"
+   ],
+   "Routes": [
+    {
+     "Text": "Boats come home from the short channel.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Ansgar marks a wreck on his chart.",
+     "Via": "Lockkeeper Ansgar Moy"
+    },
+    {
+     "Text": "Delia knows a way round.",
+     "Via": "Delia Sparrowhawk"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Jessamy Locke comes alongside with her own cup cracked and offers a trade.",
+   "Lead": "The rival crew is in trouble too.",
+   "Needs": [
+    "Jessamy Locke"
+   ],
+   "Routes": [
+    {
+     "Text": "A rival oar floats past.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Delia sees their sail hang wrong.",
+     "Via": "Delia Sparrowhawk"
+    },
+    {
+     "Text": "Jessamy waves a red cloth.",
+     "Via": "Jessamy Locke"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "The gate of Marlock Weir begins to close with the cup still on the water.",
+   "Lead": "The weir closes at sunset.",
+   "Needs": [
+    "Marlock Weir"
+   ],
+   "Routes": [
+    {
+     "Text": "The water drops as the gates are tested.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "The cup is marked with the hour.",
+     "Via": "The Reed Cup"
+    },
+    {
+     "Text": "Jessamy counts the bells.",
+     "Via": "Jessamy Locke"
+    }
+   ]
+  },
+  "HandIn": "nobody",
+  "Reward": {
+   "What": "The weir's keeper hangs both cups and gives the party the village's purse.",
+   "Needs": []
+  }
+ },
+ "sit-09": {
+  "Shape": "Heist",
+  "Cast": [
+   {
+    "Name": "The Sealed Warehouse",
+    "Kind": "Place",
+    "Role": "where the casks were kept",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Corbin Sleet",
+    "Kind": "Person",
+    "Role": "the night watchman",
+    "Wants": "to keep his son out of prison",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The False Ledger",
+    "Kind": "Thing",
+    "Role": "a book that shows the casks sold",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Barnard Pim",
+    "Kind": "Person",
+    "Role": "innkeeper who polishes glasses when he is worried",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Ottoline Vey",
+  "Loses": "her good name with every buyer in the city",
+  "Obstacle": {
+   "What": "The wax seals on The Sealed Warehouse are whole, but the floor sounds hollow.",
+   "Lead": "The casks did not leave by the door.",
+   "Needs": [
+    "The Sealed Warehouse"
+   ],
+   "Routes": [
+    {
+     "Text": "Wine stains run along a street drain.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Ottoline sealed the doors herself.",
+     "Via": "Ottoline Vey"
+    },
+    {
+     "Text": "Barnard was offered cheap red last week.",
+     "Via": "Barnard Pim"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Corbin Sleet begs the party to stop, because the thief is his own son.",
+   "Lead": "The watchman knows who did it.",
+   "Needs": [
+    "Corbin Sleet"
+   ],
+   "Routes": [
+    {
+     "Text": "The watchman has not slept for days.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "A child's drawing is pinned inside the warehouse.",
+     "Via": "The Sealed Warehouse"
+    },
+    {
+     "Text": "Barnard says that Corbin drinks alone now.",
+     "Via": "Barnard Pim"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "The False Ledger lies open in a cellar beside forty casks with new marks.",
+   "Lead": "The casks were sold on paper to hide them.",
+   "Needs": [
+    "The False Ledger"
+   ],
+   "Routes": [
+    {
+     "Text": "A clerk boasts about a clever sale.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Corbin kept a key to the cellar.",
+     "Via": "Corbin Sleet"
+    },
+    {
+     "Text": "Fresh chalk marks cover the old ones.",
+     "Via": "The Sealed Warehouse"
+    }
+   ]
+  },
+  "HandIn": "Ottoline Vey",
+  "Reward": {
+   "What": "Ottoline hears the name and pays what she owes.",
+   "Needs": []
+  }
+ },
+ "sit-10": {
+  "Shape": "Hunt",
+  "Cast": [
+   {
+    "Name": "Perrin Ply",
+    "Kind": "Person",
+    "Role": "the youngest shepherd",
+    "Wants": "to prove that he can keep the flock",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "The High Fold",
+    "Kind": "Place",
+    "Role": "a stone fold above the village",
+    "Wants": "",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Red Ulla",
+    "Kind": "Person",
+    "Role": "leader of the raiders",
+    "Wants": "meat for her people before the snow",
+    "Safety": "Dangerous"
+   },
+   {
+    "Name": "Ezra Coldwell",
+    "Kind": "Person",
+    "Role": "old sergeant who never left the fort",
+    "Wants": "",
+    "Safety": "Safe"
+   }
+  ],
+  "Who": "Perrin Ply",
+  "Loses": "his flock and his two dogs",
+  "Obstacle": {
+   "What": "The wall of The High Fold has a gap that ten sheep could pass.",
+   "Lead": "The raiders will come through the high fold.",
+   "Needs": [
+    "The High Fold"
+   ],
+   "Routes": [
+    {
+     "Text": "Wool hangs on a broken wall.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Perrin has counted the flock three times.",
+     "Via": "Perrin Ply"
+    },
+    {
+     "Text": "Ezra knows where he would attack.",
+     "Via": "Ezra Coldwell"
+    }
+   ]
+  },
+  "Setback": {
+   "What": "Perrin Ply has gone up the hill alone with a lantern and one dog.",
+   "Lead": "The boy means to face them himself.",
+   "Needs": [
+    "Perrin Ply"
+   ],
+   "Routes": [
+    {
+     "Text": "A lantern is missing from the gate.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Sigrun has not seen her son since supper.",
+     "Via": "Headwoman Sigrun Ply"
+    },
+    {
+     "Text": "Small boot prints lead up from the fold.",
+     "Via": "The High Fold"
+    }
+   ]
+  },
+  "Climax": {
+   "What": "Red Ulla walks out of the dark with six raiders and a drawn bow.",
+   "Lead": "The raid comes on the night of the full moon.",
+   "Needs": [
+    "Red Ulla"
+   ],
+   "Routes": [
+    {
+     "Text": "An owl calls three times and stops.",
+     "Via": "anywhere"
+    },
+    {
+     "Text": "Ezra finds a cold camp fire.",
+     "Via": "Ezra Coldwell"
+    },
+    {
+     "Text": "Perrin heard them name the night.",
+     "Via": "Perrin Ply"
+    }
+   ]
+  },
+  "HandIn": "Headwoman Sigrun Ply",
+  "Reward": {
+   "What": "Sigrun gives the party the first fleece and their pay.",
+   "Needs": []
+  }
+ }
+}

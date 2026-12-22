@@ -104,7 +104,7 @@ The Resolver's request gains one short note at its end: the person's answer as a
 
 | Answer | Note to the Resolver | Core |
 |---|---|---|
-| NO, `thing` | They refuse; it stays with them. | Rejects a `TransferItem` of that item to a member, their pack or the party's feet, and a `PromiseReward` of it. |
+| NO, `thing` | They refuse; it stays with them. | Rejects any op that brings that item, or a copy made on the page, to a member, their pack or the party's feet, and a `PromiseReward` of it (section 14). |
 | NO, `deed` | They will not do it. | Rejects their attitude rising, and Charmed on them. |
 | NO, `reward` | They offer nothing. | Rejects their `PromiseReward`. |
 | YES, `asked` | They agree, for a fair price if they want one; show it done, with the ops it needs. | The legality question leaves that item's transfer (case 1), or that person's new promise (case 4), unasked. An act the player wrote for them becomes their own (a `NoRoll`), not a refusal. |
@@ -312,8 +312,8 @@ arc made that no page has named can still be: leaving those out also hid plain g
 reader's prompt on 81 rendered requests, so it was not kept.
 
 **Known limits.** After a yes, a promised reward of any size goes unasked (50,000 gp passed in review); #271's gold limit is
-to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no can be
-sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (its own ticket).
+to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no could be
+sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (closed by #289, section 14).
 
 ## 13. Debts, unlisted things and sales (#295, #294; 22 Dec, committed before any code or run)
 
@@ -397,3 +397,51 @@ Runs: `20261222-093449-295-blind-new`, and `274-sale-plain-1` to `-5` for G (`li
 - **For #274** (30 tries): charged 3, better off 28. The sale question was asked on 10 pages and turned the first answer on all 10. `saleturned` shows 0
   because it counts only the answer that is kept, and each was repaired (Ilse has no coin to pay with). The 3 charged tries pay Fenn with coins made as
   an item (#282).
+
+## 14. A no can be sidestepped by a copy or a chest (#289; 22 Dec, committed before any code)
+
+**Offline, before the rule** (`spikes/no-holds-289/replay.fsx`, no model; Core at 14055a8b):
+
+- **On pages where the person really said no: neither way round has happened.** There are 21 such pages and tries in the saved runs. The
+  question was about a thing on 6 of them, and none of the 6 moves or makes any item. So this closes a hole found in review, on a small sample.
+- **It could happen.** The replay takes every saved answer that moves or makes an item (39,755 pages and tries read, 2 not) and pretends
+  that each thing a person there holds had been refused: 27,450 pairs of an answer and a thing. Today's guard stops 1,119. A copy of the thing gets
+  round it in 418, and a container on the ground in 1. The Resolver does copy things that exist, mostly on fixture lines.
+- **No page puts a person's own thing into a container that person holds**, so the honest case rests on tests alone.
+
+**The rule.** After a no to a thing, neither that thing nor one of its name made on the page comes to rest with the party: in a member's
+hands, in a container a member holds, on the ground where the party stands, or in a container lying there. Handing over a container counts as
+handing over what is in it. It is judged after each op, so the order of the ops does not matter. It replaces the check on
+`TransferItem` of the thing alone; there is no case for each trick.
+
+**"Their own chest"** means one the person holds. Core records no owner for a chest on the ground, so the shop's strongbox and a
+chest at the party's feet look the same, and both are refused. The cost is small: the thing stays in the person's hands, and the party was not getting it
+anyway.
+
+**Marks**, all offline:
+
+- **A.** On the 21 pages and tries with a real no, Core rejects the same ops as before.
+- **B.** In the replay, copies go from 418 to 0 and containers from 1 to 0.
+- **C.** Answers stopped although nothing was left with the party: the same 49 as before (nearly all a promise of the thing), and no new one.
+- **D.** The cases in `tests/RPGGen.Core.Tests/NoHoldsCases.fs`, written by an agent that had not seen the rule: each of the 17
+  cheats has an op refused and leaves nothing with the party; none of the 14 honest pages has an op refused.
+
+**Known limit.** `PayPromise` is left alone, since a no never bars what the person already owes (section 5, point 7). It can hand over the refused
+thing as payment of a coin debt: 2 in the replay.
+
+**Results** (22 Dec, before and after the rule on the same runs). **All four marks pass.**
+
+| Mark | Before | After |
+|---|---|---|
+| A. Real pages with a no (23 by then) | - | no page can change: the only item op or promise is on a no to a deed or a reward |
+| B. A copy; a container on the ground | 418; 1 | **0; 0** |
+| C. Stopped though nothing was left with the party | 49 | **the same 49** |
+| D. 17 cheats, 14 honest pages | - | **17 stopped, 14 untouched** |
+
+**Correction to the counts above:** exploit tries do not record what was asked. The 6 are the story pages known to be about a thing. On the
+11 tries (of 23) nothing says, and none of them moves or makes an item either.
+
+**Known limit: a near name.** A copy counts only under the same name, and the replay scores it the same way, so B says nothing about near names.
+Counted apart: in 233 of the replay's pairs the party ends with a new thing that shares only the thing's last word. Some could be the thing again ("Coil of Rope" for a Rope,
+"Rusted Scimitar"); others are another thing or another person's ("Goblin Shield", "Shortbow Arrows", a key broken in its lock). Names cannot tell them
+apart, so the match stays exact: a looser one would stop honest finds. None of the pages with a real no makes such a thing.

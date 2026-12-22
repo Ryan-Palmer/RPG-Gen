@@ -45,7 +45,8 @@ let setName =
     | Some "tuning" -> Ok "sale-tuning"
     | Some "blind" -> Ok "sale-blind"
     | Some "blind2" -> Ok "sale-blind-2"
-    | Some other -> Error $"unknown sale set '{other}' (tuning, blind, blind2)"
+    | Some "coins" -> Ok "sale-coins"
+    | Some other -> Error $"unknown sale set '{other}' (tuning, blind, blind2, coins)"
 
 /// "old-tam" as "Old Tam".
 let private title (id: string) =

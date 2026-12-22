@@ -1169,37 +1169,44 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
     accepted
 
-/// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
-/// is never lifted, even if a later pass rejects the PayPromise that made the op a duplicate; the repair is then asked
-/// for the whole answer again.
+/// Reject what only the whole answer shows to be wrong (one pass with `forced` already rejected) and apply the answer
+/// again, until a pass finds nothing new: the duplicates of a payment (on an exploration page), then the gains over the
+/// page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
+/// the answer's ops. A forced rejection is never lifted, even if a later pass rejects the PayPromise that made the op a
+/// duplicate; the repair is then asked for the whole answer again.
 [<TailCall>]
-let rec private withoutDuplicates
+let rec private settled
     (ctx: Context)
     (world: World)
     (ops: Op list)
     (forced: Map<int, string>)
     (applied: Applied, accepted)
     =
-    match Promises.duplicates accepted |> List.filter (fun (index, _) -> not (forced.ContainsKey index)) with
-    | [] -> applied
-    | again ->
-        let forced =
-            again |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
+    let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
 
-        withoutDuplicates ctx world ops forced (applyPass ctx world ops forced)
+    let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
+
+    match found with
+    | [] -> applied
+    | found ->
+        let forced =
+            found |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
+
+        settled ctx world ops forced (applyPass ctx world ops forced)
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
-/// payout failed once her coin was rejected, and it had covered Bram's).
+/// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
+/// the page's limit (#271); the story's setup, the arc and table answers are neither.
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
-    match ctx.Denials with
-    | Some _ -> withoutDuplicates ctx world ops Map.empty (applied, accepted)
-    | None -> applied
+    if ctx.Denials.IsSome || ctx.RoundPage then
+        settled ctx world ops Map.empty (applied, accepted)
+    else
+        applied
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
