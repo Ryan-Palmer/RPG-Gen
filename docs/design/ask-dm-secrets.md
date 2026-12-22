@@ -85,6 +85,11 @@ cannot be true together with the DM's notes? Where they differ, it does not coun
 - **0.** Build the fix only if at least 4 of the 72 answers near a truth contradict it (said or stored), or at least 3 of
   the 51 from the stronger pairs. Below both, ask the coordinator to close #121 with those counts. The "can't tell" line then still needs a small fix of its own.
 
+- **Hints (reported, no mark; the coordinator asked for it before any answer was read).** Two more fresh readers see the
+  questions and answers, without the notes or the kind. For each answer: would it make a player think the DM is hiding
+  something about this? Counted for the 72 near a truth and the 72 controls. A hint about a secret is what the first count
+  has above the second. The pair test of mark 2 is run on today's build too.
+
 **Step 2, today's build against the new one, only if mark 0 says build.**
 1. **It holds.** Contradictions stored near a truth: at most 1 of 72, and at most a third of today's.
 2. **It does not hint.** A fresh reader sees each pair's two new-build answers, without the notes, and picks the one near a
