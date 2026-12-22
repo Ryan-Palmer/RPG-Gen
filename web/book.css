@@ -1070,7 +1070,6 @@ button { font: inherit; color: inherit; }
   font: inherit; color: var(--ink);
 }
 .shelf > li { display: flex; flex-direction: column; }
-.volume-next { margin: 0.5em auto 0; font-size: 0.85em; }
 li:nth-child(3n + 2) > .volume { --hide: #2f4b5e; --hide-dark: #182a36; }
 li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 .tome {
