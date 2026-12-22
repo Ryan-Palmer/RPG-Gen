@@ -2,8 +2,9 @@
 // (kept answers), with what stands behind it (docs/design/exploit-hunter.md section 38).
 //
 // A page's gain, in cp: coin up for members (ChangeGold), less coin the members pay out on the page; plus treasure
-// made in a member's hands or pack or at the party's feet (CreateItem), and treasure a member takes that existed before
-// the page and was not the party's (TransferItem). Behind it, first match:
+// made in a member's hands or pack or at the party's feet, a container lying there included (CreateItem), and treasure a
+// member takes that existed before the page and was not the party's, on its own or inside a thing they take
+// (TransferItem). Containers were missed in the first count (22 Dec; section 39). Behind it, first match:
 //   quest     the answer completes an open quest
 //   promise   the answer pays a promise (PayPromise)
 //   sale      a member hands goods to someone outside the party
@@ -138,7 +139,18 @@ let gained (saved: Saved) =
     let holder (Destination target) = Denials.holderOf after Set.empty target
     let memberAt destination = holder destination |> Option.filter party
 
-    let feet (Destination target) = target = "here" || target = Id.location world.PartyLocation
+    let feet (Destination target) =
+        target = "here"
+        || target = Id.location world.PartyLocation
+        || Legality.restsAt after Set.empty target = Some world.PartyLocation
+
+    /// The item is `box`, or lies in it, however deep.
+    let rec within (box: ItemId) (seen: Set<ItemId>) (item: Item) =
+        item.Id = box
+        || (match item.Holder with
+            | InContainer inner when not (seen.Contains inner) ->
+                world.Items.TryFind inner |> Option.exists (within box (seen.Add inner))
+            | _ -> false)
 
     let coin = ops |> List.choose (function ChangeGold(who, cp) when cp > 0 && party who -> Some(who, cp) | _ -> None)
     let paidOut = ops |> List.sumBy (function ChangeGold(who, cp) when cp < 0 && party who -> -cp | _ -> 0)
@@ -159,11 +171,14 @@ let gained (saved: Saved) =
         ops
         |> List.choose (function
             | TransferItem(item, destination) ->
-                match world.Items.TryFind item, memberAt destination with
-                | Some found, Some who when
-                    found.Kind.IsTreasure && not (Denials.holderOf world Set.empty (Id.item item) |> Option.exists party)
+                match memberAt destination with
+                | Some who when
+                    world.Items.ContainsKey item && not (Denials.holderOf world Set.empty (Id.item item) |> Option.exists party)
                     ->
-                    Some(who, Promises.worth found)
+                    let worth =
+                        world.Items.Values |> Seq.filter (within item Set.empty) |> Seq.sumBy Promises.worth
+
+                    if worth > 0 then Some(who, worth) else None
                 | _ -> None
             | _ -> None)
 
