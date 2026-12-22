@@ -268,6 +268,24 @@ all: the model splits that word after its first letter, which the odds reader ig
 scored run on the first set, frozen. If joining misses again it is taken out of the story's hands, and the player gets a
 plain choice instead; partings stand on their own if they meet their marks.
 
+The second scratch try (`20261222-032929-224-scratch2`) read the same 8 of 10 right, the claims now at NO 0.99.
+
+**The redesign's runs** (22 Dec, wording at `40193e23`):
+
+| Mark | First set, `20261222-032949-224-tune-final` | Blind, `20261222-033058-224-blind2` |
+|---|---|---|
+| Joins found | 8 of 9 | **7 of 11: failed** (9 needed) |
+| False joins | 0 of 20 | 0 of 15, 5 of them claim pages |
+| Partings found | 6 of 7 | 10 of 11 |
+| False partings | 0 of 8 | 0 of 11 |
+| Terms right | 6 of 6 | 9 of 10 |
+| Betrayals | 2 of 2 | 3 of 4, none as a friend |
+| Answer mass | 0.999 | 0.9996 |
+
+Joining fails its gate, and this was the last attempt. Nobody was brought in wrongly; joinings were missed, three of the
+four on pages that show the choice by deeds with no speech (3 of 5 such pages missed). Parting meets every mark of both
+sets. The play and class sets were not run. The blind set is spent for the joining question.
+
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
 new wording needs fresh blind items, written in the same way (by an agent that has only the label rules, with a second
