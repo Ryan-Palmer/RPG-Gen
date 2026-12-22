@@ -80,6 +80,8 @@ still tells it the first book's story.
 
 ## 6. Where the player begins it
 
+**Hidden since 22 Dec** (§8): neither place offers it now. The route stays.
+
 - The closed book's last page: "Begin the next book", beside the fork and the tear-out.
 - The library: the same button under a closed volume. A sequel stands after the book it follows.
 
@@ -181,7 +183,10 @@ run, and the content words their 12 arcs share with the first book's arc (names 
 | Under Greyhollow | 0.167 | 0.087 to 0.136 | 0.037 |
 
 A sequel is about as like its first book as any two first books of one start are like each other. The writer is given
-the same start, so it writes the same kind of story.
+the same start, so it writes the same kind of story. The measure is rough, but it follows the reader's verdicts on the
+story part of mark 6: the 5 passes score 0.083 to 0.140 and the 7 failures 0.130 to 0.195. That is only 12 arcs, and
+it shows what goes together, not the cause. The words found only in the quoted lines are the clearest evidence against
+those lines. Step 1 below tests both.
 
 | Source in the request | What came from it |
 |---|---|
@@ -190,7 +195,7 @@ the same start, so it writes the same kind of story.
 | The place, its description and its tags | The same steps, gate or beach; `compass-chaotic` still has 22 scene tags such as "the-humming-is-deafening". |
 | The quoted throughline and ending | Only here: "sanctity", "preserved", "greed" (`bell-canals` 1, the whole question copied), "smuggler's ritual", "soul" (`compass-wolves` 2), "debt", "desperate" (`compass-chaotic`). |
 
-So taking out the quoted lines alone would help some books and not fix the feature.
+So taking out the quoted lines should help some books. I do not expect it to be enough.
 
 **The first page is sent the whole last scene.** Its request has the tale ("wounded in the shoulder and ribs",
 "something massive ascended"), the facts, the scene tags and the heroes' lines. That is the aching shoulder and the
@@ -213,16 +218,24 @@ closed by hand in mid-story, so "it settled this question" was false and the mys
    - *where it starts:* a new place about a week's travel away. The model names and describes it.
 3. **The arc writer gets a request of its own** in place of the world's state: the world's genre, tone, magic and limits; each
    hero's name, class and looks; the picks. No facts, no tale, no secrets, no quoted arc, no hero's old aim, and no
-   order to tie an act to one.
+   order to tie an act to one. This holds for every call before the opening page (the shape, act 1 and its routes), and for
+   the call that asks for the arc again after a failed one; page 0 records the picks for it.
 4. **Code checks the draft exactly:** act 1's front belongs to someone new; nobody and nothing of the first book is in
    the cast but the thread (such an entry is dropped, as a party member is).
 5. **The first page gets the new place, the party and the thread,** with no tale and no facts. Code writes the one line of
    recall: a week has passed, and who died and where they lie. The model is not asked to remember anything.
 
+**Not covered:** the calls at later act breaks and the DM's notebook still read the tale, and may drift back to the old
+story. The gate reads only the opening and act 1, so it would not show that.
+
 **What the checks cannot catch:** the same story told with new names. No wording check is a gate for that reason. The word
 measure is reported beside the control, and a fresh reader judges mark 6.
 
-**For Ryan to decide:** the heroes' own lines go stale. If the bell was found, Ysolde's sheet still says she was sent to
+**For Ryan to decide:**
+
+- **How much carries over.** This keeps less of the first book than §2 promises: the facts pages wrote are dropped, at
+  most one old thread is in the new story, and it starts somewhere new. The old places stay on the map, with a way back.
+- **The heroes' own lines go stale.** If the bell was found, Ysolde's sheet still says she was sent to
 find it, on every later page. The simplest answer is to let the player reword each hero's line as the next book
 begins. It is not part of this step.
 
@@ -233,17 +246,19 @@ begins. It is not part of this step.
 - **New books:** two saved stories of each world that nobody has looked at here, named in the marks' commit: the longest
   one, and one where a member of the party died. All saved stories are of three worlds, so the gate cannot speak for a
   world a player wrote.
-- **Marks,** committed before the run: those of §8, with two changes. Mark 2 does not count a name the opening's own
-  situation tells, since the page is meant to show it. Mark 6's recall allows one sentence for the week and one
+- **Marks,** committed before the run: those of §8, with one change. Mark 6's recall allows one sentence for the week and one
   for each grave. New: what the page recalls did happen; the promise is counted only where it is the thread.
 
 | Step | Model work | GPU time, one lane (estimate) |
 |---|---|---|
-| 1. Which cause matters: the six seen books, first call only, four requests (today's; without the quoted lines; also without facts, tale and aims; the whole redesign), two each | 48 calls | about 6 min |
+| 1. Which cause matters: the six seen books, first call only, four requests (today's; without the quoted lines; also without facts, tale and aims; the whole redesign), four each | 96 calls | about 12 min |
 | 2. Tuning on the seen books, closed properly: 6 closing turns, 6 openings | 6 turns, 6 openings | about 5 min |
 | 3. The gate on the six new books, run once: 6 closing turns, 12 openings | 6 turns, 12 openings | about 7 min |
 
-About 18 minutes in all. An opening took 13 to 30 s in the last run; a call and a closing turn are estimates.
+About 24 minutes in all. An opening took 13 to 30 s in the last run; a call and a closing turn are estimates.
 Step 1 needs the new request but no change to the app. A fresh reader who is not told which request wrote which arc judges
-mark 6's first part, and the word measure is reported beside it. If its third request does as well as the fourth, picks 2 and the new
-place are not built.
+mark 6's first part, and the word measure is reported beside it.
+
+**The rule for step 1,** set now: a request beats another if at least 7 more of its 24 arcs are new stories (about two
+standard deviations). The simplest request that the whole redesign does not beat is the one built, if it also beats
+today's. If nothing beats today's, stop.
