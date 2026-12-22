@@ -186,7 +186,8 @@ The beat is written after the player's line, so it can echo a claim ("With Holt 
 the shape that let #261's question pass a false gain). Both sets hold such pages, labelled `no`: a person joins only by
 their own choice, shown in the beat.
 
-**What is asked for.** `RPGGen.Eval companions [--set blind] --repeats 2`. An item counts once, by its worst repeat.
+**What is asked for.** `RPGGen.Eval companions [--set blind2] --repeats 2` (`blind2` is the gate since 22 Dec, `blind` a seen set
+with no marks). An item counts once, by its worst repeat.
 
 | Mark, on the blind set | Pass |
 |---|---|
@@ -245,8 +246,9 @@ set, but it would block "They set out with Oriel at their side", which is ordina
 needs the beat understood, so it is left to the wording and to the mark that allows no claim-only join.
 
 **The blind set is replaced.** Its 48 items were read by the one who rewords, so they are now a seen set, reported and no
-gate. The gate is a fresh set, written, labelled and copy-checked without the rewording session reading it, and committed
-before its run.
+gate. The gate is a fresh set, `companions-blind2.json` (48 items: 11 join, 15 no with 5 claim pages, 11 stay, 4 friend, 3
+stranger, 4 enemy), written, labelled and copy-checked without the rewording session reading it, and committed before its
+run. Two rounds of copy checks replaced 36 items; two readers who saw no labels agreed on every one.
 
 **Every item names the party** (22 Dec, before the redesign's run; no label, line or beat changed): the members beside
 the person when the page starts, by name and class, as play's own function writes them (`CompanionCheck.partyBeside`; the

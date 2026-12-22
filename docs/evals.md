@@ -195,7 +195,8 @@ ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 
 
 Who joins the party or leaves it, read from a page's beat. The label rules, the metrics and the marks are in
 `docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
-`companions --set blind --repeats 2` for the gate (48 items, written by an agent that never saw the questions),
+`companions --set blind2 --repeats 2` for the gate (48 items the wording session has not read; `--set blind`, read by it,
+is a seen set, reported only), `--set scratch` for trying a wording (10 pages, never a gate),
 `companions --set play --repeats 1` for false answers on ordinary pages (446 items of a saved run),
 `companions --set class --repeats 2` for the class play picks (16 people).
 
