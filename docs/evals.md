@@ -82,6 +82,12 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
+### Chained-lines sets (#262; parked, both seen)
+
+`evals/labelled/interpreter-chains.json` (31 lines) and `interpreter-chains-blind.json` (36): plans whose second step leans
+on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
+only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a

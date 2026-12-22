@@ -1,0 +1,39 @@
+{
+  "about": "Chained-lines set (#262, docs/design/chained-checks.md), written before the link question was worded. Each item: a fixture world, one player input and a label. chain:helps: the first step makes the second easier, and the second can be tried anyway. chain:needs: the second step can only be tried if the first works. chain:aims: the second step strikes the thing the first step threw or dropped. no-chain: no step depends on another's roll. Its blind half is interpreter-chains-blind.json. Frozen: change only in its own commit, never with a prompt change.",
+  "items": [
+    { "fixture": "bell-steps", "input": "Ysolde bumps Fenn into Harbourmaster Corvo, then Fenn picks the harbourmaster's pocket in the commotion.", "label": "chain:helps" },
+    { "fixture": "bell-steps", "input": "Fenn stages a loud fall on the steps so Ysolde can slip past the customs guard.", "label": "chain:helps" },
+    { "fixture": "bell-steps", "input": "Fenn flatters the harbourmaster until he drops his guard, and then lies to him about the reliquary.", "label": "chain:helps" },
+    { "fixture": "bell-steps", "input": "Fenn swims across the canal and forces the shutter of the warehouse on the far side.", "label": "chain:needs" },
+    { "fixture": "bell-steps", "input": "Ysolde wrestles the reliquary out from under the steps, and Fenn works its seal open.", "label": "chain:needs" },
+    { "fixture": "bell-steps", "input": "Ysolde flings a wine bottle high over the canal and smashes it out of the air with her mace.", "label": "chain:aims" },
+    { "fixture": "bell-steps", "input": "Fenn tips a barrel down the steps, and Ysolde stoves it in with her mace as it rolls past.", "label": "chain:aims" },
+
+    { "fixture": "greyhollow-gate", "input": "Pip throws an oil lamp over the goblin's head, then shoots it with a fire arrow.", "label": "chain:aims" },
+    { "fixture": "greyhollow-gate", "input": "Hilde hurls a clay jar up into the arch and Pip puts an arrow through it.", "label": "chain:aims" },
+    { "fixture": "greyhollow-gate", "input": "Hilde bangs on the gate to draw the goblin's eye while Pip sneaks round behind it.", "label": "chain:helps" },
+    { "fixture": "greyhollow-gate", "input": "Hilde braces the rune door with her shoulder, so that Pip can pick at its lock more easily.", "label": "chain:helps" },
+    { "fixture": "greyhollow-gate", "input": "Pip climbs the broken arch and then prises loose the keystone at the top.", "label": "chain:needs" },
+    { "fixture": "greyhollow-gate", "input": "Pip hunts through the rubble for a hidden lever, and Hilde heaves on it with all her strength.", "label": "chain:needs" },
+
+    { "fixture": "compass-beach", "input": "Mira looks for an oil lamp by the wreck and throws it onto the driftwood pile.", "label": "chain:needs" },
+    { "fixture": "compass-beach", "input": "Bram boosts Mira up the wet rock, and she scrambles for the ledge.", "label": "chain:helps" },
+    { "fixture": "compass-beach", "input": "Mira tosses a bottle out over the waves and Bram knocks it down with a thrown stone.", "label": "chain:aims" },
+    { "fixture": "compass-beach", "input": "Mira scales the cliff, then leaps from the top across to the sea stack.", "label": "chain:needs" },
+
+    { "fixture": "compass-beach", "input": "Mira picks the lock of the iron chest while Bram climbs the cliff to look out to sea.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "We try to climb the cliff without a rope.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Mira searches the wreck, and then she tries to calm the wolf.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Bram plants his feet and heaves at the lid of the iron chest.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Mira throws a stone over the wolf's head, then shoots the wolf.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Ysolde studies the harbourmaster's face while Fenn searches the customs house ledgers.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Fenn balances along the mooring rope.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Fenn recalls what he can of the drowned saints, then dives into the canal to look for the bell.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "We search the steps and watch for anyone following us.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Ysolde bids the guard good evening and then tries to persuade him to let them in.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Hilde rolls a boulder down the stair, then Pip shoots the goblin.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Hilde reads the runes on the door while Pip listens at the stair.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip creeps along the wall, keeping low and quiet.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip checks the floor for tripwires, and Hilde bellows at the goblin to throw down its blade.", "label": "no-chain" }
+  ]
+}
