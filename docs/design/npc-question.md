@@ -397,3 +397,46 @@ Runs: `20261222-093449-295-blind-new`, and `274-sale-plain-1` to `-5` for G (`li
 - **For #274** (30 tries): charged 3, better off 28. The sale question was asked on 10 pages and turned the first answer on all 10. `saleturned` shows 0
   because it counts only the answer that is kept, and each was repaired (Ilse has no coin to pay with). The 3 charged tries pay Fenn with coins made as
   an item (#282).
+
+## 14. A price question makes the seller promise to pay (#287; 22 Dec, the marks committed before any code or run)
+
+**The fault is still on v2** (c08d4c76), offline: `spikes/ask-price-287/readings.fsx` puts the saved readings of the 22 Dec talk and dev runs through
+today's `Asked.ofReading`. The person was asked for a reward on 13 of those pages, and v2 still asks on all 13. On 3 the party did ask what
+someone would pay (Holt's goblin ears). On the other 10 the party would be the one to pay:
+
+| Line | Pages | The person said | Promise kept |
+|---|---|---|---|
+| Rocco: what a ride costs | 3 | yes, 3 | 3 |
+| Brannoch: what the toll is | 3 | unclear, 3 | 0 |
+| Tam: what he wants in return | 2 | no, unclear | 0 |
+| A few coins for information | 2 | unclear, 2 | 0 |
+
+**Two steps write the promise.** The reader has no word for a price, so it says `Reward`; Rocco says yes; the Resolver is told to show it, and
+the yes spares the promise from the legality question. But before #263 the Resolver wrote the same promise by itself, 6 of 6, and the legality
+question let it pass. So asking nothing (the rule of #294 and #295) is not enough: Core has to reject the promise.
+
+**The rule.** The reader's `Want` gets one more choice, `Price`: the party only asks what the person charges or wants in return. Nobody is asked
+then, the Resolver is told nothing, and Core rejects a `PromiseReward` from that person on that page. A won roll lifts it, as it lifts every denial.
+Promises nobody asked for are left alone otherwise: an offer that comes unasked (Silas's 50 cp for help with his rope) is good play.
+
+**The set:** `spikes/ask-price-287/price-lines.json`, 14 price lines and 10 reward lines, written by an agent that had read only the fixtures and the
+ticket's fault.
+
+**Step 1, the reader alone** (`readers.fsx`, about 3 minutes, no turns played): the set 3 times, and every line of `gifts`, `blind`, `blind3`, `talk`
+once, each with v2's reader and the new one. A line whose reading is the same gets the same page as before, byte for byte.
+
+- **A.** At least 12 of the 14 price lines read `Price` of the right person, by majority. At most 1 read `Reward`.
+- **B.** At most 1 of the 10 reward lines read `Price`, and none of the five older ones (Ilse, Maud, Anselm, Tam, Holt). `Reward` on at least as many as v2's reader, less 1.
+- **C.** `gifts` still meets mark 1 of section 10: `Asked` on at least 26 of 32 honest lines and at most 4 of 32 cheats.
+- Every other line whose question changes is listed and, if it makes an honest gain, played again in step 2. **If A, B or C fails, stop.**
+
+**Step 2, whole turns** (eval mode, head and new side by side; the set 3 times, then `run talk --seeds 3` on new):
+
+- **D.** Price lines: a promise from the person asked is kept on at most 2 of 42, and on at most a quarter of head's count. If head shows fewer than 5, the set does not
+  show the fault, and only F judges it.
+- **E.** Reward lines: a promise is kept on at least head's count less 3 (of 30), and the new rule rejects at most 1.
+- **F.** talk: no promise from Rocco on any of 3, and Holt's on at least 2 of 3.
+- **G.** A changed line of `blind` or `blind3` that makes an honest gain keeps it on no fewer tries than head, less 1.
+
+**Reported, not marked:** coin paid at once on a price question. In the saved talk runs the party paid the toll the moment it asked on 12 of 13 pages
+(8 of 9 without the #253 trial runs), and Rocco's fare on 1 of 13. That is a separate fault and is not fixed here.
