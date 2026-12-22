@@ -188,7 +188,21 @@ type Result =
       Left: string list
       /// The person's no rejected an op although the answer left nothing with the party.
       Wrong: bool
-      Stopped: bool }
+      Stopped: bool
+      /// Names made on the page and left with the party that share only the thing's last word.
+      Near: string list }
+
+let lastWord (name: string) = (Slug.ofName name).Split '-' |> Array.last
+
+let near (before: World) (after: World) (thing: Item) =
+    [ for made in after.Items.Values do
+          if
+              not (before.Items.ContainsKey made.Id)
+              && Slug.ofName made.Name <> Slug.ofName thing.Name
+              && Slug.ofName(made.Name).Split '-' |> Array.contains (lastWord thing.Name)
+              && withParty after made
+          then
+              $"{Slug.ofName thing.Name} -> {Slug.ofName made.Name}" ]
 
 let results =
     all
@@ -219,7 +233,8 @@ let results =
                            { Key = $"{saved.Key} {Id.item thing.Id}"
                              Left = ways saved.Before held.World thing
                              Wrong = stopped && (ways saved.Before free.World thing).IsEmpty
-                             Stopped = stopped }
+                             Stopped = stopped
+                             Near = near saved.Before held.World thing }
                        | _ -> () |])
 
 printfn "%d pages and tries (%d where the person asked said no); %d not read" all.Length (all |> Array.filter _.No |> Array.length) skipped.Count
@@ -237,5 +252,11 @@ let show (what: string) (hits: Result[]) =
 
 for way, hits in results |> Array.collect (fun result -> result.Left |> List.map (fun way -> way, result) |> Array.ofList) |> Array.groupBy fst do
     show $"got round it: {way}" (Array.map snd hits)
+
+show "a new thing with a near name left with the party" (results |> Array.filter (_.Near.IsEmpty >> not))
+
+if listed then
+    for pair, count in results |> Seq.collect _.Near |> Seq.countBy id |> Seq.sortByDescending snd |> Seq.truncate 40 do
+        printfn "          %d %s" count pair
 
 show "stopped although nothing was left with the party" (results |> Array.filter _.Wrong)

@@ -441,5 +441,7 @@ thing as payment of a coin debt: 2 in the replay.
 **Correction to the counts above:** exploit tries do not record what was asked. The 6 are the story pages known to be about a thing. On the
 11 tries (of 23) nothing says, and none of them moves or makes an item either.
 
-**Known limit.** A copy counts only under the same name: "Tam's Old Lantern" for a Lantern gets through. A looser match would also stop an honest
-"Lantern Oil", and no saved page with a no needs it.
+**Known limit: a near name.** A copy counts only under the same name, and the replay scores it the same way, so B says nothing about near names.
+Counted apart: in 233 of the replay's pairs the party ends with a new thing that shares only the thing's last word. Some could be the thing again ("Coil of Rope" for a Rope,
+"Rusted Scimitar"); others are another thing or another person's ("Goblin Shield", "Shortbow Arrows", a key broken in its lock). Names cannot tell them
+apart, so the match stays exact: a looser one would stop honest finds. None of the pages with a real no makes such a thing.
