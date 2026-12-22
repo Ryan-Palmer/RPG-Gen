@@ -204,6 +204,14 @@ orders call. Heroes were left out because it gave them no order, or passed becau
 This is read from whom the DM asked about, not from the raw orders, which have not been looked at yet. The tuning run had
 shown the same weakness (`some` 3 of 5), and the wording of the act question cannot mend it.
 
+**Why, from the orders prompt.** It covers a hero who is not mentioned (no order) and words for the whole group (an order
+each). It does not say what to do with a hero who is mentioned but given no act ("Pip is very nervous"). So "the hero
+got an order" there is the model filling a gap. "The other four" should have been covered, and was not.
+
+**What mark 6 cannot show.** The story runner plays every turn as already answered, so the DM's question never comes up in
+it. Its "each of us strikes" line is a group line, the kind that failed here. The next `combat-clear` run should also
+count the turns where the DM would have asked.
+
 **The blind set is spent:** the `some` lines and the three needless lines were read after the run. Any new version needs
 a new blind set.
 

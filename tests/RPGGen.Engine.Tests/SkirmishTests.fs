@@ -127,6 +127,58 @@ let tests =
               Expect.equal (page.Defaulted |> Option.map List.length) (Some 2) "both on code's default"
           }
 
+          testTask "a command that leaves a hero out: the DM asks about them, with no model call (#297)" {
+              // Only the opening is replayed; a request the recording does not hold would fail the turn.
+              let http = Cassette.httpClient (Cassette.Replay cassette)
+              let engine = Shared.create http Llm.defaults
+              let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
+
+              let first =
+                  Expect.wantOk (opening |> Result.bind (Samples.withSetup Samples.skirmishSetup)) "the opening replays"
+
+              let world = Evolve.ofPages [ first ]
+
+              let foe =
+                  World.present world
+                  |> List.find (fun character -> character.Kind = NonPlayer && character.Life = Alive)
+
+              let combatant id side zone =
+                  { Id = id
+                    Side = side
+                    Initiative = 10
+                    Zone = zone }
+
+              let fight =
+                  FightBegan
+                      { Round = 1
+                        Order =
+                          (world.Party |> List.map (fun id -> combatant id PartySide None))
+                          @ [ combatant foe.Id FoeSide (Some Close) ]
+                        Timers = []
+                        StartedOnPage = 0
+                        Fled = None }
+
+              let page =
+                  { first with
+                      Events = first.Events @ [ fight ] }
+
+              let ask input =
+                  Pipeline.turnOrAsk
+                      engine
+                      header
+                      [ page ]
+                      { Input = input; Answering = false }
+                      ignore
+                      CancellationToken.None
+
+              let! alone = ask $"/attack {Id.character foe.Id}"
+              Expect.equal alone (Ok(Shared.DmAsks "What does Bram do?")) "Mira attacks, Bram has nothing"
+
+              let! refused = ask "/attack nobody-here"
+              http.Dispose()
+              Expect.isError refused "a command that does not fit is refused, not asked about"
+          }
+
           testTask "round pages keep every invariant, carry their counts, and take no harm or XP from the Resolver" {
               let! pages = playAll ()
               let worlds = pages |> List.scan (fun before page -> Evolve.fold before page.Events) Evolve.empty
