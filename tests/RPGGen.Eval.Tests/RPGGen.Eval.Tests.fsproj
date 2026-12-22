@@ -45,6 +45,7 @@
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="SaleTests.fs" />
+    <Compile Include="SaleSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
