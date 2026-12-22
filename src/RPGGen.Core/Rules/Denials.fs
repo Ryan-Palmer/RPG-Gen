@@ -272,10 +272,6 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
         else
             None
-    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none.
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who ->
-        Some
-            $"only the party acts on the player's word ({nameOf world who} did not act): no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
     | PayPromise(_, receiver, cp, items) ->
         let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
