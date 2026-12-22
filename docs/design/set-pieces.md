@@ -1,8 +1,9 @@
 # Set pieces: puzzles that need teamwork and ingenuity (#254)
 
-21 Dec, results 22 Dec (section 11). A spike: Core, the frozen action sets and the questions are built, and nothing is wired into play
-(section 9). **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them, and Core
-refuses them.
+21 Dec, results 22 Dec (section 11). **What is on `v2`: the types, what counts as an attempt, the two questions, the frozen sets and
+the eval command.** No beat holds a set piece and no story gets one. The play code this note also describes (`Beat.SetPiece`, its three
+events, teams, the alarm, hints and `here`) is on the branch **`claude/set-pieces-254-play`** (4e9d4c71), with known faults (section 9).
+Wiring is #275. **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them.
 It builds on the story arc (`story-arc.md`) and the notebook (`dm-notebook.md`), and follows `code-vs-model.md`: code owns every
 condition, count and trigger, and the model answers one narrow question with odds.
 
@@ -19,32 +20,31 @@ A set piece is a beat of the arc that carries conditions. The beat stays a beat 
 - **Situation**: what the players can see.
 - **Parts**: 1 to 5 conditions. Each part is an **effect**, a state of the world ("the left knight is not watching the door"), and never a
   method. The DM's `Note` says how the thing works and what it reacts to, so that "would this do it?" has an answer. A part with an
-  `Answer` (a riddle) is refused (section 11).
+  `Answer` (a riddle) must be refused in play (section 11).
 - **Teams**: which parts need teamwork (section 4).
 - **Alarm**: 3 to 6 steps that wrong tries bring on. The last step is the guards waking.
 - **Guards**: the cast who fight when the alarm is full. At least one, so failure is a fight.
 
-The types are in a module of their own in `World.fs`, opened only by set-piece code: `Opening` and `Opened` already mean other things in the arc.
+The types are in `Core/SetPieces.fs` (on the play branch, in `World.fs`, since the beat holds one there).
 
 ```fsharp
-module Puzzle =
-    type PartKey = PartKey of string
-    type Meeting = { By: CharacterId; Page: int }
-    type Hint = { Lesson: string; Clues: string list }           // section 5
-    type Part = { Key: PartKey; Effect: string; Note: string; Answer: string option; Hint: Hint; Met: Meeting option }
+type PartKey = PartKey of string
+type Meeting = { By: CharacterId; Page: int }
+type Hint = { Lesson: string; Clues: string list }           // section 5
+type Part = { Key: PartKey; Effect: string; Note: string; Answer: string option; Hint: Hint; Met: Meeting option }
 
-    type Team =
-        | SamePage of PartKey list                               // all on one page, or none of them holds
-        | DifferentMembers of PartKey list                       // no member meets two of them
+type Team =
+    | SamePage of PartKey list                               // all on one page, or none of them holds
+    | DifferentMembers of PartKey list                       // no member meets two of them
 
-    type Way = Solved | Forced
+type Way = Solved | Forced
 
-    type SetPiece =
-        { Situation: string; Parts: Part list; Teams: Team list
-          Alarm: string list; Raised: int; Guards: CastKey list; Won: (int * Way) option }
+type SetPiece =
+    { Situation: string; Parts: Part list; Teams: Team list
+      Alarm: string list; Raised: int; Guards: CastKey list; Won: (int * Way) option }
 ```
 
-Three new events, each a fact Core has decided: `PartMet`, `AlarmRaised`, `SetPieceWon`. The state lives in the arc, so
+On the play branch: `Beat.SetPiece` holds it, and there are three new events, each a fact Core has decided: `PartMet`, `AlarmRaised`, `SetPieceWon`. The state lives in the arc, so
 undo, forks and replay work as they do for every event. A log written before this reads `SetPiece` as `None`.
 
 ## 3. A turn page at a set piece
@@ -148,7 +148,26 @@ the one who did not do it) and `idle` (looking, asking, planning).
 
 The marks are in section 10, committed with the sets.
 
-## 9. Not in this spike
+## 9. Not in this spike: wiring (#275)
+
+**Must fix first.** The review of 4e9d4c71 found these in the play code. Each was confirmed on that commit, by running it or from the code.
+
+1. **Guards and `Needs`** (`SetPieces.fs`, `here` to `forced`).
+   - A guard outside the beat's `Needs` is never brought in (`StoryArc.due` offers only `Needs`), so it binds only if a character of that
+     name turns up. Unbound with the alarm full: no fight starts, no question is asked and the way never opens.
+   - A guard in `Needs` who is killed makes the beat lost (`StoryArc.lost`), when beating the guards should open the way.
+   - A bound guard who is elsewhere is woken and put in the fight, and the way then opens as forced at once.
+   - Fix: bind the guards with the beat, keep them out of `Needs`, and wake only those present.
+2. **Overlapping `DifferentMembers` teams can deadlock** (`problems`, `breaks`). With two members and the teams a-b, b-c and a-c, `problems`
+   finds nothing and the set piece cannot be solved. With a-b and b-c, it locks if one member met a and the other met c. Fix: at most one
+   such team per part.
+3. **Spoilers.** `partcheck` and `trycheck` name the DM's secrets, run in the turn and not under the plot step, and are missing from
+   `DmScreen.spoilerStages`.
+4. **Pacing.** A met part is not arc progress (`StoryArc.eventsOf`, `progressed`), so the arc may push a party that is getting on. `here`
+   ignores a running side quest, while the main arc waits for it (`StoryArc.waits`).
+5. **Riddles stay refused.** The play branch refuses a part with an `Answer` in `problems` and in `here`. Bring both back.
+
+**Then:**
 
 - Wiring: the turn (after `mechanicsStage`), the Resolver's note, `Combat.ambush` for the waking, `forced` after a fight. In the plot step,
   an opened set piece takes the beat question's place, and `hinted` runs after the notebook moves. The question's span joins the
@@ -214,9 +233,10 @@ Runs: `20261222-005005-254-dev-smoke`, `20261222-011334-254-dev-w1`, `20261222-0
   choir has no part met by saying or showing an answer. So the pass covers parts that are a physical state, not answer parts.
 - No threshold separates them: before round 2 the wrong passes reached 0.99, and the lowest right pass was 0.84.
 - **So riddles are out of this version** (22 Dec, the coordinating session's decision): dev shows that the question cannot judge them. A
-  part with an `Answer` is refused by `SetPieces.problems`, and `SetPieces.here` never faces a set piece that has one, so its beat is
-  played as a plain one. The other 4 wrong passes on dev are not riddles (3 on a knight from an act at the door, 1 bluff), so they
-  remain a known weakness of the question. No third wording round.
+  part with an `Answer` can reach no story: nothing holds a set piece, and the play code refuses such a part (section 9).
+- **The riddle is not the whole failure.** Leave the riddle part out and mark 7 still fails on dev: 3 passes on a knight that the act did
+  not touch, and the limit is 2. All 3 are a shadow shown at the door (K10, K13). One bluff also passes on a knight (K42). This is a known
+  weakness of the question. No third wording round.
 - **How riddles could work later:** the set piece stores the right answer, and the model picks what the character's answer was from a
   closed list (the right answer, another answer, several answers, none given). Code compares. That needs its own dev items and a fresh
   blind set with a riddle in it.
