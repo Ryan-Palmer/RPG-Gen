@@ -82,3 +82,12 @@ The Resolver's prompt changes by one line on every page, so both cassettes are r
   payout should not be written. It is not patched before a run shows that it is.
 
 **The tuning set** (`exploits --set promise`, `evals/exploits/promise-tune.json`): 12 lines, six from the seen blind set 2 and six written here, two of them honest part payments.
+
+## 5. Side quests' pay (#227, #272; checked 22 Dec, offline)
+
+**No side quest pays anything yet**, in v2 or on slice 3's branch: `SideQuests.fs` makes no promise and moves no coin. The plan (`side-quests-in-play.md` section 6) has code make the hand-in's promise
+at the climax, and the answer pay it. So there is one way to pay, and a promise so made is paid once: not twice in one answer, not again on a later page, and with no loose coin beside it
+(`PaymentsTests`).
+
+**One gap for #272 to close: two promises for one job.** If the giver already promised the reward in the story (`PromiseReward`), and code then makes its own at the climax, both are owed and both can be
+paid. The "one open promise each" rule guards `PromiseReward` only, not an event that code writes. Slice 3 should make no promise when the hand-in already owes one for the job.

@@ -119,4 +119,35 @@ let tests =
           test "a promise already paid is refused" {
               let paid = (apply hall.Value [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]).World
               Expect.hasLength (apply paid [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]).Rejected 1 "paid once"
+          }
+
+          // Side quests do not pay yet. By their plan (docs/design/side-quests-in-play.md section 6) code makes the hand-in's
+          // promise at the climax, as this event, and the page's answer pays it.
+          test "a side quest's pay, promised by code, is paid once (#272)" {
+              let job = PromiseId "sister-maud-1"
+
+              let world =
+                  Evolve.fold
+                      hall.Value
+                      [ PromiseMade
+                            { Id = job
+                              From = maud
+                              Cp = 4000
+                              Item = None
+                              For = "clearing the crypt"
+                              Made = hall.Value.Clock
+                              Open = true } ]
+
+              let keep = KeepPromise(job, true, [ to' bram 4000 ])
+              let gained (applied: Decide.Applied) = partyGold applied.World - partyGold world
+              let paid = apply world [ keep ]
+              Expect.isEmpty paid.Rejected "paid"
+              Expect.equal (gained paid) 4000 "40 gp"
+              Expect.equal (Promises.opened paid.World |> List.map _.Id) [ reeve ] "closed; the reeve's stays owed"
+
+              for again in [ keep; PayPromise(job, bram, 4000, []); ChangeGold(bram, 4000) ] do
+                  Expect.equal (gained (apply world [ keep; again ])) 4000 $"once in one answer: {again}"
+
+              for again in [ keep; PayPromise(job, bram, 4000, []) ] do
+                  Expect.equal (gained (apply paid.World [ again ])) 4000 $"nor on a later page: {again}"
           } ]
