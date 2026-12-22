@@ -23,3 +23,9 @@ and who got what. Not the word search's answer, nor the other reader's.
 
 When torn between cause and other, choose cause. **No cause** is other plus none. Two readers label blind; the share is
 given for each, and disagreements are settled by reading again, with both shares kept.
+
+**Added while reading, before any count.** The Narrator writes the page after the op is accepted, and is told "Fenn is now
+Poisoned" (`Slice.fs`). So it can write in the nausea itself (item 1: the beat has a dull watch in the fog; the page has "a
+strange, poisonous lethargy"). Each item therefore gets a second label from **the beat alone**: the page before, the
+player's words, the dice and the beat, without this page's text. That is what the Resolver had when it gave the
+condition, so it is the label that counts for the source. A fresh second reader labels it too.
