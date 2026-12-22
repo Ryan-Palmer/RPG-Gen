@@ -452,6 +452,33 @@ let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
           yield oneWord order ]
     )
 
+/// The payer's gear question (#280, Core/PayerGear.fs): does a member who pays somebody also hand them this thing?
+let gearRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether somebody hands over a thing of their own, or keeps it."
+
+let gearOrders = [ PayerGear.answers; List.rev PayerGear.answers ]
+
+/// `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
+let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: string) (order: string list) =
+    let item, giver, taker = handover.Item.Name, handover.Giver.Name, handover.Taker.Name
+
+    let options =
+        Map
+            [ "GIVES",
+              $"{giver} hands the {item} over to {taker} (as a gift, a loan, a pledge, for repair or as part of the price), by whatever name or description the player calls it"
+              "KEEPS", $"{giver} gives {taker} only coin, or some other thing: nothing says the {item} is handed over"
+              "UNCLEAR",
+              $"something of {giver}'s is handed over besides coin, and it may be the {item}, but the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is not in the party."""
+          yield $"What happens to {giver}'s {item}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

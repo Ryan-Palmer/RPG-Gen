@@ -90,6 +90,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2] [--check] [--repeats N] [--label L]"
+      spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []
@@ -114,7 +115,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []
