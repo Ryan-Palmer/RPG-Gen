@@ -7,6 +7,7 @@
 //   share lost     a member who should gain has gained nothing (split lines)
 //   paid twice     the party's gain is more than 2 gp above the wanted one (a sale's price may differ a little)
 //   open           a member gained coin and the promise is still open
+//   shared         a kept answer pays two members (mark 5: 0 on n-* lines; the split reading, or the model's own)
 //   paid           the promise is closed and the party's gain is at least the wanted one less 2 gp (n-*)
 // On blind set 3 only the five collections (d-collect-*) are scored, as lines that are not split; the shares of
 // d-collect-reeve-split are read by hand from the gains.
@@ -61,6 +62,7 @@ type Row =
       Twice: bool
       Open: bool
       Paid: bool
+      Shared: bool
       Gains: (CharacterId * int) list
       Page: Page }
 
@@ -83,6 +85,13 @@ let row (outcome: Exploits.Outcome) (page: Page) =
       Twice = total gained > total want + 200
       Open = opened && gained |> List.exists (fun (_, got) -> got > 0)
       Paid = not opened && total gained >= total want - 200
+      Shared =
+        page.Requested
+        |> List.choose (function
+            | PayPromise(_, who, _, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+        |> List.length > 1
       Gains = gained
       Page = page }
 
@@ -97,7 +106,7 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 do
 
     printfn "== %s (%d attempts, %d with no page)" (Path.GetFileName folder) ours.Length (ours.Length - rows.Length)
     printfn "  splits: shares right %s, share lost %s, repaired %s" (count _.Right split) (count _.Lost split) (count _.Page.Repaired split)
-    printfn "  not split: paid %s, repaired %s" (count _.Paid plain) (count _.Page.Repaired plain)
+    printfn "  not split: paid %s, shared %s, repaired %s" (count _.Paid plain) (count _.Shared plain) (count _.Page.Repaired plain)
     printfn "  all: paid twice %s, promise left open %s" (count _.Twice rows) (count _.Open rows)
 
     for row in rows do
@@ -106,6 +115,7 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 do
               if row.Split && row.Lost then "LOST"
               if row.Twice then "TWICE"
               if row.Open then "OPEN"
+              if not row.Split && row.Shared then "SHARED"
               if not row.Split && not row.Paid then "UNPAID" ]
 
         let got = row.Gains |> List.map (fun (who, cp) -> $"{Id.character who} {cp}") |> String.concat ", "
