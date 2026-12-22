@@ -1762,6 +1762,13 @@ is also a judge question). The sample and the frozen set are unchanged until Rya
 This step comes before the marked run and is chosen by eye: the look Ryan picks then gets the full draw and the
 judge, with the marks above as committed.
 
+**Ryan picked D (22 Dec: "D I think")**, now Hilde's `Visual` in `Samples.greyhollow` and the frozen set. The marked
+run is `--label hilde-d`, judged with base-b. Written before that draw: the baselines were drawn with the old `Visual`,
+so "braided auburn beard-locks" is asked nowhere now and "long auburn hair in two thick braids" has no baseline
+(reported, not marked). Mark 3 covers Hilde's attributes both sides ask: "stocky dwarf woman" is mark 1's, and plate,
+warhammer and shield are mark 3's. The planted faults (`evals/images/faults.json`) and Ryan's labels on base-a keep
+the old words: they belong to pictures already drawn.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
