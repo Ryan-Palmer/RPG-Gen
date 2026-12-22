@@ -493,3 +493,59 @@ lists. Counts are looks that have the word; "not on the page" means the request'
 
 None of this was tested by changing one thing at a time. Ways to vary them, not tried: Core drops a mark or a build the page
 does not give, or Core draws the build, age and hair colour by dice where the page is silent, so the writer fills in less.
+
+## 10. Creature in the arc's cast (22 Dec, Ryan's choice; the last round)
+
+Written before any code. Ryan chose the fourth answer (§9). If it misses its marks, #258 is parked.
+
+### The design
+
+- **The arc writer answers Person, Creature, Place or Thing** (`ArcDraft.Kind`, `CastKind`). It knows the role, so it
+  makes the choice; code follows it. No word list.
+- **Creature** is a being that acts and is not one of the world's peoples: an animal or a monster (a beast), an undead, a
+  spirit, an animated object (a haunted armour), a force of nature that acts (a being of mist). **Person** is anyone of the
+  world's peoples, human or not, whatever they are called or wear. The definition stands once, in the arc writer's
+  instructions, by sort and with no example beings, since examples come back as story (`docs/holly-lessons.md`).
+- **Several people under one name** are a Person, as today; the look writer's Band then tells them as several.
+- The draft gives `Role` before `Kind`, so the choice follows the role just written.
+- **A Creature's look is its name alone**, set when it is made (`ArcStep.creation`), so the look writer is never asked for it.
+  A page may still describe it later. The look writer's request does not change by a byte, so §8's result for people holds.
+- **In all else a Creature is as a cast person was**: a character in the world, who can be there at the opening, want
+  something, own a front, be who a side quest matters to, or be hunted.
+
+**Not covered:** the reviser's `Replace` has no kind, so it can still turn a person no page has met into something else.
+A story already saved keeps its kinds. `Who.Creature` stays in the look writer for a non-person cast as a Person by mistake.
+
+### The sets
+
+- **Fresh cases**: 16 worlds written by another agent and frozen before the build, not read by the builder
+  (`spikes/everyday-look-258/creature-cases.json`): 4 with a haunted object, 4 with a beast, 4 with a being of mist, spirit or weather,
+  and 4 traps with only people, whose names or looks suggest a creature. Each is an opening as a story has one, sent through
+  the real draft (`ArcStep.draft`), 2 repeats, 32 drafts an arm.
+- **Ordinary openings**: the three of `Samples.openings`, 4 repeats, 12 drafts an arm.
+- Head (this branch before the build) and new run side by side in eval mode.
+- **Truth**: a fresh reader labels every cast entry from its name and role, both arms shuffled, the kind given hidden: one
+  person, several people, a being that is not a person, a place, a thing, or a natural thing with no will.
+- **The unread people**: the 49 of `pool2.tsv` without any that §9's reader called a creature or a thing (dropped by script,
+  not read; it was one), so 48. 2 repeats on the new build, 96 looks. This assumes that the arc writer calls such a one a
+  Creature, which the fresh cases measure.
+- A few drafts on worlds the builder writes may be run first to see that the build works. They are not scored, and the prompt
+  may change only before the frozen cases are first run.
+
+### Marks (before the cases are frozen and before the build)
+
+1. **Enough to judge**: the fresh cases give the new arm at least 20 cast beings that are not people. With fewer, the rule is
+   not tested, which is not a pass.
+2. **Beings are Creature**: at least 90% of them, and at least 80% of each of the three sorts of case. At most 2 are answered
+   Person. A natural thing with no will may be Creature, Place or Thing, but not Person.
+3. **People stay Person**: over both sets, at most 2% of the entries that are one person or several people are answered
+   Creature.
+4. **The arc is no worse**: drafts that end without a spine or without act 1's detail are at most one more than head's; the
+   writer's calls a draft are at most 10% more than head's; and the ordinary openings do not fill with monsters: beings that are
+   not people, a draft, at most 0.5 more than head's.
+5. **Real people did not get worse** (the 96 looks, by §8's reader rules): momentary at most 18%; at most 4 contradict the page;
+   at least 80% keep the page's clear lasting features; every look of one person has hair (or a bald head) and clothes; none is
+   left without a look, and at most 10 needed a second try; at most 2 fail as an odd case. The last is looser than §8's none:
+   the set is twice the size, and the fault that §8 found there has its own marks now.
+6. **Pinned by tests**: a Creature is made with its name as its look and is never asked for one; it binds, is at the opening and
+   may own a front; the look requests for people, places and things are the same as before.
