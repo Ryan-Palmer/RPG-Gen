@@ -826,22 +826,37 @@ ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
 }));
 byId("panel-close").addEventListener("click", closePanel);
 // ---------- Start ----------
+/** The page is ready (#268): what waited for it can be used. `asNamed`: the story the address named is the one open. */
+function ready(asNamed) {
+    if (!state.view)
+        updateControls(); // no story to write in
+    for (const button of [byId("new-story"), ...ribbons])
+        button.disabled = false;
+    book.ready();
+    quill.open(asNamed);
+}
 async function start() {
-    await loadLibrary();
-    const { id, page } = readHash();
-    const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
-    if (chosen) {
-        try {
-            await openStory(chosen.Id, chosen.Id === id ? page : undefined, true);
-            return;
+    let asNamed = false;
+    try {
+        await loadLibrary();
+        const { id, page } = readHash();
+        const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
+        if (chosen) {
+            try {
+                asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                return;
+            }
+            catch (error) {
+                say(error.message, true); // and offer the library, so another story can be chosen
+            }
         }
-        catch (error) {
-            say(error.message, true); // and offer the library, so another story can be chosen
-        }
+        byId("book").classList.add("closed");
+        updateControls();
+        openPanel("library");
     }
-    byId("book").classList.add("closed");
-    updateControls();
-    openPanel("library");
+    finally {
+        ready(asNamed);
+    }
 }
 window.addEventListener("hashchange", () => {
     const { id, page } = readHash();

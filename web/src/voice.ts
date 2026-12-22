@@ -56,6 +56,7 @@ export class Voice {
     document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("keydown", unlock, true);
     this.setMuted(this.muted);
+    muteButton.disabled = false; // it needs only the script (#268)
     this.setState("idle");
     this.connect();
   }
