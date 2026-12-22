@@ -1884,6 +1884,11 @@ questions), base-b greyhollow twice, base-a as judged on 10 Dec.
 - Not measured: today's checklist asks hair and the longbow on portraits only, so base-a's page counts for them
   have no partner.
 
+**Baseline for later runs:** the two Greyhollow descriptions in `evals/images/dev.jsonl` changed here, so later runs
+compare `greyhollow-descent` and `greyhollow-trouble` against `20261222-013241-hilde-d2`, not base-a or base-b. The
+other six scenarios keep base-a and base-b. hilde-d2 is one draw, judged once, so it gives no drawing or judge noise
+of its own.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
