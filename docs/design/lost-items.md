@@ -60,6 +60,26 @@ The Engine tests replay the `compass` and `skirmish` cassettes. If either misses
 If any fails, stop. What code cannot show is that the stories stop telling the loss: that is read in the next story run
 that is made anyway (loss facts and summaries by `facts.fsx`), not in one of its own.
 
+## Result (22 Dec): all marks pass
+
+1. 302 refusals of a general word met by a held thing; 302 given before, **0 after**. Among them pages 41 and 51 of the
+   ticket's story and the refusals before the other real facts.
+2. 299 other refusals: **0 answers changed**.
+3. Unarmed, destroyed, dropped, "blade" with a hammer, "enchanted blade": still refused (`ObjectsTests`).
+4. 18 answers on frozen lines (`frozen.fsx`): 11 go from refused to allowed, all on words about a foe's weapon, none on a
+   line labelled a refusal.
+5. No fact is refused.
+
+Both cassettes replay without a miss, so nothing was recorded again.
+
+**What remains.** Losses the storyteller makes up without a refusal: a coin, a rope, a scroll and a bell in facts, and about
+12 summaries (map cases, ropes). They need the prompt to say that `TransferItem` can leave a thing "here" and that
+`DestroyItem` is for a thing gone for good. In `nb-long-new/bell-long-s2` page 23 the first answer did try to move the mace
+to another place, was refused, and the repair fell back to a fact.
+
+**Seen on the way:** 5 of 181 `DestroyItem` ops on a member's item destroyed the wrong one, by their own reason ("the
+warhammer: the shield was lost"; `destroyed.fsx`). All are from 12 and 13 December.
+
 ## Left out
 
 The same check refuses clothes and bags ("Mira has no cloak", "Pip has no satchel": about 90), which the sheet does not
