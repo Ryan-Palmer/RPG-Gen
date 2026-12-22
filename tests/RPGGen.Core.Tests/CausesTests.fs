@@ -10,11 +10,18 @@ let private odds fear alarm anger = Some(Map [ "FEAR", fear; "ALARM", alarm; "AN
 let tests =
     testList
         "causes (#281)"
-        [ test "only Poisoned and Frightened are asked about" {
-              Expect.equal (Causes.askedAbout (AddCondition(mira, Poisoned, None))) (Some(mira, Poisoned)) "Poisoned"
+        [ test "only Poisoned and Frightened on a party member are asked about" {
+              Expect.equal
+                  (Causes.askedAbout [ mira ] (AddCondition(mira, Poisoned, None)))
+                  (Some(mira, Poisoned))
+                  "Poisoned"
 
-              Expect.isNone (Causes.askedAbout (AddCondition(mira, Prone, None))) "Prone"
-              Expect.isNone (Causes.askedAbout (RemoveCondition(mira, Frightened))) "taking one away"
+              Expect.isNone
+                  (Causes.askedAbout [ mira ] (AddCondition(CharacterId "wolf", Frightened, None)))
+                  "someone else"
+
+              Expect.isNone (Causes.askedAbout [ mira ] (AddCondition(mira, Prone, None))) "Prone"
+              Expect.isNone (Causes.askedAbout [ mira ] (RemoveCondition(mira, Frightened))) "taking one away"
           }
 
           test "dropped only when the other answers hold the threshold together in both orders" {

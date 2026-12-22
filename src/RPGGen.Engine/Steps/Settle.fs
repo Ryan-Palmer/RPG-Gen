@@ -142,7 +142,7 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
             (settled |> List.collect (fun (_, _, calls) -> calls)) @ markers "slipchanged" dropped.Length
     }
 
-/// The cause check (Core/Causes.fs, #281): for each Poisoned or Frightened, ask what is the matter with them; a confident
+/// The cause check (Core/Causes.fs, #281): for each Poisoned or Frightened on a party member, ask what is the matter with them; a confident
 /// answer other than poison, or fear, drops the op. Returns the answer without the dropped ops, each op asked about
 /// with its odds and whether it stays, and the calls. Any failure keeps the condition.
 let settleCauses (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
@@ -151,7 +151,7 @@ let settleCauses (engine: Engine) (world: World) (input: string) (resolution: Re
             resolution.Ops
             |> inOrder (fun op ->
                 task {
-                    match Causes.askedAbout op with
+                    match Causes.askedAbout world.Party op with
                     | None -> return op, true, [], []
                     | Some(who, condition) ->
                         let name =
