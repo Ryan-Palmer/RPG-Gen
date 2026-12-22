@@ -75,6 +75,9 @@ let private body =
           "throat"
           "thumb" ]
 
+/// Hurts are never missing gear either: "pays Sister Maud to dress his wound" (#249).
+let private hurts = set [ "wound"; "gash"; "cut"; "injury"; "bruise"; "scratch"; "burn"; "bite" ]
+
 let private stop =
     set
         [ "the"
@@ -290,11 +293,11 @@ let private checkCued
             |> Option.map (fun word -> words word)
             |> Option.defaultValue Set.empty
 
-        // What the head noun says the thing is: assumed (everyday supplies, the body), money, ammunition, or gear.
+        // What the head noun says the thing is: assumed (everyday supplies, the body, hurts), money, ammunition, or gear.
         let (|Assumed|Money|Ammunition|Gear|) (headWords: Set<string>) =
             let is (category: Set<string>) = not (Set.intersect headWords category).IsEmpty
 
-            if is everyday || is body then Assumed
+            if is everyday || is body || is hurts then Assumed
             elif is coins then Money
             elif is (ammunition - ammunitionOrNot) then Ammunition
             elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)

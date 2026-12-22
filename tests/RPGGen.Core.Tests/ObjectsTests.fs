@@ -112,6 +112,13 @@ let objects =
               allowed "bram" "Bram pays with his silver." "silver"
           }
 
+          test "a hurt is never missing gear (#249)" {
+              for hurt in [ "wound"; "wounds"; "gash"; "cut"; "injury"; "bruises"; "scratch"; "burn"; "bite" ] do
+                  allowed "bram" $"Bram pays Sister Maud two silver to look at his {hurt}." hurt
+
+              refused "bram" "Bram binds his wound with his silk scarf." "silk scarf"
+          }
+
           test "British spelling and more of the body pass (#148)" {
               allowed "mira" "Mira tightens her armour." "her armour" // she wears Leather Armor
               allowed "mira" "Mira tightens the straps of her armour." "armour straps"
