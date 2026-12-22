@@ -337,6 +337,20 @@ an opening. Read by the session that built it, so not a score. Four faults, each
 
 Against the kinds set by hand in step 1, the questions found 8 of 11 and named 3 more.
 
+Second run, `20261222-123414-223-tune2`: the four faults are gone in all six, and code's checks all pass again. **But both
+Under Greyhollow sequels tell the first book again.** The picks were a theft and a disappearance, with curse and rite ruled
+out; the plans still end in the dead rising ("Can the ancient runes be restored before the shadows rise to claim the
+living?", after a first book that asked "Can the ancient runes be restored before the dead claim the mountain?"). The other
+four read as new stories; `bell-canals` (a rite again, after a book about a stolen bell) is the closest of them.
+
+The likely cause: the arc writer is still told the world's rule of magic, "the dead may walk where the runes are broken",
+which is the first book's plot in one line. Step 1 had it too: 2 of D's 3 failures were Under Greyhollow. Mending it changes
+what the arc writer is told, so the gate was not run: four of its 12 openings are Under Greyhollow, and mark 6 allows two
+failures. Proposed: leave the magic rule out of the sequel's planning request when a curse or a rite is ruled out (the
+storyteller and later pages keep it), tried on Under Greyhollow books that are in neither set.
+
+Also seen, not mended: a front's "wants" is empty in 3 of 18 acts.
+
 ### The gate: its books and marks (committed before any run of the built version)
 
 No saved story has ended yet (0 of 554), so the app writes each book's last page: its acts are marked as ended, and one
