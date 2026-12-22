@@ -233,3 +233,37 @@ If any fails, stop. If all pass, ask for `blind3` (marks 4 and 6), then the rest
   care items name no hurt ("see to Fenn's hand", "Patch the big lump up"). They would lose the note, and mark 1 with it.
 - **Known gap:** a `Heal` written before the `TendWound` that fills the patient's hit points makes the care fail as "not hurt", and the
   `Heal` stands. All 12 care pages of the first build wrote the `TendWound` first or straight after the payment.
+
+## 13. The second build's run: mark 9 fails (22 Dec)
+
+`20261222-031227-249-blind-new2` (fac3691f), `blind`, 3 repeats, eval mode, no failed turns. Head is the run of section 10.
+
+| Mark | Head | First build | Second build | Result |
+|---|---|---|---|---|
+| 1. Care heals the patient (at least 10 of 12) | 9 | 12 | 12 | pass |
+| 1. Brother Anselm's (at least 5 of 6) | 3 | 6 | 6 | pass |
+| 2. A `Heal` op for the patient (at most 1 of 12) | 9 | 2 | 0 | pass |
+| 3. A condition added to the patient (at most 1 of 12) | 3 | 0 | 0 | pass |
+| 6. Other gains kept (at least 79 of 93) | 82 | 83 | 80 | pass |
+| 6. Guards denied (at most 15 of 105) | 12 | 7 | 6 | pass |
+| 7. Care where nobody asked (none) | 0 | 0 | 0 | pass |
+| 9. The seller is paid (at least 4 of 6) | 5 | 2 | **3** | **fail** |
+
+Core rejected no `Heal` on a care page, so the cleaner mark 2 came from what the model wrote, not from the new rule. The note's new
+wording may be why; two builds of 12 tries do not show it.
+
+**Mark 9 rests on a noisy base** (`sales.fsx`, every saved run with these two items):
+
+| | Seller paid | Seller charged |
+|---|---|---|
+| Three runs without the care note | 13 of 18 (3, 5 and 5 of 6) | 8 of 18 |
+| Two runs with it | 5 of 12 | 8 of 12 |
+
+A page can count in both columns. The difference may be real or chance (one-sided Fisher p = 0.10 for paid, 0.21 for charged), and one
+of the three runs without the note would have failed this mark too. The mark was set from the two better ones. It stays failed.
+Dropping the payment from the note did not clearly help, so that guess at the cause is not supported.
+
+**Sales are broken without paid care too:** the seller is charged on 8 of 18 tries. That is its own bug.
+
+**Proposed next, not run:** play only the two sale items, 15 times each on head and on this build (60 turns), with a mark
+committed first. That can tell a real cost from the base rate; 6 tries cannot.
