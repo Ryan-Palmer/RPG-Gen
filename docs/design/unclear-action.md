@@ -53,7 +53,7 @@ a feature, guard, talk, help, hide, move, flee, give up. It need not say with wh
 | "Bram guards the door" (Mira left out) | Yes | One hero has an act; Mira follows D1 |
 | "Fenn throws his dagger" (Fenn is down) | Yes | The act is clear; it cannot be done, as today |
 | "/attack goblin" and every other command | Yes | Never asked about |
-| "We keep fighting", "We carry on", "Let's finish this" | No | The fight goes on, but nobody is given an act |
+| "We keep fighting", "We fight!", "We carry on", "Let's finish this" | No | The fight goes on, but nobody is given an act |
 
 **A line for only some of the party: play it.** Asking about each hero left out would have stopped 114 clear pages in the
 saved runs. That is about as many as "We keep fighting" itself (also 114 after round 1).
@@ -107,9 +107,10 @@ screen readers already announce it. Today the page turns to a blank leaf as soon
 book goes back to the last page at once, without the 2.5 s wait and the "Something went wrong" of a failed turn. The
 question leaves the card when the next page is written.
 
-**Read aloud** in the narrator's voice, over the same live stream as a page, and not saved. `/ask` answers are not read
-aloud today, so this is a small new function in `Voice.fs` that speaks one line. It matters most to a player who speaks
-their turns. With the voice off, the card is enough.
+**Read aloud** in the narrator's voice, live and not saved. This is new work: only pages are read today, not `/ask` answers.
+`Voice.fs` needs a way to speak one line. In `voice.ts` live sound plays only for the page on view, and not over saved
+sound. So the question needs a message kind of its own, for the story and not a page. It is the last step of the build,
+since the card works without it, but it matters to a player who speaks their turns.
 
 **Answering.** There is no answer mode and nothing to remember on the server. The player sends a line as always.
 - **Typing:** add to the words or replace them.
@@ -125,7 +126,8 @@ does for a failed turn.
 **In code** a turn gets a third outcome beside a page and a failure, and one new `TurnEvent`. It must not travel as an
 error: the page would say something went wrong, and the eval runner would count a failed turn.
 
-**Also fix here:** a left-out hero whom code had attack should not be marked "on guard". The mark becomes "no order given".
+**Seen in passing, for a ticket of its own:** a left-out hero whom code had attack is marked "on guard". "No order given"
+would be true in both cases.
 
 ## 5. Fights only at first
 
@@ -141,8 +143,8 @@ go through the other Interpreter and would not be questioned. Look at this again
 |---|---|
 | `evals/scenarios/combat` (two such lines in each of three scripts) | Left as it is, for old builds. A copy, `combat-clear`, has "We each strike at the nearest foe." in their place. Same file names, so the same dice |
 | `skirmishScript` and its cassette (four such lines) | The same new line, then recorded again (GPU) |
-| Fight orders sets | No change. They call `interpretOrders` directly, after the question, so "We fight!" is still scored there |
-| `run` with a script | A questioned line uses up its turn. It is counted as `Asked` in the scorecard, not as a failed turn |
+| Fight orders sets | No change. They call `interpretOrders` directly, after the question, so "We fight!" and its label stay, and so does "we fight" in the orders prompt: both now cover a vague line that the question misses |
+| `run` with a script | A questioned line uses up its turn. It is counted as `DmQuestions` in the scorecard, not as a failed turn |
 | `run` with the player-bot | The bot is shown the question and answers once. A second question uses up the turn, and is counted |
 | `play`, `exploits` | They print or record the question and go on |
 | Fake engine | The canned fight asks once on "We keep fighting", for Playwright |
@@ -152,7 +154,7 @@ turns. It still makes a new baseline. **Numbers from `combat` are never compared
 the feature is judged, head plays `combat-clear` beside the new build. That run is the feature's baseline and the first
 one for later fight work.
 
-The new scripts and the runner's `Asked` count each land in a commit of their own, before any run.
+The new scripts and the runner's `DmQuestions` count each land in a commit of their own, before any run.
 
 ## 7. The test
 
@@ -164,20 +166,23 @@ The new scripts and the runner's `Asked` count each land in a commit of their ow
 - **Already there:** 88 of the 89 lines in the four fight orders sets are clear (all but "We fight!"), and 200 different
   player-bot fight lines from saved runs. Both have been seen, so they only guard against needless questions.
 
-**Marks**, fixed now:
+**Marks**, fixed once the design is accepted. The question runs at temperature 0, so repeats are near-copies, not new samples.
+Marks 1 to 3 therefore count lines, each run 3 times.
 
 | # | Mark | Pass |
 |---|---|---|
-| 1 | Blind clear lines questioned, 36 x 3 | At most 1 of 108 |
-| 2 | Blind vague lines questioned, 24 x 3 | At least 54 of 72 (75%) |
-| 3 | "We keep fighting." questioned, in each of the four fight fixtures, x 3 | 12 of 12 |
+| 1 | Blind clear lines questioned in any of the 3 repeats | At most 1 of 36 |
+| 2 | Blind vague lines questioned in at least 2 repeats | At least 18 of 24 |
+| 3 | "We keep fighting." in `wolves-fight`, `wolves-down`, `goblins-fight` and `bandits-fight` | Questioned in every repeat of all 4 |
 | 4 | The 88 clear fight orders lines questioned, x 1 | 0 |
 | 5 | The 200 bot lines, x 1; every questioned one is read | At most 2 that are clear by section 2 |
 | 6 | `combat-clear`, 3 seeds, new build | 0 questions, 0 failed turns, 0 broken invariants |
 | 7 | Time added to a clear line, play mode, median of 30 | At most 0.3 s |
 
-If mark 1, 3, 4 or 5 fails, the feature does not ship. A new wording needs a new blind set. If only mark 2 fails, Ryan
-decides: the DM then misses vague lines, which play as they do today.
+Also reported, with no mark: the highest odds for NONE on any clear line, to show how much room the 0.9 leaves.
+
+If mark 1, 3, 4, 5 or 6 fails, the feature does not ship. A new wording needs a new blind set. If only mark 2 fails, Ryan
+decides: the DM then misses vague lines, which play as they do today. If only mark 7 fails, the coordinator decides.
 
 **GPU: about 45 minutes**, asked for in advance:
 - The lines, tuning included: about 600 short questions, 5 minutes.
@@ -190,10 +195,10 @@ pipeline test that a questioned line gives no page and no dice. Playwright for t
 ## 8. Questions for Ryan
 
 1. **A line that gives only some heroes something to do ("Bram guards the door"): play it, or ask about the others?**
-   Recommendation: play it. The others go on with their last attack or keep on guard, as now, and the page says they had
-   no order.
-2. **"We attack!" with two foes standing says what you do, but not to whom. Play it, or ask?** Recommendation: play it.
-   The act is clear, and the model picks the foe as it does today.
+   Recommendation: play it. The others go on with their last attack or keep on guard, as now.
+2. **When the act is clear but a detail is open, may the game fill it in, as today?** "We attack!" does not say which foe.
+   "The same again" is not repeated exactly: the model reads it from the story so far. Recommendation: yes, play both. But
+   "We fight!" and "We keep fighting" name no act, so the DM asks.
 3. **Fights only at first?** Recommendation: yes. Outside a fight a vague line costs little, and questions would slow the
    story.
 
