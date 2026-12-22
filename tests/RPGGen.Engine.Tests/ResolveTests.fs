@@ -31,6 +31,7 @@ let private applied: Resolve.Attempt =
       ShapeDropped = []
       RuleDropped = []
       PriceFixed = []
+      SharesRead = false
       Accepted = []
       LegalShadow = 0 }
 
@@ -43,6 +44,7 @@ let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       ShapeDropped = []
       RuleDropped = []
       PriceFixed = []
+      SharesRead = false
       SlipDropped = []
       HarmDropped = []
       XpDropped = []
@@ -316,7 +318,7 @@ let tests =
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
-          test "a split reward written twice is requested and applied as its shares, unasked (#264)" {
+          test "a split reward written twice is applied as its shares, unasked, and leaves a trace (#264)" {
               let promised = withTam true
               let mira, bram = CharacterId "mira", CharacterId "bram"
               let owed = PromiseId "old-tam-1"
@@ -331,10 +333,13 @@ let tests =
 
               let kept, _, checks, _ = judge odds promised context raw
 
+              Expect.equal kept.Resolution.Ops raw.Ops "the page keeps the model's own ops"
+              Expect.isTrue kept.SharesRead "and says they were read as shares"
+
               Expect.equal
-                  kept.Resolution.Ops
+                  (kept.Accepted |> List.map fst)
                   [ PayPromise(owed, mira, 1000, []); PayPromise(owed, bram, 1000, []) ]
-                  "the page keeps what was applied"
+                  "what was applied"
 
               Expect.isEmpty kept.Rejected "no repair needed"
               Expect.isEmpty checks "a promise paid is not asked about"

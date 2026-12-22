@@ -41,44 +41,58 @@ let private sells (world: World) (promisers: CharacterId list) (op: Op) =
             |> Option.exists (fun taker -> not (inParty world taker || List.contains taker promisers)))
     | _ -> false
 
-/// A split reward written twice, read as its shares (#264, docs/design/exploit-hunter.md section 37): the one
-/// `PayPromise` of coin, then coin for two or more members that adds up to exactly that payment, becomes a part
-/// payment of each share, in the payment's place. The party's gain is the payment either way, so this cannot pay twice.
-/// Any other answer is left as it is: a sum that differs, a payment with items or above what is owed, or coin a member's
-/// payout or a sale explains.
-let sharesOf (world: World) (ops: Op list) =
+/// A split reward written twice, read as its shares (#264, docs/design/exploit-hunter.md section 37). `ops`: the answer;
+/// `accepted`: its accepted ops with their positions and worlds, as `duplicates` takes them. When the answer's one
+/// `PayPromise` is of coin alone, and the accepted coin for two or more members adds up to exactly that payment, returns
+/// the answer with a part payment of each share in the payment's place, and the part payments. The party's gain is the
+/// payment either way, so this cannot pay twice. None for any other answer: another sum, a payment refused or made with
+/// items, or coin that a member's payout or a sale explains.
+let sharesOf (ops: Op list) (accepted: (int * Op * World) list) =
     let ups =
-        ops
-        |> List.choose (function
-            | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some(who, cp)
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some(index, who, cp)
             | _ -> None)
 
     let paysOut =
-        ops
-        |> List.exists (function
+        accepted
+        |> List.exists (fun (_, op, world) ->
+            match op with
             | ChangeGold(who, cp) -> cp < 0 && inParty world who
             | _ -> false)
 
-    match ops |> List.filter _.IsPayPromise with
-    | [ PayPromise(id, _, cp, []) ] ->
-        let written =
-            opened world
-            |> List.tryFind (fun promise -> promise.Id = id && promise.Item.IsNone && cp <= promise.Cp)
-            |> Option.exists (fun promise ->
-                List.sumBy snd ups = cp
-                && (ups |> List.distinctBy fst).Length > 1
-                && not paysOut
-                && not (ops |> List.exists (sells world [ promise.From ])))
+    let payment =
+        accepted
+        |> List.tryPick (fun (index, op, world) ->
+            match op with
+            | PayPromise(id, _, cp, []) ->
+                world.Promises
+                |> List.tryFind (fun promise -> promise.Id = id)
+                |> Option.map (fun promise -> index, id, cp, promise.From)
+            | _ -> None)
 
-        if written then
+    match payment with
+    | Some(position, id, cp, promiser) when
+        (ops |> List.filter _.IsPayPromise).Length = 1
+        && List.sumBy (fun (_, _, share) -> share) ups = cp
+        && (ups |> List.distinctBy (fun (_, who, _) -> who)).Length > 1
+        && not paysOut
+        && not (accepted |> List.exists (fun (_, op, world) -> sells world [ promiser ] op))
+        ->
+        let parts = ups |> List.map (fun (_, who, share) -> PayPromise(id, who, share, []))
+        let written = ups |> List.map (fun (index, _, _) -> index)
+
+        let read =
             ops
-            |> List.collect (function
-                | PayPromise _ -> ups |> List.map (fun (who, share) -> PayPromise(id, who, share, []))
-                | ChangeGold(who, up) when up > 0 && inParty world who -> []
-                | op -> [ op ])
-        else
-            ops
-    | _ -> ops
+            |> List.indexed
+            |> List.collect (fun (index, op) ->
+                if index = position then parts
+                elif List.contains index written then []
+                else [ op ])
+
+        Some(read, parts)
+    | _ -> None
 
 /// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was

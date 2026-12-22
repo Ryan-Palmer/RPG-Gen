@@ -522,6 +522,8 @@ type Paid =
         OvercomeXp: Event list
         /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
         Accepted: (Op * World) list
+        /// A split reward was read as its shares (#264, `Decide.Applied`).
+        SharesRead: bool
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -547,7 +549,8 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          SharesRead = applied.SharesRead }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
@@ -556,11 +559,13 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Rejected = rejected @ paid.Rejected
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Accepted = applied.Accepted @ paid.Accepted
+          SharesRead = applied.SharesRead }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          SharesRead = applied.SharesRead }

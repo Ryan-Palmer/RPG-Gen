@@ -74,12 +74,11 @@ let results =
             RoundPage = false
             Budget = Decide.Budget.Unchecked }
 
-      let shares = Promises.sharesOf world ops
-      let applied = Decide.applyInOrder context world shares
+      let applied = Decide.applyInOrder context world ops
       let gains = world.Party |> List.map (fun who -> who, wealth applied.World who - wealth world who)
       let owed = Promises.opened world |> List.sumBy _.Cp
       let tooMuch = List.sumBy snd gains > owed
-      let read = shares <> ops
+      let read = applied.SharesRead
       let refused = applied.Rejected |> List.map _.Op
 
       if read || tooMuch || List.sortBy string refused <> List.sortBy string (recorded |> List.map _.Op) then

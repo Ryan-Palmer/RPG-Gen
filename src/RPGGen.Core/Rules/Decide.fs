@@ -1083,10 +1083,14 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
 /// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
 /// so two equal ops stay two).
 type Applied =
-    { World: World
-      Events: Event list
-      Rejected: Rejection list
-      Accepted: (Op * World) list }
+    {
+        World: World
+        Events: Event list
+        Rejected: Rejection list
+        Accepted: (Op * World) list
+        /// The answer's split reward was read as part payments (#264, `Promises.sharesOf`): `Accepted` holds those.
+        SharesRead: bool
+    }
 
 /// One pass of `applyInOrder`: the ops at the positions in `forced` are rejected with its reason, unseen by the rules.
 /// Also returns each accepted op with its position.
@@ -1155,7 +1159,8 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
     { World = after
       Events = events
       Rejected = rejections
-      Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
+      Accepted = accepted |> List.map (fun (_, op, before) -> op, before)
+      SharesRead = false },
     accepted
 
 /// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
@@ -1183,12 +1188,28 @@ let rec private withoutDuplicates
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's).
+///
+/// On such a page a split reward written twice is first read as its shares (`Promises.sharesOf`, #264), and only when the
+/// rules accept every share; otherwise the answer stands as written.
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
     match ctx.Denials with
-    | Some _ -> withoutDuplicates ctx world ops Map.empty (applied, accepted)
     | None -> applied
+    | Some _ ->
+        let read =
+            Promises.sharesOf ops accepted
+            |> Option.bind (fun (shares, parts) ->
+                let applied, accepted = applyPass ctx world shares Map.empty
+
+                if (accepted |> List.filter (fun (_, op, _) -> op.IsPayPromise)).Length = parts.Length then
+                    Some
+                        { withoutDuplicates ctx world shares Map.empty (applied, accepted) with
+                            SharesRead = true }
+                else
+                    None)
+
+        read |> Option.defaultWith (fun () -> withoutDuplicates ctx world ops Map.empty (applied, accepted))
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
