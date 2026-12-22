@@ -95,7 +95,7 @@ About 7 minutes in all, in eval mode. `<exe>` is this branch's built `RPGGen.Eva
 
 **Known limits.**
 - "Coin by name" is a short word list: a name ending in coin(s), coinage, copper, silver, gold or piece(s) of them. It misses 3 of the 82 pays saved. A miss leaves the answer as written.
-- #271's branch lets any page that sells goods pass its limit. So converted coin is counted, but on a sale the limit does not act. That is #271's choice to make.
+- #271's limit (in v2 since 22 Dec, `Rules/PageLimit.fs`) lets any page that sells goods pass. So converted coin is counted, but on a sale the limit does not act.
 - Finds are sometimes written twice too, in the purse and as coins (27 answers that hand nothing over). Not changed here.
 - Merging with #280's parked branch gives 5 small conflicts (`Sales.fs`, `Resolve.fs`, `NetMetrics.fs`, one test project file). With #271's branch, none.
 
