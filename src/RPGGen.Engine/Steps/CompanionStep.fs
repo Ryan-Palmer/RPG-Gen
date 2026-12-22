@@ -153,7 +153,7 @@ let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng)
     task {
         let beat = resolved.Resolution.Beat
 
-        let held = resolved.ShapeDropped
+        let held = resolved.CompanionHeld
 
         let asked = CompanionCheck.asked before resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
 

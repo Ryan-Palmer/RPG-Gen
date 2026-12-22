@@ -110,7 +110,7 @@ let private answered engine (start: World) (beat: string) (ops: Op list) =
         { ResolveTests.resolved None with
             World = first.World
             Resolution = first.Resolution
-            ShapeDropped = first.ShapeDropped }
+            CompanionHeld = first.CompanionHeld }
 
 let private joinedWorld =
     let engine, _ = fake "YES" 0.95 """{"Class":"Ranger"}"""
@@ -192,6 +192,10 @@ let tests =
                   Expect.equal page.World.Characters[tam].Location place $"{word}: where Tam is"
                   Expect.equal (List.contains tam page.World.Party) (not gone) $"{word}: a member"
                   Expect.isEmpty page.Rejected "nothing refused"
+
+                  let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] page None 1.0
+                  Expect.equal timings["companionheld"] 1.0 "counted as held"
+                  Expect.equal timings["shapedropped"] 0.0 "not as a shape fix"
           }
 
           test "a betrayal the answer writes costs no repair, and the question settles it, named or not" {

@@ -725,16 +725,25 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
 ///   parted goes their own way, so the companion question decides (CompanionCheck.leaveOps), and neither drags the
 ///   party along nor costs a repair.
 /// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
-/// Returns the ops to apply and the ones dropped, each with the reason. Like the other drops here, dropping is code's own
-/// decision, counted in the page's timings ("shapedropped"), not in Rejected.
+/// Returns the ops to apply, the ones dropped, each with the reason, and the companions' ops held. Like the other drops
+/// here, dropping is code's own decision, counted in the page's timings ("shapedropped"), not in Rejected.
 let shapeMoves (world: World) (ops: Op list) =
     let isMember (who: CharacterId) =
         world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
 
     let isCompanion (who: CharacterId) = world.Characters.TryFind who |> Option.exists _.Joined.IsSome
 
-    let because reason op = Error { Op = op; Errors = [ reason ] }
-    let dropped = because "the party is already there"
+    let held, ops =
+        ops
+        |> List.partition (function
+            | MoveCharacter(who, _)
+            | SetAttitude(who, _) -> isCompanion who
+            | _ -> false)
+
+    let dropped op =
+        Error
+            { Op = op
+              Errors = [ "the party is already there" ] }
 
     // `here`: the party's place after the earlier ops; None once a new place may have been entered (its id is made
     // at commit, so no MoveParty in this answer can name it, and a move back is a real move).
@@ -744,8 +753,6 @@ let shapeMoves (world: World) (ops: Op list) =
 
         match op with
         | MoveParty target -> toward target
-        | MoveCharacter(who, _)
-        | SetAttitude(who, _) when isCompanion who -> here, because "held for the companion question" op
         | MoveCharacter(who, Place text) when isMember who ->
             if text.Trim().ToLowerInvariant() = "here" then here, dropped op else toward (LocationId text)
         | CreateLocation location when location.PartyEntersNow -> None, Ok op
@@ -760,7 +767,8 @@ let shapeMoves (world: World) (ops: Op list) =
     shaped
     |> List.choose (function
         | Error drop -> Some drop
-        | Ok _ -> None)
+        | Ok _ -> None),
+    held
 
 /// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
 /// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run

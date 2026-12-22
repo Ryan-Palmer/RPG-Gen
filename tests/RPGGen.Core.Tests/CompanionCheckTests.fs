@@ -82,14 +82,15 @@ let tests =
               let toward = (elsewhere joined).PartyLocation
               let move who = MoveCharacter(who, Place(Id.location toward))
               let turn = SetAttitude(tam, Hostile)
-              let kept, held = Mechanics.shapeMoves joined [ move tam; turn; AddLore "a tale" ]
+              let kept, dropped, held = Mechanics.shapeMoves joined [ move tam; turn; AddLore "a tale" ]
               Expect.equal kept [ AddLore "a tale" ] "the rest stands"
-              Expect.equal (held |> List.map _.Op) [ move tam; turn ] "both held"
+              Expect.equal held [ move tam; turn ] "both held"
+              Expect.isEmpty dropped "and neither counted as a shape fix"
 
-              let kept, _ = Mechanics.shapeMoves joined [ move tam; move (CharacterId "mira") ]
+              let kept, _, _ = Mechanics.shapeMoves joined [ move tam; move (CharacterId "mira") ]
               Expect.equal kept [ MoveParty toward ] "a move of the story's own is still the party's"
 
-              let kept, held = Mechanics.shapeMoves world [ move tam; turn ]
+              let kept, _, held = Mechanics.shapeMoves world [ move tam; turn ]
               Expect.equal (kept, held) ([ move tam; turn ], []) "not a companion: as before"
           }
 

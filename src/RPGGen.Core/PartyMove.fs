@@ -55,7 +55,7 @@ let private isMemberMove (world: World) (op: Op) =
 /// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty that shapeMoves drops and
 /// no CreateLocation that is not entered and is joined to here or to nothing).
 let question (world: World) (ops: Op list) =
-    let shaped, dropped = Mechanics.shapeMoves world ops
+    let shaped, dropped, _ = Mechanics.shapeMoves world ops
 
     let lands =
         shaped

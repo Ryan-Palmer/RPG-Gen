@@ -46,6 +46,7 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
+        CompanionHeld: Op list // a companion's own move or attitude, for the companion question (#224)
         /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
@@ -85,7 +86,7 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
     let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
-    let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
+    let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -103,6 +104,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       Rejected = paid.Rejected
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
+      CompanionHeld = companionHeld
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
       PriceFixed = priceFixed
       Accepted = paid.Accepted
@@ -129,6 +131,7 @@ type Resolved =
         Rejected: Rejection list
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
+        CompanionHeld: Op list // of the kept answer (Attempt.CompanionHeld, #224)
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
         PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
@@ -317,6 +320,7 @@ let private resolvedFrom
       Rejected = kept.Rejected
       FallDropped = kept.FallDropped
       ShapeDropped = kept.ShapeDropped
+      CompanionHeld = kept.CompanionHeld
       RuleDropped = kept.RuleDropped
       PriceFixed = kept.PriceFixed
       SlipDropped = slipDropped
@@ -514,7 +518,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
-/// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about),
+/// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about), "companionheld"
+/// (a companion's own moves and attitudes held for them, not in "shapedropped"),
 /// "companionjoined" and "companionparted".
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
@@ -601,6 +606,7 @@ let pageTimings
           resolved.SettleCalls
           |> List.filter (fun call -> call.Agent = "companioncheck")
           |> List.sumBy _.Seconds
+          "companionheld", float resolved.CompanionHeld.Length
           "companionasked", settled "companionasked"
           "companionjoined", settled "companionjoined"
           "companionparted", settled "companionparted"
