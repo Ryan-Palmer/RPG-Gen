@@ -26,6 +26,7 @@ let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
       Setup = []
+      SetPiece = false
       Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ] }
 
 /// An opening page with these events.
@@ -67,6 +68,7 @@ let tests =
                   { Name = "b"
                     Opening = "bell"
                     Setup = []
+                    SetPiece = false
                     Player = Runner.Bot(EvalPrompts.Cooperative, 24) }
 
               let scripted =

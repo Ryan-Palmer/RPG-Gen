@@ -73,7 +73,8 @@ let offered (world: World) (actions: PlannedAction list) =
     // The guards of a set piece the party faces are its own questions' business (#275), not a person to be asked.
     let guards =
         match StoryArc.facing world, world.Arc with
-        | Some(_, piece), Some arc -> piece.Guards |> List.choose (fun key -> StoryArc.tryCast key arc) |> List.choose StoryArc.entityOf
+        | Some(_, piece), Some arc ->
+            piece.Guards |> List.choose (fun key -> StoryArc.tryCast key arc) |> List.choose StoryArc.entityOf
         | _ -> []
 
     if party |> List.exists (fun action -> swaysUnnamed action.Kind) then

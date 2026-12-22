@@ -372,7 +372,7 @@ let private lanternPoisoned =
 // ---------- The view set (#247; evals/labelled/interpreter-view.json) ----------
 
 /// A page with these events, words and arc events.
-let private viewPage (number: int) (events: Event list) (narration: string) (arced: Event list) : Page =
+let viewPage (number: int) (events: Event list) (narration: string) (arced: Event list) : Page =
     { Number = number
       Input = ""
       Actions = []

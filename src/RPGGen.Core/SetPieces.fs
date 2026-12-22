@@ -350,10 +350,7 @@ let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
         not beat.Turn
         && StoryArc.waiting beat
         && beat.SetPiece.IsNone
-        && (match
-                cast
-                |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key beat.Needs)
-            with
+        && (match cast |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key beat.Needs) with
             | [ place ] -> place.Bound.IsNone
             | _ -> false))
 
@@ -427,8 +424,7 @@ let ofDraft
               $"{what} is longer than {limit} characters" ]
 
     let strength =
-        Srd.tryStatBlock draft.GuardBlock
-        |> Option.map (fun block -> block.Xp * draft.Guards.Length)
+        Srd.tryStatBlock draft.GuardBlock |> Option.map (fun block -> block.Xp * draft.Guards.Length)
 
     let found =
         [ yield! castProblems

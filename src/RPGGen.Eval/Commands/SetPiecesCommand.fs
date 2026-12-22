@@ -4,6 +4,8 @@ module RPGGen.Eval.SetPiecesCommand
 open System.IO
 open System.Text.Json
 open System.Threading
+open FsToolkit.ErrorHandling
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -109,5 +111,155 @@ let run (set: string) (repeats: int) (label: string) =
 
             let! outcomes = SetPieceSet.run ask actions repeats (record folder)
             report folder runId set repeats (ModelGuard.recorded mode) outcomes
+            return 0
+    }
+
+/// A run's stories, by scenario and seed.
+let private storiesOf (run: string) : Result<(string * Page list) list, string> =
+    RescoreCommand.savedPages (RunsRoot.resolve Context.repoRoot run)
+    |> Result.map (
+        List.groupBy (fun saved -> $"{saved.Scenario}-s{saved.Seed}")
+        >> List.map (fun (story, saved) -> story, saved |> List.map _.Page |> List.sortBy _.Number)
+    )
+
+/// `setpieces story <run>`: what became of each story's set piece, and `shut-pages.md` in the run's folder, the pages a
+/// reader needs for mark P4. No model.
+let story (run: string) =
+    match storiesOf run with
+    | Error error ->
+        eprintfn "%s" error
+        2
+    | Ok stories ->
+        let fates = stories |> List.map (fun (story, pages) -> story, SetPieceStories.fate pages)
+
+        for story, fate in fates do
+            let won =
+                match fate.Won with
+                | Some(page, way) -> $"{way} on {page}"
+                | None -> "shut"
+
+            printfn
+                "%-24s drafted %b, faced on %A, parts met %d, alarms %d, woke %A, hints %d, %s"
+                story
+                fate.Drafted
+                fate.FacedOn
+                fate.PartsMet
+                fate.Alarms
+                fate.Woke
+                fate.Hints
+                won
+
+        let faced = fates |> List.filter (fun (_, fate) -> not fate.FacedOn.IsEmpty)
+        let ended = faced |> List.filter (fun (_, fate) -> fate.Won.IsSome)
+        printfn "drafted %d of %d" (fates |> List.filter (fun (_, fate) -> fate.Drafted) |> List.length) fates.Length
+
+        printfn
+            "faced %d of %d; of those, the way opened or was left behind in %d"
+            faced.Length
+            fates.Length
+            ended.Length
+
+        match fates |> List.collect (fun (_, fate) -> fate.Seconds) with
+        | [] -> ()
+        | seconds ->
+            printfn
+                "questions on a page of two actions: p50 %.2f s, p95 %.2f s over %d pages"
+                (Stats.median seconds)
+                (Stats.percentile 0.95 seconds)
+                seconds.Length
+
+        let sheet =
+            [ for story, fate in fates do
+                  for page in fate.Shut do
+                      $"## {story} page {page.Number}\n\n> {page.Input}\n\n{page.Narration}\n" ]
+
+        let file = Path.Combine(RunsRoot.resolve Context.repoRoot run, "shut-pages.md")
+        File.WriteAllText(file, String.concat "\n" sheet)
+        printfn "%d pages with the way shut: %s" sheet.Length file
+        0
+
+/// The drafted obstacle as a reader sees it: what the players may read first, then the DM's notes.
+let private sheetOf (story: string) (beats: Beat list) =
+    match beats |> List.tryPick _.SetPiece with
+    | None -> $"## {story}\n\nNo obstacle was kept.\n"
+    | Some piece ->
+        String.concat
+            "\n"
+            [ yield $"## {story}\n\n**What the party sees:** {piece.Situation}\n\n**Clues at the place:**"
+              yield! piece.Parts |> List.collect (fun part -> part.Hint.Clues |> List.map (fun clue -> $"- {clue}"))
+              yield "\n**The DM's notes:**"
+
+              for part in piece.Parts do
+                  yield $"- To be true: {part.Effect}. {part.Note} (Lesson: {part.Hint.Lesson})"
+
+              yield $"- Together, by two people: {not piece.Teams.IsEmpty}"
+              yield! piece.Alarm |> List.mapi (fun index step -> $"- Alarm {index + 1}: {step}")
+              yield "" ]
+
+/// `setpieces draft <run>[,<run>...]`: the drafting call on the first act of the runs' first `take` stories that have a
+/// place for an obstacle, once each, as play makes it (marks D1 and L2; `drafts.md` for the readers of D2 to D4).
+let draft (runs: string) (take: int) (label: string) =
+    task {
+        let read =
+            runs.Split ','
+            |> Array.toList
+            |> List.traverseResultM (fun run ->
+                storiesOf run |> Result.map (List.map (fun (story, pages) -> $"{run} {story}", pages)))
+            |> Result.map List.concat
+
+        match read with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok stories ->
+            let ready =
+                stories
+                |> List.choose (fun (story, pages) ->
+                    SetPieceStories.beforeDraft pages
+                    |> Option.filter (fun (_, arc, beats) -> not (SetPieces.sites arc.Cast beats).IsEmpty)
+                    |> Option.map (fun start -> story, start))
+                |> List.truncate take
+
+            use http = Cassette.httpClient Cassette.Live
+            let engine = Shared.create http Llm.defaults
+            let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
+            Directory.CreateDirectory folder |> ignore
+            let! mode = ModelGuard.detect "before the run"
+
+            let! drafts =
+                ready
+                |> TaskSeq.ofList
+                |> TaskSeq.mapAsync (fun (story, (world, arc, beats)) ->
+                    task {
+                        do! ModelGuard.ensure (ModelGuard.live mode) $"before {story}"
+                        let clock = System.Diagnostics.Stopwatch.StartNew()
+
+                        let writer =
+                            { ArcStep.writer engine with
+                                Noted = printfn "%s: %s" story }
+
+                        let! drafted, _ = ArcStep.withObstacle writer world [] 0 arc beats CancellationToken.None
+                        let seconds = clock.Elapsed.TotalSeconds
+                        let kept = drafted |> List.exists _.SetPiece.IsSome
+
+                        Jsonl.append
+                            (Path.Combine(folder, "drafts.jsonl"))
+                            {| Story = story
+                               Kept = kept
+                               Seconds = seconds
+                               SetPiece = drafted |> List.tryPick _.SetPiece |}
+
+                        File.AppendAllText(Path.Combine(folder, "drafts.md"), sheetOf story drafted + "\n")
+                        return kept, seconds
+                    })
+                |> TaskSeq.toListAsync
+
+            let seconds = drafts |> List.map snd
+            printfn "kept %d of %d" (drafts |> List.filter fst |> List.length) drafts.Length
+
+            if not seconds.IsEmpty then
+                printfn "seconds: p50 %.1f, longest %.1f" (Stats.median seconds) (List.max seconds)
+
+            printfn "written: %s (mode %s)" folder (ModelGuard.modeName mode)
             return 0
     }

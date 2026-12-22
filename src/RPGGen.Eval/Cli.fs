@@ -125,6 +125,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "dev" | "blind" as set, false ->
             Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
+    // Set pieces in play (#275): the drafting call on a saved run's arcs, and what became of each in a run (no model).
+    | [ "setpieces"; "draft" ], [ run ] ->
+        let label = text "--label" |> Option.defaultValue "setpieces-draft"
+        Ok(fun () -> Context.wait (SetPiecesCommand.draft run (count "--take" 24) label))
+    | [ "setpieces"; "story" ], [ run ] -> Ok(fun () -> SetPiecesCommand.story run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"

@@ -412,9 +412,7 @@ module StoryArc =
                 beatsOf act.Number arc
                 |> List.tryFind (fun beat ->
                     waiting beat
-                    && beat.SetPiece
-                       |> Option.bind _.Won
-                       |> Option.exists (fun (_, way) -> way <> Puzzle.LeftBehind)
+                    && beat.SetPiece |> Option.bind _.Won |> Option.exists (fun (_, way) -> way <> Puzzle.LeftBehind)
                     && standsAt world arc beat))
 
         match world.Arc, aim world with

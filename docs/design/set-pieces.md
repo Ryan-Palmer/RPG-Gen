@@ -296,7 +296,8 @@ The reviser may only add routes to a beat with an obstacle: the words of the obs
 
 ### Marks (written before the code and before any run)
 
-**D. The drafts:** the call on 24 saved act 1 arcs, once each. A reader who has not seen these rules reads the kept ones.
+**D. The drafts:** the call on 24 saved act 1 arcs, once each. They are the first 24 with a place for one, from `20261222-101011-249-m-dev-new`
+and then `20261222-075336-249-m-dev-head` (`setpieces draft`). A reader who has not seen these rules reads the kept ones.
 
 | # | Mark |
 |---|---|

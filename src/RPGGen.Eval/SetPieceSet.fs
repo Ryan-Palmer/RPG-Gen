@@ -56,6 +56,14 @@ let world (piece: string) =
     | "choir" -> opened Samples.drownedBell |> SetPieceFixtures.atChoir
     | other -> failwith $"unknown set piece '{other}'"
 
+/// Page 0 of a story that starts at the drowned chapel (#275, `evals/scenarios/setpieces`), with no model call.
+let openingPage (opening: Setup.OpeningSpec) : Result<Page, string> =
+    Setup.opening opening
+    |> Result.mapError (String.concat "; ")
+    |> Result.map (fun events ->
+        let there = SetPieceFixtures.choirEvents (Evolve.fold Evolve.empty events)
+        Fixtures.viewPage 0 (events @ there) SetPieceFixtures.choir.Situation [])
+
 let private keyOf (part: Part) =
     let (PartKey key) = part.Key
     key

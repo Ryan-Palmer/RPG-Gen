@@ -159,6 +159,16 @@ it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --r
 the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
 section 10.
 
+Set pieces in play (#275; marks in its section 12):
+
+- `RPGGen.Eval run setpieces --seeds 3 --label <name>`: five scripts of 5 to 7 lines (`evals/scenarios/setpieces/`) that start at the choir, with no
+  opening call. Their author had seen the choir and not the questions. `plain`, `crafty` and `wandering` should open the way, `bluff` should not,
+  and `blunder` should wake the guard.
+- `RPGGen.Eval setpieces story <run>` (no model; any story run): what became of each story's set piece, the questions' seconds, and
+  `shut-pages.md`, the pages a reader needs for mark P4.
+- `RPGGen.Eval setpieces draft <run>[,<run>...] [--take 24] --label <name>`: the drafting call on saved first acts, once each; `drafts.md` is the
+  readers' sheet.
+
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or

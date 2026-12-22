@@ -640,6 +640,17 @@ let private waitingTests =
               Expect.equal (StoryArc.drift (back @ [ page 11 [] ])) 3 "page 11"
           }
 
+          test "a set piece is not faced while a side quest is in play (#275)" {
+              let there = RPGGen.Eval.SetPieceFixtures.atChoir world
+              Expect.isSome (StoryArc.facing there) "faced"
+
+              let during =
+                  { there with
+                      Sides = (worldOf (story false withHandIn)).Sides }
+
+              Expect.isNone (StoryArc.facing during) "not while a job is in play"
+          }
+
           test "no revision for drift while a side quest is in play" {
               let idle last = page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ]) :: quiet 1 last
 

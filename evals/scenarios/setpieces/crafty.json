@@ -1,0 +1,28 @@
+{
+  "opening": "bell",
+  "setPiece": true,
+  "setup": [
+    {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Mace","Description":"","Category":"Weapon","SrdKey":"mace","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
+  ],
+  "script": [
+    "Ysolde empties a waterskin, slits it into a little hood, pins it over the alcove, and lights the wick beneath with her tinderbox.",
+    "Ysolde climbs onto Fenn's shoulders and cracks the high bell with her mace, while Fenn kicks his iron-shod heel hard into the low bell.",
+    "Fenn ties his dagger to the rope and whirls it up into the high bell as Ysolde clubs the low bell with the unlit torch's heavy end.",
+    "Fenn leans his back over the saint like a living porch, taking the drips himself, while Ysolde sets a burning taper from her tinderbox to the wick.",
+    "Ysolde hammers the low bell with her tinderbox and, in the same moment, Fenn slings his boot with all his strength into the high bell.",
+    "Fenn boosts Ysolde up so she can ring the high bell with her sword hilt, and he drives the pommel of his mace into the low bell.",
+    "Ysolde stretches Fenn's bedroll from the rope above the lamp as an awning, and Fenn carries a flame from the torch to the wick."
+  ]
+}

@@ -5,6 +5,7 @@ module RPGGen.Eval.Tests.SetPieceSetTests
 open Expecto
 open RPGGen.Core
 open RPGGen.Core.Puzzle
+open RPGGen.Engine
 open RPGGen.Eval
 
 let private load name =
@@ -49,6 +50,47 @@ let tests =
               for set, piece in [ dev.Value, "knights"; blind.Value, "choir" ] do
                   Expect.isEmpty (SetPieceSet.problems set) piece
                   Expect.equal set.Piece piece "its set piece"
+          }
+
+          test
+              "the played scenarios start at the choir with their gear, and a story's fate is read from its pages (#275)" {
+              let folder = System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "setpieces")
+              let scenarios = Runner.loadScenarios folder
+              Expect.equal (scenarios |> List.map _.Name) [ "bluff"; "blunder"; "crafty"; "plain"; "wandering" ] "five"
+
+              let starts =
+                  scenarios
+                  |> List.map (fun scenario ->
+                      Expect.isTrue scenario.SetPiece scenario.Name
+
+                      Expect.wantOk
+                          (SetPieceSet.openingPage Samples.openings[scenario.Opening]
+                           |> Result.bind (Runner.withSetup scenario.Setup))
+                          scenario.Name)
+
+              let start = starts.Head
+              Expect.isSome (StoryArc.facing (Evolve.ofPages [ start ])) "the party faces it from the first turn"
+
+              let turn number events =
+                  { start with
+                      Number = number
+                      Events = events
+                      Timings = Map [ "partcheck", 1.0; "trycheck", 0.5 ] }
+
+              let part key who = PartMet(BeatKey "a1", PartKey key, CharacterId who, 2)
+
+              let fate =
+                  SetPieceStories.fate
+                      [ start
+                        turn 1 [ AlarmRaised(BeatKey "a1", 1) ]
+                        turn 2 [ part "lamp" "fenn" ]
+                        turn 3 [ part "high" "fenn"; part "low" "ysolde"; SetPieceWon(BeatKey "a1", Solved, 3) ]
+                        turn 4 [] ]
+
+              Expect.equal fate.FacedOn [ 1; 2; 3 ] "until it opened"
+              Expect.equal (fate.PartsMet, fate.Alarms, fate.Won) (3, 1, Some(3, Solved)) "what happened"
+              Expect.equal (fate.Shut |> List.map _.Number) [ 1; 2 ] "the pages to read for P4"
+              Expect.isNone fate.Woke "nobody woke"
           }
 
           test "a judge that answers by the labels passes every mark, on both" {

@@ -362,7 +362,8 @@ let noteLines (world: World) =
                 |> Option.filter StoryArc.shut
                 |> Option.bind (fun beat ->
                     match beat.SetPiece, StoryArc.obstaclePlace arc beat with
-                    | Some piece, Some place -> Some(place.Key, $" What bars the way there, in plain sight: {piece.Situation}")
+                    | Some piece, Some place ->
+                        Some(place.Key, $" What bars the way there, in plain sight: {piece.Situation}")
                     | _ -> None)
 
             let bars (entry: CastEntry) =

@@ -112,14 +112,9 @@ let private entry key kind name entity : CastEntry =
       Safe = false
       MayJoin = false }
 
-/// The world with the party standing at a set piece: its place joined to where they were, its guards there (calm), and
-/// an arc of one act whose only waiting beat is the set piece.
-let private at
-    (placeName: string)
-    (guards: (string * string) list)
-    (piece: SetPiece)
-    (world: World)
-    =
+/// The events that bring the party of `world` to a set piece: its place joined to where they were, its guards there
+/// (calm), and an arc of one act whose only waiting beat is the set piece.
+let private events (placeName: string) (guards: (string * string) list) (piece: SetPiece) (world: World) : Event list =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
@@ -149,9 +144,9 @@ let private at
               Place = Place "here"
               Carrying = [] }
 
-    let built =
+    let built, made =
         match Decide.applyOps context world (place :: List.map guard guards) with
-        | built, _, [] -> built
+        | built, made, [] -> built, made
         | _, _, rejected -> failwithf "set piece fixture: %A" rejected
 
     let idOf name = (built.Characters.Values |> Seq.find (fun who -> who.Name = name)).Id
@@ -197,21 +192,20 @@ let private at
           Cast = cast
           Closed = None }
 
-    Evolve.fold built [ ArcDrafted arc ]
+    made @ [ ArcDrafted arc ]
 
 /// The knights' hall, for any party.
-let atKnights (world: World) =
-    at
+let private knightsEvents =
+    events
         "Hall of the Still Knights"
         [ "Left Knight", "a suit of old plate armour that turns its helm to watch"
           "Right Knight", "a suit of old plate armour that turns its helm to watch" ]
         knights
-        world
+
+let atKnights (world: World) = Evolve.fold world (knightsEvents world)
 
 /// The drowned chapel, for any party.
-let atChoir (world: World) =
-    at
-        "The Drowned Choir"
-        [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ]
-        choir
-        world
+let choirEvents =
+    events "The Drowned Choir" [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ] choir
+
+let atChoir (world: World) = Evolve.fold world (choirEvents world)

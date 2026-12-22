@@ -586,8 +586,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let! reached =
                 match shown.Arc, StoryArc.nextTurn shown with
-                | Some arc, _ when solved.IsSome ->
-                    Task.FromResult(StoryArc.reached arc last.Number solved.Value)
+                | Some arc, _ when solved.IsSome -> Task.FromResult(StoryArc.reached arc last.Number solved.Value)
                 | Some arc, Some beat when turnPage last ->
                     task {
                         let! happened =

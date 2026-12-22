@@ -236,6 +236,17 @@ let private problemTests =
               refused "a short alarm" { knights with Alarm = [ "they wake" ] }
               refused "no parts" { knights with Parts = [] }
 
+              // Two teams of different members over one part can lock: who met it may be the only one left for the other.
+              let apart keys = DifferentMembers(List.map PartKey keys)
+
+              Expect.equal
+                  (SetPieces.problems
+                      3
+                      { knights with
+                          Teams = [ apart [ "riddle"; "left" ]; apart [ "left"; "right" ] ] })
+                  [ "a part is in two teams of different members" ]
+                  "overlapping teams"
+
               refused
                   "an unknown part"
                   { knights with
@@ -458,12 +469,250 @@ let private storyTests =
                   "one fled, one yielded"
           }
 
+          test "guards who are not there: nobody wakes, the last step waits, and the way is not forced" {
+              let pages, _ = play false (List.replicate 3 [ tried mira ])
+              let away who = CharacterMoved(who, LocationId "cliff-foot")
+              let empty = Evolve.fold (Evolve.ofPages pages) (List.map away guards)
+              let settled, events, fight = (SetPieces.play empty 4 [ tried bram ]).Value
+              Expect.isFalse (settled.Raised || settled.Woke) "the last step waits"
+              Expect.isEmpty events "nothing happens"
+              Expect.isEmpty fight "no fight"
+              Expect.isEmpty (SetPieces.forced empty 4) "and the way is no more open"
+
+              let one = Evolve.fold (Evolve.ofPages pages) [ away guards.Head ]
+              let _, _, fight = (SetPieces.play one 4 [ tried bram ]).Value
+
+              Expect.equal
+                  fight
+                  [ StartFight([ guards[1] ], false, "The knights wake and attack.") ]
+                  "only who is there"
+          }
+
+          test "a guard killed elsewhere does not lose the beat: guards are never among its needs" {
+              let dead = Evolve.fold hall [ LifeChanged(guards.Head, Dead) ]
+              Expect.isSome (StoryArc.facing dead) "still faced"
+              Expect.isEmpty (StoryArc.lost dead) "not lost"
+          }
+
+          test "a guard whose place in the cast is not filled yet does not open the way" {
+              let arc = hall.Arc.Value
+
+              let unmade =
+                  { hall with
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      |> List.map (fun entry ->
+                                          if entry.Kind = CastPerson then { entry with Bound = None } else entry) } }
+
+              Expect.isEmpty (SetPieces.forced unmade 1) "not open"
+          }
+
+          test "a met part and an opened way are the story moving" {
+              let drift event =
+                  let start =
+                      { opened with
+                          Events = opened.Events @ [ PlaceJudged(hall.PartyLocation, false) ] }
+
+                  StoryArc.drift
+                      [ start
+                        { blank with Number = 1 }
+                        { blank with
+                            Number = 2
+                            Events = [ event ] } ]
+
+              Expect.equal (drift (PartMet(BeatKey "a1", left, mira, 2))) 0 "a part"
+              Expect.equal (drift (SetPieceWon(BeatKey "a1", Solved, 2))) 0 "the way"
+              Expect.equal (drift (AlarmRaised(BeatKey "a1", 2))) 2 "an alarm is not"
+          }
+
+          test "until the way opens the beat is not the next turn; once it does, it is, while the party is there" {
+              let next events = StoryArc.nextTurn (Evolve.fold hall events) |> Option.map _.Key
+              let opened = BeatOpened(BeatKey "a1", 1)
+              Expect.isNone (next [ opened ]) "shut"
+              Expect.equal (next [ SetPieceWon(BeatKey "a1", Forced, 2) ]) (Some(BeatKey "a1")) "forced"
+              let away = PartyMoved(LocationId "cliff-foot", hall.Party)
+              Expect.isNone (next [ SetPieceWon(BeatKey "a1", Forced, 2); away ]) "and the party left"
+          }
+
+          test "a pushed set piece: the story leads there, and goes round it after driftAfter pages elsewhere" {
+              let away = PartyMoved(LocationId "cliff-foot", hall.Party)
+
+              let start =
+                  { opened with
+                      Events = opened.Events @ [ away; PlaceJudged(LocationId "cliff-foot", false) ]
+                      Arced = Some [ BeatOpened(BeatKey "a1", 0); BeatPushed(BeatKey "a1", 0) ] }
+
+              let story turns = start :: [ for number in 1..turns -> { blank with Number = number } ]
+
+              let led =
+                  StoryArc.leadTo (Evolve.ofPages (story 1)) |> Option.map (fun (beat, place) -> beat.Key, place.Key)
+
+              Expect.equal led (Some(BeatKey "a1", CastKey "s1")) "to its place"
+              Expect.isNone (StoryArc.leftBehind (story (StoryArc.driftAfter - 1))) "not yet"
+
+              Expect.equal
+                  (StoryArc.leftBehind (story StoryArc.driftAfter) |> Option.map _.Key)
+                  (Some(BeatKey "a1"))
+                  "left behind"
+
+              let there = Evolve.fold hall [ BeatPushed(BeatKey "a1", 0) ]
+              Expect.isNone (StoryArc.leadTo there) "nobody is led to where they stand"
+          }
+
           test "a death lapses the different-members rule in play" {
               let widowed = Evolve.fold hall [ LifeChanged(bram, Dead) ]
               let settled, _, _ = (SetPieces.play widowed 2 [ meets mira [ left; right ] ]).Value
               Expect.equal settled.Met.Length 2 "Mira may fool both"
           } ]
 
+// ---------- The writer's draft (section 12) ----------
+
+let private place key name bound : CastEntry =
+    { Key = CastKey key
+      Kind = CastPlace
+      Name = name
+      Role = "a place"
+      Wants = None
+      Bound = bound
+      Safe = false
+      MayJoin = false }
+
+let private cast =
+    [ place "k1" "Cliff Foot" (Some(Location(LocationId "cliff-foot"), 0))
+      place "k2" "Salt Mill" None ]
+
+let private beatAt key turn needs : Beat =
+    { hall.Arc.Value.Beats.Head with
+        Key = BeatKey key
+        Turn = turn
+        Needs = needs |> List.map CastKey
+        SetPiece = None }
+
+let private beats =
+    [ beatAt "a1" true [ "k2" ]
+      beatAt "a2" false [ "k2" ]
+      beatAt "a3" false [ "k1" ]
+      beatAt "a4" false [] ]
+
+let private draftPart effect : ArcDraft.ObstaclePart =
+    { MetBy = ArcDraft.MetBy.Deed
+      Effect = $"{effect}."
+      Note = $"how {effect} works"
+      Lesson = $"the lesson of {effect}"
+      Clues = [ "one clue"; "another clue" ] }
+
+let private draft: ArcDraft.Obstacle =
+    { Beat = "a2"
+      Situation = "Two millstones turn by themselves before the door."
+      Parts = [ draftPart "the left stone is still"; draftPart "the right stone is still" ]
+      Teamwork = ArcDraft.Teamwork.AtOnce
+      Alarm = [ "The stones turn faster."; "Salt dust fills the room."; "The keeper attacks." ]
+      Guards =
+        [ { Name = "Salt Keeper"
+            Who = "a man grey with salt" } ]
+      GuardBlock = (SetPieces.guardBlocks Fixture.world).Head }
+
+let private made draft = SetPieces.ofDraft Fixture.world 0 cast beats draft
+
+let private draftTests =
+    testList
+        "drafts"
+        [ test "an obstacle stands only at a node beat with one place, one the party has not come to" {
+              Expect.equal (SetPieces.sites cast beats |> List.map _.Key) [ BeatKey "a2" ] "only a2"
+          }
+
+          test "a good draft becomes its beat's set piece, with its guards in the cast and never in the needs" {
+              let after, guards = Expect.wantOk (made draft) "kept"
+              let beat = after |> List.find (fun beat -> beat.Key = BeatKey "a2")
+              let piece = beat.SetPiece.Value
+              Expect.equal beat.Needs [ CastKey "k2" ] "the needs stand"
+              Expect.equal (guards |> List.map _.Name) [ "Salt Keeper" ] "the guard"
+              Expect.equal piece.Guards (guards |> List.map _.Key) "guards it"
+              Expect.equal piece.Parts.Head.Effect "the left stone is still" "no full stop: it is read in a question"
+              let keys = [ PartKey "p1"; PartKey "p2" ]
+              Expect.equal piece.Teams [ SamePage keys; DifferentMembers keys ] "together, by two"
+              Expect.isEmpty (SetPieces.problems 2 piece) "sound"
+              Expect.equal (after |> List.filter _.SetPiece.IsSome |> List.length) 1 "one"
+
+              let apart, _ =
+                  Expect.wantOk
+                      (made
+                          { draft with
+                              Teamwork = ArcDraft.Teamwork.Apart })
+                      "kept"
+
+              Expect.isEmpty (apart |> List.pick _.SetPiece).Teams "apart: no team"
+          }
+
+          test "a faulty draft is refused with a line for the retry" {
+              let refused (what: string) (words: string) draft =
+                  let problems = Expect.wantError (made draft) what
+                  Expect.isTrue (problems |> List.exists _.Contains(words)) $"{what}: %A{problems}"
+
+              refused "another beat" "no obstacle can stand at a3" { draft with Beat = "a3" }
+
+              refused
+                  "one part"
+                  "it needs 2"
+                  { draft with
+                      Parts = [ draft.Parts.Head ] }
+
+              refused
+                  "a password"
+                  "met by giving an answer"
+                  { draft with
+                      Parts =
+                          [ { draft.Parts.Head with
+                                MetBy = ArcDraft.MetBy.Answer }
+                            draft.Parts[1] ] }
+
+              refused "nobody on guard" "nobody guards it" { draft with Guards = [] }
+
+              refused
+                  "somebody elsewhere"
+                  "a new name"
+                  { draft with
+                      Guards = [ { Name = "Old Tam"; Who = "him" } ] }
+
+              refused
+                  "a party member"
+                  "a new name"
+                  { draft with
+                      Guards = [ { Name = "Mira"; Who = "her" } ] }
+
+              refused "no such creature" "no stat block" { draft with GuardBlock = "nope" }
+              refused "too strong" "too strong" { draft with GuardBlock = "ogre" }
+              refused "a short alarm" "its alarm" { draft with Alarm = draft.Alarm.Tail }
+              refused "no situation" "the situation is empty" { draft with Situation = " " }
+
+              refused
+                  "a long one"
+                  "longer than"
+                  { draft with
+                      Situation = String.replicate 500 "a" }
+          }
+
+          test "the reviser may add routes to a beat with an obstacle and change nothing else of it" {
+              let after, guards = Expect.wantOk (made draft) "kept"
+
+              let world =
+                  Evolve.fold
+                      Fixture.world
+                      [ ArcDrafted
+                            { hall.Arc.Value with
+                                Beats = after
+                                Cast = cast @ guards } ]
+
+              let refusal edit = StoryArc.refusal world (Drift 1) edit
+              let a2 = BeatKey "a2"
+              Expect.isSome (refusal (RewordBeat(a2, "Something else."))) "its words"
+              Expect.isSome (refusal (MakeTurn a2)) "its turn"
+              Expect.isNone (refusal (AddRoute(a2, { Text = "a rumour"; Via = None }))) "a route"
+          } ]
+
 [<Tests>]
 let tests =
-    testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests; storyTests ]
+    testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests; storyTests; draftTests ]

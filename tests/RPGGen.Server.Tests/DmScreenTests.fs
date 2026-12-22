@@ -439,6 +439,11 @@ let spoilers =
                           let last = Fixture.story.Pages.Length - 1
                           Expect.isOk (Store.appendNotebook stories "spoilers" last notebook) "a notebook"
 
+                          for stage in [ "partcheck"; "trycheck" ] do
+                              Expect.isTrue
+                                  (DmScreen.spoilerStages.Contains stage)
+                                  $"{stage} holds the DM's notes (#275)"
+
                           for stage in DmScreen.spoilerStages do
                               let plotted =
                                   { line last "run" stage 5 with

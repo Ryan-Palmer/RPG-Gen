@@ -565,7 +565,9 @@ let turn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play obstacle.Fight
+        let closing, ambushRolls =
+            closeStage header number before resolved resolverStep mechanics play obstacle.Fight
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds

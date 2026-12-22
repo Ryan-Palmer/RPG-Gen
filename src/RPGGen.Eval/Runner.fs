@@ -41,6 +41,8 @@ type Scenario =
         /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
         /// Missing = none, so the dev and heldout scenarios are unchanged.
         Setup: Op list
+        /// "setPiece": true: the story starts at the drowned chapel (#275, `SetPieceSet.openingPage`), with no opening call.
+        SetPiece: bool
         /// "script" (a list of inputs), or "persona" and "turns" for the player-bot.
         Player: Player
     }
@@ -73,6 +75,10 @@ let loadScenarios (folder: string) =
         { Name = Path.GetFileNameWithoutExtension file
           Opening = root.GetProperty("opening").GetString() |> string
           Setup = setup
+          SetPiece =
+            (match root with
+             | Prop "setPiece" chosen -> chosen.GetBoolean()
+             | _ -> false)
           Player = player })
     |> Array.toList
 
@@ -333,7 +339,12 @@ let playOne
 
         let opened () =
             task {
-                let! page = underPage 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
+                let! page =
+                    if scenario.SetPiece then
+                        Threading.Tasks.Task.FromResult(SetPieceSet.openingPage opening)
+                    else
+                        underPage 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
+
                 return page |> Result.bind (withSetup scenario.Setup)
             }
 

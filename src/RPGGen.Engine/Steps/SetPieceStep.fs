@@ -29,7 +29,8 @@ let nothing =
 type Ask = string -> string -> string -> CancellationToken -> Task<Map<string, float> option * Llm.CallRecord>
 
 /// The page's facts for the Resolver. It is never told a part that is still open: that is for the party to find.
-let note (beat: Beat) (piece: SetPiece) (settled: SetPieces.Settled) =
+let note (guards: string list) (beat: Beat) (piece: SetPiece) (settled: SetPieces.Settled) =
+    let names = String.concat ", " guards
     let effect key = piece.Parts |> List.find (fun part -> part.Key = key) |> _.Effect
     let met = settled.Met |> List.map (fst >> effect)
     let holding = piece.Parts |> List.filter _.Met.IsSome |> List.map _.Effect
@@ -37,7 +38,11 @@ let note (beat: Beat) (piece: SetPiece) (settled: SetPieces.Settled) =
     String.concat
         "\n"
         [ yield "\n"
-          yield $"AN OBSTACLE BARS THE WAY HERE. The game has judged what the action does to it, and these are facts: {piece.Situation}"
+          yield
+              $"AN OBSTACLE BARS THE WAY HERE. The game has judged what the action does to it, and these are facts: {piece.Situation}"
+
+          if not guards.IsEmpty then
+              yield $"- Its guards here (use these exact names): {names}."
 
           for effect in holding do
               yield $"- Already so, and it stays so: {effect}."
@@ -83,8 +88,7 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
         match StoryArc.facing world with
         | None -> return nothing
         | Some(beat, piece) ->
-            let attempts =
-                if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
+            let attempts = if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
 
             let! judged =
                 attempts
@@ -134,7 +138,7 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                 return
                     { Events = events
                       Fight = fight
-                      Note = note beat piece settled
+                      Note = note (SetPieces.present world piece |> List.map _.Name) beat piece settled
                       Calls = List.collect snd judged }
     }
 

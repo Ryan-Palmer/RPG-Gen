@@ -97,6 +97,10 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun beats _ prompt _ ->
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
+          Obstacle =
+            fun _ _ prompt _ ->
+                asked.Enqueue("obstacle", prompt)
+                Task.FromResult(Error "no obstacle here")
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -139,7 +143,7 @@ let private openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
-let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
     { Odds =
         fun agent _ question _ ->
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
@@ -159,8 +163,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Arc = Some fake.Writer
       Looks = None }
 
-let private step (calls: PlotStep.Plotter) (pages: Page list) =
-    run (PlotStep.plotStep calls pages CancellationToken.None)
+let step (calls: PlotStep.Plotter) (pages: Page list) = run (PlotStep.plotStep calls pages CancellationToken.None)
 
 /// The pages with the step's results on the last one, as the store merges them.
 let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
