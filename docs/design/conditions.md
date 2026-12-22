@@ -110,3 +110,53 @@ since the story would differ once a condition ends): PC conditions with no expir
 condition-pages to 32.
 
 GPU A/B commands are in docs/PROGRESS.md under "Next step".
+
+## 8. Poisoned and Frightened that never seem to end (#277)
+
+Written 22 Dec, before any rule was scored. In the soak (25 long stories) 65% of turn pages end with a hero Poisoned
+or Frightened, against 32% over all saved eval stories (`spikes/soak-32/`, #32). Two parts of today's rule can cause
+it: the first length the model gives (often 10 minutes or 1 hour, with pages of 2 to 5 minutes), and §2's "a re-add
+keeps the later end", which lets a hero who already has the condition get a new, later end.
+
+### What the SRD 5.2.1 says
+
+| | Effect | How it ends |
+|---|---|---|
+| Any condition | "A condition doesn't stack with itself; a recipient either has a condition or doesn't." | "various rules define how to end a condition": each source gives its own end |
+| Poisoned | Disadvantage on attack rolls and ability checks | The source's time: often 1 hour, from a turn to 24 hours. Some let the target repeat the save. Lay on Hands, Lesser Restoration and Protection from Poison end it |
+| Frightened | The same, "while the source of fear is within line of sight" | Nearly always 1 minute, with a save at the end of each turn ("Typically, a Frightened creature repeats the saving throw") |
+| Short Rest, Long Rest | - | Neither list of benefits ends a condition, except that a Long Rest lowers Exhaustion by 1. They end short ones only because an hour or eight hours pass |
+
+So the SRD does not say that a second dose leaves the first end alone: it only says the condition does not stack.
+"No later end" would be a house rule. Code already lets a rest's time pass (`Rest.rest` calls `advanceTime`).
+Code also gives Frightened its Disadvantage with the source out of sight, which the SRD does not; noted, not changed.
+
+### Rules to replay
+
+- **Today:** a re-add keeps the later end.
+- **A, no later end:** outside a fight, a condition the character already has with an end keeps that end. One with no
+  end still gets one. In a fight nothing changes.
+- **B, rest:** a short or long rest also ends Poisoned and Frightened.
+- **C, shorter spans** (for information: §6.2 makes the length Ryan's call): A, and Frightened given outside a fight
+  lasts at most 1 minute. **D:** C, and Poisoned lasts at most 10 minutes.
+
+The replay (`spikes/conditions-277/replay.fsx`) reads the saved pages, their accepted ops and their clocks. **It cannot
+show how a story would have gone on.** With the condition over, the dice, the words and the model's next ops would
+all differ. Fight pages stay as played.
+
+### Marks (fixed before scoring; on the 25 soak stories)
+
+0. **The replay is sound:** under today's rule it gives the same answer as the saved world (a hero Poisoned or
+   Frightened at the page's end, or not) on at least 99% of turn pages. If not, no other number counts.
+1. **Less stuck:** turn pages that end with a hero Poisoned or Frightened fall from 65% to 50% or less.
+2. **Fewer bad rolls:** the heroes' checks made while Poisoned or Frightened fall by a quarter or more.
+3. **A real poison still bites:** of the Poisoned given to a hero who does not have it, on a page with a word of poison,
+   as many as today are still on at the next page, and none ends before its own time.
+4. **Fights are untouched:** no fight page differs because of a condition given in a fight.
+
+Reported, no mark: the pages owed to the first length and those owed to later ends; re-adds with a word of poison or
+fear on the page whose later end A drops (its cost); conditions with a rest inside them; failed checks that would
+have passed on the first die; conditions given with no cause on the page (a separate problem, only counted here); and
+the same over all runs since 11 Dec, when §2's rule was in.
+
+A is built if marks 0 to 4 pass. If mark 1 or 2 fails, the choice goes back to Ryan with the numbers.
