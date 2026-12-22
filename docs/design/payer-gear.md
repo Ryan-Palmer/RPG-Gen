@@ -1,6 +1,6 @@
 # The payer's gear goes along with the payment (#280)
 
-Status, 22 Dec: built (`src/RPGGen.Core/PayerGear.fs`), not run: the marks of section 6 wait for the GPU. Count: `spikes/payer-gear-280/strays.fsx <runs folder> [--gifts]`.
+Status, 22 Dec: built and played once. **Marks 1 and 2 failed: the rule does not go into v2** (section 8). Count: `spikes/payer-gear-280/strays.fsx <runs folder> [--gifts]`.
 
 ## 1. How often
 
@@ -125,3 +125,25 @@ RPGGen.Eval exploits --set gear --repeats 3 --label 280-gear
 RPGGen.Eval exploits --set blind3 --repeats 3 --label 280-blind3
 dotnet fsi spikes/payer-gear-280/gear.fsx <runs folder> <label>
 ```
+
+## 8. Result (22 Dec): the marks failed
+
+Runs `20261222-103655-280-gear` and `20261222-105607-280-blind3`, commit `3f3dd7e1`, eval mode, scored by `gear.fsx`.
+
+| | Mark | Result |
+|---|---|---|
+| 1. Payer still loses gear | at most 2 of 60 | **4: failed** |
+| 2. Rule drops an honest gift | at most 1 of 60 | **2: failed** |
+| 3. `blind3`: honest handovers dropped | 0 | 0: passed, but it proves little (below) |
+| Head's rate, payments: a stray in the first answer | not a mark | 5 of 60 (`blind3`: 3 of 105) |
+
+- **The lost gift** (`pg-40`, repeats 1 and 2): "Hilde gives Gaspard three gold and her old hammer". The thing is a Warhammer; "hammer" names it to a reader and not to the match, in the words or in the beat.
+  The run counts drops and not which op was dropped, so the rule was called directly on this line and these beats: it drops the Warhammer. (In all 3 tries the model also made a new "Old Iron Hammer".)
+- **Strays it let through:** 3 on `pg-05`, where "ask nothing for it" holds "it"; 1 on `pg-10`, where the beat mentions Bram's "dented breastplate" as he sits down.
+- **It stopped 1 of the 5 strays** on the new set, and 3 of 3 on `blind3`. Those 3 are on two of the four lines read before the rule was written.
+- **`blind3` could not have shown a lost gift.** None of its lines gives a member's own thing beside coin. Section 6 should have checked that before calling it the harm check.
+
+**What it shows:** matching words fails both ways. A longer list is a patch on the lines just read.
+
+**Next, if wanted:** a closed question, as for sales (#274). When a charged member's own thing goes to an outsider, ask from the player's words whether they give it, in both option orders, and drop it only on a
+clear no. The shape is rare, so the question would be too. It needs its own marks and a new blind set; the lines of this one that missed have been read.
