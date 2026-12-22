@@ -65,7 +65,8 @@ be confused with "Mira strikes again", and a wrong "same" would replace a clear 
 ## 3. How the game decides
 
 **Code cannot tell from what comes back today.** "We keep fighting" and "We attack!" both come back as attack orders with
-a foe and a weapon. The answer is never empty either (0 of the 127 fight pages that keep the raw answer). So the model must be asked. Two ways:
+a foe and a weapon. The answer is never empty either (0 of the 127 fight pages that keep the raw answer). So the model
+must be asked. Two ways:
 
 | | A field in the orders call | A closed question before it (**recommended**) |
 |---|---|---|
@@ -155,7 +156,7 @@ The new scripts and the runner's `Asked` count each land in a commit of their ow
 
 ## 7. The test
 
-**Lines**, in `evals/unclear/`. None comes from Ryan's stories.
+**Lines**, in `evals/unclear/`, scored by a small new `RPGGen.Eval unclear` command. None comes from Ryan's stories.
 - **Tuning set:** 30 lines (15 clear, 15 vague) by the builder, for the wording. The threshold stays at 0.9.
 - **Blind set:** 60 lines (36 clear, 24 vague) by a fresh agent that sees section 2's rule and the fight fixtures, but not
   the question or the tuning lines. The clear half includes lines for one hero, "again" lines, attacks that name no foe,
