@@ -63,3 +63,22 @@ borderline, at most head + 1; the five collections kept paid at least head less 
 **What this session has seen:** the frozen set's lines and their saved faults were read before the design. The marks show the fault is mended on those lines, not how often it is on new ones.
 
 The Resolver's prompt changes by one line on every page, so both cassettes are recorded again.
+
+## 4. Offline replay, before any run (22 Dec)
+
+`spikes/promise-pay-270/replay.fsx`, the kept answers of #264's three runs, amounts and items ignored:
+
+| Of 45 | New a8945f2 | Head a | Head b2 |
+|---|---|---|---|
+| Left open: scored then | 7 | 6 | 9 |
+| Left open: replayed | **0** | **1** | **2** |
+| A payment refused: replayed | 0 | 0 | 0 |
+| Paid twice: replayed | 1 | 1 | 3 |
+
+- **What stays open has no payment in the answer:** the reeve's purse handed over loose (twice) and loose coin beside two sales. Code cannot fill in a payment the model did not write. So mark 1
+  has little room: it holds only if the model writes the op at least as often as before.
+- **Not counted as open:** 2 to 4 pages a run where nobody was paid at all. The story had the promiser refuse, or the answer did nothing.
+- **Paid twice** is the older gap in `Promises.duplicates` (`exploit-hunter.md` section 36): a member's payout for a share also "buys" the promiser's purse. With shares inside `KeepPromise`, that
+  payout should not be written. It is not patched before a run shows that it is.
+
+**The tuning set** (`exploits --set promise`, `evals/exploits/promise-tune.json`): 12 lines, six from the seen blind set 2 and six written here, two of them honest part payments.

@@ -87,8 +87,9 @@ Op rules:
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
 - PromiseReward when someone here offers the party a reward now: Cp in copper, or an Item they hold (Cp 0), and a
   short Reason.
-- PayPromise when someone pays a promise listed in PROMISES: one op with the whole payment, Cp and the Items they
-  hand over, to the member who receives it. Never a ChangeGold or TransferItem beside it for the same reward.
+- KeepPromise when someone pays a promise listed in PROMISES: InFull true, or false if they pay only some of it now;
+  Shares: each member who ends up with a part of it, and how much in Cp. The code hands over the coin or the item, so
+  never a ChangeGold or TransferItem beside it for the same reward, nor one to divide it.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
   words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.
   Not for a question answered or an errand finished on this page.

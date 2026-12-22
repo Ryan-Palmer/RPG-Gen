@@ -151,7 +151,7 @@ let tests =
 
               Expect.stringContains
                   (errorsOf promised (PayPromise(owedId, miraId, 2500, [])) |> List.last)
-                  "no more"
+                  "20 gp is owed"
                   "says why"
 
               rejected (PayPromise(PromiseId "old-tam-2", miraId, 100, []))
@@ -261,7 +261,7 @@ let tests =
 
               Expect.stringContains
                   (rejected |> List.exactlyOne |> _.Errors |> List.last)
-                  "leave the PayPromise out"
+                  "leave the KeepPromise out"
                   "denied"
           }
 

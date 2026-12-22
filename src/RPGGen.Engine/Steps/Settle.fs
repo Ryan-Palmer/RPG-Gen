@@ -356,13 +356,22 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
                 calls @ placeCalls
     }
 
-/// The side questions on a Resolver answer, in order, once a price written twice beside paid care is dropped (`Care.once`,
+/// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
+/// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
-        let written = resolution.Ops
+        let written = Payments.fill world resolution.Ops
+
+        let parts =
+            resolution.Ops
+            |> List.filter (function
+                | KeepPromise(_, inFull, _) -> not inFull
+                | _ -> false)
+            |> List.length
+            |> markers "promisepart"
 
         let resolution =
             { resolution with
@@ -381,7 +390,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             afterMove,
             slipDropped,
             moveCheck,
-            repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
+            parts @ repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.

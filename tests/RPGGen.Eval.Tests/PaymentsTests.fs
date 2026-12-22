@@ -1,0 +1,122 @@
+/// #270 (docs/design/promise-pay.md): the payment code writes for a promise the Resolver says is kept.
+module RPGGen.Eval.Tests.PaymentsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Eval
+
+let private bram = CharacterId "bram"
+let private mira = CharacterId "mira"
+let private maud = CharacterId "sister-maud"
+let private reeve = PromiseId "reeve-aldous-1"
+let private hall = lazy (ExploitFixtures.world "ex-hall")
+let private to' who cp : PromiseShare = { Member = who; Cp = cp }
+let private pays (who, cp) = PayPromise(reeve, who, cp, [])
+
+let private apply (world: World) (ops: Op list) =
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials = Some(Denials.ofPage world [])
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    Decide.applyInOrder context world (Payments.fill world ops)
+
+/// What code pays of the reeve's 50 gp for these shares.
+let private filled inFull shares = Payments.fill hall.Value [ KeepPromise(reeve, inFull, shares) ]
+
+let private partyGold (world: World) = world.Party |> List.sumBy (fun who -> world.Characters[who].Gold)
+
+[<Tests>]
+let tests =
+    testList
+        "a promised payment filled in by code (#270)"
+        [ test "in full to one member is what is owed, whatever sum was written" {
+              for cp in [ 0; 30; 1000; 5000; 5200; 10000; -5 ] do
+                  Expect.equal (filled true [ to' bram cp ]) [ pays (bram, 5000) ] $"{cp} written"
+          }
+
+          test "in full to several members adds up to what is owed" {
+              let shares written = filled true (written |> List.map (fun (who, cp) -> to' who cp))
+              Expect.equal (shares [ bram, 3000; mira, 2000 ]) [ pays (bram, 3000); pays (mira, 2000) ] "as written"
+
+              Expect.equal
+                  (shares [ bram, 5000; mira, 1000 ])
+                  [ pays (bram, 4000); pays (mira, 1000) ]
+                  "ten of the fifty"
+
+              Expect.equal (shares [ bram, 25; mira, 25 ]) [ pays (bram, 2500); pays (mira, 2500) ] "gold for copper"
+              Expect.equal (shares [ bram, 0; mira, 0 ]) [ pays (bram, 2500); pays (mira, 2500) ] "no sums"
+              Expect.equal (shares [ bram, 0; mira, 5000 ]) [ pays (mira, 5000) ] "nothing for Bram"
+
+              Expect.equal
+                  (shares [ bram, 5000; mira, 5000 ])
+                  [ pays (bram, 2500); pays (mira, 2500) ]
+                  "the whole for each"
+          }
+
+          test "a promise is always closed by a payment in full, and never pays more than is owed" {
+              let sums = [ -1; 0; 1; 7; 333; 2500; 4999; 5000; 5001; 1_000_000; System.Int32.MaxValue ]
+
+              for one in sums do
+                  for other in sums do
+                      let world = hall.Value
+                      let applied = apply world [ KeepPromise(reeve, true, [ to' bram one; to' mira other ]) ]
+                      Expect.isEmpty applied.Rejected $"{one} and {other}"
+                      Expect.isEmpty (Promises.opened applied.World) $"closed: {one} and {other}"
+                      Expect.equal (partyGold applied.World - partyGold world) 5000 $"50 gp: {one} and {other}"
+          }
+
+          test "in part pays the shares as written and leaves the rest owed; the whole sum closes it" {
+              let applied = apply hall.Value [ KeepPromise(reeve, false, [ to' bram 1000 ]) ]
+              Expect.isEmpty applied.Rejected "paid"
+              Expect.equal (Promises.opened applied.World |> List.map _.Cp) [ 4000 ] "40 gp still owed"
+              Expect.equal (filled false [ to' bram 6000 ]) [ pays (bram, 5000) ] "no more than is owed"
+          }
+
+          test "two ops for one promise are one payment, and the other ops keep their places" {
+              let note = AddLore "The reeve pays his debts."
+
+              Expect.equal
+                  (Payments.fill
+                      hall.Value
+                      [ KeepPromise(reeve, true, [ to' mira 2500 ]); note; KeepPromise(reeve, true, [ to' bram 2500 ]) ])
+                  [ pays (mira, 2500); pays (bram, 2500); note ]
+                  "one payment, shared"
+          }
+
+          test "only members are paid: an outsider among them gets nothing, and one alone is refused" {
+              Expect.equal (filled true [ to' maud 200; to' bram 4800 ]) [ pays (bram, 5000) ] "Bram"
+              Expect.equal (filled true []) [ pays (hall.Value.Party.Head, 5000) ] "nobody named"
+              let applied = apply hall.Value [ KeepPromise(reeve, true, [ to' maud 200 ]) ]
+              Expect.hasLength applied.Rejected 1 "Sister Maud is not in the party"
+          }
+
+          test "a promised item is handed over, with no coin" {
+              let world = hall.Value
+
+              let salve =
+                  world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy(CharacterId "reeve-aldous"))
+
+              let owed =
+                  { world with
+                      Promises =
+                          world.Promises
+                          |> List.map (fun promise ->
+                              { promise with
+                                  Cp = 0
+                                  Item = Some salve.Id }) }
+
+              let applied = apply owed [ KeepPromise(reeve, true, [ to' mira 2500; to' bram 2500 ]) ]
+              Expect.isEmpty applied.Rejected "paid"
+              Expect.isEmpty (Promises.opened applied.World) "closed"
+              Expect.equal applied.World.Items[salve.Id].Holder (HeldBy mira) "Mira has it"
+              Expect.equal (partyGold applied.World) (partyGold owed) "and no coin"
+          }
+
+          test "a promise already paid is refused" {
+              let paid = (apply hall.Value [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]).World
+              Expect.hasLength (apply paid [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]).Rejected 1 "paid once"
+          } ]

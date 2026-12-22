@@ -322,11 +322,11 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         let made = items |> List.filter (fun item -> not (denials.Known.Contains item))
 
         made
-        |> List.tryPick (fun item -> madeFor denials world (Some receiver) (treasure item) "PayPromise")
+        |> List.tryPick (fun item -> madeFor denials world (Some receiver) (treasure item) "KeepPromise")
         |> Option.orElse (
             if cp > 0 || items |> List.exists treasure then
                 unearnedCoin denials world receiver
-                |> Option.map (fun why -> $"{why}: no payment is gained; leave the PayPromise out")
+                |> Option.map (fun why -> $"{why}: no payment is gained; leave the KeepPromise out")
             else
                 None
         )
