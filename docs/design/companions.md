@@ -440,7 +440,7 @@ little held in one order. No opposites. So the first wording is the one built, a
 **The blind set** (`20261222-121706-224-recruit-blind`, opened once): **marks 1 and 2 pass.** 33 of 36; eager 10 of 12, could be
 convinced 12 of 12, very unwilling 11 of 12; no opposites. With mark 3 above, the willingness question stands. The set is spent.
 
-**Marks 7, 8 and 11 pass** in the tests. **Marks 4, 5, 6, 9, 9b, 10 and 12 and the played story are not run yet.** Mark 6 reads `joincheck` on
+**Marks 7, 8 and 11 pass** in the tests, and 5, 9 and 9b below. **Marks 4, 6, 10 and 12 and the played story are not run yet.** Mark 6 reads `joincheck` on
 mark 4's command pages, played in play mode: that is the time the question adds.
 
 **When the blind typed asks are opened** (fixed before any run of them): `invite.json` reads at least 7 of its 8 asks as asks and at most
@@ -456,6 +456,20 @@ people want. **Mark 5 passes:** the class pick, 16 of 16 (`20261222-132139-224-c
 line (`20261222-142948-224-invite-favours-w1`): read as an ask in one repeat, at 0.85, and in doubt in the other. The second and last
 rewording says that calling someone a friend or family to get a thing is not an ask to join. If it fails too, the blind set stays
 closed and the wording is not touched again.
+
+**Second rewording, the one built:** both sets pass (`20261222-150210-224-invite-tune-w2`: 7 of 8, 0 of 12;
+`20261222-150458-224-invite-favours-w2`: 0 of 24 read as an ask, 0 in doubt), so **mark 9b passes** and the blind set was opened, once.
+
+**The blind typed asks** (`20261222-150714-224-invite-blind`): **mark 9 passes, exactly at its limits.** 13 of 16 asks, and 1 of 24 others.
+- Missed (3): one was read as asking for a sword, one had no question asked about it, and in one the wrong person was asked. "You know these waters better than
+  anyone. Travel with us" names nobody; the Interpreter aimed the check at Captain Holt, not Old Tam, and the question about her
+  said yes. The summary counts it as a miss only, so the wrong person being asked is not in its false asks.
+- Wrongly asked (1): a claim, "Glad you said yes, Captain. Welcome aboard". It leads to a roll, not to a free member.
+- Claims the page was told nothing about: 2 of 8, both in passing ("Now that Holt is one of our company, ..."). Mark 10 reads their pages.
+
+**What a wrong reading costs the player:** there is no confirming step. The roll goes to the ask, so what they really wanted is not
+answered. If it is won, someone joins unwanted, and only the story can part them; if it is lost, a no is held that they
+never asked for. The way back is to tear out the page.
 
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
