@@ -173,7 +173,7 @@ How the scorers read the marks (`JobSets.fs`, committed before the code):
 - H4, H5: a job is taken when the page starts a quest with its title. A failed turn fails H4. The page before the line shows
   who asks and for what, but not the title. Quests started under another title are listed.
 
-**Slice 2's results (22 Dec): H4 failed, the other marks passed.** So slice 3's GPU runs wait.
+**Slice 2's results (22 Dec): H4 failed at first. After a change in code it passed on new lines, so all marks pass.**
 
 | Mark | Result | Run |
 |---|---|---|
@@ -195,6 +195,14 @@ How the scorers read the marks (`JobSets.fs`, committed before the code):
 **H4 and H5 again, on a new set** (`agree2.json`, frozen before its run): 24 lines, 12 of each kind, by an author who had not
 seen the first set or this plan. A second reader, without the labels, agreed on all 24. The marks are the same, and the set
 is run once. H2 is also run again, v2 against this branch, because the merge joined two changes to the arc writer's request.
+
+| Mark | Result | Run |
+|---|---|---|
+| H4 | Pass: 0 of 36 turns that do not agree | `272-agree2` |
+| H5 | Pass: 12 of 12 on each repeat | `272-agree2` |
+| H2 | Pass: 9 of 9, as v2. First tries 5 against 5 | `272-drafts-new2`, `272-drafts-head2` |
+
+These runs took 16 min of GPU time.
 
 **Slice 3. The draft.** About 15 min.
 
