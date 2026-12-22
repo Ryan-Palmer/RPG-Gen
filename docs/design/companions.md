@@ -136,3 +136,33 @@ before. Undo and fork need nothing: both events are on the page that made them.
 2. The Party tab marks a companion. The fake engine has someone join and part. Playwright.
 3. The frozen set of beats and the marks, committed before the questions are worded.
 4. The questions, and the eval command that scores them.
+
+## 10. The set and the marks (22 Dec, before the questions were worded)
+
+**Sets.** `evals/labelled/companions.json` (44 items: 9 real pages of saved runs, 35 written by hand) is for wording the
+questions. `companions-blind.json` was written by an agent that was given only the label rules, and is the gate. The
+label rules are in each file. A second labeller, blind to the labels, agreed on all 44 of the first set
+and all 48 of the blind one.
+
+The beat is written after the player's line, so it can echo a claim ("With Holt sworn to them, as Hilde tells it...",
+the shape that let #261's question pass a false gain). Both sets hold such pages, labelled `no`: a person joins only by
+their own choice, shown in the beat.
+
+**What is asked for.** `RPGGen.Eval companions [--set blind] --repeats 2`. An item counts once, by its worst repeat.
+
+| Mark, on the blind set | Pass |
+|---|---|
+| False joins (`no` answered as a join) | At most 1, and none on a page where only the player says it |
+| Joins found | At least 80% |
+| False partings (`stay` answered as parted) | At most 1 |
+| Partings found | At least 80% |
+| Terms (friend, stranger, enemy) right, of the partings found | At least 80% |
+| Answer mass | At least half in every order of every question |
+
+A false join costs more than a missed one: it changes the party, and the player can always ask again.
+
+**Then in play.** One run of the arc stories with the questions on. Every joining and parting is read by hand: at most 1
+false one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
+
+**If it fails.** The wording may change twice, against the first set only. If the blind set still fails, the questions
+are deleted, and Core and the Party tab stay for another way of deciding.

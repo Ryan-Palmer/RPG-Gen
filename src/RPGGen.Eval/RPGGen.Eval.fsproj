@@ -18,6 +18,7 @@
     <Compile Include="Labelled.fs" />
     <Compile Include="ResolverSet.fs" />
     <Compile Include="MoveSet.fs" />
+    <Compile Include="CompanionSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
