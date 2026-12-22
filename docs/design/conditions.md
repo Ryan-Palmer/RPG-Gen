@@ -160,3 +160,37 @@ have passed on the first die; conditions given with no cause on the page (a sepa
 the same over all runs since 11 Dec, when §2's rule was in.
 
 A is built if marks 0 to 4 pass. If mark 1 or 2 fails, the choice goes back to Ryan with the numbers.
+
+### Result (22 Dec): rule A fails marks 1 and 2, so nothing is built
+
+`dotnet fsi spikes/conditions-277/replay.fsx arc-soak soak32-compass` is the 25 stories the marks name (1,378 turn
+pages; a 26th soak story was finished after the ticket and has neither condition). All runs since 11 Dec: 1,800
+stories, 22,987 turn pages.
+
+| | Today | A no later end | B rest | C: A, Frightened 1 min | D: C, Poisoned 10 min |
+|---|---|---|---|---|---|
+| Soak pages ending with either (mark 1: 50% or less) | 64.7% | **55.9%, fail** | 64.7% | 48.0% | 46.0% |
+| Soak checks made with either (mark 2: down 25%) | 456 | **392 (-14%), fail** | 456 | 345 (**-24.3%, fail**) | 313 (-31%) |
+| All runs, pages ending with either | 31.1% | 29.6% | 31.1% | 24.4% | 23.9% |
+| All runs, checks made with either | 4,943 | 4,681 | 4,943 | 3,729 | 3,650 |
+
+- **Mark 0 passes:** the replay of today's rule agrees with the saved world on every turn page, and gives the exact
+  end of every held condition (1,576 of 1,576 in the soak).
+- **Mark 3 passes for A and C:** every new Poisoned with a word of poison is still on at the next page (34 of 34;
+  today 25 of 25) and keeps its own time. D fails it: it cuts poisons the model gave 30 minutes or an hour.
+- **Mark 4 passes** for every rule: no fight page that starts alike ends differently.
+- **B does nothing.** A rest already ends them by the clock: no page changes in 1,800 stories.
+
+**Why A is not enough.** The first length is most of it: 770 of the 891 soak pages stay under A. The model mostly asks
+for 10 minutes (Poisoned 110 of 155, Frightened 50 of 127, then 5 minutes 41), a turn page takes a median of 1
+minute, and 45% take less. So one 10-minute give can last 10 pages or more. And once A lets a condition end, the
+Resolver gives it again: 29 new gives to a hero who had it before, against 9 today.
+
+**What A would cost:** in the soak it drops a later end 50 times for Poisoned and 18 times for Frightened on a page
+that has a word for it.
+
+**Conditions with no cause on the page** (counted only; a word search, so approximate). New gives with no word for it:
+soak, Poisoned 10 of 35 and Frightened 21 of 35; all runs, 140 of 449 and 848 of 1,590.
+
+The replay cannot show how a story would have gone on, and it does not show that ending a condition frees a stuck
+scene. On the same first dice, 40% of the soak's checks made with either would have passed, against 16% as rolled.
