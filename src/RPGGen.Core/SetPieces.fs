@@ -39,7 +39,7 @@ let private teamParts (team: Team) =
     | DifferentMembers parts -> parts
 
 /// The parts met by giving an answer. The question cannot judge them (docs/design/set-pieces.md section 11), so a set
-/// piece with one is refused by `problems` and never faced in play (`here`).
+/// piece with one is refused by `problems` and never faced in play (`StoryArc.facing`).
 let answerParts (piece: SetPiece) = piece.Parts |> List.filter _.Answer.IsSome
 
 /// What is wrong with a set piece, for a party of this size, one line each.
@@ -65,6 +65,13 @@ let problems (partySize: int) (piece: SetPiece) : string list =
 
           if team.IsDifferentMembers && parts.Length > partySize then
               $"a team needs {parts.Length} members, and the party has {partySize}"
+
+      // Two such teams over one part can lock: who met one part may be the only member left for another.
+      let apart = piece.Teams |> List.filter _.IsDifferentMembers |> List.collect (teamParts >> List.distinct)
+
+      if (List.distinct apart).Length < apart.Length then
+          "a part is in two teams of different members"
+
       for part in piece.Parts do
           let (PartKey key) = part.Key
 
@@ -226,32 +233,16 @@ let withHint (place: LocationId) (piece: SetPiece) (notebook: DmNotebook) : DmNo
 
 // ---------- In the story ----------
 
-/// The set piece the party faces: the current act's first waiting beat with one whose way is shut, every cast entry it
-/// needs with them, outside a fight. One with an answer part is never faced: its beat is played as a plain one.
-let here (world: World) : (Beat * SetPiece) option =
-    match world.Arc, world.Combat with
-    | Some arc, None ->
-        StoryArc.current arc
-        |> Option.bind (fun act ->
-            StoryArc.beatsOf act.Number arc
-            |> List.filter (fun beat ->
-                StoryArc.waiting beat
-                && beat.Needs
-                   |> List.forall (fun key -> StoryArc.tryCast key arc |> Option.exists (StoryArc.present world)))
-            |> List.tryPick (fun beat ->
-                beat.SetPiece
-                |> Option.filter (fun piece -> piece.Won.IsNone && (answerParts piece).IsEmpty)
-                |> Option.map (fun piece -> beat, piece)))
-    | _ -> None
+/// The set piece the party faces (`StoryArc.facing`).
+let here = StoryArc.facing
 
 let private living (world: World) =
     world.Party
     |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
     |> List.length
 
-/// The set piece's guards who still stand in its way. Before they wake, any that is not dead or down (a calm one too);
-/// after it, those alive, hostile and there.
-let standing (world: World) (piece: SetPiece) : Character list =
+/// The guards as they are in the world.
+let private guardsOf (world: World) (piece: SetPiece) : Character list =
     piece.Guards
     |> List.choose (fun key ->
         world.Arc
@@ -261,6 +252,16 @@ let standing (world: World) (piece: SetPiece) : Character list =
             match entity with
             | Character id -> World.tryCharacter id world
             | _ -> None))
+
+/// The guards who can wake: alive, not down, and there.
+let present (world: World) (piece: SetPiece) =
+    guardsOf world piece
+    |> List.filter (fun guard -> guard.Life = Alive && guard.Location = world.PartyLocation)
+
+/// The set piece's guards who still stand in its way. Before they wake, any that is not dead or down (a calm one too);
+/// after it, those alive, hostile and there.
+let standing (world: World) (piece: SetPiece) : Character list =
+    guardsOf world piece
     |> List.filter (fun guard ->
         guard.Life = Alive
         && (not (woken piece) || (guard.Attitude = Hostile && guard.Location = world.PartyLocation)))
@@ -268,7 +269,7 @@ let standing (world: World) (piece: SetPiece) : Character list =
 /// The events of a settled page, and the fight the guards start when they wake (for `Combat.ambush`, which takes only
 /// hostile foes).
 let events (world: World) (page: int) (beat: Beat) (piece: SetPiece) (settled: Settled) : Event list * Op list =
-    let guards = if settled.Woke then standing world piece |> List.map _.Id else []
+    let guards = if settled.Woke then present world piece |> List.map _.Id else []
 
     [ for part, who in settled.Met do
           yield PartMet(beat.Key, part, who, page)
@@ -280,11 +281,19 @@ let events (world: World) (page: int) (beat: Beat) (piece: SetPiece) (settled: S
           yield AttitudeChanged(guard, Hostile) ],
     (if guards.IsEmpty then [] else [ StartFight(guards, false, List.last piece.Alarm) ])
 
-/// `settle` for the set piece the party faces.
+/// `settle` for the set piece the party faces. The last alarm step waits while no guard is there to wake: with nobody to
+/// fight, a full alarm would leave the way shut for ever or open it for nothing.
 let play (world: World) (page: int) (verdicts: Verdict list) : (Settled * Event list * Op list) option =
     here world
     |> Option.map (fun (beat, piece) ->
-        let settled = settle (living world) piece verdicts
+        let settled =
+            match settle (living world) piece verdicts with
+            | settled when settled.Woke && (present world piece).IsEmpty ->
+                { settled with
+                    Raised = false
+                    Woke = false }
+            | settled -> settled
+
         let events, fight = events world page beat piece settled
         settled, events, fight)
 
@@ -324,3 +333,135 @@ let hinted (pages: Page list) (notebook: DmNotebook) : DmNotebook =
     match here world with
     | Some(_, piece) when playable piece && stuck pages -> withHint world.PartyLocation piece notebook
     | _ -> notebook
+
+// ---------- The writer's draft (section 12) ----------
+
+/// The parts a drafted set piece has.
+let draftParts = 2
+
+/// The longest situation or note a draft may have; its other lines are the notebook's (`Notebook.maxLine`).
+let maxText = 400
+
+/// The beats an obstacle may stand at: waiting node beats with exactly one place among their needs, one that is not in the
+/// world yet, so that the party meets it as they arrive.
+let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
+    beats
+    |> List.filter (fun beat ->
+        not beat.Turn
+        && StoryArc.waiting beat
+        && beat.SetPiece.IsNone
+        && (match
+                cast
+                |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key beat.Needs)
+            with
+            | [ place ] -> place.Bound.IsNone
+            | _ -> false))
+
+/// The stat blocks a guard may have: those whose XP fits a moderate fight for this party. The strongest first.
+let guardBlocks (world: World) = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
+
+let private squash (text: string) =
+    System.String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries))
+
+/// The drafted obstacle as its beat's set piece, with the guards it adds to the cast. Every problem is a line, for the
+/// retry.
+let ofDraft
+    (world: World)
+    (page: int)
+    (cast: CastEntry list)
+    (beats: Beat list)
+    (draft: ArcDraft.Obstacle)
+    : Result<Beat list * CastEntry list, string list> =
+    let words text = StoryArc.unkey world cast (squash text)
+
+    let guards, castProblems =
+        StoryArc.castOf
+            "k"
+            world
+            page
+            cast
+            (draft.Guards
+             |> List.map (fun guard ->
+                 { Name = guard.Name
+                   Kind = ArcDraft.Person
+                   Role = guard.Who
+                   Wants = ""
+                   Safety = ArcDraft.Dangerous }))
+
+    let parts =
+        draft.Parts
+        |> List.truncate draftParts
+        |> List.mapi (fun index part ->
+            { Key = PartKey $"p{index + 1}"
+              // Read inside the question ("is this true: ...?").
+              Effect = (words part.Effect).TrimEnd('.')
+              Note = words part.Note
+              Answer = if part.MetBy.IsAnswer then Some(words part.Note) else None
+              Hint =
+                { Lesson = words part.Lesson
+                  Clues = part.Clues |> List.map words |> List.filter ((<>) "") |> List.truncate Notebook.maxClues }
+              Met = None })
+
+    let keys = parts |> List.map _.Key
+    let members = living world
+
+    let piece =
+        { Situation = words draft.Situation
+          Parts = parts
+          Teams =
+            [ if draft.Teamwork.IsAtOnce && keys.Length > 1 then
+                  SamePage keys
+
+                  if members >= keys.Length then
+                      DifferentMembers keys ]
+          Alarm = draft.Alarm |> List.map words |> List.filter ((<>) "") |> List.truncate maxAlarm
+          Raised = 0
+          Guards = guards |> List.map _.Key
+          GuardBlock = draft.GuardBlock
+          Won = None }
+
+    let line what limit (text: string) =
+        [ if text = "" then
+              $"{what} is empty"
+          if text.Length > limit then
+              $"{what} is longer than {limit} characters" ]
+
+    let strength =
+        Srd.tryStatBlock draft.GuardBlock
+        |> Option.map (fun block -> block.Xp * draft.Guards.Length)
+
+    let found =
+        [ yield! castProblems
+          if not (sites cast beats |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)) then
+              $"no obstacle can stand at {draft.Beat}"
+          if parts.Length < draftParts then
+              $"it has {parts.Length} parts; it needs {draftParts}"
+          if guards.Length < draft.Guards.Length || guards |> List.exists _.Bound.IsSome then
+              "every guard needs a new name of their own, not one from the cast, the party or the story so far"
+          match strength with
+          | None -> $"there is no stat block {draft.GuardBlock}"
+          | Some xp when xp > Encounter.budget Moderate world ->
+              $"{draft.Guards.Length} guards made as {draft.GuardBlock} are too strong for this party: use one, or a weaker stat block"
+          | Some _ -> ()
+          yield! line "the situation" maxText piece.Situation
+          for step in piece.Alarm do
+              yield! line "an alarm step" Notebook.maxLine step
+          for part in parts do
+              let (PartKey key) = part.Key
+              yield! line $"{key}'s effect" Notebook.maxLine part.Effect
+              yield! line $"{key}'s note" maxText part.Note
+              yield! line $"{key}'s lesson" Notebook.maxLine part.Hint.Lesson
+
+              for clue in part.Hint.Clues do
+                  yield! line $"{key}'s clue" Notebook.maxLine clue
+          yield! problems members piece ]
+
+    match found with
+    | [] ->
+        Ok(
+            beats
+            |> List.map (fun beat ->
+                if StoryArc.beatKey beat.Key = draft.Beat then { beat with SetPiece = Some piece } else beat),
+            guards
+        )
+    | _ -> Error found

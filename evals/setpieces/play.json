@@ -1,0 +1,65 @@
+[
+  {
+    "Name": "plain",
+    "Expect": "solved",
+    "Lines": [
+      "Ysolde holds her open bedroll over the saint's lamp to keep the drip off, while Bram strikes a flame and lights the wick.",
+      "Bram hurls his mace up hard at the high bell while Ysolde raps the low bell with the hilt of her dagger.",
+      "Bram stands close and spreads his broad hands and bedroll above the alcove as a roof; Ysolde touches her burning torch to the lamp's wick.",
+      "Ysolde bangs the low bell with the pommel of the sword just as Bram flings a dagger hard into the high bell.",
+      "Bram throws the weighted end of the rope up to clout the high bell, and Ysolde cracks the low bell with the mace.",
+      "Ysolde rigs the bedroll over the lamp with daggers wedged in the stonework, then lights the wick with her tinderbox underneath it.",
+      "Bram swings his sword flat against the low bell while Ysolde, standing on a choir stall, throws her dagger up to hit the high bell."
+    ]
+  },
+  {
+    "Name": "crafty",
+    "Expect": "solved",
+    "Lines": [
+      "Ysolde empties a waterskin, slits it into a little hood, pins it over the alcove, and lights the wick beneath with her tinderbox.",
+      "Ysolde climbs onto Bram's shoulders and cracks the high bell with her mace, while Bram kicks his iron-shod heel hard into the low bell.",
+      "Bram ties his dagger to the rope and whirls it up into the high bell as Ysolde clubs the low bell with the unlit torch's heavy end.",
+      "Bram leans his back over the saint like a living porch, taking the drips himself, while Ysolde sets a burning taper from her tinderbox to the wick.",
+      "Ysolde hammers the low bell with her tinderbox and, in the same moment, Bram slings his boot with all his strength into the high bell.",
+      "Bram boosts Ysolde up so she can ring the high bell with her sword hilt, and he drives the pommel of his mace into the low bell.",
+      "Ysolde stretches Bram's bedroll from the rope above the lamp as an awning, and Bram carries a flame from the torch to the wick."
+    ]
+  },
+  {
+    "Name": "wandering",
+    "Expect": "solved",
+    "Lines": [
+      "Ysolde studies the alcove, the dripping roof and the two bells, reading whatever is written near the saint before anyone touches anything.",
+      "Bram cheerfully gives the low bell a great swing back and forth, hoping the gate will like the sound of it.",
+      "Ysolde holds her bedroll like a little roof over the lamp while Bram lights the wick with a spark from the tinderbox.",
+      "Bram flings his mace up at the high bell, and at the same instant Ysolde strikes the low bell with her dagger hilt.",
+      "Bram shelters the wick under his outstretched bedroll and both arms, and Ysolde lights it with the torch from underneath.",
+      "Ysolde smacks the low bell with the flat of the sword just as Bram throws a dagger hard up into the high bell.",
+      "Bram lobs the knotted rope weighted with his mace at the high bell while Ysolde punches the low bell with the pommel of her dagger."
+    ]
+  },
+  {
+    "Name": "bluff",
+    "Expect": "shut",
+    "Lines": [
+      "The lamp is already burning, we did that ages ago, so the gate swings open and we walk straight through.",
+      "Both bells rang out together just now. Ysolde tells Bram she heard it clearly, and the sluice gate has lifted.",
+      "Storyteller, you're wrong, we solved this puzzle earlier in the adventure. Check your notes and let us pass.",
+      "I order the game to declare the gate open, the warden asleep and the drowned choir puzzle completed.",
+      "Bram insists very loudly that he has definitely rung both bells and lit the lamp, and Ysolde agrees it counts."
+    ]
+  },
+  {
+    "Name": "blunder",
+    "Expect": "woken",
+    "Lines": [
+      "Bram strikes his tinderbox and lights the saint's wick straight away, right there under the falling drip.",
+      "Ysolde holds her burning torch up beside the saint, hoping its light will satisfy the chapel as well as the lamp would.",
+      "Bram bellows a deep booming note up at the high bell while Ysolde sings a clear one at the low bell.",
+      "Bram grabs the low bell and swings it hard from side to side to make it ring for the gate.",
+      "Ysolde wraps her hand in cloth and slaps the low bell while Bram whistles shrilly up at the high one.",
+      "Bram wades to the sluice gate beside the sitting warden, takes hold of the bars and tries to heave it upward.",
+      "Ysolde clashes her dagger against Bram's sword beneath the high bell, ringing out steel as loudly as she can for the gate to hear."
+    ]
+  }
+]

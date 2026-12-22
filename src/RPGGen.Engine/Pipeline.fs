@@ -378,6 +378,7 @@ let private closeStage
     (resolverStep: Resolved)
     (mechanics: Mechanics.Outcome)
     (play: RoundPlay option)
+    (waking: Op list)
     =
     let resolution, rejected = resolverStep.Resolution, resolverStep.Rejected
 
@@ -388,7 +389,8 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved accepted
+            // The guards of a set piece who woke on this page (#275) start their fight as an accepted op does.
+            Combat.ambush header.Seed number resolved (waking @ accepted)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -402,6 +404,9 @@ let private closeStage
             let saveRolls, saves = Harm.pageDeathSaves header.Seed number before (Evolve.fold resolved closing)
 
             closing @ saves, ambushRolls @ saveRolls
+
+    // No guard of the set piece here is left standing, on a fight's last page too: the way is open (#275).
+    let closing = closing @ SetPieces.forced (Evolve.fold resolved closing) number
 
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.
@@ -513,6 +518,20 @@ let turn
         let mechanics, rollText = mechanicsStage header answers rng before actions play
         emit (Rolled rollText)
 
+        // What the actions do to the set piece the party faces (#275), before the Resolver: facts for it, as the dice are.
+        let! obstacle =
+            if play.IsSome then
+                Threading.Tasks.Task.FromResult SetPieceStep.nothing
+            else
+                SetPieceStep.play engine number said mechanics ct
+
+        let extraCalls = extraCalls @ obstacle.Calls
+
+        let mechanics =
+            { mechanics with
+                World = Evolve.fold mechanics.World obstacle.Events
+                Events = mechanics.Events @ obstacle.Events }
+
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
@@ -529,6 +548,7 @@ let turn
             resolveWith
                 play
                 asked.Answer
+                obstacle.Note
                 (Encounter.tierFor header.Difficulty)
                 engine
                 before
@@ -545,7 +565,7 @@ let turn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
+        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play obstacle.Fight
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds

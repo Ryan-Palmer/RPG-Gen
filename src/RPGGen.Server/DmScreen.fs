@@ -25,7 +25,7 @@ let traceLink (trace: string) (span: string) =
 /// like the notebook. Since #238 the rule is the span's place (`Store.CallLine.Spoiler`: under the plot step or the arc
 /// writer, so a new question there is blanked by default); the names cover lines recorded before it.
 let spoilerStages =
-    set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck"; "arc"; "arccheck"; "beatcheck"; "safecheck" ]
+    set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck"; "arc"; "arccheck"; "beatcheck"; "safecheck"; "partcheck"; "trycheck" ]
 
 /// The root span of a page's run, and its tags.
 let rootName = "page"

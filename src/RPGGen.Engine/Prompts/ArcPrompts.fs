@@ -156,6 +156,36 @@ let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
+/// The obstacle call (#275, docs/design/set-pieces.md section 12), after an act's routes: a set piece at one of `beats`.
+let obstacleUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
+    String.concat
+        "\n"
+        [ yield (Slice.stateSlice world pages).TrimEnd()
+          yield ""
+          yield "THE PARTY (never in the cast):"
+          yield! partyLines world
+          yield ""
+          yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield ""
+          yield
+              "WRITE NOW: one obstacle that bars the way to one of these beats, at the beat's place. The party opens it by working out how it behaves and acting on that, in any way that would really work:"
+
+          for beat in beats do
+              let place = StoryArc.obstaclePlace arc beat |> Option.map _.Name |> Option.defaultValue ""
+              yield $"- [{StoryArc.beatKey beat.Key}] at {place}: {beat.What}"
+
+          yield
+              "- Situation: one to three sentences, at most 60 words: everything about the obstacle that the party can see, its guards included. It never says how to open it."
+          yield
+              "- Parts: two conditions, which together open the way. Effect: the state of the world that must be true, as a plain statement without a full stop, never what somebody does. Note: how that thing works, what it reacts to and what does nothing to it, in at most 60 words, so that a judge can tell whether an unexpected idea would work. MetBy: Deed when something done in the world makes it true; Answer when it takes a right word, name or reply. Use Deed for both. Lesson: one sentence on how the thing behaves, which helps the party and does not say what to do. Clues: two or three things to see or hear at that place that point to the lesson."
+          yield
+              "- Teamwork: AtOnce when both conditions must be true at the same moment, by two people; otherwise Apart."
+          yield
+              "- Alarm: three or four steps, one sentence each: what the obstacle and its guards do after each failed attempt, growing worse. In the last one the guards attack."
+          yield
+              "- Guards: one or two who stand there, calm until the last step. Name: a new name or title of their own that nobody in the story has. Who: one line. GuardBlock: the creature whose strength they have." ]
+
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
     | BeatLost key ->
@@ -327,10 +357,32 @@ let noteLines (world: World) =
         if StoryArc.closing world then
             [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close, answering this question: {arc.Ending}" ]
         else
+            let barred =
+                StoryArc.aim world
+                |> Option.filter StoryArc.shut
+                |> Option.bind (fun beat ->
+                    match beat.SetPiece, StoryArc.obstaclePlace arc beat with
+                    | Some piece, Some place -> Some(place.Key, $" What bars the way there, in plain sight: {piece.Situation}")
+                    | _ -> None)
+
+            let bars (entry: CastEntry) =
+                barred
+                |> Option.filter (fun (place, _) -> place = entry.Key)
+                |> Option.map snd
+                |> Option.defaultValue ""
+
+            let lead = StoryArc.leadTo world |> Option.map snd
+
             [ yield!
                   StoryArc.due world
+                  |> List.filter (fun entry -> lead |> Option.forall (fun place -> place.Key <> entry.Key))
                   |> List.map (fun entry ->
-                      $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
+                      $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}{bars entry}")
+              match lead with
+              | Some place ->
+                  yield
+                      $"THE STORY LEADS ON, if the party's action allows it: this page brings them to {place.Name} (use this exact name), {place.Role}.{bars place}"
+              | None -> ()
               match StoryArc.nextTurn world with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> () ]

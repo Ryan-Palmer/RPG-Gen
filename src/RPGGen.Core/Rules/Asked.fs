@@ -70,6 +70,12 @@ let offered (world: World) (actions: PlannedAction list) =
     let aimed = party |> List.collect (fun action -> aimedAt action.Kind)
     let puppets = others |> List.map _.Actor
 
+    // The guards of a set piece the party faces are its own questions' business (#275), not a person to be asked.
+    let guards =
+        match StoryArc.facing world, world.Arc with
+        | Some(_, piece), Some arc -> piece.Guards |> List.choose (fun key -> StoryArc.tryCast key arc) |> List.choose StoryArc.entityOf
+        | _ -> []
+
     if party |> List.exists (fun action -> swaysUnnamed action.Kind) then
         []
     else
@@ -79,6 +85,7 @@ let offered (world: World) (actions: PlannedAction list) =
             && Sheet.canAct person
             && not (person.StatBlock |> Option.exists speechless.Contains)
             && not (List.contains person.Id aimed)
+            && not (List.contains (EntityRef.Character person.Id) guards)
             && (puppets.IsEmpty || List.contains person.Id puppets))
 
 /// Everything `person` holds, as they know it themselves.

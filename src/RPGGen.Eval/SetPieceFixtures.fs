@@ -57,6 +57,7 @@ let knights: SetPiece =
           "The knights wake and attack." ]
       Raised = 0
       Guards = [ CastKey "s2"; CastKey "s3" ]
+      GuardBlock = "guard"
       Won = None }
 
 /// A lamp to light under a drip, and two broken bells to sound on one page by two members.
@@ -96,6 +97,7 @@ let choir: SetPiece =
           "The warden attacks." ]
       Raised = 0
       Guards = [ CastKey "s2" ]
+      GuardBlock = "skeleton"
       Won = None }
 
 // ---------- The worlds ----------
@@ -115,7 +117,6 @@ let private entry key kind name entity : CastEntry =
 let private at
     (placeName: string)
     (guards: (string * string) list)
-    (statBlock: string)
     (piece: SetPiece)
     (world: World)
     =
@@ -143,7 +144,7 @@ let private at
               Concept = concept
               Visual = concept
               Description = concept
-              StatBlock = Some statBlock
+              StatBlock = Some piece.GuardBlock
               Attitude = Indifferent
               Place = Place "here"
               Carrying = [] }
@@ -204,7 +205,6 @@ let atKnights (world: World) =
         "Hall of the Still Knights"
         [ "Left Knight", "a suit of old plate armour that turns its helm to watch"
           "Right Knight", "a suit of old plate armour that turns its helm to watch" ]
-        "guard"
         knights
         world
 
@@ -213,6 +213,5 @@ let atChoir (world: World) =
     at
         "The Drowned Choir"
         [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ]
-        "skeleton"
         choir
         world

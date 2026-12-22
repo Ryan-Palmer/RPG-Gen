@@ -356,6 +356,8 @@ module Puzzle =
         | Solved
         /// No guard is left standing.
         | Forced
+        /// The party never came back to it, and the story went round it.
+        | LeftBehind
 
     type SetPiece =
         {
@@ -367,8 +369,10 @@ module Puzzle =
             Alarm: string list
             /// Alarm steps so far.
             Raised: int
-            /// Who fights once the alarm is full.
+            /// Who fights once the alarm is full. Never in the beat's `Needs`: beating them opens the way.
             Guards: CastKey list
+            /// The SRD stat block every guard is made with.
+            GuardBlock: string
             /// The page the way opened on, and how.
             Won: (int * Way) option
         }

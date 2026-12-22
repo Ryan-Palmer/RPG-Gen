@@ -613,6 +613,16 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
+/// The act's obstacle (#275): the beat, the guards' stat block and the counts from code's lists.
+let arcObstacle (beats: string list) (guardBlocks: string list) =
+    forType<ArcDraft.Obstacle> Ids.Empty
+    |> enumAt [ "Beat" ] beats
+    |> sizeAt [ "Parts" ] SetPieces.draftParts SetPieces.draftParts
+    |> sizeAt [ "Parts"; "Clues" ] Notebook.cluesToEarn Notebook.maxClues
+    |> sizeAt [ "Alarm" ] SetPieces.minAlarm (SetPieces.minAlarm + 1)
+    |> sizeAt [ "Guards" ] 1 2
+    |> enumAt [ "GuardBlock" ] guardBlocks
+
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =
     {

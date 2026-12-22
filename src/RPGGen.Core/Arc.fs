@@ -86,6 +86,43 @@ module ArcDraft =
 
     type BeatRoutes = { Beat: string; Routes: Route list }
 
+    /// How a part of an obstacle is met. The question cannot judge an answer (docs/design/set-pieces.md section 11), so
+    /// Core refuses `Answer`; the writer has to say which it wrote.
+    [<RequireQualifiedAccess>]
+    type MetBy =
+        | Deed
+        | Answer
+
+    [<RequireQualifiedAccess>]
+    type Teamwork =
+        | Apart
+        | AtOnce
+
+    type ObstaclePart =
+        {
+            MetBy: MetBy
+            /// The state of the world that meets it.
+            Effect: string
+            Note: string
+            Lesson: string
+            Clues: string list
+        }
+
+    type Guard = { Name: string; Who: string }
+
+    /// The act's set piece (#275), on one of its node beats (field Beat is a beat key, from an enum).
+    type Obstacle =
+        {
+            Beat: string
+            Situation: string
+            Parts: ObstaclePart list
+            Teamwork: Teamwork
+            Alarm: string list
+            Guards: Guard list
+            /// One stat block for every guard, from an enum of those that fit the party.
+            GuardBlock: string
+        }
+
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
     type Routes = { Beats: BeatRoutes list }
 
@@ -253,6 +290,46 @@ module StoryArc =
     /// (§15.4).
     let waits (world: World) = isSafe world || (World.sideRunning world).IsSome
 
+    // ---------- The obstacle at a beat (#275, docs/design/set-pieces.md section 12) ----------
+
+    /// The way at this beat is still shut: until it opens the beat cannot happen.
+    let shut (beat: Beat) = beat.SetPiece |> Option.exists _.Won.IsNone
+
+    /// Where a beat's obstacle stands: the one place among its needs.
+    let obstaclePlace (arc: Arc) (beat: Beat) : CastEntry option =
+        beat.Needs
+        |> List.choose (fun key -> tryCast key arc)
+        |> List.filter (fun entry -> entry.Kind = CastPlace)
+        |> List.tryExactlyOne
+
+    let private standsAt (world: World) (arc: Arc) (beat: Beat) =
+        obstaclePlace arc beat
+        |> Option.exists (fun entry -> entry.Bound |> Option.map fst = Some(Location world.PartyLocation))
+
+    /// The set piece the party faces: a waiting beat of the current act whose way is shut, with the party at its place,
+    /// outside a fight and with no side quest in play (the main arc waits for one). One with a part met by an answer is
+    /// never faced.
+    let facing (world: World) : (Beat * Puzzle.SetPiece) option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Combat.IsNone && (World.sideRunning world).IsNone ->
+            current arc
+            |> Option.bind (fun act ->
+                beatsOf act.Number arc
+                |> List.filter (fun beat -> waiting beat && shut beat && standsAt world arc beat)
+                |> List.tryPick (fun beat ->
+                    beat.SetPiece
+                    |> Option.filter (fun piece -> piece.Parts |> List.forall _.Answer.IsNone)
+                    |> Option.map (fun piece -> beat, piece)))
+        | _ -> None
+
+    /// The cast an obstacle is made of: its guards and its place. Its words name them, so they are not recast.
+    let private obstacleCast (arc: Arc) =
+        arc.Beats
+        |> List.collect (fun beat ->
+            match beat.SetPiece with
+            | Some piece -> piece.Guards @ (obstaclePlace arc beat |> Option.map _.Key |> Option.toList)
+            | None -> [])
+
     /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
     let secretOf (notebook: DmNotebook) (beat: Beat) =
         notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = beat.Lead)
@@ -327,8 +404,22 @@ module StoryArc =
     /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
     /// the party. The only line that makes a beat happen.
     let nextTurn (world: World) =
+        // A way that was opened on an earlier page (by force, or a win the plot step never recorded) with the party still
+        // there: what lay behind it comes first.
+        let wonThrough (arc: Arc) =
+            current arc
+            |> Option.bind (fun act ->
+                beatsOf act.Number arc
+                |> List.tryFind (fun beat ->
+                    waiting beat
+                    && beat.SetPiece
+                       |> Option.bind _.Won
+                       |> Option.exists (fun (_, way) -> way <> Puzzle.LeftBehind)
+                    && standsAt world arc beat))
+
         match world.Arc, aim world with
-        | Some arc, Some beat when beat.Opened.IsSome && arc.Closed.IsNone ->
+        | Some arc, _ when arc.Closed.IsNone && (wonThrough arc).IsSome -> wonThrough arc
+        | Some arc, Some beat when beat.Opened.IsSome && arc.Closed.IsNone && not (shut beat) ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
@@ -338,6 +429,13 @@ module StoryArc =
                         tryCast key arc |> Option.exists (fun entry -> entry.Bound.IsNone || present world entry)))
 
             if ready then Some beat else None
+        | _ -> None
+
+    /// The aim, pushed while its way is shut and the party is elsewhere: the page may lead them to its place.
+    let leadTo (world: World) : (Beat * CastEntry) option =
+        match world.Arc, aim world with
+        | Some arc, Some beat when arc.Closed.IsNone && beat.Pushed.IsSome && shut beat && not (standsAt world arc beat) ->
+            obstaclePlace arc beat |> Option.map (fun place -> beat, place)
         | _ -> None
 
     /// The last act's turning point was reached: the next turn page closes the book (§6).
@@ -776,6 +874,7 @@ module StoryArc =
         let used =
             Set.unionMany
                 [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                  arc.Beats |> List.choose _.SetPiece |> List.collect _.Guards |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
@@ -798,6 +897,7 @@ module StoryArc =
         let used =
             Set.unionMany
                 [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                  arc.Beats |> List.choose _.SetPiece |> List.collect _.Guards |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
@@ -944,6 +1044,9 @@ module StoryArc =
             | BeatReached _
             | BeatGone _
             | CastBound _
+            | PartMet _
+            | AlarmRaised _
+            | SetPieceWon _
             | ArcEdited _
             | ArcRevised _ -> true
             | _ -> false)
@@ -958,6 +1061,8 @@ module StoryArc =
                 | BeatOpened _
                 | BeatPushed _
                 | BeatReached _
+                | PartMet _
+                | SetPieceWon _
                 | CastBound _ -> true
                 | _ -> false)
 
@@ -1008,7 +1113,7 @@ module StoryArc =
         let now = Evolve.ofPages pages
 
         match List.tryLast pages with
-        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
+        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) && (facing now).IsNone ->
             match aim now with
             | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
@@ -1021,6 +1126,21 @@ module StoryArc =
                     if waited >= openWait then Some beat else None
                 | None -> None
             | _ -> None
+        | _ -> None
+
+    /// The beat whose set piece the story goes round (#275): the push has led there for `driftAfter` turn pages outside
+    /// safe places, and the party is not at it.
+    let leftBehind (pages: Page list) : Beat option =
+        let now = Evolve.ofPages pages
+
+        match leadTo now |> Option.map fst with
+        | Some beat when not (waits now) ->
+            let led =
+                pressing pages
+                |> List.filter (fun (page, _, side) -> Some page.Number > beat.Pushed && not side)
+                |> List.length
+
+            if led >= driftAfter then Some beat else None
         | _ -> None
 
     /// How full a front is (§7): low, rising or close to its end.
@@ -1252,6 +1372,12 @@ module StoryArc =
                 | Some beat when beat.Act < currentNumber -> Some $"{beatKey key} is in an ended act"
                 | Some _ -> None
 
+            // An obstacle's words name its place and guards, and the party may have begun on it: only routes are added.
+            let plain (key: BeatKey) =
+                match tryBeat key arc with
+                | Some beat when beat.SetPiece.IsSome -> Some $"{beatKey key} has an obstacle, which is not rewritten"
+                | _ -> None
+
             let usable (key: CastKey) =
                 match tryCast key arc with
                 | None -> Some $"there is no cast entry {castKey key}"
@@ -1261,6 +1387,7 @@ module StoryArc =
             match edit with
             | RecastBeat(beat, from, toward) ->
                 editable beat
+                |> Option.orElse (plain beat)
                 |> Option.orElse (usable toward)
                 |> Option.orElse (
                     if
@@ -1279,6 +1406,7 @@ module StoryArc =
                 | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
                 | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"
                 | Some _ when partyMember world name -> Some $"{name} is a party member"
+                | Some entry when List.contains key (obstacleCast arc) -> Some $"{entry.Name} is part of an obstacle"
                 | Some _ -> None
             | NewFrontOwner(number, owner) ->
                 if number < currentNumber then
@@ -1298,6 +1426,7 @@ module StoryArc =
                 |> Option.orElse (if tidy route.Text = "" then Some "a route needs words" else None)
             | RewordBeat(beat, what) ->
                 editable beat
+                |> Option.orElse (plain beat)
                 |> Option.orElse (
                     if tidy what = "" then Some "a beat needs words"
                     elif what.Trim().Length > maxWhat then Some $"a beat is at most {maxWhat} characters"
@@ -1305,6 +1434,7 @@ module StoryArc =
                 )
             | MoveBeat(beat, number) ->
                 editable beat
+                |> Option.orElse (plain beat)
                 |> Option.orElse (
                     if number < currentNumber then Some $"act {number} has ended"
                     elif tryAct number arc |> Option.isNone then Some $"there is no act {number}"
@@ -1321,6 +1451,7 @@ module StoryArc =
                 else None
             | MakeTurn beat ->
                 editable beat
+                |> Option.orElse (plain beat)
                 |> Option.orElse (
                     match tryBeat beat arc with
                     | Some held when held.Turn -> Some $"{beatKey beat} is already a turning point"

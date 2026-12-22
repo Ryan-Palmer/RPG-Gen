@@ -17,6 +17,8 @@ type ArcWriter =
         Detail: string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
+        /// The beat keys an obstacle may stand at and the stat blocks its guards may have (#275).
+        Obstacle: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
@@ -55,6 +57,9 @@ let writer (engine: Engine) : ArcWriter =
       Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
+      Obstacle =
+        fun beats blocks prompt ct ->
+            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle beats blocks) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Odds =
         fun agent rule question ct ->
@@ -223,7 +228,42 @@ let private checkedDraft
                 return remade
     }
 
-/// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`.
+/// The story's one set piece (#275), drafted at one of these beats: the beats with it, and the cast with its guards. The
+/// beats and cast as they were when the story has one already, no beat has room for one, or the draft fails twice: the
+/// act is then a plain one. `arc`: with the act's beats and cast in it.
+let withObstacle
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (page: int)
+    (arc: Arc)
+    (beats: Beat list)
+    (ct: CancellationToken)
+    =
+    task {
+        let sites = SetPieces.sites arc.Cast beats
+        let blocks = SetPieces.guardBlocks world
+
+        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || blocks.IsEmpty then
+            return beats, []
+        else
+            let! drafted =
+                twice
+                    (calls.Obstacle (sites |> List.map (_.Key >> StoryArc.beatKey)) blocks)
+                    (SetPieces.ofDraft world page arc.Cast beats)
+                    (ArcPrompts.obstacleUser world pages arc sites)
+                    ct
+
+            match drafted with
+            | Ok made ->
+                calls.Noted "setPiece drafted"
+                return made
+            | Error problem ->
+                calls.Noted $"setPiece dropped: {problem}"
+                return beats, []
+    }
+
+/// An act's node beats and routes (calls 2 and 3) and the story's set piece, as one `ActDetailed`.
 let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int) (page: int) (ct: CancellationToken) =
     task {
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
@@ -271,7 +311,9 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
-                | Ok beats -> return Ok(ActDetailed(number, beats, added))
+                | Ok beats ->
+                    let! beats, guards = withObstacle calls world pages page shown beats ct
+                    return Ok(ActDetailed(number, beats, added @ guards))
     }
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
@@ -451,6 +493,41 @@ let siteRoutes (world: World) (page: int) : Event list =
     let afterMade = Evolve.fold world created
     pickedBinds @ created @ StoryArc.bind afterMade page created
 
+/// The guards of a set piece whose place is in the world, made there with their binds (#275): calm, with the draft's stat
+/// block. Only while the way is shut, and each once. Page `page`.
+let postGuards (world: World) (page: int) : Event list =
+    match world.Arc with
+    | None -> []
+    | Some arc ->
+        let ops =
+            [ for beat in arc.Beats do
+                  match beat.SetPiece, StoryArc.obstaclePlace arc beat |> Option.bind StoryArc.entityOf with
+                  | Some piece, Some(Location place) when StoryArc.waiting beat && piece.Won.IsNone ->
+                      for entry in piece.Guards |> List.choose (fun key -> StoryArc.tryCast key arc) do
+                          if entry.Bound.IsNone then
+                              match creation entry with
+                              | CreateCharacter guard ->
+                                  CreateCharacter
+                                      { guard with
+                                          StatBlock = Some piece.GuardBlock
+                                          Place = Place(Id.location place) }
+                              | _ -> ()
+                  | _ -> () ]
+
+        if ops.IsEmpty then
+            []
+        else
+            let context: Decide.Context =
+                { Rng = Rng.seeded (uint64 (17 + page))
+                  AttackedThisPage = Set.empty
+                  Denials = None
+                  MayStopFighting = Set.empty
+                  RoundPage = false
+                  Budget = Decide.Budget.Unchecked }
+
+            let after, events, _ = Decide.applyOps context world ops
+            events @ StoryArc.bind after page events
+
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
 type Calls =
@@ -498,8 +575,19 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world judged
 
+            // A set piece solved on this page: the Resolver was given its beat as a fact, so nothing is asked (#275).
+            let solved =
+                last.Events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | SetPieceWon(key, Puzzle.Solved, _) -> world.Arc |> Option.bind (StoryArc.tryBeat key)
+                    | _ -> None)
+                |> Option.filter StoryArc.waiting
+
             let! reached =
                 match shown.Arc, StoryArc.nextTurn shown with
+                | Some arc, _ when solved.IsSome ->
+                    Task.FromResult(StoryArc.reached arc last.Number solved.Value)
                 | Some arc, Some beat when turnPage last ->
                     task {
                         let! happened =
@@ -554,7 +642,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             let drift = StoryArc.drift pages
             // The push, outside safe places only (§7, Ryan 17 Dec), and never during a side quest (§15.4). At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
-            let outside = not (StoryArc.waits world)
+            let outside = not (StoryArc.waits world) && (StoryArc.facing world).IsNone
             let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
@@ -578,16 +666,27 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             let sited = siteRoutes world last.Number
             let opened = opened @ sited
             let world = Evolve.fold world sited
+
+            let passed =
+                StoryArc.leftBehind pages
+                |> Option.map (fun beat -> SetPieceWon(beat.Key, Puzzle.LeftBehind, last.Number))
+                |> Option.toList
+
+            let world = Evolve.fold world passed
+            let guards = postGuards world last.Number
+            let opened = opened @ passed @ guards
+            let world = Evolve.fold world guards
             let fed = StoryArc.feed world (outside && drift >= StoryArc.driftAfter) notebook
 
             let pushed =
                 match home, StoryArc.aim world with
-                | true, Some beat when not pushedHome.IsEmpty ->
+                // A shut way does not come to the party: the note leads them to it (StoryArc.leadTo).
+                | true, Some beat when not pushedHome.IsEmpty && not (StoryArc.shut beat) ->
                     { fed with
                         Pending = fed.Pending @ [ Complication(Some beat.What) ] }
                 | _ -> fed
 
-            opened, pushed
+            opened, SetPieces.hinted pages pushed
 
 /// The words a reviser may use for this world and trigger (§8).
 let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
