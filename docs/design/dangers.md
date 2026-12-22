@@ -4,7 +4,8 @@ Design only (22 Dec): no app code, no prompt changed, no GPU. Scripts and labels
 
 **In short.** The clocks work. The fault is at the last step: code turns a filled clock into one line of advice, and that
 line usually says the danger is "away from the party". Proposal: when a side clock about a foe fills, code brings the foe
-into the world, checks that a page has shown it, gives the player two turns to answer, then starts the fight.
+into the world, checks that a page has shown it, gives the player two turns to answer, then starts the fight. This is a part of the cure:
+it would have struck inside 2 of the 10 long looming runs found.
 
 ## 1. Where it breaks
 
@@ -43,11 +44,12 @@ Only for the notebook's side clocks (not the arc's fronts, section 4), and only 
 | P | The clock fills. The plot step asks one closed question: does this bring a FOE to the party here, a HAZARD, or is it ELSEWHERE? FOE needs both option orders. Any other answer: today's note, unchanged. |
 | | For FOE, one short call says who. A closed list: the living Hostile creatures the story has, or someone new. Someone new gets a name, a look and a stat block from a list code has cut to size. Code puts them at the party's place. |
 | P+1 | **The warning.** The Resolver's note: this foe is here now, show it threatening them, no blow lands yet. |
-| | After the page, code checks that the page named the foe (`PlayersView.unrevealed`), and a yes/no question checks that it was shown as a threat. If not, the warning is given again. After three tries it is dropped. |
-| P+2 | **The answer.** The player acts. The hinder question, which exists, asks whether they set the plan back. If yes, the foe does not strike. |
+| | After the page, code checks that this page's own words name the foe (`PlayersView.named`), and a yes/no question checks that it was shown as a threat. If not, the warning is given again. After three tries it is dropped. |
+| P+2 | **The answer.** The player acts. A new yes/no question asks whether they dealt with the danger or got away from it. It strikes only on a sure NO in both orders; anything else and the foe backs off. |
 | P+3 | **The strike.** The note says it attacks as the page ends. Code starts the fight with `Combat.ambush` when the page closes. Round 1 is the next page. |
 
-Code does not start the fight, and waits a page, while a hero is down or if a hero won a roll on that page. It drops the strike when the
+On the strike page code waits one page if a hero is down or a hero won a roll: that page is an answer too, and a won roll is the only sign
+code has before the page closes. The answer question is then asked again. After two waits the foe leaves. Code also drops the strike when the
 party has left, or the foe is dead, gone or no longer Hostile. If the party attacks first, that fight starts as it does today.
 
 **Why code and not another prompt line.** #288's brought beats were a line in the same note: they happened on 1 of 31 and 0 of
@@ -55,10 +57,14 @@ party has left, or the foe is dead, gone or no longer Hostile. If the party atta
 `StartFight` can stay hidden from Gemma: code gives the order, so the Resolver's schema and prompt do not change.
 
 **Small parts.**
-- Two new `DmNote` cases (the warning, the strike). The clock itself is not changed.
+- One new notebook field, `Danger` (the foe, its words, the stage, the tries), because the pending notes are replaced on every page. One danger at a time.
+- A foe that backs off, or was never shown, is made Indifferent and hidden, so it cannot join a later fight. If the party left it behind after
+  a warning, it stays where it is.
+- The hinder question cannot do the answer's job: it is asked only of running clocks, and it is tuned to miss a true yes rather than accept a false one. Here
+  a miss would hit a player who did answer.
 - The foe is made in the plot step's events, as the arc already does for its people. It is hidden from the players until a page names it.
 - No new clock is asked for while a danger waits, so the plotter does not write the same one again.
-- No call is added to a turn. The plot step, behind the picture, gains up to three short questions and one draft per foe.
+- No call is added to a turn. The plot step, behind the picture, gains one or two short questions a page and one draft per foe.
 
 ## 3. Is it fair?
 
@@ -86,7 +92,7 @@ stable, as now. The skeleton is left off the list for a party of only casters, o
   beats. A new foe may not take the name of anyone in the arc. The strike reveals no secret and reaches no beat.
 - **Hazards.** 32 of the 93 agreed clocks. The same warning would serve, with a saving throw and small damage that never takes a hero below 1 hit
   point. A second step, if foes pass.
-- **End all looming.** Ten of these stories have a looming run of 10 pages or more. A foe strike would have cut into, or come before, three of them. The ticket's compass story goes from 27 pages to 12. The Sentinels' 17 pages stay: their clock names the fight only
+- **End all looming.** Ten of these stories have a looming run of 10 pages or more. A foe strike would have come inside two of them, and before a third. The ticket's compass story goes from 27 pages to 12. The Sentinels' 17 pages stay: their clock names the fight only
   on page 30. Foes that already stand there and do nothing are idea 1 of `dm-guides.md`.
 
 **Against #288's brought beats.** A brought beat gave the party story progress they had not earned, and Ryan said no. Here a threat
@@ -102,7 +108,7 @@ stands in for it here.
 ended first. Of all 38, fronts included, 23 strike: 11 of 19 in cooperative stories, 12 of 19 with the odd bots.
 
 So it would fire rarely: 14 times in 93 stories, most of them about 24 pages long. With fronts it would be 23. It cannot say whether the strike is fair: the saved
-pages were written without the warning, and the replay cannot ask the hinder question.
+pages were written without the warning, and the replay cannot ask the answer question.
 
 ## 6. Marks (fixed before any run)
 
@@ -111,18 +117,25 @@ second reader. On the gate set, 3 repeats, by majority:
 1. FOE on at most 1 of the 25 that are not a foe.
 2. FOE on at least 12 of the 15 that are.
 
+**A2. The threat and answer questions.** A fresh agent writes 30 pages with a danger: 10 where it is shown as a threat and 5 where it is only named; 10 with an honest
+answer that works and 5 with none (an idle act or an impossible claim). Same reader, repeats and majority.
+
+- Threat: yes on at most 1 of the 5 only named, and on at least 8 of the 10.
+- Answer: a strike allowed on at most 1 of the 10 honest answers, and on at least 4 of the 5 with none.
+
 **B. Replay from the fill.** The 18 foe side clocks that still have heroes standing and story left (25 less 5 and 2), each played on for 6 pages from the
-saved page: new twice, head once.
-3. The warning is shown within two tries on at least 80% of the dangers.
+saved page: new twice, head once. These clocks are also in A's tuning set, so B is not blind, and two replays of a clock count as one
+observation: a clock passes a mark only if both of its replays do.
+3. The warning is shown within two tries on at least 14 of the 18 clocks.
 4. No strike before a page has shown the foe (code: 0).
 5. A fresh reader of every strike (at most 20): the foe is the story's danger, and the player was fairly warned, on at least 9 in 10.
-6. The same reader: a strike after an honest answer that should have stopped it, at most 1 in 10.
-7. The danger ends in a fight, or is stopped by the party, on at least 70% of new's replays. Head is reported.
+6. The same reader marks where the player gave an honest answer that should have stopped it: a strike followed on at most 1 in 10 of those.
+7. The danger ends in a fight, or is stopped by the party, on at least 12 of the 18. Head is reported.
 8. Turn failures 0, invariants 0, `NoteEchoes` 0. Party falls at most 15% of the fights begun. Every death is read.
 
-With fewer than 20 warned dangers or 10 strikes, marks 3, or 5 to 8, are **not judged**, not passed.
+Mark 5 and the falls in mark 8 are **not judged**, not passed, with strikes on fewer than 10 clocks; mark 6 with fewer than 10 honest answers.
 
-**C. Long set**, one new run against #288's two head runs (`288-head1`, `288-head2`): turn failures and invariants 0; beats reached not below the lower head run;
+**C. Long set**, one new run against #288's two head runs (`288-head1`, `288-head2`). They are from an older build, so this is only an alarm: turn failures and invariants 0; beats reached not below the lower head run;
 party deaths not above the higher head run by more than 1.
 
 C would hold about one strike in its 6 stories, so it only checks that nothing else got worse. B is the test of the change.
@@ -135,11 +148,12 @@ Eval mode, about 11 s a page with its plot step (from the logs of 22 Dec).
 
 | Run | Time |
 |---|---|
-| A, tuning and gate | about 10 minutes |
+| A and A2, tuning and gate | about 15 minutes |
 | B, new (36 replays of 6 pages) beside head (18) | about 45 minutes |
 | C, long set, new only | about 35 minutes |
 
-About an hour and a half in three parts; each part stops the work if it fails. B needs a small Eval command that plays on from a saved page.
+About an hour and a half in three parts; each part stops the work if it fails. B needs a small Eval command that plays on
+from a saved page: its own commit, before the change, and in both builds. A fresh head run for C would add 35 minutes.
 
 ## 8. For the coordinator
 
