@@ -484,7 +484,7 @@ let private narrationRequest
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
         |> Option.defaultValue ""
 
-    Prompts.narrateUser narratorSlice said beat (facts @ lost) worn + roundNote
+    Prompts.narrateUser narratorSlice said beat facts worn + Prompts.lostNote lost + roundNote
 
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage

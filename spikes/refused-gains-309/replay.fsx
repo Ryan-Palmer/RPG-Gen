@@ -3,8 +3,9 @@
 //   bash spikes/refused-gains-309/replay.sh tune|gate requests <out folder>    (no model: writes the requests)
 //   bash I:/Repos/RPGGen/.run/gpu.sh 309 bash spikes/refused-gains-309/replay.sh tune|gate play <out folder>
 // The arms, in turn on each page. head: the Narrator is asked as v2 asks (with nothing lost the request is v2's, byte for byte).
-// code: no extra call; the plain sentences open the beat the Narrator reads, are among its facts, and follow the summary.
-// new: the rewrite first, then the Narrator with the sentences among its facts.
+// new: the rewrite first, then the Narrator with the note on what was lost (`Prompts.lostNote`).
+// Tuning run 1 (three arms, one of them code only) was this script at 65a05ade. Run 2 plays, on the tuning half, new and quiet (the
+// rewrite, and the Narrator told nothing); the gate half plays head and new.
 open System
 open System.IO
 open System.Reflection
@@ -138,11 +139,11 @@ match part with
             for case in cases do
                 do! ModelGuard.ensure (ModelGuard.live mode) $"at {case.Key}"
                 let before, after, draft, lost, facts = prepared case
-                let! head = telling engine (request case before after draft [])
-                let opened = { draft with Beat = String.concat " " (lost @ [ draft.Beat ]) }
-                let! code = telling engine (request case before after opened lost)
+                let! head = if half = "gate" then telling engine (request case before after draft []) else Task.FromResult ""
                 let! amended, calls = AmendStep.amend engine case.Page.Input lost facts draft CancellationToken.None
-                let! told = telling engine (request case before after amended lost)
+                let asked = request case before after amended lost
+                let! told = telling engine asked
+                let! quiet = if half = "gate" then Task.FromResult "" else telling engine (asked.Replace(Prompts.lostNote lost, ""))
 
                 file.WriteLine(
                     Json.serialize
@@ -156,12 +157,12 @@ match part with
                            HeadBeat = draft.Beat
                            HeadSummary = draft.Summary
                            HeadPage = head
-                           CodeSummary = LostGains.toldAfter lost draft.Summary
-                           CodePage = code
                            NewBeat = amended.Beat
                            NewShot = amended.Illustration.Shot
                            NewSummary = amended.Summary
-                           NewPage = told |}
+                           NewPage = told
+                           QuietSummary = amended.Summary
+                           QuietPage = quiet |}
                 )
 
                 file.Flush()

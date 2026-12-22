@@ -590,5 +590,15 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
+/// After the request of a page with a lost gain (#309, `LostGains.told`); empty otherwise. Not among the facts: there the
+/// storyteller told the refusal like a notice.
+let lostNote (lost: string list) =
+    if lost.IsEmpty then
+        ""
+    else
+        let told = String.concat " " lost
+
+        $"\n\nKeep to the beat in this: {told} Never put it in their hands. The beat already shows it, so do not say it outright or come back to it."
+
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

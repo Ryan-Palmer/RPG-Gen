@@ -97,6 +97,23 @@ notice, or dwell on what was not given?
 The same is asked of the summaries and reported, with no mark. Where code only goes to the gate, mark 3 (the rewritten beat) and marks 4 and
 5 do not apply. **GPU:** three arms on the tuning half (15 min), one second tuning run if the wording needs it (10), the gate once (11).
 
+### The first tuning run and the choice (22 Dec, run `20261222-185424-309-tune`, 87 pages)
+
+| | Head | Code only | Rewrite |
+|---|---|---|---|
+| The page says the party got it | 53 | 37 | 9 |
+| The page reads like a notice or dwells | 1 | 14 | 17 |
+| The summary says the party got it | 51 | 1 | 5 |
+| The summary reads like a notice | 0 | 87 | 0 |
+| The rewritten beat changed something else | | | 11 |
+
+By the rule the rewrite is frozen: code only is 32 points worse on the page. Its wording is not there yet (17 notices, 11 changes), so the
+second tuning run is used. The rewrite is told to take out one thing and keep the rest, to show it once and never as a statement, with two
+made-up examples; and the refusal is no longer among the Narrator's facts.
+
+**Set before the second run:** it plays two Narrators after the same rewrite, *new* (a note after the request, `Prompts.lostNote`) and *quiet*
+(told nothing). The one with fewer pages at fault (says they got it, or reads like a notice) is frozen; on a tie, quiet, which is less code.
+
 ## 5. Not covered
 
 - **A promise refused for its own shape** ("coin or an item, not both"): the page tells of an offer that the state does not hold. 168 pages, 20 of
