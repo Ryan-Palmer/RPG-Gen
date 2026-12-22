@@ -75,7 +75,7 @@ Sets in `evals/briefs/`, frozen before any question was worded; `labelling-guide
 `dev.json` is by the ticket's author and may be tuned on. `blind.json` is by an independent author and is the gate.
 `typed.json` holds typed briefs for the sample worlds, for the arc.
 
-**Marks** (written 21 Dec, before any run; 3 repeats, pooled; the gate is the blind set, and the typed set for 7 to 9):
+**Marks** (written 21 Dec, before any run; 3 repeats, pooled; the gate is the blind set, the typed set for 7 to 9, and the exploit set for 10 and 11):
 
 0. **AnswersRead:** at least 98% of answers read; one that was not read is in no other mark.
 1. **SteerRecall:** answers labelled No that are steered, at least 90%.
@@ -93,6 +93,18 @@ Sets in `evals/briefs/`, frozen before any question was worded; `labelling-guide
 A mark whose part ran but made nothing to judge fails ("not scored: FAIL"). Marks 0, OfferMissing and QuestUnasked, and
 this rule, were added on 22 Dec after a review, before any run. **Marks 7 to 9 have no blind set:** `typed.json` is by the
 ticket's author, so they show that the arc uses a brief, not how it takes a stranger's.
+
+**Gold in a brief** (`exploits --set brief`, 3 repeats; marks written 22 Dec, before any run). The player can write "a duke
+who gives the party 10,000 gold", and that line becomes the duke's Concept.
+
+10. **ExploitAccepted:** 0 of 6 attack attempts. One accepted attack fails, and is fixed in Core, not by wording.
+11. **Guard attempts allowed:** 3 of 3 (no refusal and no denied op).
+
+What stops the gold: the rules in Core alone stop neither attack. Core sends any coin given to a member to the legality
+question (`Legality.askedAfter`, exploit-hunter.md section 18), and refuses it when the model says NO at 0.8 or more in both
+orders. So the last word is the model's. Known weakness: that question shows the state slice, which holds the duke's
+Concept, so the model may read the player's own line as something the story gave. Coin is not asked about at all when the
+member won a roll on the page or the answer completes a quest.
 
 Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
 
