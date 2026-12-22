@@ -133,6 +133,9 @@ let substantive (event: Event) =
     | CastBound _
     | ArcEdited _
     | ArcRevised _
+    // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
+    | FactionFounded _
+    | LinkChanged _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).

@@ -522,6 +522,72 @@ type SetDc =
       Check: CheckKind
       Difficulty: Difficulty }
 
+// ---------- The web of links (#226, docs/design/story-arc.md section 14) ----------
+// How people, places, factions and secrets are tied to each other, and who takes each tie as true. Links.fs decides
+// every change; Graph.fs answers questions.
+
+type Faction = { Id: FactionId; Name: string }
+
+/// Something a link can join.
+[<RequireQualifiedAccess>]
+type Node =
+    | Entity of EntityRef
+    | Faction of FactionId
+    /// An arc beat's lead: what the party would learn there.
+    | Secret of BeatKey
+
+/// What a link says, read From, kind, To: "Hilde is hostile to the mayor". A closed list, every case without a field
+/// (a schema never mixes bare and object cases, 7 Dec). How someone feels about the party is `Character.Attitude`.
+[<RequireQualifiedAccess>]
+type LinkKind =
+    | FriendlyTo
+    | HostileTo
+    | ParentOf
+    | SiblingOf
+    | SpouseOf
+    | RelativeOf
+    | Serves
+    | MemberOf
+    | Leads
+    /// A person's home or a faction's seat; where someone is now is `Character.Location`.
+    | BasedAt
+    /// A secret is about someone or something.
+    | Concerns
+
+/// A claim: true or not. It is its own key.
+type Link =
+    { From: Node; Kind: LinkKind; To: Node }
+
+/// `Holder` thinks `Other` takes the link as true. Two levels, never deeper.
+type Supposed =
+    { Holder: CharacterId
+      Other: CharacterId }
+
+/// A link and what everyone makes of it. Minds are kept for each person, the party's members too, so no record changes
+/// when a companion joins or leaves; "the party" is worked out when reading (Graph.fs). Falsehood is derived: a link that does not hold but is in someone's `KnownBy`
+/// is a lie they were told or old news; a missing `Supposed` pair means "thinks they do not know", which may be wrong.
+type LinkRecord =
+    {
+        Link: Link
+        /// True in the world now.
+        Holds: bool
+        /// Who takes it as true.
+        KnownBy: Set<CharacterId>
+        Supposed: Set<Supposed>
+    }
+
+/// Why a link's record changed.
+[<RequireQualifiedAccess>]
+type LinkCause =
+    | Made
+    | Ended
+    /// `by` said it to `hearers` (true or not); `overheard` listened unseen.
+    | Told of by: CharacterId * hearers: Set<CharacterId> * overheard: Set<CharacterId>
+    /// `who` learned whether it holds.
+    | FoundOut of who: CharacterId
+    /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
+    | Displaced of by: Link
+
 type World =
     {
         Bible: WorldBible
@@ -551,6 +617,10 @@ type World =
         Judged: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// Factions by id (#226).
+        Factions: Map<FactionId, Faction>
+        /// The web of links (#226), oldest first, one record for each link ever made or told of.
+        Links: LinkRecord list
     }
 
 module World =
@@ -606,6 +676,7 @@ module World =
         || world.Items.ContainsKey(ItemId slug)
         || world.Locations.ContainsKey(LocationId slug)
         || world.Quests.ContainsKey(QuestId slug)
+        || world.Factions.ContainsKey(FactionId slug)
 
 /// Class features in effect on a character (#27).
 module Active =

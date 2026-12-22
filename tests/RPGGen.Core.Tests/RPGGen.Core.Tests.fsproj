@@ -50,6 +50,7 @@
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
+    <Compile Include="GraphTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
