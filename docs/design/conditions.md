@@ -221,3 +221,13 @@ that was on in a fight is behind 49 of C's 661 soak pages, so the fight path is 
 
 **Not shown:** that stories move on. C also makes the Resolver's repeats matter more: in all runs, 1,056 new gives go to
 a hero who had it before, against 281 today. Conditions with no cause on the page are #281.
+
+### With #281 in as well
+
+#281 (branch `claude/conditions-no-cause-281`, `docs/design/no-cause-conditions.md` section 8) asks what caused each Poisoned and Frightened the
+Resolver gives, and drops those with no cause. It decides whether a condition is given; this section decides how long it lasts.
+
+- The question comes first on the page, then `Clock.addCondition`. They share no code, and either can merge first.
+- Rule C lets conditions end, so the Resolver gives them again more often (1,056 against 281 above). #281 drops the ones with no cause.
+- A poison the story still tells after its end is given again, and stays.
+- The numbers above were taken with the false gives in. Mark 2 stays missed: #281 does not settle it, and no run yet has both.
