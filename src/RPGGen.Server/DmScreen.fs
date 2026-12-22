@@ -2,7 +2,7 @@
 /// The events in plain words, the dice, the ops and what the rules did with them, and each stage's call with its time,
 /// its odds and its trace. Read-only: nothing here changes a story. The page's own fields come from the log; the calls
 /// come from the spans of the run that wrote the page, recorded in calls.jsonl by `listen` and sent live while a turn
-/// streams. The DM's notebook is a spoiler: it is served only when asked for.
+/// streams. The DM's notebook and the story arc (#225) are spoilers: each is served only when asked for.
 module RPGGen.Server.DmScreen
 
 open System
@@ -356,6 +356,118 @@ let notebooks (story: Store.Story) =
         |> Option.map (fun notebook ->
             {| Number = page.Number
                Notebook = notebook |}))
+
+// ---------- The story arc (#225): the spoiler beside the notebook ----------
+
+/// A beat: `State` is "reached", "lost", "open" (its lead is earned or it was pushed to the party) or "not reached";
+/// `Page` is the page it was reached, lost or opened on. `Aim` marks the one the story leans toward now.
+type BeatScreen =
+    { What: string
+      Lead: string
+      Turn: bool
+      State: string
+      Page: int option
+      Pushed: bool
+      Aim: bool }
+
+/// `Filled` is how far the front's notebook clock has run (None: it has no clock).
+type FrontScreen =
+    { Name: string
+      Wants: string
+      Owner: string option
+      Steps: string list
+      Filled: int option }
+
+/// An act: `State` is "done", "in play" or "to come"; a `Sketch` has only its turning point so far.
+type ActScreen =
+    { Number: int
+      Question: string
+      State: string
+      Sketch: bool
+      Front: FrontScreen
+      Beats: BeatScreen list }
+
+/// Someone or something the arc needs. `Bound` is the page that brought it into the world; `Gone` is dead or destroyed.
+type CastScreen =
+    { Name: string
+      Kind: string
+      Role: string
+      Wants: string option
+      Bound: int option
+      Gone: bool }
+
+/// The arc as it stands after the latest page. `Act` is the act in play, `Safe` whether the party's place adds no
+/// pressure, `Closing` that the next page ends the book and `Closed` the page that did.
+type ArcScreen =
+    { Throughline: string
+      Ending: string
+      Act: int option
+      Safe: bool
+      Closing: bool
+      Closed: int option
+      Acts: ActScreen list
+      Cast: CastScreen list }
+
+let private beatScreen (aim: Beat option) (beat: Beat) : BeatScreen =
+    let state, page =
+        match beat.Lost, beat.Reached, beat.Opened with
+        | Some lost, _, _ -> "lost", Some lost
+        | None, Some reached, _ -> "reached", Some reached
+        | None, None, Some opened -> "open", Some opened
+        | None, None, None -> "not reached", None
+
+    { What = beat.What
+      Lead = beat.Lead
+      Turn = beat.Turn
+      State = state
+      Page = page
+      Pushed = beat.Pushed.IsSome
+      Aim = aim |> Option.exists (fun aimed -> aimed.Key = beat.Key) }
+
+/// The story arc (#211) with its cast keys as names; None for a story that has none.
+let arc (world: World) : ArcScreen option =
+    world.Arc
+    |> Option.map (fun arc ->
+        let aim = StoryArc.aim world
+        let named key = StoryArc.tryCast key arc |> Option.map _.Name
+
+        let act (act: Act) =
+            { Number = act.Number
+              Question = act.Question
+              State =
+                match act.Began, act.Ended with
+                | _, Some _ -> "done"
+                | Some _, None -> "in play"
+                | None, None -> "to come"
+              Sketch = not act.Detailed
+              Front =
+                { Name = act.Front.Name
+                  Wants = act.Front.Wants
+                  Owner = act.Front.Owner |> Option.bind named
+                  Steps = act.Front.Steps
+                  Filled = StoryArc.clockOf world.Notebook act.Front |> Option.map _.Filled }
+              Beats = StoryArc.beatsOf act.Number arc |> List.map (beatScreen aim) }
+
+        let entry (cast: CastEntry) =
+            { Name = cast.Name
+              Kind =
+                match cast.Kind with
+                | CastPerson -> "person"
+                | CastPlace -> "place"
+                | CastThing -> "thing"
+              Role = cast.Role
+              Wants = cast.Wants
+              Bound = cast.Bound |> Option.map snd
+              Gone = StoryArc.gone world cast }
+
+        { Throughline = arc.Throughline
+          Ending = arc.Ending
+          Act = StoryArc.current arc |> Option.map _.Number
+          Safe = StoryArc.isSafe world
+          Closing = StoryArc.closing world
+          Closed = arc.Closed
+          Acts = arc.Acts |> List.map act
+          Cast = arc.Cast |> List.map entry })
 
 // ---------- Recording the calls ----------
 

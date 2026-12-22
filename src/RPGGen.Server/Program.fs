@@ -138,6 +138,13 @@ let screenNotebook (services: Services) (id: string) : HttpHandler =
         | Ok story -> json (DmScreen.notebooks story) next ctx
         | Error error -> problem 404 error next ctx
 
+/// The story arc as it stands (#225), for the same spoiler toggle. `{}` for a story with none.
+let screenArc (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        match loadOpened services id with
+        | Ok story -> json {| Arc = DmScreen.arc story.World |} next ctx
+        | Error error -> problem 404 error next ctx
+
 let listTales (services: Services) : HttpHandler = fun next ctx -> json services.Backend.Tales next ctx
 
 let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
@@ -465,6 +472,7 @@ let endpoints (services: Services) =
                 (Replies.storyId (Suggest.suggestions services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s/screen" (Replies.storyId (screen services))
             routef "/api/stories/%s/screen/notebook" (Replies.storyId (screenNotebook services))
+            routef "/api/stories/%s/screen/arc" (Replies.storyId (screenArc services))
             routef "/api/stories/%s" (Replies.storyId (getStory services))
             routef "/api/stories/%s/book" (Replies.storyId (bindBook services))
             routef "/api/stories/%s/book.zip" (Replies.storyId (bookFolder services))
