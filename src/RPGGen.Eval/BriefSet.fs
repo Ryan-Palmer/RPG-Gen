@@ -26,14 +26,9 @@ type AnswerItem =
         Told: Brief.Gap list
     }
 
-type Given =
-    { Topic: Brief.Topic
-      Words: string
-      FollowUp: (Brief.Gap * string) option }
-
 type BriefItem =
     { Id: string
-      Given: Given list
+      Given: Brief.Answer list
       Scale: StoryScale
       Keep: string list
       Never: string list }
@@ -67,12 +62,7 @@ let opening (item: TypedItem) =
     | _ -> None
 
 let talk (item: BriefItem) : Brief.Talk =
-    { Answers =
-        item.Given
-        |> List.map (fun given ->
-            { Topic = given.Topic
-              Words = given.Words
-              FollowUp = given.FollowUp })
+    { Answers = item.Given
       Scale = Some item.Scale }
 
 /// What is wrong with a set, one line each.
