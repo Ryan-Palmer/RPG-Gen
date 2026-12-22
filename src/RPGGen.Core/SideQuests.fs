@@ -27,9 +27,9 @@ module SideDraft =
     type Quest =
         {
             Shape: SideShape
-            /// New people, places and things; the hook's holder is in the cast already.
+            /// New people, creatures, places and things; the hook's holder is in the cast already.
             Cast: ArcDraft.Cast list
-            /// A cast person's name.
+            /// The name of a cast person or creature.
             Who: string
             Loses: string
             Obstacle: Beat
@@ -265,8 +265,9 @@ module SideQuests =
 
             let who, whoProblems =
                 match named draft.Who with
-                | Some entry when entry.Kind = CastPerson -> entry.Key, []
-                | _ -> holder.Key, [ $"'{draft.Who}', whom the job matters to, is not a person in the cast" ]
+                | Some entry when StoryArc.canAct entry.Kind -> entry.Key, []
+                | _ ->
+                    holder.Key, [ $"'{draft.Who}', whom the job matters to, is not a person or a creature in the cast" ]
 
             let beatOf (what: string) (also: CastKey list) (beat: SideDraft.Beat) =
                 { What = Notebook.tidy beat.What
@@ -306,7 +307,7 @@ module SideQuests =
 
                     kept
                     |> List.filter (fun entry ->
-                        entry.Kind = CastPerson
+                        StoryArc.canAct entry.Kind
                         && List.contains entry.Key climax.Needs
                         && not (List.contains entry.Key (holder.Key :: handInKey))
                         && needs |> List.exists (same entry))

@@ -32,6 +32,8 @@ let personDescriber =
 let private kindWord (kind: CastKind) =
     match kind with
     | CastPerson -> "person"
+    // Never asked: a creature's look is its name (ArcStep.creation).
+    | CastCreature -> "creature"
     | CastPlace -> "place"
     | CastThing -> "thing"
 
@@ -54,6 +56,7 @@ let private writeNow (kind: CastKind) =
           "- Hair: its colour and cut, and any beard, in at most eight words, or that they are bald. Choose something ordinary if the story's words give nothing; none only for a Band or a Creature."
           "- Clothes: what they usually wear, in at most eight words. Choose something ordinary if the story's words give nothing; none only for a Band or a Creature."
           $"- Mark: one of {choices<PersonLook.Mark>}. NoMark unless the story's words give this person one of the others." ]
+    | CastCreature
     | CastPlace
     | CastThing -> [ $"WRITE NOW: Look: how the {kindWord kind} looks, in one or two sentences." ]
 

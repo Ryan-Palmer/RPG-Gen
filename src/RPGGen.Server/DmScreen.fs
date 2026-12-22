@@ -469,6 +469,7 @@ let arc (world: World) : ArcScreen option =
               Kind =
                 match cast.Kind with
                 | CastPerson -> "person"
+                | CastCreature -> "creature"
                 | CastPlace -> "place"
                 | CastThing -> "thing"
               Role = cast.Role

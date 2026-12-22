@@ -844,6 +844,28 @@ let lookTests =
               Expect.equal (person after "Netta Crane").Visual look "written at the next step"
           }
 
+          test "a creature's look is its name, and the look writer is never asked for it (#258)" {
+              let creatures =
+                  { spine with
+                      Cast =
+                          spine.Cast
+                          |> List.map (fun entry ->
+                              if entry.Name = "Netta Crane" then { entry with Kind = ArcDraft.Creature } else entry) }
+
+              let prompts = ConcurrentQueue<string>()
+
+              let calls =
+                  plotter (fun _ -> false) (fakeWriter [ creatures ])
+                  |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+
+              let pages = namingPages calls (openingFrom creatures)
+              let result = step calls pages
+              let netta = person (Evolve.ofPages (recordedWithLooks result pages)) "Netta Crane"
+              Expect.equal (netta.Visual, netta.Description) ("Netta Crane", "Netta Crane") "its name alone, once named"
+              Expect.isFalse (prompts |> Seq.exists _.Contains(": Netta Crane")) "never asked"
+              Expect.isNonEmpty prompts "the others are"
+          }
+
           test "a person is asked for fields, a place and a thing for one look, as before (#258)" {
               let fake = fakeWriter [ spine ]
               let kinds = ConcurrentQueue<CastKind * string>()
