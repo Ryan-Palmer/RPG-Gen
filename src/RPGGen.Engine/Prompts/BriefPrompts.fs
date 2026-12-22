@@ -35,13 +35,17 @@ let fitQuestion (topic: Brief.Topic) (gap: Brief.Gap option) (words: string) (or
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// How a misfit becomes fantasy, in the offer and in the brief.
+let private intoFantasy =
+    "Keep the shape, the mood and any names of what they asked for, and turn every piece of modern or future technology and every modern place into its fantasy counterpart."
+
 let offerUser (topic: Brief.Topic) (gap: Brief.Gap option) (words: string) =
     String.concat
         "\n"
         [ $"You asked: {asked topic gap}"
           $"The player answered: {Brief.oneLine words}"
           ""
-          "WRITE NOW: Offer, the nearest thing to this that a fantasy world can hold, in one or two sentences, as the player might have said it. Keep the shape, the mood and any names of what they asked for, and turn every piece of modern or future technology and every modern place into its fantasy counterpart. Never name what you replaced, and give no reasons." ]
+          $"WRITE NOW: Offer, the nearest thing to this that a fantasy world can hold, in one or two sentences, as the player might have said it. {intoFantasy} Never name what you replaced, and give no reasons." ]
 
 let private meaning (gap: Brief.Gap) = $"- {gap}: {Brief.followUp gap}"
 
@@ -88,7 +92,7 @@ let briefUser (talk: Brief.Talk) =
           yield $"THE LENGTH: {scaleWords (talk.Scale |> Option.defaultValue StoryScale.Full)}"
           yield ""
           yield
-              "WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. Write only what the party could know as the tale begins: no secrets, no twists, no ending."
+              $"WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. {intoFantasy} Write only what the party could know as the tale begins: no secrets, no twists, no ending."
           yield "- Premise: the world and its trouble, in one or two short sentences."
           yield "- MainQuest: what the party sets out to do, in one short sentence."
           yield
