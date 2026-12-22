@@ -1,5 +1,8 @@
 // #286 part B: what happened to the danger in each played-on case of a run, the marks code can count, and (with an out
 // folder) the pages for a fresh reader, with no hint of which arm they are or what code decided.
+// Mark 5, fixed before the run: a case has ended if a fight began after the saved page, or at the last page its foe (the
+// one the first plot step asks about) no longer stands Hostile with the party; and if neither, if a blind reader says the
+// party dealt with the foe on some page. The first two are counted here, the same way for both arms.
 // Usage: dotnet fsi spikes/dangers-286/partb.fsx <run folder> [<out.txt>]
 #load "../refs.fsx"
 
@@ -34,9 +37,19 @@ let words (danger: Danger option) =
 
 let begins (page: Page) = page.Events |> List.exists _.IsFightBegan
 
+/// The foe of the case: whom the first plot step asks about.
+let foeOf (start: int) (pages: Page list) =
+    let pages = pages |> List.filter (fun page -> page.Number <= start)
+    let ending plotted = List.truncate (pages.Length - 1) pages @ [ { List.last pages with Plotted = plotted; Arced = None } ]
+
+    match Dangers.question (ending (Some(Notebook.advance (ending None) Notebook.noAnswers))) with
+    | Some(Dangers.Threatens foe)
+    | Some(Dangers.Answered foe) -> foe
+    | None -> failwith "no foe in this case"
+
 type Case =
     { Name: string
-      Shown: bool
+      Warnings: int
       Strikes: int list
       OtherFights: int list
       Unwarned: int list
@@ -64,31 +77,36 @@ let cases =
               |> List.filter (fun number ->
                   not (pages |> List.exists (fun page -> page.Number < number && page.Number >= start && (match stage page |> Option.map _.Stage with Some(DangerStage.Warned _) -> true | _ -> false))))
 
-          let shown =
-              later
-              |> List.truncate 2
-              |> List.exists (fun page -> match stage page |> Option.map _.Stage with Some(DangerStage.Warned _) -> true | _ -> false)
+          let isWarning (page: Page) =
+              match stage page |> Option.map _.Stage with
+              | Some(DangerStage.Warned on) -> on = page.Number
+              | _ -> false
+
+          let warnings = pages |> List.filter (fun page -> page.Number >= start && isWarning page) |> List.length
+          let foe = foeOf start pages
+
+          let gone =
+              world.Characters.TryFind foe.Id
+              |> Option.forall (fun now -> now.Life <> Alive || now.Attitude <> Hostile || now.Location <> world.PartyLocation)
 
           let line = pages |> List.filter (fun page -> page.Number >= start) |> List.map (fun page -> $"""{page.Number}{(if page.Round.IsSome then "R" else "")}{(if begins page then "!" else "")}:{words (stage page)}""") |> String.concat " "
-          printfn "%-9s %s" name line
+          printfn "%-7s %-24s %s%s" name foe.Name line (if gone then "  foe gone" else "")
 
           let deaths = later |> List.collect _.Events |> List.filter (function LifeChanged(who, Dead) -> List.contains who world.Party | _ -> false) |> List.length
-          let foes = Encounter.foesAt world world.PartyLocation
 
           { Name = name
-            Shown = shown
+            Warnings = warnings
             Strikes = strikes
             OtherFights = fights |> List.except strikes
             Unwarned = unwarned
-            Ended = not fights.IsEmpty || foes.IsEmpty
+            Ended = not fights.IsEmpty || gone
             PartyFell = world.Party |> List.forall (fun id -> world.Characters[id].Life <> Alive)
             Deaths = deaths } ]
 
 let count test = cases |> List.filter test |> List.length
-let clocks = cases |> List.filter (fun case -> case.Name.StartsWith "clock")
 let fought = cases |> List.filter (fun case -> not (case.Strikes.IsEmpty && case.OtherFights.IsEmpty))
-printfn "cases %d; clock warnings within two tries %d of %d; strikes %d (unwarned %d); other fights %d" cases.Length (clocks |> List.filter _.Shown |> List.length) clocks.Length (cases |> List.sumBy _.Strikes.Length) (cases |> List.sumBy _.Unwarned.Length) (cases |> List.sumBy _.OtherFights.Length)
-printfn "a fight, or no Hostile foe left there: %d of %d; stories with a fight %d, party fell in %d; deaths %d" (count _.Ended) cases.Length fought.Length (fought |> List.filter _.PartyFell |> List.length) (cases |> List.sumBy _.Deaths)
+printfn "cases %d; warnings %d in %d cases; strikes %d (unwarned %d); other fights %d" cases.Length (cases |> List.sumBy _.Warnings) (count (fun case -> case.Warnings > 0)) (cases |> List.sumBy _.Strikes.Length) (cases |> List.sumBy _.Unwarned.Length) (cases |> List.sumBy _.OtherFights.Length)
+printfn "a fight, or the foe gone: %d of %d; stories with a fight %d, party fell in %d; deaths %d" (count _.Ended) cases.Length fought.Length (fought |> List.filter _.PartyFell |> List.length) (cases |> List.sumBy _.Deaths)
 
 if fsi.CommandLineArgs.Length > 2 then
     File.WriteAllLines(
