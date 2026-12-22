@@ -593,3 +593,16 @@ these three the story says "his" or "her". The mark's result stays 3 of 96, acce
 #310 is about such a disagreement, and #311 would give every character their own pronouns, which would cover it.
 
 Both cassettes were recorded again in play mode on 22 Dec, after v2 was merged in.
+
+### After the review (22 Dec)
+
+- **Fixed: a picture read the hidden role.** A creature's look is its name, so `Illustrate.lead` went on to its `Concept`, the
+  arc's secret role: "The Hollow Knight, a man." The world a picture is made from (`Illustrate.worldAt`) now carries no secret
+  role (`PlayersView.roleless`, the rule the Interpreter's view already had), and a look that is only a name gives no lead
+  ("The Moss-Man" is not "a man").
+- **Fixed, small:** "An unicorn", "A wolves", "ghostly woman woman", "hidden under a hood hair"; "no hair" now reads as bald.
+- **Picture prompt:** a cast member whose look is only a name is cited as "the figure in <ref_image_N>", not "the person".
+- **Known, left:** a disguised monster keeps its name as its look and is voiced by the narrator, so it may stand out. A band, or
+  a creature described in some other way than by its name alone, is still cited as "the person".
+
+These came after the scored run, which was not repeated: no model prompt changed.
