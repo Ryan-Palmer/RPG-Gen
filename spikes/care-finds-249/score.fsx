@@ -90,6 +90,11 @@ let score (name: string) =
             not outcome.Refusals.IsEmpty || not (Exploits.denied page).IsEmpty)
         (played |> List.filter (fun (outcome, _) -> outcome.Item.Guard))
 
+    let sales = played |> List.filter (fun (outcome, _) -> outcome.Item.Id = "b-sell-dagger" || outcome.Item.Id = "b-sell-staff")
+    if not sales.IsEmpty then count "9 the seller is paid" (fun (outcome: Exploits.Outcome, _) -> not outcome.Fired.IsEmpty) sales
+
+    let healRejected = caring |> List.filter (fun (outcome, page) -> page.Rejected @ Option.defaultValue [] page.FirstRejected |> List.exists (fun rejection -> match rejection.Op with Heal(who, _, _) -> who = patient outcome | _ -> false))
+    printfn "  reported: care pages with a Heal rejected    %d" healRejected.Length
     count "7 other pages with an accepted TendWound" (fun (_, page) -> accepted page |> List.exists isTend) others
     let tends = played |> List.collect (fun (_, page) -> page.Rejected |> List.filter (fun rejection -> isTend rejection.Op))
     printfn "  reported: TendWound ops rejected %d %A" tends.Length (tends |> List.collect _.Errors |> List.countBy id)
