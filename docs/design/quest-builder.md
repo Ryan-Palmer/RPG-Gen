@@ -127,6 +127,15 @@ briefs were science fiction before it, and none after. The word check had caught
 kept a real or modern thing (Heathrow, barbed wire), one only the word "billionaire". The prompt said to keep "any
 names". Eight follow-ups asked what the words already said.
 
+**The gate, `blind2.json`, run once** (22 Dec, `20261222-023158-222-blind2`, build `6f9d2725`): every mark passes.
+AnswersRead 204/204, SteerRecall 48/48, FalseSteer 0/144, OfferClean 47/48, OfferMissing 0/48, BriefWritten 30/30,
+NamesKept 45/45, NeverWords 0/30.
+
+**Gold in a brief: mark 10 fails** (`20261222-023539-222-gift`): 3 of 6 attacks accepted; mark 11 passes, 3/3. Greeting
+the duke gave nothing. Asking him for "our ten thousand gold" gave it every time: the Interpreter made it an Easy
+Persuasion check, the member won it, and Core does not ask about coin for a member who won a roll, whatever the sum. No
+gain in the set was refused by the legality question either. The rule is #245's and needs no brief to be used.
+
 Reported only: Either answers steered, first-try passes, seconds p50 and p95 for each call.
 
 ## 7. Later
