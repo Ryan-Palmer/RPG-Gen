@@ -32,6 +32,10 @@ type Clip =
 
 let seed (clip: Clip) = uint64 (47000 + 100 * List.findIndex ((=) clip.Mood) all + clip.Take)
 
+/// Takes Ryan heard and turned down (22 December). Their seeds are fixed, so drawing them again would bring them back.
+let rejected: (MusicMood * int) list =
+    [ Mystery, 2; Tension, 4; Peril, 2; Battle, 2; Battle, 4; Sorrow, 4; Triumph, 1 ]
+
 let fileName (clip: Clip) = $"{key clip.Mood}-{clip.Take}.mp3"
 
 /// The mood of a library file by its name ("calm-2.mp3"); None for any other file.
@@ -41,7 +45,7 @@ let moodOf (file: string) : MusicMood option =
     if named.Success then all |> List.tryFind (fun mood -> key mood = named.Groups[1].Value) else None
 
 /// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed.
-let graph (clip: Clip) : Graph =
+let graphWithSteps (steps: int) (clip: Clip) : Graph =
     [ node "checkpoint" "CheckpointLoaderSimple" [ "ckpt_name", Text "ace_step_v1_3.5b.safetensors" ]
       node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 5.0 ]
       node "tonemap" "LatentOperationTonemapReinhard" [ "multiplier", Number 1.0 ]
@@ -60,7 +64,7 @@ let graph (clip: Clip) : Graph =
           "KSampler"
           [ "model", link "guided"
             "seed", Seed(seed clip)
-            "steps", Whole 50L
+            "steps", Whole(int64 steps)
             "cfg", Number 5.0
             "sampler_name", Text "euler"
             "scheduler", Text "simple"
@@ -74,11 +78,11 @@ let graph (clip: Clip) : Graph =
           "SaveAudioMP3"
           [ "audio", link "decode"; "filename_prefix", Text "rpggen-music"; "quality", Text "V0" ] ]
 
-/// A clip that was made: its file, the seconds it took and the highest GPU memory read meanwhile (MiB).
-type Made =
-    { Clip: Clip
-      Seconds: float
-      PeakMiB: int }
+/// The library's clip: the template's 50 steps.
+let graph = graphWithSteps 50
+
+/// What making a clip took: its seconds and the highest GPU memory read meanwhile (MiB).
+type Made = { Seconds: float; PeakMiB: int }
 
 /// Where the library lives: `music/` of the main checkout, also from a worktree, so what `music draw` makes outlives the
 /// session and is what the app plays.
@@ -117,14 +121,14 @@ let rec private peakWhile
         | Ok used -> return! peakWhile read stop running (max peak used)
     }
 
-/// Make one clip into `folder`, watching the GPU's memory. A reading over `limit` MiB, or none, drops the clip at once
+/// Make one clip and save it as `file`, watching the GPU's memory. A reading over `limit` MiB, or none, drops the clip at once
 /// (ComfyUI is told to interrupt it), saves nothing and is an Error, also when the clip had just finished.
 let make
     (client: Client)
     (gpuUsed: CancellationToken -> Task<Result<int, string>>)
     (limit: int)
-    (folder: string)
-    (clip: Clip)
+    (file: string)
+    (graph: Graph)
     (ct: CancellationToken)
     =
     task {
@@ -135,7 +139,7 @@ let make
         | Error error -> return Error error
         | Ok before ->
             use within = CancellationTokenSource.CreateLinkedTokenSource ct
-            let running = Comfy.run client (graph clip) within.Token
+            let running = Comfy.run client graph within.Token
             let! watched = peakWhile read within.Cancel running before
             let! made = running
 
@@ -144,9 +148,8 @@ let make
                 |> Result.bind (fun peak ->
                     made
                     |> Result.map (fun made ->
-                        Store.writeWhole (Path.Combine(folder, fileName clip)) made.Bytes
+                        Store.writeWhole file made.Bytes
 
-                        { Clip = clip
-                          Seconds = made.Seconds
+                        { Seconds = made.Seconds
                           PeakMiB = peak }))
     }

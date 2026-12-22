@@ -22,6 +22,7 @@ type Input =
     | Whole of int64
     | Seed of uint64
     | Number of float
+    | Flag of bool
     /// Another node's output, by that node's name in the graph.
     | Link of node: string * output: int
 
@@ -73,6 +74,7 @@ let private writeGraph (graph: Graph) (writer: Utf8JsonWriter) =
             | Whole value -> writer.WriteNumber(name, value)
             | Seed value -> writer.WriteNumber(name, value)
             | Number value -> writer.WriteNumber(name, value)
+            | Flag value -> writer.WriteBoolean(name, value)
             | Link(target, output) ->
                 writer.WriteStartArray name
                 writer.WriteStringValue(idOf target)

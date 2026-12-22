@@ -340,6 +340,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         MusicCommand.moodsOf (text "--moods")
         |> Result.map (fun moods ->
             fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "compare" ], [] ->
+        let folder =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(RepoRoot.checkout Context.repoRoot, ".run", "47-compare"))
+
+        Ok(fun () -> Context.wait (MusicCommand.compare folder))
     | [ "music"; "graph" ], [] ->
         let file =
             text "--out"

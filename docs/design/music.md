@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Not yet judged by ear, and not yet heard in the page.
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down are listed in `Music.rejected` and are never drawn again. A listening test against ACE-Step 1.5 XL is ready to run (section 5).
 
 ## 1. Decisions
 
@@ -48,11 +48,28 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 `RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. Measured on 22 December over ten 60-second clips: a clip adds about 8.0 GB (highest total 27,701 MiB, with Gemma in eval mode loaded), so 9.5 GB leaves a margin. The first clip took 30 s with the model load, the others 7 to 11 s.
 
-## 5. Licence
+## 5. Listening test: more steps, or ACE-Step 1.5 XL (22 December)
 
-The model card and the repository both give ACE-Step v1 as Apache 2.0. Neither says who owns the output or mentions commercial use. Both ask users to disclose AI involvement and to check that a piece is original. If clips are ever published, say they are AI-made.
+Ryan asked whether more time gives better clips. `RPGGen.Eval music compare` makes 27 clips of 60 seconds in the main checkout's `.run/47-compare/`, named by mood and a shuffled letter, with `key.txt` beside them:
 
-## 6. Left out
+| Arm | Clips |
+|---|---|
+| v1, same words and seed | 50, 100 and 150 steps for Calm, Battle and Mystery; 50 steps for the other four moods, so that no mood's clips are all XL |
+| 1.5 XL sft (`Engine/MusicXl.fs`) | Two takes of each mood, with different instruments, tempo and key |
+
+- v1 uses take 5, which nobody has heard. Takes 1 to 4 are already sorted by ear, which would favour v1.
+- XL follows ComfyUI's template `audio_ace_step1_5_xl_sft` (50 steps, guidance 7, shift 3). One difference: the 1.7B model writes the audio codes, where the template has the 4B one (8.4 GB, not approved). If XL nearly wins, try the 4B.
+- The arms differ in words as well as model: XL's are sentences, with tempo and key in their own inputs. The test says which set-up sounds better, not why.
+- Loudness is not matched. Listen at one level for each mood, or bring the clips to the same average level as the player does.
+- Memory: XL's files need 14,500 MiB before room to work, so it starts only with 13,000 MiB or less in use: Gemma must be unloaded. ComfyUI is freed between the arms. If XL has no room, the v1 clips stay and a second run makes the rest.
+
+If XL loses, delete `MusicXl.fs`, `music compare` and the four files. If it wins, it replaces v1 in `Music.graph`.
+
+## 6. Licence
+
+The model card and the repository both give ACE-Step v1 as Apache 2.0. Neither says who owns the output or mentions commercial use. Both ask users to disclose AI involvement and to check that a piece is original. If clips are ever published, say they are AI-made. ACE-Step 1.5 XL's model card says MIT; the Comfy-Org repackage we download says Apache 2.0.
+
+## 7. Left out
 
 - **Ambience** (rain, a tavern, fog on the canals). ACE-Step is a music model; ambience by place would be a second layer with its own sounds.
 - **Music in the bound book** (#48's export).
