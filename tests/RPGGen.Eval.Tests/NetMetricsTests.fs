@@ -76,7 +76,8 @@ let private replayedCompass () =
               Created = DateTimeOffset.UnixEpoch
               Parent = None
               Style = None
-              Difficulty = None }
+              Difficulty = None
+              Follows = None }
 
         let! opening = Pipeline.opening engine Samples.compass ignoreEvent CancellationToken.None
         let first = Expect.wantOk opening "the opening replays"

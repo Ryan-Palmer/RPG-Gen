@@ -12,7 +12,7 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, _ = Backend.live ()
+              let backend, _, _ = Backend.live ()
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
@@ -22,7 +22,7 @@ let tests =
           }
 
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _ = Backend.live ()
+              let backend, _, _ = Backend.live ()
 
               let! opened =
                   backend.Opening (Backend.FromTale "nowhere") Fixture.story.Header ignore CancellationToken.None

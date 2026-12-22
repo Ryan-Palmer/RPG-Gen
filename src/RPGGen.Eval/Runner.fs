@@ -214,7 +214,8 @@ let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int)
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
-      Difficulty = difficulty }
+      Difficulty = difficulty
+      Follows = None }
 
 /// `run --difficulty gentle|normal|hard` (#154), any case; no flag is None. Anything else is an error.
 let difficultyOf (flagValue: string option) =

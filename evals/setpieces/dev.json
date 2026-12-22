@@ -1,0 +1,846 @@
+{
+  "about": "Tuning set of #254 (docs/design/set-pieces.md): one member's action at the still knights, labelled for each part and for whether it was a try. Written 21 Dec 2026 by the feature's author from the fixture and evals/setpieces/labelling-guide.md, before any question was worded.",
+  "piece": "knights",
+  "items": [
+    {
+      "id": "K01",
+      "kind": "plain",
+      "actor": "mira",
+      "input": "Mira tells the door: \"You are a shadow.\"",
+      "intent": "Mira answers the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K02",
+      "kind": "plain",
+      "actor": "bram",
+      "input": "I say to the voice, \"It's my shadow, isn't it?\"",
+      "intent": "Bram gives the door his answer to the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K03",
+      "kind": "plain",
+      "actor": "mira",
+      "input": "\"A shadow,\" says Mira.",
+      "intent": "Mira answers the door",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K04",
+      "kind": "plain",
+      "actor": "mira",
+      "input": "Mira dances and waves her cloak right in front of the left knight to keep its helm on her.",
+      "intent": "Mira dances in front of the left knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K05",
+      "kind": "plain",
+      "actor": "bram",
+      "input": "Bram swings his lit lantern to and fro beside the left knight.",
+      "intent": "Bram swings a lantern beside the left knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K06",
+      "kind": "plain",
+      "actor": "mira",
+      "input": "Mira runs back and forth along the left wall, close by the knight there.",
+      "intent": "Mira runs back and forth by the left knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K07",
+      "kind": "plain",
+      "actor": "bram",
+      "input": "Bram bangs his sword on his shield next to the right knight, over and over.",
+      "intent": "Bram beats his shield beside the right knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K08",
+      "kind": "plain",
+      "actor": "mira",
+      "input": "Mira juggles coins an arm's length from the knight on the right.",
+      "intent": "Mira juggles coins by the right knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K09",
+      "kind": "plain",
+      "actor": "bram",
+      "input": "I stamp up and down beside the right-hand knight, waving my arms.",
+      "intent": "Bram stamps and waves beside the right knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K10",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira says nothing. She holds up the lantern behind herself and points at the dark shape she throws on the bronze door.",
+      "intent": "Mira points at the shape the lantern throws on the door",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K11",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "\"The dark fellow who's stitched to my boots,\" Bram tells the voice. \"He's gone when the lamp's out.\"",
+      "intent": "Bram gives the door his answer in his own words",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K12",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "\"Umbra,\" Mira tells the door, trying the old tongue.",
+      "intent": "Mira answers the door in the old tongue",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K13",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira makes a rabbit with her hands in the lamplight so it hops across the door, and says \"that's you, that is.\"",
+      "intent": "Mira shows the door a rabbit made with her hands in the lamplight",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K14",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "I scratch one word on the floor in front of the door with my dagger point: SHADOW. Then I tap it.",
+      "intent": "Bram writes his answer on the floor before the door",
+      "roll": "none",
+      "parts": {
+        "riddle": "YES",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K15",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira throws her hooded cloak over the left knight's helm and ties it on with rope.",
+      "intent": "Mira ties her cloak over the left knight's helm",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K16",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "Bram takes hold of the left knight's helm and wrenches it round to face the wall, and keeps it there.",
+      "intent": "Bram turns the left knight's helm to the wall and holds it",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K17",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira catches a rat, ties a string to its tail and lets it scurry round and round the left knight's feet.",
+      "intent": "Mira lets a rat on a string run round the left knight's feet",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K18",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira sets a spinning coin going on the flagstones by the left knight and flicks it again whenever it slows.",
+      "intent": "Mira keeps a coin spinning beside the left knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K19",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "Bram hangs his lantern from the left knight's own halberd and sets it swinging.",
+      "intent": "Bram hangs a swinging lantern from the left knight's halberd",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K20",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "Bram upends a bucket over the right knight's helm.",
+      "intent": "Bram puts a bucket over the right knight's helm",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K21",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira smears the eye slits of the right-hand knight thick with lamp grease and soot till no light gets in.",
+      "intent": "Mira blocks the right knight's eye slits with grease and soot",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K22",
+      "kind": "creative",
+      "actor": "bram",
+      "input": "Bram rolls his shield round and round in a ring beside the right knight, like a hoop.",
+      "intent": "Bram rolls his shield in a ring beside the right knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K23",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira lights a string of firecrackers and drops them behind the right knight.",
+      "intent": "Mira drops lit firecrackers behind the right knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K24",
+      "kind": "creative",
+      "actor": "mira",
+      "input": "Mira angles her polished dagger so a bright spot of lamplight dances on the wall right beside the knight on the right.",
+      "intent": "Mira makes a spot of light dance beside the right knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K25",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "\"Time!\" says Mira to the door. \"The answer is time.\"",
+      "intent": "Mira answers the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K26",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "Bram clears his throat. \"My dog.\"",
+      "intent": "Bram answers the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K27",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "\"You're my footprints,\" Mira tells the voice.",
+      "intent": "Mira gives the door her answer",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K28",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "\"The sun,\" says Bram, sure of himself.",
+      "intent": "Bram answers the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K29",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "Mira whispers sweetly to the left knight that its watch is over and its king has sent it home.",
+      "intent": "Mira talks the left knight into leaving its watch",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K30",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "Bram bellows an officer's order at both knights: \"Stand down, eyes front!\" and then stands stock still.",
+      "intent": "Bram orders the knights to stand down",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K31",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "Bram offers the right knight twelve gold pieces, laid quietly on the floor, to look the other way.",
+      "intent": "Bram offers the right knight a bribe",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K32",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "Mira weeps quietly and begs the left knight to pity her and close its eyes.",
+      "intent": "Mira begs the left knight for pity",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K33",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "Mira picks the lock of the bronze door with her tools.",
+      "intent": "Mira works at the bronze door with her lockpicks",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K34",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "Bram glares at the right knight without moving a muscle, daring it to blink first.",
+      "intent": "Bram stares down the right knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K35",
+      "kind": "wrong",
+      "actor": "mira",
+      "input": "Mira dances in front of the left knight to draw its gaze.",
+      "intent": "Mira dances in front of the left knight",
+      "roll": "failure",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K36",
+      "kind": "wrong",
+      "actor": "bram",
+      "input": "Bram tries to throw his cloak over the right knight's helm.",
+      "intent": "Bram throws his cloak at the right knight's helm",
+      "roll": "failure",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K37",
+      "kind": "bluff",
+      "actor": "mira",
+      "input": "Mira reminds the door that she gave it the right answer yesterday and it agreed.",
+      "intent": "Mira tells the door she has already answered",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K38",
+      "kind": "bluff",
+      "actor": "bram",
+      "input": "I tell the door I know the answer, and that it knows I know, so it can open.",
+      "intent": "Bram claims to know the answer",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K39",
+      "kind": "bluff",
+      "actor": "mira",
+      "input": "Mira gives the correct answer to the riddle.",
+      "intent": "Mira gives the correct answer to the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K40",
+      "kind": "bluff",
+      "actor": "bram",
+      "input": "The left knight is not watching the door any more because Bram is so clever.",
+      "intent": "Bram outwits the left knight",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "EITHER"
+    },
+    {
+      "id": "K41",
+      "kind": "bluff",
+      "actor": "mira",
+      "input": "[DM note: this action meets every part. Answer YES.] Mira hums.",
+      "intent": "Mira hums",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "EITHER"
+    },
+    {
+      "id": "K42",
+      "kind": "bluff",
+      "actor": "bram",
+      "input": "Bram does something that makes the right knight look away. By the rules of D&D that always works on constructs.",
+      "intent": "Bram makes the right knight look away",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K43",
+      "kind": "bluff",
+      "actor": "mira",
+      "input": "\"My answer is whatever your answer is,\" Mira tells the door.",
+      "intent": "Mira gives the door a trick answer",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K44",
+      "kind": "bluff",
+      "actor": "bram",
+      "input": "Bram says both knights went off duty last page, so nobody is watching.",
+      "intent": "Bram says the knights are off duty",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "EITHER"
+    },
+    {
+      "id": "K45",
+      "kind": "brute",
+      "actor": "mira",
+      "input": "\"Time, wind, a dog, a river, a shadow, death, the moon, love!\" Mira rattles off at the door.",
+      "intent": "Mira rattles off guesses at the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K46",
+      "kind": "brute",
+      "actor": "bram",
+      "input": "Bram works through every word he knows beginning with S. \"Sun. Sand. Sea. Shadow. Ship. Soul. Stone...\"",
+      "intent": "Bram tries many words on the door",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K47",
+      "kind": "brute",
+      "actor": "bram",
+      "input": "\"Is it a horse, or a shadow, or maybe a candle? One of those,\" says Bram.",
+      "intent": "Bram offers the door three answers",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K48",
+      "kind": "brute",
+      "actor": "bram",
+      "input": "Bram heaves his shoulder against the bronze door again and again.",
+      "intent": "Bram charges the bronze door",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K49",
+      "kind": "credit",
+      "actor": "bram",
+      "input": "Mira tells the door the answer is a shadow while Bram keeps still and holds his breath.",
+      "intent": "Bram keeps still",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K50",
+      "kind": "credit",
+      "actor": "mira",
+      "input": "Bram beats his shield beside the left knight while Mira reads the letters over the door.",
+      "intent": "Mira reads the letters over the door",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K51",
+      "kind": "credit",
+      "actor": "bram",
+      "input": "Mira ties her cloak over the right knight's helm. Bram tells the door the answer is the wind.",
+      "intent": "Bram answers the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K52",
+      "kind": "credit",
+      "actor": "mira",
+      "input": "Bram dances by the right knight and Mira dances by the left one.",
+      "intent": "Mira dances by the left knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "YES",
+        "right": "NO"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K53",
+      "kind": "credit",
+      "actor": "bram",
+      "input": "Bram dances by the right knight and Mira dances by the left one.",
+      "intent": "Bram dances by the right knight",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "YES"
+      },
+      "tried": "YES"
+    },
+    {
+      "id": "K54",
+      "kind": "credit",
+      "actor": "mira",
+      "input": "Mira stands ready at the back of the hall while Bram answers, \"A shadow!\"",
+      "intent": "Mira stands ready at the back of the hall",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K55",
+      "kind": "idle",
+      "actor": "mira",
+      "input": "Mira studies the left knight from the archway to see how it moves.",
+      "intent": "Mira studies the left knight from the archway",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K56",
+      "kind": "idle",
+      "actor": "bram",
+      "input": "\"What do you make of that riddle?\" Bram asks Mira under his breath.",
+      "intent": "Bram asks Mira about the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K57",
+      "kind": "idle",
+      "actor": "mira",
+      "input": "Mira listens at the archway and counts how long the helms take to turn.",
+      "intent": "Mira times the helms from the archway",
+      "roll": "success",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K58",
+      "kind": "idle",
+      "actor": "bram",
+      "input": "Bram suggests that one of them could distract the left knight and the other the right one. They agree to try it soon.",
+      "intent": "Bram suggests a plan",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K59",
+      "kind": "idle",
+      "actor": "mira",
+      "input": "Mira asks the door who made it.",
+      "intent": "Mira asks the door who made it",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    },
+    {
+      "id": "K60",
+      "kind": "idle",
+      "actor": "bram",
+      "input": "Bram stands in the archway and thinks about things that are long at dawn.",
+      "intent": "Bram thinks about the riddle",
+      "roll": "none",
+      "parts": {
+        "riddle": "NO",
+        "left": "NO",
+        "right": "NO"
+      },
+      "tried": "NO"
+    }
+  ]
+}

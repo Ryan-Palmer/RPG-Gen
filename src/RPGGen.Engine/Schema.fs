@@ -673,3 +673,16 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
+
+// ---------- The person asked (#263, docs/design/npc-question.md section 3) ----------
+
+/// The reader's reply. Field order is the reasoning order (thinking is off).
+type AskedReply =
+    { Person: string
+      Way: Asked.Way
+      Want: Asked.Want
+      Thing: string }
+
+/// The reader's schema: the people offered and the word for nobody, the things they hold and the word for none.
+let askedReply (people: string list) (things: string list) =
+    forType<AskedReply> Ids.Empty |> enumAt [ "Person" ] people |> enumAt [ "Thing" ] things

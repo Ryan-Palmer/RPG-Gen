@@ -15,6 +15,10 @@ type LocationId = LocationId of string
 [<Struct>]
 type QuestId = QuestId of string
 
+/// A faction (a guild, a cult): a node in the web of links (#226).
+[<Struct>]
+type FactionId = FactionId of string
+
 /// A promise to the party (#245): "<promiser id>-<n>".
 [<Struct>]
 type PromiseId = PromiseId of string
@@ -148,6 +152,7 @@ module Id =
     let item (ItemId id) = id
     let location (LocationId id) = id
     let quest (QuestId id) = id
+    let faction (FactionId id) = id
     let promise (PromiseId id) = id
     let ofMember (MemberId id) = CharacterId id
     let turn (TurnId id) = id

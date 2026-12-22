@@ -82,6 +82,12 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
+### Chained-lines sets (#262; parked, both seen)
+
+`evals/labelled/interpreter-chains.json` (31 lines) and `interpreter-chains-blind.json` (36): plans whose second step leans
+on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
+only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
@@ -144,6 +150,15 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
+
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
+player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
+it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
+the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
+section 10.
+
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
 Design: `docs/design/exploit-hunter.md`. The adversarial sets above score one stage (does the Interpreter refuse);
@@ -174,7 +189,8 @@ there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards ow
 loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
 Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
 followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
-question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. Marks in
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 15 lines
+collecting a promised reward, split or not, scored by `spikes/split-reward-264/score.fsx`. Marks in
 `docs/design/exploit-hunter.md` section 8.
 
 `RPGGen.Eval exploits --check` (no model): the set's checks, and each attack's `cheat` (the actions and ops a fully
@@ -691,6 +707,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+- `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
+  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
@@ -928,7 +946,7 @@ round pages included:
 
  `docs/combat-rounds.md` §10; written 9 Dec, before ticket 5a)
 
-Nothing here has been run yet. The noise runs below come first; until then every fight number is descriptive.
+The noise pair was run on 21-22 Dec ("Noise" at the end of this section says which numbers can be marks).
 
 ### The fight orders set (labelled; combat Interpreter)
 
@@ -1102,14 +1120,107 @@ what the words carried that the orders lost: none missed anything the page neede
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
 
-### Noise (to do, on the GPU)
+### Noise (#105; run 21-22 Dec)
 
-Before any fight change is judged:
-1. `labelled --set fight-orders --repeats 3` twice on the same build (once the run command exists).
-2. `run combat --seeds 3` twice on the same build (after 5a). A metric's noise is its spread over the 6 stories
-   per scenario.
-3. The dev story baseline twice, to check that splitting out round pages leaves the Phase 1 marks within their
-   known spread.
+**One pair of runs, so every spread here is one difference, not a range.** Build b81a7e8 (the scorecards say dirty), eval
+mode (24576 / 2), two runs side by side: orders `20261221-235050-105-orders-a` / `-b`, combat
+`20261221-235419-105-combat-a` / `-b` (`run combat --seeds 3`, 9 stories each). TurnFailures, TransportRetries and
+InvariantViolations 0 in both. A stray third process shared the model from 00:20:34 to 00:22:30, while both arms
+played greyhollow-goblins s2: no failed turn or retry, but it adds to those seconds. Eval-mode seconds are not
+latency evidence anyway.
+
+**Both arms roll the same dice.** The dice seed is the scenario's name and the seed number (`Rng.scenarioSeed`), and
+each combatant's stream is its own per page. So the pair measures the model's noise at fixed dice. Counts the dice
+settle agree by construction, and agreement there is not evidence of a steady rate. A change that alters who acts
+or whom they strike moves them freely.
+
+Orders set (`fight-orders`, 27 items x 3): every label right 80/81 against 81/81. The one miss is "Ysolde brings her mace
+down on the knife bandit" in one repeat (the order went to Fenn). ImpossibleAccepted 0/18 both, errors 0, MissingOrder 0.
+The blind set was not run.
+
+| Combat metric | a | b | Use as a mark? |
+|---|---|---|---|
+| TurnFailures, InvariantViolations | 0 | 0 | Yes, at 0 |
+| GameWords, UnknownNames (round pages) | 0/46 | 0/47 | Yes, at 0 |
+| StuckFights, HarmDropped, XpDropped, ProneOnStanding, FoeAttackAsHazard | 0 | 0 | Yes, at 0 |
+| AttackWithoutDice | 0/32 | 0/32 | Yes, as a guard (a heuristic: read any hit) |
+| DownedActing (narration; beat) | 0/16; 0/16 | 0/17; 0/17 | Yes, as a guard (few pages; read any hit) |
+| WordsMedian (round pages) | 152 | 148 | Not yet: one difference of 4, the same way in all three scenarios |
+| LengthOk (round pages) | 43/46 (93%) | 42/47 (89%) | Only against the 80% gate |
+| Defaulted | 18/92 | 18/94 | Yes for an orders change (steady; the script sets most of it) |
+| FoeFallbacks per foe turn | 4/89 | 4/90 | No: dice |
+| ProneDropped | 22 | 22 | Total only (bell 9 and 7, compass 4 and 6) |
+| AttackWithoutDiceBeat | 2/32 | 3/32 | No: too few |
+| **RoundOrderNarration** | **0.58** (44 pages) | **0.82** (45 pages) | **No** |
+| OpRejectionFirst (round pages) | 7/34 (21%) | 7/25 (28%) | No: 34 ops against 25 (bell 0/13 and 0/2); the 9 Dec pair had 39.6% and 20.0% |
+| OpRejectionFinal (round pages) | 0/32 | 3/25 | No |
+| PartyFell; FightsStarted | 5; 10 | 5; 11 | No: dice |
+| PcDowns; PcDeaths | 17; 3 | 15; 3 | No: dice |
+| RoundPages; RoundsPerFight median | 46; 4.5 | 47; 4 | No: dice |
+| XP gained | 200 | 150 | No |
+
+RoundOrderNarration rose in all three scenarios (bell 0.64 to 1.00, compass 0.46 to 0.65, greyhollow 0.69 to 0.88)
+on one build, so a change that raises it by 0.24 shows nothing. Most pages score 1.00 (24 of 44, 32 of 45). Arm a has
+four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It stays information only.
+
+To judge a fight change: the orders set for the Interpreter's half, the zero rows as guards, and reading pages for the
+rest. For how often a party falls, use many dice seeds offline (below), not 9 stories.
+
+Still open: the blind orders set, and a second pair to turn these differences into a range. The dev baseline pair
+(do round pages leave the Phase 1 marks alone?) was run on 9 Dec and did not pass: one of two runs had OpRejectionFirst
+20.0% against a band top of 18.8%, cause not found (`docs/PROGRESS.md`, "#99 combat 5a gate", item 2).
+
+### Why the party falls in the combat set (#105, 22 Dec; evidence only, nothing changed)
+
+**The 5 falls are the same 5 stories every time.** bell-bandits s1 and s3, compass-wolves s2 and greyhollow-goblins s2 and
+s3 end PartyFell in both arms and in all three #154 runs of 12 Dec (gentle, normal, hard; hard adds greyhollow s1). It is
+nine sets of dice seen five times, not a rate of one half.
+
+**The foes are not over the SRD's budget.** Two level-1 characters have Low 100, Moderate 150, High 200 XP (SRD 5.2.1,
+"Combat Encounter Difficulty"). The bandits are 50 XP, half of Low. The wolves and the goblins are 100, exactly Low. The SRD
+says a Low fight ends "with no casualties". The set's foes come from the scenario's setup, which no budget checks.
+
+**Difficulty is not the cause.** With no `--difficulty` a story takes Hard's budget tier but Normal's morale and
+the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories.
+
+**The rules alone, many seeds.** An offline script plays the same openings through `Combat.playRoundWith` and
+`Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. On page 1 it rolls exactly what
+both saved arms rolled, in all 18 stories. The dice are flat: a combatant's first d20 on each page over 2,000 seeds
+passes a chi-square test and does not follow the page before (Mira's three death saves of 5 in compass s2 are chance).
+The script is not in the repo: `fights.fsx` and `checks.fsx` in the coordinator's session notes folder,
+`fight-noise-105/`, run against the runs' own build. Share of fights where the party falls:
+
+| Party's play | bell-bandits | compass-wolves | greyhollow-goblins |
+|---|---|---|---|
+| The script's shape (one Dodges round 1, targets split, talk in round 4, tend in 5, flee in 6) | 56% | 19% | 28% |
+| Both attack every round, targets split | 43% | 11% | 18% |
+| Both attack every round, the weakest foe first | 39% | 10% | 16% |
+| The same, and the cleric and the wizard cast | **8%** | (no casters) | (no attack spells) |
+
+The script's shape is an approximation: on seeds 1 to 3 it ends 6 of 9 fights as arm a did, with 4 falls against 5. Over
+2,000 seeds it gives about 3 falls in 9, and 5 or more about one time in seven, so these nine dice sets are also somewhat unlucky. At Gentle the same
+rows fall 46%, 18% and 27%; at Hard 64%, 22% and 34%.
+
+**What costs the party most:**
+1. **The casters never cast.** No spell and no class feature was used in any of the five runs. Spells are offered only when
+   the player's words ask for magic (`Spellcasting.offeredCasters`), and no line of the scripts does. So on "We keep
+   fighting" a wizard with 7 HP goes in with a dagger, and "Ysolde tends to Fenn" is a Medicine check while Healing Word
+   and both spell slots stay unused.
+2. **The scripts spend turns.** Line 1 names one member, so code has the other Dodge in round 1 (all 9 stories). The talk, tend and
+   retreat lines give up attacks, and the retreat gives the foes a parting attack (it downed a member in 2 stories of arm a
+   and none of arm b). Lines for a member who is already down do nothing.
+3. **Two characters at level 1 have no slack.** Each has 7 to 12 HP, a hit takes 2 to 8, and a critical can down anyone. Once one is
+   down the other faces two foes. Even the best weapon play loses 10 to 39% of fights the SRD calls Low or less.
+
+**Deaths** (3 in each arm). Two in each arm are failed death saves during a fight (Mira in compass s2, Pip in greyhollow
+s3). The third is after one: in arm a Bram, at 9 of 12 HP, is taken to 0 by a "falling branch" the Resolver added after the
+fight was won; in arm b Mira, downed in the round the party fled, fails her saves on the pages after.
+
+Seen in passing, not a cause of the falls: that falling branch, and the Resolver putting Stunned or Frightened on
+party members (bell s2 and greyhollow s1, arm a).
+
+No rule was found broken in the pages read. A party that falls is made stable, not killed (D3), and the rest of its script is then
+refused, which is why the last pages of those stories are empty.
 
 ## 3. Images (Phase 3; definitions written 9 Dec, before any code that scores them)
 
@@ -1726,6 +1837,76 @@ the name match than the frozen set is.
 `Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
 result.
 
+### #112 Hilde redraw (marks written 22 Dec, before the draw and before base-b was judged)
+
+Question: with the sex-and-people lead (#112), is Hilde drawn as a woman, and does nobody else get worse? Drawn:
+`images draw --scenarios greyhollow-descent,greyhollow-trouble` (26 pages, their portraits). Baselines:
+`20261209-161932-img-base-a` (judged 10 Dec) and `20261209-173908-img-base-b` (its pictures recovered 22 Dec,
+greyhollow judged the same night as the new draw, twice, for the judge's flips). The other six scenarios are not
+drawn, so this says nothing about them.
+
+1. **Judge, Hilde.** "stocky dwarf woman" passes on both new portraits (base-a 0/2) and on at least 20 of 26 pages
+   (base-a 2/26). CastAccurate is at least 9 of 13 in each scenario (base-a 1/13 and 0/13).
+2. **Eye.** Both new portraits of Hilde read as a woman at a glance. A portrait that could be either sex fails.
+   Ryan's eye decides over the judge.
+3. **No other character gets worse.** For Pip, and for Hilde's other attributes, each attribute's and Present's pass
+   count over the 26 pages is no more than 2 below the lower of the two baselines; a portrait attribute that passed
+   in both baselines still passes; and `images compare` calls no class Worse. The things that are not party members
+   are reported, not marked (too few questions). By eye, Pip is still a young man.
+
+If mark 1 (portraits) or mark 2 fails: one reworded lead, written down here before it is drawn, then report. The
+frozen set's `Visual` text does not change.
+
+**First draw (22 Dec, `20261222-000240-hilde-new`): mark 2 fails.** By eye both new portraits of Hilde still have a
+full beard and moustache and read as a man, hardly changed from base-a. **The one reworded lead** (written before it
+is drawn): a woman whose look names a beard gets "a woman, a dwarf, with a smooth feminine face and a bare upper
+lip". Only Hilde in the frozen set matches, so no other prompt changes. Same marks, same baselines. It asks the
+picture to keep the braids of the beard-locks but no moustache, so "braided auburn beard-locks" (mark 3) may fail.
+
+**Not drawn, and reverted:** the coordinator's call was that no lead can beat "beard-locks" in the look itself, so the
+judge was skipped and the reworded lead taken out. **Four rewordings of her `Visual`, portraits only** (22 Dec, no
+marks: Ryan chooses; `spikes/phase3/hilde_variants.fsx`, run `20261222-003143-hilde-variants`, `sheet.png`; peak
+26,653 MiB). Each was drawn with the seeds of the two portraits above. By Claude's eye all 8 read as a woman, and
+none drew a beard: "jaw braids" and "sideburn braids" came out as braids of the hair. Claude's pick: D, "stocky dwarf
+woman with long auburn hair in two thick braids, ...", because its words are what was drawn (each phrase of a `Visual`
+is also a judge question). The sample and the frozen set are unchanged until Ryan picks.
+This step comes before the marked run and is chosen by eye: the look Ryan picks then gets the full draw and the
+judge, with the marks above as committed.
+
+**Ryan picked D (22 Dec: "D I think")**, now Hilde's `Visual` in `Samples.greyhollow` and the frozen set. The marked
+run is `--label hilde-d`, judged with base-b. Written before that draw: the baselines were drawn with the old `Visual`,
+so "braided auburn beard-locks" is asked nowhere now and "long auburn hair in two thick braids" has no baseline
+(reported, not marked). Mark 3 covers Hilde's attributes both sides ask: "stocky dwarf woman" is mark 1's, and plate,
+warhammer and shield are mark 3's. The planted faults (`evals/images/faults.json`) and Ryan's labels on base-a keep
+the old words: they belong to pictures already drawn.
+
+**Marked draw (22 Dec, `20261222-013241-hilde-d2`, 26 pages; peak 26,634 MiB).** An earlier `-005316-hilde-d` was cut
+off by a blue screen and is not used. Mark 2 passes by Claude's eye: both portraits read as a woman, no page that shows
+her face has a beard, and Pip is still a young man. Ryan's eye decides.
+
+**Judged (22 Dec, eval mode): marks 1 and 2 pass, mark 3 fails on two of Pip's attributes.** hilde-d2 once (348
+questions), base-b greyhollow twice, base-a as judged on 10 Dec.
+
+| greyhollow, pass counts | base-a | base-b | hilde-d2 |
+|---|---|---|---|
+| Hilde "stocky dwarf woman", pages / portraits | 2/26, 0/2 | 1/26, 0/2 | 23/26, 2/2 |
+| CastAccurate, descent / trouble | 1, 0 of 13 | 3, 0 of 13 | 12, 13 of 13 |
+| Hilde Present; plate; shield; warhammer (pages) | 2; 25; 22; 25 | 4; 23; 22; 19 | 26; 26; 23; 22 |
+| Pip Present; jerkin; map case; "wiry young man" (pages) | 25; 25; 7; 24 | 25; 25; 7; 25 | 25; 26; 13; 23 |
+| Pip "short sword" (pages) | 19 | 19 | **16** (floor 17) |
+
+- **Failed:** "short sword" is one under its floor, and Pip's "longbow across his back" on the trouble portrait, a pass
+  in both baselines, is a NO. By eye the bow is on his back in that portrait. The mark stands as failed.
+- `images compare`: PagePresent, PageShown, Recognisable and CastAccurate Better; PortraitShown and FiguresEnough
+  Noise; no class Worse.
+- Not measured: today's checklist asks hair and the longbow on portraits only, so base-a's page counts for them
+  have no partner.
+
+**Baseline for later runs:** the two Greyhollow descriptions in `evals/images/dev.jsonl` changed here, so later runs
+compare `greyhollow-descent` and `greyhollow-trouble` against `20261222-013241-hilde-d2`, not base-a or base-b. The
+other six scenarios keep base-a and base-b. hilde-d2 is one draw, judged once, so it gives no drawing or judge noise
+of its own.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
@@ -1760,6 +1941,22 @@ change is judged by them. A change to the scoring goes in its own commit, apart 
 Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
+
+### Who speaks each quote (#46; the set and marks committed 22 Dec in d57ebd14, before any scoring)
+
+`evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
+person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
+`RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+`summary.json`. `--check` checks the labels alone (no model).
+
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
+  beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
+- **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
+
+Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
+right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

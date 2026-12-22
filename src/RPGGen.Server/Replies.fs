@@ -32,7 +32,7 @@ let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or
 
 /// The book closed after the story's ending (#211).
 let tellClosed =
-    "the book is closed: the story has reached its end. Tear out a page or fork to go back."
+    "the book is closed: the story has reached its end. Begin the next book, or tear out a page or fork to go back."
 
 /// The longest turn the quill sends (#153), in characters after trimming: a long paragraph of what the party does.
 let maxInput = 2000

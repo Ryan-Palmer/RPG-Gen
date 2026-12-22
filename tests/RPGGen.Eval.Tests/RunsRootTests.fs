@@ -24,7 +24,8 @@ let tests =
     testList
         "RunsRoot"
         [ test "a worktree's .git file names the main checkout" {
-              let main = RunsRoot.mainCheckout "gitdir: I:/Repos/RPGGen/.git/worktrees/dm-notebook-d17bfc\n"
+              let main =
+                  RPGGen.Engine.RepoRoot.mainCheckout "gitdir: I:/Repos/RPGGen/.git/worktrees/dm-notebook-d17bfc\n"
 
               Expect.equal
                   (main |> Option.map Path.GetFullPath)
@@ -33,8 +34,11 @@ let tests =
           }
 
           test "a .git file that is not a worktree's names nothing" {
-              Expect.isNone (RunsRoot.mainCheckout "gitdir: I:/Repos/Other/.git/modules/voice\n") "a submodule"
-              Expect.isNone (RunsRoot.mainCheckout "not a git file") "no gitdir line"
+              Expect.isNone
+                  (RPGGen.Engine.RepoRoot.mainCheckout "gitdir: I:/Repos/Other/.git/modules/voice\n")
+                  "a submodule"
+
+              Expect.isNone (RPGGen.Engine.RepoRoot.mainCheckout "not a git file") "no gitdir line"
           }
 
           test "a worktree's run found only in its local folder is read from there" {
