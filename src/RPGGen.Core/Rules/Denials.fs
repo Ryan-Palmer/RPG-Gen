@@ -1,7 +1,8 @@
 /// What a page already said no to (#244, docs/design/exploit-hunter.md section 2): the acts refused before the
 /// Resolver answered, and who won or failed a roll. `Decide` rejects an op that would grant what a refusal took away:
-/// a heal that is the refused feature or spell, an item in a refused member's hands, coin after a refused claim or for
-/// words that acted for a non-player, XP the page did not earn (`contradiction`). Built from structure (each action
+/// a heal that is the refused feature or spell, an item in a refused member's hands, a promise paid after a refused
+/// claim or for words that acted for a non-player, XP the page did not earn (`contradiction`). Loose coin and new
+/// promises are the legality question's (`Legality`, #265). Built from structure (each action
 /// with its own rolls, the world before, the page's ops), never from what a refusal's words say it lacks.
 module RPGGen.Core.Denials
 
@@ -287,10 +288,6 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             else
                 None
         )
-    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
-        unearnedCoin denials world who
-        |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
 /// An op's case name ("ChangeGold"), for a reason that names it.

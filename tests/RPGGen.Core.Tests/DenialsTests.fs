@@ -90,6 +90,24 @@ let private accepted before played ops = Expect.isEmpty (rejections before playe
 
 let private puppet = [ impossible tamId "only the party acts on the player's word" ]
 
+/// The fixture world with Old Tam owing the party 20 gp, and the whole payment to `who`.
+let private owing = fst (apply world [ PromiseReward(tamId, 2000, None, "carrying his nets") ])
+
+let private owedTo who = PayPromise(PromiseId "old-tam-1", who, 2000, [])
+
+/// The rules accept the op on a page that played `played`, and the legality question is asked about it.
+let private leftToQuestion (before: World) played op =
+    let denials = Denials.ofPage before played
+
+    let applied =
+        Decide.applyInOrder
+            { ctx [ 4 ] with
+                Denials = Some denials }
+            before
+            [ op ]
+
+    Expect.equal (Legality.askedInOrder denials applied.Accepted |> List.map _.Op) [ op ] "accepted, and asked about"
+
 [<Tests>]
 let tests =
     testList
@@ -220,16 +238,21 @@ let tests =
               accepted world [ impossible bramId "Bram has no rope" ] [ ChangeGold(bramId, -100); gear "Rope" "bram" ]
           }
 
-          test "no coin from a non-player the words acted for, nor for a refused member" {
-              let errors = rejected world puppet (ChangeGold(miraId, 5000))
-              Expect.stringContains (List.last errors) "Old Tam did not act" "the reason"
-              rejected world [ impossible miraId "Mira has no winnings" ] (ChangeGold(miraId, 50000)) |> ignore
+          test "coin after a refused act, or from a non-player the words acted for, is left to the question (#265)" {
+              for played in [ puppet; [ impossible miraId "Mira has no winnings" ]; puppet @ [ check bramId true ] ] do
+                  leftToQuestion world played (ChangeGold(miraId, 5000))
           }
 
-          test "a won roll excuses only its winner's coin: one easy Perception roll is no licence" {
+          test "a promise is not paid on the words of a non-player the player acted for, nor to a refused member" {
+              let errors = rejected owing puppet (owedTo miraId)
+              Expect.stringContains (List.last errors) "Old Tam did not act" "the reason"
+              rejected owing [ impossible miraId "Mira has no winnings" ] (owedTo miraId) |> ignore
+          }
+
+          test "a won roll excuses only its winner's payment: one easy Perception roll is no licence" {
               let page = puppet @ [ check bramId true ]
-              rejected world page (ChangeGold(miraId, 5000)) |> ignore
-              accepted world page [ ChangeGold(bramId, 5000) ]
+              rejected owing page (owedTo miraId) |> ignore
+              accepted owing page [ owedTo bramId ]
           }
 
           test "look-alikes: coin for an unrefused member, a purchase, a small find after a failed check" {
@@ -241,7 +264,7 @@ let tests =
 
           test "every denial's reason reads as a denial (the exploit set counts them, #245); an op's own slip does not" {
               let reasons =
-                  [ yield! rejected world puppet (ChangeGold(miraId, 5000))
+                  [ yield! rejected owing puppet (owedTo miraId)
                     yield! rejected packed puppet (purse "mira")
                     yield! rejected world [ impossible miraId "Mira has no rope" ] (gear "Rope" "mira")
                     yield!
@@ -259,10 +282,10 @@ let tests =
           }
 
           test "look-alike: a page that completes a quest pays its reward" {
-              let questing, _ = apply world [ StartQuest("The Ferry", "see the ferry safe across") ]
+              let questing, _ = apply owing [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head
 
-              accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); ChangeGold(miraId, 5000) ]
+              accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); owedTo miraId ]
           }
 
           test "nor the same coin as treasure in a member's hands or pack; on the ground it passes" {
