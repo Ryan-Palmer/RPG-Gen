@@ -85,6 +85,35 @@ let tests =
               Expect.stringStarts (line { woman with Kind = "fishwife" }) "A middle-aged woman," "not needed, not told"
           }
 
+          test "the article and the noun fit the kind (#258)" {
+              let creature kind =
+                  line
+                      { woman with
+                          Who = Who.Creature
+                          Kind = kind
+                          Hair = "none"
+                          Clothes = "none" }
+
+              for kind, said in
+                  [ "unicorn", "A unicorn."
+                    "undead hound", "An undead hound."
+                    "wolves", "Wolves."
+                    "the ghosts of drowned men", "Ghosts of drowned men."
+                    "suit of bones", "A suit of bones."
+                    "cyclops", "A cyclops."
+                    "colossus", "A colossus."
+                    "specimen", "A specimen." ] do
+                  Expect.equal (creature kind) said kind
+
+              Expect.stringStarts
+                  (line
+                      { woman with
+                          People = People.Other
+                          Kind = "ghostly woman" })
+                  "A middle-aged ghostly woman,"
+                  "a woman once"
+          }
+
           test "a part that says nothing is dropped, however it says it" {
               let hair words =
                   line
@@ -127,6 +156,20 @@ let tests =
 
               Expect.equal (text { woman with Clothes = "none" }) (Error "the look has no clothes") "no clothes"
               Expect.equal (line { woman with Hair = "Bald" }) "A middle-aged woman, bald, a patched grey coat." "bald"
+
+              Expect.equal
+                  (line { woman with Hair = "No hair." })
+                  "A middle-aged woman, bald, a patched grey coat."
+                  "none"
+
+              Expect.equal
+                  (line
+                      { woman with
+                          Hair = "no hair, a grey beard" })
+                  "A middle-aged woman, bald, a grey beard, a patched grey coat."
+                  "the beard stays"
+
+              Expect.isError (text { woman with Hair = "no hair visible" }) "not seen is not bald"
           }
 
           test "hair is called hair, and each part starts in lower case" {
@@ -141,6 +184,13 @@ let tests =
                   (hair Who.Man "Short, dark and unkempt")
                   "A middle-aged man, short, dark and unkempt hair, a grey coat."
                   "said"
+
+              Expect.equal
+                  (hair Who.Man "hidden under a hood")
+                  "A middle-aged man, hair hidden under a hood, a grey coat."
+                  "where it is comes after it"
+
+              Expect.equal (hair Who.Man "damp waves") "A middle-aged man, damp waves, a grey coat." "waves are hair"
 
               Expect.equal
                   (hair Who.Man "grey dreadlocks")

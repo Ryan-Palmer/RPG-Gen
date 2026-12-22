@@ -129,6 +129,25 @@ let private buildWord (build: Build) =
 /// "dwarves", "half-elves", "goblins".
 let private many (people: string) = if people.EndsWith 'f' then people.TrimEnd 'f' + "ves" else people + "s"
 
+/// Several creatures in one kind ("wolves", "ghosts of drowned men"; not "suit of bones", "cyclops"): no article.
+let private several =
+    Regex(
+        @"^(?:(?!\b(?:of|with|in)\b).)*(?:(?<!s|u|i|clop)s|\b(?:wo)?men|\bmice)(?:\s+(?:of|with|in)\b.*)?$",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Words that start with a vowel but not with its sound ("a unicorn").
+let private consonantSound =
+    Regex(@"^(eu|uni(?!n|m)|one\b)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+let private withArticle (phrase: string) =
+    if several.IsMatch phrase then
+        $"{Char.ToUpperInvariant phrase[0]}{phrase[1..]}"
+    elif "aeiou".Contains(Char.ToLowerInvariant phrase[0]) && not (consonantSound.IsMatch phrase) then
+        $"An {phrase}"
+    else
+        $"A {phrase}"
+
 /// "An old dwarf woman", "A boy", "A band of goblins", "A grey wolf". A girl's or a boy's age is in the word; a band has
 /// no one age, nor is a creature's asked for. An error when a creature or an unlisted people has no kind: the look would
 /// not say what they are.
@@ -138,7 +157,13 @@ let private whoWords (draft: Draft) : Result<string, string> =
         |> Option.map (fun kind -> Regex.Replace(kind, @"^(an?|the)\s+", "", RegexOptions.IgnoreCase))
 
     let people = if draft.People.IsOther then kind else peopleWord draft.People
-    let named (noun: string) = Option.toList people @ [ noun ] |> String.concat " "
+
+    // "ghostly woman" already has the noun.
+    let named (noun: string) =
+        match people with
+        | Some words when Regex.IsMatch(words, $@"\b{noun}$", RegexOptions.IgnoreCase) -> words
+        | _ -> Option.toList people @ [ noun ] |> String.concat " "
+
     let aged noun = $"{ageWord draft.Age} {named noun}"
 
     let phrase =
@@ -156,8 +181,7 @@ let private whoWords (draft: Draft) : Result<string, string> =
 
     phrase
     |> Result.mapError (fun what -> $"the look does not say what kind of creature or people it is ({what})")
-    |> Result.map (fun phrase ->
-        if "aeiou".Contains(Char.ToLowerInvariant phrase[0]) then $"An {phrase}" else $"A {phrase}")
+    |> Result.map withArticle
 
 let private markWords (mark: Mark) =
     match mark with
@@ -177,20 +201,31 @@ let private lowerFirst (words: string) = $"{Char.ToLowerInvariant words[0]}{word
 /// Words that already say the field is about hair.
 let private hairWords =
     Regex(
-        @"\b(hair\w*|beard\w*|braid\w*|plait\w*|curls|(dread)?locks|tresses|bald\w*|shaven|shaved|stubble|goatee|moustache|whiskers|mane|ponytail|topknot|bun)\b",
+        @"\b(hair\w*|beard\w*|braid\w*|plait\w*|curls|waves|(dread)?locks|tresses|bald\w*|shaven|shaved|stubble|goatee|moustache|whiskers|mane|ponytail|topknot|bun)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// Words that say where the hair is, so they follow it: "hair hidden under a hood".
+let private placed =
+    Regex(@"\b(under|beneath|in|into|with|by|at|to)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 /// "short, dark and unkempt" as "short, dark and unkempt hair"; a creature may have fur or feathers instead.
 let private hairPart (who: Who) (words: string) =
-    if who.IsCreature || hairWords.IsMatch words then words else words + " hair"
+    if who.IsCreature || hairWords.IsMatch words then words
+    elif placed.IsMatch words then "hair " + lowerFirst words
+    else words + " hair"
+
+/// "No hair" as a part of its own is an answer, bald; "no hair visible" is not.
+let private noHair =
+    Regex(@"(?<=^|[,;])\s*no hair\s*(?=$|[,;.])", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// The look in one line ("An old dwarf woman, stout, grey braids, a patched sea coat, a scarred face."), or why it
 /// is no look: one person without hair or clothes to draw is refused (a band or a creature may have neither).
 let text (draft: Draft) : Result<string, string> =
-    let hair = field draft.Hair |> Option.map (hairPart draft.Who >> lowerFirst)
-    let clothes = field draft.Clothes |> Option.map lowerFirst
     let onePerson = not (draft.Who.IsBand || draft.Who.IsCreature)
+    let hairAnswer = if onePerson then noHair.Replace(draft.Hair, "bald") else draft.Hair
+    let hair = field hairAnswer |> Option.map (hairPart draft.Who >> lowerFirst)
+    let clothes = field draft.Clothes |> Option.map lowerFirst
 
     match whoWords draft with
     | Error problem -> Error problem
