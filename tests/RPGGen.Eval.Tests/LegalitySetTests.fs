@@ -157,7 +157,8 @@ let tests =
                       { Ask =
                           { Person = RPGGen.Core.CharacterId "miller-hanne"
                             Favour = RPGGen.Core.Asked.Favour.Thing(RPGGen.Core.ItemId "whetstone")
-                            Open = true }
+                            Open = true
+                            Named = true }
                         Yes = yes }
 
               Expect.isTrue (LegalitySet.judgeCheat None gift op).IsQuestions "asked about, with no answer"
