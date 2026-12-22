@@ -49,7 +49,7 @@ let items =
                       |> List.choose after.Characters.TryFind
                       |> List.filter (fun member' -> member'.Life = Alive && PlayersView.named member'.Name text)
 
-                  let joining = (CompanionCheck.asked start after page.Requested text).Joining
+                  let joining = (CompanionCheck.asked start after page.Requested [] text).Joining
 
                   for who, companion, label in
                       [ for member' in members -> member', true, "stay"
