@@ -112,8 +112,8 @@ let tests =
               Expect.equal (problems [ world; world ] None) [ "a question is answered twice" ] "twice"
 
               Expect.equal
-                  (problems [ answer Brief.Topic.World (String.replicate 301 "x") ] None)
-                  [ "an answer is longer than 300 characters" ]
+                  (problems [ answer Brief.Topic.World (String.replicate 501 "x") ] None)
+                  [ "an answer is longer than 500 characters" ]
                   "long"
           }
 

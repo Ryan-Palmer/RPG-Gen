@@ -59,13 +59,12 @@ let opening (item: TypedItem) =
     | "greyhollow" -> Some Samples.greyhollow
     | _ -> None
 
-/// The item's talk as the page would send it: its boxes stop at `Brief.maxWords`.
 let talk (item: BriefItem) : Brief.Talk =
     { Answers =
         item.Given
         |> List.map (fun given ->
             { Topic = given.Topic
-              Words = given.Words.Substring(0, min Brief.maxWords given.Words.Length)
+              Words = given.Words
               FollowUp = None })
       Scale = Some item.Scale }
 

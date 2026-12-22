@@ -69,7 +69,7 @@ type Talk =
       Scale: StoryScale option }
 
 /// The longest answer to one question.
-let maxWords = 300
+let maxWords = 500
 
 let maxPeople = 3
 
