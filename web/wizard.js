@@ -1,3 +1,4 @@
+import { createTalk } from "./builder.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 function field(label, control, hint) {
@@ -255,7 +256,12 @@ export function createWizard(offer, actions) {
         StartHour: Number(hour.value),
         Party: characters.map((card) => card.choice()),
     });
-    const current = () => ({ World: currentWorld(), Style: style.value, Difficulty: difficulty.value });
+    const current = () => ({
+        World: currentWorld(),
+        Style: style.value,
+        Difficulty: difficulty.value,
+        Brief: talk.brief(), // no talk: left out of the request
+    });
     // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
     const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
     const surpriseButton = el("button", { type: "button", class: "surprise" }, svg(icons.quill, "begin-icon"), "Surprise me");
@@ -274,13 +280,13 @@ export function createWizard(offer, actions) {
             characters.splice(0, characters.length, ...cast);
         refresh();
     };
-    const surprise = async () => {
+    const roll = async (from) => {
         if (surpriseButton.disabled)
             return;
         surpriseButton.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
         try {
-            const rolled = await actions.roll(surpriseLine.value);
+            const rolled = await actions.roll(from);
             fill(rolled.World);
             surpriseStatus.textContent = "Here is a world. Change anything you like, then begin.";
             // Core checks the form as it now stands (a rolled value the form cannot hold has fallen back).
@@ -293,12 +299,14 @@ export function createWizard(offer, actions) {
             surpriseButton.disabled = false;
         }
     };
-    surpriseButton.addEventListener("click", () => void surprise());
+    // The quest builder (#222): its brief's premise is the line the world is rolled from.
+    const talk = createTalk(offer, { ...actions, written: (brief) => void roll(brief.Premise) });
+    surpriseButton.addEventListener("click", () => void roll(surpriseLine.value));
     surpriseLine.addEventListener("keydown", (event) => {
         if (event.key !== "Enter")
             return;
         event.preventDefault(); // not the form's submit
-        void surprise();
+        void roll(surpriseLine.value);
     });
     const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
     const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
@@ -306,7 +314,7 @@ export function createWizard(offer, actions) {
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
-    }), el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
+    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add), errors, el("div", { class: "wizard-actions" }, back, submit));
     // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
     form.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.isComposing)

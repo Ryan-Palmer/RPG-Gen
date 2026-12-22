@@ -131,6 +131,20 @@ export async function rollWorld(line, signal) {
         throw await failure(response);
     return (await response.json());
 }
+async function postTalk(path, body) {
+    const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    });
+    if (!response.ok)
+        throw await failure(response);
+    return (await response.json());
+}
+/** One answer of the quest builder's talk, read by the storyteller; `gap` when it answers that follow-up. */
+export const answerTopic = (topic, words, gap) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words, Gap: gap });
+/** The whole talk's brief. */
+export const writeBrief = (talk) => postTalk("/api/creation/brief", talk);
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });

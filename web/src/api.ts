@@ -513,7 +513,51 @@ export interface DifficultyView {
   About: string;
 }
 
+/** How long a tale the quest builder asks for (#222). */
+export type StoryScale = "Short" | "Full" | "Campaign";
+
+export interface ScaleView {
+  Key: StoryScale;
+  Name: string;
+  About: string;
+}
+
+/** The quest builder's follow-up: the gap the storyteller picked, in code's words. */
+export interface FollowUpView {
+  Gap: string;
+  Question: string;
+}
+
+/** What came of one answer: at most one of these; neither, and the talk goes on. */
+export interface TopicReply {
+  Offer?: string; // the nearest fantasy form of an answer that does not fit
+  FollowUp?: FollowUpView;
+}
+
+export interface TalkAnswer {
+  Topic: string;
+  Words: string;
+  FollowUp?: [gap: string, words: string];
+}
+
+export interface BriefTalk {
+  Answers: TalkAnswer[];
+  Scale?: StoryScale;
+}
+
+/** What the players asked the tale to be; the story's arc is written from it. */
+export interface QuestBrief {
+  Premise: string;
+  MainQuest: string;
+  People: { Name: string; Nature: string }[];
+  Places: { Name: string; About: string; Safe: boolean }[];
+  Scale: StoryScale;
+}
+
 export interface CreationView {
+  Questions: { Topic: string; Question: string }[]; // the quest builder's, in the order they are asked
+  Scales: ScaleView[];
+  MaxAnswer: number;
   Classes: ClassView[];
   Abilities: AbilityChoice[];
   StandardArray: number[];
@@ -553,8 +597,11 @@ export interface WorldChoice {
   Party: PcChoice[];
 }
 
-/** A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle). */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty };
+/**
+ * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
+ * the quest builder's brief, if there was a talk (#222).
+ */
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;
@@ -590,6 +637,23 @@ export async function rollWorld(line: string, signal?: AbortSignal): Promise<Rol
   if (!response.ok) throw await failure(response);
   return (await response.json()) as RolledWorld;
 }
+
+async function postTalk<Reply>(path: string, body: unknown): Promise<Reply> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as Reply;
+}
+
+/** One answer of the quest builder's talk, read by the storyteller; `gap` when it answers that follow-up. */
+export const answerTopic = (topic: string, words: string, gap?: string) =>
+  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words, Gap: gap });
+
+/** The whole talk's brief. */
+export const writeBrief = (talk: BriefTalk) => postTalk<QuestBrief>("/api/creation/brief", talk);
 
 // ---------- The quill's slash commands (#89; Core.Commands) ----------
 

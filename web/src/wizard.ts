@@ -2,10 +2,12 @@
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
 import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
+import { createTalk } from "./builder.js";
+import type { TalkActions } from "./builder.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
-export interface WizardActions {
+export interface WizardActions extends Omit<TalkActions, "written"> {
   /** Check and begin the world: every reason it was refused, or none once it has begun. */
   begin: (written: Written) => Promise<string[]>;
   /** Check the world without beginning it: every reason it would be refused. */
@@ -345,7 +347,12 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     StartHour: Number(hour.value),
     Party: characters.map((card) => card.choice()),
   });
-  const current = (): Written => ({ World: currentWorld(), Style: style.value, Difficulty: difficulty.value as Difficulty });
+  const current = (): Written => ({
+    World: currentWorld(),
+    Style: style.value,
+    Difficulty: difficulty.value as Difficulty,
+    Brief: talk.brief(), // no talk: left out of the request
+  });
 
   // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
   const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
@@ -362,12 +369,12 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     if (cast.length) characters.splice(0, characters.length, ...cast);
     refresh();
   };
-  const surprise = async () => {
+  const roll = async (from: string) => {
     if (surpriseButton.disabled) return;
     surpriseButton.disabled = true;
     surpriseStatus.textContent = "Rolling a world…";
     try {
-      const rolled = await actions.roll(surpriseLine.value);
+      const rolled = await actions.roll(from);
       fill(rolled.World);
       surpriseStatus.textContent = "Here is a world. Change anything you like, then begin.";
       // Core checks the form as it now stands (a rolled value the form cannot hold has fallen back).
@@ -378,11 +385,13 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       surpriseButton.disabled = false;
     }
   };
-  surpriseButton.addEventListener("click", () => void surprise());
+  // The quest builder (#222): its brief's premise is the line the world is rolled from.
+  const talk = createTalk(offer, { ...actions, written: (brief) => void roll(brief.Premise) });
+  surpriseButton.addEventListener("click", () => void roll(surpriseLine.value));
   surpriseLine.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault(); // not the form's submit
-    void surprise();
+    void roll(surpriseLine.value);
   });
   const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
   const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
@@ -396,6 +405,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       class: "wizard-intro",
       text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
     }),
+    talk.root,
     el(
       "fieldset",
       { class: "wizard-section surprise-section" },

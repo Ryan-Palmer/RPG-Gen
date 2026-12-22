@@ -701,6 +701,8 @@ async function writeOwn(): Promise<void> {
       back: () => openPanel("library"),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
       roll: (line) => api.rollWorld(line),
+      answer: api.answerTopic,
+      write: api.writeBrief,
       begin: async (written) => {
         const busy = ["Wait for the page being written to finish."];
         if (state.writing) return busy;
