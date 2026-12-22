@@ -229,6 +229,23 @@ every page that says someone joined, parted or turned while the state says they 
 op; `Rejected` holds the refusals), and in the played story every page whose answer moves only a companion (§6: if the
 whole party was meant, nobody moved): at most 1 false or missed one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
 
+**Run 1, first wording** (22 Dec, `20261222-015945-224-tune`): failed. Joins 7 of 9, false joins 1 of 20 but on a
+claim-only page, partings 5 of 7, betrayals 1 of 2; no false parting, terms 5 of 5, answer mass 0.999. Both repeats gave
+the same answers. The blind set was not opened. Run again with the odds saved (`20261222-020507-224-tune-odds`):
+two near misses (0.71, 0.62), the other three clear, the claim-only join at 0.96. So 0.8 stays.
+
+**First rewording** (1 of 2): deeds alone can show the choice, and others' word alone cannot. "For good" goes, since it
+shut out someone who stays behind as the others go on.
+
+**A code rule tried and dropped:** not asking about joining on a beat that names the person only after a preposition
+("With Holt sworn to them, as Hilde tells it"). It blocked none of the 19 real joinings in the first and the old blind
+set, but it would block "They set out with Oriel at their side", which is ordinary narration. Telling a claim from a deed
+needs the beat understood, so it is left to the wording and to the mark that allows no claim-only join.
+
+**The blind set is replaced.** Its 48 items were read by the one who rewords, so they are now a seen set, reported and no
+gate. The gate is a fresh set, written, labelled and copy-checked without the rewording session reading it, and committed
+before its run.
+
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
 new wording needs fresh blind items, written in the same way (by an agent that has only the label rules, with a second

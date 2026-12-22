@@ -22,20 +22,23 @@ let private ask (beat: string) (question: string) (options: Map<string, string>)
 let joined (name: string) (beat: string) =
     ask
         beat
-        $"{name} was not in the party. At the end of this, is {name} going with the party, by their own choice, to face what comes next beside it?"
+        $"{name} was not in the party. By the end of this, has {name} chosen to go on with the party?"
         (Map
-            [ "YES", $"{name} has chosen to go with the party and is going now"
+            [ "YES",
+              $"what {name} does or says here shows that they are going on with the party now, even if they never say so"
               "NO",
-              $"anything else: {name} refuses, is unsure, wants something first, will come later, only helps or shows the way, is forced, or shows no choice" ])
+              $"anything else: others say it but {name} does nothing here to show it, or {name} stays, refuses, is unsure, wants something first, will come later, only helps or shows the way, or is forced" ])
 
 /// A companion: have they left the party on this page?
 let parted (name: string) (beat: string) =
     ask
         beat
-        $"{name} was a member of the party. At the end of this, has {name} left the party for good?"
+        $"{name} was a member of the party. Does {name} leave the party here, or turn against it?"
         (Map
-            [ "YES", $"{name} has gone their own way, or has turned against the party"
-              "NO", $"{name} is still a member, even if angry, hurt, or away from the others for a while" ])
+            [ "YES",
+              $"{name} goes their own way, or chooses to stay behind as the others go on, or turns against the party"
+              "NO",
+              $"{name} is still one of them, even if angry, hurt, cut off, or apart from the others for a while for the party's sake" ])
 
 /// How a companion who has left stands to the party.
 let terms (name: string) (beat: string) =
