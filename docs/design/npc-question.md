@@ -282,7 +282,7 @@ mode, nothing else on the GPU, one after the other: `run dev --seeds 1` on the h
 
 **Mark 12 passed** (22 Dec, `20261222-055251-263-time-head` and `20261222-060536-263-time-new`, play mode, one after the
 other, 96 pages each): whole-page p50 4.99 s against head's 4.84 s, +0.15 s (limit +0.5 s). The reader call took 0.29 s at p50
-on 23 pages, 0.07 s a page on average. Nobody was asked in this run, so the person's own question is not timed by it.
+on 23 pages, 0.07 s a page on average. **The person's own question was never timed in play mode**: nobody was asked in this run.
 
 **After the v2 merge of 22 Dec** the results still stand: every reader request, person question and Resolver note rendered
 over the six step 3 runs is byte-identical between the measured build (4bc46e40) and the merged one.
