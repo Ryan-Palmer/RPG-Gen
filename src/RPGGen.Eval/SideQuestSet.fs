@@ -137,7 +137,40 @@ let private arcOf (world: World) (situation: Situation) : Event list =
         StoryArc.ofSpine world (fst start) 0 spine
         |> Result.defaultWith (fun problems -> failwithf "%s: %A" situation.Key problems)
 
-    [ ArcDrafted arc ]
+    // Act 1's one node beat. A way into it is at the start place, so there the main story and a job are both here.
+    let needed = situation.Main.Needed.Head.Name
+
+    let beat: ArcDraft.NodeBeat =
+        { What = $"{needed} turns the main story."
+          Lead = $"Everything in the main story leads to {needed}."
+          Needs = [ needed ] }
+
+    let route text via : ArcDraft.Route = { Text = text; Via = via }
+
+    let detailed =
+        StoryArc.ofDetail
+            world
+            0
+            1
+            arc
+            { Cast = []
+              Beats = List.replicate StoryArc.nodes beat }
+        |> Result.map (fst >> List.truncate 1)
+        |> Result.bind (fun beats ->
+            StoryArc.withRoutes
+                arc.Cast
+                beats
+                { Beats =
+                    beats
+                    |> List.map (fun made ->
+                        { Beat = StoryArc.beatKey made.Key
+                          Routes =
+                            [ route $"People everywhere talk about {needed}." StoryArc.anywhere
+                              route $"An old notice here names {needed}." (snd start)
+                              route $"There is a mark that belongs to {needed}." needed ] }) })
+        |> Result.defaultWith (fun problems -> failwithf "%s: %A" situation.Key problems)
+
+    [ ArcDrafted arc; ActDetailed(1, detailed, []) ]
 
 /// The events of the situation's page 0: the place (judged safe), its people, the party at the set's level, the main
 /// story, and the shapes the story has used.

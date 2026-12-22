@@ -50,12 +50,13 @@ let private page number events arced : Page =
       Timings = Map.empty }
 
 /// The plotter with these answers. It writes one secret and one clock when asked, as in play, so the notebook's places
-/// are contested; the arc is never revised.
-let private plotter (yes: string -> bool) : PlotStep.Plotter =
+/// are contested; the arc is never revised. `asked` is given each question.
+let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.Plotter =
     let refused _ = Task.FromResult(Error "not asked for here")
 
     { Odds =
-        fun agent _ _ _ ->
+        fun agent _ question _ ->
+            asked (question [ "YES"; "NO" ])
             let odds = if yes agent then Map [ "YES", 1.0; "NO", 0.0 ] else Map [ "YES", 0.0; "NO", 1.0 ]
             Task.FromResult [ Some odds; Some odds ]
       Plan =
@@ -80,6 +81,8 @@ let private plotter (yes: string -> bool) : PlotStep.Plotter =
               Odds = fun _ _ _ _ -> Task.FromResult []
               Noted = ignore }
       Looks = None }
+
+let private plotter = listening ignore
 
 /// The pages with one more, played: its events, then the plot step's.
 let private play (calls: PlotStep.Plotter) (pages: Page list) (events: Event list) =
@@ -160,9 +163,21 @@ let private made (world: World) : Event list =
     events
 
 /// A willing party's next page: it makes what is due, brings the open beat's things and people together at its place, or
-/// goes to where a clue it has not found is.
+/// goes to where a clue it has not found is. When the main story is served in mid-job, it goes to where the job's next
+/// beat is.
 let private willing (world: World) : Event list =
+    let left = world.Sides |> List.tryFind (fun side -> world.Serving.IsNone && not side.Stage.IsSideEnded)
+
     match StoryArc.serving world, StoryArc.aim world with
+    | _ when left.IsSome ->
+        let side = left.Value
+        let needs = World.sideAim side |> Option.map _.Needs |> Option.defaultValue []
+
+        side.Cast
+        |> List.filter (fun entry -> List.contains entry.Key needs)
+        |> List.tryPick StoryArc.entityOf
+        |> Option.map (toward world)
+        |> Option.defaultValue []
     | Some thread, Some beat ->
         let bound keys =
             thread.Cast
@@ -203,36 +218,34 @@ let private willing (world: World) : Event list =
             |> Option.defaultValue []
     | _ -> []
 
-/// The story up to the page on which these jobs were taken and drafted, the last of them served.
-let private taken (situation: SideQuestSet.Situation) (jobs: SideDraft.Quest list) =
-    let start = [ page 0 (SideQuestSet.opening situation) [] ]
-    let world = Evolve.ofPages start
+let private opening (situation: SideQuestSet.Situation) = [ page 0 (SideQuestSet.opening situation) [] ]
 
-    let pages, _ =
-        jobs
-        |> List.fold
-            (fun (pages: Page list, number) draft ->
-                let world = Evolve.ofPages pages
+/// `start` and the pages on which these jobs were taken and drafted, the last of them served.
+let private takenAfter (start: Page list) (situation: SideQuestSet.Situation) (jobs: SideDraft.Quest list) =
+    jobs
+    |> List.fold
+        (fun (pages: Page list, number) draft ->
+            let world = Evolve.ofPages pages
 
-                let hook =
-                    { SideQuestSet.hook world situation with
-                        Title = $"{situation.Job.Title} {number}" }
+            let hook =
+                { SideQuestSet.hook world situation with
+                    Title = $"{situation.Job.Title} {number}" }
 
-                let seeded =
-                    pages @ [ page pages.Length [] [ HooksSeeded(world.PartyLocation, pages.Length, [ hook ]) ] ]
+            let seeded =
+                pages @ [ page pages.Length [] [ HooksSeeded(world.PartyLocation, pages.Length, [ hook ]) ] ]
 
-                let number' = seeded.Length
-                let taking = SideQuests.take (Evolve.ofPages seeded) (page number' [] []) hook
-                let known = seeded @ [ page number' taking [] ]
-                let taken = (Evolve.ofPages known).Hooks |> List.last
+            let number' = seeded.Length
+            let taking = SideQuests.take (Evolve.ofPages seeded) (page number' [] []) hook
+            let known = seeded @ [ page number' taking [] ]
+            let taken = (Evolve.ofPages known).Hooks |> List.last
 
-                let side = Expect.wantOk (SideQuests.ofQuest known taken draft) $"{situation.Key}: the draft passes"
+            let side = Expect.wantOk (SideQuests.ofQuest known taken draft) $"{situation.Key}: the draft passes"
 
-                seeded @ [ page number' taking (SideQuests.drafted side number') ], number + 1)
-            (start, 1)
+            seeded @ [ page number' taking (SideQuests.drafted side number') ], number + 1)
+        (start, 1)
+    |> fst
 
-    Expect.isNonEmpty world.Party "a party"
-    pages
+let private taken situation = takenAfter (opening situation) situation
 
 let private events (pages: Page list) = pages |> List.collect (fun page -> page.Arced |> Option.defaultValue [])
 
@@ -261,19 +274,19 @@ let private toldIn (pages: Page list) =
     |> List.filter (fun (_, side) -> wordsOf side.Cast side.Beats |> List.exists note.Contains)
     |> List.map fst
 
+/// A willing party plays the first job until `stop`, or for 60 pages.
+[<TailCall>]
+let rec private playUntil (stop: Page list -> bool) (pages: Page list) =
+    if stop pages || pages.Length > 60 then
+        pages
+    else
+        let next = play (plotter (yesTo [ "cluecheck"; "beatcheck" ])) pages (willing (Evolve.ofPages pages))
+        playUntil stop next
+
+let private oneJob (situation: SideQuestSet.Situation) = [ drafts.Value[situation.Key] ]
+
 let private whole (situation: SideQuestSet.Situation) =
-    let calls = plotter (yesTo [ "cluecheck"; "beatcheck" ])
-
-    let rec go (pages: Page list) =
-        let side = sideIn 0 pages
-
-        if side.Stage.IsSideEnded || pages.Length > 60 then
-            pages
-        else
-            let world = Evolve.ofPages pages
-            go (play calls pages (willing world))
-
-    go (taken situation [ drafts.Value[situation.Key] ])
+    taken situation (oneJob situation) |> playUntil (fun pages -> (sideIn 0 pages).Stage.IsSideEnded)
 
 let private elsewhere = LocationId "far-field"
 
@@ -293,7 +306,22 @@ let private never = plotter (fun _ -> false)
 let private quiet count pages = Seq.fold (fun pages _ -> play never pages []) pages (seq { 1..count })
 
 let private serving (pages: Page list) = (Evolve.ofPages pages).Serving
-let private first, second, third = SideKey "s1", SideKey "s2", SideKey "s3"
+let private first, third = SideKey "s1", SideKey "s3"
+
+let private mainWords (pages: Page list) =
+    let arc = (Evolve.ofPages pages).Arc.Value
+    wordsOf arc.Cast arc.Beats
+
+let private tellsMain (pages: Page list) = mainWords pages |> List.exists (noteOf pages).Contains
+
+let private foundIn (pages: Page list) (beat: Beat) =
+    StoryArc.secretOf (Evolve.ofPages pages).Notebook beat
+    |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+
+let private isParked (pages: Page list) (beat: Beat) = (World.parked (Evolve.ofPages pages)).Contains beat.Lead
+
+let private onOffer (pages: Page list) =
+    Notebook.cluesOnOffer (Evolve.ofPages pages) pages.Length |> List.map (fun (_, clue) -> clue.Text)
 
 let private three () =
     let situation = situations.Value.Head
@@ -363,55 +391,100 @@ let tests =
                             Expect.isEmpty (Invariants.check before after) $"page {count}"
                     } ]
 
-          test "C3: with three jobs open, a note holds the served one's lines only, and nobody asks about the others" {
+          test "C3: with three jobs open, the note and the questions are about the served one only" {
               let pages = play never (three ()) []
               Expect.equal (serving pages) (Some third) "the last one taken"
               Expect.equal (toldIn pages) [ 2 ] "its lines only"
-              let world = Evolve.ofPages pages
-              let main = world.Arc.Value
-              let note = noteOf pages
-              Expect.isFalse (wordsOf main.Cast main.Beats |> List.exists note.Contains) "nothing of the main story"
+              Expect.isFalse (tellsMain pages) "nothing of the main story"
 
-              Expect.isTrue
-                  (Notebook.cluesOnOffer world pages.Length
-                   |> List.forall (fun (_, clue) ->
-                       clue.Text = "one"
-                       || world.Sides[2].Beats
-                          |> List.exists (fun beat -> beat.Routes |> List.exists (fun route -> route.Text = clue.Text))))
-                  "clues on offer: the plotter's and the served job's"
+              let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+              play (listening asked.Enqueue (fun _ -> false)) pages [] |> ignore
+              let questions = String.concat "\n" asked
+              let sides = (Evolve.ofPages pages).Sides
+
+              let askedAbout (beats: Beat list) =
+                  beats
+                  |> List.collect (fun beat -> beat.What :: (beat.Routes |> List.map _.Text))
+                  |> List.exists questions.Contains
+
+              Expect.isTrue (askedAbout sides[2].Beats) "the served one"
+              Expect.isFalse (askedAbout (sides[0].Beats @ sides[1].Beats)) "not the other jobs"
+              Expect.isFalse (askedAbout (Evolve.ofPages pages).Arc.Value.Beats) "not the main story"
           }
 
-          test "C3: a parked secret keeps its found clue, takes no place and offers nothing; it comes back" {
+          test "the main story's lines are in the note while it is served, and its found clues wait during a job" {
+              let situation = situations.Value.Head
               let asked = plotter (yesTo [ "cluecheck" ])
-              let start = play never (three ()) []
-              let found = play asked start []
-              let served = sideIn 2 found
-              let aim = (World.sideAim served).Value
+              let started = play never (opening situation) []
+              Expect.isTrue (tellsMain started) "served"
+              let begun = play asked started []
+              let aim = (StoryArc.aim (Evolve.ofPages begun)).Value
+              Expect.equal (foundIn begun aim) (Some 1) "one clue found"
 
-              let cluesFound (pages: Page list) =
-                  (StoryArc.secretOf (Evolve.ofPages pages).Notebook aim).Value.Clues
-                  |> List.filter _.FoundOn.IsSome
-                  |> List.length
+              let during = play never (takenAfter begun situation (oneJob situation)) []
+              Expect.equal (serving during) (Some first) "both are here: the job of the page before goes on"
+              Expect.isFalse (tellsMain during) "no line of the main story"
+              Expect.isTrue (isParked during aim) "its secret waits"
+              Expect.equal (foundIn during aim) (Some 1) "with its clue"
 
-              Expect.equal (cluesFound found) 1 "one clue found"
-              Expect.isFalse ((Evolve.ofPages found) |> World.parked |> _.Contains(aim.Lead)) "served"
+              let after = play never during (faraway (Evolve.ofPages during)) |> quiet 7
+              Expect.isNone (serving after) "the job set aside"
+              Expect.isFalse (isParked after aim) "the secret is back"
+              Expect.equal (foundIn after aim) (Some 1) "with its clue still"
+              Expect.isTrue (tellsMain after) "and its lines"
+          }
 
-              let away = play never found (faraway (Evolve.ofPages found)) |> quiet (StoryArc.driftAfter - 1)
+          test "C3: a job set aside keeps its found clue, takes no place and offers nothing; then it comes back" {
+              let situation = situations.Value.Head
+              let start = taken situation (oneJob situation)
+              // Tilly, at whom one of its clues is, comes into the world.
+              let met = play never (play never start []) (made (Evolve.ofPages (play never start [])))
+              let found = play (plotter (yesTo [ "cluecheck" ])) met []
+              let aim = (World.sideAim (sideIn 0 found)).Value
+              Expect.equal (foundIn found aim) (Some 1) "one clue found"
+              Expect.isFalse (isParked found aim) "served"
 
-              Expect.isNone (serving away) "set aside"
+              let away = play never found (faraway (Evolve.ofPages found)) |> quiet 7
               let world = Evolve.ofPages away
-              Expect.isTrue ((World.parked world).Contains aim.Lead) "parked"
-              Expect.equal (cluesFound away) 1 "still found"
+              Expect.isNone (serving away) "set aside"
+              Expect.isTrue (isParked away aim) "parked"
+              Expect.equal (foundIn away aim) (Some 1) "still found"
 
               Expect.isFalse
                   (Notebook.openSecrets (World.parked world) world.Notebook
                    |> List.exists (fun secret -> secret.Truth = aim.Lead))
                   "it takes no place"
 
+              let clues = aim.Routes |> List.map _.Text
+              Expect.isFalse (onOffer away |> List.exists (fun clue -> List.contains clue clues)) "it offers nothing"
               Expect.isEmpty (toldIn away) "and no line"
 
-              let back = play never away [ PartyMoved((Evolve.ofPages start).PartyLocation, world.Party) ]
-              Expect.isTrue (serving back).IsSome "a job is served again where its people are"
+              let tilly = world.Characters.Values |> Seq.find (fun who -> who.Name = "Tilly Marrow")
+              let back = play never away [ CharacterMoved(tilly.Id, elsewhere) ]
+              Expect.equal (serving back) (Some first) "served again when its people are here"
+              Expect.isFalse (isParked back aim) "its secret is back"
+              Expect.equal (foundIn back aim) (Some 1) "with its clue"
+              Expect.exists (onOffer back) (fun clue -> List.contains clue clues) "and the next clue is on offer"
+
+              // Where the main story is here too, the page before decides until the question of slice 4 (#272).
+              let hub = play never away [ PartyMoved((Evolve.ofPages start).PartyLocation, world.Party) ]
+              Expect.isNone (serving hub) "a tie keeps the main story"
+          }
+
+          test "a climax on the page that completes the quest settles the job once" {
+              let situation = situations.Value.Head
+
+              let ready =
+                  taken situation (oneJob situation)
+                  |> playUntil (fun pages ->
+                      StoryArc.nextTurn (Evolve.ofPages pages) |> Option.exists (fun beat -> beat.Turn && beat.Act = 0))
+
+              let quest = (sideIn 0 ready).Quest
+              let calls = plotter (yesTo [ "beatcheck" ])
+              let settled = play calls ready [ QuestEnded(quest, Completed "done") ]
+              let last = (List.last settled).Arced |> Option.defaultValue []
+              Expect.equal (last |> List.filter _.IsSideQuestReturning |> List.length) 1 "once"
+              Expect.equal (last |> List.filter _.IsBeatOpened |> List.length) 1 "the reward opened once"
           }
 
           test "C3: after eight pages with nothing of the job here the main story is served; the job is not over" {
