@@ -105,7 +105,7 @@ page and the DM screen show them.
 
 | Question | Asked when | Answers |
 |---|---|---|
-| Joined | The page names someone who may join now (§3) | YES / NO, both orders, threshold 0.8 |
+| Joined | The page names someone who may join now (§3) | YES / TOLD / NO, both orders, YES at least 0.8 |
 | Class | Joined is YES and they have no class | One of the 12, one small JSON call |
 | Parted | The page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
 | Terms | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude`; unclear is Indifferent |
@@ -251,6 +251,17 @@ before its run.
 **Every item names the party** (22 Dec, before the redesign's run; no label, line or beat changed): the members beside
 the person when the page starts, by name and class, as play's own function writes them (`CompanionCheck.partyBeside`; the
 play set is made by it). A beat may say only "a paladin".
+
+**First rewording's run** (`20261222-024910-224-tune-w1`): failed. Joins 7 of 9, the claim-only join in one repeat of
+two, betrayals 1 of 2 (one parting read as cold); partings 7 of 7, false partings 0 of 8, terms 6 of 7. The claim page
+scored above a real joining (0.96 against 0.81), so no wording of the same YES and NO could meet both marks.
+
+**The redesign, the last attempt** (agreed with the coordinating session before any run): the three questions are told the
+party; the joining question has a third answer, TOLD (others count them in, but nothing they do shows it), which joins
+nobody; a parting must be for good again, and an enemy is known by the harm done, however calm. It may be tried on the ten
+scratch pages (`companions-scratch.json`, by an agent that has not seen the sets; never a gate) at most twice. Then one
+scored run on the first set, frozen. If joining misses again it is taken out of the story's hands, and the player gets a
+plain choice instead; partings stand on their own if they meet their marks.
 
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the

@@ -44,7 +44,8 @@ let setName =
     | Some "blind" -> Ok "companions-blind"
     | Some "play" -> Ok "companions-play"
     | Some "class" -> Ok "companions-class"
-    | Some other -> Error $"unknown companions set '{other}' (blind, play, class)"
+    | Some "scratch" -> Ok "companions-scratch"
+    | Some other -> Error $"unknown companions set '{other}' (blind, play, class, scratch)"
 
 let private labelsFor (companion: bool) =
     if companion then [ "stay"; "left:friend"; "left:stranger"; "left:enemy" ] else [ "join"; "no" ]

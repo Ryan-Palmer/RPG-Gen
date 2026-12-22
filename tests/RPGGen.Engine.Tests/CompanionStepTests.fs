@@ -129,6 +129,12 @@ let tests =
               Expect.equal (Evolve.fold world settled.Events) settled.World "the events make the world"
               Expect.equal asked.Count 3 "both orders, then the class"
 
+              let party = CompanionCheck.partyBeside world tam |> String.concat ", "
+
+              Expect.isTrue
+                  (asked |> Seq.take 2 |> Seq.forall _.Contains($"The party: {party}."))
+                  "told who the party is"
+
               let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] settled None 1.0
 
               Expect.equal timings["companionasked"] 1.0 "counted"

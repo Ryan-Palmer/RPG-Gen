@@ -5,13 +5,17 @@ module RPGGen.Core.CompanionCheck
 
 let yesNo = [ "YES"; "NO" ]
 
+/// The joining question's answers. TOLD gives a claim somewhere to go: others count them in, but nothing they do shows
+/// it. Only YES brings anyone in.
+let joinWords = [ "YES"; "TOLD"; "NO" ]
+
 /// How a companion who has parted stands to the party. No two share a two-letter prefix (Llm.parseOdds).
 let terms = [ "FRIEND"; "STRANGER"; "ENEMY" ]
 
 let private threshold = 0.8
 
-/// YES in every order, by at least the threshold. Any missing odds, or a split, is no.
-let isYes (odds: Map<string, float> option list) = Odds.allAtLeast threshold yesNo "YES" odds
+/// YES in every order, by at least the threshold, among the `words` offered. Any missing odds, or a split, is no.
+let isYes (words: string list) (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "YES" odds
 
 /// The terms every order gives most of the odds; None when they are unclear.
 let partingTerms (odds: Map<string, float> option list) = Odds.verdict 0.5 terms odds

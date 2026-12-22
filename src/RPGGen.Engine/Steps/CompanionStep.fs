@@ -32,32 +32,34 @@ let private askEach
               Calls = List.map snd answers }
     }
 
-/// A YES must be clear in every order, so the second order is asked only when the first is a clear YES.
-let private askYes (engine: Engine) (question: string list -> string) ct =
+/// A YES must be clear in both orders of `words`, so the second order is asked only when the first is a clear YES.
+let private askYes (engine: Engine) (words: string list) (question: string list -> string) ct =
     task {
-        let first, others = QuestionPrompts.yesNoOrders |> List.splitAt 1
-        let! opened = askEach engine first CompanionCheck.yesNo question ct
+        let! opened = askEach engine [ words ] words question ct
 
-        if not (CompanionCheck.isYes opened.Odds) then
+        if not (CompanionCheck.isYes words opened.Odds) then
             return opened
         else
-            let! confirmed = askEach engine others CompanionCheck.yesNo question ct
+            let! confirmed = askEach engine [ List.rev words ] words question ct
 
             return
                 { Odds = opened.Odds @ confirmed.Odds
                   Calls = opened.Calls @ confirmed.Calls }
     }
 
-let askJoined (engine: Engine) (name: string) (beat: string) ct = askYes engine (CompanionPrompts.joined name beat) ct
+/// `party`: the party beside them when the page starts (CompanionCheck.partyBeside), in all three questions.
+let askJoined (engine: Engine) (party: string list) (name: string) (beat: string) ct =
+    askYes engine CompanionCheck.joinWords (CompanionPrompts.joined party name beat) ct
 
-let askParted (engine: Engine) (name: string) (beat: string) ct = askYes engine (CompanionPrompts.parted name beat) ct
+let askParted (engine: Engine) (party: string list) (name: string) (beat: string) ct =
+    askYes engine CompanionCheck.yesNo (CompanionPrompts.parted party name beat) ct
 
-let askTerms (engine: Engine) (name: string) (beat: string) ct =
+let askTerms (engine: Engine) (party: string list) (name: string) (beat: string) ct =
     askEach
         engine
         [ CompanionCheck.terms; List.rev CompanionCheck.terms ]
         CompanionCheck.terms
-        (CompanionPrompts.terms name beat)
+        (CompanionPrompts.terms party name beat)
         ct
 
 /// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.
@@ -76,11 +78,11 @@ let calling (engine: Engine) (request: string) ct =
     }
 
 /// What one person's answers change: ops in groups, each kept whole or not at all, and the calls.
-let private joining (engine: Engine) (after: World) (beat: string) ct (person: Character) =
+let private joining (engine: Engine) (before: World) (after: World) (beat: string) ct (person: Character) =
     task {
-        let! answer = askJoined engine person.Name beat ct
+        let! answer = askJoined engine (CompanionCheck.partyBeside before person.Id) person.Name beat ct
 
-        if not (CompanionCheck.isYes answer.Odds) then
+        if not (CompanionCheck.isYes CompanionCheck.joinWords answer.Odds) then
             return [], answer.Calls
         else
             let! classKey, calls =
@@ -100,14 +102,15 @@ let private joining (engine: Engine) (after: World) (beat: string) ct (person: C
                 answer.Calls @ calls
     }
 
-let private parting (engine: Engine) (held: Op list) (beat: string) ct (person: Character) =
+let private parting (engine: Engine) (before: World) (held: Op list) (beat: string) ct (person: Character) =
     task {
-        let! answer = askParted engine person.Name beat ct
+        let party = CompanionCheck.partyBeside before person.Id
+        let! answer = askParted engine party person.Name beat ct
 
-        if not (CompanionCheck.isYes answer.Odds) then
+        if not (CompanionCheck.isYes CompanionCheck.yesNo answer.Odds) then
             return [], answer.Calls
         else
-            let! terms = askTerms engine person.Name beat ct
+            let! terms = askTerms engine party person.Name beat ct
 
             return
                 CompanionCheck.leaveOps held (CompanionCheck.partingAttitude terms.Odds) person
@@ -157,8 +160,8 @@ let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng)
 
         let asked = CompanionCheck.asked before resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
 
-        let! partings = asked.Parting |> inOrder (parting engine held beat ct)
-        let! joinings = asked.Joining |> inOrder (joining engine resolved.World beat ct)
+        let! partings = asked.Parting |> inOrder (parting engine before held beat ct)
+        let! joinings = asked.Joining |> inOrder (joining engine before resolved.World beat ct)
         let answers = partings @ joinings
         let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
         let unsettled = CompanionCheck.unsettled settled.World settled.Rejected held

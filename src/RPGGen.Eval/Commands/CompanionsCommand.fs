@@ -16,17 +16,17 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
         let ct = CancellationToken.None
 
         if not item.Companion then
-            let! joined = CompanionStep.askJoined engine item.Who item.Beat ct
-            let text = if CompanionCheck.isYes joined.Odds then "join" else "no"
-            return text, MoveSet.leastMass CompanionCheck.yesNo joined.Odds, joined.Odds
+            let! joined = CompanionStep.askJoined engine item.Party item.Who item.Beat ct
+            let text = if CompanionCheck.isYes CompanionCheck.joinWords joined.Odds then "join" else "no"
+            return text, MoveSet.leastMass CompanionCheck.joinWords joined.Odds, joined.Odds
         else
-            let! parted = CompanionStep.askParted engine item.Who item.Beat ct
+            let! parted = CompanionStep.askParted engine item.Party item.Who item.Beat ct
             let mass = MoveSet.leastMass CompanionCheck.yesNo parted.Odds
 
-            if not (CompanionCheck.isYes parted.Odds) then
+            if not (CompanionCheck.isYes CompanionCheck.yesNo parted.Odds) then
                 return "stay", mass, parted.Odds
             else
-                let! terms = CompanionStep.askTerms engine item.Who item.Beat ct
+                let! terms = CompanionStep.askTerms engine item.Party item.Who item.Beat ct
 
                 // Play reads unclear terms as a stranger's; here they earn no credit.
                 let text =

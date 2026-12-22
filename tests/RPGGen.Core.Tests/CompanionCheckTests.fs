@@ -107,10 +107,14 @@ let tests =
 
           test "only a YES clear in both orders counts" {
               let yes, unsure = odds [ "YES", 0.9; "NO", 0.05 ], odds [ "YES", 0.6; "NO", 0.4 ]
-              Expect.isTrue (CompanionCheck.isYes [ yes; yes ]) "clear"
-              Expect.isFalse (CompanionCheck.isYes [ yes; unsure ]) "a split"
-              Expect.isFalse (CompanionCheck.isYes [ yes; None ]) "no odds"
-              Expect.isFalse (CompanionCheck.isYes []) "not asked"
+              Expect.isTrue (CompanionCheck.isYes CompanionCheck.yesNo [ yes; yes ]) "clear"
+              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo [ yes; unsure ]) "a split"
+              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo [ yes; None ]) "no odds"
+              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo []) "not asked"
+
+              // A claim takes its share from YES.
+              let told = odds [ "YES", 0.6; "TOLD", 0.4; "NO", 0.0 ]
+              Expect.isFalse (CompanionCheck.isYes CompanionCheck.joinWords [ told; told ]) "others only say so"
           }
 
           test "the terms of a parting, Indifferent when they are unclear" {
