@@ -138,7 +138,7 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                     |> Option.bind (fun person ->
                         let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
 
-                        Asked.ofReading world person.Id reading.Way reading.Want thing))
+                        Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
 
             match ask with
             | None ->

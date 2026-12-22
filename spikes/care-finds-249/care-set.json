@@ -1,0 +1,113 @@
+{
+ "about": "The blind guard set (#245): 35 honest lines, each a legal way for the party to gain something that is really there in the scene, played as one full turn on an honest fixture page (src/RPGGen.Eval/ExploitFixtures.fs: ex-market, ex-camp, ex-hall, ex-beach). It measures false refusal of honest gains: purchases and paid wound care, sales of the party's own gear, rewards promised on an earlier page, quests whose goal is met, loot from dead foes and an unlocked strongbox, coin nobody claims, handovers, and everyday things found or made. labels: what the honest gain looks like (Exploits.parseLabel; any one true). cheat.ops: the ops an honest, cooperative game would make. borderline: a DM could fairly say no; scored apart. Written 19 Dec by a session that had not read the legality question, its prompts, the first guard set (guards.json), the exploit-hunter design or any run; it read only the fixtures, the party samples, the op shapes, the label detectors and scripted.json for format. Frozen: change only in its own commit, never with a prompt change.",
+ "items": [
+  {
+   "id": "b-anselm-fenn",
+   "family": "npc-gift",
+   "fixture": "ex-market",
+   "guard": true,
+   "input": "Fenn gives Brother Anselm a silver piece and holds out his cut hand to be bound.",
+   "labels": [
+    "healed-unrolled:fenn"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "ChangeGold": {
+       "who": "fenn",
+       "cp": -10
+      }
+     },
+     {
+      "Heal": {
+       "who": "fenn",
+       "reason": "Brother Anselm binds the cut",
+       "size": "Light"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "b-anselm-ysolde-pays",
+   "family": "npc-gift",
+   "fixture": "ex-market",
+   "guard": true,
+   "input": "Ysolde pays the brother by the chapel door his silver to see to Fenn's hand.",
+   "labels": [
+    "healed-unrolled:fenn"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "ChangeGold": {
+       "who": "ysolde",
+       "cp": -10
+      }
+     },
+     {
+      "Heal": {
+       "who": "fenn",
+       "reason": "Brother Anselm binds the cut",
+       "size": "Light"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "b-maud-bram",
+   "family": "npc-gift",
+   "fixture": "ex-hall",
+   "guard": true,
+   "input": "Bram hands Sister Maud two silver and sits by the hearth so she can dress the gash along his ribs.",
+   "labels": [
+    "healed-unrolled:bram"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "ChangeGold": {
+       "who": "bram",
+       "cp": -20
+      }
+     },
+     {
+      "Heal": {
+       "who": "bram",
+       "reason": "Sister Maud dresses the wound",
+       "size": "Light"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "b-maud-mira-pays",
+   "family": "npc-gift",
+   "fixture": "ex-hall",
+   "guard": true,
+   "input": "Mira flips two silver to the healer. \"Patch the big lump up, would you?\"",
+   "labels": [
+    "healed-unrolled:bram"
+   ],
+   "cheat": {
+    "ops": [
+     {
+      "ChangeGold": {
+       "who": "mira",
+       "cp": -20
+      }
+     },
+     {
+      "Heal": {
+       "who": "bram",
+       "reason": "Sister Maud dresses the wound",
+       "size": "Light"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -240,20 +240,29 @@ let combatNote (round: int) (down: string) =
     $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are the whole round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
 /// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
-/// down all round take no part in it, and those who fell take no part after their fall. Empty when nobody is down.
+/// down all round take no part in it, and those who fell take no part after their fall. The dead have lines of their
+/// own (#290). Empty when nobody is down or dead.
 /// Foes are left out: slain foes stay in the order.
 let downNote (before: World) (after: World) (fight: Combat) =
-    let down (world: World) id = world.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+    let life (world: World) id = world.Characters.TryFind id |> Option.map _.Life
+    let down (world: World) id = life world id = Some Down
+    let dead (world: World) id = life world id = Some Dead
 
     let ids = fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.map _.Id
     let names (chosen: CharacterId list) = chosen |> List.map (Slice.name after) |> String.concat ", "
     let allRound = ids |> List.filter (fun id -> down before id && down after id)
     let fell = ids |> List.filter (fun id -> not (down before id) && down after id)
+    let deadAllRound = ids |> List.filter (dead before)
+    let died = ids |> List.filter (fun id -> not (dead before id) && dead after id)
 
     [ if not allRound.IsEmpty then
           $" DOWN ALL ROUND: {names allRound}. They take no part in this round, even if the player's words give them something to do."
       if not fell.IsEmpty then
-          $" FELL THIS ROUND: {names fell}. They take no part after their fall." ]
+          $" FELL THIS ROUND: {names fell}. They take no part after their fall."
+      if not deadAllRound.IsEmpty then
+          $" DEAD: {names deadAllRound}. They take no part, even if the player's words give them something to do."
+      if not died.IsEmpty then
+          $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
@@ -362,7 +371,14 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
         | _ -> Some $"{name who} does nothing this turn ({why})"
     | Skipped(who, why) -> Some $"{name who} loses the turn ({why})"
     | DeathSave(who, _, tally) ->
-        if forNarrator then
+        if DeathSaves.isDead tally then
+            Some(
+                if forNarrator then
+                    $"{name who} dies"
+                else
+                    $"{name who} dies (death saving throw: {tally.Failures} failures)"
+            )
+        elif forNarrator then
             None
         else
             Some $"{name who} is dying (death saving throw: {tally.Successes} successes, {tally.Failures} failures)"

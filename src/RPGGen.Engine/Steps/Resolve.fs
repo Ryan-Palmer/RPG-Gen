@@ -543,8 +543,9 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged"
-/// (asked: both passes; demoted, held and changed: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
+/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
+/// "saleasked"/"saleturned" (#274, and "salecheck" seconds)
+/// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
 /// The person asked (#263): "askedcheck" and "personcheck" seconds (the reader; the person's two orders), and the counts
@@ -620,6 +621,10 @@ let pageTimings
           "questheld", kept "questheld"
           "slipasked", settled "slipasked"
           "slipchanged", kept "slipchanged"
+          "salecheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "salecheck") |> List.sumBy _.Seconds
+          "saleasked", settled "saleasked"
+          "saleturned", kept "saleturned"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds

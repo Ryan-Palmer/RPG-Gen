@@ -77,6 +77,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "sales" ], [] ->
+        // The sale sets (#274): `--check` what the play code would ask about (no model).
+        SaleSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> SalesCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "sales"
+                fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"

@@ -376,7 +376,8 @@ let tests =
                                           { Ask =
                                               { Person = tam
                                                 Favour = Asked.Favour.Thing comb
-                                                Open = true }
+                                                Open = true
+                                                Named = true }
                                             Yes = true } } }
 
               let handed = TransferItem(comb, Destination "mira")

@@ -82,7 +82,8 @@ let tests =
                   let ask: Asked.Ask =
                       { Person = person
                         Favour = Asked.Favour.Deed
-                        Open = true }
+                        Open = true
+                        Named = true }
 
                   let context =
                       { ctx [ 2; 2; 2; 2 ] with

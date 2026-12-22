@@ -28,7 +28,7 @@ for id in care do
     // How the person asked (#263) can meet the care: no answer (nobody asked, or the player's words told a yes) with the
     // healer's own act refused or not written; a yes, which makes their act their own (`Asked.settle`); a no.
     let own = { Actor = healer.Id; Intent = "tends the wound"; Kind = Impossible "only the party acts on the player's word" }
-    let ask: Asked.Ask = { Person = healer.Id; Favour = Asked.Favour.Deed; Open = true }
+    let ask: Asked.Ask = { Person = healer.Id; Favour = Asked.Favour.Deed; Open = true; Named = true }
 
     for name, answer, actions in
         [ "no answer", None, []

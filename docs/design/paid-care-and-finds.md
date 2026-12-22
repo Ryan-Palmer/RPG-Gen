@@ -438,3 +438,17 @@ played once more on the merged build (marks 1 to 3).
 
 Reported: ops still rejected after the repair went from 8 of 507 to 15 of 533. None is about care: nine of the 15 are `UpdateDescription`
 on a place, three an over-budget foe, and three other ordinary ops.
+
+## 19. The fix to #263's lost gains, and #274, merged in (22 Dec, written before the run)
+
+v2 85530d97 brings #295 and #294 (a debt or a sale is no request for a reward), #274 (a sale written backwards is turned round) and #290.
+
+- **#295:** what a "deed" asks is unchanged, and that is what care is. Still healed and paid on all 7 care items, and still refused after a no
+  (`path.fsx`).
+- **#274:** its question is asked only when a member's own named thing is handed over for coin. An answer that pays coin for care has no such
+  handover.
+- **#290:** changes words for the dead only.
+
+So no care page should differ. The check, on the merged build only: `blind`'s four care items, 3 tries each (`care.sh`), with marks 1, 2
+and 3 as committed: healed at least 10 of 12 and Anselm's at least 5 of 6; a `Heal` for the patient at most 1 of 12; a condition at most 1 of 12.
+`dev` is not played again.
