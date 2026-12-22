@@ -466,3 +466,13 @@ It costs two short calls on the few pages with a reward reading (13 in the talk 
 - Then D, E and F of section 14, with whole turns on the second set (42 price tries and 42 reward tries; the limits stay).
 
 The first set is reported beside H. C and G fall away: no other reading can change.
+
+**H and I pass** (22 Dec, eval mode, `spikes/ask-price-287/payer.tsv`):
+
+| Mark | Result |
+|---|---|
+| H. Second set, held to no promise | price 12 of 14, reward 0 of 14: pass. The two missed prices play as on v2: `p2-charm` (read as a thing) and `p2-whistle` (0.62 to 0.83, in doubt) |
+| I. The five older reward lines | none held in any of 15 tries: pass |
+| First set (seen), reported | price 13 of 14, reward 1 of 10: `r-wolves`, "what's the going price per wolf", read as a price each time |
+
+One order alone would have lost Ilse's thief (YES 0.05 one way, 0.99 the other). Needing both orders is what keeps it.

@@ -1,4 +1,4 @@
-/// #287 step 2, marks D and E, and the coin reported beside them, from saved runs of live.sh (no model):
+/// #287 step 2, marks D and E (section 15), and the coin reported beside them, from saved runs of live.sh (no model):
 ///   dotnet fsi spikes/ask-price-287/score-live.fsx <head run> <new run>
 #load "../refs.fsx"
 
@@ -9,7 +9,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let root = RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__)
-let asks = Map [ for entry in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "price-lines.json")))).RootElement.EnumerateArray() -> string (entry.GetProperty "id"), CharacterId(string (entry.GetProperty "person")) ]
+let asks = Map [ for entry in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "price-lines-2.json")))).RootElement.EnumerateArray() -> string (entry.GetProperty "id"), CharacterId(string (entry.GetProperty "person")) ]
 
 let tries run =
     File.ReadAllLines(Path.Combine(Compare.resolve (RunsRoot.searched root) run, "outcomes.jsonl"))
@@ -23,7 +23,7 @@ let tries run =
         | _ -> id, None)
 
 let score run (kind: string) =
-    let own = tries run |> List.filter (fun (id, _) -> id.StartsWith kind)
+    let own = tries run |> List.filter (fun (id, _) -> id.StartsWith(kind: string))
     let pages = own |> List.choose (fun (id, page) -> page |> Option.map (fun page -> id, page))
     let having test = pages |> List.filter test |> List.map fst
     let show (ids: string list) = ids |> List.countBy id |> List.map (fun (id, count) -> $"{id} {count}") |> String.concat ", "
@@ -36,10 +36,27 @@ let score run (kind: string) =
     promised.Length, ruled.Length
 
 let head, fresh = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
-let headPrice, _ = score head "p-"
-let newPrice, _ = score fresh "p-"
-let headReward, _ = score head "r-"
-let newReward, ruled = score fresh "r-"
+let headPrice, _ = score head "p2-"
+let newPrice, _ = score fresh "p2-"
+let headReward, _ = score head "r2-"
+let newReward, ruled = score fresh "r2-"
 let mark name passed = printfn "%s %s" (if passed then "PASS" else "FAIL") name
 if headPrice < 5 then printfn "D: head shows only %d, so the set does not judge it" headPrice else mark "D" (newPrice <= 2 && 4 * newPrice <= headPrice)
 mark "E" (newReward >= headReward - 3 && ruled <= 1)
+
+// The payer question alone: pages held to a price have no question put to the person, so personcheck is its two calls.
+let timing key (page: Page) = page.Timings.TryFind key |> Option.defaultValue 0.0
+
+let seconds =
+    tries fresh
+    |> List.choose snd
+    |> List.filter (fun page -> timing "personasked" page = 0.0 && timing "personcheck" page > 0.0)
+    |> List.map (timing "personcheck")
+    |> List.sort
+
+if not seconds.IsEmpty then
+    printfn "payer question, both orders: %d pages, p50 %.2f s, longest %.2f s" seconds.Length seconds[seconds.Length / 2] (List.last seconds)
+
+for name, run in [ "head", head; "new", fresh ] do
+    let totals = tries run |> List.choose snd |> List.map (timing "total") |> List.sort
+    printfn "%s: whole page p50 %.2f s; repaired %d" name totals[totals.Length / 2] (tries run |> List.choose snd |> List.filter _.Repaired |> List.length)
