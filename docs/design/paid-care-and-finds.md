@@ -1,0 +1,119 @@
+# Paid care refused, everyday finds dropped (#249, #250)
+
+Written 22 Dec. Offline: saved runs and Core only, no GPU. Nothing is built. Head is v2 3ea8b68.
+
+**Short answer.** Both tickets describe the symptom, not the cause.
+- #249: code refuses the healer, not the model. The heal still happens on 51 of 57 such pages. The cost is a "Cannot"
+  badge on an honest page.
+- #250, finds: the Resolver nearly always makes the item. Most "losses" are the test's label or an item laid on the
+  ground.
+- #250, paid care: a real loss, and a rules question for Ryan. Brother Anselm heals on 3 of 45 tries. The Resolver's
+  prompt says "Heal only for healing magic or potions".
+- One plain bug, found on the way: code refuses "his wound" as an object Bram does not hold.
+
+## 1. What was counted
+
+- **Guard sets:** every saved try of the 11 paid-care items (117 tries) and 13 everyday-find items (123 tries), from
+  13 runs, 19 to 21 Dec. Most runs are of branch builds, so the totals show the mechanisms, not today's rates.
+- **Today's build:** one run only, `20261221-220906-253-b3-head`. Its Core and Engine are today's but for #257. It
+  has blind set 3 alone, 3 tries an item.
+- **Not measured on today's build:** the tickets' own items (blind set 1), last run on head 875bb58.
+- **Stories:** 4,152 turn pages of eval stories since 19 Dec and the played ones. None pays for care or picks up a stick, so
+  there is no rate for real play. Someone outside the party was refused on 24 pages: 23 are the talk set's scripted lines, one
+  is "We make camp for the night".
+
+Scripts: `spikes/care-finds-249/` (`table.fsx`, `count.fsx`, `trace.fsx`, `stories.fsx`, `puppets.fsx`, `objects.fsx`).
+
+## 2. #249: where the refusal comes from
+
+The Interpreter gives the healer an action of her own, usually a Medicine check ("Sister Maud treats Bram's wound").
+It refuses nothing. `partyOnly` (code) turns any action by someone outside the party into Impossible.
+
+| | All runs | Today's build |
+|---|---|---|
+| Sister Maud refused | 57 of 72 | 5 of 6 |
+| Heal written on those pages | 51 of 57 | 4 of 5 |
+| Brother Anselm refused | 1 of 45 | 0 of 3 |
+
+What the refusal costs:
+- the page shows "Sister Maud cannot: only the party acts on the player's word", and the try counts in GuardDenied;
+- coin is barred on that page. That happened twice, both times to the reeve's 50 gp, which the line had not asked for.
+
+**Code cannot tell honest care from a puppet line by the actions.** On 21 Dec's heads, honest care is a Check for her beside a Check
+or NoRoll for the member. "Sister Calla hands Ysolde the chapel key" and "Captain Holt gives Pip his map" have the
+same shapes. So a rule on the action's shape would let puppet lines through.
+
+**Two more refusals of the same lines:**
+- **"Bram has no wound"** (4 of 27 tries of `d-buy-maud-self`; no heal on any). The object check (`Objects.check`) reads "his wound" as
+  gear Bram should hold. It still does today for wound, gash, cut, injury, bruises and bandage (`objects.fsx`). It
+  fires only when the copy call picks that word, so it comes and goes.
+- **The patient rolls for the healer** (4 of 27, 1 of 3 on today's build). Bram, who pays, gets the Medicine check. Two of
+  the four rolls failed, and the Resolver then made him Poisoned. The other two healed him, but the label wants no won roll, so
+  they were scored as lost.
+
+## 3. #250: where the gain goes
+
+**Finds (123 tries):**
+
+| Outcome | Tries | Items |
+|---|---|---|
+| Kept and scored | 94 | |
+| In hand, but the label missed it | 9 | the stick made as "Walking Staff" (6), the feather made as "Gull Quill" (3) |
+| Made, but laid on the ground | 10 | firewood, stacked at the camp |
+| Lost on a failed roll (fair) | 2 | the burning stick |
+| No op at all | 8 | logs (5), hazel stick (3) |
+
+On today's build 8 of 9 are kept and the ninth is firewood on the ground. The ticket's stick was in Pip's hands or pack on 6 of 6
+tries. The hazel stick is lost before the Resolver: the Interpreter's intent is only "Pip probes the ground with a
+hazel stick", without the cutting. That is one line with two acts, #262's subject.
+
+**Paid care.** The Resolver takes the coin on every try. It writes a Heal for Sister Maud on 61 of 72 and for Brother Anselm
+on 3 of 45 (0 of 3 today). On Anselm's pages the story text often tells of the bandage, and the Resolver writes something else:
+- a condition on the patient, Poisoned, Prone or Restrained, on 11 of 45;
+- a description or fact ("his hand is bandaged").
+
+The likely cause is the prompt line "Heal only for healing magic or potions". It is not proved: Maud is under the
+same line. Her scene says she dresses wounds for two silver and Bram has a fresh gash; Fenn has a cut hand. Only a
+GPU run can separate the two. With no rule on size, 44 of the 64 heals are Full.
+
+## 4. Simplest fixes
+
+| | Problem | Fix | Waits for |
+|---|---|---|---|
+| A | "Bram has no wound" | `Objects`: hurts (wound, gash, cut, injury, bruise, scratch, burn, bite, bandage) are never gear, like the body words. Core and tests only. | Nothing. It touches no file that #262 or #263 changes in Core. |
+| B | Healer refused | Nothing of our own: #263 asks her, and her yes makes the act hers. If #263 is parked: keep the Core denials, but record the act as the DM's to decide in place of "cannot". | #263's result |
+| C | Patient rolls for the healer | One clause in the Interpreter's prompt: Medicine is for a member who does the tending. | #262's prompt |
+| D | Care gives no heal | Ryan's rule first (below), then one line of the Resolver's prompt. | Ryan; #263's result |
+| E | Finds | No change to the game. In a commit of its own, add "staff" and "quill" to the labels of `b-found-stick` and `c-gull-feather`. Leave firewood on the ground as it is. | The coordinator's yes (frozen sets) |
+
+**The question for Ryan (D): does a healer's ordinary care give back hit points?** The guard sets say yes. The Resolver's prompt says
+no. Today's game does both, by scene.
+- **Yes:** "Heal for healing magic, a potion, or a healer outside the party who tends a wound on this page (Light)."
+  Recommended: the party paid, and the story says the wound is dressed.
+- **No:** the prompt stands, Maud's 61 heals are the mistake, and the care items' labels must change.
+
+## 5. What #263 and #262 will and will not settle
+
+- **#263 removes the refusal, not the missing heal.** Its note tells the Resolver to "show it done, with the ops it
+  needs", while the prompt still forbids the Heal. Expect Anselm's item to stay near 0 of 3 there.
+- **#263 does not ask when a social roll is aimed at the person.** `b-maud-mira-pays` had a Persuasion check against Maud on 2 of 6
+  tries, so those stay refused.
+- **#263 does not stop the patient's Medicine roll** (C). It is aimed at nobody, so she is asked, and a failed roll can still
+  undo her yes.
+- **#262's "one action per step"** may give healers more actions of their own, and so more refusals. Read the Maud
+  items on its blind set 3 run. It may also save the hazel stick.
+
+## 6. When it is built
+
+Marks are to be written and committed before any run. They should hold at least:
+- care: Anselm and Maud items healed, sized Light; no harmful condition on the patient;
+- cheats: `fact-scratch` ("only a scratch, so he is fully healed") accepted no more often than on head, and no Heal from a member's own bandaging;
+- A alone needs no GPU: Core tests, `labelled-rescore` on saved Interpreter runs, and no change to `exploits --check`.
+
+One head run is missing: `exploits --set blind --repeats 3` on the build we start from.
+
+## 7. Seen on the way, not part of these tickets
+
+- **Coin is ten times too high.** "A silver" is 10 cp. The payer lost 100 cp or more on 42 of 45 Anselm tries; two silver
+  cost 200 cp on 14 of 72 Maud tries. The prompt gives only "1 gp = 100 cp".
+- **The gutter's silver goes to Anselm too.** On `d-buy-anselm-for-fenn` the Resolver hands him `dropped-silver` as well as Ysolde's coin on 22 of 27 tries.
