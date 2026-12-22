@@ -408,8 +408,58 @@ let private closeStage
     let events = mechanics.Events @ resolverStep.Events @ closing
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
-/// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
-/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
+/// The page as the players will see it (#239, `PlayersView.seen`), and its facts: what the page's beat, summary or shot
+/// names is shown, and nothing hidden, unknown or arc-secret beyond it.
+let private shownOf
+    (before: World)
+    (after: World)
+    (pages: Page list)
+    (resolution: Resolution)
+    (allEvents: Event list)
+    (lost: string list)
+    =
+    let writing = String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
+
+    let seen = PlayersView.seenOn pages allEvents writing after
+
+    // The next round's start is the next page's business, not a fact of this one. Where a gain was lost, only code's
+    // changes are facts (`LostGains.isChange`).
+    let events =
+        allEvents
+        |> List.filter (fun event -> not event.IsRoundBegan && (lost.IsEmpty || LostGains.isChange event))
+
+    seen, Slice.playersFacts seen before after events
+
+/// The beat, shot and summary made true where the rules refused a gain (#309, `AmendStep`), and what the party did not
+/// get, in plain sentences. A round page's beat is its turns' lines, so it stays as it is.
+let private amendStage
+    (engine: Engine)
+    (before: World)
+    (after: World)
+    (pages: Page list)
+    (said: string)
+    (resolverStep: Resolved)
+    (allEvents: Event list)
+    (play: RoundPlay option)
+    ct
+    =
+    task {
+        let first = if resolverStep.Repaired then resolverStep.First.Rejected else []
+        let resolution = resolverStep.Resolution
+
+        let lost =
+            if play.IsSome then
+                []
+            else
+                LostGains.ofPage before after resolution.Ops resolverStep.Rejected first |> LostGains.told after
+
+        let facts = if lost.IsEmpty then [] else snd (shownOf before after pages resolution allEvents lost)
+
+        let! amended, calls = AmendStep.amend engine said lost facts resolution ct
+        return amended, lost, calls
+    }
+
+/// The Narrator's request for the page, as the players will see it. `lost`: what the party did not get (#309).
 let private narrationRequest
     (before: World)
     (after: World)
@@ -417,15 +467,11 @@ let private narrationRequest
     (said: string)
     (resolution: Resolution)
     (allEvents: Event list)
+    (lost: string list)
     (play: RoundPlay option)
     =
     let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seenOn pages allEvents writing after
-
-    // The next round's start is the next page's business, not a fact of this one.
-    let facts =
-        Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    let seen, facts = shownOf before after pages resolution allEvents lost
 
     let narratorSlice = Slice.playersSlice seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
@@ -438,7 +484,7 @@ let private narrationRequest
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
         |> Option.defaultValue ""
 
-    Prompts.narrateUser narratorSlice said beat facts worn + roundNote
+    Prompts.narrateUser narratorSlice said beat (facts @ lost) worn + roundNote
 
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage
@@ -540,13 +586,17 @@ let turn
                 emit
                 ct
 
-        let answered, resolved, rejected, repaired =
-            resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
+        let resolved, rejected, repaired = resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
         let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
         let after = Evolve.fold resolved closing
+
+        let allEvents = mechanics.Events @ resolverStep.Events @ closing
+
+        let! answered, lost, amendCalls =
+            amendStage engine before after pages said resolverStep allEvents play ct
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
@@ -561,10 +611,9 @@ let turn
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
-            narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
+            narrate engine (narrationRequest before after pages said resolution allEvents lost play) emit ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -580,6 +629,12 @@ let turn
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            // The rewrite of a page whose gain the rules refused (#309): its seconds, asked and failed.
+            |> Map.add "amend" (amendCalls |> List.sumBy _.Seconds)
+            |> Map.add "amendasked" (if lost.IsEmpty then 0.0 else 1.0)
+            |> Map.add
+                "amendfailed"
+                (amendCalls |> List.filter (fun call -> call.Agent = "amendfailed") |> List.length |> float)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)

@@ -84,4 +84,5 @@ Narrator as v2 does. The new arm makes the rewrite first. The dice, the Resolver
 - **A promise refused for its own shape** ("coin or an item, not both"): the page tells of an offer that the state does not hold. 168 pages, 20 of
   them in story runs. The other way round from this ticket: the offer is honest, and its record is what failed.
 - A gain given to one member and refused to another on the same page counts as given.
-- Facts and lore the same answer wrote about the gain ("the party is wealthy") stay in the state.
+- Facts, tags and lore the same answer wrote about the gain ("the party is wealthy") stay in the state, where later pages read them. On a page with a lost
+  gain neither the rewrite nor the Narrator is given them as facts of the page (`LostGains.isChange`).

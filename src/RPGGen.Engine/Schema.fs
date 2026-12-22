@@ -446,6 +446,14 @@ let look = forType<LookDraft> Ids.Empty
 /// The look writer's schema for a person (#258).
 let personLook = forType<PersonLook.Draft> Ids.Empty
 
+/// The rewrite of a page's words where the rules refused a gain (#309).
+type Amended =
+    { Beat: string
+      Shot: string
+      Summary: string }
+
+let amended = forType<Amended> Ids.Empty
+
 /// The ids the plotter may name (#30): places and things as everywhere, but only living non-players as people (a clue
 /// is never on a party member, and a clock is never theirs).
 let plotIds (world: World) =

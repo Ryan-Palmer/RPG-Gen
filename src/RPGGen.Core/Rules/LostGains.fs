@@ -86,3 +86,34 @@ let ofPage (before: World) (after: World) (requested: Op list) (rejected: Reject
         | _ -> false
 
     rejected @ first |> List.collect lost |> List.filter (theirs >> not) |> List.distinct
+
+/// The event is a change code made, and not a line the answer wrote about the page (a fact, lore, a tag, a note, a
+/// description): on a page with a lost gain such a line may tell of it too ("the party now carries a fortune").
+let isChange (event: Event) =
+    match event with
+    | FactSet _
+    | LoreAdded _
+    | TagSet _
+    | QuestNoted _
+    | DescriptionUpdated _ -> false
+    | _ -> true
+
+/// Each lost gain as one plain sentence, for the storyteller and, when the rewrite fails, for the page itself.
+let told (world: World) (lost: Lost list) : string list =
+    let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    // "the Lamp", but "Tam's Purse".
+    let thing (name: string) = if name.Contains "'s " || name.Contains "’s " then name else $"the {name}"
+
+    lost
+    |> List.map (function
+        | Lost.Coin(who, cp) -> $"{nameOf who} did not get {Legality.money cp}."
+        | Lost.Item(who, name) -> $"{nameOf who} did not get {thing name}."
+        | Lost.Promise(from, cp, item) ->
+            let what = item |> Option.map thing |> Option.defaultValue (Legality.money cp)
+            $"{nameOf from} did not promise the party {what}.")
+    |> List.distinct
+
+/// `text` with the sentences after it; `text` itself when there are none.
+let toldAfter (sentences: string list) (text: string) =
+    String.concat " " ((if text = "" then [] else [ text ]) @ sentences)

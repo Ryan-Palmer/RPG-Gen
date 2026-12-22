@@ -49,6 +49,8 @@ type Engine =
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
         Asked: Llm.Agent
         Resolver: Llm.Agent
+        /// The beat, shot and summary of a page whose gain the rules refused, made true (#309, `AmendStep`).
+        Amender: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
         Suggester: Llm.Agent
@@ -91,6 +93,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
+      Amender = Llm.agent client "amender" AmendPrompts.amender 0.2f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
