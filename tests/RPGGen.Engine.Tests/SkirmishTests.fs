@@ -123,6 +123,7 @@ let tests =
               // Answered with nothing more, the page is written: code's defaults for both, no orders of the model's.
               let page = all[2]
               Expect.equal page.Timings["actnone"] 1.0 "read as giving nobody an act"
+              Expect.equal page.Timings["leftout"] 2.0 "both left out"
               Expect.isNone page.Interpreted "no orders call"
               Expect.equal (page.Defaulted |> Option.map List.length) (Some 2) "both on code's default"
           }

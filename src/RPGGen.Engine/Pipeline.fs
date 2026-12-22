@@ -493,6 +493,8 @@ let private timingsStage
         |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
+        // Heroes the words left out (#297): on a page played as answered, those the DM would have asked about.
+        |> Map.add "leftout" (extraCalls |> List.filter (fun call -> call.Agent = "leftout") |> List.length |> float)
         // The act and hero questions (#297): their seconds, and whether the words gave nobody an act.
         |> Map.add
             "herocheck"

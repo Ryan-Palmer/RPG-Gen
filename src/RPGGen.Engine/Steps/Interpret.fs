@@ -470,7 +470,8 @@ let readFightWords (engine: Engine) (world: World) (fight: Combat) (view: View) 
                       Orders = []
                       Trace = None
                       Call = None
-                      Extra = if nobody then asked else marker "actnone" :: asked }
+                      Extra =
+                        (if nobody then asked else marker "actnone" :: asked) @ markers "leftout" (leftOut []).Length }
         else
             let! result, call, extra = interpretOrders engine world fight view input given ct
 
@@ -481,5 +482,5 @@ let readFightWords (engine: Engine) (world: World) (fight: Combat) (view: View) 
                       Orders = orders
                       Trace = trace
                       Call = call
-                      Extra = asked @ extra })
+                      Extra = asked @ extra @ markers "leftout" (leftOut orders).Length })
     }
