@@ -421,3 +421,20 @@ both arms are played again on it.
 
 **`blind`'s care items do depend on the fix:** the question was put on 22 of 24 care tries. After it lands, the four care items are
 played once more on the merged build (marks 1 to 3).
+
+### Result on `dev`: marks 7 and 8 pass
+
+`20261222-075336-249-m-dev-head` (9d426d89) and `20261222-101011-249-m-dev-new` (1b1c19ea), 288 turn pages each.
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 7. Care where nobody asked (none) | 0 | 0 | pass |
+| 8. TurnFailures (at most head + 1) | 0 | 0 | pass |
+| 8. OpRejectionFirst (within 3 points) | 59 of 523 (11.3%) | 57 of 535 (10.7%) | pass |
+| 8. Invariant breaks (none) | 0 | 0 | pass |
+
+**Mark 7 says little here:** care was offered on only 4 of the 288 pages of the new arm (6 of the head's would have offered it), all in
+`compass-shore` (`offered.fsx`). `blind` and `blind3` are the evidence for it. On the other pages the schema and prompt are v2's.
+
+Reported: ops still rejected after the repair went from 8 of 507 to 15 of 533. None is about care: nine of the 15 are `UpdateDescription`
+on a place, three an over-budget foe, and three other ordinary ops.
