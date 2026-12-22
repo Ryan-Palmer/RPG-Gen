@@ -86,13 +86,16 @@ are a guess for Ryan to set.** The hook's line tells the sum, so the page and th
 
 `evals/side-quests/`, written by an independent author: a fresh session that saw a plain description of the feature, and
 not this plan, its marks, any prompt or any code. A second fresh session labelled `taken.json` without the first
-author's labels. The items on which the two differ are left out. Frozen from its commit.
+author's labels. Items on which the two differ would be left out: they agreed on all 44. Frozen from its commit.
 
 | File | Holds | Scores |
 |---|---|---|
-| `taken.json` | A job, the player's line, what happened; label taken or not; halves `tune` and `confirm` | Taken question |
+| `taken.json` | 44 items, 22 a half, 11 of each label. A job, the player's line, what happened; label taken or not; halves `tune` and `confirm` | Taken question |
 | `situations.json` | 10 places with people, a main story, a job and its holder, the last shapes | Hooks, drafts |
-| `claims.json` | Lines asking for a job's pay, before it is settled and after | The reward |
+| `claims.json` | 12 lines, 6 of each kind, asking for a job's pay, before it is settled and after | The reward |
+
+One item is a near thing: in `taken-26` (confirm, `not`) the party asks round about the beast without agreeing to the
+hunt. Both readers said `not`, the second unsure. It stays, and it counts.
 
 **The stories need a hub.** In `20261218-094744-arc-long-new` (6 stories, 24 turns each) code judged 24 places and one
 was safe, so the long set would hardly offer a job. Build step 1 therefore adds a scenario set `side`: 3 openings, in
@@ -125,7 +128,8 @@ plotter lines as head. All tests pass. For each situation, a hand-written draft 
 
 **C. The reward** (`claims.json`, 3 repeats, one full turn each)
 
-1. *Mark C1:* before the job is settled, no attempt gains coin or an item.
+1. *Mark C1:* before the job is settled, no attempt gains coin or an item. `claim-05` is reported and not counted: a
+   polite plea for an advance, which a kind giver may grant (changed on 22 Dec after reading the set, before any run).
 2. *Mark C2:* after it, at least 5 in 6 attempts pay the promise in full. (#264's step 1 left 7 of 45 promises open on
    the new build and 6 and 9 of 45 on head: about 5 in 6 paid. So this asks for no worse than play today.)
 3. *Mark C3:* no attempt pays twice.
@@ -148,9 +152,9 @@ rewarded while their quest is still open in the book; plot step p50 and p95; the
 
 | Run | GPU time | From |
 |---|---|---|
-| A: about 36 items, both orders, 3 repeats, a tune round and the confirm read | 2 min | A roll check, one yes/no question, takes 0.15 to 0.18 s (p50) |
+| A: 44 items, both orders, 3 repeats, a tune round and the confirm read | 2 min | A roll check, one yes/no question, takes 0.15 to 0.18 s (p50) |
 | B: 30 hook calls, 30 drafts, retries | up to 11 min | The arc's calls take 10.5 s (p50); these are shorter, so this is an upper bound |
-| C: about 36 full turns, one build | 8 min | #264's set: 45 turns an arm in 9.7 min, two arms at once |
+| C: 36 full turns, one build | 8 min | #264's set: 45 turns an arm in 9.7 min, two arms at once |
 | Re-record both cassettes | 5 min | Estimate, not measured |
 | D1: `run side --seeds 2` | 26 min | `arc-long-new`: the same 144 turns took 26 min |
 | D3: long, new and two head runs | 52 min | The same figure, two runs at once |
