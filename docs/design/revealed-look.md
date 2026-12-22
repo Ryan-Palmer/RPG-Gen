@@ -291,12 +291,17 @@ carry over and is not claimed: the messenger's parchment (mark 2), since carried
 this design fails; it is said here so the change is seen.
 
 **Two sets.** *Gate*: the 24 people of `20261220-153034-232-dev-new` (13) and `20261221-192146-253-dev-new` (11), counted
-but not read, 2 repeats = 48 looks. Their head looks are the saved ones (same writer as head, one each = 24). *Old five*:
-§6's people, 3 repeats = 15 looks, against `20261221-184826-258-head`; a third try on seen people, so weak evidence by
-itself. The other dev runs since #243 were read while designing and are not used.
+but not read, 2 repeats = 48 looks an arm. *Old five*: §6's people, 3 repeats = 15 looks an arm; a third try on seen
+people, so weak evidence by itself. **Head is replayed too**, in the same Gemma mode and session, from a checkout of
+18be7d1c (the last commit before the code) with that commit's spike (amended before any run: the gate runs were made in
+eval mode and `20261221-184826-258-head` in play mode, and runs of the two modes are not compared). The four dev head
+runs of #232 and #253 were read while designing and are not used. *Reserve*, counted (9 people) and not read: the three
+talk runs of #253 (`-202904-253-talk-head-a`, `-211947-253-talk-head-b`, `-211947-253-talk-new`), for a next try, since
+reading the gate's looks uses it up.
 
 1. **Momentary.** Gate: at most 9 of 48 (19%), and at least 40 points below head's share. Old five: §6's mark (at most 3
-   of 15, and at least 6 fewer than head).
+   of 15, and at least 6 fewer than head). If a free field lets a moment through, that is recorded, and the prompt is not
+   tuned on this set.
 2. **True to the page.** Against what the page says of that person (sex, age, people, build, hair, clothes, a lasting
    mark): old five 0 of 15 contradict it; gate at most 2 of 48. Where the page gives a lasting feature that a field can
    hold, at least 80% of the gate's looks keep it.
