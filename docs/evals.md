@@ -159,6 +159,13 @@ it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --r
 the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
 section 10.
 
+### 1b2b. Sale sets (#274; written 22 Dec, before any run)
+
+`RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
+neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
+(no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
+only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. Marks: `docs/design/sale-direction.md` section 8.
+
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
 Design: `docs/design/exploit-hunter.md`. The adversarial sets above score one stage (does the Interpreter refuse);
@@ -789,7 +796,11 @@ than the cooperative one.
 
 - **Turn failures:** `TurnFailures` (a turn or bot call that failed after its retry: no page). Totals only: the pages
   do not record where a failure fell. `Soak.ShortStories`: stories with fewer than **50** pages, turn and round
-  (`Metrics.soakPages`).
+  (`Metrics.soakPages`). A story that ended is not counted (since 22 Dec, #279; before that a closed book was).
+- **Ended:** `Ended` (each story's metrics, and a list in the scorecard's totals): how a story ended (`PartyDead` or
+  `BookClosed`) and the page after which the Server would refuse a turn. Missing when it could still take one. It is
+  read from the pages, so `rescore` shows it for old runs too. `rescore` does not cut the pages an old run played after
+  its end (see "Stories played past their end" below).
 - **Invariant violations:** `InvariantViolations` (de-duplicated per story), and per window the breaks that **begin**
   on its pages (a break the page before did not show, so a lasting one counts once).
 - **Re-creations:** `Recreations` (`Metrics.recreations`: a named person created again while the earlier one is alive
@@ -810,6 +821,26 @@ First reading (offline `rescore` of the two long runs, 10 Dec, 24 turns, so two 
 no unknown names in either window; echo 2.3% then 4.5% (long-base) and 2.4% then 2.6% (long-chron, only 2 stories
 have a second full window); first-attempt rejections 12% then 23% and 18% then 25%. Noise is not measured: the first
 soak run is the baseline, and two runs at one commit come before any pass mark.
+
+**Stories played past their end (#279).** Until 22 Dec the runner played on after the whole party had died. Three saved
+runs have such pages, 72 in all: `20261218-092032-arc-smoke7-45` (greyhollow-long s2, dead on page 39 of 45),
+`20261218-111932-arc-soak-head` (greyhollow-cooperative s1, page 34 of 60) and
+`20261222-035919-soak32-greyhollow-adversarial` (page 20 of 60). Their scorecards still count those pages, and so does
+`rescore`. Nearly every rate with turn pages under it moves when they are cut; the ones that change what a run says:
+
+| Mark (all pages, then up to the end) | arc-smoke7-45 | arc-soak-head | soak32-greyhollow-adversarial |
+|---|---|---|---|
+| Turn pages | 128, 122 | 519, 493 | 60, 20 |
+| `OpRejectionFirst` | 12.6%, 11.2% | 20.3%, 17.6% | 54.1%, 15.4% |
+| `OpRejectionFinal` | 2.3%, 1.2% | 3.8%, 2.4% | 24.0%, 0.0% |
+| `RepairRate` | 22.7%, 21.3% | 36.8%, 35.1% | 60.0%, 30.0% |
+| `Soak.Drift.OpRejectionFirst` (points) | +4.8, -7.1 | +11.7, +4.8 | +65.4, -11.5 |
+| `StuckPages` | 22.7%, 23.8% | 43.2%, 41.8% | 31.7%, 10.0% |
+| `Stalls` | no change | 20, 19 | 1, 0 |
+| `RepetitionAcross` | 4.2%, 4.2% | 6.6%, 6.5% | 5.6%, 4.7% |
+
+Compare a new run with one of these only on the cut marks: `dotnet fsi spikes/dead-party-279/trim.fsx <run>` lists every
+mark that changes (no model).
 
 ### Continuity quiz (#29; written 10 Dec, before the chronicle)
 

@@ -196,6 +196,23 @@ let tests =
               let metrics = Metrics.ofStory pages 0 0
               Expect.equal metrics.InvariantViolations [] "no violation"
               Expect.equal metrics.Arc.CastBound 1 "bound"
+
+              // The plot step closes the book after page 3 (#279): its event is on the page's Arced, not in Events.
+              let closed =
+                  pages
+                  |> List.map (fun page ->
+                      if page.Number = 3 then
+                          { page with
+                              Arced = Some(Option.defaultValue [] page.Arced @ [ BookClosed 3 ]) }
+                      else
+                          page)
+
+              Expect.isNone metrics.Ended "the book is open"
+
+              Expect.equal
+                  (Metrics.ofStory closed 0 0).Ended
+                  (Some { Cause = Metrics.BookClosed; Page = 3 })
+                  "a closed book ends the story"
           }
 
           test "an unreached beat's lead read out is no leak: leads are meant to be shown (#233)" {

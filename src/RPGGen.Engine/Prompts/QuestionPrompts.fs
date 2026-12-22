@@ -420,6 +420,38 @@ let legalityQuestion
           yield oneWord order ]
     )
 
+// ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------
+
+/// Asked only when an answer hands a member's own thing to someone outside the party and charges that member
+/// (Core/Sales.fs), from the player's words alone: the beat is the Resolver's, and may have the sale backwards too.
+let saleRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether the party is selling something of theirs, so that coin comes to them, or paying coin to somebody."
+
+let saleOrders = [ Sales.answers; List.rev Sales.answers ]
+
+let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
+    let item, seller, buyer = sale.Item.Name, sale.Seller.Name, sale.Buyer.Name
+
+    let options =
+        Map
+            [ "SELL",
+              $"the party sells the {item} to {buyer}, or offers it for a price: the only coin is what {buyer} would pay the party"
+              "PAY",
+              $"the party pays {buyer} coin, or offers to, even if the {item} is handed over too (to be worked on or kept, or as a gift)"
+              "TRADE",
+              $"the {item} goes towards something the party gets from {buyer} in return, with or without coin on top"
+              "UNCLEAR",
+              $"neither: the {item} is not for sale, or no coin is meant to change hands, or the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"The {item} belongs to {seller}, who is in the party. {buyer} is not in the party."
+          yield "What is the party doing?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

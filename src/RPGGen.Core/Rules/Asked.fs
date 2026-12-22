@@ -4,6 +4,8 @@
 /// words are the Engine's.
 module RPGGen.Core.Asked
 
+open System.Text.RegularExpressions
+
 /// How the player's words put it (the reader's field).
 [<RequireQualifiedAccess>]
 type Way =
@@ -29,11 +31,14 @@ type Favour =
     | Reward
 
 /// One question to put to `Person`. `Open`: the party asked and left the answer to them (`Way.Asked`), so a yes counts;
-/// false when the player's words told the answer, and then only a no does.
+/// false when the player's words told the answer, and then only a no does. `Named`: false when the words never name the
+/// thing: it may be only the nearest one on the list (twine asked for, a rope read), so the answer holds the page to it
+/// but the Resolver is not told of it (#295).
 type Ask =
     { Person: CharacterId
       Favour: Favour
-      Open: bool }
+      Open: bool
+      Named: bool }
 
 type Answer = { Ask: Ask; Yes: bool }
 
@@ -85,28 +90,64 @@ let carried (world: World) (person: CharacterId) =
 let holdings (world: World) (person: CharacterId) =
     carried world person |> List.filter (fun item -> not (item.Tags.Contains "hidden"))
 
-/// The question the reader's answer calls for, if any: nobody, a plain question, a promise to collect (the Resolver pays
-/// it, section 5), or a thing the person does not hold in Core asks nothing.
-let ofReading (world: World) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
+/// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
+let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
+
+/// Do the player's words name this thing?
+let private names (input: string) (item: Item) =
+    Cues.namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) input
+
+/// Do the words say what the thing is: the "pelt" of a Wolf Pelt, the "map" of a Map of the Hills? Its other words may be about
+/// something else (what would he pay to have the wolf gone).
+let private saysWhat (input: string) (item: Item) =
+    let noun =
+        item.Name.Split(" of ").[0].Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+        |> Array.tryLast
+
+    noun |> Option.exists (fun noun -> Cues.namesSomeone noun (Id.item item.Id) input)
+
+/// The question the reader's answer calls for, if any. Nothing is asked for nobody, a plain question, a promise to
+/// collect (the Resolver pays it, section 5) or a thing the person does not hold in Core. Nor for a reward, or the thing
+/// promised, from someone who still owes the party (`owed`, `Promises.opened`): that is the debt, and Core lets nobody
+/// promise again before they pay (#295). Nor for a reward when the words say a thing a member holds: the party is
+/// selling it, not asking for a job (#294).
+let ofReading
+    (world: World)
+    (owed: Promise list)
+    (input: string)
+    (person: CharacterId)
+    (way: Way)
+    (want: Want)
+    (thing: ItemId option)
+    =
+    let debts = owed |> List.filter (fun promise -> promise.From = person)
+
+    let selling () =
+        world.Party
+        |> List.collect (fun memberId -> World.itemsHeldBy memberId world)
+        |> List.exists (saysWhat input)
+
     let favour =
         match want with
         | Want.Thing ->
-            thing
-            |> Option.filter (fun item -> holdings world person |> List.exists (fun held -> held.Id = item))
-            |> Option.map Thing
-        | Want.Deed -> Some Deed
-        | Want.Reward -> Some Reward
+            holdings world person
+            |> List.tryFind (fun held -> Some held.Id = thing)
+            |> Option.filter (fun held -> debts |> List.forall (fun promise -> promise.Item <> Some held.Id))
+            |> Option.map (fun held -> Thing held.Id, names input held)
+        | Want.Deed -> Some(Deed, true)
+        | Want.Reward -> if debts.IsEmpty && not (selling ()) then Some(Reward, true) else None
         | Want.Owed
         | Want.Nothing -> None
 
     match way, favour with
     | Way.Neither, _
     | _, None -> None
-    | _, Some favour ->
+    | _, Some(favour, named) ->
         Some
             { Person = person
               Favour = favour
-              Open = (way = Way.Asked) }
+              Open = (way = Way.Asked)
+              Named = named }
 
 /// The answer words, in the order the question offers them first.
 let words = [ "YES"; "NO" ]

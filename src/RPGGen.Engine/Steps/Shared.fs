@@ -91,7 +91,12 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" TablePrompts.asker 0.4f
       ChapterTitler = Llm.agent client "chaptertitler" TablePrompts.chapterTitler 0.6f
-      Chronicler = Llm.agent client "chronicler" TablePrompts.chronicler 0.0f
+      // A runaway answer is cut at 800 tokens (the longest kept one seen was 470) and not asked for again: code writes
+      // the entry (TableCalls.chronicleEntry), and the next turn is not kept waiting for it (#292).
+      Chronicler =
+        { Llm.agent client "chronicler" TablePrompts.chronicler 0.0f with
+            MaxTokens = 800
+            AsksAgain = false }
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f

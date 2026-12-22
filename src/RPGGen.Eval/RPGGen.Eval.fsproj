@@ -31,6 +31,7 @@
     <Compile Include="Scorecard.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
+    <Compile Include="SaleSet.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="LegalitySet.fs" />
     <Compile Include="LegalityRun.fs" />
@@ -56,6 +57,7 @@
     <Compile Include="Commands\CastCommand.fs" />
     <Compile Include="Commands\SpeakersCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
+    <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />

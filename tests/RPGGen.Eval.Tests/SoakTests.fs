@@ -117,6 +117,42 @@ let tests =
               Expect.isGreaterThan drift.EchoMean 0.5 "the loop"
           }
 
+          test "a story ends on the page where the last hero dies, and is then not a short one (#279)" {
+              let world = Evolve.fold Evolve.empty story.Value.Head.Events
+              let first, others = world.Party.Head, world.Party.Tail
+              Expect.isNonEmpty others "a party of two or more"
+
+              let dying number ids (page: Page) =
+                  if page.Number = number then
+                      { page with
+                          Events = page.Events @ (ids |> List.map (fun id -> LifeChanged(id, Dead))) }
+                  else
+                      page
+
+              let run (pages: Page list) : Scorecard.StoryRun =
+                  { Scenario = "compass-adversarial"
+                    Seed = 2
+                    Metrics = Metrics.ofStory pages 0 0 }
+
+              let oneDead = story.Value |> List.map (dying 4 [ first ])
+              let allDead = oneDead |> List.map (dying 7 others)
+              Expect.isNone (Metrics.endOf story.Value) "a living party plays on"
+              Expect.isNone (Metrics.endOf oneDead) "one hero is left"
+
+              Expect.equal
+                  (Metrics.endOf allDead)
+                  (Some { Cause = Metrics.PartyDead; Page = 7 })
+                  "the page of the last death, not of the first, nor the last page played"
+
+              let overall = Scorecard.overall [ run oneDead; run allDead ]
+              Expect.equal overall.Soak.ShortStories 1 "only the story that did not end is short"
+
+              Expect.equal
+                  (overall.Ended |> List.map (fun ending -> ending.Scenario, ending.Seed, ending.Cause, ending.Page))
+                  [ "compass-adversarial", 2, Metrics.PartyDead, 7 ]
+                  "the scorecard says which story ended, how and where"
+          }
+
           test "a story under two full windows has no drift" {
               let metrics = Metrics.ofStory (story.Value |> List.take 15) 0 0
 
