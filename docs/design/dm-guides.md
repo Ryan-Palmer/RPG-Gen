@@ -34,7 +34,7 @@ Limits of the counts:
 tested (`Combat.ambush`), but the op is still `[<ModelHidden>]`. #101 closed with that step left for a GPU session, and
 [rules-cuts.md](../rules-cuts.md) still lists it as a cut. So this is unfinished work, not a new system.
 
-**Two of the leads.** The lost fights of #105 are Spare A's to explain. The interim simulation there (2,000 seeds, two
+**The two leads.** The lost fights of #105 are Spare A's to explain. The interim simulation there (2,000 seeds, two
 level 1 characters) has the party falling to two bandits in 39% of fights when it attacks every turn, and in 8% when its
 casters cast; the test script never casts. So play matters more than dice. But the budget also calls these fights easy
 when they are not (idea 3). On scores, the lead is right: see §4.
@@ -65,7 +65,7 @@ Sources are named in brackets and linked in §6. All paraphrased.
 | Sidekicks for a small party [Solo, DDB1] | In progress | #224 |
 | Set pieces with moving parts | In progress | #254 |
 | People with wants, who answer in character | In progress | #263 |
-| Do not take away the player's control: prefer damage to a stun, no forced capture [Agency] | Have | A lost fight has an ending; the party is not captured by rule |
+| Do not take away the player's control: prefer damage to a stun, no forced capture [Agency] | Part | A beaten party can be captured: the Resolver chooses between that and being left for dead (combat-rounds §11, D3) |
 | Show DCs and Armour Class before the roll [Lazy] | Missing | The page shows them after the roll. Rejected below, except as a danger word (idea 4). |
 | Let the player save a narrow miss at a price [LiR] | Missing | Rejected below |
 
@@ -116,7 +116,7 @@ Otherwise a labelled set of 60 (30 where something helps, 30 traps where a thing
 Marks on the blind half: at least 80% of the helped found, at most 1 trap given Advantage.
 
 **How it could go wrong.** Gemma likes to say yes, and a player could learn to name a torch every time: hence the traps.
-Tools already add a proficiency bonus, so gear must not pay twice. #262 changes how help and first steps count, so wait
+#262 changes how help and first steps count, so wait
 for its result.
 
 ### 3. Pitch fights to this party, today
@@ -131,7 +131,7 @@ The second is truer to our rules. A second step lowers the budget for wounds and
 
 **Cost.** No model calls.
 
-**Cheapest test.** Offline, 2,000 seeds for each pairing of the four starting parties and one to three foes. Marks: with
+**Cheapest test.** Offline, 2,000 seeds for each pairing of the starting parties and one to three foes. Marks: with
 sensible play (attack, cast, focus), the party falls in at most 5% of fights the budget allows at Gentle, 10% at
 Normal and 25% at Hard. The simulator has to match Spare A's first.
 
@@ -161,7 +161,7 @@ end a fight by giving, hiding or outlasting, not only by killing.
 
 **Form.** Data: a `Goal` enum on a Hostile creature (`Kill`, `Rob`, `Feed`, `Guard`, `DriveOff`, `Capture`). Code sets a
 default by creature kind; the model picks only for people. Code reads it in three places that exist: when a foe breaks,
-what parley can settle, and what a fallen party loses.
+what parley can settle, and what happens to a fallen party (today the Resolver chooses capture or left for dead).
 
 **Cost.** None for beasts. For a person, one more field where the creature is made, or one question once.
 
