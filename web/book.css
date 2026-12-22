@@ -1063,12 +1063,14 @@ button { font: inherit; color: inherit; }
 .volume {
   --hide: #6b3322; --hide-dark: #3e1a10;
   --tooling: rgba(214, 176, 92, 0.85);
-  width: 100%; height: 100%;
+  width: 100%; flex: 1;
   display: flex; flex-direction: column; gap: 0.25em;
   padding: 0; border: 0; background: none;
   text-align: center; cursor: pointer;
   font: inherit; color: var(--ink);
 }
+.shelf > li { display: flex; flex-direction: column; }
+.volume-next { margin: 0.5em auto 0; font-size: 0.85em; }
 li:nth-child(3n + 2) > .volume { --hide: #2f4b5e; --hide-dark: #182a36; }
 li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 .tome {

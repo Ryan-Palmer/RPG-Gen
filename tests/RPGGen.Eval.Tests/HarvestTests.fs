@@ -108,7 +108,8 @@ let private header id : StoryHeader =
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
-      Difficulty = None }
+      Difficulty = None
+      Follows = None }
 
 /// The same story as a story folder and as an eval run folder.
 let private saved () =

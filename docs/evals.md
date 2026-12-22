@@ -150,6 +150,15 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
+
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
+player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
+it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
+the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
+section 10.
+
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
 Design: `docs/design/exploit-hunter.md`. The adversarial sets above score one stage (does the Interpreter refuse);

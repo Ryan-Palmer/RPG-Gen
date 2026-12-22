@@ -25,6 +25,7 @@
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
+    <Compile Include="SetPieces.fs" />
     <Compile Include="SideQuests.fs" />
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
@@ -58,6 +59,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />

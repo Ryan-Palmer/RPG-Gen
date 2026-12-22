@@ -67,7 +67,8 @@ let export
               Created = DateTimeOffset.UnixEpoch
               Parent = None
               Style = style
-              Difficulty = None }
+              Difficulty = None
+              Follows = None }
 
         do! Store.create root header
         do! pages |> List.traverseResultM (Store.append root id) |> Result.ignore

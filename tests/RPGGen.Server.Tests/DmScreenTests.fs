@@ -610,7 +610,8 @@ let replayed =
                     Created = DateTimeOffset.UnixEpoch
                     Parent = None
                     Style = None
-                    Difficulty = None }
+                    Difficulty = None
+                    Follows = None }
 
               try
                   do!

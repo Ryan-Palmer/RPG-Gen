@@ -105,6 +105,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    | [ "setpieces" ], [] ->
+        // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
+        let label = text "--label" |> Option.defaultValue "setpieces"
+
+        match text "--set" |> Option.defaultValue "dev", has "--check" with
+        | "dev" | "blind" as set, true when (Args.number "--repeats" parsed).IsNone && (text "--label").IsNone ->
+            Ok(fun () -> SetPiecesCommand.check set)
+        | ("dev" | "blind"), true -> Error "--check asks nothing: no --repeats or --label"
+        | "dev" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"

@@ -50,7 +50,8 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
               Created = now
               Parent = None
               Style = None
-              Difficulty = None }
+              Difficulty = None
+              Follows = None }
 
         match Store.createUnique stories header (Store.newStoryId "smoke" now) with
         | Error error ->

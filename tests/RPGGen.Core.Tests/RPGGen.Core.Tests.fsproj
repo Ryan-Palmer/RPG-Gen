@@ -50,6 +50,8 @@
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
+    <Compile Include="SequelTests.fs" />
+    <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
     <Compile Include="Main.fs" />
