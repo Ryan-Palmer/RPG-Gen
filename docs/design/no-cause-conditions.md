@@ -88,7 +88,8 @@ disagreements by the first reader; the counts below use the blind reader's.
 It does not say "the beat", because a round page has none and uses the same prompt.
 
 **It may well fail.** Our closest case is a slip that took Damage (#4, DECISIONS 9 Dec): the same kind of line missed its
-mark (misses 5 of 72 to 4 of 72), "the hurt beat wins over the rule", and a choice fixed it (16 of 144 to 0 of 144).
+mark (misses 5 of 72 to 4 of 72), "the hurt beat wins over the rule", and a separate question
+with fixed answers took it from 16 of 144 to 0 of 144, though it missed other marks of its gate.
 Against that, a prompt line was enough for starting quests (8 Dec).
 
 **B, if A misses its marks on the tune set: a choice.** `AddCondition` gets a required cause from a short list, picked
@@ -99,11 +100,11 @@ so old stories load), the schema, one drop rule and its count.
 
 I would run A first: it takes 10 minutes to know, and if it works there is no new code to keep.
 
-**Not proposed:** a word check on the beat, in code (none of the blind sample's beats with a real fright has a word of
-fear, so it would drop them all); a side question for each condition (more time on every such page).
+**Not proposed:** a word check on the beat, in code (none of the 16 beats settled as a real fright has a
+word of fear, so it would drop them all); a side question for each condition (more time on every such page).
 
 **The risk is the other way:** the Resolver could stop giving conditions that are due, or make the hero pay for a failure
-with something else. Marks 3 to 5 look for that.
+with something else. Marks 2 to 5 look for that.
 
 ### Marks (to be committed with the frozen sets, before any run)
 
