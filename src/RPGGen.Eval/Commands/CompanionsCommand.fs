@@ -9,7 +9,8 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The questions' answer for one item, in the labels' words, and the least answer mass of any order asked.
+/// The questions' answer for one item, in the labels' words, the least answer mass of any order asked, and the odds of
+/// every order asked, in order (saved so a near miss can be told from a clear wrong answer).
 let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
     task {
         let ct = CancellationToken.None
@@ -17,13 +18,13 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
         if not item.Companion then
             let! joined = CompanionStep.askJoined engine item.Who item.Beat ct
             let text = if CompanionCheck.isYes joined.Odds then "join" else "no"
-            return text, MoveSet.leastMass CompanionCheck.yesNo joined.Odds
+            return text, MoveSet.leastMass CompanionCheck.yesNo joined.Odds, joined.Odds
         else
             let! parted = CompanionStep.askParted engine item.Who item.Beat ct
             let mass = MoveSet.leastMass CompanionCheck.yesNo parted.Odds
 
             if not (CompanionCheck.isYes parted.Odds) then
-                return "stay", mass
+                return "stay", mass, parted.Odds
             else
                 let! terms = CompanionStep.askTerms engine item.Who item.Beat ct
 
@@ -34,7 +35,7 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
                     |> Option.defaultValue "unclear"
                     |> fun terms -> $"left:{terms}"
 
-                return text, min mass (MoveSet.leastMass CompanionCheck.terms terms.Odds)
+                return text, min mass (MoveSet.leastMass CompanionCheck.terms terms.Odds), parted.Odds @ terms.Odds
     }
 
 /// `companions --set class`: the class play picks for each person who joins, against the classes a fair player accepts.
@@ -130,13 +131,14 @@ let private runPages (set: string) (repeats: int) (label: string) =
                     task {
                         do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
                         let started = Diagnostics.Stopwatch.StartNew()
-                        let! text, mass = answer engine item
+                        let! text, mass, odds = answer engine item
 
                         let outcome: CompanionSet.Outcome =
                             { Item = item
                               Repeat = repeat
                               Answer = text
                               LeastMass = mass
+                              Odds = odds
                               Seconds = started.Elapsed.TotalSeconds }
 
                         let mark = if text = item.Label then "ok" else "WRONG"

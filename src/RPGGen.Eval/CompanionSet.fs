@@ -61,6 +61,8 @@ type Outcome =
         Answer: string
         /// The least mass the offered words held in any order of any question asked.
         LeastMass: float
+        /// Every order asked, in order (reported only).
+        Odds: Map<string, float> option list
         Seconds: float
     }
 

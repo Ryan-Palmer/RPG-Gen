@@ -19,6 +19,7 @@ let private outcome item answer : CompanionSet.Outcome =
       Repeat = 1
       Answer = answer
       LeastMass = 0.9
+      Odds = []
       Seconds = 0.1 }
 
 [<Tests>]
