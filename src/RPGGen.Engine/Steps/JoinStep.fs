@@ -231,7 +231,9 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
                     return withEvents joined.Events, answer person.Id Recruit.Joins, calls @ [ marker "joinyes" ]
                 else
                     return mechanics, answer person.Id Recruit.NotAsked, calls
-            | _ ->
+            | Recruit.NotAsked
+            | Recruit.NotMeant -> return mechanics, answer person.Id Recruit.NotAsked, []
+            | Recruit.Refuses ->
                 return
                     withEvents [ Recruit.refused mechanics.World person ],
                     answer person.Id Recruit.Refuses,

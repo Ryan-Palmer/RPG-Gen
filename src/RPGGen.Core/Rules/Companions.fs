@@ -178,27 +178,40 @@ let private attackLines (world: World) (person: Character) =
         | [] -> [ Sheet.attackWith world calm None ]
         | lines -> lines |> List.distinctBy _.Name
 
+/// What the party put in `bag`, at any depth, that is not in `brought`: a bag of the party's own goes whole.
+let rec private putInside (brought: Set<ItemId>) (world: World) (bag: ItemId) : ItemId list =
+    world.Items.Values
+    |> Seq.filter (fun item -> item.Holder = InContainer bag)
+    |> Seq.toList
+    |> List.collect (fun item -> if brought.Contains item.Id then putInside brought world item.Id else [ item.Id ])
+
 /// What they brought and another of the party still has, back in their hands (§4). What was used up, sold, lost or left
-/// somewhere is not the party's to give back. Whoever wore or wielded it no longer does.
+/// somewhere is not the party's to give back. Whoever wore or wielded it no longer does, and what the party put in a bag of
+/// theirs stays with whoever had the bag.
 let private takenBack (world: World) (person: Character) : Event list =
-    let fromOthers (current: World) (item: Item) =
-        not (item.Tags.Contains "destroyed")
-        && World.keeperOf current item
-           |> Option.exists (fun keeper -> keeper <> person.Id && List.contains keeper world.Party)
+    let brought = person.Brought |> Option.defaultValue Set.empty
+
+    /// Who else of the party has it.
+    let borrower (current: World) (item: Item) =
+        World.keeperOf current item
+        |> Option.filter (fun keeper ->
+            keeper <> person.Id && List.contains keeper world.Party && not (item.Tags.Contains "destroyed"))
 
     let takeBack (events: Event list) (id: ItemId) =
         let current = Evolve.fold world events
 
-        match current.Items.TryFind id with
-        | Some item when fromOthers current item ->
+        match current.Items.TryFind id |> Option.bind (borrower current) with
+        | Some keeper ->
             [ yield! events
+              for inside in putInside brought current id do
+                  ItemTransferred(inside, HeldBy keeper)
               for wearer in current.Characters.Values do
                   if wearer.Equipped.Contains id then
                       Unequipped(wearer.Id, id)
               ItemTransferred(id, HeldBy person.Id) ]
-        | _ -> events
+        | None -> events
 
-    let events = person.Brought |> Option.defaultValue Set.empty |> Set.fold takeBack []
+    let events = brought |> Set.fold takeBack []
 
     let after = Evolve.fold world events
 

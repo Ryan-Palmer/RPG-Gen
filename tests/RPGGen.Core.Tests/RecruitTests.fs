@@ -145,6 +145,50 @@ let tests =
                                Commands.recruit after $"/recruit Old Tam with {skill} by {Id.character by}" ]
                      |> List.forall _.IsNone)
 
+          test "in a story with no arc a completed quest is the turn that lets a friend be asked again" {
+              let bare =
+                  { (world |> change (fun person -> { person with Attitude = Friendly })) with
+                      Arc = None
+                      Quests = Map.empty }
+
+              let no = refusedOf bare
+
+              Expect.equal
+                  (Recruit.problems no no.Characters[tam])
+                  [ $"{no.Characters[tam].Name} will not join now; that may change when a quest is completed" ]
+                  "only what can still happen is said"
+
+              let quest status =
+                  { Id = QuestId "nets"
+                    Title = "Nets"
+                    Goal = ""
+                    Notes = []
+                    Status = status }
+
+              let withQuest status =
+                  { no with
+                      Quests = Map [ QuestId "nets", quest status ] }
+
+              Expect.isFalse (asks (withQuest Active)) "not yet"
+              Expect.isTrue (asks (withQuest (Completed "found"))) "the story has turned"
+          }
+
+          test "an asker who can no longer act has asked nobody" {
+              let action = Recruit.action world ask (Some Recruit.Persuadable)
+
+              let down =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              mira,
+                              { world.Characters[mira] with
+                                  Conditions = Map [ Unconscious, None ] }
+                          ) }
+
+              let rolls = (Mechanics.run (Rng.fixedRolls [ 1 ]) down [ action ]).Rolls
+              Expect.equal (Recruit.reply action rolls) Recruit.NotAsked "no refusal"
+          }
+
           test "the command: who, how and by whom; refused with the reason" {
               Expect.equal (Commands.recruit world "/recruit Old Tam") (Some ask) "the defaults"
 
@@ -164,7 +208,7 @@ let tests =
                   | Some(Error error) -> Expect.stringContains error reason reason
                   | other -> failtestf "not refused: %A" other
 
-              refused (refusedOf world) "has given their answer"
+              refused (refusedOf world) "will not join now"
 
               match Commands.ofInput world "/recruit wolf" with
               | Some(Error error) -> Expect.stringContains error "cannot be asked" "the wolf"

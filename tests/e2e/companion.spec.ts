@@ -70,13 +70,21 @@ test("someone here is asked to join from the Bestiary: and a no holds", async ({
   await wren.getByLabel("How to ask").selectOption("Intimidation");
   await wren.scrollIntoViewIfNeeded();
   if (takeScreens) await page.screenshot({ path: path.join(screens, "bestiary-ask.png") });
+  // From an earlier page too: the book goes to the latest, where the turn is taken.
+  await page.keyboard.press("Escape");
+  await page.locator("#previous").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await ribbon("Bestiary").click();
+  await wren.getByLabel("Who asks").selectOption("Bram");
+  await wren.getByLabel("How to ask").selectOption("Intimidation");
   await wren.getByRole("button", { name: "Ask to join" }).click();
   await written(2);
 
   // Her no holds for everyone: the button is greyed with the reason, and the typed command is refused with no page.
   await ribbon("Bestiary").click();
   await expect(wren.getByRole("button", { name: "Ask to join" })).toBeDisabled();
-  await expect(wren.locator(".person-barred")).toContainText("Wren has given their answer");
+  await expect(wren.locator(".person-barred")).toContainText("Wren will not join now");
   if (takeScreens) {
     await page.waitForTimeout(600); // the panel slides in
     await page.screenshot({ path: path.join(screens, "bestiary-ask-barred.png") });
@@ -84,7 +92,7 @@ test("someone here is asked to join from the Bestiary: and a no holds", async ({
   await page.keyboard.press("Escape");
   await page.locator("#input").fill("/recruit Wren");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#quill-note")).toContainText("Wren has given their answer");
+  await expect(page.locator("#quill-note")).toContainText("Wren will not join now");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
 });
 
@@ -135,9 +143,11 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
 
   // The same words again are new words: asked about again, and this time meant.
   await turn(page, words, 2);
+  await page.locator("#input").fill("Then we go north."); // what is written meanwhile is not lost
   await asks.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "3", { timeout: 20_000 });
   await expect(asks).toHaveCount(0);
+  await expect(page.locator("#input")).toHaveValue("Then we go north.");
   await page.getByRole("button", { name: "Party" }).click();
   await expect(members).toHaveCount(3);
 });

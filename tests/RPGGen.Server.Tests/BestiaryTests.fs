@@ -130,12 +130,13 @@ let tests =
                   JoinRefused(
                       CharacterId "bess",
                       { Attitude = Indifferent
-                        ActsEnded = 0 }
+                        // As the canned story stands: no arc, one quest completed.
+                        ActsEnded = 1 }
                   )
 
               Expect.equal (asked []) (Some { Barred = None }) "here"
               let barred = (Expect.wantSome (asked [ no ]) "here still").Barred
-              Expect.stringContains (Expect.wantSome barred "barred") "given their answer" "with the reason"
+              Expect.stringContains (Expect.wantSome barred "barred") "will not join now" "with the reason"
               Expect.isNone (asked [ CharacterMoved(CharacterId "bess", cliffFoot) ]) "gone"
           }
 

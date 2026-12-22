@@ -703,7 +703,7 @@ type LinkCause =
     | Displaced of by: Link
 
 /// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
-/// or left it. They can be asked again once their attitude is better than this, or another act has ended (Recruit).
+/// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }
 
 type World =
@@ -758,11 +758,11 @@ type World =
 module World =
     let minutes (GameTime elapsed) = elapsed
 
-    /// How many of the arc's acts are over.
-    let actsEnded (world: World) =
+    /// How often the story has turned: the acts of its arc that are over, or without an arc the quests completed.
+    let turnsOfStory (world: World) =
         world.Arc
         |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
-        |> Option.defaultValue 0
+        |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6

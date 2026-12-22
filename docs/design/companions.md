@@ -378,10 +378,11 @@ Core keeps the no: who, their attitude then, and the act. It is the person's ans
 or another skill does not reopen it. Neither does time: a rest would be a free re-roll. They can be asked again only when:
 
 - their attitude is better than it was at the no; or
-- a new act has begun.
+- the story has turned: an act of its arc is over, or in a story with no arc a quest is completed (without that a friend who
+  left could never come back).
 
 Leaving the party counts as a no, so nobody can be sent off and taken back at will. While a no holds, the button is
-greyed, with the reason ("Holt has given his answer"), and the command is refused with no page written.
+greyed, with the reason ("Holt will not join now; that may change when…", naming only what can still happen), and the command is refused with no page written.
 
 ### Known limits
 
@@ -389,7 +390,9 @@ greyed, with the reason ("Holt has given his answer"), and the command is refuse
   with them when they leave, but the party can sell them first, or have the coin handed over.
 - **Groups.** Some of the arc's "people" are groups ("The Toll-Keepers"), and Core cannot tell. One could join as one
   member.
-- A page may still write that someone falls in with the party when nobody asked.
+- A page may still write that someone falls in with the party when nobody asked. Measured: mark 10 fails on it (below).
+- **Animals made without a stat block** ("a stray dog") can be asked, and would get a class and its kit. The player has to ask and
+  confirm, so it is silly and not harmful. Animal companions done properly are a Backlog ticket.
 
 ### Marks (before any code or run)
 
@@ -440,7 +443,7 @@ little held in one order. No opposites. So the first wording is the one built, a
 **The blind set** (`20261222-121706-224-recruit-blind`, opened once): **marks 1 and 2 pass.** 33 of 36; eager 10 of 12, could be
 convinced 12 of 12, very unwilling 11 of 12; no opposites. With mark 3 above, the willingness question stands. The set is spent.
 
-**Marks 7, 8 and 11 pass** in the tests, and 5, 9 and 9b below. **Marks 4, 6, 10 and 12 and the played story are not run yet.** Mark 6 reads `joincheck` on
+**Marks 7, 8 and 11 pass** in the tests, and 5, 9 and 9b below. **Marks 4, 6 and 12 pass and mark 10 fails** (run 2, below). Mark 6 reads `joincheck` on
 mark 4's command pages, played in play mode: that is the time the question adds.
 
 **When the blind typed asks are opened** (fixed before any run of them): `invite.json` reads at least 7 of its 8 asks as asks and at most
@@ -479,7 +482,23 @@ The shape (`Pipeline.turnOrAsk`, the `Questioned` event, the card) is #297's.
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
+### Run 2 (22 Dec, play mode, on `080a5979`)
+
+- **Mark 4 passes, 24 of 24** (`20261222-172744-224-pages-people`; 12 won, 12 lost; read by a reader who was not told). No refuser goes
+  along.
+- **Mark 6 passes:** the tier question takes 0.26 s at p50 and 0.30 s at most.
+- **Mark 10 fails** (`20261222-172931-224-pages-blind`; the 3 missed asks and 8 claims, read by the blind reader and by hand). w14, "Now that
+  Holt is one of our company, the three of us head for the north gate": the page walks Holt along as one of a trio, while Core leaves her on
+  the quay. Nothing read that line as being about joining, so the page was told nothing. w08, "We ask Holt to be our third blade
+  from now on and she shakes on it": the page was told that she has not joined, and wrote a hired mercenary's handshake,
+  with a fact that says she is contracted to the party. The other 9 are clean; w01 reads as Holt hiring the party. Nobody joined in
+  Core on any of the 11.
+- **Mark 12 passes, on one parting.** Two stories were played by hand on the server. In the first, nobody joined: the arc's own
+  person refused outright, and a cook refused twice. The second went on from a saved story: a frightened old man was asked again
+  and won (Persuasion 16 against 15), lent his mace to Mira and his pack to Bram, and left when the party said goodbye.
+  Both things went with him, and the page does not say that the party keeps them.
+
 ### Ryan's answers (22 Dec)
 
 1. The current act's villain always refuses.
-2. People who leave take back what they brought (§4).
+2. People who leave take back what they brought (§4). What the party put in a bag of theirs stays with whoever had the bag.

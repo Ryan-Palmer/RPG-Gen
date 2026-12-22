@@ -428,8 +428,8 @@ function pictureDone(storyId: string, number: number): void {
 }
 
 /** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come). */
-async function turnShown(storyId: string): Promise<void> {
-  input.value = "";
+async function turnShown(storyId: string, typed: string): Promise<void> {
+  if (input.value.trim() === typed) input.value = ""; // words written while the DM asked (#224) are kept
   say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
   state.writing = false;
   await refresh(storyId).catch((error: Error) => say(error.message, true));
@@ -521,7 +521,7 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
     await api.takeTurn(storyId, typed, answer, (event) => {
       if (event.kind === "Screen") onScreen(storyId, page.Number, event.screen);
       else if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
-      else if (event.kind === "PageReady") shown = turnShown(storyId);
+      else if (event.kind === "PageReady") shown = turnShown(storyId, typed);
       else if (event.kind === "Questioned") question = event;
       else {
         if (event.kind === "Failed") failed = true;
@@ -535,7 +535,7 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
         (stored) => stored.Pages.length > page.Number,
         () => false,
       );
-      if (stored) shown = turnShown(storyId);
+      if (stored) shown = turnShown(storyId, typed);
       else {
         failed = true;
         live.fail("the story stopped answering before the page was written");
@@ -808,10 +808,14 @@ function renderPanel(): void {
     writeOwn: () => void writeOwn(),
     fork: (page) => void forkHere(page),
     command: (typed) => {
-      if (input.disabled) return say("Wait for the page being written to finish.", true);
+      if (state.writing) return say("Wait for the page being written to finish.", true);
       closePanel();
-      input.value = typed;
-      void quill.submit(typed, play);
+      // The panel may have been opened from an earlier page: the turn is taken on the latest.
+      void goTo(latest()).then(() => {
+        if (input.disabled) return say("Go to the latest page to do that.", true);
+        input.value = typed;
+        void quill.submit(typed, play);
+      });
     },
   });
   const scroll = panelBody.scrollTop;

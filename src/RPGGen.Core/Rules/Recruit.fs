@@ -41,16 +41,21 @@ type Ask =
       By: CharacterId
       Skill: Skill }
 
-/// The person's no still holds: their attitude is no better than it was, and no act has ended since.
+/// The person's no still holds: their attitude is no better than it was, and the story has not turned since.
 let refusalHolds (world: World) (person: Character) =
     world.Refusals.TryFind person.Id
-    |> Option.exists (fun refusal -> person.Attitude <= refusal.Attitude && World.actsEnded world <= refusal.ActsEnded)
+    |> Option.exists (fun refusal ->
+        person.Attitude <= refusal.Attitude && World.turnsOfStory world <= refusal.ActsEnded)
 
 /// Why they cannot be asked now, for the players.
 let problems (world: World) (person: Character) =
     [ yield! Companions.askProblems world person
       if refusalHolds world person then
-          $"{person.Name} has given their answer; it may change when they think better of the party, or when the story turns" ]
+          let warmer = if person.Attitude < Friendly then "they think better of the party, or " else ""
+
+          let turn = if world.Arc.IsSome then "the story turns to its next part" else "a quest is completed"
+
+          $"{person.Name} will not join now; that may change when {warmer}{turn}" ]
 
 /// What comes of an ask.
 type Reply =
@@ -68,7 +73,7 @@ let refused (world: World) (person: Character) =
     JoinRefused(
         person.Id,
         { Attitude = person.Attitude
-          ActsEnded = World.actsEnded world }
+          ActsEnded = World.turnsOfStory world }
     )
 
 let private name (world: World) (who: CharacterId) =
@@ -105,6 +110,8 @@ let action (world: World) (ask: Ask) (tier: Tier option) : PlannedAction =
 /// What came of the action, from its own rolls.
 let reply (action: PlannedAction) (rolls: RollResult list) =
     match action.Kind with
+    // The asker could not act by then: nobody was asked.
+    | _ when rolls |> List.exists _.IsRefused -> NotAsked
     | NoRoll reason when reason = gladly -> Joins
     | Check _ when
         rolls

@@ -218,6 +218,43 @@ let tests =
                     Expect.isEmpty (Invariants.check bagged left) "invariants"
                 }
 
+                test "what the party put in a lent bag stays with whoever had it, also from a bag inside the bag" {
+                    let gear name destination =
+                        CreateItem
+                            { Name = name
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination destination
+                              Quantity = 1 }
+
+                    let arrived, _ = apply world [ gear "Pack" "old-tam"; gear "Pouch" "old-tam" ]
+                    let joined, _ = joinTam "fighter" arrived
+                    let mira = HeldBy(CharacterId "mira")
+
+                    let lent, _ =
+                        apply
+                            joined
+                            [ TransferItem(ItemId "pack", Destination "mira")
+                              TransferItem(ItemId "pouch", Destination "pack")
+                              gear "Moonstone" "pack"
+                              gear "Pearl" "pouch"
+                              gear "Sack" "pack"
+                              gear "Coin" "sack" ]
+
+                    let left, _ = leaveTam Friendly lent
+                    let holder id = left.Items[ItemId id].Holder
+                    Expect.equal (holder "pack") (HeldBy tam) "his pack"
+                    Expect.equal (World.keeperOf left left.Items[ItemId "pouch"]) (Some tam) "and his pouch"
+
+                    for id in [ "moonstone"; "pearl"; "sack" ] do
+                        Expect.equal (holder id) mira $"{id} is the party's"
+
+                    Expect.equal (holder "coin") (InContainer(ItemId "sack")) "still in the party's own bag"
+                    Expect.isEmpty (Invariants.check lent left) "invariants"
+                }
+
                 test "armour taken back lowers its wearer's Armour Class, and a sold thing stays sold" {
                     let joined, _ = joinTam "fighter" world
 

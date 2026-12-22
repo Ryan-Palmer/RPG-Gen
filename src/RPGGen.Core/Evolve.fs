@@ -201,7 +201,7 @@ let evolve (world: World) (event: Event) : World =
                 world.Refusals.Add(
                     who,
                     { Attitude = attitude
-                      ActsEnded = World.actsEnded world }
+                      ActsEnded = World.turnsOfStory world }
                 ) }
         |> updateCharacter who (fun character ->
             { character with
