@@ -28,7 +28,24 @@ names. Stories already saved keep their keys.
 **Not fixed:** the 151 pages whose words name the old place. That needs either code rewriting the words or a change to
 a pushed beat's note and question (a prompt change).
 
-## Step 2 (design only): the clue comes to the party
+## Step 2 (an idea, not adopted): the clue comes to the party
+
+**Ryan, 22 Dec (relayed by the coordinating session):** "Let's go with C for now (must be earnt) and tune through play
+testing as the ai players might just be bad." The rule is not built into v2 and not run. The code is parked on
+`claude/act-one-288-clue`.
+
+**Do the bots look?** The two head runs (cooperative player-bot, `looks.fsx`): a clue was on offer on 209 of 265 turn
+pages. A model reader, blind to the outcome, labelled each input.
+
+| On a page with a clue on offer, the input | Pages | A clue was found |
+|---|---|---|
+| Tried to find something out (search, examine, listen, ask) | 113 | 35 (31%) |
+| Did not | 96 | 22 (23%) |
+
+So the bot does not rarely look: it looked on 54% of these pages (45 of 104 and 68 of 105). Looking found a clue less
+than one time in three. It helps little over not looking, and 22 clues came on pages with no try to find anything out.
+The label says only that the input tried to learn something, not that it aimed at the clue on offer, so it cannot say
+what a real player would do.
 
 Of 527 long-story act 1 pages that waited for a clue:
 
@@ -51,9 +68,6 @@ the two-clue rule stay. The 5% with no secret in the notebook yet are not covere
 At 23% a page, a clue now takes about 4.4 offered pages. Capped at 3 it takes at most 3 and about 2.4, if the model
 follows the line. That is the main unknown.
 
-**Question for Ryan:** after two pages with no clue, may the story hand the next one to the party whatever they did?
-Safe places stay untouched and there is no page limit.
-
 ## Marks (fixed on 22 Dec, before any run)
 
 Long set, `run long --seeds 2` (6 stories, 150 pages), eval mode. Counts from `spikes/act-one-288/marks.fsx` and the
@@ -71,7 +85,7 @@ has the arc (7 beats; 2 pushes; 3 pages with a brought beat's line, none hit), s
 3. A fresh reader of every brought-line page counted as a happening (at most 20): at least 8 in 10 show the event.
 4. Turn failures 0 and invariants 0.
 
-**Clue rule** (only if Ryan says yes):
+**Clue rule** (not adopted; kept with the idea):
 
 1. The forced clue is found on at least 70% of the arm's forced pages.
 2. Beats reached exceed the better head run by more than the gap.
