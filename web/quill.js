@@ -111,6 +111,7 @@ export class Quill {
     held;
     loading = 0;
     storyShown;
+    pagesShown = 0;
     list;
     note;
     /** Suggested moves under the quill when the reader pauses (#43; a reader setting, off by default). */
@@ -149,15 +150,17 @@ export class Quill {
                 this.accept(Number(item.dataset.index));
         });
     }
-    /** The story is open or a page was written or torn out: fetch the commands' choices again. */
-    setStory(id) {
+    /** The story is open with this many pages, or was read again (a page written or torn out, a turn that failed): fetch the
+     *  commands' choices again. The DM's question (#297) stays on the card until the number of pages changes. */
+    setStory(id, pages = 0) {
         const ticket = ++this.loading;
         this.moves.reset(id);
         if (id !== this.storyShown)
             this.table.clear();
-        else
+        else if (pages !== this.pagesShown)
             this.table.answered();
         this.storyShown = id;
+        this.pagesShown = pages;
         if (!id) {
             this.verbs = [];
             return;

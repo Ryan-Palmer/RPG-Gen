@@ -223,8 +223,8 @@ let private held (emit: Emit) (event: Shared.TurnEvent) =
     | Shared.PageReady _ -> ()
     | other -> emit other
 
-/// Store a written page and show it, then draw its picture and write the chronicle entry when one is due (#29). After that nothing fails the page: the picture is drawn on the server's own time (a reader who
-/// leaves does not cancel it; ComfyUI's own timeouts bound it), recorded in pictures.jsonl and sent as PictureReady,
+/// Store a written page and show it, then draw its picture and write the chronicle entry when one is due (#29).
+/// After that nothing fails the page: the picture is drawn on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts bound it), recorded in pictures.jsonl and sent as PictureReady,
 /// or logged when it cannot be made; then the chronicle entry, recorded in chronicle.jsonl and sent as ChronicleReady
 /// (Chronicles.recorder bounds and logs it). `letGo` runs once both are over (a turn gives back the story's pen there),
 /// before anyone waiting in `settled` goes on.

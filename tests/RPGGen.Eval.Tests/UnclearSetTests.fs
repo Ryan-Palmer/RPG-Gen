@@ -51,7 +51,9 @@ let tests =
                         outcome half 2 [ "bram" ]
                         outcome half 3 []
                         outcome vague 1 [ "mira"; "bram" ]
-                        outcome vague 2 [ "mira" ]
+                        { outcome vague 2 [ "mira" ] with
+                            Nobody = true
+                            QuestionSeconds = 0.4 }
                         outcome vague 3 []
                         { outcome vague 4 [] with
                             Error = Some "no answer" } ]
@@ -60,6 +62,7 @@ let tests =
               Expect.equal summary.NeedlessIds [ "clear" ] "which"
               Expect.equal (summary.Caught.Hits, summary.Caught.Of) (1, 2) "caught"
               Expect.equal summary.MissedIds [ "vague" ] "asked about both in one repeat of three"
+              Expect.equal summary.NobodyIds [ "vague" ] "read as giving nobody an act, once"
               Expect.equal summary.Errors 1 "errors apart"
           }
 

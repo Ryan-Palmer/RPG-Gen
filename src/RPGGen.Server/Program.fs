@@ -360,8 +360,8 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             ctx
         }
 
-/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with some words
-/// in Input, or words longer than `maxInput`.
+/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with
+/// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
         let! words =

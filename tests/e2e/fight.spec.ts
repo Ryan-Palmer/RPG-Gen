@@ -54,6 +54,14 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud
   await shot(page, "fight-dm-asks");
 
+  // A turn that fails leaves the question on the card: it still waits for its answer.
+  await page.route("**/turns*", (route) => route.fulfill({ status: 500, body: "{}" }), { times: 1 });
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(asks).toHaveCount(1);
+
   // The answer is added to the words. It says the same vague thing, and is played all the same: never asked twice.
   await page.locator("#input").pressSequentially(" Bram too.");
   await page.locator("#input").press("Enter");

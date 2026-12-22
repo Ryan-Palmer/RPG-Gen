@@ -58,8 +58,9 @@ let run (set: string) (repeats: int) (label: string) =
                     summary.CaughtByShape |> List.map (fun (shape, ratio) -> $"{shape}: {Stats.format ratio}")
                    NeedlessIds = summary.NeedlessIds
                    MissedIds = summary.MissedIds
+                   NobodyIds = summary.NobodyIds
                    Errors = summary.Errors
-                   QuestionSecondsP50 = Stats.median (outcomes |> List.map _.QuestionSeconds) |} |}
+                   QuestionSecondsP50 = summary.QuestionSeconds |} |}
 
         File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
         printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))

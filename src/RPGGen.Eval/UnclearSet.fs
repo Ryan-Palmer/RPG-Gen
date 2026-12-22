@@ -132,6 +132,10 @@ type Summary =
         CaughtByShape: (string * Stats.Ratio) list
         NeedlessIds: string list
         MissedIds: string list
+        /// Lines read, in any repeat, as giving nobody anything to do.
+        NobodyIds: string list
+        /// The act question's seconds: the median over the lines that were read.
+        QuestionSeconds: float
         Errors: int
     }
 
@@ -154,6 +158,8 @@ let summarise (outcomes: Outcome list) =
         |> List.map (fun (shape, chosen) -> shape, ratio caught chosen)
       NeedlessIds = ids (List.exists needless) giving
       MissedIds = ids (caught >> not) leaving
+      NobodyIds = ids (List.exists _.Nobody) lines
+      QuestionSeconds = outcomes |> List.filter _.Error.IsNone |> List.map _.QuestionSeconds |> Stats.median
       Errors = outcomes |> List.filter _.Error.IsSome |> List.length }
 
 // ---------- Running ----------

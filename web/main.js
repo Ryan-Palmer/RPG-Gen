@@ -251,13 +251,15 @@ async function openStory(id, page, recap = false) {
     // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
     if (!view.Pages.length)
         throw new Error(`"${view.Header.Title}" has no pages: its opening was never written.`);
+    if (state.view?.Header.Id !== id)
+        questioned = undefined; // its question left the card with it
     state.view = view;
     state.pages = view.Pages;
     state.live?.dispose();
     state.live = undefined;
     state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
     byId("story-title").textContent = view.Header.Title;
-    quill.setStory(view.Header.Id);
+    quill.setStory(view.Header.Id, view.Pages.length);
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     document.title = `${view.Header.Title} — RPGGen`;
     book.show(spreadAt(state.index));
@@ -303,7 +305,7 @@ async function refresh(id) {
     state.live?.dispose();
     state.live = undefined;
     state.index = Math.min(state.index, latest());
-    quill.setStory(id);
+    quill.setStory(id, view.Pages.length);
     book.show(spreadAt(state.index));
     byId("book").querySelector(".dice-row")?.classList.add("arrived");
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
@@ -487,7 +489,7 @@ function onScreen(storyId, number, event) {
         renderPanel();
 }
 /** The page the DM has asked about (#297), as "story/number": what is sent for it next is the answer, so the DM does not
- *  ask twice. A reload forgets it. */
+ *  ask twice. A reload, or another story opened, forgets it. */
 let questioned;
 async function play(typed) {
     const view = state.view;
@@ -567,12 +569,15 @@ async function play(typed) {
             try {
                 if (failed)
                     await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
-                await refresh(storyId).catch((error) => say(error.message, true));
-                if (question !== undefined) {
+                const ask = question;
+                if (ask !== undefined)
                     questioned = turn;
-                    quill.dmAsks(typed, question);
+                await refresh(storyId).then(() => {
+                    if (ask === undefined)
+                        return;
+                    quill.dmAsks(typed, ask);
                     say("");
-                }
+                }, (error) => say(error.message, true));
             }
             finally {
                 state.writing = false;

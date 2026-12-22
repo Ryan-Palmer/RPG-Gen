@@ -87,7 +87,13 @@ line (eval mode, as the roll check), against 2 to 4 s for the orders call, which
 | Leaves some out | The orders call, then the DM asks about them | Played, with the default for them |
 | Covers everyone | Played | Played |
 
-**Known gap:** in "Mira attacks and Bram keeps fighting" the model gives Bram an attack, and nobody asks.
+**A feature used beside the action counts.** On "Korga rages" the DM does not ask what else Korga does: the player gave
+him something to do. Code's default plays his action, as before.
+
+**Known gaps:**
+- In "Mira attacks and Bram keeps fighting" the model gives Bram an attack, and nobody asks.
+- In "Bram swings at the grey wolf and she shoots it" an older check (`Mechanics.dropUnasked`) drops Mira's order, since
+  the line does not name her. The DM then asks about Mira. An answer with her name settles it.
 
 ## 4. What the player sees
 
@@ -140,6 +146,7 @@ go through the other Interpreter and would not be questioned. Look at this again
 - **Guard** (`--set orders`): the 89 lines of the four fight orders sets, already seen.
 
 **Marks**, written before any run. They count lines, not repeats: at temperature 0 repeats are near-copies.
+A run counts only with no errors.
 
 | # | Mark | Pass |
 |---|---|---|
