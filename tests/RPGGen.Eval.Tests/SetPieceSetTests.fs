@@ -4,7 +4,7 @@ module RPGGen.Eval.Tests.SetPieceSetTests
 
 open Expecto
 open RPGGen.Core
-open RPGGen.Core.SetPieces
+open RPGGen.Core.Puzzle
 open RPGGen.Eval
 
 let private load name =

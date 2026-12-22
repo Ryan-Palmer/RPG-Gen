@@ -52,6 +52,7 @@
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="SequelTests.fs" />
+    <Compile Include="..\..\src\RPGGen.Eval\SetPieceFixtures.fs" Link="SetPieceFixtures.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />

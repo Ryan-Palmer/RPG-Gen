@@ -155,6 +155,9 @@ let words (world: World) (event: Event) : string =
     // A look written for what the arc made (#243) names it, maybe before any page has: the arc's line.
     | LookWritten _
     | LookRefused _
+    | PartMet _
+    | AlarmRaised _
+    | SetPieceWon _
     | ArcEdited _ -> "the DM's arc changes"
     // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
     | HooksSeeded _

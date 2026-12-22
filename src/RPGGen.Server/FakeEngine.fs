@@ -69,7 +69,8 @@ let arc (page: int) (here: LocationId) : Arc =
           Opened = opened
           Pushed = None
           Reached = reached
-          Lost = None }
+          Lost = None
+          SetPiece = None }
 
     let act number question began detailed : Act =
         { Number = number

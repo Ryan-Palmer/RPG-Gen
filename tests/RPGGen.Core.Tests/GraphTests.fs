@@ -34,7 +34,8 @@ let private beat: Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None }
+      Lost = None
+      SetPiece = None }
 
 let private arc: Arc =
     { Throughline = ""

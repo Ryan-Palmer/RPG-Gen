@@ -116,6 +116,13 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    // Set pieces (#254, docs/design/set-pieces.md). SetPieces.fs decides each before it is made.
+    /// A part of the beat's set piece was met, by this member.
+    | PartMet of beat: BeatKey * part: Puzzle.PartKey * by: CharacterId * page: int
+    /// A wrong try: the next alarm step.
+    | AlarmRaised of beat: BeatKey * page: int
+    /// The way is open.
+    | SetPieceWon of beat: BeatKey * way: Puzzle.Way * page: int
     // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.

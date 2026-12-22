@@ -6,7 +6,7 @@ module RPGGen.Eval.SetPieceSet
 open System.IO
 open FSharp.Control
 open RPGGen.Core
-open RPGGen.Core.SetPieces
+open RPGGen.Core.Puzzle
 open RPGGen.Engine
 
 /// The sets are JSON objects with these fields; labels are YES, NO or EITHER (not scored).
@@ -44,21 +44,28 @@ let load (path: string) : ActionSet =
     | Some set -> set
     | None -> failwith $"{path} is empty"
 
-/// A set piece and the sample story's opening whose party faces it.
-let private setting (piece: string) : World * SetPiece =
+/// The world of a set piece: a sample story's opening, then the party at the set piece.
+let world (piece: string) =
     let opened (opening: Setup.OpeningSpec) =
         match Setup.opening opening with
         | Ok events -> Evolve.fold Evolve.empty events
         | Error errors -> failwithf "set piece opening: %A" errors
 
     match piece with
-    | "knights" -> opened Samples.compass, SetPieceFixtures.knights
-    | "choir" -> opened Samples.drownedBell, SetPieceFixtures.choir
+    | "knights" -> opened Samples.compass |> SetPieceFixtures.atKnights
+    | "choir" -> opened Samples.drownedBell |> SetPieceFixtures.atChoir
     | other -> failwith $"unknown set piece '{other}'"
 
 let private keyOf (part: Part) =
     let (PartKey key) = part.Key
     key
+
+/// Read from the arc, not from `SetPieces.here`: play refuses the knights for their riddle, and the dev set keeps them so
+/// that its record stands.
+let private pieceOf (world: World) =
+    match world.Arc |> Option.bind (_.Beats >> List.tryPick _.SetPiece) with
+    | Some piece -> piece
+    | None -> failwith "the fixture's arc has no set piece"
 
 let private scoredParts (item: Item) = item.Parts |> Map.filter (fun _ label -> label <> "EITHER")
 
@@ -66,8 +73,8 @@ let private meetsSome (item: Item) = item.Parts |> Map.exists (fun _ label -> la
 
 /// What is wrong with a set, offline.
 let problems (set: ActionSet) : string list =
-    let world, piece = setting set.Piece
-    let parts = piece.Parts |> List.map keyOf |> Set.ofList
+    let world = world set.Piece
+    let parts = (pieceOf world).Parts |> List.map keyOf |> Set.ofList
     let label (text: string) = List.contains text [ "YES"; "NO"; "EITHER" ]
 
     [ if (set.Items |> List.distinctBy _.Id).Length < set.Items.Length then
@@ -175,7 +182,8 @@ let run
     (repeats: int)
     (record: Outcome -> unit)
     =
-    let world, piece = setting set.Piece
+    let world = world set.Piece
+    let piece = pieceOf world
 
     [ for repeat in 1..repeats do
           for item in set.Items -> repeat, item ]
