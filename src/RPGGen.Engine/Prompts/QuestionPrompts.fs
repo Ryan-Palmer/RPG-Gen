@@ -66,7 +66,7 @@ let actQuestion (heroes: string list) (foes: string list) (input: string) (order
     let options =
         Map
             [ "ACT",
-              "the words give at least one hero something to do (attack, cast, guard, help, talk, hide, move, run, give up), or tell them to do the same as before"
+              "the words give at least one hero something to do (attack, cast, guard, help, talk, hide, move, run, give up), or tell them to repeat their last act (\"the same again\")"
               "NONE", "the words only say that the fight goes on, and give nobody anything to do" ]
 
     let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"

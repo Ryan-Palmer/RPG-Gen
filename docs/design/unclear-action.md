@@ -75,8 +75,12 @@ orders runs a hero the line leaves out got no order in 191 of 198 cases, and a h
 **The one thing it cannot show** is a line like "We keep fighting": the model writes an attack for everyone. So one
 closed question comes first (`Interpret.givesNobodyAnAct`), on the line and the names alone:
 
-> ACT: the words give at least one hero something to do, or tell them to do the same as before.
+> ACT: the words give at least one hero something to do, or tell them to repeat their last act ("the same again").
 > NONE: the words only say that the fight goes on, and give nobody anything to do.
+
+The first wording said "to do the same as before" and missed "We keep fighting." itself (0.98 and 0.86; run
+`20261222-131638-297-tune-1`). Three wordings were compared on the tuning lines (`spikes/unclear-297/wordings.fsx`); this one
+gives every vague line at least 0.99 in both orders, and no other line more than 0.18 in the first.
 
 If NONE has less than 0.9 of the odds, play goes on. Otherwise it is asked again with the choices swapped, and only NONE
 in both means that nobody has an act. A failed call counts as ACT. The question costs about 0.2 s on each typed fight
