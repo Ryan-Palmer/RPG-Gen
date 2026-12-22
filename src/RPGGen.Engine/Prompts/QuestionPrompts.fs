@@ -110,7 +110,8 @@ let linkOptions (strike: bool) =
           "APART", "it is a blow or shot at anyone or anything else" ]
     else
         [ "HELPED", "it can be tried either way, but the first step is meant to make it easier"
-          "REQUIRES", "it cannot be tried at all unless the first step works"
+          "REQUIRES",
+          "it acts on something the first step finds, frees, throws or reaches, so if the first step fails there is nothing to try"
           "APART", "the first step makes no difference to it" ]
 
 let linkQuestion (input: string) (first: string) (second: string) (order: (string * string) list) =

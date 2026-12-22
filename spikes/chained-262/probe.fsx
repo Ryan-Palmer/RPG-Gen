@@ -1,4 +1,4 @@
-// #262 run 0: the link question on ten lines that are in neither chained set, with the two steps written by hand. Prints
+// #262 run 0: the link question on fourteen lines that are in neither chained set, with the two steps written by hand. Prints
 // each option order's odds, what they add up to (how much of the first token the answer words take) and the answer.
 // NEEDS THE GPU (Gemma in LM Studio): ask first. Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/chained-262/probe.fsx [--dry]     (--dry prints the questions and calls no model)
@@ -35,6 +35,22 @@ let lines =
       "Bram jumps the gap and pulls the lever on the other side.",
       (bram, "jumps the gap", check Athletics),
       (bram, "pulls the heavy lever on the other side", check Athletics)
+      "REQUIRES",
+      "Bram drags the chest out of the surf and Mira forces its lid.",
+      (bram, "drags the chest out of the surf", check Athletics),
+      (mira, "forces the lid of the chest", check Athletics)
+      "REQUIRES",
+      "Mira looks for a loose board and Bram pulls it up.",
+      (mira, "looks for a loose board", check Investigation),
+      (bram, "pulls up the loose board", check Athletics)
+      "REQUIRES",
+      "Bram throws a coin up and Mira knocks it aside with a pebble.",
+      (bram, "throws a coin up", check Athletics),
+      (mira, "hits the spinning coin with a pebble", check SleightOfHand)
+      "HELPED",
+      "Mira tells the captain a joke, then asks him to lower the fare.",
+      (mira, "tells the captain a joke", check Performance),
+      (mira, "asks for a lower fare", check Persuasion)
       "THING",
       "Bram throws a pot into the air and Mira hits it with her dagger.",
       (bram, "throws a pot into the air", check Athletics),

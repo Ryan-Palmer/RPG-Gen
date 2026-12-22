@@ -137,3 +137,31 @@ is not run again. A failed mark is recorded and not moved.
 0.99, but its first token is the single letter `E`, which `Llm.firstWordOdds` does not count. So the word is now `HELPED`
 (first token `HELP`). Nothing else in the question changed. Probed again: the answer words hold all of the first token on
 every line; 8 of 10 lines right, and the 2 others (both `APART`) are unclear between the two orders, so they make no link.
+
+**Run 1, `chains` (22 Dec, eval mode, 3 repeats).**
+
+| | without the sentence, `20261222-012551-262-chains-plain` | with it, `20261222-013056-262-chains-new` |
+|---|---|---|
+| Chained lines right (mark: 36 of 51) | 28 | 32: **mark 1 FAILS** |
+| Unchained lines with no link (mark: 38 of 42) | 42 | 42: passes |
+| `FalseThing` (mark: 0) | 0 | 0: passes so far |
+| `Unsplit` | 8 of 51 (16%) | 7 of 51 (14%) |
+
+All six `chain:helps` lines were right on every repeat in both runs, the pickpocket included, and so was the oil lamp shot
+with a fire arrow. The misses, line by line:
+
+- **The question (four lines).** Both steps roll, but the answer is `HELPED` or unclear: the reliquary, the lever, the clay
+  jar, the barrel. The Interpreter wrote the shot at the jar as a check, not an attack, so `THING` was never offered, and
+  `REQUIRES` did not say that the second step acts on what the first one threw or found.
+- **No roll on the first step (one line).** Tossing a bottle needed no roll, so there is nothing to link.
+- **One step (one line).** The wine bottle, thrown and struck by the same person, stays one check with or without the
+  sentence.
+- **No roll on the second step (one line, some repeats).** Throwing the found lamp often needs no roll.
+- **Unclear (the canal line, without the sentence only).**
+
+`Unsplit` counts steps that roll, so it also counted split plans with a step that needs no roll. Plans that really came
+back as one step are 3 of 51 in each run, and the sentence did not split them.
+
+**The one wording change** (allowed by section 8). It was made after reading these misses, so `chains` is now a seen set and
+`chains-blind` is the real check. `REQUIRES` now reads "it acts on something the first step finds, frees, throws or reaches,
+so if the first step fails there is nothing to try".
