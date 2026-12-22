@@ -18,6 +18,7 @@ type Timed =
 let sideQuestions =
     [ "objects"
       "ownercheck"
+      "blowcheck"
       "rollcheck"
       "restcheck"
       "rulingcheck"
