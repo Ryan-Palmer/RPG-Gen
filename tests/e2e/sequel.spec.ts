@@ -2,11 +2,14 @@
 // in place of the quill, as the library does, and it opens with the same party, on the shelf after the first.
 // With RPGGEN_SCREENS=1, screenshots go to tests/e2e/screens/.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import type { APIRequestContext, Locator, Page as BrowserPage } from "@playwright/test";
 
 const snap = async (page: BrowserPage, name: string) => {
   if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
 };
+
+/** Bring part of the library into view; tried again if the shelf is redrawn meanwhile (it is, as the library loads). */
+const scrollTo = (part: Locator) => expect(() => part.scrollIntoViewIfNeeded({ timeout: 1_000 })).toPass({ timeout: 10_000 });
 
 async function newStory(request: APIRequestContext): Promise<string> {
   const response = await request.post("/api/stories", { data: { Tale: "canned" } });
@@ -76,7 +79,7 @@ test("the library offers the next book under a closed volume only, and shelves i
   await page.getByRole("button", { name: "Library" }).click();
   await expect(page.locator('[data-next="silver-compass"]')).toHaveCount(0);
   const next = page.locator(`[data-next="${first}"]`);
-  await next.scrollIntoViewIfNeeded();
+  await scrollTo(next);
   await snap(page, "sequel-library-offer");
   await next.click();
 
@@ -88,7 +91,7 @@ test("the library offers the next book under a closed volume only, and shelves i
   await expect(volume.locator(".volume-parent")).toContainText("Goes on from");
   const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));
   expect(ids.indexOf(second)).toBe(ids.indexOf(first) + 1);
-  await volume.scrollIntoViewIfNeeded();
+  await scrollTo(volume);
   await snap(page, "sequel-library-shelf");
 });
 
