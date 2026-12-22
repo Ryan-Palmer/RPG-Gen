@@ -677,18 +677,23 @@ let lookTests =
                               else
                                   entry) }
 
-              let fake = fakeWriter [ disguised ]
-              let prompts = ConcurrentQueue<string>()
+              // The request lists every people for everyone (#258), so the proof is that the secrets change nothing in it.
+              let asked (drafting: ArcDraft.Spine) =
+                  let prompts = ConcurrentQueue<string>()
 
-              let calls =
-                  plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
+                  let calls =
+                      plotter (fun _ -> false) (fakeWriter [ drafting ])
+                      |> withLooks (lookWriter prompts (fun _ -> Ok "a gaunt figure"))
 
-              let pages = namingPages calls (openingFrom disguised)
-              step calls pages |> ignore
-              Expect.isNonEmpty (List.ofSeq prompts) "asked"
+                  step calls (namingPages calls (openingFrom drafting)) |> ignore
+                  List.ofSeq prompts
+
+              let prompts = asked disguised
+              Expect.isNonEmpty prompts "asked"
+              Expect.equal prompts (asked spine) "the same requests, whatever the role and the wants"
 
               for prompt in prompts do
-                  for secret in [ "goblin"; "halfling"; "spy"; "elf"; "queen" ] do
+                  for secret in [ "spy"; "net-mender"; "queen" ] do
                       Expect.isFalse (prompt.Contains secret) $"never '{secret}'"
           }
 
