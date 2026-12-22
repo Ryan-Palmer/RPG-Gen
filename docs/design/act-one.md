@@ -49,37 +49,42 @@ what a real player would do.
 
 ### Why looking found nothing (22 Dec, the same two head runs)
 
-The 78 pages with a clue on offer, a try to find something out and nothing found. Rolls are counted in code
-(`misses.fsx`); what the player aimed at is one model reader's label (`misses-labels.txt`).
+The 78 pages with a clue on offer, a try to find something out and nothing found. They are only **20 clues**; 8 of
+them cover 56 pages, because a clue stays on offer until it is found.
 
-| Cause | Pages | A fault? |
-|---|---|---|
-| The party looked into something else | 45 | No |
-| Aimed at the clue (or an open search), the looking roll failed | 16 | No |
-| Aimed, the looking roll succeeded, no clue | 9 | Yes: a fair success unpaid |
-| Aimed, no looking roll set (some are questions to a person) | 8 | Unclear |
+**The largest cause: the clue is worded as someone telling it.** 7 of the 20 clues, **38 of the 78 pages**: "a traveller
+once whispered", "a scavenger mentions", "a newspaper headline", a man's muttering. A look cannot turn these up as
+worded, even when the party meets the thing they are about. The drummer rumour alone was on offer for 9 pages with the
+party listening to the drumming itself; the muttering about thumps for 13 pages that gave the thumps first-hand. The
+clue check is right by the words. The drafting prompt asks for it: a route is what the party could "see, hear, find or
+**be told**", with "a rumour, a letter" for one that lies anywhere (`ArcPrompts`).
 
-- Only a looking check's own roll counts. Over all 209 offer pages a clue was found on 19 of 41 with a successful
-  looking check, 9 of 53 where every looking check failed, and 29 of 115 with none. At DC 20: 0 of 13 rolls succeeded.
-- The clue check is not the cause: of the pages a reader thought gave the clue, one is close on reading it.
-  Readers disagreed widely on "part of the clue", so it is not used.
-- The 78 pages are only 20 clues; 8 of them cover 56 pages. The same clue stays on offer until it is found.
-- 41 pages had the clue's subject on the page before, and the party aimed at it on 25 (61%). On the other 37 it
-  aimed on 8 (22%). One reader judged both, on misses only.
-- 6 of the 20 clues are worded as hearsay ("a traveller once whispered"), 25 pages: often nothing to look at.
-- **Tried and dropped:** offering every unfound clue of the secret, not only the first. On the 45 pages that looked
-  elsewhere, 28 had another to offer, and it fitted what the player typed on 4.
+By page, with what the player aimed at (one model reader, `misses-labels.txt`) and the looking rolls (`misses.fsx`, a
+looking-skill check by **anyone** on the page, so a page can be filed by another member's roll):
 
-**Proposed change (design only): keep the clue's subject in view.** The note's clue lines add: put what each clue
-hangs on (the person, thing, sound or spot, or whoever could tell it) into this page's events, without telling what the
-clue says. The clue is still earned. It is a prompt change. Marks, to fix before any run, on new head runs (v2 has
-moved) and one new arm, about 40 minutes of GPU:
+| Cause | Pages |
+|---|---|
+| The party looked into something else | 45 |
+| Aimed at the clue or open search, looking roll failed | 16 |
+| Aimed, looking roll succeeded, no clue | 9 (4 of them the drummer rumour) |
+| Aimed, no looking roll (some are questions to a person) | 8 |
 
-1. A blind reader finds that the next input aims at the offered clue on a higher share of pages than in both heads.
-2. A reader of 20 pages: on at least 18 the page does not give the clue away before anyone looks.
-3. Turn failures 0 and invariants 0.
+- 22 of the 45 and 16 of the 33 aimed pages are on the told clues.
+- In code alone: a successful looking check found a clue on 19 of 41 offer pages (22 did not), failed checks on 9 of
+  53, none on 29 of 115. At DC 20, 0 of 13 rolls succeeded.
+- On the 45 pages that looked elsewhere, the clue's subject had been on the page before on 16 and only earlier on 20
+  (two readers); 9 had only the general place.
+- **Tried and dropped:** offering every unfound clue of the secret. 28 of the 45 had another, and it fitted on 4.
 
-Clues found per offer page is reported, not judged: the heads already differ by 14 points (21 of 104, 36 of 105).
+**Proposed change (design only): draft clues the party can find out for themselves.** In the routes prompt and the
+plotter's: a clue is what the party would see, hear or find at its spot; if it is someone's words, that person is at the
+spot. Never a rumour, a report or a paper the party would first have to come by. The clue stays earned. Marks, to fix
+before any run; a drafting probe, no play, a few minutes of GPU:
+
+1. A blind reader finds at most 1 clue in 10 told by someone who is not there, and fewer than in the head drafts.
+2. Drafts refused by code's checks are no more than in the head.
+
+Whether more clues are then found in play needs long runs after it (about 75 minutes for two new heads and an arm).
 
 Of 527 long-story act 1 pages that waited for a clue:
 
