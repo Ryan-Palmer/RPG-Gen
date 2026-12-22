@@ -6,6 +6,7 @@ module RPGGen.Engine.ArcStep
 open System
 open System.Threading
 open System.Threading.Tasks
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
@@ -481,6 +482,25 @@ let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<
 
     twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
 
+/// The job the party took on `page`, asked of each that was in its note (`shown`: the world before the page), in order:
+/// the first YES takes it. `world`: after the page.
+let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (world: World) (page: Page) =
+    task {
+        let! agreed =
+            SideQuests.offered shown page.Number
+            |> TaskSeq.ofList
+            |> TaskSeq.tryFindAsync (fun hook ->
+                let holder =
+                    match hook.Holder with
+                    | ContactPerson id -> shown.Characters[id].Name
+                    | ContactPlace id -> shown.Locations[id].Name
+
+                let question = ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
+                ask "takencheck" ArcPrompts.takenRule question)
+
+        return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
+    }
+
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
@@ -579,7 +599,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let taken = if turnPage last then SideQuests.taken shown last else []
+            let! taken = if turnPage last then taking calls.Ask shown world last else Task.FromResult []
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =

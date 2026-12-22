@@ -88,6 +88,46 @@ let hubsRun (half: string) (repeats: int) (label: string) =
         return 0
     }
 
+/// `jobs taken`: A1 and A2 on one half of the pages of `taken.json`, asked and decided as the plot step does.
+let takenRun (half: string) (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+
+        let! outcomes =
+            [ for repeat in 1..repeats do
+                  for offer in JobSets.offers (file "taken") do
+                      if offer.Half = half then
+                          repeat, offer ]
+            |> Shared.inOrder (fun (repeat, offer) ->
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before {offer.Key}"
+
+                    let question =
+                        ArcPrompts.takenQuestion offer.Title offer.Goal offer.Holder offer.Input offer.Happened
+
+                    let! odds =
+                        Shared.yesNoOdds engine "takencheck" ArcPrompts.takenRule question CancellationToken.None
+
+                    return
+                        { Key = offer.Key
+                          Repeat = repeat
+                          Wanted = (offer.Label = "taken")
+                          Said = Notebook.yes odds
+                          Odds = odds }
+                        : JobSets.HubOutcome
+                })
+
+        outcomes |> List.iter (keep folder)
+
+        let wrong =
+            outcomes
+            |> List.filter (JobSets.hubRight >> not)
+            |> List.map (fun outcome -> $"{outcome.Key} r{outcome.Repeat} wanted {outcome.Wanted} %A{outcome.Odds}")
+
+        report folder mode (JobSets.offerMarks outcomes) wrong
+        return 0
+    }
+
 /// `jobs hooks`: H3, the jobs the arc writer offers at each situation's place, and the sheet for its reader.
 let hooksRun (repeats: int) (label: string) =
     task {
@@ -137,6 +177,24 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
                 let! played, _ =
                     Runner.withRetry (fun () ->
                         Pipeline.turn engine header [ opening ] line.Input ignore CancellationToken.None)
+
+                // The part of the step after the page that takes a job.
+                let ask agent rule question =
+                    task {
+                        let! odds = Shared.yesNoOdds engine agent rule question CancellationToken.None
+                        return Notebook.yes odds
+                    }
+
+                let! played =
+                    match played with
+                    | Error error -> System.Threading.Tasks.Task.FromResult(Error error)
+                    | Ok page ->
+                        task {
+                            let! taken =
+                                ArcStep.taking ask (Evolve.ofPages [ opening ]) (Evolve.ofPages [ opening; page ]) page
+
+                            return Ok { page with Arced = Some taken }
+                        }
 
                 played
                 |> Result.iter (fun page ->

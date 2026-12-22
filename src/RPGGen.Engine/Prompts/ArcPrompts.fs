@@ -318,6 +318,24 @@ let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// The taken question (#272), after a page with jobs in its note: did the party agree to this one?
+let takenRule =
+    "You help run a D&D storybook game. A party has taken a job only when it plainly agrees to do it or sets out to do it. Interest in it, questions about it, bargaining over it, a promise to think about it and a refusal are not enough."
+
+let takenQuestion (title: string) (goal: string) (holder: string) (input: string) (told: string) (order: string list) =
+    let options =
+        Map [ "YES", "the party agreed to do this job, or set out to do it"; "NO", "they did not, or not yet" ]
+
+    String.concat
+        "\n"
+        [ yield $"Job on offer: {title}. {goal}"
+          yield $"Who has it: {holder}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield "Did the party take this job on this page?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 /// The safe-place question (§7), once for each new place.
 let safeRule =
     "You help run a D&D storybook game. A place is safe only when people can stop there without danger: rest, talk and trade. A place with enemies, wild beasts, traps or a threat close by is not safe."
@@ -372,8 +390,7 @@ let sequelOpening (sequel: Sequel.Sequel) =
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 
-/// The jobs on offer on the next page (#272). The page takes one by starting a quest with its exact title
-/// (`SideQuests.taken`).
+/// The jobs on offer on the next page (#272). Whether the page took one is asked after it (`takenQuestion`).
 let private jobLines (world: World) (page: int) =
     match SideQuests.offered world page with
     | [] -> []
@@ -388,7 +405,7 @@ let private jobLines (world: World) (page: int) =
 
               yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}"
           yield
-              "If the party says yes to one of these on this page, in any words, or sets out to do it, your ops must have its StartQuest: Title exactly as quoted here, and its Goal. A yes to the job they were just told of is a yes to that job, never to a quest you make up. If they only ask about it, bargain, put it off or refuse, no StartQuest for it." ]
+              "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts

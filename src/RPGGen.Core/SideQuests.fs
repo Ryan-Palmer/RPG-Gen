@@ -94,7 +94,7 @@ module SideQuests =
                     && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
                 | None -> false)
 
-    /// The hooks in the note of the next page (`world`: before it), and so the ones it can take: held by the
+    /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
     /// party's place or someone with them. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
     /// fight, or when the book is closing.
     let offered (world: World) (page: int) : Hook list =
@@ -165,18 +165,28 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// The job that `page` took on: the first on offer whose title is the title of a quest the page started, by its words
-    /// (as for cast names; the note gives the page the exact title). `shown`: the world before the page.
-    let taken (shown: World) (page: Page) : Event list =
-        offered shown page.Number
-        |> List.tryPick (fun hook ->
+    /// The party agreed to this job on `page` (the taken question said so): its quest is one the page started with the job's
+    /// title, else one made from the job. `world`: after the page.
+    let take (world: World) (page: Page) (hook: Hook) : Event list =
+        let own =
             page.Events
             |> List.tryPick (fun event ->
                 match event with
-                | QuestStarted quest when StoryArc.sameName quest.Title hook.Title ->
-                    Some(HookTaken(hook.Key, quest.Id, page.Number))
-                | _ -> None))
-        |> Option.toList
+                | QuestStarted quest when StoryArc.sameName quest.Title hook.Title -> Some quest.Id
+                | _ -> None)
+
+        match own with
+        | Some quest -> [ HookTaken(hook.Key, quest, page.Number) ]
+        | None ->
+            let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
+
+            [ QuestStarted
+                  { Id = id
+                    Title = hook.Title
+                    Goal = hook.Goal
+                    Notes = []
+                    Status = Active }
+              HookTaken(hook.Key, id, page.Number) ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

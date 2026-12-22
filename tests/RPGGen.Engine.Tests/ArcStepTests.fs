@@ -523,7 +523,7 @@ let tests =
           }
 
           test
-              "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken by the exact title (#272)" {
+              "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken when the party agrees (#272)" {
               let offers = ConcurrentQueue<string list>()
 
               let fake jobs =
@@ -555,29 +555,35 @@ let tests =
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
               let note = NotebookPrompts.notebookNote known opened
-              Expect.stringContains note "\"The Lost Net\"" "the exact title"
+              Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
-
-              let quest =
-                  QuestStarted
-                      { Id = QuestId "the-lost-net"
-                        Title = "The Lost Net"
-                        Goal = "goal-of-the-job"
-                        Notes = []
-                        Status = Active }
 
               let hubsAsked () = agents written |> List.filter ((=) "hubcheck") |> List.length
               let first = hubsAsked ()
-              let quiet = plotter (fun _ -> false) written
-              let taking = step quiet (opened @ [ { blank 1 with Events = [ quest ] } ])
-              Expect.contains taking.Arc (HookTaken(HookKey "h1", QuestId "the-lost-net", 1)) "taken"
-              Expect.equal (hubsAsked ()) first "no place is asked about twice"
 
-              let after =
+              let next =
                   opened
                   @ [ { blank 1 with
-                          Events = [ quest ]
-                          Arced = Some taking.Arc } ]
+                          Input = "words-of-the-player" } ]
+
+              let refused = step (plotter (fun _ -> false) written) next
+              Expect.isFalse (refused.Arc |> List.exists _.IsHookTaken) "not agreed"
+
+              let taking = step (plotter (fun agent -> agent = "takencheck") written) next
+              Expect.contains taking.Arc (HookTaken(HookKey "h1", QuestId "the-lost-net", 1)) "the first yes takes it"
+
+              Expect.equal
+                  (taking.Arc |> List.filter (fun event -> event.IsQuestStarted || event.IsHookTaken) |> List.length)
+                  2
+                  "one job, its quest made from it"
+
+              let asked = written.Asked |> Seq.filter (fst >> (=) "takencheck") |> Seq.map snd |> Seq.toList
+
+              Expect.equal asked.Length 3 "both jobs, then the first alone"
+              Expect.stringContains asked.Head "words-of-the-player" "what the player wrote"
+              Expect.equal (hubsAsked ()) first "no place is asked about twice"
+
+              let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
               let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"

@@ -300,19 +300,21 @@ let private hookTests =
               refused [ TagSet(Character tam, "hidden") ]
           }
 
-          test "a page takes the job on offer whose title its new quest has, by its words" {
+          test "taking a job: a quest the page started with its title, else one made from it" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
-              let taken title = SideQuests.taken onOffer (page 2 [ started title ])
-              Expect.equal (taken "the salt mill!") [ HookTaken(hook.Key, QuestId "the-salt-mill", 2) ] "the title"
-              Expect.isEmpty (taken "Find Pell") "a quest of its own"
-              Expect.isEmpty (SideQuests.taken onOffer (page 2 [])) "no quest"
-              Expect.isEmpty (SideQuests.taken opened (page 2 [ started hook.Title ])) "no such job"
+              let named = started "the salt mill!"
 
-              let away = Evolve.fold onOffer [ CharacterMoved(tam, cave) ]
-              Expect.isEmpty (SideQuests.taken away (page 2 [ started hook.Title ])) "not on offer: its holder left"
+              Expect.equal
+                  (SideQuests.take (Evolve.fold onOffer [ named ]) (page 2 [ named ]) hook)
+                  [ HookTaken(hook.Key, QuestId "the-salt-mill", 2) ]
+                  "the page's own"
 
-              let after = Evolve.fold onOffer taking
-              Expect.equal after.Hooks.Head.Taken (Some(QuestId "the-salt-mill", 2)) "taken"
+              Expect.equal (SideQuests.take onOffer (page 2 []) hook) taking "made from the job"
+              let other = started "Find Pell"
+              let after = SideQuests.take (Evolve.fold onOffer [ other ]) (page 2 [ other ]) hook
+              Expect.contains after (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2)) "never a quest of another title"
+              let known = Evolve.fold onOffer taking
+              Expect.equal known.Hooks.Head.Taken (Some(QuestId "the-salt-mill", 2)) "taken"
           }
 
           test "the arc writer's own place is judged by its choices when it is made, and never twice" {

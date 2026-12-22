@@ -112,6 +112,7 @@ let commands =
           "[--set dev|blind] [--check | [--repeats N] [--label L]]"
       spec [ "jobs"; "check" ] [] [] ""
       spec [ "jobs"; "hubs" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
+      spec [ "jobs"; "taken" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
       spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "[--set smoke] [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"

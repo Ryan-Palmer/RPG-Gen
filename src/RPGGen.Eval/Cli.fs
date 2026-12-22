@@ -118,12 +118,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
-    | [ "jobs"; "hubs" ], [] ->
-        let label = text "--label" |> Option.defaultValue "jobs-hubs"
+    | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
+        let label = text "--label" |> Option.defaultValue $"jobs-{question}"
+        let run = if question = "hubs" then JobsCommand.hubsRun else JobsCommand.takenRun
 
         match text "--set" |> Option.defaultValue "tune" with
         | "tune"
-        | "confirm" as half -> Ok(fun () -> Context.wait (JobsCommand.hubsRun half (count "--repeats" 3) label))
+        | "confirm" as half -> Ok(fun () -> Context.wait (run half (count "--repeats" 3) label))
         | other -> Error $"unknown half '{other}' (use tune or confirm)"
     | [ "jobs"; "hooks" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-hooks"
