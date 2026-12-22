@@ -123,6 +123,8 @@ let private settleTests =
               let page = SetPieces.settle 2 knights [ tried mira; tried bram ]
               Expect.isTrue page.Raised "raised"
               Expect.isFalse (SetPieces.settle 2 knights [ idle mira ]).Raised "looking costs nothing"
+              let beside = SetPieces.settle 2 knights [ meets mira [ left ]; tried bram ]
+              Expect.isFalse beside.Raised "nor does a try beside an act that meets a part, though it slips"
 
               let pieces =
                   List.scan

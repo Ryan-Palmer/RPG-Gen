@@ -90,69 +90,65 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
         | Some(beat, piece) ->
             let attempts = if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
 
-            /// Whether the attempt meets each of these parts.
-            let meeting actor attempt parts =
-                parts
-                |> inOrder (fun (part: Part) ->
-                    task {
-                        let! met, calls =
-                            isYes
-                                ask
-                                "partcheck"
-                                SetPiecePrompts.meetsRule
-                                (SetPiecePrompts.meetsQuestion piece part input actor attempt)
-                                ct
+            // An act whose roll failed meets nothing, and is no wrong idea: nothing is asked about it.
+            let cameOff = attempts |> List.filter _.CameOff
+            let actorOf (attempt: SetPieces.Attempt) = world.Characters[attempt.Action.Actor].Name
 
-                        return (if met then Some part.Key else None), calls
-                    })
-
-            let! judged =
-                attempts
+            /// The parts each attempt meets, of these.
+            let meeting (parts: Part list) =
+                cameOff
                 |> inOrder (fun attempt ->
                     task {
-                        let actor = world.Characters[attempt.Action.Actor].Name
+                        let! answers =
+                            parts
+                            |> inOrder (fun part ->
+                                task {
+                                    let! met, calls =
+                                        isYes
+                                            ask
+                                            "partcheck"
+                                            SetPiecePrompts.meetsRule
+                                            (SetPiecePrompts.meetsQuestion piece part input (actorOf attempt) attempt)
+                                            ct
 
-                        let! answers = meeting actor attempt (if attempt.CameOff then SetPieces.unmet piece else [])
+                                    return (if met then Some part.Key else None), calls
+                                })
 
-                        let meets = answers |> List.choose fst
-
-                        // Doing again what is already done is no wrong try: it raises no alarm.
-                        let! again =
-                            meeting
-                                actor
-                                attempt
-                                (if meets.IsEmpty && attempt.CameOff then
-                                     piece.Parts |> List.filter _.Met.IsSome
-                                 else
-                                     [])
-
-                        let! tried, tryCalls =
-                            if meets.IsEmpty && again |> List.forall (fst >> Option.isNone) then
-                                isYes
-                                    ask
-                                    "trycheck"
-                                    SetPiecePrompts.triedRule
-                                    (SetPiecePrompts.triedQuestion piece input actor attempt)
-                                    ct
-                            else
-                                Task.FromResult(false, [])
-
-                        return
-                            ({ By = attempt.Action.Actor
-                               Meets = meets
-                               Tried = tried }
-                            : SetPieces.Verdict),
-                            List.collect snd (answers @ again) @ tryCalls
+                        return List.choose fst answers, List.collect snd answers
                     })
 
-            match SetPieces.play world number (List.map fst judged) with
+            let! met = meeting (SetPieces.unmet piece)
+            let none (answers: (PartKey list * Llm.CallRecord list) list) = answers |> List.forall (fst >> List.isEmpty)
+
+            // Doing again what is already done is no wrong try either.
+            let! again = if none met then meeting (piece.Parts |> List.filter _.Met.IsSome) else Task.FromResult []
+
+            // Where any act met a part, those beside it are taken as help: no alarm, so no question.
+            let! tried =
+                (if none met && none again then cameOff else [])
+                |> inOrder (fun attempt ->
+                    isYes
+                        ask
+                        "trycheck"
+                        SetPiecePrompts.triedRule
+                        (SetPiecePrompts.triedQuestion piece input (actorOf attempt) attempt)
+                        ct)
+
+            let verdicts: SetPieces.Verdict list =
+                List.zip cameOff met
+                |> List.mapi (fun index (attempt, (meets, _)) ->
+                    { By = attempt.Action.Actor
+                      Meets = meets
+                      Tried = tried |> List.tryItem index |> Option.exists fst })
+
+            match SetPieces.play world number verdicts with
             | None -> return nothing
             | Some(settled, events, fight) ->
                 return
                     { Events = events
                       Fight = fight
                       Note = note (SetPieces.present world piece |> List.map _.Name) beat piece settled
-                      Calls = List.collect snd judged }
+                      Calls = List.collect snd met @ List.collect snd again @ List.collect snd tried }
     }
 
 /// `playWith` against the engine's model. The questions hold the DM's notes, so they are spoilers on the DM screen.

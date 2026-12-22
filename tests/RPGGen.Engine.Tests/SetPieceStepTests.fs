@@ -22,13 +22,29 @@ let private acts who intent =
       Intent = intent
       Kind = NoRoll intent }
 
-let private after (world: World) (actions: PlannedAction list) : Mechanics.Outcome =
+/// An action whose check failed, with its roll.
+let private failed who intent =
+    let check = SkillCheck Athletics
+
+    let die =
+        { Faces = [ 2 ]
+          Kept = 2
+          Modifier = 0
+          Total = 2
+          Advantage = Normal }
+
+    { Actor = who
+      Intent = intent
+      Kind = Check(intent, check, Medium, Normal, None) },
+    [ Checked(who, check, 15, die, false) ]
+
+let private after (world: World) (played: (PlannedAction * RollResult list) list) : Mechanics.Outcome =
     { World = world
       Rolls = []
       Events = []
       Attacked = Set.empty
       Rested = false
-      Played = actions |> List.map (fun action -> action, [ Unrolled action.Actor ]) }
+      Played = played }
 
 let private call: Llm.CallRecord =
     { Agent = "partcheck"
@@ -41,7 +57,7 @@ let private call: Llm.CallRecord =
       Retried = None }
 
 /// One page at the set piece: `says` answers a question by its agent and its words. The outcome and the agents asked.
-let private play (says: string -> string -> bool) (world: World) (actions: PlannedAction list) =
+let private playRolls (says: string -> string -> bool) (world: World) (played: (PlannedAction * RollResult list) list) =
     let asked = ConcurrentQueue<string>()
 
 
@@ -51,9 +67,12 @@ let private play (says: string -> string -> bool) (world: World) (actions: Plann
         Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), call)
 
     let outcome =
-        (SetPieceStep.playWith ask 3 "the typed words" (after world actions) CancellationToken.None).Result
+        (SetPieceStep.playWith ask 3 "the typed words" (after world played) CancellationToken.None).Result
 
     outcome, List.ofSeq asked
+
+let private play says world (actions: PlannedAction list) =
+    playRolls says world (actions |> List.map (fun action -> action, [ Unrolled action.Actor ]))
 
 /// YES to the part whose effect is asked about when the intent names its key ("lamp", "high", "low").
 let private byName (agent: string) (question: string) =
@@ -115,14 +134,25 @@ let private turnTests =
               Expect.stringContains woke.Note "The guards attack" "told"
           }
 
-          test "doing again what is already done raises no alarm; a wrong try beside it still does" {
+          test "doing again what is already done raises no alarm, nor does a try beside an act that meets a part" {
               let says agent question = byName agent question || agent = "trycheck"
               let lit = Evolve.fold chapel [ lampLit ]
-              let again, asked = play says lit [ acts mira "lights the lamp" ]
+              let again, asked = play says lit [ acts mira "lights the lamp"; acts bram "shouts at the gate" ]
               Expect.isEmpty again.Events "no part twice, and no alarm"
               Expect.isFalse (List.contains "trycheck" asked) "not asked whether it was a try"
-              let beside, _ = play says lit [ acts mira "lights the lamp"; acts bram "shouts at the gate" ]
-              Expect.equal beside.Events [ AlarmRaised(BeatKey "a1", 3) ] "the shout is one"
+              let help, _ = play says chapel [ acts mira "lights the lamp"; acts bram "holds a roof over it" ]
+              Expect.equal help.Events [ PartMet(BeatKey "a1", PartKey "lamp", mira, 3) ] "the helper costs nothing"
+          }
+
+          test "an act whose roll failed meets nothing, raises nothing and is asked nothing" {
+              let failing = failed bram "strikes a flame"
+              let alone, asked = playRolls (fun _ _ -> true) chapel [ failing ]
+              Expect.isEmpty alone.Events "no alarm"
+              Expect.isEmpty asked "nothing asked"
+
+              // An act beside it is still judged.
+              let own, _ = playRolls byName chapel [ (acts mira "lights the lamp", [ Unrolled mira ]); failing ]
+              Expect.contains own.Events (PartMet(BeatKey "a1", PartKey "lamp", mira, 3)) "her own deed stands"
           }
 
           test "no answer (a failed call) meets nothing and raises nothing" {
@@ -130,7 +160,13 @@ let private turnTests =
               let ask _ _ _ _ = Task.FromResult(None, call)
 
               let outcome =
-                  (SetPieceStep.playWith ask 3 "" (after chapel [ acts mira "acts" ]) CancellationToken.None).Result
+                  (SetPieceStep.playWith
+                      ask
+                      3
+                      ""
+                      (after chapel [ acts mira "acts", [ Unrolled mira ] ])
+                      CancellationToken.None)
+                      .Result
 
               Expect.isEmpty outcome.Events "nothing"
           } ]

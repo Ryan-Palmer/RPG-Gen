@@ -85,7 +85,7 @@ let problems (partySize: int) (piece: SetPiece) : string list =
 // ---------- Attempts ----------
 
 /// One member's action at the set piece, after the dice. `CameOff`: it can meet a part (no roll was needed, or a roll went
-/// its way). One that did not can still be a wrong try.
+/// its way). One that did not does nothing at all: it is no wrong try (#275).
 type Attempt =
     { Action: PlannedAction; CameOff: bool }
 
@@ -185,9 +185,8 @@ let settle (living: int) (piece: SetPiece) (verdicts: Verdict list) : Settled =
         let waiting = unmet piece |> List.map _.Key |> List.except (List.map fst met)
         let solved = waiting.IsEmpty
 
-        // A page that opens the way raises nothing: the wrong try beside it no longer matters.
-        let raised =
-            not solved && verdicts |> List.exists (fun verdict -> verdict.Tried && verdict.Meets.IsEmpty)
+        // A page on which any act meets a part raises nothing, whether or not the part holds: what is beside it may be help.
+        let raised = verdicts |> List.forall _.Meets.IsEmpty && verdicts |> List.exists _.Tried
 
         { Met = met
           Slipped =

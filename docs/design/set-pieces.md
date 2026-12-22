@@ -58,7 +58,7 @@ which would leave the Resolver deciding whether the riddle was answered. Here th
 3. **Model: does it meet the part?** One yes/no question for each attempt that can count and each part not yet met. YES in both
    option orders at 0.8 (`Odds.allAtLeast`), as the notebook's questions. Anything else, a failed call included, is no.
 4. **Model: was it a try?** One yes/no question for each attempt that met nothing: did this action try to beat the obstacle? Looking,
-   asking and planning are not tries.
+   asking and planning are not tries. (In play since 22 Dec: not asked when the act's roll failed, nor on a page where any act met a part. Section 12.)
 5. **Code: settle** (`SetPieces.settle`). It marks the parts the teams allow, raises the alarm one step if the page had a wrong
    try, and opens the set piece when every part is met. The Resolver's note then states what holds, what slipped back,
    what the alarm did, or that the way is open.
@@ -272,8 +272,8 @@ code settles the page and the Resolver is told what holds.
    guard's name must be new, so it can never be someone who is elsewhere.
 3. **Before the way is open the beat is not the story's next turn**: its line is not in the note and the beat question is not asked. The note says what
    bars the way instead.
-4. **The turn** asks after the dice (section 3) and puts the page's result in the Resolver's request. An action that meets no open part is also
-   asked about the parts already met: doing again what is done is no wrong try, and raises no alarm.
+4. **The turn** asks after the dice (section 3) and puts the page's result in the Resolver's request. Doing again what is already done
+   is no wrong try either.
 5. **Solved:** the request tells the beat, and code marks it reached. **Forced** (no guard stands after a fight): the beat is the next page's turn, as
    any other, and the beat question decides.
 6. **Nobody comes:** the push (`openWait` pages) asks the Resolver to lead the party to the place. After `driftAfter` more pages elsewhere, the story
@@ -362,3 +362,32 @@ What raised the 12 alarm steps of the three solving stories:
 - **A bluff told as true.** On `bluff` page 2 the page says that the gate rises and shows a gap, and pages 3 and 4 repeat it. No part was met and nobody went
   through.
 - The questions took 1.49 s at p50 on 17 pages of two actions (eval mode, so this is not mark L1).
+
+### The rules after the smoke run (22 Dec, before the second one)
+
+**The alarm rule was fitted to the three solving stories of the smoke run.** Those same scripts are in run P, so P1 is not a blind test of it. The wording of
+both questions, the scripts and every mark stay as they were.
+
+1. **An act whose roll failed raises no alarm** and is asked nothing. The idea was not wrong.
+2. **A page on which any act meets a part raises no alarm**, also when the part slips or was met before. The act beside it may be help.
+
+**Still open: a part met though the act that would meet it failed.** On `wandering` page 3 the lighting failed, but the one who sheltered the lamp met the part.
+Code cannot tell which part a failed act aimed at, so this has no simple code rule. It waits for the coordinator.
+
+The cost of 1: a wrong idea with a bad roll goes free, so the guards wake later (mark P3). The cost of 2: a party that repeats a met part on every page
+never raises the alarm.
+
+**The second smoke run passes** when no turn fails, no alarm step comes from a failed roll or from a page with a met part, and at least one of the three solving
+scripts opens the way as `Solved`. Two of three would fail often on the dice alone. How many solve, and any part met though its act failed, are reported.
+If it does not pass, runs 2 and 3 wait.
+
+**Both bells on one page.** Ysolde and Fenn, with the difficulties the Interpreter chose:
+
+| Who does what | One page | By the third page | Third page, if a rung bell held for the next page |
+|---|---|---|---|
+| Ysolde low (DC 10, 60%), Fenn high by strength (DC 15, 25%) | 15% | 39% | 51% |
+| Ysolde low, Fenn high by a throw (DC 15, 40%) | 24% | 56% | 71% |
+| Ysolde high (DC 10, 60%), Fenn low (DC 10, 50%) | 30% | 66% | 80% |
+
+The scripts have three or four bell lines each, so P1 (7 of 9) is unlikely on the dice alone. Advice: do not let a rung bell hold. "Together" is what the bells ask, and
+since rule 1 another try costs only a page. Whether run 3 goes ahead with P1 likely to fail is the coordinator's decision.
