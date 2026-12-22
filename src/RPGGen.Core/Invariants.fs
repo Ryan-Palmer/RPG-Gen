@@ -185,6 +185,7 @@ let check (before: World) (world: World) : string list =
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then
                   $"{Id.character shared} is in the order of battle {count} times"
+
       yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
