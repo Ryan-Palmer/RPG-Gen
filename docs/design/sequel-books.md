@@ -23,6 +23,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
 | The first book's story | Lore: the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
 | Portraits | Each person's first look, as their first portrait in the new book: the one they are described with (§3). |
+| Voices | The clip of each person who still has the one look it was made from (#46, `Clips.carried`); anyone else gets a new one. |
 | Art style, difficulty | Yes (the header). |
 
 **Not carried:** the arc; side quests and jobs on offer (#227; a job's own quest goes on as an ordinary one); the DM's notebook (secrets, clues, agendas, clocks, the scene); a fight; set DCs; pages,

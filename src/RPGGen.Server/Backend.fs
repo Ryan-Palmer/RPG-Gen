@@ -65,7 +65,8 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 let private samples =
     [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 
-/// The real pipeline against LM Studio, and its plot step's calls (#30: the DM's notebook, always on in play).
+/// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
+/// page's quotes (#46).
 let live () =
     let http = Cassette.httpClient Cassette.Live
     let engine = Shared.create http Llm.defaults
@@ -88,4 +89,5 @@ let live () =
       Ask = TableCalls.ask engine
       RollWorld = TableCalls.rollWorld engine
       Chronicle = TableCalls.chronicle engine },
-    PlotStep.plotter engine
+    PlotStep.plotter engine,
+    SideQuestions.voicedQuotes (SideQuestions.speakerOdds engine)

@@ -450,7 +450,10 @@ let private step
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
-        refuse outcome action.Actor $"{actor.Name} cannot act right now"
+        refuse
+            outcome
+            action.Actor
+            (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now")
     | Some actor ->
         match standUp actor action.Kind with
         | [] -> act story answers rng outcome actor action
