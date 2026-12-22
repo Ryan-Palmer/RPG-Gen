@@ -27,7 +27,14 @@ CACHE_TOKENS = 2048
 SILENCE_LEVEL = 0.01  # -40 dBFS
 LEAD_IN_S = 0.02
 MAX_VOICES = 16  # encoded clips kept besides the narrator's; far more than one page's speakers
+# The longest a person's clip may be (its words take about 8 s): a design that runs past it is rambling, and is refused.
+MAX_CLIP_S = 20.0
+MIN_WORD_S = 0.12  # nobody says a word faster: a clip shorter than this for each word stopped early
 _DONE = object()
+
+
+class Stopped(Exception):
+    """Whoever asked for the work is gone."""
 
 
 def _quiet_progress_bars() -> None:
@@ -65,6 +72,7 @@ class Narrator:
     def set_reference(self, wav: Path, text: str) -> None:
         self._reference = (wav, text)
         with self._lock:
+            self._wake()
             self.prompt, self.prompt_tokens = self._encode(wav, text)
 
     def _encode(self, wav: Path, text: str) -> tuple[dict, int]:
@@ -91,9 +99,8 @@ class Narrator:
 
     def learn(self, clip: tuple[bytes, str]) -> None:
         """Encode a clip before its sentence is spoken, so a bad one is an error and not a broken stream."""
-        if self.parked:
-            self.unpark()
         with self._lock:
+            self._wake()
             self._voice(clip)
 
     @property
@@ -117,26 +124,51 @@ class Narrator:
             self.parked = True
 
     def unpark(self) -> None:
-        import torch
         with self._lock:
-            if not self.parked:
-                return
-            self.tts.to("cuda")
-            for lm in (self.tts.base_lm, self.tts.residual_lm):
-                lm.setup_cache(1, CACHE_TOKENS, self.tts.device, self._dtype)
-            self.parked = False
+            self._wake()
+
+    def _wake(self) -> None:
+        """Bring the voice back if it is parked, the narrator's reference encoded. Call with the lock held, by whatever is
+        about to use the model: a park can then never fall between waking it and using it."""
+        import torch
+        if not self.parked:
+            return
+        self.tts.to("cuda")
+        for lm in (self.tts.base_lm, self.tts.residual_lm):
+            lm.setup_cache(1, CACHE_TOKENS, self.tts.device, self._dtype)
         if self._reference:
-            self.set_reference(*self._reference)
+            self.prompt, self.prompt_tokens = self._encode(*self._reference)
         torch.cuda.synchronize()
+        self.parked = False
 
     # ---- voice design (no reference): one whole clip
-    def design(self, description: str, text: str, cfg_value: float = 2.0) -> np.ndarray:
-        if self.parked:
-            self.unpark()
+    def design(self, description: str, text: str, stop: threading.Event, cfg_value: float = 2.0) -> np.ndarray:
+        """One try, made piece by piece so `stop` ends it. ValueError: a clip that runs on, stops early or is silent, which
+        would be a person's voice for good."""
+        most, made, chunks = int(MAX_CLIP_S * self.sample_rate), 0, []
         with self._lock:
-            wav = self.model.generate(text=f"({description}){text}", cfg_value=cfg_value,
-                                      inference_timesteps=self.timesteps)
-        return np.asarray(wav, dtype=np.float32).reshape(-1)
+            if stop.is_set():
+                raise Stopped()
+            self._wake()
+            pieces = self.model.generate_streaming(text=f"({description}){text}", cfg_value=cfg_value,
+                                                   inference_timesteps=self.timesteps, retry_badcase=False)
+            try:
+                for piece in pieces:
+                    if stop.is_set():
+                        raise Stopped()
+                    chunks.append(np.asarray(piece, dtype=np.float32).reshape(-1))
+                    made += chunks[-1].size
+                    if made > most:
+                        raise ValueError(f"the designed clip ran past {MAX_CLIP_S:.0f} s")
+            finally:
+                pieces.close()
+        wav = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
+        loud = np.flatnonzero(np.abs(wav) > SILENCE_LEVEL)
+        if not loud.size:
+            raise ValueError("the designed clip is silent")
+        if (loud[-1] - loud[0]) / self.sample_rate < MIN_WORD_S * len(text.split()):
+            raise ValueError("the designed clip is too short for its words")
+        return wav
 
     # ---- cloned streaming speech
     def _generate(self, text: str, clip: tuple[bytes, str] | None):
@@ -154,9 +186,7 @@ class Narrator:
 
     async def stream(self, text: str, trim_lead: bool = False,
                      clip: tuple[bytes, str] | None = None) -> AsyncIterator[np.ndarray]:
-        if self.parked:
-            self.unpark()
-        if self.prompt is None:
+        if not self.has_reference:
             raise RuntimeError("No narrator reference voice set")
         chunks = self._stream(text, clip)
         if trim_lead:
@@ -172,6 +202,9 @@ class Narrator:
         def work() -> None:
             try:
                 with self._lock:
+                    if stop.is_set():
+                        return  # nobody is listening any more: do not bring a parked voice back
+                    self._wake()
                     for chunk in self._generate(text, clip):
                         if stop.is_set():
                             break
