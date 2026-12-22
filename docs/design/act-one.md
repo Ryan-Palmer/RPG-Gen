@@ -51,6 +51,8 @@ the two-clue rule stay. The 5% with no secret in the notebook yet are not covere
 At 23% a page, a clue now takes about 4.4 offered pages. Capped at 3 it takes at most 3 and about 2.4, if the model
 follows the line. That is the main unknown.
 
+**Written, not run** (`claude/act-one-288-clue`): `StoryArc.forcedClue`, the Resolver's note and the clue check.
+
 **Question for Ryan:** after two pages with no clue, may the story hand the next one to the party whatever they did?
 Safe places stay untouched and there is no page limit.
 
