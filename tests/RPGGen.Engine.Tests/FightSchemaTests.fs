@@ -242,6 +242,37 @@ let tests =
               let wolfDown = fightWorld |> down wolfId
               Expect.equal (Prompts.downNote wolfDown wolfDown fight) "" "a slain foe is not named"
               Expect.stringEnds (Prompts.roundNote 2 [] note) note "the narrator's note carries it"
+
+              // The dead are not "down" (#290).
+              let dead = after |> fun world -> Evolve.fold world [ LifeChanged(miraId, Dead) ]
+              let diedNote = Prompts.downNote before dead fight
+              Expect.stringContains diedNote "DIED THIS ROUND: Mira." "died in the round"
+              Expect.isFalse (diedNote.Contains "DOWN ALL ROUND") "not down"
+              let deadNote = Prompts.downNote dead dead fight
+              Expect.stringContains deadNote "DEAD: Mira. They take no part" "dead before it"
+              Expect.stringContains deadNote "DOWN ALL ROUND: Bram." "Bram is only down"
+
+              let save failures =
+                  let round =
+                      roundOf
+                          [ turn
+                                miraId
+                                [ DeathSave(
+                                      miraId,
+                                      { Faces = [ 4 ]
+                                        Kept = 4
+                                        Modifier = 0
+                                        Total = 4
+                                        Advantage = Normal },
+                                      { Successes = 0; Failures = failures }
+                                  ) ] ]
+
+                  Prompts.roundTurns dead round, Prompts.roundDice dead round |> String.concat "\n"
+
+              Expect.stringContains (fst (save 3)) "Mira dies (death saving throw: 3 failures)" "the Resolver"
+              Expect.stringContains (snd (save 3)) "Mira dies" "the Narrator"
+              Expect.stringContains (fst (save 2)) "Mira is dying (death saving throw" "two failures: dying"
+              Expect.isFalse ((snd (save 2)).Contains "dies") "and the Narrator is not told a death"
               Expect.stringEnds (Prompts.combatNote 2 note) note "so does the Resolver's"
           }
           test "a round page's Resolver schema: one line per turn told, the turn ids as an enum, no Beat (#210)" {

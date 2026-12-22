@@ -347,10 +347,20 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient = chatClien
 /// Thinking is always off (see the top of this file).
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
 
+/// Output cap for structured replies, unless the agent sets its own. The largest real Resolver reply in the baselines
+/// was about 1,100 tokens; a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
+let maxJsonTokens = 3000
+
 type Agent =
-    { Name: string
-      Inner: AIAgent
-      Temperature: float32 }
+    {
+        Name: string
+        Inner: AIAgent
+        Temperature: float32
+        /// The most tokens a structured answer (runJson) may use.
+        MaxTokens: int
+        /// Whether runJson asks a second time when the answer cannot be read.
+        AsksAgain: bool
+    }
 
 let agent (client: IChatClient) (name: string) (instructions: string) (temperature: float32) =
     let chatOptions =
@@ -358,7 +368,9 @@ let agent (client: IChatClient) (name: string) (instructions: string) (temperatu
 
     { Name = name
       Inner = client.AsAIAgent(ChatClientAgentOptions(Name = name, ChatOptions = chatOptions))
-      Temperature = temperature }
+      Temperature = temperature
+      MaxTokens = maxJsonTokens
+      AsksAgain = true }
 
 let private usage (details: UsageDetails | null) =
     match details with
@@ -374,10 +386,6 @@ let private totalUsage (calls: (UsageDetails | null) list) =
 
     let each = calls |> List.map usage
     add (each |> List.map fst), add (each |> List.map snd)
-
-/// Output cap for structured replies. The largest real Resolver reply in the baselines was about 1,100 tokens;
-/// a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
-let maxJsonTokens = 3000
 
 /// The schema exactly as Schema.fs wrote it. Set through ChatOptions.ResponseFormat, Microsoft.Extensions.AI
 /// rewrites it for OpenAI's strict mode and turns `maxItems` into a description, so LM Studio's grammar never saw
@@ -461,7 +469,8 @@ let salvageLoop (text: string) : string option =
         None
 
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
-/// A reply that does not parse, or has a list at the cap (in practice a repetition loop either way), is resampled once.
+/// A reply that does not parse, or has a list at the cap (in practice a repetition loop either way), is resampled once,
+/// unless the agent does not ask again (`AsksAgain`: its caller has something to write instead, #292).
 /// If the second reply fails too, a loop in either reply is kept without its repeats when that is enough
 /// (`salvageLoop`, #187: both samples looped on the same page in three saved dev runs, failing the turn).
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
@@ -472,7 +481,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                 Temperature = Nullable chatAgent.Temperature,
                 Reasoning = noThinking (),
                 RawRepresentationFactory = Func<IChatClient, obj>(fun _ -> responseFormat schemaName schemaJson),
-                MaxOutputTokens = Nullable maxJsonTokens
+                MaxOutputTokens = Nullable chatAgent.MaxTokens
             )
 
         let stopwatch = Stopwatch.StartNew()
@@ -509,7 +518,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
         let! first = once ()
 
         let firstResult, firstText, firstUsage, firstRetried = first
-        let resampled = Result.isError firstResult
+        let resampled = chatAgent.AsksAgain && Result.isError firstResult
 
         let! secondResult, secondText, usageDetails, secondRetried =
             if resampled then once () else Task.FromResult first

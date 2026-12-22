@@ -540,14 +540,24 @@ let turn
                 emit
                 ct
 
-        let resolution, resolved, rejected, repaired =
+        let answered, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
         let after = Evolve.fold resolved closing
+
+        // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
+        // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
+        let died = Deaths.between before after
+
+        let resolution =
+            { answered with
+                Beat = Deaths.toldAfter died answered.Beat
+                Summary = Deaths.toldAfter died answered.Summary }
+
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")

@@ -180,7 +180,8 @@ let tests =
                           { Ask =
                               { Person = tamId
                                 Favour = favour
-                                Open = true }
+                                Open = true
+                                Named = true }
                             Yes = yes })
 
               let thing = Asked.Favour.Thing knife.Id
@@ -188,6 +189,17 @@ let tests =
               Expect.stringContains (note thing true) "Old Tam agrees to let the party have the Fishing Knife" "yes"
               Expect.stringContains (note Asked.Favour.Deed true) "agrees to do what the party asks" "a deed"
               Expect.stringContains (note Asked.Favour.Reward false) "refuses to offer a reward" "a reward"
+
+              for yes in [ true; false ] do
+                  let unnamed: Asked.Answer =
+                      { Ask =
+                          { Person = tamId
+                            Favour = thing
+                            Open = true
+                            Named = false }
+                        Yes = yes }
+
+                  Expect.equal (AskedPrompts.resolverNote world (Some unnamed)) "" "never named: the request as before"
           } ]
 
 // ---------- Whole turns, with every model call a stand-in ----------
@@ -243,8 +255,9 @@ let private resolution ops : Resolution =
 
 let private giveKnife = TransferItem(knife.Id, Destination(Id.character world.Party.Head))
 
-/// "May I have the knife?" played as a turn: the reader's reply, the person's word, and the Resolver's answers.
-let private turn
+/// `input` played as a turn: the reader's reply, the person's word, and the Resolver's answers.
+let private turnSaying
+    (input: string)
     (reader: unit -> string)
     (word: string)
     (answers: Op list list)
@@ -264,11 +277,12 @@ let private turn
                 Resolver = agent "resolver" resolver
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
-        let! page =
-            Pipeline.turn engine PipelineTests.header pages "May I have the knife?" ignore CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
 
         return page, resolver.Requests, odds.Asked
     }
+
+let private turn = turnSaying "May I have the knife?"
 
 let private asksKnife () = Json.serialize (reading Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id))
 
@@ -305,6 +319,32 @@ let turns =
 
               Expect.isTrue page.Repaired "repaired"
               Expect.equal (holder page) (HeldBy tamId) "still his"
+          }
+
+          testTask "a thing never named (#295): the Resolver is not told, and Core still holds the page to a no" {
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  turnSaying "Could you spare some twine?" asksKnife "NO" [ [ giveKnife ]; [] ]
+
+              let page = Expect.wantOk page "played"
+
+              Expect.isFalse
+                  (requests |> List.exists _.Contains("THE PERSON ASKED HAS ANSWERED"))
+                  "nothing about a knife nobody asked for"
+
+              Expect.equal page.Timings["personno"] 1.0 "he was asked"
+              Expect.equal (holder page) (HeldBy tamId) "still his"
+          }
+
+          testTask "a debt (#295): nobody is asked, and the Resolver's request has no note" {
+              let owes = Json.serialize (reading Asked.Way.Asked Asked.Want.Reward AskedPrompts.noThing)
+
+              let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
+                  turnSaying "We'd be glad of what you owe us." (fun () -> owes) "YES" [ [] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal page.Timings["personasked"] 0.0 "not asked"
+              Expect.isFalse (asked |> List.exists _.Contains("Do you agree?")) "no question"
+              Expect.isFalse (requests.Head.Contains "THE PERSON ASKED HAS ANSWERED") "no note"
           }
 
           testTask "a reader that throws leaves the turn as it was before #263" {

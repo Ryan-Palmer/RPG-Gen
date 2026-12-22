@@ -787,5 +787,76 @@ let private editTests =
               let act1 = (StoryArc.tryAct 1 (arcOf final)).Value
               act1.Ended.IsNone || (beat "a1" final).Reached = act1.Ended ]
 
+let private keyTests =
+    testList
+        "keys in the words (#288)"
+        [ test "a key becomes its name, and goes where the name is already there" {
+              let arc, _ = drafted ()
+              let tam = arc.Cast |> List.find (fun entry -> entry.Name = "Old Tam")
+              let key = StoryArc.castKey tam.Key
+              let place = arc.Cast.Head
+              let placeKey = StoryArc.castKey place.Key
+              let plain = StoryArc.unkey world arc.Cast
+              Expect.equal (plain $"[{key}] is found on the quay.") "Old Tam is found on the quay." "the key"
+              Expect.equal (plain $"Old Tam [{key}] is found.") "Old Tam is found." "beside its name"
+              Expect.equal (plain $"[{key}] (Old Tam) is found.") "Old Tam is found." "with its name after"
+              Expect.equal (plain $"[{key}]'s coat floats past.") "Old Tam's coat floats past." "owned"
+
+              Expect.equal
+                  (plain $"A fight breaks out near [{placeKey}].")
+                  $"A fight breaks out near {place.Name}."
+                  "a place"
+
+              Expect.equal
+                  (plain "[a1] act 1 [turning point]: The bell is found.")
+                  "The bell is found."
+                  "a beat's label"
+
+              Expect.equal (plain "A light moves on [the-black-stair].") "A light moves on the black stair." "a slug"
+              Expect.equal (plain "It holds the [the-salt-ledger].") "It holds the salt ledger." "one article"
+              Expect.equal (plain "A man [Elias] runs.") "A man Elias runs." "a bracketed name"
+              Expect.equal (plain "The seal of [k99] is here.") "The seal of [k99] is here." "an unknown key stays"
+              Expect.equal (plain "Tam says 'run' and goes.") "Tam says 'run' and goes." "nothing else is touched"
+          }
+
+          test "an article before a name that has one is not doubled, and a world id is named" {
+              let arc, _ = drafted ()
+
+              let cast =
+                  [ { arc.Cast.Head with
+                        Key = CastKey "k3"
+                        Name = "The Fish Market" } ]
+
+              Expect.equal (StoryArc.unkey world cast "Men wait in the [k3].") "Men wait in The Fish Market." "article"
+
+              Expect.equal
+                  (StoryArc.unkey world [] $"Smoke over [{Id.location here}].")
+                  $"Smoke over {world.Locations[here].Name}."
+                  "a world id"
+          }
+
+          test "a reworded beat is kept with names, not keys" {
+              let start = arcWorld ()
+              let tam = keyOf "Old Tam" start |> StoryArc.castKey
+
+              let revision: ArcDraft.Revision =
+                  { Rewords =
+                      [ { Beat = "a1"
+                          What = $"[{tam}] waits by the boats." } ]
+                    Routes = []
+                    Recasts = []
+                    Replacements = []
+                    Owners = []
+                    Moves = []
+                    Turns = []
+                    Beats = []
+                    Throughline = [] }
+
+              Expect.equal
+                  (StoryArc.editsOf start 7 revision)
+                  [ RewordBeat(BeatKey "a1", "Old Tam waits by the boats.") ]
+                  "named"
+          } ]
+
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests ]
+let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]

@@ -37,7 +37,8 @@ let private offered actions = Asked.offered beach actions |> List.map _.Id
 let private ask favour isOpen : Asked.Ask =
     { Person = tamId
       Favour = favour
-      Open = isOpen }
+      Open = isOpen
+      Named = true }
 
 let private said favour yes : Asked.Answer = { Ask = ask favour true; Yes = yes }
 
@@ -87,7 +88,7 @@ let tests =
           }
 
           test "a reading asks only about a thing they hold, a deed or a reward" {
-              let reading way want thing = Asked.ofReading beach tamId way want thing
+              let reading way want thing = Asked.ofReading beach [] "May I have the lantern?" tamId way want thing
               let asked = Asked.Way.Asked
 
               Expect.equal
@@ -101,6 +102,85 @@ let tests =
               Expect.isNone (reading asked Asked.Want.Nothing None) "talk"
               Expect.isNone (reading Asked.Way.Neither Asked.Want.Deed None) "not an ask"
               Expect.equal (reading Asked.Way.Told Asked.Want.Deed None) (Some(ask Asked.Favour.Deed false)) "told"
+          }
+
+          test "someone who still owes the party is not asked for another reward (#295)" {
+              let debt item : Promise =
+                  { Id = PromiseId "old-tam-1"
+                    From = tamId
+                    Cp = if Option.isSome item then 0 else 2000
+                    Item = item
+                    For = "carrying his nets"
+                    Made = beach.Clock
+                    Open = true }
+
+              let reading owed want thing =
+                  Asked.ofReading
+                      beach
+                      owed
+                      "We'd be glad of that purse, and the lantern."
+                      tamId
+                      Asked.Way.Asked
+                      want
+                      thing
+
+              Expect.isSome (reading [] Asked.Want.Reward None) "he owes nothing: a new reward"
+              Expect.isNone (reading [ debt None ] Asked.Want.Reward None) "the debt itself"
+              Expect.isNone (reading [ debt (Some lantern) ] Asked.Want.Thing (Some lantern)) "the thing he promised"
+
+              Expect.isSome
+                  (reading [ debt None ] Asked.Want.Thing (Some lantern))
+                  "another thing of his is his to give"
+
+              Expect.isSome (reading [ debt None ] Asked.Want.Deed None) "so is a deed"
+
+              Expect.isSome (reading [ { debt None with From = miraId } ] Asked.Want.Reward None) "someone else's debt"
+          }
+
+          test "a thing the words never name is asked about, and marked so (#295)" {
+              let named input =
+                  Asked.ofReading beach [] input tamId Asked.Way.Asked Asked.Want.Thing (Some lantern)
+                  |> Option.map _.Named
+
+              Expect.equal (named "Could Mira borrow your LANTERN?") (Some true) "any case"
+              Expect.equal (named "Have you any lanterns to spare?") (Some true) "plural"
+              Expect.equal (named "Can you spare a candle, Tam?") (Some false) "only the nearest thing"
+          }
+
+          test "an offer to sell is no request for a reward (#294)" {
+              let pelt =
+                  CreateItem
+                      { Name = "Wolf Pelt"
+                        Description = "a pelt"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 200
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let world, _ =
+                  apply
+                      beach
+                      [ pelt
+                        CreateItem
+                            { Name = "Mira's Old Dagger"
+                              Description = "a dagger"
+                              Category = ItemCategory.Weapon
+                              SrdKey = Some "dagger"
+                              ValueCp = None
+                              Destination = Destination "mira"
+                              Quantity = 1 } ]
+
+              let reward input = Asked.ofReading world [] input tamId Asked.Way.Asked Asked.Want.Reward None
+
+              Expect.isNone (reward "Mira offers Old Tam her dagger for a gold piece.") "her own dagger"
+
+              Expect.isSome
+                  (reward "Mira asks what he would pay to have the wolf gone.")
+                  "a job; her name names no thing"
+
+              Expect.isNone (reward "Mira shows him the pelt and asks what he'd give for it.") "the pelt"
+              Expect.isSome (reward "What would you give for a basket of feverfew?") "a thing nobody holds yet"
           }
 
           test "an answer needs 0.8 in both orders, and a told yes binds nothing" {
@@ -249,6 +329,13 @@ let tests =
               Expect.isTrue (Asked.carried hidden tamId |> List.exists (fun item -> item.Id = lantern)) "he knows"
 
               Expect.isNone
-                  (Asked.ofReading hidden tamId Asked.Way.Asked Asked.Want.Thing (Some lantern))
+                  (Asked.ofReading
+                      hidden
+                      []
+                      "May I have the lantern?"
+                      tamId
+                      Asked.Way.Asked
+                      Asked.Want.Thing
+                      (Some lantern))
                   "a reading of it asks nothing"
           } ]
