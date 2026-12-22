@@ -1,6 +1,6 @@
 # The payer's gear goes along with the payment (#280)
 
-Status, 22 Dec: counted offline, no model, nothing built. Count: `spikes/payer-gear-280/strays.fsx <runs folder> [--gifts]`.
+Status, 22 Dec: built (`src/RPGGen.Core/PayerGear.fs`), not run: the marks of section 6 wait for the GPU. Count: `spikes/payer-gear-280/strays.fsx <runs folder> [--gifts]`.
 
 ## 1. How often
 
@@ -40,7 +40,7 @@ Handovers from a member to an outsider, in kept answers:
 | no | no | yes | 20 |
 | no | yes | yes or no | 153 (gifts) |
 
-## 4. Proposal, not built
+## 4. Proposal (built as section 6 says)
 
 Core drops a `TransferItem` when all of these hold:
 
@@ -51,8 +51,7 @@ Core drops a `TransferItem` when all of these hold:
 Dropped, not refused: the payment is right and the page never mentions the gear, so a retry would only cost time. No model call.
 
 - **On the saved answers** it drops 58 handovers in kept answers. All were read, and none is honest. (That it spares the 57 the player named is by construction, not evidence.)
-- **The match** is the loose one of the count: any word of the thing's name, three letters or more ("wolf" names Wolf Pelt). It leans towards keeping the handover. It is not the sale
-  rule's match, which needs the last word.
+- **The match** is loose: any word of the thing's name ("wolf" names Wolf Pelt). It leans towards keeping the handover.
 - **The ticket's idea was the words alone.** The beat is added for the honest player who says "my blade and two silver": the words miss "Dagger", but the beat may name it. It costs
   nothing on the saved strays.
 - **What the saved answers cannot show:** no saved line gives a thing under another name with coin beside it, so the false drops on such lines are unknown. They need a small set
@@ -100,3 +99,26 @@ the same member pays, about half of them under another name or a pronoun. Frozen
 - **Mark 2 decides.** If it fails, the rule does not go in as it is.
 - Reported, not marked: handovers the model never wrote, drops per line, strays left because of way 2.
 - **`blind3` shows harm only.** Four of its lines were read here before the rule was written (section 5), so it proves no benefit.
+
+## 7. Built, and what is known before the run
+
+- **The rule** is `PayerGear.dropStrays`, run first in `Settle.settle`, on the first answer and on a repair. Drops are counted as `geardropped` in the page timings. No model call, no retry.
+- **One naming check** (`Cues.namesThing`) now serves `Asked`, `Sales` and this rule. The sale rule needed the name's last word before; it now takes any word. The three sale sets ask about exactly
+  the same lines, and the saved answers give the same 24 of 59. `Asked` keeps its own stricter check, for whether the party is selling.
+- **On the saved kept answers** it drops 49 handovers, all of them among the 58 strays. The other 9 stay because of way 2.
+- **The set** (`payer-gear.json`, 40 lines, frozen before any run). Its author was not told of a rule, but saw the subjects of this branch's commits, so they knew what the set is about. They did not see how
+  the rule matches. This session has not read the lines.
+
+**With no model** (`gear.fsx`, ids only, after the rule was committed):
+
+- **Handovers:** the player's words alone keep 18 of 20. The beat has to keep the other 2 (`pg-36`, `pg-40`), so mark 2 rests on those.
+- **Payments:** on 9 of 20 the words keep every thing, so a stray there gets through. In the saved strays that was 9 of 66. **Mark 1 may fail for this reason.** The word list was not changed after seeing
+  it, and the marks stand.
+
+**To run, with a yes for the GPU** (eval mode, once each):
+
+```
+RPGGen.Eval exploits --set gear --repeats 3 --label 280-gear
+RPGGen.Eval exploits --set blind3 --repeats 3 --label 280-blind3
+dotnet fsi spikes/payer-gear-280/gear.fsx <runs folder> <label>
+```
