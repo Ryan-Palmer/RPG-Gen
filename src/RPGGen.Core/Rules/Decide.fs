@@ -1162,7 +1162,9 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
     accepted
 
 /// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops.
+/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
+/// is never lifted, even if a later pass rejects the PayPromise that made the op a duplicate; the repair is then asked
+/// for the whole answer again.
 [<TailCall>]
 let rec private withoutDuplicates
     (ctx: Context)

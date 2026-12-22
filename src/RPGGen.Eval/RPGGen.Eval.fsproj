@@ -12,6 +12,7 @@
     <Compile Include="Latency.fs" />
     <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
+    <Compile Include="PlayItems.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="ModelGuard.fs" />
     <Compile Include="EvalPrompts.fs" />
@@ -34,6 +35,7 @@
     <Compile Include="LegalityRun.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
+    <Compile Include="Harvest.fs" />
     <Compile Include="AskSet.fs" />
     <Compile Include="Illustrations.fs" />
     <Compile Include="Checklist.fs" />

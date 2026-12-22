@@ -44,9 +44,11 @@ let setName (set: string option) =
     | Some "view" -> Ok "interpreter-view"
     | Some "view-blind" -> Ok "interpreter-view-blind"
     | Some "hostile" -> Ok "interpreter-hostile"
+    | Some "play" -> Ok "interpreter-play"
+    | Some "play-confirm" -> Ok "interpreter-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind or hostile, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -55,6 +57,23 @@ let load (path: string) =
           { Fixture = entry.GetProperty("fixture").GetString() |> string
             Input = entry.GetProperty("input").GetString() |> string
             Label = entry.GetProperty("label").GetString() |> string } ]
+
+/// The labelled items from play (#229) of a `play` set; an item with no label yet is not in it. None for other sets.
+let playItems (directory: string) (set: string) =
+    let half =
+        match set with
+        | "interpreter-play" -> Some "tune"
+        | "interpreter-play-confirm" -> Some "confirm"
+        | _ -> None
+
+    half
+    |> Option.map (fun half ->
+        [ for item in PlayItems.items directory half do
+              if item.label <> "" then
+                  yield
+                      { Fixture = item.fixture
+                        Input = item.input
+                        Label = item.label } ])
 
 let labelClass (label: string) = label.Split(':')[0]
 
