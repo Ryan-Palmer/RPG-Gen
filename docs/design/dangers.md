@@ -230,3 +230,9 @@ not block (coordinator). Part C follows.**
 - **Hurt on the answer page** is a one-off by the rule (foe-36, seed 1, and head on the same page), so no fix is proposed.
 - **The danger's note is never copied:** 0 of the 100 pages written with one (`partb.fsx`). `NoteEchoes` does not look at that note.
 - **No death came in a fight that code started.**
+
+## 12. Part C: cut short, not judged (22 Dec)
+
+`20261222-190328-286-c-head` and `20261222-190338-286-c-new` both stopped at 19:49, in story 15 of 24, as the GPU was put on hold for the night. Neither has a scorecard.
+No mark is read from them. In the 14 whole stories of each arm there was no fight, and no foe was ever set as a danger, so they say little about dangers either way. Part C has to be
+played again in full.
