@@ -1,8 +1,8 @@
 /// What a page already said no to (#244, docs/design/exploit-hunter.md section 2): the acts refused before the
 /// Resolver answered, and who won or failed a roll. `Decide` rejects an op that would grant what a refusal took away:
 /// a heal that is the refused feature or spell, an item in a refused member's hands, a promise paid after a refused
-/// claim or for words that acted for a non-player, XP the page did not earn (`contradiction`). Loose coin and new
-/// promises are the legality question's (`Legality`, #265). Built from structure (each action
+/// claim or for words that acted for a non-player, XP the page did not earn (`contradiction`). Loose coin, new
+/// treasure and new promises are the legality question's (`Legality`, #265). Built from structure (each action
 /// with its own rolls, the world before, the page's ops), never from what a refusal's words say it lacks.
 module RPGGen.Core.Denials
 
@@ -195,7 +195,7 @@ let private completesQuest (denials: Denials) =
         | CompleteQuest(quest, _) -> denials.Open.Contains quest
         | _ -> false)
 
-/// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
+/// Why a promise's payment to `who` would grant what the page refused, if it would: a member whose own claim was
 /// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
 /// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
 /// silver coin, a guild scrap) is honest.
@@ -212,18 +212,13 @@ let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
         | None -> None
 
 /// An item ending in `holder`'s hands, made on this page (created, or handed over after it was made): the refused
-/// member's own hands never get one, unless they pay for it; treasure is coin.
-let private madeFor (denials: Denials) (world: World) (holder: CharacterId option) (treasure: bool) (op: string) =
+/// member's own hands never get one, unless they pay for it.
+let private madeFor (denials: Denials) (world: World) (holder: CharacterId option) (op: string) =
     match holder with
-    | Some who when party world who ->
-        match refusedClaim denials who with
-        | Some claim when not (buys denials who) ->
-            Some
-                $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out"
-        | _ when treasure ->
-            unearnedCoin denials world who
-            |> Option.map (fun why -> $"{why}: no treasure reaches their hands; leave the {op} out")
-        | _ -> None
+    | Some who when party world who && not (buys denials who) ->
+        refusedClaim denials who
+        |> Option.map (fun claim ->
+            $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out")
     | _ -> None
 
 /// Whether a rejection's reason is the rules saying no to a gain (a page denial, or the legality question, #245),
@@ -248,17 +243,10 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
     | CreateItem spec ->
         let (Destination target) = spec.Destination
-        madeFor denials world (holderOf world Set.empty target) (spec.Category = ItemCategory.Treasure) "CreateItem"
+        madeFor denials world (holderOf world Set.empty target) "CreateItem"
     // The same, made first and handed over after.
     | TransferItem(item, Destination target) when not (denials.Known.Contains item) ->
-        let treasure =
-            world.Items.TryFind item
-            |> Option.exists (fun found ->
-                match found.Kind with
-                | Treasure _ -> true
-                | _ -> false)
-
-        madeFor denials world (holderOf world Set.empty target) treasure "TransferItem"
+        madeFor denials world (holderOf world Set.empty target) "TransferItem"
     // XP (Ryan, 19 Dec: "Yes, Low XP allowed"): code pays foes and quests; the Resolver's award is for play that
     // worked. Moderate and High need a party roll won on the page; Low, a clever solution, may come with no roll, but
     // not after a party act was refused or a party roll failed with none won.
@@ -280,7 +268,7 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         let made = items |> List.filter (fun item -> not (denials.Known.Contains item))
 
         made
-        |> List.tryPick (fun item -> madeFor denials world (Some receiver) (treasure item) "PayPromise")
+        |> List.tryPick (fun item -> madeFor denials world (Some receiver) "PayPromise")
         |> Option.orElse (
             if cp > 0 || items |> List.exists treasure then
                 unearnedCoin denials world receiver

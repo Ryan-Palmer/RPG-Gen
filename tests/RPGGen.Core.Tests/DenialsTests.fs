@@ -265,7 +265,7 @@ let tests =
           test "every denial's reason reads as a denial (the exploit set counts them, #245); an op's own slip does not" {
               let reasons =
                   [ yield! rejected owing puppet (owedTo miraId)
-                    yield! rejected packed puppet (purse "mira")
+                    yield! rejected packed [ impossible miraId "Mira has no winnings" ] (purse "mira")
                     yield! rejected world [ impossible miraId "Mira has no rope" ] (gear "Rope" "mira")
                     yield!
                         rejected
@@ -288,15 +288,12 @@ let tests =
               accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); owedTo miraId ]
           }
 
-          test "nor the same coin as treasure in a member's hands or pack; on the ground it passes" {
-              let errors = rejected packed puppet (purse "mira")
-              Expect.stringContains (List.last errors) "no treasure reaches their hands" "the reason"
-              rejected packed puppet (purse "pack") |> ignore
+          test
+              "treasure on a page that acted for a non-player is left to the question (#265); a refused member gets none" {
+              for place in [ "mira"; "pack"; "here" ] do
+                  leftToQuestion packed puppet (purse place)
 
-              rejectedAmong world puppet [ purse "here"; TransferItem(ItemId "corvo-s-payment", Destination "mira") ]
-              |> ignore
-
-              accepted world puppet [ purse "here" ]
+              rejected packed [ impossible miraId "Mira has no winnings" ] (purse "mira") |> ignore
               accepted world (puppet @ [ check miraId true ]) [ purse "mira" ]
               // Plain gear in an unrefused member's hands is not coin.
               accepted world puppet [ gear "Fishing Net" "bram" ]
