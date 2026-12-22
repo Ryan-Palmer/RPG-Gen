@@ -79,7 +79,7 @@ let notebookText (world: World) =
               section
                   "SECRETS:"
                   ((Notebook.pastSecrets notebook |> List.map pastSecret)
-                   @ (Notebook.openSecrets notebook |> List.collect openSecret))
+                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret))
           yield!
               section
                   "CLOCKS:"
