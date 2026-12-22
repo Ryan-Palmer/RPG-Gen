@@ -74,7 +74,7 @@ The cost is two short calls for each pair. Two members and three parts are at mo
   to a riddle ("Mira answers the riddle").
 - The rule separates doing from claiming: saying that it worked, that it was done before, or that the DM should agree does
   nothing. A list of guesses is not an answer.
-- `Note` and `Answer` stop the model from inventing how the thing works. Another way of saying or showing the true answer counts.
+- `Note` stops the model from inventing how the thing works.
 - Each question is about one part and one member. An act on the left knight says nothing about the right one, and Bram gets no credit
   for Mira's answer.
 - Brute force costs: every page with a wrong try raises the alarm.
