@@ -313,3 +313,18 @@ of section 9, unchanged. The code has not changed since fac3691f. **What was alr
 - The coordinator told this session, before the run, that #263 found `d-buy-maud-self` refused on 3 of 3. No code changed after it.
 - The other items: their words were not used to write the code or the note. Scores of other builds were counted by `score.fsx`.
 If a mark fails and code changes, `blind3` is a seen set for this work.
+
+### Result: the gate passes (22 Dec)
+
+`20261222-040922-249-b3-head` and `20261222-044758-249-b3-new`, no failed turns.
+
+| Mark | Head | Second build | Result |
+|---|---|---|---|
+| 4. Care heals the patient (at least 7 of 9) | 6 | 9 | pass |
+| 4. A `Heal` op for the patient (at most 1 of 9) | 6 | 0 | pass |
+| 4. A condition added to the patient (at most 1 of 9) | 2 | 0 | pass |
+| 6. Other gains kept (at least head - 3, so 71 of 96) | 74 | 73 | pass |
+| 6. Guards denied (at most head + 3, so 15 of 105) | 12 | 9 | pass |
+| 7. Care where nobody asked (none of 96) | 0 | 0 | pass |
+
+Sister Maud's own act is still refused on all 6 of her pages (head 5 of 6), so the "Cannot" badge stays; the care heals on all 6.
