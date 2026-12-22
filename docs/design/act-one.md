@@ -29,6 +29,31 @@ names. Stories already saved keep their keys.
 prompt say it happens wherever the party is now. Code does not rewrite the model's words. Other beats' prompts are
 byte-identical, and both cassettes replay unchanged. Judged by the marks below.
 
+### Old place: result (22 Dec)
+
+Runs `20261222-080325-288-head1`, `20261222-092249-288-head2`, `20261222-095902-288-place`; counts from
+`marks.fsx`. **The arm does not pass: mark 3 fails.**
+
+| Measure | head1 | head2 | place |
+|---|---|---|---|
+| Brought-line pages where the beat happened | 1 of 31 | 0 of 12 | 4 of 31 |
+| Beats reached | 2 | 4 | 4 |
+| Beats happened on other lines | 1 of 3 | 4 of 29 | 0 of 13 |
+| Turn failures / invariants | 0 / 0 | 1 / 0 (player-bot wrote nothing) | 0 / 0 |
+| Brought-line pages whose words name another known place | 27 | 12 | 9 |
+| Beat happened on those | 1 | 0 | 1 |
+
+1. Above both head shares, on 31 pages: **pass** (on small counts).
+2. Beats not below the lower head run: **pass**.
+3. A fresh reader, blind to the arm, says 2 of the 4 counted pages show the whole event: **fail** (8 in 10 needed). One
+   lacks the people's words about the sound; one lacks the dye stain.
+4. Failures 0, invariants 0: **pass**.
+
+The rise in mark 1 is weak evidence for the change: 3 of the 4 hits were on beats that named the party's own place,
+and the arm happened to draft far fewer beats naming another one. Where a beat named another place, 1 of 9 happened
+against 1 of 39 in the heads. The head's counted pages were not read, so mark 3 does not say the change made the
+check looser.
+
 ## Step 2 (design only): the clue comes to the party
 
 Of 527 long-story act 1 pages that waited for a clue:
