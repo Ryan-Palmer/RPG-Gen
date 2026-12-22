@@ -90,7 +90,7 @@ match part with
         let yes arm = found |> List.filter (fun (_, _, _, own, _, _, answer) -> own = arm && answer = Some "YES") |> List.length
         printfn "%-9s %-8s %s   of %d" what question (arms |> List.map (fun arm -> $"{yes arm,6}") |> String.concat "") rows.Length
 
-    File.WriteAllLines(Path.Combine(folder, "judged.tsv"), judged |> List.map (fun (id, _, case, arm, what, question, answer) -> $"{id}\t{case}\t{arm}\t{what}\t{question}\t{Option.defaultValue "OPEN" answer}"))
+    File.WriteAllLines(Path.Combine(folder, "judged.tsv"), judged |> List.map (fun (id, _, case, arm, what, question, answer) -> String.concat "\t" [ id; case; arm; what; question; Option.defaultValue "OPEN" answer ]))
     let seconds = rows |> List.choose (fun row -> match row.TryGetProperty "Seconds" with | true, found when found.GetDouble() > 0.0 -> Some(found.GetDouble()) | _ -> None) |> List.sort
     if not seconds.IsEmpty then printfn "rewrite: median %.1f s, longest %.1f s; failed %d" seconds[seconds.Length / 2] (List.last seconds) (rows |> List.filter (fun row -> row.GetProperty("Failed").GetBoolean()) |> List.length)
 | other -> failwith $"unknown part '{other}'"
