@@ -286,6 +286,20 @@ let private plotTests =
 
               for part in draft.Parts do
                   Expect.isFalse (note.Contains part.Note) "never how it works"
+
+              // Another beat at the same place is the aim: what bars the way there is told all the same.
+              let shared =
+                  { storyArc with
+                      Beats =
+                          { storyArc.Beats.Head with
+                              Key = BeatKey "a0"
+                              SetPiece = None }
+                          :: storyArc.Beats }
+
+              let other = Evolve.ofPages [ page 0 (setupEvents @ [ ArcDrafted shared; BeatOpened(BeatKey "a0", 0) ]) ]
+
+              Expect.equal (StoryArc.aim other |> Option.map _.Key) (Some(BeatKey "a0")) "the other beat"
+              Expect.stringContains (ArcPrompts.noteLines other |> String.concat "\n") draft.Situation "told"
           } ]
 
 [<Tests>]

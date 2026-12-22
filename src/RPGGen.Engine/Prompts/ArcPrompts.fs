@@ -357,9 +357,12 @@ let noteLines (world: World) =
         if StoryArc.closing world then
             [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close, answering this question: {arc.Ending}" ]
         else
+            // The place may be on offer for another beat that needs it too, so the obstacle's own beat need not be the aim.
             let barred =
-                StoryArc.aim world
-                |> Option.filter StoryArc.shut
+                StoryArc.current arc
+                |> Option.map (fun act -> StoryArc.beatsOf act.Number arc)
+                |> Option.defaultValue []
+                |> List.tryFind (fun beat -> StoryArc.waiting beat && StoryArc.shut beat)
                 |> Option.bind (fun beat ->
                     match beat.SetPiece, StoryArc.obstaclePlace arc beat with
                     | Some piece, Some place ->
