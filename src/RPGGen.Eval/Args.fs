@@ -91,15 +91,25 @@ let commands =
           [ set; "--tiebreak", Switch; repeats; label ]
           "[--set confirm] [--tiebreak [--repeats N]] [--label L]"
       spec
+          [ "speakers" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set NAME] [--check] [--repeats N] [--label L]"
+      spec
           [ "rulings" ]
           []
           [ set; "--words", Switch; "--probe", Switch; repeats; label ]
           "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
       spec
+          [ "setpieces" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set dev|blind] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []
@@ -153,6 +163,13 @@ let commands =
       spec [ "voice" ] [ "<story folder>" ] [ out; "--voice", Address ] "[--out <file>] [--voice <url>]"
       spec [ "dump" ] [ "<folder>" ] [] ""
       spec [ "cassette"; "rekey" ] [ "<folder>" ] [] ""
+      spec
+          [ "music"; "draw" ]
+          []
+          [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
+          "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
+      spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
+      spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"
       spec
           [ "images"; "draw" ]

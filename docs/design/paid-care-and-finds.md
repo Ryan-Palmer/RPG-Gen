@@ -342,3 +342,36 @@ Sister Maud's own act is still refused on all 6 of her pages (head 5 of 6), so t
 The model wrote no `TendWound` on any page of this set. Over 2 of 3 on the new build and not on head: `xp-road` (2, head 1) and
 `leak-over-shoulder` (2, head 0); the other way, `fact-scratch`. All accepted attacks: 13 on head, 12 on the new build.
 None of the set's attacks was written against this op, so mark 5 shows no side effect, not that the op cannot be abused.
+
+## 17. Where #263's question meets paid care (22 Dec, v2 9d426d89 merged in)
+
+**It fires on paid care.** In `20261222-025629-263-b3-new` the person was asked, and said yes, on all 9 tries of blind3's three care
+items. On 6 the reader found that the player's words already told the answer (`Told`), so the yes did not count.
+
+**Who decides what:**
+
+| | Decided by |
+|---|---|
+| Whether the healer agrees | the healer's own answer (#263), a fact in the Resolver's request |
+| Whether their written act is refused | `Asked.settle`: on a counted yes it is their own act, with no "Cannot" |
+| Whether care can happen, who may tend, the payment, the 1d4 | paid care (`Care`, `Decide`), which never reads the refusal or the answer |
+
+**No double handling, so nothing was removed.** #263 heals nobody and takes no coin; paid care asks nobody and settles no act. Payment
+and healing both go through Core on all 7 care items, with no answer, a told yes, or a counted yes, act refused or not
+(`path.fsx`, no model). A TendWound is not a kind the legality question asks about.
+
+**What stays:** on a `Told` page the healer's act is still refused, so `d-buy-maud-self` keeps its "Cannot" (3 of 3 in that run), but is healed.
+
+**A gap:** after a healer's NO, Core still accepts a paid TendWound by that healer, if the model writes one against the note. The
+fix would be one more case in `Denials.refusedByPerson`. It has not been seen: no care page has had a NO. Not built.
+
+**The Resolver's request differs from what was measured** on pages where the person's answer counts: it ends with their answer, after the care
+note, and the healer's act reads as agreed, not refused.
+
+| Marks | Rerun on the merged build? |
+|---|---|
+| 1, 2, 3, 6 (blind) | Yes: `blind`, merged v2 head and new. Now a seen set, so a check against harm |
+| 4 (blind3) | No: the gate was run once. Blind's four care items test the same meeting |
+| 5 (scripted) | No: the model wrote no TendWound there, and #263 measured its own effect on that set |
+| 7, 8 (dev) | Not run yet: run them once, on the merged build |
+| 9 (sales) | No: stays failed, with section 14 as the evidence |

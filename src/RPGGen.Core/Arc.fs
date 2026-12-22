@@ -246,6 +246,10 @@ module StoryArc =
     /// The party stands in a place judged safe.
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
 
+    /// Nothing in the main arc presses the party now: they stand in a safe place (§7), or a side quest is in play
+    /// (§15.4).
+    let waits (world: World) = isSafe world || (World.sideRunning world).IsSome
+
     /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
     let secretOf (notebook: DmNotebook) (beat: Beat) =
         notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = beat.Lead)
@@ -386,14 +390,15 @@ module StoryArc =
             | _ -> None)
         |> List.fold max 0
 
-    /// The next free cast keys after the arc's ("k1", "k2", ...), never reused.
-    let private castKeys (taken: CastEntry list) =
-        let next = 1 + highest "k" (taken |> List.map (_.Key >> castKey))
-        Seq.initInfinite (fun index -> CastKey $"k{next + index}")
+    /// The next free cast keys after `taken` ("k1", "k2", ...; `prefix` "s1k" for a side quest's), never reused.
+    let private castKeys (prefix: string) (taken: CastEntry list) =
+        let next = 1 + highest prefix (taken |> List.map (_.Key >> castKey))
+        Seq.initInfinite (fun index -> CastKey $"{prefix}{next + index}")
 
-    /// New cast entries from drafts: tidy, named, not a party member, not twice, not already in `known` (a name
+    /// New cast entries from drafts: tidy, named, a party member dropped, not twice, not already in `known` (a name
     /// already there is the same entry). Each problem is a line.
-    let private castOf
+    let castOf
+        (prefix: string)
         (world: World)
         (page: int)
         (known: CastEntry list)
@@ -406,13 +411,15 @@ module StoryArc =
             if name = "" then
                 entries, problems @ [ "a cast entry has no name" ]
             elif partyMember world name then
-                entries, problems @ [ $"{name} is a party member, and party members are never cast" ]
+                // Dropped, not refused: the retry often cast them again, and a sequel lost its whole arc for it (#223). A need
+                // or front that names them is then nobody's, and the party is always there.
+                entries, problems
             elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
                 entries, problems
             elif tidy draft.Role = "" then
                 entries, problems @ [ $"{name} has no role" ]
             else
-                let key = Seq.head (castKeys (known @ entries))
+                let key = Seq.head (castKeys prefix (known @ entries))
 
                 let entry =
                     { Key = key
@@ -431,7 +438,7 @@ module StoryArc =
 
         drafts |> List.fold folder ([], [])
 
-    let private keyOfName (cast: CastEntry list) (name: string) =
+    let keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
 
     /// Cast names into keys, each once. A name not in the cast is dropped (step 1 spike, 17 Dec: 3 of 9 spines named
@@ -439,13 +446,13 @@ module StoryArc =
     let private needsOf (cast: CastEntry list) (_what: string) (names: string list) : CastKey list * string list =
         names |> List.choose (keyOfName cast) |> List.distinct, []
 
-    let private lineProblems (what: string) (limit: int) (text: string) =
+    let lineProblems (what: string) (limit: int) (text: string) =
         match tidy text with
         | "" -> [ $"{what} is empty" ]
         | line when line.Length > limit -> [ $"{what} is longer than {limit} characters" ]
         | _ -> []
 
-    let private beatLength (what: string) (text: string) =
+    let beatLength (what: string) (text: string) =
         if text.Trim().Length > maxWhat then
             [ $"{what} is longer than {maxWhat} characters: write one page-sized event" ]
         else
@@ -468,7 +475,7 @@ module StoryArc =
                   MayJoin = false })
             |> Option.toList
 
-        let drafted, castProblems = castOf world page startEntry spine.Cast
+        let drafted, castProblems = castOf "k" world page startEntry spine.Cast
         let cast = startEntry @ drafted
 
         let acts, actProblems =
@@ -524,7 +531,11 @@ module StoryArc =
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question
                     @ lineProblems $"act {number}'s front name" maxLine front.Name
-                    @ lineProblems $"act {number}'s front's wants" maxLine front.Wants
+                    // May be empty (#223): only its owner's agenda uses it, and leaves an empty one out.
+                    @ (if tidy front.Wants = "" then
+                           []
+                       else
+                           lineProblems $"act {number}'s front's wants" maxLine front.Wants)
                     @ (if steps.Length < minSteps then
                            [ $"act {number}'s front has {steps.Length} steps; it needs {minSteps} to {maxSteps}" ]
                        else
@@ -587,7 +598,7 @@ module StoryArc =
         (arc: Arc)
         (detail: ArcDraft.Detail)
         : Result<Beat list * CastEntry list, string list> =
-        let added, castProblems = castOf world page arc.Cast detail.Cast
+        let added, castProblems = castOf "k" world page arc.Cast detail.Cast
         let cast = arc.Cast @ added
         let drafts = detail.Beats |> List.truncate nodes
 
@@ -765,32 +776,40 @@ module StoryArc =
             | ItemCreated item -> Some(item.Name, Item item.Id)
             | _ -> None)
 
-    /// The cast bound by page `page`'s events (§6): an unbound entry whose name has the same words as something the
-    /// page created, of its kind. A place of the arc's own carries the arc writer's choice of safe (`PlaceJudged`).
+    /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
+    /// they created, of its kind. A place of the writer's own carries its choice of safe (`PlaceJudged`). `bound` makes
+    /// the event.
+    let bindIn
+        (cast: CastEntry list)
+        (bound: CastKey * EntityRef -> Event)
+        (world: World)
+        (events: Event list)
+        : Event list =
+        created events
+        |> List.fold
+            (fun (matched: (CastEntry * EntityRef) list) (name, entity) ->
+                match
+                    cast
+                    |> List.tryFind (fun entry ->
+                        entry.Bound.IsNone
+                        && kindMatches entry.Kind entity
+                        && sameName entry.Name name
+                        && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
+                with
+                | Some entry -> matched @ [ entry, entity ]
+                | None -> matched)
+            []
+        |> List.collect (fun (entry, entity) ->
+            bound (entry.Key, entity)
+            :: (match entity with
+                | Location place when not (world.Judged.ContainsKey place) -> [ PlaceJudged(place, entry.Safe) ]
+                | _ -> []))
+
+    /// The arc's cast bound by page `page`'s events (`bindIn`).
     let bind (world: World) (page: int) (events: Event list) : Event list =
         match world.Arc with
         | None -> []
-        | Some arc ->
-            created events
-            |> List.fold
-                (fun (bound: (CastKey * EntityRef) list) (name, entity) ->
-                    match
-                        arc.Cast
-                        |> List.tryFind (fun entry ->
-                            entry.Bound.IsNone
-                            && kindMatches entry.Kind entity
-                            && sameName entry.Name name
-                            && not (bound |> List.exists (fun (key, _) -> key = entry.Key)))
-                    with
-                    | Some entry -> bound @ [ entry.Key, entity ]
-                    | None -> bound)
-                []
-            |> List.collect (fun (key, entity) ->
-                CastBound(key, entity, page)
-                :: (match entity, tryCast key arc with
-                    | Location place, Some entry when not (world.Judged.ContainsKey place) ->
-                        [ PlaceJudged(place, entry.Safe) ]
-                    | _ -> []))
+        | Some arc -> bindIn arc.Cast (fun (key, entity) -> CastBound(key, entity, page)) world events
 
     /// The places the safe-place question is asked about after a page (§7): the party's place and the places the page
     /// created, never judged before.
@@ -895,16 +914,28 @@ module StoryArc =
 
         arcEvent || arcClue
 
-    /// Turn pages outside safe places in a row, at the end of `pages`, with no arc progress (§8, drift). A page in a
-    /// safe place neither adds to the run nor breaks it; a round page does not count. 0 with no arc.
-    let drift (pages: Page list) =
-        let worlds = Pacing.worldsOf pages
+    /// The turn pages outside safe places, each with the world after it and whether it was played with a side quest in
+    /// play. That is read on the world before the page, so a side quest drafted or ended after a page never changes how
+    /// the page counts, and no count jumps.
+    let private pressing (pages: Page list) : (Page * World * bool) list =
+        pages
+        |> List.mapFold
+            (fun (before: World) page ->
+                let after = Evolve.fold before (Evolve.pageEvents page)
+                (page, after, (World.sideRunning before).IsSome), after)
+            Evolve.empty
+        |> fst
+        |> List.filter (fun (page, world, _) -> page.Number > 0 && page.Round.IsNone && not (isSafe world))
 
-        List.zip pages worlds
+    /// Turn pages outside safe places in a row, at the end of `pages`, with no arc progress (§8, drift). A page in a
+    /// safe place neither adds to the run nor breaks it; one of a side quest does not add, but a main beat that happened
+    /// on it breaks the run (#227); a round page does not count. 0 with no arc.
+    let drift (pages: Page list) =
+        pressing pages
         |> List.rev
-        |> List.filter (fun (page, world) ->
-            page.Number > 0 && page.Round.IsNone && world.Arc.IsSome && not (isSafe world))
-        |> List.takeWhile (fun (page, world) -> not (progressed world page))
+        |> List.filter (fun (_, world, _) -> world.Arc.IsSome)
+        |> List.takeWhile (fun (page, world, _) -> not (progressed world page))
+        |> List.filter (fun (_, _, side) -> not side)
         |> List.length
 
     /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
@@ -913,20 +944,19 @@ module StoryArc =
     let openWait = 4
 
     /// The aim beat, opened and not yet pushed, that has waited `openWait` turn pages outside safe places since it
-    /// opened without its line being due: it now comes to the party. Never on a safe page.
+    /// opened without its line being due: it now comes to the party. Never on a safe page or a side quest's.
     let comesHome (pages: Page list) : Beat option =
-        let worlds = Pacing.worldsOf pages
+        let now = Evolve.ofPages pages
 
-        match List.tryLast pages, List.tryLast worlds with
-        | Some last, Some now when last.Number > 0 && last.Round.IsNone && not (isSafe now) ->
+        match List.tryLast pages with
+        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
             match aim now with
             | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
                 | Some opened ->
                     let waited =
-                        List.zip pages worlds
-                        |> List.filter (fun (page, world) ->
-                            page.Number > opened && page.Round.IsNone && not (isSafe world))
+                        pressing pages
+                        |> List.filter (fun (page, _, side) -> page.Number > opened && not side)
                         |> List.length
 
                     if waited >= openWait then Some beat else None
@@ -965,6 +995,17 @@ module StoryArc =
                         elif share < 2.0 / 3.0 then Rising
                         else Close) }))
 
+    /// When the party first met each person or place: the first page after which they were together.
+    let met (pages: Page list) : (EntityRef * int) list =
+        List.zip pages (Pacing.worldsOf pages)
+        |> List.collect (fun (page, world) ->
+            [ yield!
+                  world.Characters.Values
+                  |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Location = world.PartyLocation)
+                  |> Seq.map (fun who -> Character who.Id, page.Number)
+              yield Location world.PartyLocation, page.Number ])
+        |> List.distinctBy fst
+
     /// The person or place to bring back (§7), on every `callbackEvery`th turn page: a bound cast entry, or someone or
     /// somewhere the party met at least `callbackMet` pages ago, alive, and not with the party in the last
     /// `callbackUnseen` pages. The first by when they were met. None on other pages.
@@ -988,17 +1029,6 @@ module StoryArc =
                 | Location id -> world.PartyLocation = id
                 | _ -> false
 
-            // When the party first met each person or place: the first page after which they were together.
-            let met =
-                List.zip pages worlds
-                |> List.collect (fun (page, world) ->
-                    [ yield!
-                          world.Characters.Values
-                          |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Location = world.PartyLocation)
-                          |> Seq.map (fun who -> Character who.Id, page.Number)
-                      yield Location world.PartyLocation, page.Number ])
-                |> List.distinctBy fst
-
             let castFirst =
                 match now.Arc with
                 | Some arc -> arc.Cast |> List.choose entityOf |> Set.ofList
@@ -1016,7 +1046,7 @@ module StoryArc =
                 | Location id -> World.tryLocation id now |> Option.map (fun place -> place.Name, place.Description)
                 | _ -> None
 
-            met
+            met pages
             |> List.filter (fun (entity, first) ->
                 number - first >= callbackMet
                 && alive entity
@@ -1336,7 +1366,7 @@ module StoryArc =
                 | Some entry -> entry.Key, None
                 | None ->
                     let entry =
-                        { Key = Seq.head (castKeys cast)
+                        { Key = Seq.head (castKeys "k" cast)
                           Kind = kind
                           Name = name
                           Role =
@@ -1517,10 +1547,10 @@ module StoryArc =
                     | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
                     | _ -> None)
 
-            // Never in a safe place (§7): lingering there is the player's choice.
+            // Never in a safe place (§7: lingering there is the player's choice), nor during a side quest (§15.4).
             let drifted =
                 match drift pages with
-                | pages when pages >= driftAfter && pages % driftAfter = 0 && not (isSafe world) -> Some(Drift pages)
+                | pages when pages >= driftAfter && pages % driftAfter = 0 && not (waits world) -> Some(Drift pages)
                 | _ -> None
 
             match lostBeat with

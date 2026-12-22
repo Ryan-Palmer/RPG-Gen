@@ -346,6 +346,56 @@ let tests =
               Expect.stringContains (Prompts.careNote scene) "Old Tam [old-tam]" "the note names him"
           }
 
+          test "a yes to a purchase whose payment was rejected is asked about like any gift (#263)" {
+              let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let comb = ItemId "silver-comb"
+
+              let selling =
+                  let made =
+                      CreateItem
+                          { Name = "Silver Comb"
+                            Description = "a comb"
+                            Category = ItemCategory.Gear
+                            SrdKey = None
+                            ValueCp = None
+                            Destination = Destination "old-tam"
+                            Quantity = 1 }
+
+                  let after, _, rejected = Decide.applyOps (context ()) (withTam false) [ made ]
+                  Expect.isEmpty rejected "Old Tam holds a comb"
+                  after
+
+              let context =
+                  { context () with
+                      Denials =
+                          Some
+                              { Denials.ofPage selling [] with
+                                  Answer =
+                                      Some
+                                          { Ask =
+                                              { Person = tam
+                                                Favour = Asked.Favour.Thing comb
+                                                Open = true }
+                                            Yes = true } } }
+
+              let handed = TransferItem(comb, Destination "mira")
+              let odds, asked = legalOdds 0.95
+              let paid, _, _, _ = judge odds selling context (answer [ ChangeGold(mira, -5); handed ])
+              Expect.isEmpty paid.Rejected "bought"
+              Expect.equal asked.Count 0 "he agreed, and was paid"
+
+              let free, repairContext, checks, _ =
+                  judge odds selling context (answer [ ChangeGold(mira, -10000000); handed ])
+
+              Expect.equal checks.Length 1 "coin she does not have: the hand-over is asked about"
+              Expect.equal free.Rejected.Length 2 "neither stands"
+
+              Expect.isTrue
+                  (repairContext.Denials |> Option.exists _.Answer.IsSome)
+                  "the repair is still held to his answer"
+          }
+
           test "a repair the rules accept more of is kept" {
               let first = attempt (context ()) world true (answer [ SetFact("!!!", "x") ])
               let repair = attempt (context ()) world true (answer [ SetFact("camp", "made") ])

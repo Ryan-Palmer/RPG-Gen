@@ -233,6 +233,25 @@ let private shooting =
         RegexOptions.IgnoreCase
     )
 
+/// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
+/// weapon" with a Longsword at his side. With an adjective ("her enchanted blade") it claims more, and is checked as any
+/// other object.
+let private heldAs (world: World) (actor: Character) (objectWords: string) =
+    let holds (choose: Item -> bool) =
+        World.itemsHeldBy actor.Id world |> List.exists (fun item -> live item && choose item)
+
+    match (bare objectWords).ToLowerInvariant() with
+    | "weapon"
+    | "weapons" -> holds _.Kind.IsWeapon
+    | "blade"
+    | "blades" ->
+        holds (fun item ->
+            match item.Kind with
+            | Weapon key -> Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.DamageType <> Bludgeoning)
+            | _ -> false)
+    | "gear" -> holds (fun _ -> true)
+    | _ -> false
+
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
 /// says whether the player marked it as the actor's own (`cued`, or something the action itself shows).
 let private checkCued
@@ -286,7 +305,7 @@ let private checkCued
 
         if wordsGiven.IsEmpty || not (isCued given) then
             None
-        elif wordsGiven |> Set.exists matches then
+        elif wordsGiven |> Set.exists matches || heldAs world actor given then
             None
         else
             match head with

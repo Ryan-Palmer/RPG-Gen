@@ -101,6 +101,8 @@ button { font: inherit; color: inherit; }
 .voice[data-state="live"] #voice-mute, .voice[data-state="saved"] #voice-mute { color: #fff0cc; }
 #voice-replay:disabled { opacity: 0.45; cursor: default; }
 .masthead-button svg { width: 1.15rem; height: 1.15rem; }
+/* Not usable until the page is ready (#268). */
+.masthead-button:disabled, .ribbon:disabled { cursor: progress; }
 .masthead-button:hover, .masthead-button[aria-expanded="true"] { background: rgba(194, 154, 69, 0.2); color: #fff0cc; }
 .masthead-button:focus-visible, .ribbon:focus-visible, .corner:focus-visible, button:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--gilt); outline-offset: 2px;
@@ -1061,12 +1063,13 @@ button { font: inherit; color: inherit; }
 .volume {
   --hide: #6b3322; --hide-dark: #3e1a10;
   --tooling: rgba(214, 176, 92, 0.85);
-  width: 100%; height: 100%;
+  width: 100%; flex: 1;
   display: flex; flex-direction: column; gap: 0.25em;
   padding: 0; border: 0; background: none;
   text-align: center; cursor: pointer;
   font: inherit; color: var(--ink);
 }
+.shelf > li { display: flex; flex-direction: column; }
 li:nth-child(3n + 2) > .volume { --hide: #2f4b5e; --hide-dark: #182a36; }
 li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 .tome {
@@ -1596,3 +1599,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-tree { margin: 0; padding-left: 1.1em; }
 dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
+
+/* Push-to-talk (#45): the Speak button under the seal. */
+.dictate { touch-action: none; user-select: none; }
+.dictate:disabled { opacity: 0.5; cursor: not-allowed; }
+.dictate[data-state="recording"] { border-color: var(--vermilion); color: var(--vermilion); background: rgba(178, 60, 42, 0.1); }

@@ -6,41 +6,13 @@ module RPGGen.Eval.RunsRoot
 
 open System
 open System.IO
-
-/// The main checkout of a worktree, from the text of its `.git` file ("gitdir: <main>/.git/worktrees/<name>").
-/// None for anything else (a main checkout has a `.git` folder, not a file).
-let mainCheckout (gitFile: string) =
-    gitFile.Split('\n')
-    |> Array.tryPick (fun line ->
-        let line = line.Trim()
-
-        if line.StartsWith("gitdir:", StringComparison.Ordinal) then
-            Some(line.Substring("gitdir:".Length).Trim())
-        else
-            None)
-    |> Option.bind (fun gitDir ->
-        let worktrees = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator gitDir) |> Option.ofObj
-
-        worktrees
-        |> Option.filter (fun folder -> Path.GetFileName folder = "worktrees")
-        |> Option.bind (Path.GetDirectoryName >> Option.ofObj)
-        |> Option.filter (fun folder -> Path.GetFileName folder = ".git")
-        |> Option.bind (Path.GetDirectoryName >> Option.ofObj))
+open RPGGen.Engine
 
 /// The folder runs are written to: `RPGGEN_RUNS`, else `evals/runs` of the main checkout, else of `repoRoot`.
 let folder (repoRoot: string) =
     match Environment.GetEnvironmentVariable "RPGGEN_RUNS" |> Option.ofObj with
     | Some path when path.Trim() <> "" -> path
-    | _ ->
-        let gitFile = Path.Combine(repoRoot, ".git")
-
-        let root =
-            if File.Exists gitFile then
-                mainCheckout (File.ReadAllText gitFile) |> Option.defaultValue repoRoot
-            else
-                repoRoot
-
-        Path.Combine(root, "evals", "runs")
+    | _ -> Path.Combine(RepoRoot.checkout repoRoot, "evals", "runs")
 
 /// The local `evals/runs` of `repoRoot`, where runs made before #202 may still be.
 let private local (repoRoot: string) = Path.Combine(repoRoot, "evals", "runs")

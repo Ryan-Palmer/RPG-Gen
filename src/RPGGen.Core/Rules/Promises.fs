@@ -35,7 +35,8 @@ let lapses (world: World) =
 /// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
 /// ups taken in answer order, or by a sale (a member hands goods to someone outside the party other
 /// than a paying promiser: goods handed to the promiser are the proof the reward is for, #257); an item a paying
-/// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
+/// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
+/// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). A won roll does not make a second payment legitimate. Gains from anyone else go to the
 /// legality question.
@@ -74,7 +75,7 @@ let duplicates (accepted: (int * Op * World) list) =
         "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
 
     // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
-    let _, uncovered =
+    let unspent, uncovered =
         accepted
         |> List.fold
             (fun (left, uncovered) (index, op, world) ->
@@ -94,7 +95,7 @@ let duplicates (accepted: (int * Op * World) list) =
             toMember world destination
             && promisers
                |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
-            && payouts = 0
+            && unspent = 0
         | CreateItem spec ->
             spec.Category = ItemCategory.Treasure
             && defaultArg spec.ValueCp 0 > 0

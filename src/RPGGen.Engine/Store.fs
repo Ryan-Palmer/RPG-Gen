@@ -822,12 +822,20 @@ let newStoryId (title: string) (now: DateTimeOffset) =
 /// The title a fork is given: the parent's, another telling.
 let forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
 
-/// Copy `relative` (a path inside the story folder, forward slashes) from one story to another, if it exists. A path
-/// that leaves the folder is never copied. Throws on a failed copy (callers wrap it in tryRead).
-let private copyFile (fromFolder: string) (toFolder: string) (relative: string) =
-    let inside (root: string) = Path.GetFullPath(Path.Combine(root, relative))
-    let source = inside fromFolder
-    let target = inside toFolder
+/// The title of a closed book's next one (#223): "Mill Ford, book 2", then "Mill Ford, book 3".
+let sequelTitle (earlier: StoryHeader) =
+    match earlier.Follows with
+    | Some link when earlier.Title.Contains $", book {link.Book}" ->
+        link.Book + 1, earlier.Title.Replace($", book {link.Book}", $", book {link.Book + 1}")
+    | link ->
+        let book = 1 + (link |> Option.map _.Book |> Option.defaultValue 1)
+        book, $"{earlier.Title}, book {book}"
+
+/// Copy `from` (a path inside its story folder, forward slashes) to `toward` in another, if it exists. A path that
+/// leaves its folder is never copied. Throws on a failed copy (callers wrap it in tryRead).
+let private copyAs (fromFolder: string) (toFolder: string) (from: string) (toward: string) =
+    let source = Path.GetFullPath(Path.Combine(fromFolder, from))
+    let target = Path.GetFullPath(Path.Combine(toFolder, toward))
 
     let within (root: string) (path: string) =
         path.StartsWith(Path.GetFullPath root + string Path.DirectorySeparatorChar, StringComparison.Ordinal)
@@ -838,9 +846,13 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
 
         File.Copy(source, target, true)
 
+/// Copy `relative` from one story to another, if it exists (copyAs).
+let private copyFile (fromFolder: string) (toFolder: string) (relative: string) =
+    copyAs fromFolder toFolder relative relative
+
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
 /// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
-/// lines of those pages, and the pictures, portraits and audio they use. The parent is only read. The new story's pages.jsonl is written last, in one
+/// lines of those pages, and the pictures, portraits, audio and voices they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
     result {
@@ -862,6 +874,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             @ (pictures |> List.map _.Image)
             @ (voices |> List.map _.Audio)
             @ List.ofSeq characters
+            @ List.ofSeq (Clips.allPaths kept)
             @ [ "cover.png" ]
             |> List.distinct
 
@@ -875,7 +888,8 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
               Created = now
               Parent = Some { Story = parentId; Page = page }
               Style = parent.Header.Style
-              Difficulty = parent.Header.Difficulty }
+              Difficulty = parent.Header.Difficulty
+              Follows = parent.Header.Follows }
 
         let! header = createUnique root makeHeader (newStoryId title now)
 
@@ -911,3 +925,39 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             discard root header.Id |> ignore
             return! Error "the story could not be forked"
     }
+
+/// Whether another book may follow the story (#223). The library asks this of every story, so only one whose log holds
+/// the book's closing (the plot step's line, or a page's own event) is loaded.
+let mayFollow root (id: string) =
+    [ notebookPath root id; pagesPath root id ]
+    |> List.exists (fun path ->
+        File.Exists path && tryReadText path |> Option.exists _.Contains($"\"{nameof BookClosed}\""))
+    && (load root id |> Result.exists (fun story -> Sequel.mayFollow story.World))
+
+/// Copy the people of a closed book into its sequel (#223): the portrait of each one's first look, the one the carried
+/// world describes, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
+/// left out: it is made when it is needed. A copy that fails costs only that file; it is told to `log`.
+let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
+    let made =
+        setup
+        |> List.choose (fun event ->
+            match event with
+            | CharacterCreated character -> Some character.Id
+            | _ -> None)
+        |> Set.ofList
+
+    for KeyValue(id, paths) in Portraits.paths earlier.Pages do
+        if made.Contains id then
+            let copied =
+                tryRead
+                    (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) (List.head paths))
+                    (Portraits.original id)
+
+            if copied.IsNone then
+                log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"
+
+    for clip in Clips.carried earlier.Pages setup do
+        let copied = tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) clip) clip
+
+        if copied.IsNone then
+            log $"story '{sequel.Id}': the voice {clip} could not be copied"

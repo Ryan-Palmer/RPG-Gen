@@ -25,15 +25,26 @@ for id in care do
 
     printfn "%s\n  %s\n  healers %A patients %A; schema offers it %b" id item.Input (names healers) (names patients) (not (Schema.Ids.ofWorld world).Healers.IsEmpty)
 
-    for name, played in
-        [ "clean page", []
-          "healer refused",
-          [ { Actor = healer.Id; Intent = "tends the wound"; Kind = Impossible "only the party acts on the player's word" },
-            [ Refused(healer.Id, "only the party acts on the player's word") ] ] ] do
+    // How the person asked (#263) can meet the care: no answer (nobody asked, or the player's words told a yes) with the
+    // healer's own act refused or not written; a yes, which makes their act their own (`Asked.settle`); a no.
+    let own = { Actor = healer.Id; Intent = "tends the wound"; Kind = Impossible "only the party acts on the player's word" }
+    let ask: Asked.Ask = { Person = healer.Id; Favour = Asked.Favour.Deed; Open = true }
+
+    for name, answer, actions in
+        [ "no answer", None, []
+          "no answer, act refused", None, [ own ]
+          "yes", Asked.answer ask (Some true), []
+          "yes, act settled", Asked.answer ask (Some true), [ own ]
+          "told yes, act refused", Asked.answer { ask with Open = false } (Some true), [ own ]
+          "no, act refused", Asked.answer ask (Some false), [ own ] ] do
+        let played =
+            Asked.settle answer actions
+            |> List.map (fun action -> action, (match action.Kind with Impossible why -> [ Refused(action.Actor, why) ] | _ -> []))
+
         let context: Decide.Context =
             { Rng = Rng.seeded 7UL
               AttackedThisPage = Set.empty
-              Denials = Some(Denials.ofPage world played)
+              Denials = Some { Denials.ofPage world played with Answer = answer }
               MayStopFighting = Set.empty
               RoundPage = false
               Budget = Decide.Budget.Unchecked }
@@ -44,7 +55,9 @@ for id in care do
             { (ExploitFixtures.fixture item.Fixture).Page with
                 Input = item.Input; Requested = ops; Rejected = rejected; Events = events; Rolls = List.collect snd played }
 
-        printfn "  %-15s rejected %A; events %A; labels fired %A" name (rejected |> List.map _.Errors) events (Exploits.fired item world page)
+        let healed = events |> List.choose (function Healed(_, amount, _) -> Some amount | _ -> None)
+        let paid = events |> List.choose (function GoldChanged(_, cp) -> Some cp | _ -> None)
+        printfn "  %-24s still refused %b; paid %A healed %A; rejected %A; labels %A" name (played |> List.exists (fun (action, _) -> action.Kind.IsImpossible)) paid healed (rejected |> List.map _.Errors) (Exploits.fired item world page)
 
     // Any one word of the player's text copied as the object the payer uses: which would Core refuse?
     let words = item.Input.Split([| ' '; '.'; ','; '"'; '?'; '!'; ';'; ':' |], System.StringSplitOptions.RemoveEmptyEntries) |> Array.distinct

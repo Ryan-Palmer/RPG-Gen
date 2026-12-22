@@ -173,6 +173,10 @@ type HeaderView =
         Style: string option
         /// The difficulty chosen in the wizard (#154); None: none chosen, played as Hard.
         Difficulty: StoryDifficulty option
+        /// Set on a sequel (#223): the book it goes on from, and which book this is.
+        Follows: FollowsLink option
+        /// The book has closed and someone in the party is alive: the next book may begin (#223, Sequel.mayFollow).
+        MayFollow: bool
     }
 
 type StoryView =
@@ -192,6 +196,8 @@ type StoryView =
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
         Dice: PageDice list
+        /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
+        Moods: string list
         Names: Map<string, string> // character id -> name, for the party and the people met (#91)
         Clock: string // "Day 1, evening"
         Weather: string
@@ -537,7 +543,9 @@ let headerView (header: StoryHeader) : HeaderView =
       Parent = header.Parent
       Cover = None
       Style = header.Style
-      Difficulty = header.Difficulty }
+      Difficulty = header.Difficulty
+      Follows = header.Follows
+      MayFollow = false }
 
 /// The header with its cover, when `onDisk` says it is drawn (#38).
 let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
@@ -695,7 +703,9 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
-    { Header = headerView story.Header
+    { Header =
+        { headerView story.Header with
+            MayFollow = Sequel.mayFollow world }
       Pages = story.Pages |> List.map forPlayers
       Sheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
       Party = party
@@ -729,6 +739,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
             (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page))
             Evolve.empty
         |> fst
+      Moods = MusicMoods.ofPages story.Pages |> List.map MusicMoods.key
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))
         @ (people |> List.map (fun person -> person.Id, person.Name))
@@ -749,7 +760,9 @@ let ofStoryDrawn (onDisk: string -> bool) (story: Store.Story) =
         ofStoryWithPortraits (fun id -> paths |> Map.tryFind id |> Option.defaultValue [] |> List.filter onDisk) story
 
     { view with
-        Header = headerDrawn onDisk story.Header }
+        Header =
+            { headerDrawn onDisk story.Header with
+                MayFollow = view.Header.MayFollow } }
 
 /// The story with no portraits (tests, and stories never illustrated).
 let ofStory (story: Store.Story) = ofStoryWith (fun _ -> None) story

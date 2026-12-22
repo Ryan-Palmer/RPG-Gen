@@ -352,6 +352,9 @@ type Page =
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
 type ParentLink = { Story: string; Page: int }
 
+/// The closed book a story goes on from (#223), and which book this one is (the first is 1, so 2 or more).
+type FollowsLink = { Story: string; Book: int }
+
 /// story.json; pages are appended to pages.jsonl.
 /// Log evolution: new fields are added as options (missing = None on load); anything else bumps
 /// LogVersion and gets a load-time migration with a test over a frozen sample log.
@@ -370,4 +373,6 @@ type StoryHeader =
         /// The difficulty chosen in the wizard (#154); a fork keeps its parent's. None (missing in a story begun before
         /// it, a tale, or a request without one): Hard, the rule before #154 (`Encounter.tierFor`).
         Difficulty: StoryDifficulty option
+        /// Set only on a sequel (#223, Sequel.fs) and its forks; missing reads as None.
+        Follows: FollowsLink option
     }

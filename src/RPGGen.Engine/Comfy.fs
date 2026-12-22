@@ -89,7 +89,7 @@ let toApi (graph: Graph) = writeJson (writeGraph graph)
 
 // ---------- Replies (pure readers, tested offline) ----------
 
-/// An image a finished prompt wrote, as /view wants it.
+/// A picture or sound file a finished prompt wrote, as /view wants it.
 type OutputImage =
     { FileName: string
       Subfolder: string
@@ -165,7 +165,10 @@ let private outputImages (entry: JsonElement) =
     match property "outputs" entry with
     | Some outputs when outputs.ValueKind = JsonValueKind.Object ->
         outputs.EnumerateObject()
-        |> Seq.collect (fun output -> property "images" output.Value |> Option.map items |> Option.defaultValue [])
+        |> Seq.collect (fun output ->
+            // A picture node lists "images", a sound node (SaveAudioMP3) "audio"; /view serves both.
+            [ "images"; "audio" ]
+            |> List.collect (fun kind -> property kind output.Value |> Option.map items |> Option.defaultValue []))
         |> Seq.choose (fun image ->
             option {
                 let! fileName = textAt "filename" image

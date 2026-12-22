@@ -419,3 +419,20 @@ let legalityQuestion
           yield! optionLines options order
           yield oneWord order ]
     )
+
+/// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
+/// can read it as that person. Asked of each quote in both option orders.
+let speakerRule =
+    "You help read a storybook aloud. You read one page and say who speaks one quoted line of it."
+
+/// Each person by their number (Speakers.words) with their look, then 0.
+let speakerOptions (words: (string * Character option) list) =
+    words
+    |> List.map (fun (word, person) ->
+        match person with
+        | Some person -> word, $"{person.Name}, {person.Visual}"
+        | None -> word, "someone else, a voice the page does not name, or nobody")
+
+let speakerQuestion (narration: string) (line: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The page:\n{narration}\n\nWho speaks the line {line} on this page?\n{lines}\nAnswer with one number: {words}."

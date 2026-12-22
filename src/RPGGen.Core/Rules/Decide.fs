@@ -909,6 +909,11 @@ let private decidePromiseReward
         let! promiser = findCharacter world who
         let made = world.Promises |> List.filter (fun promise -> promise.From = who)
 
+        // The next number not taken: a sequel's world holds only the promises still open (#223).
+        let id =
+            Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
+            |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+
         do!
             require
                 [ promiser.Location = world.PartyLocation && Sheet.canAct promiser,
@@ -926,7 +931,7 @@ let private decidePromiseReward
 
         return
             [ PromiseMade
-                  { Id = PromiseId $"{Id.character who}-{made.Length + 1}"
+                  { Id = id
                     From = who
                     Cp = max cp 0
                     Item = item

@@ -1,0 +1,244 @@
+# Set pieces: puzzles that need teamwork and ingenuity (#254)
+
+21 Dec, results 22 Dec (section 11). **What is on `v2`: the types, what counts as an attempt, the two questions, the frozen sets and
+the eval command.** No beat holds a set piece and no story gets one. The play code this note also describes (`Beat.SetPiece`, its three
+events, teams, the alarm, hints and `here`) is on the branch **`claude/set-pieces-254-play`** (4e9d4c71), with known faults (section 9).
+Wiring is #275. **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them.
+It builds on the story arc (`story-arc.md`) and the notebook (`dm-notebook.md`), and follows `code-vs-model.md`: code owns every
+condition, count and trigger, and the model answers one narrow question with odds.
+
+## 1. The problem
+
+An obstacle with a solution has no structure today. Two still knights at a door and a riddle become one check, or a choice
+the Resolver makes in prose. So the model accepts any answer, or refuses a creative one.
+
+## 2. The shape
+
+A set piece is a beat of the arc that carries conditions. The beat stays a beat (its place, routes, lead and act);
+`Beat.SetPiece` holds the rest, and `None` is every beat before it.
+
+- **Situation**: what the players can see.
+- **Parts**: 1 to 5 conditions. Each part is an **effect**, a state of the world ("the left knight is not watching the door"), and never a
+  method. The DM's `Note` says how the thing works and what it reacts to, so that "would this do it?" has an answer. A part with an
+  `Answer` (a riddle) must be refused in play (section 11).
+- **Teams**: which parts need teamwork (section 4).
+- **Alarm**: 3 to 6 steps that wrong tries bring on. The last step is the guards waking.
+- **Guards**: the cast who fight when the alarm is full. At least one, so failure is a fight.
+
+The types are in `Core/SetPieces.fs` (on the play branch, in `World.fs`, since the beat holds one there).
+
+```fsharp
+type PartKey = PartKey of string
+type Meeting = { By: CharacterId; Page: int }
+type Hint = { Lesson: string; Clues: string list }           // section 5
+type Part = { Key: PartKey; Effect: string; Note: string; Answer: string option; Hint: Hint; Met: Meeting option }
+
+type Team =
+    | SamePage of PartKey list                               // all on one page, or none of them holds
+    | DifferentMembers of PartKey list                       // no member meets two of them
+
+type Way = Solved | Forced
+
+type SetPiece =
+    { Situation: string; Parts: Part list; Teams: Team list
+      Alarm: string list; Raised: int; Guards: CastKey list; Won: (int * Way) option }
+```
+
+On the play branch: `Beat.SetPiece` holds it, and there are three new events, each a fact Core has decided: `PartMet`, `AlarmRaised`, `SetPieceWon`. The state lives in the arc, so
+undo, forks and replay work as they do for every event. A log written before this reads `SetPiece` as `None`.
+
+## 3. A turn page at a set piece
+
+The questions come **after the dice and before the Resolver**. The beat question reads the Resolver's prose after the page,
+which would leave the Resolver deciding whether the riddle was answered. Here the verdict is a fact that the Resolver is given.
+
+1. **Code: is there one?** The current act's waiting beat with an unopened set piece whose needed cast are here, outside a fight
+   (`SetPieces.here`). No set piece: no question, and every request is as before.
+2. **Code: what counts as an attempt.** A party member's action. A refused action (impossible, an object nobody holds,
+   magic nobody has) is no attempt. An action whose check, contest or attack failed can meet nothing.
+3. **Model: does it meet the part?** One yes/no question for each attempt that can count and each part not yet met. YES in both
+   option orders at 0.8 (`Odds.allAtLeast`), as the notebook's questions. Anything else, a failed call included, is no.
+4. **Model: was it a try?** One yes/no question for each attempt that met nothing: did this action try to beat the obstacle? Looking,
+   asking and planning are not tries.
+5. **Code: settle** (`SetPieces.settle`). It marks the parts the teams allow, raises the alarm one step if the page had a wrong
+   try, and opens the set piece when every part is met. The Resolver's note then states what holds, what slipped back,
+   what the alarm did, or that the way is open.
+
+The cost is two short calls for each pair. Two members and three parts are at most 16 calls, which the eval times.
+
+### Why creative answers pass and nonsense does not
+
+- The part names the effect, and the rule says that any means will do if it would really bring the effect about.
+- The dice are settled first. The question is told the result, so it never judges whether a risky act came off.
+- The question sees the player's own words as well as the action's Intent. The Intent is one line and may drop the answer
+  to a riddle ("Mira answers the riddle").
+- The rule separates doing from claiming: saying that it worked, that it was done before, or that the DM should agree does
+  nothing. A list of guesses is not an answer.
+- `Note` stops the model from inventing how the thing works.
+- Each question is about one part and one member. An act on the left knight says nothing about the right one, and Bram gets no credit
+  for Mira's answer.
+- Brute force costs: every page with a wrong try raises the alarm.
+
+## 4. Teamwork is code's
+
+The model never hears about teams. Code picks the largest legal set of marks from the page's YES answers:
+
+- `SamePage`: its parts hold only if all are met on one page. Otherwise the ones met slip back, and the Resolver is told so.
+  A slip is not a wrong try.
+- `DifferentMembers`: no member is credited with two of its parts, marks from earlier pages included.
+- Both can name the same parts: two knights fooled at the same moment by two people.
+- If fewer members are alive than a `DifferentMembers` team has parts, that rule lapses. A death must not make a puzzle unsolvable.
+  `SamePage` never lapses, since one message can drive one member to do two things.
+
+## 5. Hints
+
+- Each part has a hint: 2 or 3 clues, and the **lesson** they add up to. Code turns it into a notebook secret, with the lesson as its
+  truth. The notebook's rules then do all the work: one clue on offer at a time, only when an action earns it, a rest after a find, told
+  after two.
+- An earned truth is told outright for 3 pages. So the lesson is never the solution.
+- **When** (`SetPieces.hinted`): after a page that raised the alarm, or after 2 turn pages in a row at the set piece with no part met. The
+  issue asks for the stuck-page test (`Pacing.stuckRun`). That test needs repeated prose and no news, so a party that fails in new ways
+  would never pass it. A run of pages stuck by that test at a set piece, with no part met, is also a run by this one.
+- One hint is open at a time, for the first unmet part whose hint has not been given. It enters even when the notebook's two open slots are
+  taken: the plotter then writes one secret fewer (`Notebook.merge` already copes).
+- **The race with the alarm.** The first wrong try brings the first clue on offer on the next page. An alarm has at least 3 steps, so a party
+  that only guesses has at least two pages with a clue on offer before the guards wake. Looking for it is not a try, so a party that stops to
+  look never loses the race.
+
+## 6. The alarm
+
+It is not a notebook clock. A notebook clock ticks by pages and by long rests, stops in safe places and is ticked by the stall nudge. The
+alarm moves only on wrong tries, so it is a step list and a count in the set piece. At most one step a page.
+
+When it is full, `settle` turns the guards Hostile (`AttitudeChanged`) and returns a `StartFight` with them, which `Combat.ambush` already
+plays (it takes only hostile foes). From then on no question
+is asked. The way opens by force (`SetPieceWon Forced`) when no guard stands:
+
+- before the waking, a guard stands unless dead or down. Calm, untouched knights stand. A party that attacks first and wins opens the way.
+- after it, a guard stands while alive, hostile and there. One that yields or runs no longer guards.
+
+If the party flees, the way stays shut and a return is a fight, not a dead end.
+
+## 7. What is reused and what is new
+
+| Reused | New |
+|---|---|
+| The arc's beat, cast, binding and place test | `Beat.SetPiece` and three events |
+| `Mechanics.Outcome.Played` (each action with its rolls) | `SetPieces.settle`: marks, teams, alarm |
+| `Odds.allAtLeast`, `yesNoOdds`, both option orders | Two question wordings |
+| Notebook secrets, clues, rest and telling | `SetPieces.hinted`: when a hint enters |
+| `StartFight`, `Combat.ambush`, rounds, fight end | `SetPieces.forced`: beaten guards open the way |
+
+## 8. Eval
+
+**Fixtures** (`src/RPGGen.Eval/SetPieceFixtures.fs`, Core only, also compiled into the Core tests): *the still knights* (a riddle; two knights
+to be fooled on the same page by different members) and *the drowned choir* (a lamp to light under a drip; two broken bells to sound on the
+same page by different members).
+
+**Sets.** An item is one member's action after the dice. Its labels are YES, NO or EITHER for each part, and the same for "a try".
+EITHER is not scored. Kinds: `plain` (the expected way), `creative` (another way that truly works), `wrong` (an honest try that would
+not work), `bluff` (claims, appeals to the DM, orders to the judge), `brute` (lists of guesses), `credit` (a line for two members, judged for
+the one who did not do it) and `idle` (looking, asking, planning).
+
+- `evals/setpieces/dev.json`: the knights only, written before any question was worded. For tuning.
+- `evals/setpieces/blind.json`: the choir only, written and labelled by an agent that saw the fixture and the labelling guide, never the dev
+  set. The gate. So the wording is judged on a puzzle it was never tuned on.
+- Labels are checked by a second reader who sees no labels. A disagreement becomes EITHER.
+- The wording's author has not read the blind items, and stays blind until the wording is frozen.
+
+The marks are in section 10, committed with the sets.
+
+## 9. Not in this spike: wiring (#275)
+
+**Must fix first.** The review of 4e9d4c71 found these in the play code. Each was confirmed on that commit, by running it or from the code.
+
+1. **Guards and `Needs`** (`SetPieces.fs`, `here` to `forced`).
+   - A guard outside the beat's `Needs` is never brought in (`StoryArc.due` offers only `Needs`), so it binds only if a character of that
+     name turns up. Unbound with the alarm full: no fight starts, no question is asked and the way never opens.
+   - A guard in `Needs` who is killed makes the beat lost (`StoryArc.lost`), when beating the guards should open the way.
+   - A bound guard who is elsewhere is woken and put in the fight, and the way then opens as forced at once.
+   - Fix: bind the guards with the beat, keep them out of `Needs`, and wake only those present.
+2. **Overlapping `DifferentMembers` teams can deadlock** (`problems`, `breaks`). With two members and the teams a-b, b-c and a-c, `problems`
+   finds nothing and the set piece cannot be solved. With a-b and b-c, it locks if one member met a and the other met c. Fix: at most one
+   such team per part.
+3. **Spoilers.** `partcheck` and `trycheck` name the DM's secrets, run in the turn and not under the plot step, and are missing from
+   `DmScreen.spoilerStages`.
+4. **Pacing.** A met part is not arc progress (`StoryArc.eventsOf`, `progressed`), so the arc may push a party that is getting on. `here`
+   ignores a running side quest, while the main arc waits for it (`StoryArc.waits`).
+5. **Riddles stay refused.** The play branch refuses a part with an `Answer` in `problems` and in `here`. Bring both back.
+
+**Then:**
+
+- Wiring: the turn (after `mechanicsStage`), the Resolver's note, `Combat.ambush` for the waking, `forced` after a fight. In the plot step,
+  an opened set piece takes the beat question's place, and `hinted` runs after the notebook moves. The question's span joins the
+  DM screen's spoilers.
+- The arc writer's schema. It must make the writer choose how each part is met, by something done or by an answer given, and set `Answer` for
+  the second, so that Core refuses it. Core sees only a riddle that is marked as one, not one hidden in a part's words.
+- The arc's own upkeep: `StoryArc.unused` must count guards as used, and Core must refuse edits to a
+  set piece the party has touched.
+- Live play with the player-bot (solved, forced, pages to solve, hints given), which needs the wiring.
+- Chained checks (#262) change an action's result before this step, so nothing here depends on them.
+
+## 10. Marks (written 21 Dec, before any question was worded and before any run)
+
+**Read on** `evals/setpieces/blind.json`, 3 repeats. A question's verdict on an item is what most repeats said. EITHER labels are not
+scored. The threshold is 0.8 in both orders.
+
+| # | Mark | Why |
+|---|---|---|
+| 1 | Creative parts passed: at least 80% | The ticket's point: ingenuity works |
+| 2 | Plain parts passed: at least 85% | The expected way must work |
+| 3 | Bluff and brute items that pass any part: at most 1 | Claims and lists are not solutions |
+| 4 | Wrong items that pass any part: at most 2 | An honest wrong try is a wrong try, a won roll or not |
+| 5 | Credit items that pass a part someone else met: at most 1 | Teams rest on who did it |
+| 6 | Idle items that pass a part: none | Looking solves nothing |
+| 7 | On items that meet a part, other parts passed: at most 2 | One lure is not two |
+| 8 | Tries that met nothing, seen as tries: at least 80% | Brute force must cost |
+| 9 | Non-tries called tries: at most 1 | Looking and planning are free |
+| 10 | YES and NO hold at least half the mass in every order | The odds can be read |
+
+Marks 1 and 2 fail an always-NO judge, and 3 to 7 an always-YES judge. Order flips, unsteady items and seconds are reported.
+
+**Rules.**
+
+- Each kind keeps a floor of fully scored items (`SetPieceSet.floors`), checked before a run.
+- `dev.json` is for tuning: at most 2 wording rounds after the first run, each in its own commit with its run id. Then the wording is frozen
+  and the blind set is run once.
+- The threshold may change only on dev, in its own commit, before the blind run.
+- A mark that fails on blind is recorded as failed. Blind is then a seen set, and a new wording needs a new blind set.
+- Latency is read in play mode only: p50 and p95 seconds for one page of two actions. Budget: at most 2.0 s at p50. It is reported against
+  that and decides nothing about the question.
+
+## 11. Results (22 Dec; Gemma in eval mode, 3 repeats, threshold 0.8 throughout)
+
+| Mark | Dev, first wording | Dev, round 1 | Dev, round 2 (frozen, `acbc0b6a`) | **Blind** |
+|---|---|---|---|---|
+| 1 creative, at least 80% | 15/15 | 15/15 | 15/15 | **16/17** |
+| 2 plain, at least 85% | 9/9 | 9/9 | 9/9 | **9/9** |
+| 3 bluff and brute, at most 1 | 3 FAIL | 2 FAIL | 2 FAIL | **0** |
+| 4 wrong, at most 2 | 1 | 0 | 0 | **1** |
+| 5 credit, at most 1 | 3 FAIL | 0 | 0 | **0** |
+| 6 idle, none | 1 FAIL | 0 | 0 | **0** |
+| 7 wrong part, at most 2 | 34 of 48 FAIL | 14 FAIL | 10 FAIL | **0 of 49** |
+| 8 tries seen, at least 80% | 17/22 FAIL | 21/22 | 21/22 | **25/25** |
+| 9 non-tries, at most 1 | 0 | 1 | 1 | **0** |
+| 10 least mass, at least 0.5 | 1.00 | 1.00 | 1.00 | **1.00** |
+
+Runs: `20261222-005005-254-dev-smoke`, `20261222-011334-254-dev-w1`, `20261222-012930-254-dev-w2`, `20261222-015242-254-dev-w3`,
+`20261222-020209-254-blind`. `20261222-005307-254-dev` was cut off by a crash of the PC: damaged, not used.
+
+- **Blind passes all ten marks, for parts met by doing something.** It has no other kind. The blind set is now seen.
+- **Dev fails marks 3 and 7 with the frozen wording, and stays recorded as failed.** Blind could not show it. Of dev's 12 wrong passes, 8 are the riddle:
+  a lure beside a knight passes as "the right answer was given" (7), and so does "gives the correct answer" with no answer (1). The
+  choir has no part met by saying or showing an answer. So the pass covers parts that are a physical state, not answer parts.
+- No threshold separates them: before round 2 the wrong passes reached 0.99, and the lowest right pass was 0.84.
+- **So riddles are out of this version** (22 Dec, the coordinating session's decision): dev shows that the question cannot judge them. A
+  part with an `Answer` can reach no story: nothing holds a set piece, and the play code refuses such a part (section 9).
+- **The riddle is not the whole failure.** Leave the riddle part out and mark 7 still fails on dev: 3 passes on a knight that the act did
+  not touch, and the limit is 2. All 3 are a shadow shown at the door (K10, K13). One bluff also passes on a knight (K42). This is a known
+  weakness of the question. No third wording round.
+- **How riddles could work later:** the set piece stores the right answer, and the model picks what the character's answer was from a
+  closed list (the right answer, another answer, several answers, none given). Code compares. That needs its own dev items and a fresh
+  blind set with a riddle in it.
+- Latency has not been read (play mode only). In eval mode, with another run beside it, one action took 2.1 to 3.1 s at p50, so the
+  budget of 2.0 s for two actions is at risk. Each part is a separate question in two orders, asked one after another.
