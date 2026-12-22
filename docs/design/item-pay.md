@@ -80,3 +80,4 @@ With the GPU, needing the coordinator's yes:
 - The replay reads the ops, not the rules' verdict on them. Two changes only a live run shows: a price in the purse is judged by the legality question as coin and not as
   new treasure, and a buyer with no coin (Ilse) has her half refused, which asks for a repair, as in #274.
 - Before the blind set's run, only the structure was checked (`sales --set coins --check`): all 30 lines are found. The lines are unread.
+- **Mark 4 passes:** the cassettes replay unchanged (Engine tests, 22 Dec).
