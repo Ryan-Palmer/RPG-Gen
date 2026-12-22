@@ -56,7 +56,8 @@ let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
     }
 
 /// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none
-/// is due (TablePrompts.chronicleDue), else the entry or why there is none (then it is due again after the next page).
+/// is due (TablePrompts.chronicleDue). Else the entry, with why the answer was not kept when code wrote it instead
+/// (TablePrompts.foldedChronicle, #269), or why there is none at all. A `write` that throws writes nothing.
 let chronicleEntry
     (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
     (title: string)
@@ -70,7 +71,16 @@ let chronicleEntry
             let world = Evolve.ofPages pages
             let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
             let! reply = write (TablePrompts.chronicleUser title party pages) ct
-            return Some(reply |> Result.bind (TablePrompts.tidyChronicle pages))
+
+            match reply |> Result.bind (TablePrompts.tidyChronicle pages) with
+            | Ok entry -> return Some(Ok(entry, None))
+            | Error reason ->
+                let account = reply |> Result.toOption |> Option.map _.ThesePages
+
+                return
+                    match TablePrompts.foldedChronicle pages account with
+                    | Some entry -> Some(Ok(entry, Some reason))
+                    | None -> Some(Error reason)
     }
 
 /// A new world and party from one line the reader wrote (#42): `prompt` is TablePrompts.rollWorldUser. The answer only

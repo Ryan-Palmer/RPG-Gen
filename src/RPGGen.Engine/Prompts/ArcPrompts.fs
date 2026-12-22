@@ -96,7 +96,8 @@ let private actLine (arc: Arc) (act: Act) =
         | Some page, None -> $" (in play since page {page})"
         | None, None -> " (to come)"
 
-    $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}, wanting {act.Front.Wants}.{turn}"
+    let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants}"
+    $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
 
 let private beatLine (beat: Beat) =
     let state =

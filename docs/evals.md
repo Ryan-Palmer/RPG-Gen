@@ -707,6 +707,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+- `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
+  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
@@ -1939,6 +1941,22 @@ change is judged by them. A change to the scoring goes in its own commit, apart 
 Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
+
+### Who speaks each quote (#46; the set and marks committed 22 Dec in d57ebd14, before any scoring)
+
+`evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
+person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
+`RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+`summary.json`. `--check` checks the labels alone (no model).
+
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
+  beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
+- **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
+
+Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
+right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

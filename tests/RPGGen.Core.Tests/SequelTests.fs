@@ -362,6 +362,19 @@ let tests =
               Expect.isTrue (next.Locations.ContainsKey place) "to a place there is"
           }
 
+          test "a look written for someone lasts; what a page said of them before or after it does not" {
+              let tamIs = Character tam
+
+              let events =
+                  [ DescriptionUpdated(tamIs, "shivering by the fire")
+                    LookWritten(tamIs, "a bent old man with one white eye", "shivering by the fire")
+                    DescriptionUpdated(tamIs, "asleep") ]
+
+              let next = (sequelOf (closedBook events "" [])).World.Characters[tam]
+              Expect.equal next.Description "a bent old man with one white eye" "the written look"
+              Expect.equal next.Visual "a bent old man with one white eye" "and drawn so"
+          }
+
           test "the web of links goes on, with who knows of each, but not a link to someone left out" {
               let node name = Node.Entity(Character(CharacterId name))
 

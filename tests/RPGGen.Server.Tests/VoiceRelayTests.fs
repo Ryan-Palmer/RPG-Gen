@@ -83,13 +83,33 @@ let tests =
 
           testTask "the fake speaker gives four short tones at once at pace 0, and parks without fault" {
               let speaker = Voice.fake 0.0
-              let! spoken = speaker.Speak "A sentence." true CancellationToken.None
+              let! spoken = speaker.Speak "A sentence." None true CancellationToken.None
               let speech: RPGGen.Engine.Speech.Speech = Expect.wantOk spoken "spoken"
               Expect.equal speech.Rate RPGGen.Engine.Speech.defaultRate "rate"
               let! (chunks: byte array list) = speech.Pcm |> TaskSeq.toListAsync
               Expect.equal chunks.Length 4 "four chunks"
               Expect.all chunks (fun chunk -> chunk.Length = speech.Rate / 10 * 2) "0.1 s of 16-bit samples each"
               Expect.isTrue (chunks |> List.exists (Array.exists ((<>) 0uy))) "a tone, not silence"
+
+              // Each designed voice is a tone of its own (#46).
+              let voiceOf (look: string) =
+                  task {
+                      let! designed = speaker.Design look "Words." CancellationToken.None
+
+                      let clip: RPGGen.Engine.Speech.Clip =
+                          { Text = "Words."
+                            Wav = Expect.wantOk designed "designed" }
+
+                      let! spoken = speaker.Speak "A sentence." (Some clip) true CancellationToken.None
+                      let speech: RPGGen.Engine.Speech.Speech = Expect.wantOk spoken "spoken"
+                      return! speech.Pcm |> TaskSeq.toListAsync
+                  }
+
+              let! keeper = voiceOf "stooped, grey robe"
+              let! again = voiceOf "stooped, grey robe"
+              let! guard = voiceOf "tall, iron helm"
+              Expect.equal again keeper "one voice, one tone"
+              Expect.isTrue (keeper <> chunks && guard <> chunks && keeper <> guard) "three tones"
               let! parked = speaker.Park CancellationToken.None
               Expect.isOk parked "parked"
           }

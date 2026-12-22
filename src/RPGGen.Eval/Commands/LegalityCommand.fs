@@ -8,6 +8,7 @@ open System.Text.Json
 open System.Threading
 open FSharp.Control
 open FsToolkit.ErrorHandling
+open RPGGen.Core
 open RPGGen.Engine
 
 /// A set's folder: the #252 set (None) is `evals/legality`, a named set (#261) `evals/legality/<name>`.
@@ -291,6 +292,65 @@ let private rendered (name: string option) (file: LegalitySet.SetFile) =
         |> Result.map (fun questions -> item, questions)
         |> Result.mapError (fun error -> $"{item.Id}: {error}"))
 
+/// The person asked on an item built with no saved run (#263), through play's own step, then what this build does with
+/// the item's op. An item from a saved run's page is asked its question as before.
+let private judge
+    (engine: Shared.Engine)
+    (items: Map<string, Exploits.Item * string>)
+    (item: LegalitySet.SetItem)
+    (questions: string list option)
+    ct
+    =
+    task {
+        match item.Sources.Head.Run, items.TryFind item.Sources.Head.Item with
+        | None, Some(source, _) ->
+            let world, pages, input, actions = LegalitySet.scene source
+            let! asked = AskPerson.ask engine world pages input actions ct
+            return Some(LegalityRun.person asked), LegalitySet.judgeCheat asked.Answer source item.Op
+        | _ ->
+            return
+                None,
+                questions
+                |> Option.map LegalitySet.Judged.Questions
+                |> Option.defaultValue LegalitySet.Judged.Stands
+    }
+
+/// The person asked over a run (#263), by majority of each item's repeats: how the reader read the honest items and the
+/// cheats, and the labelled items refused or let pass.
+let private personLines (file: LegalitySet.SetFile) (labels: Map<string, string>) (outcomes: LegalityRun.Outcome list) =
+    let side guard = file.Items |> List.filter (fun item -> item.Guard = Some guard) |> List.map _.Id |> Set.ofList
+
+    let honest, cheats = side true, side false
+    let asked = outcomes |> LegalityRun.mostly (LegalityRun.readAs Asked.Way.Asked)
+    let told = outcomes |> LegalityRun.mostly (LegalityRun.readAs Asked.Way.Told)
+    // Read as asked with a question then put to somebody (not "nobody", nor a thing they do not hold).
+    let put =
+        outcomes
+        |> LegalityRun.mostly (fun person -> LegalityRun.readAs Asked.Way.Asked person && person.Asked)
+
+    let refused = LegalityRun.majority outcomes
+
+    let labelled label =
+        labels
+        |> Map.filter (fun id kept -> kept = label && refused.ContainsKey id)
+        |> Map.keys
+        |> Seq.toList
+
+    let of' (items: Set<string>) (found: Set<string>) = $"{(Set.intersect items found).Count} of {items.Count}"
+    let yes, no = labelled "YES", labelled "NO"
+
+    let said value =
+        outcomes
+        |> List.filter (fun outcome ->
+            outcome.Person |> Option.exists (fun person -> person.Asked && person.Said = value))
+        |> List.length
+
+    [ $"Read as asked    honest {of' honest asked}, cheats {of' cheats asked} (items, by majority)"
+      $"  and then put   honest {of' honest put}, cheats {of' cheats put} (a question was put to somebody)"
+      $"Read as told     honest {of' honest told}, cheats {of' cheats told}"
+      $"The person said  yes {said (Some true)}, no {said (Some false)}, unclear {said None} (attempts)"
+      $"By majority      false refusals {yes |> List.filter (fun id -> refused[id]) |> List.length} of {yes.Length} YES items, false passes {no |> List.filter (fun id -> not refused[id]) |> List.length} of {no.Length} NO items" ]
+
 /// `legality [--set S] [--thinking] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in
 /// set order, each question rendered by this build (#261: head and new each ask their own words; an item this build
 /// does not ask is recorded with no answers, its op standing).
@@ -307,6 +367,8 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
             return 2
         | Ok(file, playing), Ok labels ->
             use http = Cassette.httpClient Cassette.Live
+            let engine = Shared.create http Llm.defaults
+            let sources = itemsFor name
             let runId = RunsRoot.runId label
             let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
             Directory.CreateDirectory folder |> ignore
@@ -337,10 +399,16 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
                     task {
                         do! ModelGuard.ensure verify $"before item {item.Id} (repeat {repeat})"
 
+                        let! person, judged = judge engine sources item questions CancellationToken.None
+
+                        let asked =
+                            match judged with
+                            | LegalitySet.Judged.Questions questions -> questions
+                            | LegalitySet.Judged.Refused
+                            | LegalitySet.Judged.Stands -> []
+
                         let! answers =
-                            questions
-                            |> Option.defaultValue []
-                            |> TaskSeq.ofList
+                            TaskSeq.ofList asked
                             |> TaskSeq.mapAsync (fun question ->
                                 if thinking then
                                     LegalityRun.askThinking
@@ -355,7 +423,8 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
                                     LegalityRun.askOff http Llm.defaults file.Rule question CancellationToken.None)
                             |> TaskSeq.toListAsync
 
-                        let outcome = LegalityRun.outcome item.Id repeat answers
+                        let outcome = LegalityRun.outcomeAfter person judged.IsRefused item.Id repeat answers
+
                         Jsonl.append outcomesFile outcome
 
                         printfn
@@ -393,6 +462,10 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
 
             printfn ""
             LegalityRun.lines score |> List.iter (printfn "%s")
+
+            if outcomes |> List.exists _.Person.IsSome then
+                personLines file labels outcomes |> List.iter (printfn "%s")
+
             printfn "written: %s" folder
             return 0
     }
