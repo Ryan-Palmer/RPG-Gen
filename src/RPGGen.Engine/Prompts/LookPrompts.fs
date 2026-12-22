@@ -46,14 +46,14 @@ let private writeNow (kind: CastKind) =
     match kind with
     | CastPerson ->
         [ "WRITE NOW: how this person looks on any day."
-          $"- Who: one of {choices<PersonLook.Who>}. Person if the story's words do not say whether it is a man or a woman; Band if the name is several people together; Creature if it is no person at all."
+          $"- Who: one of {choices<PersonLook.Who>}. He or she in the story's words settles it; Person only if they give neither; Band if the name is several people together; Creature if it is no person at all."
           $"- People: one of {choices<PersonLook.People>}. Human unless the story's words say another; Other if they name a people not in this list."
           "- Kind: for a Creature or an Other people, what it is, in one to three words; else none."
           $"- Age: one of {choices<PersonLook.Age>}."
           $"- Build: one of {choices<PersonLook.Build>}."
-          "- Hair: its colour and cut, and any beard, in at most eight words; else none."
-          "- Clothes: what they usually wear, in at most eight words; else none."
-          "- Mark: one lasting feature of their face or body that the story's words give, in at most eight words; else none." ]
+          "- Hair: its colour and cut, and any beard, in at most eight words, or that they are bald. Choose something ordinary if the story's words give nothing; none only for a Band or a Creature."
+          "- Clothes: what they usually wear, in at most eight words. Choose something ordinary if the story's words give nothing; none only for a Band or a Creature."
+          $"- Mark: one of {choices<PersonLook.Mark>}. NoMark unless the story's words give this person one of the others." ]
     | CastPlace
     | CastThing -> [ $"WRITE NOW: Look: how the {kindWord kind} looks, in one or two sentences." ]
 

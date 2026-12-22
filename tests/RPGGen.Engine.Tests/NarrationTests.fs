@@ -159,7 +159,7 @@ let unreadable =
               let http = new System.Net.Http.HttpClient()
 
               let person =
-                  """{"Who":"Woman","People":"Dwarf","Kind":"none","Age":"Old","Build":"Stout","Hair":"grey braids","Clothes":"a sea coat","Mark":"none"}"""
+                  """{"Who":"Woman","People":"Dwarf","Kind":"none","Age":"Old","Build":"Stout","Hair":"grey braids","Clothes":"a sea coat","Mark":"NoMark"}"""
 
               let engine =
                   { Shared.create http Llm.defaults with

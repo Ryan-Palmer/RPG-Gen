@@ -50,7 +50,22 @@ type Build =
     | Stout
     | Average
 
-/// The writer's answer. `Kind`: what a Creature or an Other people is ("wolf", "tabaxi"), else "none". `Hair` (a beard too), `Clothes` and `Mark` (one lasting feature) are a few words, or "none".
+/// One lasting mark of face or body: a closed list, since every moment that got into a look sat in a free one (§7). The
+/// kinds the saved pages give (§8), and a few ordinary ones.
+[<RequireQualifiedAccess>]
+type Mark =
+    | CloudedEyes
+    | MissingEye
+    | MissingEar
+    | MissingHand
+    | ScarredFace
+    | CrookedNose
+    | WeatheredSkin
+    | Freckles
+    | Tattoo
+    | NoMark
+
+/// The writer's answer. `Kind`: what a Creature or an Other people is ("wolf", "tabaxi"), else "none". `Hair` (a beard too) and `Clothes` are a few words, or "none".
 type Draft =
     { Who: Who
       People: People
@@ -59,7 +74,7 @@ type Draft =
       Build: Build
       Hair: string
       Clothes: string
-      Mark: string }
+      Mark: Mark }
 
 /// The most words of a short field that are kept.
 let maxWords = 12
@@ -144,10 +159,43 @@ let private whoWords (draft: Draft) : Result<string, string> =
     |> Result.map (fun phrase ->
         if "aeiou".Contains(Char.ToLowerInvariant phrase[0]) then $"An {phrase}" else $"A {phrase}")
 
-/// The look in one line ("An old dwarf woman, stout, grey braids, a patched sea coat, a scar over one eye."), or why it
-/// is no look.
+let private markWords (mark: Mark) =
+    match mark with
+    | Mark.CloudedEyes -> Some "clouded eyes"
+    | Mark.MissingEye -> Some "one eye missing"
+    | Mark.MissingEar -> Some "one ear missing"
+    | Mark.MissingHand -> Some "one hand missing"
+    | Mark.ScarredFace -> Some "a scarred face"
+    | Mark.CrookedNose -> Some "a crooked nose"
+    | Mark.WeatheredSkin -> Some "weathered skin"
+    | Mark.Freckles -> Some "freckles"
+    | Mark.Tattoo -> Some "a tattoo"
+    | Mark.NoMark -> None
+
+let private lowerFirst (words: string) = $"{Char.ToLowerInvariant words[0]}{words[1..]}"
+
+/// Words that already say the field is about hair.
+let private hairWords =
+    Regex(
+        @"\b(hair\w*|beard\w*|braid\w*|plait\w*|curls|(dread)?locks|tresses|bald\w*|shaven|shaved|stubble|goatee|moustache|whiskers|mane|ponytail|topknot|bun)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// "short, dark and unkempt" as "short, dark and unkempt hair"; a creature may have fur or feathers instead.
+let private hairPart (who: Who) (words: string) =
+    if who.IsCreature || hairWords.IsMatch words then words else words + " hair"
+
+/// The look in one line ("An old dwarf woman, stout, grey braids, a patched sea coat, a scarred face."), or why it
+/// is no look: one person without hair or clothes to draw is refused (a band or a creature may have neither).
 let text (draft: Draft) : Result<string, string> =
-    whoWords draft
-    |> Result.map (fun who ->
-        let rest = buildWord draft.Build :: ([ draft.Hair; draft.Clothes; draft.Mark ] |> List.map field)
-        String.concat ", " (who :: List.choose id rest) + ".")
+    let hair = field draft.Hair |> Option.map (hairPart draft.Who >> lowerFirst)
+    let clothes = field draft.Clothes |> Option.map lowerFirst
+    let onePerson = not (draft.Who.IsBand || draft.Who.IsCreature)
+
+    match whoWords draft with
+    | Error problem -> Error problem
+    | Ok _ when onePerson && hair.IsNone -> Error "the look has no hair, nor says the head is bald"
+    | Ok _ when onePerson && clothes.IsNone -> Error "the look has no clothes"
+    | Ok who ->
+        let rest = [ buildWord draft.Build; hair; clothes; markWords draft.Mark ] |> List.choose id
+        Ok(String.concat ", " (who :: rest) + ".")

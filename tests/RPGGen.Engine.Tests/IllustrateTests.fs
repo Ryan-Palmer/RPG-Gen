@@ -356,7 +356,7 @@ let tests =
                     Build = PersonLook.Build.Slight
                     Hair = "white hair"
                     Clothes = "an elven cloak, a dead woman's boots"
-                    Mark = "none" }
+                    Mark = PersonLook.Mark.NoMark }
 
               let drawn draft = npc "stranger" "Stranger" (Expect.wantOk (PersonLook.text draft) "a look")
 

@@ -13,7 +13,7 @@ let private woman: Draft =
       Build = Build.Average
       Hair = "dark hair tied back"
       Clothes = "a patched grey coat"
-      Mark = "none" }
+      Mark = Mark.NoMark }
 
 let private line draft = Expect.wantOk (text draft) "a look"
 
@@ -31,8 +31,8 @@ let tests =
                           Age = Age.Old
                           Build = Build.Stout
                           Hair = " grey  braids. "
-                          Mark = "a scar over one eye." })
-                  "An old dwarf woman, stout, grey braids, a patched grey coat, a scar over one eye."
+                          Mark = Mark.ScarredFace })
+                  "An old dwarf woman, stout, grey braids, a patched grey coat, a scarred face."
                   "trimmed, and the mark last"
           }
 
@@ -89,17 +89,20 @@ let tests =
               let hair words =
                   line
                       { woman with
-                          Hair = words
-                          Clothes = "none" }
+                          Who = Who.Band
+                          Hair = words }
 
               for words in [ "none"; "None."; "none to see"; "No hair visible"; "not given"; "unknown"; "N/A"; " " ] do
-                  Expect.equal (hair words) "A middle-aged woman." words
+                  Expect.equal (hair words) "A band of people, a patched grey coat." words
 
-              Expect.equal (hair "grey hair, no beard") "A middle-aged woman, grey hair." "the rest stays"
+              Expect.equal
+                  (hair "grey hair, no beard")
+                  "A band of people, grey hair, a patched grey coat."
+                  "the rest stays"
 
               Expect.equal
                   (hair "nondescript brown hair")
-                  "A middle-aged woman, nondescript brown hair."
+                  "A band of people, nondescript brown hair, a patched grey coat."
                   "only whole words"
           }
 
@@ -107,10 +110,56 @@ let tests =
               let clothes words =
                   line
                       { woman with
+                          Who = Who.Band
                           Hair = "none"
                           Clothes = words }
 
               let long = "a coat that whips about her legs as she runs down to the sea shouting"
-              Expect.equal (clothes $"a wool coat, {long}") "A middle-aged woman, a wool coat." "the long part goes"
-              Expect.equal (clothes long) "A middle-aged woman." "nothing fits"
+              Expect.equal (clothes $"a wool coat, {long}") "A band of people, a wool coat." "the long part goes"
+              Expect.equal (clothes long) "A band of people." "nothing fits"
+          }
+
+          test "one person without hair or clothes is refused; a bald head is an answer" {
+              Expect.equal
+                  (text { woman with Hair = "none" })
+                  (Error "the look has no hair, nor says the head is bald")
+                  "no hair"
+
+              Expect.equal (text { woman with Clothes = "none" }) (Error "the look has no clothes") "no clothes"
+              Expect.equal (line { woman with Hair = "Bald" }) "A middle-aged woman, bald, a patched grey coat." "bald"
+          }
+
+          test "hair is called hair, and each part starts in lower case" {
+              let hair who words =
+                  line
+                      { woman with
+                          Who = who
+                          Hair = words
+                          Clothes = "A grey coat" }
+
+              Expect.equal
+                  (hair Who.Man "Short, dark and unkempt")
+                  "A middle-aged man, short, dark and unkempt hair, a grey coat."
+                  "said"
+
+              Expect.equal
+                  (hair Who.Man "grey dreadlocks")
+                  "A middle-aged man, grey dreadlocks, a grey coat."
+                  "already said"
+
+              Expect.equal
+                  (line
+                      { woman with
+                          Who = Who.Creature
+                          Kind = "wolf"
+                          Hair = "grey fur"
+                          Clothes = "none" })
+                  "A wolf, grey fur."
+                  "fur is not hair"
+          }
+
+          test "a mark is told in plain words" {
+              let mark mark = line { woman with Mark = mark }
+              Expect.stringEnds (mark Mark.MissingEye) ", a patched grey coat, one eye missing." "an eye"
+              Expect.stringEnds (mark Mark.CloudedEyes) ", a patched grey coat, clouded eyes." "clouded"
           } ]

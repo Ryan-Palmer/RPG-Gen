@@ -125,9 +125,9 @@ let tests =
               Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
           }
 
-          test "a person's look: closed choices, four short fields, and none for an action (#258)" {
+          test "a person's look: closed choices, three short fields, and none for an action (#258)" {
               let answer =
-                  """{"Who":"Boy","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"none"}"""
+                  """{"Who":"Boy","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"NoMark"}"""
 
               let draft = Expect.wantOk (Json.deserialize<PersonLook.Draft> answer) "read"
               Expect.equal (PersonLook.text draft) (Ok "A boy, slight, fair hair, a wool tunic.") "the stored line"

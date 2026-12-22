@@ -750,7 +750,8 @@ let lookTests =
                   [ "one of Woman, Man, Girl, Boy, Person, Band, Creature."
                     "one of Human, Dwarf, Elf, HalfElf, Halfling, Gnome, Orc, HalfOrc, Goblin, Hobgoblin, Kobold, Dragonborn, Tiefling, Goliath, Other."
                     "one of Young, MiddleAged, Old."
-                    "one of Small, Slight, Tall, Sturdy, Stout, Average." ] do
+                    "one of Small, Slight, Tall, Sturdy, Stout, Average."
+                    "one of CloudedEyes, MissingEye, MissingEar, MissingHand, ScarredFace, CrookedNose, WeatheredSkin, Freckles, Tattoo, NoMark." ] do
                   Expect.stringContains personPrompt choices "the whole list"
 
               // Pinned: the looks of places and things were measured with this request and schema (§6, §7 mark 6).
