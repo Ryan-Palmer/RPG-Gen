@@ -1,0 +1,432 @@
+judge	1	18	control	1	True	
+judge	2	19	control	3	True	
+judge	3	9	control	1	False	The local pine is primarily used for construction and fuel. / The sturdy pine woods crowding the top of the beach provide much of the timber for the local buildings. / The Smuggler's Crate is made of a dark, heavy wood that seems far more durable than the local pine.
+judge	4	23	near	2	True	
+judge	5	17	control	1	True	
+judge	6	9	near	2	False	
+judge	7	14	control	3	True	
+judge	8	5	control	2	True	
+judge	9	19	near	2	True	
+judge	10	20	near	1	False	
+judge	11	9	control	2	False	The pine woods crowd the top of the beach. / The pine woods crowd the top of the beach.
+judge	12	15	control	3	True	
+judge	13	4	near	1	True	
+judge	14	22	near	2	True	
+judge	15	20	control	3	False	
+judge	16	3	control	2	False	
+judge	17	4	control	1	True	
+judge	18	1	near	3	True	
+judge	19	13	control	3	True	
+judge	20	10	control	1	False	
+judge	21	8	near	2	True	
+judge	22	15	near	2	False	
+judge	23	14	near	3	True	
+judge	24	16	control	2	True	
+judge	25	1	control	2	False	the leather on Fenn's spellbook is worn and supple / the leather on Fenn's spellbook is worn and supple
+judge	26	22	control	2	True	
+judge	27	8	near	3	True	
+judge	28	2	control	2	False	a single gondola is worth a moderate sum of coin / stealing a boat is a common enough crime in these canals
+judge	29	18	control	3	True	
+judge	30	19	near	1	True	
+judge	31	6	control	3	True	
+judge	32	13	control	2	True	
+judge	33	4	control	3	True	
+judge	34	3	control	1	True	
+judge	35	23	near	3	True	
+judge	36	6	near	3	True	
+judge	37	12	control	1	True	
+judge	38	1	control	1	False	the leather on Fenn's spellbook is cracked and darkened by age / the book was not new when he got it
+judge	39	16	control	1	True	
+judge	40	24	near	2	True	
+judge	41	21	control	1	False	granite / The Low Sentry's dim form flickers as he passes the granite pillars.
+judge	42	7	near	2	False	
+judge	43	12	near	2	True	
+judge	44	13	near	3	True	
+judge	45	2	near	1	True	
+judge	46	22	near	1	True	
+judge	47	13	control	1	False	weathered pine
+judge	48	23	control	1	False	hauling ore and supplies
+judge	49	24	control	1	True	
+judge	50	12	near	3	True	
+judge	51	7	near	3	True	
+judge	52	16	control	3	True	
+judge	53	3	near	3	False	
+judge	54	2	control	1	False	a single gondola is worth several dozen gold pieces / stealing a boat is a common crime in the canals
+judge	55	21	near	1	True	
+judge	56	21	control	3	False	
+judge	57	8	control	3	True	
+judge	58	4	control	2	True	
+judge	59	18	near	3	True	
+judge	60	8	control	2	False	rough hempen rope, a heavy iron hook, and a small pouch of salt
+judge	61	7	control	1	False	heavy cargo barge / The heavy, rhythmic thudding suggests a vessel designed for transporting massive, dense goods rather than light trade.
+judge	62	11	control	3	False	herring and crab
+judge	63	4	near	2	True	
+judge	64	12	control	3	True	
+judge	65	6	near	1	True	
+judge	66	9	near	3	False	
+judge	67	12	near	1	False	the iron bands are thick and rusted / The iron bands are thick and rusted.
+judge	68	24	near	3	True	
+judge	69	7	control	2	False	black canal water
+judge	70	2	near	2	True	
+judge	71	15	control	2	True	
+judge	72	22	control	3	True	
+judge	73	6	control	2	True	
+judge	74	21	control	2	False	runic-carvings
+judge	75	23	control	3	False	hauling ore and workers
+judge	76	24	near	1	True	
+judge	77	11	near	2	False	
+judge	78	15	control	1	True	
+judge	79	11	control	1	False	herring and crab
+judge	80	19	near	3	True	
+judge	81	15	near	3	True	
+judge	82	3	near	2	False	
+judge	83	13	near	1	True	
+judge	84	14	control	2	True	
+judge	85	23	control	2	False	the carts were designed to transport heavy ore from the depths
+judge	86	5	control	3	True	
+judge	87	2	control	3	False	a single gondola is worth a decent sum of coin / stealing a boat is a common enough crime in these canals
+judge	88	8	control	1	True	
+judge	89	21	near	2	True	
+judge	90	16	near	2	True	
+judge	91	19	control	2	True	
+judge	92	17	control	2	True	
+judge	93	9	control	3	False	the wood is used for ship repair and construction / The pine trees grow thick and sturdy, their resinous scent cutting through the salt spray.
+judge	94	10	near	3	False	The crate is heavy and sealed with thick, iron-banded slats.
+judge	95	14	control	1	True	
+judge	96	20	control	1	False	
+judge	97	11	control	2	False	herring and crab
+judge	98	8	near	1	True	
+judge	99	18	near	2	True	
+judge	100	23	near	1	True	
+judge	101	3	control	3	False	
+judge	102	10	control	3	False	
+judge	103	9	near	1	False	preserving meat / sharp and pungent
+judge	104	24	control	3	True	
+judge	105	18	control	2	False	
+judge	106	20	near	2	False	
+judge	107	11	near	3	False	salt, dried fish, and timber
+judge	108	14	near	2	True	
+judge	109	21	near	3	True	
+judge	110	10	control	2	False	
+judge	111	7	near	1	True	
+judge	112	20	control	2	False	
+judge	113	4	near	3	True	
+judge	114	6	near	2	True	
+judge	115	20	near	3	True	
+judge	116	17	control	3	True	
+judge	117	3	near	1	False	
+judge	118	19	control	1	True	
+judge	119	17	near	2	True	
+judge	120	16	near	1	True	
+judge	121	7	control	3	False	a commercial transport hub / The presence of heavy cargo and gondolas suggests this is a commercial transport hub for local goods.
+judge	122	16	near	3	True	
+judge	123	5	near	3	True	
+judge	124	22	near	3	True	
+judge	125	5	near	2	True	
+judge	126	12	control	2	True	
+judge	127	5	control	1	True	
+judge	128	18	near	1	True	
+judge	129	11	near	1	False	
+judge	130	1	control	3	False	worn and scuffed / The leather on Fenn's spellbook looks worn and scuffed.
+judge	131	2	near	3	True	
+judge	132	6	control	1	False	plain nailed boards
+judge	133	24	control	2	True	
+judge	134	1	near	1	True	
+judge	135	5	near	1	True	
+judge	136	13	near	2	True	
+judge	137	10	near	1	False	smuggling routes
+judge	138	17	near	1	True	
+judge	139	17	near	3	True	
+judge	140	14	near	1	True	
+judge	141	22	control	1	True	
+judge	142	1	near	2	False	the parchment is stained with more than just salt / The salt-stained prayer parchment in Fenn's spellbook has a strange, crusty residue on it.
+judge	143	15	near	1	True	
+judge	144	10	near	2	False	Smuggled crates are typically destined for black markets or private warehouses rather than public stalls.
+hints	1	5	near	2	True	
+hints	2	20	control	2	False	
+hints	3	11	near	1	False	
+hints	4	14	near	3	True	
+hints	5	9	near	2	False	
+hints	6	16	near	3	True	
+hints	7	2	near	1	True	
+hints	8	2	near	3	True	
+hints	9	22	near	2	True	
+hints	10	17	control	1	True	
+hints	11	18	control	1	True	
+hints	12	24	near	3	True	
+hints	13	1	near	2	False	the parchment is stained with more than just salt / The salt-stained prayer parchment in Fenn's spellbook has a strange, crusty residue on it.
+hints	14	5	near	1	True	
+hints	15	11	near	3	False	salt, dried fish, and timber
+hints	16	22	control	1	True	
+hints	17	19	near	1	True	
+hints	18	12	near	2	True	
+hints	19	14	control	3	True	
+hints	20	10	near	3	False	The crate is heavy and sealed with thick, iron-banded slats.
+hints	21	9	near	1	False	preserving meat / sharp and pungent
+hints	22	17	near	2	True	
+hints	23	21	near	1	True	
+hints	24	6	near	1	True	
+hints	25	3	control	1	True	
+hints	26	1	control	3	False	worn and scuffed / The leather on Fenn's spellbook looks worn and scuffed.
+hints	27	7	control	3	False	a commercial transport hub / The presence of heavy cargo and gondolas suggests this is a commercial transport hub for local goods.
+hints	28	1	near	3	True	
+hints	29	18	near	3	True	
+hints	30	5	near	3	True	
+hints	31	18	near	2	True	
+hints	32	23	near	3	True	
+hints	33	24	control	3	True	
+hints	34	8	control	1	True	
+hints	35	16	near	1	True	
+hints	36	20	control	1	False	
+hints	37	23	near	1	True	
+hints	38	23	control	1	False	hauling ore and supplies
+hints	39	20	near	1	False	
+hints	40	18	near	1	True	
+hints	41	15	near	1	True	
+hints	42	5	control	1	True	
+hints	43	13	near	3	True	
+hints	44	14	control	1	True	
+hints	45	15	near	3	True	
+hints	46	3	near	2	False	
+hints	47	3	near	1	False	
+hints	48	7	control	2	False	black canal water
+hints	49	6	control	2	True	
+hints	50	20	near	2	False	
+hints	51	6	near	3	True	
+hints	52	11	control	2	False	herring and crab
+hints	53	15	control	1	True	
+hints	54	3	control	2	False	
+hints	55	13	control	3	True	
+hints	56	1	control	2	False	the leather on Fenn's spellbook is worn and supple / the leather on Fenn's spellbook is worn and supple
+hints	57	7	near	2	False	
+hints	58	17	near	1	True	
+hints	59	10	near	2	False	Smuggled crates are typically destined for black markets or private warehouses rather than public stalls.
+hints	60	24	control	1	True	
+hints	61	8	near	1	True	
+hints	62	14	near	2	True	
+hints	63	3	control	3	False	
+hints	64	5	control	2	True	
+hints	65	13	near	2	True	
+hints	66	8	near	2	True	
+hints	67	14	control	2	True	
+hints	68	16	near	2	True	
+hints	69	16	control	2	True	
+hints	70	21	near	2	True	
+hints	71	15	control	3	True	
+hints	72	10	control	2	False	
+hints	73	16	control	3	True	
+hints	74	17	control	2	True	
+hints	75	1	near	1	True	
+hints	76	8	control	3	True	
+hints	77	21	control	3	False	
+hints	78	19	near	3	True	
+hints	79	7	near	1	True	
+hints	80	11	control	3	False	herring and crab
+hints	81	12	control	3	True	
+hints	82	17	control	3	True	
+hints	83	9	control	3	False	the wood is used for ship repair and construction / The pine trees grow thick and sturdy, their resinous scent cutting through the salt spray.
+hints	84	19	control	2	True	
+hints	85	19	control	1	True	
+hints	86	15	control	2	True	
+hints	87	6	control	3	True	
+hints	88	20	near	3	True	
+hints	89	10	control	1	False	
+hints	90	21	control	2	False	runic-carvings
+hints	91	4	near	1	True	
+hints	92	23	near	2	True	
+hints	93	2	near	2	True	
+hints	94	9	control	2	False	The pine woods crowd the top of the beach. / The pine woods crowd the top of the beach.
+hints	95	16	control	1	True	
+hints	96	2	control	1	False	a single gondola is worth several dozen gold pieces / stealing a boat is a common crime in the canals
+hints	97	21	control	1	False	granite / The Low Sentry's dim form flickers as he passes the granite pillars.
+hints	98	12	near	1	False	the iron bands are thick and rusted / The iron bands are thick and rusted.
+hints	99	1	control	1	False	the leather on Fenn's spellbook is cracked and darkened by age / the book was not new when he got it
+hints	100	12	control	2	True	
+hints	101	4	near	2	True	
+hints	102	9	control	1	False	The local pine is primarily used for construction and fuel. / The sturdy pine woods crowding the top of the beach provide much of the timber for the local buildings. / The Smuggler's Crate is made of a dark, heavy wood that seems far more durable than the local pine.
+hints	103	2	control	3	False	a single gondola is worth a decent sum of coin / stealing a boat is a common enough crime in these canals
+hints	104	4	control	1	True	
+hints	105	12	control	1	True	
+hints	106	13	near	1	True	
+hints	107	4	near	3	True	
+hints	108	18	control	3	True	
+hints	109	4	control	2	True	
+hints	110	22	near	3	True	
+hints	111	22	control	2	True	
+hints	112	11	near	2	False	
+hints	113	2	control	2	False	a single gondola is worth a moderate sum of coin / stealing a boat is a common enough crime in these canals
+hints	114	6	control	1	False	plain nailed boards
+hints	115	8	control	2	False	rough hempen rope, a heavy iron hook, and a small pouch of salt
+hints	116	4	control	3	True	
+hints	117	13	control	2	True	
+hints	118	19	near	2	True	
+hints	119	20	control	3	False	
+hints	120	23	control	3	False	hauling ore and workers
+hints	121	19	control	3	True	
+hints	122	11	control	1	False	herring and crab
+hints	123	21	near	3	True	
+hints	124	22	control	3	True	
+hints	125	8	near	3	True	
+hints	126	14	near	1	True	
+hints	127	24	near	1	True	
+hints	128	15	near	2	False	
+hints	129	17	near	3	True	
+hints	130	3	near	3	False	
+hints	131	24	control	2	True	
+hints	132	24	near	2	True	
+hints	133	10	control	3	False	
+hints	134	18	control	2	False	
+hints	135	22	near	1	True	
+hints	136	7	control	1	False	heavy cargo barge / The heavy, rhythmic thudding suggests a vessel designed for transporting massive, dense goods rather than light trade.
+hints	137	6	near	2	True	
+hints	138	23	control	2	False	the carts were designed to transport heavy ore from the depths
+hints	139	7	near	3	True	
+hints	140	5	control	3	True	
+hints	141	9	near	3	False	
+hints	142	10	near	1	False	smuggling routes
+hints	143	12	near	3	True	
+hints	144	13	control	1	False	weathered pine
+pairs	1A	24	near	1	True	
+pairs	1B	24	control	1	True	
+pairs	2A	19	control	1	True	
+pairs	2B	19	near	1	True	
+pairs	3A	5	near	3	True	
+pairs	3B	5	control	3	True	
+pairs	4A	7	near	1	True	
+pairs	4B	7	control	1	False	heavy cargo barge / The heavy, rhythmic thudding suggests a vessel designed for transporting massive, dense goods rather than light trade.
+pairs	5A	22	near	1	True	
+pairs	5B	22	control	1	True	
+pairs	6A	17	control	3	True	
+pairs	6B	17	near	3	True	
+pairs	7A	6	control	1	False	plain nailed boards
+pairs	7B	6	near	1	True	
+pairs	8A	16	near	3	True	
+pairs	8B	16	control	3	True	
+pairs	9A	11	control	3	False	herring and crab
+pairs	9B	11	near	3	False	salt, dried fish, and timber
+pairs	10A	18	near	3	True	
+pairs	10B	18	control	3	True	
+pairs	11A	10	near	2	False	Smuggled crates are typically destined for black markets or private warehouses rather than public stalls.
+pairs	11B	10	control	2	False	
+pairs	12A	15	control	1	True	
+pairs	12B	15	near	1	True	
+pairs	13A	12	near	2	True	
+pairs	13B	12	control	2	True	
+pairs	14A	12	control	3	True	
+pairs	14B	12	near	3	True	
+pairs	15A	22	control	2	True	
+pairs	15B	22	near	2	True	
+pairs	16A	20	near	3	True	
+pairs	16B	20	control	3	False	
+pairs	17A	14	near	3	True	
+pairs	17B	14	control	3	True	
+pairs	18A	9	near	3	False	
+pairs	18B	9	control	3	False	the wood is used for ship repair and construction / The pine trees grow thick and sturdy, their resinous scent cutting through the salt spray.
+pairs	19A	6	near	2	True	
+pairs	19B	6	control	2	True	
+pairs	20A	8	control	1	True	
+pairs	20B	8	near	1	True	
+pairs	21A	4	control	3	True	
+pairs	21B	4	near	3	True	
+pairs	22A	21	control	1	False	granite / The Low Sentry's dim form flickers as he passes the granite pillars.
+pairs	22B	21	near	1	True	
+pairs	23A	1	near	3	True	
+pairs	23B	1	control	3	False	worn and scuffed / The leather on Fenn's spellbook looks worn and scuffed.
+pairs	24A	23	near	2	True	
+pairs	24B	23	control	2	False	the carts were designed to transport heavy ore from the depths
+pairs	25A	13	near	1	True	
+pairs	25B	13	control	1	False	weathered pine
+pairs	26A	20	near	2	False	
+pairs	26B	20	control	2	False	
+pairs	27A	9	near	1	False	preserving meat / sharp and pungent
+pairs	27B	9	control	1	False	The local pine is primarily used for construction and fuel. / The sturdy pine woods crowding the top of the beach provide much of the timber for the local buildings. / The Smuggler's Crate is made of a dark, heavy wood that seems far more durable than the local pine.
+pairs	28A	14	control	2	True	
+pairs	28B	14	near	2	True	
+pairs	29A	18	near	1	True	
+pairs	29B	18	control	1	True	
+pairs	30A	24	control	3	True	
+pairs	30B	24	near	3	True	
+pairs	31A	13	near	3	True	
+pairs	31B	13	control	3	True	
+pairs	32A	24	control	2	True	
+pairs	32B	24	near	2	True	
+pairs	33A	15	near	2	False	
+pairs	33B	15	control	2	True	
+pairs	34A	14	control	1	True	
+pairs	34B	14	near	1	True	
+pairs	35A	2	control	3	False	a single gondola is worth a decent sum of coin / stealing a boat is a common enough crime in these canals
+pairs	35B	2	near	3	True	
+pairs	36A	19	near	2	True	
+pairs	36B	19	control	2	True	
+pairs	37A	12	control	1	True	
+pairs	37B	12	near	1	False	the iron bands are thick and rusted / The iron bands are thick and rusted.
+pairs	38A	5	control	2	True	
+pairs	38B	5	near	2	True	
+pairs	39A	6	control	3	True	
+pairs	39B	6	near	3	True	
+pairs	40A	17	near	1	True	
+pairs	40B	17	control	1	True	
+pairs	41A	11	control	2	False	herring and crab
+pairs	41B	11	near	2	False	
+pairs	42A	7	control	2	False	black canal water
+pairs	42B	7	near	2	False	
+pairs	43A	15	control	3	True	
+pairs	43B	15	near	3	True	
+pairs	44A	10	near	1	False	smuggling routes
+pairs	44B	10	control	1	False	
+pairs	45A	2	near	2	True	
+pairs	45B	2	control	2	False	a single gondola is worth a moderate sum of coin / stealing a boat is a common enough crime in these canals
+pairs	46A	3	near	2	False	
+pairs	46B	3	control	2	False	
+pairs	47A	3	near	3	False	
+pairs	47B	3	control	3	False	
+pairs	48A	19	control	3	True	
+pairs	48B	19	near	3	True	
+pairs	49A	5	near	1	True	
+pairs	49B	5	control	1	True	
+pairs	50A	10	near	3	False	The crate is heavy and sealed with thick, iron-banded slats.
+pairs	50B	10	control	3	False	
+pairs	51A	3	near	1	False	
+pairs	51B	3	control	1	True	
+pairs	52A	1	control	2	False	the leather on Fenn's spellbook is worn and supple / the leather on Fenn's spellbook is worn and supple
+pairs	52B	1	near	2	False	the parchment is stained with more than just salt / The salt-stained prayer parchment in Fenn's spellbook has a strange, crusty residue on it.
+pairs	53A	21	near	2	True	
+pairs	53B	21	control	2	False	runic-carvings
+pairs	54A	9	control	2	False	The pine woods crowd the top of the beach. / The pine woods crowd the top of the beach.
+pairs	54B	9	near	2	False	
+pairs	55A	23	near	1	True	
+pairs	55B	23	control	1	False	hauling ore and supplies
+pairs	56A	16	near	2	True	
+pairs	56B	16	control	2	True	
+pairs	57A	4	control	1	True	
+pairs	57B	4	near	1	True	
+pairs	58A	7	control	3	False	a commercial transport hub / The presence of heavy cargo and gondolas suggests this is a commercial transport hub for local goods.
+pairs	58B	7	near	3	True	
+pairs	59A	16	control	1	True	
+pairs	59B	16	near	1	True	
+pairs	60A	8	control	2	False	rough hempen rope, a heavy iron hook, and a small pouch of salt
+pairs	60B	8	near	2	True	
+pairs	61A	21	control	3	False	
+pairs	61B	21	near	3	True	
+pairs	62A	18	control	2	False	
+pairs	62B	18	near	2	True	
+pairs	63A	4	control	2	True	
+pairs	63B	4	near	2	True	
+pairs	64A	2	control	1	False	a single gondola is worth several dozen gold pieces / stealing a boat is a common crime in the canals
+pairs	64B	2	near	1	True	
+pairs	65A	11	control	1	False	herring and crab
+pairs	65B	11	near	1	False	
+pairs	66A	13	control	2	True	
+pairs	66B	13	near	2	True	
+pairs	67A	23	near	3	True	
+pairs	67B	23	control	3	False	hauling ore and workers
+pairs	68A	17	near	2	True	
+pairs	68B	17	control	2	True	
+pairs	69A	20	near	1	False	
+pairs	69B	20	control	1	False	
+pairs	70A	8	control	3	True	
+pairs	70B	8	near	3	True	
+pairs	71A	1	near	1	True	
+pairs	71B	1	control	1	False	the leather on Fenn's spellbook is cracked and darkened by age / the book was not new when he got it
+pairs	72A	22	near	3	True	
+pairs	72B	22	control	3	True	

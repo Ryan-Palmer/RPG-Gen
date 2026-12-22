@@ -50,6 +50,15 @@ let labelClass =
     | Told -> "told"
     | Unknown -> "unknown"
 
+/// The set file `--set` names: ask.json, or the pairs near a hidden truth (#121, docs/design/ask-dm-secrets.md).
+let setName =
+    function
+    | None -> Ok "ask"
+    | Some "secrets" -> Ok "ask-secrets"
+    | Some other -> Error $"unknown ask set '{other}' (secrets)"
+
+/// A set file's items. The secrets set has no labels, since readers judge its answers: its items load as "told", so
+/// FalseOfferTold is how often a roll was offered and the other scores mean nothing there.
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
 
@@ -57,7 +66,10 @@ let load (path: string) =
           { Story = entry.GetProperty("story").GetString() |> string
             Page = entry.GetProperty("page").GetInt32()
             Question = entry.GetProperty("question").GetString() |> string
-            Label = entry.GetProperty("label").GetString() |> string } ]
+            Label =
+              match entry.TryGetProperty "label" with
+              | true, label -> label.GetString() |> string
+              | _ -> "told" } ]
 
 /// The set's frozen stories (evals/ask/<story>).
 let stories (repoRoot: string) = Store.StoriesRoot(Path.Combine(repoRoot, "evals", "ask"))
@@ -318,6 +330,7 @@ let run
 let write
     (folder: string)
     (runId: string)
+    (set: string)
     (repeats: int)
     (settings: ModelGuard.Recorded)
     (model: 'model)
@@ -345,7 +358,7 @@ let write
 
     let report =
         {| RunId = runId
-           Set = "ask"
+           Set = set
            Settings = settings
            Repeats = repeats
            Model = model
