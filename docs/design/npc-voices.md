@@ -160,6 +160,8 @@ characters and clips of at most 20 s.
    other's labels, the question or its results; a third settles what they differ on, and three answers make `either`. Marks
    as in §3, in every repeat: WrongVoice at most 2% of the judged quotes, which at this size means none; RightVoice at least
    80% of the people's quotes. No rewording if it fails. The set is small: a pass says little about rare faults.
+   Labels (`evals/speakers/talk.jsonl`): the two readers agree on all 19, and every one is a listed person's. So the marks are
+   0 wrong and at least 16 of 19 right, and the set has no line of a party member or a stranger to get wrong.
 3. **The voices (not run)** (the sidecar with this branch's `voice/`; no Gemma needed):
    `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
