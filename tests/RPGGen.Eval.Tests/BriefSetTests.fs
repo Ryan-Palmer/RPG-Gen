@@ -49,7 +49,7 @@ let tests =
     testList
         "brief set"
         [ test "the frozen sets load and are sound" {
-              for name in [ "dev"; "blind" ] do
+              for name in [ "dev"; "blind"; "blind2" ] do
                   let set = BriefSet.load (Path.Combine(folder, name + ".json"))
                   Expect.isEmpty (BriefSet.problems set) name
                   Expect.isGreaterThan set.Answers.Length 20 $"{name}: answers"
