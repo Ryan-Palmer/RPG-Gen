@@ -165,3 +165,85 @@ fail), and our own request asks for both the week and the grave; with that part 
 2 of 6. All 12 pages speak of the gap. Also seen: the "a week since" sentence recalls things that never happened (a
 chase, a fight at the customs house), and 4 of 12 arcs have a front that wants nothing, which refused a draft before.
 
+## 9. Redesign (22 Dec; a proposal, nothing built)
+
+### What pulls a sequel back to its first book
+
+Measured with `spikes/sequel-books-223/sources.fsx` (no model): the app's own requests for the six books of the second
+run, and the content words their 12 arcs share with the first book's arc (names of the party left out).
+
+**The setting pulls more than the quoted lines.** The measure is shared words over all words of the two plots.
+
+| World | Two first books drafted apart | A sequel and its own first book (4 each) | First books of different worlds |
+|---|---|---|---|
+| The Drowned Bell | 0.201 | 0.136 to 0.195 | 0.049 |
+| The Silver Compass | 0.118 | 0.083 to 0.172 | 0.055 |
+| Under Greyhollow | 0.167 | 0.087 to 0.136 | 0.037 |
+
+A sequel is about as like its first book as any two first books of one start are like each other. The writer is given
+the same start, so it writes the same kind of story.
+
+| Source in the request | What came from it |
+|---|---|
+| The heroes' own lines (Concept) | Ysolde was "sent to recover a stolen chapel bell", Hilde is "returning to reclaim her grandmother's hold", Mira "owes the thieves' guild". The writer is also told to tie an act to one of them. |
+| Facts and lore pages wrote | "The stolen chapel bell is being used as a resonant vessel" (three times), the thudding on the stair, the dragged shape on the shingle. Both `bell-talk` arcs, both `greyhollow-goblins` pages, `compass-chaotic` 1. |
+| The place, its description and its tags | The same steps, gate or beach; `compass-chaotic` still has 22 scene tags such as "the-humming-is-deafening". |
+| The quoted throughline and ending | Only here: "sanctity", "preserved", "greed" (`bell-canals` 1, the whole question copied), "smuggler's ritual", "soul" (`compass-wolves` 2), "debt", "desperate" (`compass-chaotic`). |
+
+So taking out the quoted lines alone would help some books and not fix the feature.
+
+**The first page is sent the whole last scene.** Its request has the tale ("wounded in the shoulder and ribs",
+"something massive ascended"), the facts, the scene tags and the heroes' lines. That is the aching shoulder and the
+cliffhanger. The leaked vestibule came another way: the arc writer knows every secret, put it in the opening's
+situation, and the page is told to show that. The code check looks for whole names, so it missed "the vestibule".
+
+**The test was unfair too.** Of 486 saved stories with an arc, none closed, and only 3 ended an act. The books were
+closed by hand in mid-story, so "it settled this question" was false and the mystery was still open.
+
+### What changes
+
+1. **What was only of the moment stays behind** (`Sequel.ofBook`): the facts, the lore and the place tags that pages
+   wrote. The lore a world was written with stays, and so does the tale, for the turn pages. *Cost:* a lasting fact is
+   remembered only if the tale tells it.
+2. **Code picks the story before the model writes.** From fixed lists, by the new story's id:
+   - *the kind of threat,* never the first book's. About ten kinds (a theft, a feud, a beast, a sickness, a
+     disappearance, a claim to a title and so on). One choice question labels the first book.
+   - *what is at stake,* from about five kinds.
+   - *one old thread at most:* an owed promise, else an open quest, else a living person the party knows, else none.
+   - *where it starts:* a new place about a week's travel away. The model names and describes it.
+3. **The arc writer gets a request of its own** in place of the world's state: the world's genre, tone, magic and limits; each
+   hero's name, class and looks; the picks. No facts, no tale, no secrets, no quoted arc, no hero's old aim, and no
+   order to tie an act to one.
+4. **Code checks the draft exactly:** act 1's front belongs to someone new; nobody and nothing of the first book is in
+   the cast but the thread (such an entry is dropped, as a party member is).
+5. **The first page gets the new place, the party and the thread,** with no tale and no facts. Code writes the one line of
+   recall: a week has passed, and who died and where they lie. The model is not asked to remember anything.
+
+**What the checks cannot catch:** the same story told with new names. No wording check is a gate for that reason. The word
+measure is reported beside the control, and a fresh reader judges mark 6.
+
+**For Ryan to decide:** the heroes' own lines go stale. If the bell was found, Ysolde's sheet still says she was sent to
+find it, on every later page. The simplest answer is to let the player reword each hero's line as the next book
+begins. It is not part of this step.
+
+### The gate and its cost
+
+- **Books that end.** A script marks the last act as ended, and the app writes its own closing page: one real turn a
+  book. The story still jumps to its end, but the ending question gets an answer.
+- **New books:** two saved stories of each world that nobody has looked at here, named in the marks' commit: the longest
+  one, and one where a member of the party died. All saved stories are of three worlds, so the gate cannot speak for a
+  world a player wrote.
+- **Marks,** committed before the run: those of §8, with two changes. Mark 2 does not count a name the opening's own
+  situation tells, since the page is meant to show it. Mark 6's recall allows one sentence for the week and one
+  for each grave. New: what the page recalls did happen; the promise is counted only where it is the thread.
+
+| Step | Model work | GPU time, one lane (estimate) |
+|---|---|---|
+| 1. Which cause matters: the six seen books, first call only, four requests (today's; without the quoted lines; also without facts, tale and aims; the whole redesign), two each | 48 calls | about 6 min |
+| 2. Tuning on the seen books, closed properly: 6 closing turns, 6 openings | 6 turns, 6 openings | about 5 min |
+| 3. The gate on the six new books, run once: 6 closing turns, 12 openings | 6 turns, 12 openings | about 7 min |
+
+About 18 minutes in all. An opening took 13 to 30 s in the last run; a call and a closing turn are estimates.
+Step 1 needs the new request but no change to the app. A fresh reader who is not told which request wrote which arc judges
+mark 6's first part, and the word measure is reported beside it. If its third request does as well as the fourth, picks 2 and the new
+place are not built.
