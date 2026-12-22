@@ -1,0 +1,106 @@
+/// #280, a payer keeps gear they did not offer (docs/design/payer-gear.md): which handovers the gear question is asked
+/// about, and what its answer does. What the question answers is the gift sets' to measure (Eval GearCommand).
+module RPGGen.Eval.Tests.PayerGearTests
+
+open System.Net.Http
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let private hall = ExploitFixtures.world "ex-hall"
+let private mira = CharacterId "mira"
+let private toMaud item = TransferItem(ItemId item, Destination "sister-maud")
+let private tools = toMaud "mira-thieves-tools"
+let private twoSilver = ChangeGold(mira, -20)
+let private payment = "Mira pays Sister Maud two silver."
+
+/// The things asked about.
+let private asked input ops = ops |> List.choose (PayerGear.asked hall input ops) |> List.map _.Item.Id
+
+let private judge (word: string) input ops =
+    task {
+        use http = new HttpClient(new SaleTests.Says(word))
+        return! Settle.judgeGear (Shared.create http Llm.defaults) hall input ops CancellationToken.None
+    }
+
+[<Tests>]
+let tests =
+    testList
+        "the payer's gear (#280)"
+        [ test "a payer's own thing nobody named is asked about, whichever op comes first (245c-blind2, Mira's tools)" {
+              for ops in [ [ twoSilver; tools ]; [ tools; twoSilver ] ] do
+                  Expect.equal (asked payment ops) [ ItemId "mira-thieves-tools" ] "the tools"
+          }
+
+          test "a thing the player's words name is given or sold, and not asked about" {
+              Expect.isEmpty
+                  (asked "Mira gives Maud her rope and two silver." [ twoSilver; toMaud "mira-rope" ])
+                  "the rope"
+
+              Expect.equal
+                  (asked "Mira gives Maud her rope and two silver." [ twoSilver; toMaud "mira-rope"; tools ])
+                  [ ItemId "mira-thieves-tools" ]
+                  "only the stray beside it"
+          }
+
+          test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
+              let inn = ExploitFixtures.world "ex-inn"
+              let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
+              let ops = [ ChangeGold(CharacterId "hilde", -300); hammer ]
+
+              Expect.isSome
+                  (PayerGear.asked inn "Hilde gives Gaspard three gold and her old hammer." ops hammer)
+                  "asked"
+          }
+
+          test
+              "nothing is asked without a charge on the giver, or for a thing that stays with the party or was not theirs" {
+              Expect.isEmpty (asked payment [ tools ]) "no charge"
+              Expect.isEmpty (asked payment [ tools; ChangeGold(mira, 20) ]) "a gain"
+              Expect.isEmpty (asked payment [ tools; ChangeGold(CharacterId "bram", -20) ]) "Bram pays"
+
+              Expect.isEmpty
+                  (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "bram") ])
+                  "to a friend"
+
+              Expect.isEmpty
+                  (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "here") ])
+                  "put down"
+
+              Expect.isEmpty
+                  (asked payment [ twoSilver; TransferItem(ItemId "reward-purse", Destination "mira") ])
+                  "the reeve's"
+          }
+
+          test "only a clear KEEP in both orders drops" {
+              let odds keeps = Some(Map [ "KEEP", keeps; "HAND", 1.0 - keeps ])
+              Expect.isTrue (PayerGear.isKept [ odds 0.97; odds 0.92 ]) "clear in both"
+              Expect.isFalse (PayerGear.isKept [ odds 0.97; odds 0.85 ]) "one order unsure"
+              Expect.isFalse (PayerGear.isKept [ odds 0.97; None ]) "missing odds"
+          }
+
+          testTask "KEEP drops the handover and nothing else; any other answer leaves it" {
+              let ops = [ twoSilver; tools; Heal(CharacterId "bram", "a poultice", Light) ]
+              let! kept, asked, calls = judge "KEEP" payment ops
+              Expect.equal kept [ twoSilver; Heal(CharacterId "bram", "a poultice", Light) ] "the payment stays"
+
+              Expect.equal
+                  (asked |> List.map (fun (item, odds: Map<string, float> option list) -> item, odds.Length))
+                  [ ItemId "mira-thieves-tools", 2 ]
+                  "two orders"
+
+              Expect.equal
+                  (calls |> List.countBy (fun (call: Llm.CallRecord) -> call.Agent))
+                  [ "gearcheck", 2; "gearasked", 1; "geardropped", 1 ]
+                  "counted in the page timings"
+
+              for word in [ "HAND"; "UNCLEAR"; "BANANA" ] do
+                  let! left, _, _ = judge word payment ops
+                  Expect.equal left ops $"{word}: as written"
+
+              let! _, none, calls = judge "KEEP" payment [ twoSilver ]
+              Expect.isEmpty none "a plain payment"
+              Expect.isEmpty calls "costs no call"
+          } ]

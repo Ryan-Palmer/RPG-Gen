@@ -538,7 +538,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
 /// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
-/// "saleasked"/"saleturned" (#274, and "salecheck" seconds), "coinsdropped" (coins that repeat a seller's gain, #282)
+/// "saleasked"/"saleturned" (#274, and "salecheck" seconds), "coinsdropped" (coins that repeat a seller's gain, #282),
+/// "gearasked"/"geardropped" (#280, and "gearcheck" seconds; "gearfound": dropped in the first answer and the repair together)
 /// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
@@ -619,6 +620,11 @@ let pageTimings
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "salecheck") |> List.sumBy _.Seconds
           "saleasked", settled "saleasked"
           "saleturned", kept "saleturned"
+          "gearcheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "gearcheck") |> List.sumBy _.Seconds
+          "gearasked", settled "gearasked"
+          "geardropped", kept "geardropped"
+          "gearfound", settled "geardropped"
           "coinsdropped", kept "coinsdropped"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
