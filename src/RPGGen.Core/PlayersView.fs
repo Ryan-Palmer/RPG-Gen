@@ -84,10 +84,21 @@ let named (name: string) (text: string) =
     Cues.namingWords name
     |> List.exists (fun word -> Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" word))
 
+/// The page's narration without what code wrote about the last book at the top of a sequel's first page (#223): "The
+/// Drowned Bell" there does not name this book's Drowned Ledger.
+let private ownWords (page: Page) =
+    page.Events
+    |> List.tryPick (fun event ->
+        match event with
+        | SequelBegan(_, _, recall) when page.Narration.StartsWith(recall, StringComparison.Ordinal) ->
+            Some(page.Narration.Substring recall.Length)
+        | _ -> None)
+    |> Option.defaultValue page.Narration
+
 /// The words a page puts before the players: its narration, its margin summary (the journal), its picture's shot (the
 /// picture's prompt) and the answers given at the table while it was the latest page.
 let private shown (page: Page) =
-    page.Narration :: page.Summary :: (page.Shot |> Option.map _.Shot |> Option.toList)
+    ownWords page :: page.Summary :: (page.Shot |> Option.map _.Shot |> Option.toList)
     @ (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
 
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?

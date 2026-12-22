@@ -100,8 +100,8 @@ let tests =
         [ test "no brief: the arc writer's requests and schemas are the ones before the quest builder" {
               let world = worldOf Samples.compass
               let arc = arcOf world
-              snapshot "arc-spine-compass.txt" (ArcPrompts.spineUser world [] (place world))
-              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser world [] arc arc.Acts.Head)
+              snapshot "arc-spine-compass.txt" (ArcPrompts.spineUser None world [] (place world))
+              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser None world [] arc arc.Acts.Head)
               snapshot "arc-spine.schema.json" Schema.arcSpine
               snapshot "arc-detail.schema.json" (Schema.arcDetail 3)
           }
@@ -114,15 +114,15 @@ let tests =
                       { Samples.compass with
                           Brief = Some brief }
 
-              let before = ArcPrompts.spineUser plain [] (place plain)
-              let after = ArcPrompts.spineUser world [] (place world)
+              let before = ArcPrompts.spineUser None plain [] (place plain)
+              let after = ArcPrompts.spineUser None world [] (place world)
               Expect.stringStarts after before "nothing before it changes"
 
               for words in [ brief.Premise; brief.MainQuest; "Quill (person)"; "Hollow Reef (a dangerous place)" ] do
                   Expect.stringContains (after.Substring before.Length) words "asked for"
 
               let arc = arcOf world
-              Expect.stringContains (ArcPrompts.detailUser world [] arc arc.Acts.Head) "five node beats" "campaign"
+              Expect.stringContains (ArcPrompts.detailUser None world [] arc arc.Acts.Head) "five node beats" "campaign"
           }
 
           test

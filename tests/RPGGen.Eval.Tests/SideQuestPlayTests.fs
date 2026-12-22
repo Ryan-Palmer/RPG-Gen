@@ -74,7 +74,8 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "What now?"; Endings = [] } }: Plot.NextScene))
       Arc =
         Some
-            { Spine = fun _ _ -> refused ()
+            { Places = fun _ _ -> refused ()
+              Spine = fun _ _ -> refused ()
               Detail = fun _ _ _ -> refused ()
               Routes = fun _ _ _ _ -> refused ()
               Revise = fun _ _ _ -> refused ()

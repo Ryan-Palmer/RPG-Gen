@@ -16,10 +16,10 @@ open RPGGen.Server
 
 let private canned = Fixture.story.Pages
 
-let private post (stories: Store.StoriesRoot) (id: string) =
+let private postBody (body: string) (stories: Store.StoriesRoot) (id: string) =
     task {
         let context = DefaultHttpContext()
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes "{}")
+        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
 
         context.RequestServices <-
             ServiceCollection()
@@ -40,6 +40,8 @@ let private post (stories: Store.StoriesRoot) (id: string) =
         let! text = (new StreamReader(context.Response.Body)).ReadToEndAsync()
         return context.Response.StatusCode, string context.Response.Headers["X-Story-Id"], text
     }
+
+let private post = postBody "{}"
 
 /// The first book closed with an unmet person who holds a known ledger, and an unmet place that leads to a known one.
 let private secretBook =
@@ -143,7 +145,17 @@ let tests =
                   let pages = (Expect.wantOk (Store.load stories header.Id) "loads").Pages
                   do! FakeEngine.closing stories (fun _ _ -> Task.FromResult()) header pages
 
-                  let! (status: int), (id: string), (text: string) = post stories header.Id
+                  let hero = Fixture.story.World.Party.Head
+                  let line = $"""{{"Lines":[{{"Id":"{Id.character hero}","Concept":"keeper of the light"}}]}}"""
+                  let long = line.Replace("keeper of the light", String('x', Creation.maxLine + 1))
+
+                  for refused in [ "not json"; long ] do
+                      let! (status: int), (_: string), (_: string) = postBody refused stories header.Id
+                      Expect.equal status 400 "refused"
+
+                  Expect.equal (Store.list stories).Length 1 "nothing was begun"
+
+                  let! (status: int), (id: string), (text: string) = postBody line stories header.Id
                   Expect.equal status 200 "begun"
                   Expect.isFalse (text.Contains "event: Failed") "no failure"
                   let next = Expect.wantOk (Store.load stories id) "stored"
@@ -152,6 +164,8 @@ let tests =
                   Expect.equal (next.Header.Style, next.Header.Difficulty) (header.Style, header.Difficulty) "kept"
                   let earlier = Expect.wantOk (Store.load stories header.Id) "the first book"
                   Expect.equal next.World.Party earlier.World.Party "the same party"
+                  Expect.equal next.World.Characters[hero].Concept "keeper of the light" "her line reworded"
+                  Expect.notEqual earlier.World.Characters[hero].Concept "keeper of the light" "in the new book only"
                   Expect.isTrue (StoryView.ofStory earlier).Header.MayFollow "offered on the closed book"
                   Expect.isFalse (StoryView.ofStory next).Header.MayFollow "not on the open one"
 

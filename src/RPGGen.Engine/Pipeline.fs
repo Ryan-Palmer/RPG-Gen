@@ -74,15 +74,26 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
 let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
+/// What a sequel's opening page has that a first book's has not (#223, docs/design/sequel-books.md §9).
+type private Following =
+    {
+        Picks: Sequel.Picks
+        /// The words code writes above the storyteller's.
+        Recall: string
+        /// Added to page 0 after it is written: what was picked, and the earlier books' tale.
+        Told: Event list
+    }
+
 /// The opening page: the setup's events, then the story arc drafted by `writer` (#211 §6: before the opening,
 /// which is written from the arc's opening; its people are made where the story starts), then the storyteller sets
 /// the scene. A spine that fails twice leaves the story with no arc: it is asked for after the next turn page.
-/// `brief` ends the storyteller's request ("" for none).
+/// A sequel (`following`) has no such second chance, for that request would tell of the first book: its opening fails, and
+/// the player may begin it again.
 let private openingFrom
     (writer: ArcStep.ArcWriter option)
     (engine: Engine)
     (setup: Event list)
-    (brief: string)
+    (following: Following option)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
@@ -101,11 +112,14 @@ let private openingFrom
                 | None -> return Ok []
                 | Some writer ->
                     emit (Stage "planning")
-                    // A failed arc leaves the story without one; it never fails the opening page.
+
+                    let about = following |> Option.map (fun sequel -> ArcPrompts.sequelAbout sequel.Picks setupWorld)
+
+                    // A failed arc leaves a first book without one; it never fails its opening page.
                     let! drafted =
                         task {
                             try
-                                return! ArcStep.draft writer setupWorld [] setupWorld.PartyLocation 0 ct
+                                return! ArcStep.draftWith about writer setupWorld [] setupWorld.PartyLocation 0 ct
                             with
                             | :? OperationCanceledException when ct.IsCancellationRequested ->
                                 return raise (OperationCanceledException ct)
@@ -118,7 +132,12 @@ let private openingFrom
                         return Ok events
                     | Error problem ->
                         span.Tag("rpggen.arc_problem", problem)
-                        return Ok []
+
+                        return
+                            if following.IsSome then
+                                Error "the new story could not be planned; begin it again"
+                            else
+                                Ok []
             }
 
         let arcSeconds = seconds arcClock
@@ -173,12 +192,18 @@ let private openingFrom
                       | _ -> ()
               | None -> () ]
 
-        // The dead of an earlier book (#223) are in their graves, not in the scene.
-        let living =
-            { world with
-                Characters = world.Characters |> Map.filter (fun _ character -> character.Life <> Dead) }
+        // A sequel's storyteller sees nothing of the earlier books but what comes back (#223).
+        let scene =
+            following |> Option.map (fun sequel -> Sequel.scene sequel.Picks world) |> Option.defaultValue world
 
-        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) living
+        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) scene
+
+        let brief = if following.IsSome then ArcPrompts.sequelOpening else ""
+
+        let above = following |> Option.map (fun sequel -> sequel.Recall + "\n\n") |> Option.defaultValue ""
+
+        if above <> "" then
+            emit (NarrationDelta above)
 
         let! narration, call =
             narrate
@@ -189,7 +214,8 @@ let private openingFrom
 
         let page =
             { draft with
-                Narration = narration
+                Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
+                Narration = above + narration
                 Timings =
                     Map
                         [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
@@ -212,24 +238,33 @@ let openingWith
     =
     taskResult {
         let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
-        return! openingFrom writer engine setup "" emit ct
+        return! openingFrom writer engine setup None emit ct
     }
 
-/// The opening page of a closed book's sequel (#223): the carried world, and a new arc told what the first book settled.
+/// The opening page of a closed book's sequel (#223): the carried world, the party at a new place in it, and a new arc
+/// written from what code picks for it by `seed`, not from the first book.
 let sequelWith
-    (writer: ArcStep.ArcWriter option)
+    (writer: ArcStep.ArcWriter)
     (engine: Engine)
+    (seed: uint64)
     (sequel: Sequel.Sequel)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
-    let told =
-        writer
-        |> Option.map (fun writer ->
-            { writer with
-                Spine = fun prompt ct -> writer.Spine (prompt + ArcPrompts.sequelSpine sequel) ct })
+    task {
+        emit (Stage "planning")
+        let! picks, sequel = ArcStep.beginSequel writer seed sequel ct
 
-    openingFrom told engine sequel.Setup (ArcPrompts.sequelOpening sequel) emit ct
+        let recall = Sequel.recall sequel
+
+        let following =
+            { Picks = picks
+              Recall = recall
+              Told = SequelBegan(picks.Threat, picks.Earlier, recall) :: List.map LoreAdded sequel.Tale }
+
+        let held = ArcStep.holding picks sequel writer
+        return! openingFrom (Some held) engine sequel.Setup (Some following) emit ct
+    }
 
 /// The arc writer of every new story, unless the notebook is off.
 let private arcWriter (engine: Engine) = if engine.Notebook then Some(ArcStep.writer engine) else None
@@ -240,8 +275,8 @@ let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit)
     openingWith (arcWriter engine) engine spec emit ct
 
 /// A sequel's opening page (`sequelWith`), its arc drafted by the model.
-let sequel (engine: Engine) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =
-    sequelWith (arcWriter engine) engine sequel emit ct
+let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    sequelWith (ArcStep.writer engine) engine seed sequel emit ct
 
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.

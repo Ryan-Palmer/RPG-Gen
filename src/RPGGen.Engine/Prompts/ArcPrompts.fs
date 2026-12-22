@@ -48,15 +48,28 @@ let private askedFor (world: World) =
                   let safety = if place.Safe then "a safe place" else "a dangerous place"
                   $"  - {place.Name} ({safety}): {place.About}") ]
 
-/// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
-/// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
-let spineUser (world: World) (pages: Page list) (start: Location) =
-    String.concat
-        "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+/// What the arc writer knows before it writes: the world as it is, with the story so far. `about` stands in its place in
+/// the calls before a sequel's opening page (`sequelAbout`).
+let private known (about: string option) (world: World) (pages: Page list) =
+    about |> Option.defaultWith (fun () -> (Slice.stateSlice world pages).TrimEnd())
+
+/// `known`, then the party's lines, which `about` holds already.
+let private knownWithParty (about: string option) (world: World) (pages: Page list) =
+    [ yield known about world pages
+      if about.IsNone then
           yield ""
           yield "THE PARTY (never in the cast):"
-          yield! partyLines world
+          yield! partyLines world ]
+
+/// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
+/// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
+let spineUser (about: string option) (world: World) (pages: Page list) (start: Location) =
+    // A sequel's heroes may have done what they set out to do (#223).
+    let tie = if about.IsNone then " Tie at least one act to a party member's concept." else ""
+
+    String.concat
+        "\n"
+        [ yield! knownWithParty about world pages
           yield ""
           yield "WRITE NOW: the whole story's shape, in three acts."
           yield "- Throughline: one sentence saying what the story is about."
@@ -68,30 +81,77 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield
               "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
-              "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
+              $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world ]
 
-/// What a sequel's spine request has more than another's (#223, docs/design/sequel-books.md §5), at its end. The first
-/// book's story is in the world's lore already.
-let sequelSpine (sequel: Sequel.Sequel) =
-    let dead =
-        sequel.World.Characters.Values
-        |> Seq.filter (fun character -> character.Life = Dead && not (character.Tags.Contains "hidden"))
-        |> Seq.map _.Name
-        |> Seq.toList
+// ---------- A sequel's opening (#223, docs/design/sequel-books.md §9) ----------
+// The arc writer is told what the world is like, who the party are and what code picked, and nothing of the earlier book.
+
+/// Not the world's rule of magic: a first book is often about it ("the dead may walk where the runes are broken"), and told
+/// of it the plan was that story again. The storyteller and every later step know it.
+let private worldLine (bible: WorldBible) =
+    let parts =
+        [ "Tone", bible.Tone; "Never", bible.Limits ]
+        |> List.filter (fun (_, words) -> not (String.IsNullOrWhiteSpace words))
+        |> List.map (fun (label, words) -> $" {label}: {words}.")
+
+    $"THE WORLD: {bible.Genre}.{String.concat String.Empty parts}"
+
+/// What the arc writer knows before it plans a sequel that starts where `world` has the party.
+let sequelAbout (picks: Sequel.Picks) (world: World) =
+    let start = world.Locations[world.PartyLocation]
+
+    let hero (character: Character) =
+        let kind = character.Class |> Option.map string |> Option.defaultValue "adventurer"
+        $"- {character.Name}: {kind}. {character.Visual}"
 
     String.concat
         "\n"
-        [ yield ""
+        [ yield worldLine world.Bible
           yield ""
-          yield
-              "THIS IS A NEW BOOK about the same party in the same world, about a week after the earlier book ended. The earlier book is finished, its last scene is over and its danger is dealt with:"
-          yield $"- It was about this: {sequel.Throughline}"
-          yield $"- It settled this question: {sequel.Ending}"
-          if not dead.IsEmpty then
-              yield $"""- Dead, and never cast: {String.Join(", ", dead)}"""
-          yield
-              "Write a new story: another threat with another cause, and an ending question about something else. It may grow out of what the earlier book left behind, but never tells it again in other words, and its opening situation is a new one, not that last scene going on. People and places of the earlier book may be in the cast again, by their exact names." ]
+          yield "THE PARTY (never in the cast):"
+          yield! world.Party |> List.map (fun id -> hero world.Characters[id])
+          yield ""
+          yield "THIS STORY, already settled:"
+          yield $"- It starts at {start.Name}, where the party has never been. {start.Description}"
+          yield $"- The threat is {picks.Threat}."
+          yield $"- What is at stake is {picks.Stake}."
+          yield "- The first act's front belongs to someone the party has never met."
+          match picks.Thread with
+          | Some(Sequel.Person(id, known)) ->
+              yield
+                  $"- One person from the party's past is there as the book opens, and has a small part: {world.Characters[id].Name}, {known}. Everyone else is new."
+          | Some(Sequel.Errand quest) ->
+              yield
+                  $"- One matter from the party's past comes back in a small part: an open quest, {quest.Title}: {quest.Goal} Everyone in the story is new."
+          | None -> yield "- Everyone in it is new." ]
+
+/// The places a sequel may start at; code picks one of them (Sequel.choosePlace).
+let newPlacesUser (world: World) =
+    String.concat
+        "\n"
+        [ worldLine world.Bible
+          ""
+          "WRITE NOW: six places in this world where a new story could begin, each unlike the others, about a week's travel from everything the party knows. Name: a name of its own, as people there would say it. Description: one or two sentences on what the place is and who lives or passes there; nothing that is going wrong there. Visual: what an illustrator would draw." ]
+
+/// Whether a kind of threat is at the heart of the finished book, so that its sequel has another.
+let threatRule =
+    "You help plan a D&D storybook game. Judge only the words given, strictly by the question."
+
+let threatQuestion (finished: Arc) (threat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"the story is about {threat}"
+              "NO", "it is about something else, or this is only a small part of it" ]
+
+    String.concat
+        "\n"
+        [ yield $"What the story is about: {finished.Throughline}"
+          yield $"The question it answers: {finished.Ending}"
+          yield! finished.Acts |> List.map (fun act -> $"Act {act.Number}: {act.Question}")
+          yield $"Is {threat} at the heart of this story?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
 let private castLines (arc: Arc) =
     arc.Cast
@@ -153,15 +213,12 @@ let private countWord (count: int) =
     | other -> string other
 
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
-let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
 
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
-          yield ""
-          yield "THE PARTY (never in the cast):"
-          yield! partyLines world
+        [ yield! knownWithParty about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
@@ -173,10 +230,10 @@ let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub as before); an empty list if none." ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
-let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
+let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+        [ yield known about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
@@ -409,16 +466,10 @@ let openingBrief (world: World) =
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
 
-/// The Narrator's opening request in a sequel (#223), after the usual one.
-let sequelOpening (sequel: Sequel.Sequel) =
-    String.concat
-        " "
-        [ yield
-              "\nThis page opens a new book about a party the reader knows from the earlier book. A week has passed since that book's last scene: that scene is over, its fights and dangers are past, its wounds have healed, and nobody is still where it left them or doing what they did in it. The party is rested and on its feet."
-          if not sequel.Fallen.IsEmpty then
-              yield
-                  $"""{String.Join(" and ", sequel.Fallen)} died in the earlier book and lies buried: say so plainly in a few words, and show no body."""
-          yield "Begin the new story; recall the earlier one in a sentence at most." ]
+/// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
+/// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.
+let sequelOpening =
+    "\nThis page opens a new book about a party the reader knows. The time gone by since the earlier book, and who died in it, are told already, just above your words: begin with the place, and tell nothing of the time gone by. The party is rested and on its feet, and the earlier book is over: say nothing more of it, and begin the new story."
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 

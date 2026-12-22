@@ -611,6 +611,9 @@ let arcSpine =
     |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
     |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
 
+/// The places a sequel may start at (#223).
+let newPlaces = forType<ArcDraft.NewPlaces> Ids.Empty |> sizeAt [ "Places" ] 6 6
+
 /// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
 let arcDetail (nodes: int) =
     forType<ArcDraft.Detail> Ids.Empty

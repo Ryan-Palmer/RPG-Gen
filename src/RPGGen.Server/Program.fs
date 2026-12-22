@@ -344,22 +344,53 @@ let createStory (services: Services) : HttpHandler =
                         ctx
         }
 
+/// A hero's own line, reworded for the next book.
+type HeroLine = { Id: CharacterId; Concept: string }
+
+/// The body of a request for the next book; none of it is needed.
+type SequelRequest = { Lines: HeroLine list option }
+
+/// The heroes' lines a next book's body rewords; an Error with the reason for unreadable JSON or a line that is too long.
+let heroLines (body: string) : Result<(CharacterId * string) list, string> =
+    result {
+        let! request =
+            if String.IsNullOrWhiteSpace body then
+                Ok { Lines = None }
+            else
+                Json.deserialize<SequelRequest> body
+                |> Result.mapError (Failures.ofError "the request could not be read (unreadable JSON)")
+
+        let lines = request.Lines |> Option.defaultValue []
+
+        do!
+            lines
+            |> List.forall (fun line -> line.Concept.Length <= Creation.maxLine)
+            |> Result.requireTrue $"a hero's line is longer than {Creation.maxLine} characters"
+
+        return lines |> List.map (fun line -> line.Id, line.Concept)
+    }
+
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
-/// story's is. 409 when the book has not closed, or nobody in the party is alive. The first book is read once and never
-/// written, so its pen is not needed.
+/// story's is, each hero's line as the body rewords it. 409 when the book has not closed, or nobody in the party is
+/// alive. The first book is read once and never written, so its pen is not needed.
 let beginSequel (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
             // The book closes in the step after its last page: wait for it, and for any picture.
             do! Pictures.settled services.Pictures
+            use reader = new StreamReader(ctx.Request.Body)
+            let! body = reader.ReadToEndAsync()
 
-            match loadOpened services id with
-            | Error error -> return! problem 404 error next ctx
-            | Ok earlier ->
+            match loadOpened services id, heroLines body with
+            | Error error, _ -> return! problem 404 error next ctx
+            | _, Error reason -> return! problem 400 reason next ctx
+            | Ok earlier, Ok lines ->
                 match Sequel.ofBook earlier.Header.Title earlier.Pages with
                 | Error reason -> return! problem 409 reason next ctx
-                | Ok sequel ->
-                    let book, title = Store.sequelTitle earlier.Header
+                | Ok carried ->
+                    let others = Store.sequels services.Stories id
+                    let sequel = carried |> Sequel.withLines lines |> Sequel.besides others
+                    let book, title = Store.sequelTitle others.Length earlier.Header
 
                     return!
                         beginStory

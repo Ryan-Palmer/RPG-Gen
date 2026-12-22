@@ -122,6 +122,10 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    /// On a sequel's page 0 (#223): the kind of threat code picked and the kinds the books before it had, newest first, so
+    /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
+    /// are never read as naming anything of this one (PlayersView).
+    | SequelBegan of threat: string * earlier: string list * recall: string
     // Side quests (#227, docs/design/side-quests-in-play.md). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.

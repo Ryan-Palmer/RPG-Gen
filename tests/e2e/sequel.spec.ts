@@ -20,7 +20,7 @@ async function newStory(request: APIRequestContext): Promise<string> {
 
 interface View {
   Header: { Title: string; Follows?: { Story: string; Book: number }; MayFollow: boolean };
-  Party: { Name: string; Gold: number; Items: { Name: string }[] }[];
+  Party: { Name: string; Concept: string; Gold: number; Items: { Name: string }[] }[];
   Ended: boolean;
 }
 
@@ -29,9 +29,7 @@ const viewOf = async (request: APIRequestContext, id: string) =>
 
 const storyIn = (page: BrowserPage) => new URL(page.url()).hash.split("/")[1]!;
 
-// Skipped (#223, 22 Dec): the page does not offer the next book until sequels tell new stories (docs/design/sequel-books.md
-// section 8). Unskip when the offer is back.
-test.skip("#223, offer hidden: a closed book offers the next one, which opens with the same party and its gear", async ({ page, request }) => {
+test("a closed book offers the next one, which opens with the same party and its gear", async ({ page, request }) => {
   const first = await newStory(request);
   expect((await request.post(`/api/stories/${first}/sequel`, { data: {} })).status()).toBe(409);
 
@@ -47,7 +45,13 @@ test.skip("#223, offer hidden: a closed book offers the next one, which opens wi
   await expect(page.locator("#end-undo")).toBeVisible({ timeout: 20_000 });
   await snap(page, "sequel-closed-book");
 
+  // The form before it: each hero's line, reworded where the player likes.
   await page.locator("#end-next").click();
+  const lines = page.locator(".next-book textarea");
+  await expect(lines).toHaveCount((await viewOf(request, first)).Party.length);
+  await lines.first().fill("keeper of the light");
+  await snap(page, "sequel-form");
+  await page.locator(".next-book .begin").click();
   await expect.poll(() => storyIn(page), { timeout: 20_000 }).not.toBe(first);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#story-title")).toHaveText(/, book 2$/);
@@ -63,6 +67,10 @@ test.skip("#223, offer hidden: a closed book offers the next one, which opens wi
   expect(after.Header.MayFollow).toBe(false);
   const carried = (view: View) => view.Party.map(({ Name, Gold, Items }) => ({ Name, Gold, Items: Items.map((item) => item.Name) }));
   expect(carried(after)).toEqual(carried(before));
+  expect(after.Party.map((member) => member.Concept)).toEqual([
+    "keeper of the light",
+    ...before.Party.slice(1).map((member) => member.Concept),
+  ]);
 
   // The sequel is played like any story.
   await page.locator("#input").fill("We look around");
@@ -72,9 +80,7 @@ test.skip("#223, offer hidden: a closed book offers the next one, which opens wi
   await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
 });
 
-// Skipped (#223, 22 Dec): the page does not offer the next book until sequels tell new stories (docs/design/sequel-books.md
-// section 8). Unskip when the offer is back.
-test.skip("#223, offer hidden: the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
+test("the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
   const first = await newStory(request);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
 
@@ -86,6 +92,7 @@ test.skip("#223, offer hidden: the library offers the next book under a closed v
   await scrollTo(next);
   await snap(page, "sequel-library-offer");
   await next.click();
+  await page.locator(".next-book .begin").click();
 
   await expect(page.locator("#story-title")).toHaveText(/, book 2$/, { timeout: 20_000 });
   await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
@@ -99,32 +106,33 @@ test.skip("#223, offer hidden: the library offers the next book under a closed v
   await snap(page, "sequel-library-shelf");
 });
 
-test("a closed book offers no next one (#223), and a sequel already begun still opens and plays", async ({ page, request }) => {
+test("a closed book offers another next book when one has been begun already", async ({ page, request }) => {
   const first = await newStory(request);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
-  await page.goto(`/#/${first}`);
-  await expect(page.locator("#tale-end-note")).toHaveText("The book has come to its end. Go back to tell it another way.");
-  await expect(page.getByRole("button", { name: "Begin the next book" })).toHaveCount(0);
-
   const begun = await request.post(`/api/stories/${first}/sequel`, { data: {} });
   expect(begun.ok()).toBeTruthy();
   await begun.body();
   const second = begun.headers()["x-story-id"]!;
 
-  await page.reload();
-  await page.getByRole("button", { name: "Library" }).click();
-  const volume = page.locator(`.volume[data-story="${second}"]`);
-  await expect(volume.locator(".volume-parent")).toContainText("Goes on from");
-  await expect(page.getByRole("button", { name: "Begin the next book" })).toHaveCount(0);
-  await scrollTo(volume);
-  await volume.click();
-  await expect(page.locator("#story-title")).toHaveText(/, book 2$/);
-  await expect(page.locator("#right-page")).toContainText("A week had gone by");
+  await page.goto(`/#/${first}`);
+  await expect(page.locator("#end-next")).toBeVisible({ timeout: 20_000 });
+  await page.locator("#end-next").click();
+  await page.locator(".next-book .begin").click();
+  await expect(page.locator("#story-title")).toHaveText(/, book 2, tale 2$/, { timeout: 20_000 });
+  const third = storyIn(page);
+  expect([first, second]).not.toContain(third);
+  const [one, other] = [await viewOf(request, second), await viewOf(request, third)];
+  expect(other.Header.Follows).toEqual({ Story: first, Book: 2 });
+  expect(other.Party).toEqual(one.Party);
+
+  // The library offers it still, and shelves both after it.
   await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
-  await page.locator("#input").fill("We look around");
-  await page.locator("#input").press("Enter");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await page.getByRole("button", { name: "Library" }).click();
+  await expect(page.locator(`[data-next="${first}"]`)).toHaveCount(1);
+  await expect(page.locator(`.volume[data-story="${third}"]`)).toHaveCount(1);
+  const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));
+  const at = ids.indexOf(first);
+  expect(ids.slice(at + 1, at + 3).sort()).toEqual([second, third].sort());
 });
 
 test("a dead party's tale offers no next book", async ({ page, request }) => {

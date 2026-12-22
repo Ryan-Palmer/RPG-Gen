@@ -170,6 +170,8 @@ export async function checkCommand(id, input) {
 }
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
+/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
+export const beginSequel = (id, lines, onEvent, onOpen) => streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text) {
     let hash = 0x811c9dc5;

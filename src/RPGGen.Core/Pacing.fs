@@ -135,6 +135,7 @@ let substantive (event: Event) =
     | BriefGiven _
     | ScaleKept _
     | SecretsCarried _
+    | SequelBegan _
     | HooksSeeded _
     | HookTaken _
     | SideQuestDrafted _

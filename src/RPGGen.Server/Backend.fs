@@ -78,10 +78,10 @@ let live () =
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
       Opening =
-        ChapterTitles.opening titler (fun beginning _ emit ct ->
+        ChapterTitles.opening titler (fun beginning header emit ct ->
             match beginning with
             | Written(spec, _) -> Pipeline.opening engine spec emit ct
-            | NextBook(sequel, _) -> Pipeline.sequel engine sequel emit ct
+            | NextBook(sequel, _) -> Pipeline.sequel engine header.Seed sequel emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct

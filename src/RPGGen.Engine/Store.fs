@@ -7,6 +7,7 @@ module RPGGen.Engine.Store
 
 open System
 open System.IO
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 
@@ -822,14 +823,26 @@ let newStoryId (title: string) (now: DateTimeOffset) =
 /// The title a fork is given: the parent's, another telling.
 let forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
 
-/// The title of a closed book's next one (#223): "Mill Ford, book 2", then "Mill Ford, book 3".
-let sequelTitle (earlier: StoryHeader) =
-    match earlier.Follows with
-    | Some link when earlier.Title.Contains $", book {link.Book}" ->
-        link.Book + 1, earlier.Title.Replace($", book {link.Book}", $", book {link.Book + 1}")
-    | link ->
-        let book = 1 + (link |> Option.map _.Book |> Option.defaultValue 1)
-        book, $"{earlier.Title}, book {book}"
+/// The opening pages of the books begun after the story `id` (#223); a fork of one is the same book.
+let sequels root (id: string) : Page list =
+    list root
+    |> List.filter (fun header -> header.Parent.IsNone && header.Follows |> Option.exists (fun link -> link.Story = id))
+    |> List.choose (fun header -> load root header.Id |> Result.toOption)
+    |> List.choose (fun story -> List.tryHead story.Pages)
+
+/// The title of a closed book's next one (#223): "Mill Ford, book 2", then "Mill Ford, book 3". `others`: how many were
+/// begun after it already, so that the library tells them apart: "Mill Ford, book 2, tale 2".
+let sequelTitle (others: int) (earlier: StoryHeader) =
+    let book, title =
+        match earlier.Follows with
+        | Some link when earlier.Title.Contains $", book {link.Book}" ->
+            // Which tale of its book the earlier one was is not the next book's.
+            link.Book + 1, Regex.Replace(earlier.Title, $", book {link.Book}(, tale \\d+)?", $", book {link.Book + 1}")
+        | link ->
+            let book = 1 + (link |> Option.map _.Book |> Option.defaultValue 1)
+            book, $"{earlier.Title}, book {book}"
+
+    book, (if others = 0 then title else $"{title}, tale {others + 1}")
 
 /// Copy `from` (a path inside its story folder, forward slashes) to `toward` in another, if it exists. A path that
 /// leaves its folder is never copied. Throws on a failed copy (callers wrap it in tryRead).
