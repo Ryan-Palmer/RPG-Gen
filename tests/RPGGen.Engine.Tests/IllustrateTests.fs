@@ -918,7 +918,8 @@ let tests =
                     Created = DateTimeOffset.UnixEpoch
                     Parent = None
                     Style = None
-                    Difficulty = None }
+                    Difficulty = None
+                    Follows = None }
 
               let story: Store.Story =
                   { Header = header
@@ -1011,7 +1012,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf
@@ -1118,7 +1120,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] climb
@@ -1228,7 +1231,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
@@ -1277,7 +1281,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let failing (request: Seen) _ =
@@ -1311,7 +1316,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Queued, then never finished.
@@ -1353,7 +1359,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let comfy (request: Seen) _ =
@@ -1409,7 +1416,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = style
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf

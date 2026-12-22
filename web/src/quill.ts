@@ -19,6 +19,10 @@ export function askOf(typed: string): string | undefined {
 /** What the quill says of words sent while the DM answers a question (#151). */
 export const heldNote = "The DM is answering; your words will be sent after.";
 
+/** What the quill says of words sent before the story is open (#268), and of those it then does not send. */
+export const earlyNote = "The story is still being opened; your words will be sent after.";
+export const unsentNote = "Your words were not sent: check the story, then send them again.";
+
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
   { Verb: "tear-out", Help: "tear out the last page" },
@@ -126,7 +130,9 @@ export class Quill {
   private checking = false;
   /** A question to the DM is being answered (#120): it holds the story's pen meanwhile. */
   private asking = false;
-  /** Words sent while the DM answers, to be sent once the answer is back (#151). The latest replaces any before. */
+  /** The page has finished opening (#268); until then what is sent is held. */
+  private opened = false;
+  /** Words sent before the page opened, or while the DM answers (#151), to be sent after. The latest replaces any before. */
   private held: { typed: string; play: (typed: string) => Promise<void> } | undefined;
   private loading = 0;
   private storyShown: string | undefined;
@@ -196,12 +202,29 @@ export class Quill {
       });
   }
 
+  /** The page has finished opening. Words sent meanwhile are sent now if `send` says the story they were meant for is
+   *  the one open, and they are still the quill's; else they stay in the quill. */
+  open(send: boolean): void {
+    this.opened = true;
+    const held = this.held;
+    this.held = undefined;
+    if (!held) return;
+    this.say("");
+    if (send && !this.input.disabled && this.input.value.trim() === held.typed) void this.submit(held.typed, held.play);
+    else this.say(unsentNote);
+  }
+
   /** The quill's words are sent: a book command is done here, a command is checked, then `play` turns the page. While
    *  the DM answers a question, words that would need the story's pen (a turn, a command, another question, a tear-out)
    *  are held and sent once the answer is back (#151). */
   async submit(typed: string, play: (typed: string) => Promise<void>): Promise<void> {
     this.close();
     this.moves.clear();
+    if (!this.opened) {
+      this.held = { typed, play };
+      this.say(earlyNote);
+      return;
+    }
     const verb = typed.startsWith("/") ? bookVerb(typed) : undefined;
     if (this.asking && (!verb || verb === "tear-out")) {
       this.held = { typed, play };

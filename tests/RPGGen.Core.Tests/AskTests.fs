@@ -331,7 +331,7 @@ let asideTests =
     testList
         "table asides (#120)"
         [ test "the generator makes both kept and refused asides" {
-              let asides = Gen.sample 200 genStory |> Array.toList |> List.collect snd
+              let asides = sampled 200 genStory |> Array.toList |> List.collect snd
               let kept = asides |> List.filter (fun aside -> not aside.Events.IsEmpty) |> List.length
               let refused = asides |> List.filter (fun aside -> aside.Answer = Ask.cannotTell) |> List.length
               Expect.isGreaterThan kept 20 $"kept {kept}"

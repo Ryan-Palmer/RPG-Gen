@@ -627,14 +627,17 @@ function ownTaleCard(actions: PanelActions): HTMLElement {
   );
 }
 
-/** The shelf's order: each fork right after its parent (and its own forks), the rest as given. A fork whose parent is
- *  not on the shelf stands where it is. */
+/** The story a volume stands beside: the one it was forked from, or the book it goes on from (#223). */
+const besideOf = (story: StoryHeader) => story.Parent?.Story ?? story.Follows?.Story;
+
+/** The shelf's order: each fork and next book right after its parent (and that one's own), the rest as given. One whose
+ *  parent is not on the shelf stands where it is. */
 export function underParents(stories: StoryHeader[]): StoryHeader[] {
   const ids = new Set(stories.map((story) => story.Id));
-  const forksOf = (id: string) => stories.filter((story) => story.Parent?.Story === id);
+  const forksOf = (id: string) => stories.filter((story) => besideOf(story) === id);
   const withForks = (story: StoryHeader, seen: Set<string>): StoryHeader[] =>
     seen.has(story.Id) ? [] : [story, ...forksOf(story.Id).flatMap((fork) => withForks(fork, new Set([...seen, story.Id])))];
-  return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
+  return stories.filter((story) => !ids.has(besideOf(story) ?? "")).flatMap((story) => withForks(story, new Set()));
 }
 
 /** A volume's book (#38): its spine, and its cover, drawn by FLUX when it has one, over a tooled-leather design that
@@ -668,6 +671,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
     { class: "shelf" },
     ...underParents(stories).map((story) => {
       const parent = parentOf(story);
+      const earlier = story.Parent ? undefined : stories.find((other) => other.Id === story.Follows?.Story);
       const button = el(
         "button",
         {
@@ -678,7 +682,9 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         tome(story),
         parent && story.Parent
           ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
-          : null,
+          : earlier
+            ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
+            : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
         el("span", { class: "volume-id", text: story.Id }),
       );

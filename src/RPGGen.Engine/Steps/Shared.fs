@@ -46,6 +46,8 @@ type Engine =
         Attacker: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
+        /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
+        Asked: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -85,13 +87,19 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
+      Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" TablePrompts.asker 0.4f
       ChapterTitler = Llm.agent client "chaptertitler" TablePrompts.chapterTitler 0.6f
-      Chronicler = Llm.agent client "chronicler" TablePrompts.chronicler 0.0f
+      // A runaway answer is cut at 800 tokens (the longest kept one seen was 470) and not asked for again: code writes
+      // the entry (TableCalls.chronicleEntry), and the next turn is not kept waiting for it (#292).
+      Chronicler =
+        { Llm.agent client "chronicler" TablePrompts.chronicler 0.0f with
+            MaxTokens = 800
+            AsksAgain = false }
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
@@ -127,11 +135,23 @@ let inOrder (step: 'a -> Threading.Tasks.Task<'b>) (items: 'a list) =
 let private oddsText (found: Map<string, float>) =
     found |> Map.toList |> List.map (fun (answer, odds) -> $"{answer} {odds:F2}") |> String.concat ", "
 
-/// A side question read from odds (Llm.firstWordOdds).
-let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
+/// `Llm.runJson` for a question the page can do without: a call that throws (LM Studio gone away) is an Error, as an
+/// unreadable reply is. A cancelled turn still stops.
+let tryJson<'T> (agent: Llm.Agent) (schemaName: string) (schema: string) (prompt: string) (ct: CancellationToken) =
+    task {
+        try
+            let! result, _, call = Llm.runJson<'T> agent schemaName schema prompt ct
+            return result, call
+        with
+        | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
+        | error -> return Error error.Message, marker agent.Name
+    }
+
+/// A side question read from odds (Llm.firstWordOdds), in the span `spanOf` starts.
+let private oddsIn (spanOf: string -> Telemetry.Span) (engine: Engine) agent rule question answers ct =
     task {
         // A direct HTTP call (not through the chat client), so its span is ours: the question and the odds.
-        use span = Telemetry.span agent
+        use span = spanOf agent
         span.Tag("rpggen.question", question)
         let! answerOdds, oddsCall = Llm.firstWordOdds engine.Http engine.Settings agent rule question answers ct
 
@@ -141,6 +161,14 @@ let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken)
 
         return answerOdds, oddsCall
     }
+
+/// A side question read from odds.
+let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
+    oddsIn Telemetry.span engine agent rule question answers ct
+
+/// `askOdds` for a question that holds the DM's secrets: a spoiler on the DM screen.
+let askSecretOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
+    oddsIn Telemetry.spoilerSpan engine agent rule question answers ct
 
 /// A yes/no side question in both option orders (QuestionPrompts.yesNoOrders), read from odds: the odds in each order, None
 /// where there were none.

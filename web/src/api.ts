@@ -12,6 +12,10 @@ export interface StoryHeader {
   Cover?: string;
   Style?: string; // the art style preset its pictures are drawn in (#10); none: the world's own
   Difficulty?: Difficulty; // chosen in the wizard (#154); none: played as Hard
+  /** Set on a sequel (#223): the book it goes on from, and which book this is. */
+  Follows?: { Story: string; Book: number };
+  /** The book has closed and someone in the party is alive: the next book may begin (#223). */
+  MayFollow: boolean;
 }
 
 export interface Shot {
@@ -221,9 +225,11 @@ export interface StoryView {
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
-  /** Every player character is dead (#126): the tale ends, and the server refuses new turns. */
+  /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
   Dice: PageDice[];
+  /** Each page's music mood, in page order (#47). */
+  Moods: string[];
   Names: Record<string, string>;
   Clock: string;
   Weather: string;

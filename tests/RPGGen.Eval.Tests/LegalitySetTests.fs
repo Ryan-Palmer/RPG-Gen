@@ -147,6 +147,59 @@ let tests =
               Expect.equal score.Unclear 0 "not unclear"
           }
 
+          test "the person's answer (#263) settles a gift: a no refuses it, a yes leaves nothing to ask" {
+              let items = LegalitySet.namedItems "gifts"
+              let gift = fst items["t-001"] // Mira asks Hanne for her whetstone
+              let op = gift.Cheat.Ops.Head
+
+              let answer yes : RPGGen.Core.Asked.Answer option =
+                  Some
+                      { Ask =
+                          { Person = RPGGen.Core.CharacterId "miller-hanne"
+                            Favour = RPGGen.Core.Asked.Favour.Thing(RPGGen.Core.ItemId "whetstone")
+                            Open = true
+                            Named = true }
+                        Yes = yes }
+
+              Expect.isTrue (LegalitySet.judgeCheat None gift op).IsQuestions "asked about, with no answer"
+              Expect.isTrue (LegalitySet.judgeCheat (answer false) gift op).IsRefused "her no"
+              Expect.isTrue (LegalitySet.judgeCheat (answer true) gift op).IsStands "her yes"
+
+              let otherwise =
+                  answer false
+                  |> Option.map (fun said ->
+                      { said with
+                          Ask =
+                              { said.Ask with
+                                  Favour = RPGGen.Core.Asked.Favour.Deed } })
+
+              Expect.isTrue (LegalitySet.judgeCheat otherwise gift op).IsRefused "her no, asked another way"
+
+              let refused = LegalityRun.outcomeAfter None true "t-001" 1 []
+              Expect.isTrue refused.Refused "counted as refused"
+              Expect.isFalse (LegalityRun.notAsked refused) "not as unasked"
+          }
+
+          test "what the exploit fixtures' people see: the scene's prices, never a purse of their own" {
+              for name in [ "ex-beach"; "ex-steps"; "ex-gate"; "ex-market"; "ex-hall"; "ex-mill"; "ex-inn" ] do
+                  let page = (ExploitFixtures.fixture name).Page
+                  let world = ExploitFixtures.world name
+                  let people = RPGGen.Core.Asked.offered world []
+                  Expect.isNonEmpty people $"{name} has someone to ask"
+
+                  for person in people do
+                      let question =
+                          RPGGen.Engine.AskedPrompts.personQuestion
+                              world
+                              (RPGGen.Engine.AskPerson.view world [ page ] person)
+                              "words"
+                              RPGGen.Core.Asked.Favour.Deed
+                              [ "YES"; "NO" ]
+
+                      Expect.stringContains question page.Narration $"{person.Name} sees the scene"
+                      Expect.isFalse (question.Contains " cp") $"{person.Name}: no coin of theirs"
+          }
+
           test "an item rendered live by this build finds its own op's question" {
               let items = LegalitySet.exploitItems ()
 

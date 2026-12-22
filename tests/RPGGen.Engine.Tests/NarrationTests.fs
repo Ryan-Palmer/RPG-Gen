@@ -39,7 +39,7 @@ type StubChat(deltas: string seq) =
 
 /// A handler that fails every request: a test here never reaches LM Studio, ComfyUI or the voice sidecar (#211's arc
 /// writer reached LM Studio through a plain HttpClient from 17 Dec to 20 Dec, #260).
-type private Offline() =
+type Offline() =
     inherit HttpMessageHandler()
 
     override _.SendAsync(request, _) = raise (HttpRequestException $"no live calls in tests: {request.RequestUri}")

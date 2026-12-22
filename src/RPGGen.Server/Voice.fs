@@ -1,8 +1,8 @@
-/// The narration read aloud (Phase 4, #14). A page's narration is cut into sentences as it streams (Speech.feed) and
-/// each sentence is queued for the speaker: one bounded queue for the whole server (FullMode Wait: every sentence is
-/// spoken, in order). The audio goes live to every browser on /api/voice and, once the page is stored, into
-/// voice/<n>.wav and a voice.jsonl line (Store.appendVoice). A voice that cannot speak never costs the page: the page
-/// stays silent and the reason goes to the server's log.
+/// The narration read aloud (Phase 4, #14). Once a page is stored and its picture drawn, who speaks each quote is asked
+/// (#46), the page is cut into sentences (Speech.lines), and each is spoken, by the narrator or in the voice of the person
+/// speaking. The audio goes live to every browser on /api/voice and, once whole, into voice/<n>.wav and a voice.jsonl line
+/// (Store.appendVoice). A voice that cannot speak never costs the page: the page stays silent and the reason goes to the
+/// server's log.
 module RPGGen.Server.Voice
 
 open System
@@ -15,11 +15,12 @@ open System.Threading.Channels
 open System.Threading.Tasks
 open FSharp.Control
 open Giraffe
+open RPGGen.Core
 open RPGGen.Engine
 
 // ---------- The relay: browsers listening on /api/voice ----------
 
-/// What a browser is sent: JSON for each sentence begun and each page saved, dropped or left silent, and the PCM
+/// What a browser is sent: JSON for each sentence begun and each page saved or left silent, and the PCM
 /// (16-bit little-endian mono) of the sentence last begun as binary frames.
 type Message =
     | Said of string
@@ -61,13 +62,8 @@ let private said (relay: Relay) (message: obj) = tell relay (Said(Json.serialize
 
 // ---------- The voice ----------
 
-type private Job =
-    /// `dropped` fires when the page will not be stored: its sentences still queued are skipped.
-    | Say of story: string * page: int * index: int * text: string * dropped: CancellationToken
-    /// The page is stored: save what was said and complete the task.
-    | Save of story: string * page: int * finished: TaskCompletionSource
-    /// The page was not stored: forget what was said and complete the task.
-    | Forget of story: string * page: int * finished: TaskCompletionSource
+/// Who speaks the quotes of the last of these pages, each a person outside the party (#46, SideQuestions.voicedQuotes).
+type Who = Page list -> CancellationToken -> Task<(Speakers.Quote * Character) list>
 
 /// A page being spoken: its PCM so far (newest chunk first), and its timings.
 type private Recording =
@@ -75,26 +71,35 @@ type private Recording =
         Rate: int
         Pcm: byte array list
         Sentences: int
-        Failed: string option
         /// Seconds spent speaking, and from the first sentence asked for to its first sound.
         Speaking: float
         FirstSound: float option
+        /// The clips that failed on this page: the narrator speaks for them to its end.
+        Failed: Set<string>
     }
 
 let private fresh =
     { Rate = Speech.defaultRate
       Pcm = []
       Sentences = 0
-      Failed = None
       Speaking = 0.0
-      FirstSound = None }
+      FirstSound = None
+      Failed = Set.empty }
+
+/// What reads the pages, who it asks for the speakers, where the audio goes and who hears why a line has no voice.
+type private Reader =
+    { Speaker: Speech.Speaker
+      Who: Who
+      Root: Store.StoriesRoot
+      Log: string -> unit }
 
 type Voice =
     private
         {
-            Speaker: Speech.Speaker option
-            Jobs: Channel<Job>
+            Reader: Reader option
             Relay: Relay
+            /// One page is read at a time: the browsers hear one stream.
+            Reading: SemaphoreSlim
             /// One GPU lane for the voice and the pictures: a sentence is spoken, or a picture drawn, never both at once
             /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
             Lane: SemaphoreSlim
@@ -102,225 +107,280 @@ type Voice =
             ParkLimit: TimeSpan
         }
 
-/// Sentences the queue holds before the narration waits for the speaker (FullMode Wait).
-let private queueRoom = 64
-
 /// The most one sentence may take to speak: half a minute, and a quarter second a character (VoxCPM2 speaks at about
-/// real time, some 15 characters a second). Past it the page is left silent.
+/// real time, some 15 characters a second). Past it the narrator says a person's line, and the narrator's own leaves the
+/// page silent.
 let sentenceDeadline (text: string) = TimeSpan.FromSeconds(30.0 + 0.25 * float text.Length)
 
-let private newVoice (speaker: Speech.Speaker option) (relay: Relay) =
-    { Speaker = speaker
-      Jobs = Channel.CreateBounded<Job>(BoundedChannelOptions(queueRoom, FullMode = BoundedChannelFullMode.Wait))
-      Relay = relay
+/// The most the speaker questions of one page may take; past it the narrator reads the whole page.
+let private whoDeadline = TimeSpan.FromSeconds 30.0
+
+let private newVoice (reader: Reader option) =
+    { Reader = reader
+      Relay = relay ()
+      Reading = new SemaphoreSlim(1, 1)
       Lane = new SemaphoreSlim(1, 1)
       ParkLimit = TimeSpan.FromSeconds 30.0 }
 
 /// No voice (`--voice off`): pages are stored and shown, and nothing is said.
-let silent () = newVoice None (relay ())
+let silent () = newVoice None
 
-let isOn (voice: Voice) = voice.Speaker.IsSome
+let isOn (voice: Voice) = voice.Reader.IsSome
 
-/// Speak one sentence into the page's recording, sending its sound to the listeners as it comes.
-let private say
-    (voice: Voice)
-    (speaker: Speech.Speaker)
-    story
-    page
-    index
-    (text: string)
-    (dropped: CancellationToken)
-    (recording: Recording)
-    =
+/// A voice speaking with `speaker`, saving into `root`; `who` says who speaks each quote, and `log` hears why a page or
+/// a person was left without a voice.
+let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: string -> unit) =
+    newVoice (
+        Some
+            { Speaker = speaker
+              Who = who
+              Root = root
+              Log = log }
+    )
+
+/// Run `work` alone behind `gate`.
+let private alone (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
     task {
-        do! voice.Lane.WaitAsync()
+        do! gate.WaitAsync()
 
         try
-            use deadline = CancellationTokenSource.CreateLinkedTokenSource dropped
-            deadline.CancelAfter(sentenceDeadline text)
-            let clock = Stopwatch.StartNew()
-
-            match! speaker.Speak text (index = 0) deadline.Token with
-            | Error error -> return { recording with Failed = Some error }
-            | Ok speech ->
-                said
-                    voice.Relay
-                    {| kind = "sentence"
-                       story = story
-                       page = page
-                       index = index
-                       text = text
-                       rate = speech.Rate |}
-
-                let! pcm, first =
-                    speech.Pcm
-                    |> TaskSeq.fold
-                        (fun (pcm: byte array list, first: float option) chunk ->
-                            tell voice.Relay (Pcm chunk)
-                            chunk :: pcm, first |> Option.orElse (Some clock.Elapsed.TotalSeconds))
-                        (recording.Pcm, None)
-
-                return
-                    { recording with
-                        Rate = speech.Rate
-                        Pcm = pcm
-                        Sentences = recording.Sentences + 1
-                        Speaking = recording.Speaking + clock.Elapsed.TotalSeconds
-                        FirstSound = recording.FirstSound |> Option.orElse first }
+            return! work ()
         finally
-            voice.Lane.Release() |> ignore
+            gate.Release() |> ignore
+    }
+
+/// Speak one sentence into the page's recording, sending its sound to the listeners as it comes, within a deadline of
+/// its own. Error, and the recording as it was, however it fails.
+let private speak (voice: Voice) (reader: Reader) story page (recording: Recording) (text: string) clip =
+    alone voice.Lane (fun () ->
+        task {
+            try
+                use deadline = new CancellationTokenSource(sentenceDeadline text)
+                let clock = Stopwatch.StartNew()
+
+                match! reader.Speaker.Speak text clip (recording.Sentences = 0) deadline.Token with
+                | Error error -> return Error error
+                | Ok speech ->
+                    said
+                        voice.Relay
+                        {| kind = "sentence"
+                           story = story
+                           page = page
+                           index = recording.Sentences
+                           text = text
+                           rate = speech.Rate |}
+
+                    let! pcm, first =
+                        speech.Pcm
+                        |> TaskSeq.fold
+                            (fun (pcm: byte array list, first: float option) chunk ->
+                                tell voice.Relay (Pcm chunk)
+                                chunk :: pcm, first |> Option.orElse (Some clock.Elapsed.TotalSeconds))
+                            (recording.Pcm, None)
+
+                    return
+                        Ok
+                            { recording with
+                                Rate = speech.Rate
+                                Pcm = pcm
+                                Sentences = recording.Sentences + 1
+                                Speaking = recording.Speaking + clock.Elapsed.TotalSeconds
+                                FirstSound = recording.FirstSound |> Option.orElse first }
+            with error ->
+                return Error error.Message
+        })
+
+/// A file of the story, from its path as the story's files write it.
+let private fileOf (root: Store.StoriesRoot) story (relative: string) =
+    Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar))
+
+/// Say one line: in a person's voice (their clip and its path), or the narrator's. A clip that fails costs only the
+/// voice: the narrator says the line, and the person's others on this page. When the narrator could, the fault is the
+/// clip's and not the speaker's, so the clip is deleted: their next page makes a new one.
+let private say (voice: Voice) (reader: Reader) story page (recording: Recording) (text: string, voiced) =
+    task {
+        match voiced with
+        | Some(path, clip: Speech.Clip) when not (recording.Failed.Contains path) ->
+            match! speak voice reader story page recording text (Some clip) with
+            | Ok recording -> return Ok recording
+            | Error error ->
+                reader.Log $"story {story}, page {page}: the narrator speaks for {path} ({error})"
+
+                match! speak voice reader story page recording text None with
+                | Error error -> return Error error
+                | Ok recording ->
+                    try
+                        File.Delete(fileOf reader.Root story path)
+                    with error ->
+                        reader.Log $"story {story}: {path} could not be deleted ({error.Message})"
+
+                    return
+                        Ok
+                            { recording with
+                                Failed = recording.Failed.Add path }
+        | _ -> return! speak voice reader story page recording text None
     }
 
 /// Write the page's audio whole (Store.writeWhole: a temporary file moved into place, the move tried again while a
 /// reader holds the old file), then its voice.jsonl line.
 let private save (root: Store.StoriesRoot) story page (recording: Recording) =
+    let pcm = recording.Pcm |> List.rev |> Array.concat
+    let relative = Store.voicePath page
+    Store.writeWhole (fileOf root story relative) (Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm)
+
+    let timings =
+        [ yield "voice", Math.Round(recording.Speaking, 2)
+          match recording.FirstSound with
+          | Some first -> yield "voice-first", Math.Round(first, 2)
+          | None -> () ]
+        |> Map.ofList
+
+    Store.appendVoice
+        root
+        story
+        { Number = page
+          Audio = relative
+          Sentences = recording.Sentences
+          Seconds = Math.Round(Speech.seconds recording.Rate pcm.LongLength, 2)
+          Timings = timings }
+    |> Result.map (fun () -> relative)
+
+/// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
+/// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
+let private clipOf (voice: Voice) (reader: Reader) story (sounds: string option) (person: Character) =
+    task {
+        let path = fileOf reader.Root story (Clips.path person)
+        let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
+
+        try
+            match Clips.description sounds person with
+            | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
+            | None -> return Error "no look to make a voice from yet"
+            | Some description ->
+                use deadline = new CancellationTokenSource(sentenceDeadline Clips.words)
+
+                let! designed =
+                    alone voice.Lane (fun () -> reader.Speaker.Design description Clips.words deadline.Token)
+
+                return
+                    designed
+                    |> Result.map (fun wav ->
+                        Store.writeWhole path wav
+                        clip wav)
+        with error ->
+            return Error error.Message
+    }
+
+/// Delete the voices of people no longer in the story, or who have no look to make one from again (after a tear-out,
+/// #46), so whoever comes next by that name or look gets their own.
+let pruneClips (root: Store.StoriesRoot) (story: Store.Story) : Result<unit, string> =
     try
-        let pcm = recording.Pcm |> List.rev |> Array.concat
-        let relative = Store.voicePath page
-        let path = Path.Combine(Store.folder root story, relative.Replace('/', Path.DirectorySeparatorChar))
+        let clips = Path.Combine(Store.folder root story.Header.Id, Clips.folder)
+        let kept = Clips.allPaths story.Pages
 
-        Store.writeWhole path (Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm)
+        if Directory.Exists clips then
+            for file in Directory.GetFiles(clips, "*.wav") do
+                if not (kept.Contains $"{Clips.folder}/{Path.GetFileName file}") then
+                    File.Delete file
 
-        let timings =
-            [ yield "voice", Math.Round(recording.Speaking, 2)
-              match recording.FirstSound with
-              | Some first -> yield "voice-first", Math.Round(first, 2)
-              | None -> () ]
-            |> Map.ofList
-
-        Store.appendVoice
-            root
-            story
-            { Number = page
-              Audio = relative
-              Sentences = recording.Sentences
-              Seconds = Math.Round(Speech.seconds recording.Rate pcm.LongLength, 2)
-              Timings = timings }
-        |> Result.map (fun () -> relative)
+        Ok()
     with error ->
-        Error error.Message
+        Error $"a voice could not be deleted ({error.Message})"
 
-/// The speaker's one worker: each job in the order queued. Never throws (a job's failure is logged).
-let private work (voice: Voice) (speaker: Speech.Speaker) (root: Store.StoriesRoot) (log: string -> unit) =
-    voice.Jobs.Reader.ReadAllAsync()
-    |> TaskSeq.foldAsync
-        (fun (recordings: Map<string * int, Recording>) job ->
-            task {
-                try
-                    match job with
-                    | Say(story, page, index, text, dropped) ->
-                        let recording = recordings.TryFind((story, page)) |> Option.defaultValue fresh
+/// Who speaks the page's quotes; nobody (the narrator reads it all) when the questions fail.
+let private speakersOf (reader: Reader) story (pages: Page list) =
+    task {
+        try
+            use deadline = new CancellationTokenSource(whoDeadline)
+            return! reader.Who pages deadline.Token
+        with error ->
+            reader.Log $"story {story}: the narrator reads every line ({error.Message})"
+            return []
+    }
 
-                        if recording.Failed.IsSome || dropped.IsCancellationRequested then
-                            return recordings
-                        else
-                            let! spoken =
-                                task {
-                                    try
-                                        return! say voice speaker story page index text dropped recording
-                                    with error ->
-                                        return
-                                            { recording with
-                                                Failed = Some error.Message }
-                                }
+/// The page cut into sentences, each with the clip it is spoken in and its path (None: the narrator).
+let private linesOf (voice: Voice) (reader: Reader) story (narration: string) spoken =
+    task {
+        let! clips =
+            spoken
+            |> List.groupBy (snd >> Clips.path)
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun (path, lines) ->
+                task {
+                    let person = snd lines.Head
+                    let sounds = lines |> List.tryPick (fst >> Speakers.sounds narration)
 
-                            return recordings.Add((story, page), spoken)
-                    | Save(story, page, finished) ->
-                        match recordings.TryFind((story, page)) with
-                        | None -> finished.TrySetResult() |> ignore
-                        | Some { Failed = Some error } ->
-                            log $"story {story}, page {page}: no audio ({error})"
+                    match! clipOf voice reader story sounds person with
+                    | Ok clip -> return Some(path, (path, clip))
+                    | Error error ->
+                        reader.Log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"
+                        return None
+                })
+            |> TaskSeq.toListAsync
 
+        let clips = clips |> List.choose id |> Map.ofList
+
+        let voiced =
+            spoken
+            |> List.choose (fun (quote, person) ->
+                clips.TryFind(Clips.path person) |> Option.map (fun clip -> quote, clip))
+
+        return Speech.lines voiced narration
+    }
+
+/// Read the last of `pages`, just stored, aloud and save it. The server calls this after the page's picture (draw
+/// first; the GPU never holds the voice and the image model at once, quietWhile) and inside the page's run, so the
+/// speaker questions are among its calls (DmScreen.listen). Done when the page is saved, or silent, with the reason
+/// logged: each part has its deadline, so no turn waits on a reading for ever (#241).
+let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
+    match voice.Reader with
+    | None -> Task.FromResult()
+    | Some reader ->
+        task {
+            let page = List.last pages
+            let! spoken = speakersOf reader story pages
+
+            return!
+                alone voice.Reading (fun () ->
+                    task {
+                        let! outcome =
+                            task {
+                                try
+                                    let! lines = linesOf voice reader story page.Narration spoken
+
+                                    let! recorded =
+                                        lines
+                                        |> TaskSeq.ofList
+                                        |> TaskSeq.foldAsync
+                                            (fun recorded line ->
+                                                match recorded with
+                                                | Error _ -> Task.FromResult recorded
+                                                | Ok recording -> say voice reader story page.Number recording line)
+                                            (Ok fresh)
+
+                                    return recorded |> Result.bind (save reader.Root story page.Number)
+                                with error ->
+                                    return Error error.Message
+                            }
+
+                        match outcome with
+                        | Ok audio ->
+                            said
+                                voice.Relay
+                                {| kind = "saved"
+                                   story = story
+                                   page = page.Number
+                                   audio = audio |}
+                        | Error error ->
                             said
                                 voice.Relay
                                 {| kind = "silent"
                                    story = story
-                                   page = page |}
+                                   page = page.Number |}
 
-                            finished.TrySetResult() |> ignore
-                        | Some recording ->
-                            match save root story page recording with
-                            | Ok audio ->
-                                said
-                                    voice.Relay
-                                    {| kind = "saved"
-                                       story = story
-                                       page = page
-                                       audio = audio |}
-                            | Error error ->
-                                log $"story {story}, page {page}: audio spoken, but not saved ({error})"
-
-                                said
-                                    voice.Relay
-                                    {| kind = "silent"
-                                       story = story
-                                       page = page |}
-
-                            finished.TrySetResult() |> ignore
-
-                        return recordings.Remove((story, page))
-                    | Forget(story, page, finished) ->
-                        if recordings.ContainsKey((story, page)) then
-                            said
-                                voice.Relay
-                                {| kind = "dropped"
-                                   story = story
-                                   page = page |}
-
-                        finished.TrySetResult() |> ignore
-                        return recordings.Remove((story, page))
-                with error ->
-                    // The page goes first: a log that throws here stops the worker (closed, below), never the page.
-                    match job with
-                    | Save(_, _, finished)
-                    | Forget(_, _, finished) -> finished.TrySetResult() |> ignore
-                    | Say _ -> ()
-
-                    log $"the voice's worker: {error.Message}"
-                    return recordings
-            })
-        Map.empty
-
-/// The worker's task, watched: a fault outside a job (each job has its own try/with) is logged, never lost (#193). The
-/// task it gives never faults.
-let watch (log: string -> unit) (worker: Task<'result>) : Task =
-    task {
-        try
-            let! _ = worker
-            ()
-        with error ->
-            try
-                log $"the voice's worker stopped: {error.Message}; pages are no longer read aloud"
-            with _ ->
-                eprintfn $"Voice: the voice's worker stopped: {error.Message}"
-    }
-
-/// Once the worker has stopped, no one takes a job (#241): the queue is closed, so a page that queues a sentence or its
-/// save from now on lets its reading go at once (forPage), and each page whose save or drop was still queued is let go
-/// too. Its pages stay silent, and no turn waits on them for ever.
-let private closed (voice: Voice) =
-    voice.Jobs.Writer.TryComplete() |> ignore
-
-    Seq.initInfinite ignore
-    |> Seq.map (fun () ->
-        match voice.Jobs.Reader.TryRead() with
-        | true, job -> Some job
-        | _ -> None)
-    |> Seq.takeWhile Option.isSome
-    |> Seq.choose id
-    |> Seq.iter (function
-        | Save(_, _, finished)
-        | Forget(_, _, finished) -> finished.TrySetResult() |> ignore
-        | Say _ -> ())
-
-/// A voice speaking with `speaker`, saving into `root`; `log` hears why a page was left silent. Its one
-/// worker runs for the server's life (`watch`ed); if it ever stops, the queue is `closed`.
-let start (speaker: Speech.Speaker) (root: Store.StoriesRoot) (log: string -> unit) =
-    let voice = newVoice (Some speaker) (relay ())
-
-    (work voice speaker root log |> watch log).ContinueWith(fun (_: Task) -> closed voice) |> ignore
-
-    voice
+                            reader.Log $"story {story}, page {page.Number}: no audio ({error})"
+                    })
+        }
 
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).
 let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }
@@ -328,20 +388,18 @@ let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = li
 /// Run `draw` with the GPU to itself: after any sentence being spoken, with the voice parked (a park that fails is
 /// logged, and the picture is drawn all the same). /speak brings the voice back on demand.
 let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
-    match voice.Speaker with
+    match voice.Reader with
     | None -> draw ()
-    | Some speaker ->
-        task {
-            do! voice.Lane.WaitAsync()
-
-            try
+    | Some reader ->
+        alone voice.Lane (fun () ->
+            task {
                 // Bounded: a sidecar that stalls must not hold the lane (and every turn) for ever.
                 let! parked =
                     task {
                         use limit = new CancellationTokenSource(voice.ParkLimit)
 
                         try
-                            return! (speaker.Park limit.Token).WaitAsync limit.Token
+                            return! (reader.Speaker.Park limit.Token).WaitAsync limit.Token
                         with error ->
                             return Error error.Message
                     }
@@ -351,112 +409,39 @@ let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>
                 | Error error -> log $"the voice could not be parked before a picture: {error}"
 
                 return! draw ()
-            finally
-                voice.Lane.Release() |> ignore
-        }
-
-// ---------- One page's voice ----------
-
-type private Heard =
-    | Delta of string
-    | Stored
-    | NotStored
-
-/// One page's narration on its way to the voice. `Hear` takes each streamed delta (it never waits); `Speak` says the
-/// page is stored (the rest is said and saved: the task is done when it is); `Drop` that it was not (nothing is saved).
-type PageVoice =
-    { Hear: string -> unit
-      Speak: unit -> Task
-      Drop: unit -> Task }
-
-let private nothing =
-    { Hear = ignore
-      Speak = fun () -> Task.CompletedTask
-      Drop = fun () -> Task.CompletedTask }
-
-/// The voice for page `page` of story `story`. Sentences are cut as the narration streams and go to the queue once the
-/// page is stored: the server calls Speak after the page's picture (draw first; the GPU never holds the voice and the
-/// image model at once, quietWhile).
-let forPage (voice: Voice) (story: string) (page: int) : PageVoice =
-    match voice.Speaker with
-    | None -> nothing
-    | Some _ ->
-        let heard = Channel.CreateUnbounded<Heard>()
-        // Fired by Drop: the page's sentences still queued are skipped, and the one being spoken is cut short.
-        let dropping = new CancellationTokenSource()
-        let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
-
-        let queue (index: int) (sentences: string list) =
-            sentences
-            |> List.mapi (fun offset text -> Say(story, page, index + offset, text, dropping.Token))
-            |> TaskSeq.ofList
-            |> TaskSeq.iterAsync (fun job -> task { do! voice.Jobs.Writer.WriteAsync job })
-
-        // The page's sentences so far: the chunker, how many were queued, and those held back until the page is stored.
-        let listening =
-            heard.Reader.ReadAllAsync()
-            |> TaskSeq.takeWhileInclusive (fun message -> message.IsDelta)
-            |> TaskSeq.foldAsync
-                (fun (chunker: Speech.Chunker, held: string list) message ->
-                    task {
-                        match message with
-                        | Delta text ->
-                            let chunker, sentences = Speech.feed chunker text
-                            return chunker, held @ sentences
-                        | Stored ->
-                            do! queue 0 (held @ Speech.flush chunker)
-                            do! voice.Jobs.Writer.WriteAsync(Save(story, page, finished)).AsTask()
-                            return chunker, []
-                        | NotStored ->
-                            do! voice.Jobs.Writer.WriteAsync(Forget(story, page, finished)).AsTask()
-                            return chunker, []
-                    })
-                (Speech.chunker, [])
-
-        // A listening that fails (never expected) still lets the page go.
-        listening.ContinueWith(fun (listened: Task<_>) ->
-            if listened.IsFaulted then
-                finished.TrySetResult() |> ignore)
-        |> ignore
-
-        let finish (message: Heard) =
-            if heard.Writer.TryWrite message then
-                heard.Writer.TryComplete() |> ignore
-
-            finished.Task
-
-        { Hear = fun text -> heard.Writer.TryWrite(Delta text) |> ignore
-          Speak = fun () -> finish Stored
-          Drop =
-            fun () ->
-                dropping.Cancel()
-                finish NotStored }
+            })
 
 // ---------- The fake speaker ----------
 
 /// The fake engine's speaker (no GPU): a short soft tone for each sentence, made at real time scaled by `pace` (0:
-/// at once), so Playwright can follow play, mute, replay and paging back.
+/// at once), so Playwright can follow play, mute, replay and paging back. The narrator is 220 Hz; each designed voice
+/// (#46) is a higher tone of its own, from the look it was made from.
 let fake (pace: float) : Speech.Speaker =
     let rate = Speech.defaultRate
     let chunkSeconds = 0.1
     let chunks = 4
     let samplesPerChunk = int (float rate * chunkSeconds)
 
-    let tone (chunk: int) =
+    let tone (pitch: float) (chunk: int) =
         Array.init samplesPerChunk (fun sample ->
             let at = float (chunk * samplesPerChunk + sample) / float rate
-            let value = int16 (3000.0 * sin (2.0 * Math.PI * 220.0 * at))
+            let value = int16 (3000.0 * sin (2.0 * Math.PI * pitch * at))
             BitConverter.GetBytes value)
         |> Array.concat
 
-    let speak (_: string) (_: bool) (ct: CancellationToken) =
+    /// One of sixteen tones from 330 Hz up, the same for the same bytes.
+    let pitchOf (bytes: byte array) = 330.0 + 30.0 * float ((bytes |> Array.sumBy int64) % 16L)
+
+    let speak (_: string) (clip: Speech.Clip option) (_: bool) (ct: CancellationToken) =
+        let pitch = clip |> Option.map (_.Wav >> pitchOf) |> Option.defaultValue 220.0
+
         let pcm =
             taskSeq {
                 for chunk in 0 .. chunks - 1 do
                     if pace > 0.0 then
                         do! Task.Delay(TimeSpan.FromSeconds(chunkSeconds * pace), ct)
 
-                    yield tone chunk
+                    yield tone pitch chunk
             }
 
         Task.FromResult(
@@ -465,9 +450,26 @@ let fake (pace: float) : Speech.Speaker =
                   Speech.Speech.Pcm = pcm }
         )
 
+    let design (description: string) (_: string) (_: CancellationToken) =
+        let pcm = tone (pitchOf (Text.Encoding.UTF8.GetBytes description)) 0
+        Task.FromResult(Ok(Array.append (Speech.wavHeader rate pcm.Length) pcm))
+
     { Speak = speak
+      Design = design
       Park = fun _ -> Task.FromResult(Ok())
       Unpark = fun _ -> Task.FromResult(Ok()) }
+
+/// The fake engine's speakers (no model): every quote is the first person outside the party who could speak it.
+let fakeWho: Who =
+    fun pages _ ->
+        let party = (Evolve.ofPages pages).Party
+
+        Speakers.people pages
+        |> List.tryFind (fun person -> not (List.contains person.Id party))
+        |> Option.map (fun person ->
+            Speakers.quotes (List.last pages).Narration |> List.map (fun quote -> quote, person))
+        |> Option.defaultValue []
+        |> Task.FromResult
 
 // ---------- The browser's socket ----------
 
