@@ -1,11 +1,12 @@
-// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, and suggested moves under the quill
-// (#43, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
+// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, suggested moves under the quill
+// (#43, off by default) and music (#47, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
 // Loaded by its own script tag so main.ts stays untouched.
 const storageKey = "rpggen.settings";
-const defaults = { size: "normal", contrast: "normal", motion: "system", suggest: "off" };
+const defaults = { size: "normal", contrast: "normal", motion: "system", suggest: "off", music: "off" };
 /** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
 export const changedEvent = "rpggen:settings";
 const sizes = [["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]];
+const musics = [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]];
 function load() {
     try {
         const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
@@ -14,6 +15,7 @@ function load() {
             contrast: stored.contrast === "high" ? "high" : "normal",
             motion: stored.motion === "reduce" ? "reduce" : "system",
             suggest: stored.suggest === "on" ? "on" : "off",
+            music: musics.find(([music]) => music === stored.music)?.[0] ?? defaults.music,
         };
     }
     catch {
@@ -26,6 +28,7 @@ function apply(settings) {
     root.dataset.contrast = settings.contrast;
     root.dataset.motion = settings.motion;
     root.dataset.suggest = settings.suggest;
+    root.dataset.music = settings.music;
 }
 function save(settings) {
     apply(settings);
@@ -68,7 +71,7 @@ if (button) {
     panel.hidden = true;
     panel.setAttribute("role", "group");
     panel.setAttribute("aria-label", "Reader settings");
-    panel.append(group("Text size", "text-size", sizes, settings.size), group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast), group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion), group("Suggestions", "suggest", [["off", "Off"], ["on", "Offer three moves when I pause"]], settings.suggest));
+    panel.append(group("Text size", "text-size", sizes, settings.size), group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast), group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion), group("Suggestions", "suggest", [["off", "Off"], ["on", "Offer three moves when I pause"]], settings.suggest), group("Music", "music", musics, settings.music));
     panel.addEventListener("change", (event) => {
         const input = event.target;
         if (input.name === "text-size")
@@ -79,9 +82,12 @@ if (button) {
             settings = { ...settings, motion: input.value };
         else if (input.name === "suggest")
             settings = { ...settings, suggest: input.value };
+        else if (input.name === "music")
+            settings = { ...settings, music: input.value };
         save(settings);
     });
     button.after(panel);
+    button.disabled = false; // it needs only the script (#268)
     const toggle = (open) => {
         panel.hidden = !open;
         button.setAttribute("aria-expanded", String(open));

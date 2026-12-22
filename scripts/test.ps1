@@ -24,7 +24,10 @@ param(
     [switch] $NoFormat,
 
     # Also compile the page (tsc) and run the Playwright tests (needs `npm install` once; see package.json).
-    [switch] $E2E
+    [switch] $E2E,
+
+    # Playwright groups run at the same time, split by file. Each has its own server, port (100 apart) and stories.
+    [ValidateRange(1, 6)] [int] $E2EGroups = 3
 )
 
 Set-StrictMode -Version Latest
@@ -98,14 +101,45 @@ try {
     }
 
     if ($E2E) {
-        # Playwright against the fake engine on 127.0.0.1:5081 (no GPU). Browsers and the npm cache live on I:.
-        Write-Host "`n=== e2e (npm run test:e2e) ===" -ForegroundColor Cyan
+        # Playwright against the fake engine from 127.0.0.1:5081 (no GPU). Browsers and the npm cache live on I:.
+        Write-Host "`n=== e2e (Playwright, $E2EGroups groups) ===" -ForegroundColor Cyan
         if (-not $env:PLAYWRIGHT_BROWSERS_PATH) { $env:PLAYWRIGHT_BROWSERS_PATH = 'I:\.cache\ms-playwright' }
         if (-not $env:npm_config_cache) { $env:npm_config_cache = 'I:\.cache\npm' }
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        & npm run test:e2e | Out-Host
+        & npm run build | Out-Host
         $code = $LASTEXITCODE
-        $results += New-Result 'e2e (Playwright)' ($code -eq 0 ? 'pass' : 'FAIL') "exit $code" $watch.Elapsed.TotalSeconds
+        $passed = 0
+        if ($code -eq 0 -and $build.Code -eq 0) {
+            $firstPort = [int]($env:RPGGEN_E2E_PORT ?? 5081)
+            $env:RPGGEN_E2E_BUILT = '1'
+            # Node looks upwards for it: a worktree uses the main checkout's node_modules.
+            $playwright = & node -p "require.resolve('@playwright/test/cli')"
+            $groups = 1..$E2EGroups | ForEach-Object -ThrottleLimit $E2EGroups -Parallel {
+                $port = $using:firstPort + 100 * ($_ - 1)
+                $start = [Diagnostics.ProcessStartInfo]::new('node')
+                $start.WorkingDirectory = $using:Root
+                $start.RedirectStandardOutput = $true
+                $start.RedirectStandardError = $true
+                $start.StandardOutputEncoding = [Text.Encoding]::UTF8
+                $start.Environment['RPGGEN_E2E_PORT'] = "$port"
+                foreach ($argument in $using:playwright, 'test', '-c', 'tests/e2e/playwright.config.ts',
+                    "--shard=$_/$($using:E2EGroups)", "--output=tests/e2e/test-results/$port") { $start.ArgumentList.Add($argument) }
+                $process = [Diagnostics.Process]::Start($start)
+                $errors = $process.StandardError.ReadToEndAsync()
+                $output = $process.StandardOutput.ReadToEnd()
+                $process.WaitForExit()
+                [pscustomobject]@{ Port = $port; Code = $process.ExitCode; Output = $output + $errors.Result }
+            }
+            Remove-Item Env:RPGGEN_E2E_BUILT
+            foreach ($group in $groups) {
+                Write-Host "--- e2e group on port $($group.Port), exit $($group.Code) ---"
+                $group.Output | Out-Host
+                if ($group.Output -match '(?m)^\s*(\d+) passed') { $passed += [int]$Matches[1] }
+            }
+            $code = @($groups | Where-Object Code -ne 0).Count
+        }
+        elseif ($code -eq 0) { $code = 1 }
+        $results += New-Result 'e2e (Playwright)' ($code -eq 0 ? 'pass' : 'FAIL') "$passed passed" $watch.Elapsed.TotalSeconds
     }
 
     Write-Host "`n=== summary ===" -ForegroundColor Cyan

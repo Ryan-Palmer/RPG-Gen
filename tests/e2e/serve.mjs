@@ -7,15 +7,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const stories = path.join(root, ".run", "e2e-stories");
 const port = process.env.RPGGEN_E2E_PORT ?? "5081";
+// One folder per port: scripts/test.ps1 runs the tests in groups at the same time, each with its own server.
+const stories = path.join(root, ".run", `e2e-stories-${port}`);
 
 rmSync(stories, { recursive: true, force: true });
 mkdirSync(stories, { recursive: true });
 // Every canned story in tests/fixtures (silver-compass: the fake engine's log; cliff-climb: a hurt, prone, frightened rogue).
 cpSync(path.join(root, "tests", "fixtures"), stories, { recursive: true });
 
-execFileSync("dotnet", ["build", path.join(root, "src", "RPGGen.Server"), "--nologo", "-v", "q"], { stdio: "inherit" });
+// scripts/test.ps1 has just built it, and two groups must not build at once.
+if (!process.env.RPGGEN_E2E_BUILT)
+  execFileSync("dotnet", ["build", path.join(root, "src", "RPGGen.Server"), "--nologo", "-v", "q"], { stdio: "inherit" });
 
 const server = spawn(
   "dotnet",
