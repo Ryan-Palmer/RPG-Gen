@@ -73,8 +73,12 @@ let commands =
           [ "labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
-      spec [ "resolver-labelled" ] [] [ set; repeats; label ] "[--set confirm|falls] [--repeats N] [--label L]"
+          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
+      spec
+          [ "resolver-labelled" ]
+          []
+          [ set; repeats; label ]
+          "[--set confirm|falls|play|play-confirm] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec
           [ "moves" ]
@@ -130,6 +134,11 @@ let commands =
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""
       spec [ "resolver-rescore" ] [ "<run>" ] [] ""
+      spec
+          [ "harvest" ]
+          [ "<story-or-run>" ]
+          [ "--write", Text; "--uncertain", Probability; out ]
+          "[--write <story>:<page>[,...]] [--uncertain P] [--out <folder>]"
       spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
       spec
           [ "quiz" ]
