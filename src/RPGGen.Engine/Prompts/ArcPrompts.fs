@@ -262,6 +262,14 @@ let underWayFailed =
 let beatRule =
     "You help run a D&D storybook game. An event has happened only when the story plainly shows all of it happening as written: the same thing, in the same place. Part of it, something like it, a sign of it, plans, hints or talk about it are not enough."
 
+/// For a brought beat (`Pushed`, #288): it happens wherever the party is, though its words may still name the place it
+/// was written for.
+let private broughtRule =
+    "You help run a D&D storybook game. An event has happened only when the story plainly shows all of it happening as written: the same thing. This event has come to the party, so it happens wherever the party is now, even if its words name another place. Part of it, something like it, a sign of it, plans, hints or talk about it are not enough."
+
+/// The beat question's system prompt.
+let beatRuleFor (beat: Beat) = if beat.Pushed.IsSome then broughtRule else beatRule
+
 let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list) =
     let options =
         Map
@@ -271,6 +279,9 @@ let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list
     String.concat
         "\n"
         [ yield $"Event: {beat.What}"
+          if beat.Pushed.IsSome then
+              yield
+                  "This event has come to the party: it counts wherever the party is now, whatever place its words name."
           yield $"The player wrote: {input}"
           yield $"What happened: {told}"
           yield "Did this page show this event happening?"
@@ -332,6 +343,9 @@ let noteLines (world: World) =
                   |> List.map (fun entry ->
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               match StoryArc.nextTurn world with
+              | Some beat when beat.Pushed.IsSome ->
+                  yield
+                      $"THE STORY'S NEXT TURN has come to the party: if their action allows it, it happens wherever the party is now, even if these words name another place: {beat.What}"
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> () ]
 

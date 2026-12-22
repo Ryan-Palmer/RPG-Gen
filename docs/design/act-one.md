@@ -25,8 +25,9 @@ present: 2 of 19 changed pages, 54 of 646 unchanged. So there is **no evidence t
 fix is hygiene, worth a few beats at most. A replay cannot show what the model would have written or judged with the
 names. Stories already saved keep their keys.
 
-**Not fixed:** the 151 pages whose words name the old place. That needs either code rewriting the words or a change to
-a pushed beat's note and question (a prompt change).
+**Old-place pages** (`claude/act-one-288-place`, not yet run): a brought beat's note, beat question and its system
+prompt say it happens wherever the party is now. Code does not rewrite the model's words. Other beats' prompts are
+byte-identical, and both cassettes replay unchanged. Judged by the marks below.
 
 ## Step 2 (design only): the clue comes to the party
 

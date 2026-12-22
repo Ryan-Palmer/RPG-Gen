@@ -394,6 +394,42 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "a brought beat: the note and the beat question say wherever the party is now (#288)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let opened =
+                  { blank 1 with
+                      Arced = Some [ BeatOpened(BeatKey "a2", 1) ]
+                      Narration = "one" }
+
+              let brought =
+                  { blank 2 with
+                      Arced = Some [ BeatPushed(BeatKey "a2", 2) ]
+                      Narration = "two" }
+
+              let before = Evolve.ofPages (opening @ [ opened; brought ])
+              let beat = (StoryArc.nextTurn before).Value
+
+              Expect.stringContains
+                  (NotebookPrompts.notebookNote before (opening @ [ opened; brought ]))
+                  "it happens wherever the party is now, even if these words name another place: node-one-event"
+                  "in the note"
+
+              Expect.stringContains
+                  (ArcPrompts.beatQuestion beat "We look." "It happens." [ "YES"; "NO" ])
+                  "it counts wherever the party is now"
+                  "in the question"
+
+              Expect.isFalse ((ArcPrompts.beatRuleFor beat).Contains "in the same place") "no place in the rule"
+
+              Expect.equal
+                  (ArcPrompts.beatRuleFor { beat with Pushed = None })
+                  ArcPrompts.beatRule
+                  "otherwise as before"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()

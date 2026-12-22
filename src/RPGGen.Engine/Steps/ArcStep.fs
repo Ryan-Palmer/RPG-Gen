@@ -505,7 +505,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                         let! happened =
                             calls.Ask
                                 "beatcheck"
-                                ArcPrompts.beatRule
+                                (ArcPrompts.beatRuleFor beat)
                                 (ArcPrompts.beatQuestion beat last.Input last.Beat)
 
                         return if happened then StoryArc.reached arc last.Number beat else []
