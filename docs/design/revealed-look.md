@@ -586,3 +586,7 @@ and beings of six worlds were right, and the prompt was frozen.
 
 **Failed, and accepted (Ryan, 22 Dec).** The agreement was to park on a miss. Ryan was shown the 3 of 96 against the limit of 2
 and that agreement, and chose to merge with the miss. The mark stays as it was and stays failed; the "person" looks are #310.
+
+**What the fault is (Ryan, 22 Dec: "Genders don't have to be binary anyway").** "Person" is not wrong in itself. The only fault
+is a look that disagrees with how the story speaks of someone: a character the story calls "they" is right as a person. In
+these three the story says "his" or "her". The mark's result stays 3 of 96, accepted.
