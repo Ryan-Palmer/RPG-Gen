@@ -550,7 +550,8 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
 /// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
-/// yet seen).
+/// yet seen), and without its timings: which questions a page asked can give away the arc (#224), and only the DM
+/// screen reads them.
 let forPlayers (page: Page) : Page =
     { page with
         Events = []
@@ -564,6 +565,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =
             page.Asides
@@ -575,11 +577,12 @@ let forPlayers (page: Page) : Page =
                         Events = [] })
             ) }
 
-/// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat left out.
+/// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat and the
+/// count of refused ops left out.
 let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
     | Shared.PageReady page -> Shared.PageReady(forPlayers page)
-    | Shared.Resolved(_, summary, rejected, shot) -> Shared.Resolved("", summary, rejected, shot)
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
     | other -> other
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
