@@ -131,10 +131,12 @@ let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Fa
 
 // ---------- The Resolver's note (section 6) ----------
 
-/// The answer as a fact at the end of the Resolver's request; empty when there is none, so the request is as before.
+/// The answer as a fact at the end of the Resolver's request; empty when there is none, or when the player never named
+/// the thing (`Asked.Ask.Named`), so the request is as before.
 let resolverNote (world: World) (answer: Asked.Answer option) =
     match answer with
-    | None -> ""
+    | None
+    | Some { Ask = { Named = false } } -> ""
     | Some answer ->
         let name = Slice.name world answer.Ask.Person
 
