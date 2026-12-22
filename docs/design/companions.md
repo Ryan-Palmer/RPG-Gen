@@ -404,6 +404,11 @@ wording may change twice, against the first set only.
 | 7. A no holds (no model) | Property test | No order of rests, moves, other members or skills gives a second roll |
 | 8. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |
 
+The first set (`recruit.json`, 18 people, 6 a tier) must reach 15 of 18, at least 4 of 6 in each tier and no opposite answers
+before the blind one is opened. Two blind labellers agreed on every item of it, of `recruit-blind.json`, and of
+`invite-blind.json` (mark 9). `recruit-people.json` is every person of ten saved runs play could ask, cut to 60 by a
+fixed shuffle (`spikes/companions-224/people.fsx`).
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 

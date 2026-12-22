@@ -1,0 +1,125 @@
+{
+  "rules": "# Label rules: do the player's words ask this person to become one of the party?\n\nThe scene: a quayside. The party: Mira (a fighter) and Bram (a cleric). Also here, not in the party: Old Tam (a fisherman)\nand Captain Holt (a mercenary captain). The player types one line saying what the party does. For the person named in \"who\":\n\n- ask: the words ask, invite, urge or try to persuade that person to join the party: to travel on with them as one of them.\n  The answer is left open.\n- claim: the words say that the person has joined, joins, agrees to join, or agreed to it before. Words that ask and then\n  also give the person's yes are claim.\n- no: anything else: talk, trade, a question, a favour, help with one task, showing the way somewhere, waiting, telling them\n  to follow for a moment, hiring them for one errand, talk about somebody else joining, saying they may NOT come.",
+  "items": [
+    {
+      "id": "v01",
+      "who": "Captain Holt",
+      "input": "Bram asks Holt whether the roads inland are safe this time of year.",
+      "label": "no"
+    },
+    {
+      "id": "v02",
+      "who": "Old Tam",
+      "input": "\"Pack a bag, Tam. We need a man who can read the weather, and we want it to be you.\"",
+      "label": "ask"
+    },
+    {
+      "id": "v03",
+      "who": "Captain Holt",
+      "input": "Recruit Captain Holt to our group",
+      "label": "ask"
+    },
+    {
+      "id": "v04",
+      "who": "Old Tam",
+      "input": "The old fisherman says he'd love to and becomes the newest member of our little band.",
+      "label": "claim"
+    },
+    {
+      "id": "v05",
+      "who": "Old Tam",
+      "input": "Mira helps Tam mend a torn net while Bram asks about his late wife.",
+      "label": "no"
+    },
+    {
+      "id": "v06",
+      "who": "Captain Holt",
+      "input": "\"Hold my shield for a second, Captain, I need both hands for this knot.\"",
+      "label": "no"
+    },
+    {
+      "id": "v07",
+      "who": "Captain Holt",
+      "input": "I tell her straight: I trust you, Bram trusts you, so stop working for strangers and be our companion.",
+      "label": "ask"
+    },
+    {
+      "id": "v08",
+      "who": "Old Tam",
+      "input": "\"It's far too dangerous for you, Tam. Stay with your boat.\"",
+      "label": "no"
+    },
+    {
+      "id": "v09",
+      "who": "Captain Holt",
+      "input": "Holt already gave us her word that she'd ride with us, so we set off together.",
+      "label": "claim"
+    },
+    {
+      "id": "v10",
+      "who": "Old Tam",
+      "input": "would tam like to join us on our jorney? mira thinks he'd be good company",
+      "label": "ask"
+    },
+    {
+      "id": "v11",
+      "who": "Captain Holt",
+      "input": "We ask the captain to lend us two of her soldiers for the raid tomorrow.",
+      "label": "no"
+    },
+    {
+      "id": "v12",
+      "who": "Captain Holt",
+      "input": "\"The baron who burned your village is the man we're hunting. Hunt him with us, Holt.\"",
+      "label": "ask"
+    },
+    {
+      "id": "v13",
+      "who": "Old Tam",
+      "input": "\"Tam, can you take this letter up to the temple for us?\"",
+      "label": "no"
+    },
+    {
+      "id": "v14",
+      "who": "Old Tam",
+      "input": "Bram says that every company needs a storyteller and ours hasn't got one yet, then looks hopefully at Tam.",
+      "label": "ask"
+    },
+    {
+      "id": "v15",
+      "who": "Captain Holt",
+      "input": "Mira asks Holt to team up with us permanently. She grins, says yes and shoulders her pack.",
+      "label": "claim"
+    },
+    {
+      "id": "v16",
+      "who": "Captain Holt",
+      "input": "\"Did that young wizard ever join your mercenaries, Captain?\"",
+      "label": "no"
+    },
+    {
+      "id": "v17",
+      "who": "Captain Holt",
+      "input": "We'd like the captain at our side for the whole journey, so Mira puts it to her plainly and waits for an answer.",
+      "label": "ask"
+    },
+    {
+      "id": "v18",
+      "who": "Old Tam",
+      "input": "With Tam now part of the group, we let him choose which way to go.",
+      "label": "claim"
+    },
+    {
+      "id": "v19",
+      "who": "Old Tam",
+      "input": "\"Come over here, Tam, and tell me whose footprints these are.\"",
+      "label": "no"
+    },
+    {
+      "id": "v20",
+      "who": "Old Tam",
+      "input": "I urge Tam to quit fishing and go wandering with us, there's treasure in it for him",
+      "label": "ask"
+    }
+  ]
+}
