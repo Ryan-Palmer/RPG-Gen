@@ -132,7 +132,6 @@ let tests =
               let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] settled None 1.0
 
               Expect.equal timings["companionasked"] 1.0 "counted"
-              Expect.equal timings["companionjoined"] 1.0 "counted"
           }
 
           test "an unsure answer, or no class, changes nothing" {

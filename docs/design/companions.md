@@ -132,7 +132,7 @@ is asked in them. If play shows too many people joining, the next step is to let
 
 **Cost.** One one-word call for each such person a page names; a second order only when the first is a clear YES, and one
 or two more calls when someone joins or leaves. Four companions, all named, cost about 0.4 s.
-Page timings: `companioncheck` (seconds), `companionasked`, `companionjoined`, `companionparted`.
+Page timings: `companioncheck` (seconds), `companionasked`, `companionheld`; who joined or parted is in the page's events.
 
 ## 7. Places that assumed a fixed party
 

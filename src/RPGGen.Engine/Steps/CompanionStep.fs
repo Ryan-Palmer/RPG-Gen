@@ -164,16 +164,9 @@ let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng)
             let! joinings = asked.Joining |> inOrder (joining engine resolved.World beat ct)
             let answers = partings @ joinings
             let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
-            let had = resolved.Events.Length
-
-            let count (isIt: Event -> bool) = settled.Events |> List.skip had |> List.filter isIt |> List.length
 
             return
                 { settled with
                     SettleCalls =
-                        settled.SettleCalls
-                        @ List.collect snd answers
-                        @ markers "companionasked" answers.Length
-                        @ markers "companionjoined" (count _.IsCompanionJoined)
-                        @ markers "companionparted" (count _.IsCompanionLeft) }
+                        settled.SettleCalls @ List.collect snd answers @ markers "companionasked" answers.Length }
     }
