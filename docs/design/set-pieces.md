@@ -493,3 +493,74 @@ Smallest first slice: **three shapes** (the choir, which has its measurements, a
 3. Dressed on 24 saved first acts: names fit the thing they stand for and the place, read blind (at least 80%), and the text reads as this story's.
 
 Then run P as it stands.
+
+## 13. Hand-made shapes (22 Dec; the marks written before the code, the shapes and any run)
+
+The coordinator's decision: the model picks and names; people write how each puzzle works. The free drafting of section 12 is deleted. Its runs and results
+stay recorded there.
+
+### A shape
+
+Data in `Core/data/Shapes.fs`: a whole set piece with three gaps, the same three for every shape, so a new shape needs no code.
+
+- **Gaps:** `setting` (the kind of place it stands in), `feature` (the figure or thing its first part is about) and `guard`. Each shape says what each gap must be.
+- **Parts:** the two states (shut and open), the note, the lesson, the clues, and at least two **ways** to meet it. A way has a kind of deed, its words, and the
+  things it needs from a pack. One way of every part needs nothing but the scene, hands and clothes, and one is not a blow at a thing (#314).
+- **Teams, alarm steps, one guard, and what places it suits.**
+- **The model makes one call:** the beat, the shape and the guard's stat block from code's lists, and a noun for each gap. Core refuses a noun of more than three words
+  or with anything but letters, spaces, hyphens and apostrophes, and a guard who is already in the story. One retry, then a plain act.
+- **`SetPieceFixtures.choir` is not touched.** The library's choir with its own nouns must equal it (a test), so section 11's results are for that text. In other nouns
+  they are only likely.
+
+**Three that differ in kind:** the choir (two things at once, by two people); two lasting changes to things, in any order, by anyone, outdoors; and a guard whose own
+habits are the puzzle, indoors. The two new ones have no team, so a part once met holds. They are written by an agent who has not seen the questions.
+
+**Sameness:** a set piece records its shape. A sequel's page 0 carries the shapes of all the books before it, and the model is offered the others. When all are used, the
+least recent.
+
+### The group check
+
+Only for parts that must be met together (`SamePage`).
+
+- When a member's act meets one of the team's parts and came off, the page's failed acts are asked the frozen part question too, as if they had come off. That
+  tells what they aimed at.
+- The team holds when every part has an act by a different member, and at least half of those acts came off (SRD group check).
+- The Resolver is told that the failed act was carried by the other, so the page tells both as done.
+- A part with no team needs one act that came off, as before. A failed act there costs only a page, and no part once met is lost.
+
+### Marks
+
+**A. The shapes alone** (no model in play; one reader who has seen neither the questions nor these marks)
+
+| # | Mark |
+|---|---|
+| A1 | The reader finds a sensible way to meet every part of each shape: 3 of 3 |
+| A2 | The parts of each shape are different tasks: 3 of 3 |
+| A3 | Nothing the party can see says outright how to open it: 3 of 3 |
+
+**Q. The questions on the two new shapes:** a blind set for each, by an agent who sees only the shape and the labelling guide; 3 repeats; **section 10's ten marks for
+each**, with the wording frozen.
+
+**F. Fitting,** once each on 24 saved first acts not used before; one blind reader.
+
+| # | Mark |
+|---|---|
+| F1 | Kept, after at most one retry: at least 22 of 24. The beat, shape and stat block are always legal: 24 of 24 |
+| F2 | The obstacle fits its place and story: at least 80% of the kept |
+| F3 | The names make sense where they stand: at least 80% of the kept |
+| F4 | The situation or a clue gives the solution away: none |
+
+How often each shape is picked is reported.
+
+**G. The group check,** over every page of run P where two members aim at a team's two parts and exactly one roll comes off.
+
+| # | Mark |
+|---|---|
+| G1 | The team holds: at least 80% of those pages |
+| G2 | The page tells both parts as done: at least 80% of the pages where it held by being carried, read blind |
+| G3 | A team holds with only one member's act aimed at it: never |
+
+**P. Play:** section 12's P1 to P5 for the choir, as they stand. For each new shape, two solving scripts and one bluffing script, 3 seeds: P1b, at least 5 of 6 solved a shape;
+P2 to P5 as for the choir. Reported, not marks: solved by the third page; parts met though an act aimed at them failed.
+
+A failed mark stays recorded as failed.
