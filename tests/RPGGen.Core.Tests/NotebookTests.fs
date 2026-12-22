@@ -403,7 +403,7 @@ let tests =
               let after = Notebook.advance killed Notebook.noAnswers
               Expect.isTrue after.Clocks[0].Stopped "stopped"
               Expect.isFalse (Notebook.running after.Clocks[0]) "not running"
-              Expect.isTrue (Notebook.needs after).Clock "the plotter is asked for another"
+              Expect.isTrue (Notebook.needs Set.empty after).Clock "the plotter is asked for another"
 
               let nearlyDone =
                   { notebook with
@@ -549,7 +549,7 @@ let tests =
                             finishedClock "third"
                             finishedClock "fourth" ] }
 
-              Expect.equal (Notebook.openSecrets long) [ secret ] "the one not yet earned"
+              Expect.equal (Notebook.openSecrets Set.empty long) [ secret ] "the one not yet earned"
 
               Expect.equal
                   (Notebook.pastSecrets long |> List.map _.Truth)
@@ -576,7 +576,7 @@ let tests =
               Expect.equal after.Pending [ SceneOver scene.Question ] "the Resolver is told"
 
               Expect.equal
-                  (Notebook.needs after)
+                  (Notebook.needs Set.empty after)
                   { Scene = true
                     Secret = false
                     Clock = false }
@@ -614,7 +614,7 @@ let tests =
           }
 
           test "an empty notebook needs everything, and the plan fills it within code's limits" {
-              Expect.equal (Notebook.needs DmNotebook.Empty) wantAll "everything"
+              Expect.equal (Notebook.needs Set.empty DmNotebook.Empty) wantAll "everything"
               let merged = Notebook.merge world 0 wantAll [] plan DmNotebook.Empty
               Expect.equal merged.Secrets.Length 1 "the secret"
               Expect.equal merged.Secrets[0].Clues.Length 2 "both clues"
@@ -630,7 +630,7 @@ let tests =
                         Began = 0 })
                   "one line, empty endings dropped"
 
-              Expect.isFalse (Notebook.needs merged).Any "nothing missing"
+              Expect.isFalse (Notebook.needs Set.empty merged).Any "nothing missing"
           }
 
           test "the plotter never rewrites what is still in play" {
@@ -669,7 +669,7 @@ let tests =
 
               let again = merge (justClosed "can the party get-up to the cave")
               Expect.isNone again.Scene "the same words, whatever the case and the marks: no scene this page"
-              Expect.isTrue (Notebook.needs again).Scene "so the next step asks the plotter again"
+              Expect.isTrue (Notebook.needs Set.empty again).Scene "so the next step asks the plotter again"
 
               let other = merge (justClosed "Will the tide cut them off?")
               Expect.equal (other.Scene |> Option.map _.Began) (Some 5) "another question is kept"

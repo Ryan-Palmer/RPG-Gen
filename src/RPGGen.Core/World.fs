@@ -352,7 +352,7 @@ type Front =
         Steps: string list
         /// Turn pages per step, as the plotter's clocks.
         Pace: ClockPace
-        /// Meant to keep ticking while a side quest is in play (#227, story-arc.md §15.8). Nothing sets or reads it yet.
+        /// Meant to keep ticking while a side quest is served (#227). Nothing sets or reads it yet.
         TimeBound: bool
     }
 
@@ -427,7 +427,7 @@ type Revision =
     | Drift of pages: int
     | ActBreak of act: int
 
-// ---------- Side quests (#227, docs/design/story-arc.md §15) ----------
+// ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
 // Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
 // whichever story the page serves (StoryArc.serving).
 

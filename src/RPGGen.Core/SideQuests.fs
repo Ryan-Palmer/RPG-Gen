@@ -1,6 +1,6 @@
 namespace RPGGen.Core
 
-/// The side-quest writer's drafts (#227, docs/design/story-arc.md §15): words by the model; code gives every key and
+/// The side-quest writer's drafts (#227, docs/design/side-quests-in-play.md): words by the model; code gives every key and
 /// checks every link (SideQuests.ofHooks, SideQuests.ofQuest).
 [<RequireQualifiedAccess>]
 module SideDraft =
@@ -45,7 +45,7 @@ module SideDraft =
             Reward: Reward
         }
 
-/// Side quests in motion (#227, docs/design/story-arc.md §15). Pure and with no dice: code decides what is on offer,
+/// Side quests in motion (#227, #272, docs/design/side-quests-in-play.md). Pure and with no dice: code decides what is on offer,
 /// what is due and how a side quest ends; the model writes words and answers narrow questions.
 module SideQuests =
     /// Hooks one seeding may leave with the party's place, and with people there.
@@ -83,7 +83,7 @@ module SideQuests =
         ContactPlace world.PartyLocation
         :: (World.present world |> List.map _.Id |> List.filter (canOffer world) |> List.map ContactPerson)
 
-    /// The job taken last whose side quest is still to be drafted, after page `page` (§15.2). None once the draft has
+    /// The job taken last whose side quest is still to be drafted, after page `page`. None once the draft has
     /// been asked for after `draftTries` pages, or once its quest is over.
     let undrafted (world: World) (page: int) : Hook option =
         if not (StoryArc.inPlay world) then
@@ -114,7 +114,7 @@ module SideQuests =
             |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
             |> List.truncate maxOffered
 
-    /// Hooks are wanted here now (§15.1): the party stands in a safe place, no job is open or being drafted,
+    /// Hooks are wanted here now: the party stands in a safe place, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.
     let toSeed (world: World) (page: int) =
         let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
@@ -165,7 +165,7 @@ module SideQuests =
               Holder = holder
               Taken = None })
 
-    /// The party took this job on `page` (§15.2): its quest is the one the page started, if it started exactly one,
+    /// The party took this job on `page`: its quest is the one the page started, if it started exactly one,
     /// else one made from the hook. `world`: after the page.
     let take (world: World) (page: Page) (hook: Hook) : Event list =
         let started =
@@ -230,7 +230,7 @@ module SideQuests =
             |> List.distinct
             |> List.choose (fun key -> StoryArc.tryCast key arc)
 
-    /// The side quest from its draft after the last of `pages` (§15.3). Every problem is a line, for the retry. As in the
+    /// The side quest from its draft after the last of `pages`. Every problem is a line, for the retry. As in the
     /// arc's drafts, a needed name that is not in the cast is dropped, and so is a cast entry nothing uses.
     let ofQuest (pages: Page list) (hook: Hook) (draft: SideDraft.Quest) : Result<SideQuest, string list> =
         let world = Evolve.ofPages pages

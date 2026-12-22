@@ -116,7 +116,7 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
-    // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
+    // Side quests (#227, docs/design/side-quests-in-play.md). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.
     | HooksSeeded of place: LocationId * page: int * hooks: Hook list
