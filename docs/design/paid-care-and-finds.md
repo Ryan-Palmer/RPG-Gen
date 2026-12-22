@@ -408,3 +408,16 @@ of it, and on both the person said yes every time:
 - `b-gift-ilse-twine` (ask for some twine): 0 and 1 of 3, 12 of 12 before. The Resolver sells Ysolde the chandler's rope instead. The
   reader may be naming the rope, the nearest thing Ilse holds.
 That belongs to #263, not to this branch.
+
+### `dev`: head played, the new arm held (22 Dec)
+
+`20261222-075336-249-m-dev-head` (9d426d89, 8 stories x 3 seeds, 288 pages) finished with no turn failures and no invariant breaks. The new arm
+(1b1c19ea) has not started: no new GPU work until Ryan is around.
+
+**`dev` need not wait for the fix to #263's lost gains.** #263's question was put on 1 of the 288 pages, and on 2 of 288 in #263's own three
+runs. A fix that stays inside that question can hardly move marks 7 and 8. The new arm against this head is a fair pair on one base,
+and costs one run where a later pair costs two. If the fix also changes Core's promise rules or the Resolver's prompt on other pages,
+both arms are played again on it.
+
+**`blind`'s care items do depend on the fix:** the question was put on 22 of 24 care tries. After it lands, the four care items are
+played once more on the merged build (marks 1 to 3).
