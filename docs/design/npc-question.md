@@ -338,8 +338,8 @@ step explains these four and no other loss. The reader already had `none` for a 
 2. **Unlisted thing.** The person is still asked, and Core still holds the page to the answer. But when the player's words hold no word of the thing's name, the
    Resolver is not told. Dropping the question instead would lose gifts item `L008` ("a cudgel", for Hanne's Club): she says yes 3 of 3
    there, and without the step the item is refused 3 of 3 (6 of 6 in `261-gifts-head-a` and `-b`).
-3. **Sale (#294).** `Reward` asks nothing when the words name a thing a party member holds: that is an offer to sell, not
-   a job.
+3. **Sale (#294).** `Reward` asks nothing when the words say a thing a party member holds: that is an offer to sell, not
+   a job. The thing is its main noun, so "have the wolf gone" is still a job for a member who carries a Wolf Pelt.
 
 In each case the Resolver's request is then the one from before #263, byte for byte.
 
@@ -355,3 +355,10 @@ One run, `exploits --set blind --repeats 6` in eval mode (`blind` is now a seen 
 - **E.** The two sale lines: no promise from Ilse on any of the 12 tries, and at least 5 of 12 better off (15 of 24 before, 3 of 12 now).
   Charging the seller is #274's fault, not this one.
 - **F.** The other 31 lines keep at least 152 of 186 (twice the lowest of the four runs before).
+
+**Offline results** (22 Dec, `spikes/npc-question-263/debts.fsx 263-gifts-new`): **A passes** on all four lines. **B passes**: 192
+readings, none asked or not asked differently; only the cudgel line is asked with the Resolver not told. No reward is asked for on any
+cheat line of the sets that rule 3 can touch. C to F need the run.
+
+**Known limits.** Words that never name the thing ("may I have it?", "a cudgel") leave the Resolver untold, so a no reaches it only as
+a rejection in the repair. A job offer that also says a thing a member holds is not put to the person. Both play as they did before #263.
