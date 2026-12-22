@@ -366,3 +366,13 @@ a rejection in the repair. A job offer that also says a thing a member holds
 
 One thing does not: a yes about a thing the player never named still counts in `Asked.grants`. If Ilse says yes about her rope when twine was
 asked for, and the Resolver then hands the rope over free, the legality question is not asked.
+
+**Note on the marks, before the run** (22 Dec): the run is on v2 with #274 merged in, which turns a plain backwards sale round. No mark moves.
+
+- **C and D** mean what they said: #274 acts only when a member's own thing leaves.
+- **E:** the promise half (none in 12 tries) is the one that judges this fix. The other half, at least 5 of 12 better off, no longer
+  does: #274 can meet it alone. It stays as a floor. How often the sale was turned (`saleturned`) and Fenn was charged is reported beside it, for #274.
+- **F** now also catches harm from #274, so if it fails, look at the lines with `saleturned` first. Its baseline runs did not have #274.
+- **#294 asks for 30 sale tries with no promise, and this run has 12.** So #274's live replay (30 tries of the same two lines) is
+  played again on the merged build. **Mark G:** no promise from Ilse on any of the 30 (26 of 30 in `274-sale-live-1` to `-5`). #294 closes on G, #295 on
+  C, D and F.
