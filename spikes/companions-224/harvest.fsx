@@ -57,6 +57,7 @@ let items =
                       {| source = $"{scenario} s{seed} p{page.Number}"
                          who = who.Name
                          companion = companion
+                         party = CompanionCheck.partyBeside start who.Id
                          label = label
                          input = page.Input
                          beat = page.Beat |} ]

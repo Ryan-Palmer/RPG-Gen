@@ -248,6 +248,10 @@ needs the beat understood, so it is left to the wording and to the mark that all
 gate. The gate is a fresh set, written, labelled and copy-checked without the rewording session reading it, and committed
 before its run.
 
+**Every item names the party** (22 Dec, before the redesign's run; no label, line or beat changed): the members beside
+the person when the page starts, by name and class, as play's own function writes them (`CompanionCheck.partyBeside`; the
+play set is made by it). A beat may say only "a paladin".
+
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
 new wording needs fresh blind items, written in the same way (by an agent that has only the label rules, with a second

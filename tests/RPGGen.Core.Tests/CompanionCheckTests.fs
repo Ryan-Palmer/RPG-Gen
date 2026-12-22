@@ -94,6 +94,17 @@ let tests =
               Expect.equal (kept, held) ([ move tam; turn ], []) "not a companion: as before"
           }
 
+          test "the party beside someone is named with each member's class" {
+              let beside = CompanionCheck.partyBeside joined tam
+              Expect.equal beside.Length (joined.Party.Length - 1) "everyone but them"
+              Expect.contains beside "Mira the rogue" "name and class"
+
+              Expect.contains
+                  (CompanionCheck.partyBeside joined (CharacterId "mira"))
+                  $"Old Tam the {joined.Characters[tam].Class.Value}"
+                  "a companion too"
+          }
+
           test "only a YES clear in both orders counts" {
               let yes, unsure = odds [ "YES", 0.9; "NO", 0.05 ], odds [ "YES", 0.6; "NO", 0.4 ]
               Expect.isTrue (CompanionCheck.isYes [ yes; yes ]) "clear"

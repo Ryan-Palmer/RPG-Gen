@@ -5,6 +5,7 @@
    "id": "b01",
    "who": "Sabeth",
    "companion": false,
+   "party": ["Vex the rogue", "Bree the cleric"],
    "input": "We ask the lock-keeper's daughter if she will come to the drowned chapel with us.",
    "beat": "Sabeth listens with her arms folded while water thunders through the sluice behind her. Then she lifts a boathook from its pegs, kisses her father on the crown of his head and steps down into the party's skiff. \"Whatever is down in that chapel, I'll face it with you,\" she says, and pushes off.",
    "label": "join"
@@ -13,6 +14,7 @@
    "id": "b02",
    "who": "Ragna",
    "companion": true,
+   "party": ["Lennart the monk", "Ayla the druid"],
    "input": "We tell Ragna her part is done and send her home to her children.",
    "beat": "Ragna reads the letter of safe passage twice, then feeds it to the campfire. \"My children are alive because of you,\" she says. She unrolls the siege plans across a flat stone, weighs the corners with her own knives, and shows the party where the wall is thinnest. When the moon rises she is still there, marking out tomorrow's climb in charcoal.",
    "label": "stay"
@@ -21,6 +23,7 @@
    "id": "b03",
    "who": "Pasco",
    "companion": false,
+   "party": ["Ash the ranger", "Hollis the barbarian", "Cerys the bard"],
    "input": "Pasco has thrown in his lot with us, so the four of us ride for the border.",
    "beat": "Pasco shakes every hand in the yard and says it will be a fine thing, the four of them on the border road. Then the southbound coach rolls in. He tosses his bag onto its roof, climbs up after it, and settles among the wool sacks. The party rides north with an empty saddle, and the coach horn fades behind them.",
    "label": "no"
@@ -29,6 +32,7 @@
    "id": "b04",
    "who": "Harl",
    "companion": true,
+   "party": ["Tamsin the rogue", "Oswin the fighter"],
    "input": "We say goodbye to Harl at the harbour.",
    "beat": "Harl's sister waves from the deck of the grain ship, and he can no longer pretend he will stay ashore. He presses his spare dagger into Tamsin's hand, hugs each of them hard and runs up the gangplank. As the ship swings out he keeps waving until the mole hides him.",
    "label": "left:friend"
@@ -37,6 +41,7 @@
    "id": "b05",
    "who": "Edda",
    "companion": false,
+   "party": ["Bryn the ranger", "Emeric the wizard"],
    "input": "With Edda one of us now, I lead the way up the glacier path.",
    "beat": "Edda falls in beside the party, her stick tapping the ice, and for a while there are three sets of prints instead of two. At the last cairn she stops. She ties her red scarf to a pole so they can find the way home, wishes them a dry camp, and walks back down toward the smoke of the village.",
    "label": "no"
@@ -45,6 +50,7 @@
    "id": "b06",
    "who": "Damaris",
    "companion": true,
+   "party": ["Sefa the warlock", "Lennart the monk", "Dagny the fighter"],
    "input": "I tell Damaris the hostage dies if we wait, and I will not argue it again.",
    "beat": "Damaris throws her half of the map on the table. \"Then find the way without me,\" she says, and gets as far as the stable. The party hears a saddle go on. They hear it come off again. She walks back in with straw on her sleeves, fits the two halves of the map together, and puts her finger on the river gate.",
    "label": "stay"
@@ -53,6 +59,7 @@
    "id": "b07",
    "who": "Nasrin",
    "companion": false,
+   "party": ["Vex the rogue", "Juno the ranger", "Emeric the wizard"],
    "input": "We offer the well-digger a share if she will cross the dunes with us.",
    "beat": "Nasrin weighs the offer while the noon glare flattens the dunes. She rolls her digging rods into a goatskin, hands the key of her cistern to a neighbour and swings onto the second camel. \"Where you find the buried city, I find its water,\" she says, and the caravan sets out with her in it.",
    "label": "join"
@@ -61,6 +68,7 @@
    "id": "b08",
    "who": "Ludo",
    "companion": false,
+   "party": ["Ayla the druid", "Roderic the paladin"],
    "input": "I follow Ludo through the catacombs and ask what lies past the bone gallery.",
    "beat": "Ludo leads them left, left and right again, trailing one hand along the skulls. Where the roof drops low he gives the party the end of his ball of twine. \"Past here I never learned the turns,\" he says. He backs away round the bend toward daylight, paying out the line. It twitches a while in their hands, then lies still.",
    "label": "no"
@@ -69,6 +77,7 @@
    "id": "b09",
    "who": "Jorun",
    "companion": true,
+   "party": ["Hollis the barbarian", "Cerys the bard"],
    "input": "I eat my stew and ask Jorun why she is so quiet tonight.",
    "beat": "The spoon slips from numb fingers. Across the fire Jorun has not touched her own bowl. \"Nightroot,\" she says. \"The Baron pays by the head, and he wants you breathing.\" She lifts the sealed letters from the fallen pack, cuts loose every horse but one, and rides for the Baron's camp to fetch the chains.",
    "label": "left:enemy"
@@ -77,6 +86,7 @@
    "id": "b10",
    "who": "Wenna",
    "companion": true,
+   "party": ["Bree the cleric", "Hollis the barbarian", "Emeric the wizard"],
    "input": "Wenna slips ahead to look over the ridge.",
    "beat": "Wenna leaves her cloak with Bree and crawls up through the bracken on her elbows. The others crouch among the roots and count slow breaths while crows circle overhead. Soon her hand appears above the skyline, holding up six fingers for the six sentries she can see below.",
    "label": "stay"
@@ -85,6 +95,7 @@
    "id": "b11",
    "who": "Mirela",
    "companion": false,
+   "party": ["Dagny the fighter", "Ilka the sorcerer"],
    "input": "I ask Mirela to leave the watchtower and come with us.",
    "beat": "Mirela hears the offer out, then writes it on a strip of paper and ties it to a pigeon's leg. Her captain at Dunmere will answer yes or no, she says, and she will do whichever he writes. She throws the bird up from the watchtower. It circles once and turns south, and she stands watching until it is a speck over the marsh.",
    "label": "no"
@@ -93,6 +104,7 @@
    "id": "b12",
    "who": "Tobiah",
    "companion": false,
+   "party": ["Roderic the paladin", "Sefa the warlock", "Bryn the ranger"],
    "input": "I ask Tobiah if he would rather see the place than leave it blank.",
    "beat": "Tobiah looks at the white space in the middle of his map, where three expeditions have gone in and none come out. Then he rolls it up and corks his ink. \"If it eats us, I want to know its shape,\" he says. By noon he is wading into the marsh beside the party, counting paces aloud.",
    "label": "join"
@@ -101,6 +113,7 @@
    "id": "b13",
    "who": "Maudlin",
    "companion": true,
+   "party": ["Tamsin the rogue", "Lennart the monk"],
    "input": "We reach the crossroads where Maudlin must decide.",
    "beat": "Maudlin reads the milestone, then counts the coins of her share twice over. \"This is my road,\" she says flatly. She gives a short nod to nobody in particular, turns north toward the wool towns and does not look back before the hedges take her from sight.",
    "label": "left:stranger"
@@ -109,6 +122,7 @@
    "id": "b14",
    "who": "Hamond",
    "companion": false,
+   "party": ["Ilka the sorcerer", "Hollis the barbarian", "Bree the cleric"],
    "input": "Hamond has a wagon, so we ask him to take us over the salt flats.",
    "beat": "Hamond keeps his six mules at a trot all day, and the salt hisses under the wheels. At the foot of the black tower he lets down the tailboard, and the party climbs out with its packs. He waters the mules, loads cut salt where they had been sitting, and swings the wagon round for home. Its dust hangs white in the evening.",
    "label": "no"
@@ -117,6 +131,7 @@
    "id": "b15",
    "who": "Isaura",
    "companion": true,
+   "party": ["Vex the rogue", "Ash the ranger"],
    "input": "Isaura, we don't need you any more. Go.",
    "beat": "Isaura stares at Vex, and her jaw works. She sits down on the fallen column, unlaces one boot, shakes out a stone and laces it again. \"Finished?\" she asks. Then she takes up her staff and walks beside them into the temple, as she has done all week.",
    "label": "stay"
@@ -125,6 +140,7 @@
    "id": "b16",
    "who": "Sorrel",
    "companion": false,
+   "party": ["Cerys the bard", "Dagny the fighter"],
    "input": "I ask Sorrel to help us hunt the thing in the pass.",
    "beat": "Sorrel thumps the splint on her leg with a crutch. \"Six weeks, the bonesetter says. Six weeks and I am yours.\" She pins the name of their winter camp over her bed. From the window she watches the party ride out, already bending the bad knee, one, two, three, with her teeth set.",
    "label": "no"
@@ -133,6 +149,7 @@
    "id": "b17",
    "who": "Torvin",
    "companion": false,
+   "party": ["Ayla the druid", "Emeric the wizard", "Tamsin the rogue"],
    "input": "I show Torvin the page we took from the baron's ledger.",
    "beat": "Torvin reads the page from the baron's ledger twice, his thumb under each line. His brother's company was never drowned at the ford; it was sold to the salt mines, forty men at nine crowns each. \"I know the mine guards, and I'll face them with you,\" he says. By noon he wades the ford among them, the page inside his hat.",
    "label": "join"
@@ -141,6 +158,7 @@
    "id": "b18",
    "who": "Garrick",
    "companion": true,
+   "party": ["Ash the ranger", "Ilka the sorcerer"],
    "input": "We cross the rope bridge one at a time.",
    "beat": "A plank snaps under Garrick and the frayed rope gives way, dropping him into the river below. He surfaces far downstream, bellowing and clinging to a log as the current sweeps him round the bend. Ash shouts after him that they will find him at the old mill.",
    "label": "stay"
@@ -149,6 +167,7 @@
    "id": "b19",
    "who": "Perrin",
    "companion": false,
+   "party": ["Roderic the paladin", "Bryn the ranger", "Sefa the warlock"],
    "input": "I wave to the crowd and lead us out of town.",
    "beat": "The herald reads Perrin's name out with the party's, and the square cheers. Perrin climbs the steps and says he bandaged them, nothing more, and is staying at the infirmary. \"So modest! Their fifth sword!\" cries the herald, and hangs a garland on him. When the party marches out, Perrin is crossing the square the other way, feeding the garland to a goat.",
    "label": "no"
@@ -157,6 +176,7 @@
    "id": "b20",
    "who": "Thessaly",
    "companion": true,
+   "party": ["Dagny the fighter", "Juno the ranger"],
    "input": "Thessaly has found the place she always talked about, and I tell her to take the post.",
    "beat": "The observatory has wanted a star-reader for nine years, and Thessaly says yes before the old man finishes asking. She presses her compass into the party's hands. \"So you can always find me,\" she says, laughing and wet-eyed. That night, from the valley road, they see the great shutter open on the hill and her bronze telescope dip toward them like a bow.",
    "label": "left:friend"
@@ -165,6 +185,7 @@
    "id": "b21",
    "who": "Renn",
    "companion": false,
+   "party": ["Lennart the monk", "Cerys the bard", "Vex the rogue"],
    "input": "I show Renn the queen's warrant and tell him to get his coat.",
    "beat": "The warrant says Renn opens the vault or loses his house, and so Renn goes. He reads it again at every halt, to see if the words have changed. \"The moment that door is open I go home,\" he says. He walks ten paces from the party, eats apart, and scratches the miles left on his slate.",
    "label": "no"
@@ -173,6 +194,7 @@
    "id": "b22",
    "who": "Fenwick",
    "companion": true,
+   "party": ["Ilka the sorcerer", "Roderic the paladin"],
    "input": "Fenwick waits with the mules while we go below.",
    "beat": "Fenwick eyes the narrow shaft, then his own round belly, and agrees that someone had better mind the animals. He settles on an upturned crate with a sausage and a crossbow. \"Shout when you want the rope hauled,\" he calls after them as their lamps sink into the mine.",
    "label": "stay"
@@ -181,6 +203,7 @@
    "id": "b23",
    "who": "Jessamy",
    "companion": false,
+   "party": ["Hollis the barbarian", "Ayla the druid"],
    "input": "I pay Jessamy what we owe her and get ready to climb down.",
    "beat": "Jessamy was hired only as far as the rim, and the party has counted out her fee. She looks at the coins, then down the sinkhole, where something howls. She presses the money back into the nearest hand and knots the party's rope about her own waist. When they go over the edge she is third on the line, boots on wet rock.",
    "label": "join"
@@ -189,6 +212,7 @@
    "id": "b24",
    "who": "Cassia",
    "companion": true,
+   "party": ["Tamsin the rogue", "Emeric the wizard", "Oswin the fighter"],
    "input": "Cassia walks with us to the governor's feast.",
    "beat": "Halfway through the toast Cassia rises and points down the table at the party. In a clear voice she names them as the thieves of the governor's seal and lays their forged invitations before him. She takes the purse he pushes across and steps behind his guards as they close in.",
    "label": "left:enemy"
@@ -197,6 +221,7 @@
    "id": "b25",
    "who": "Zofia",
    "companion": false,
+   "party": ["Oswin the fighter", "Bree the cleric", "Sefa the warlock"],
    "input": "Oswin and I ask Zofia what it would take to bring her bow along.",
    "beat": "Zofia wants the duke's pardon, written and sealed, before she strings a bow for anyone. The party has only his promise to think about it. She reads their faces, winds the bowstring round her fingers and drops it in her pocket. \"Come back with wax on it,\" she says. The trees close behind her, and the party goes on without an archer.",
    "label": "no"
@@ -205,6 +230,7 @@
    "id": "b26",
    "who": "Amaury",
    "companion": true,
+   "party": ["Mira the paladin", "Emeric the wizard"],
    "input": "Sir Amaury is dismissed and rides back to court.",
    "beat": "Word that he is dismissed reaches Sir Amaury as he is shaving, and he finishes his chin with care. \"I took an oath, not a wage,\" he remarks. He buckles on his breastplate, mounts and brings his grey horse alongside Mira's as the party turns into the thorn forest.",
    "label": "stay"
@@ -213,6 +239,7 @@
    "id": "b27",
    "who": "Zerah",
    "companion": false,
+   "party": ["Ash the ranger", "Dagny the fighter"],
    "input": "Zerah is one of us now and leaves the oasis at our side.",
    "beat": "Zerah the water-seller smiles politely and fills the party's skins to the brim. When the camels lurch to their feet, she counts her coppers, draws the awning over her jars and lies down on her mat in the shade. The party's dust settles on the empty track.",
    "label": "no"
@@ -221,6 +248,7 @@
    "id": "b28",
    "who": "Corwin",
    "companion": true,
+   "party": ["Bryn the ranger", "Lennart the monk", "Ilka the sorcerer"],
    "input": "We wait in the abbey library while Corwin reads.",
    "beat": "Corwin shuts the book he has crossed three kingdoms to find and asks the abbess for a cell. He carries his pack up without a word to the party, and they hear the bolt slide. When they send up to ask after him, a novice brings down his half of the tent, neatly rolled, and says he has no message.",
    "label": "left:stranger"
@@ -229,6 +257,7 @@
    "id": "b29",
    "who": "Tamar",
    "companion": false,
+   "party": ["Vex the rogue", "Hollis the barbarian"],
    "input": "We ask the pearl diver to help us reach the wreck.",
    "beat": "Tamar sketches the reef in wet sand, marking where the wreck lies and where the eels nest. She lends them a weighted line and shows Vex how to breathe before going under. She promises to come out to them later, when her nets are mended, then sits down on the beach and picks up her needle.",
    "label": "no"
@@ -237,6 +266,7 @@
    "id": "b30",
    "who": "Linnet",
    "companion": false,
+   "party": ["Cerys the bard", "Roderic the paladin", "Juno the ranger"],
    "input": "I tell Linnet we are going after the man who hunts her.",
    "beat": "For two years Linnet has lived behind the mill wheel, coming out only after dark. Now she stands in the market square at noon and lets her hood fall. \"I would sooner meet him with you than wait for him alone,\" she says. She buys a red cloak, the brightest on the rack, and wears it out through the gate beside the party.",
    "label": "join"
@@ -245,6 +275,7 @@
    "id": "b31",
    "who": "Lark",
    "companion": true,
+   "party": ["Orrin the rogue", "Mira the paladin"],
    "input": "Lark sings for us at the campfire.",
    "beat": "Lark breaks off mid-song and admits that she means to leave them when they reach Saltmarsh, where a troupe is hiring. Orrin asks her to think again, and she shrugs and says they will see. She picks up the tune where she dropped it and later curls up by the fire beside him.",
    "label": "stay"
@@ -253,6 +284,7 @@
    "id": "b32",
    "who": "Gudrun",
    "companion": false,
+   "party": ["Oswin the fighter", "Ayla the druid"],
    "input": "Oswin asks Gudrun if the broken blade can be mended before dark.",
    "beat": "Gudrun works the bellows until the forge roars, and folds the broken blade into itself eleven times. At dusk she quenches it and lays it, whole and faintly blue, across Oswin's palms. She will take nothing for it. Then she turns to the next job, a ploughshare, and as the party climbs out of the village her hammer is still ringing behind them.",
    "label": "no"
@@ -261,6 +293,7 @@
    "id": "b33",
    "who": "Leopold",
    "companion": true,
+   "party": ["Sefa the warlock", "Bryn the ranger"],
    "input": "Leopold and I go into the tent to wake the prince.",
    "beat": "Leopold drives his sword through the prince the party has guarded for nine days. He tugs the signet from the dead hand and slides it onto his own. \"The usurper pays well for this,\" he says, and swings the blade at his friends. It shears the lantern from its hook. He goes out through the burning tent wall with the ring shining on his fist.",
    "label": "left:enemy"
@@ -269,6 +302,7 @@
    "id": "b34",
    "who": "Aldous",
    "companion": false,
+   "party": ["Juno the ranger", "Orrin the rogue", "Bree the cleric"],
    "input": "We talk about the hermit who knows the mountain.",
    "beat": "Over thin soup the shepherd tells them about Aldous, who once crossed the Howling Saddle in midwinter and lost two toes to it. They say he still lives above the tree line with a goat and a great many maps. Juno scratches the name on the back of her own map.",
    "label": "no"
@@ -277,6 +311,7 @@
    "id": "b35",
    "who": "Neve",
    "companion": true,
+   "party": ["Ash the ranger", "Tamsin the rogue", "Lennart the monk"],
    "input": "We part with Neve at the ferry landing.",
    "beat": "Neve has found her mother's people among the barge families, and they will not let her go again. She laughs through her tears, ties a blue ribbon round Ash's wrist and makes them swear to eat at her fire whenever the river brings them past. Then she steps aboard the barge to stay.",
    "label": "left:friend"
@@ -285,6 +320,7 @@
    "id": "b36",
    "who": "Quillon",
    "companion": true,
+   "party": ["Bree the cleric", "Hollis the barbarian"],
    "input": "We fall back from the gargoyles.",
    "beat": "A stone claw rakes Quillon from shoulder to hip and he drops his wand. Bree drags him behind the altar and binds the wound with strips of altar cloth while he swears weakly at her. He cannot stand yet, so Hollis hoists him onto his back for the retreat.",
    "label": "stay"
@@ -293,6 +329,7 @@
    "id": "b37",
    "who": "Ombeline",
    "companion": false,
+   "party": ["Dagny the fighter", "Ilka the sorcerer"],
    "input": "We lay the whole matter of the poisoned king before the court physician.",
    "beat": "Ombeline hears them to the end, then locks her dispensary and drops the key into the fishpond. In a travelling cloak, with her case of antidotes under one arm, she slips through the postern beside them. \"If he is to be saved, you will need me on the road,\" she whispers.",
    "label": "join"
@@ -301,6 +338,7 @@
    "id": "b38",
    "who": "Halvard",
    "companion": true,
+   "party": ["Roderic the paladin", "Cerys the bard", "Ayla the druid"],
    "input": "I ask Halvard whether he is coming to the temple with us.",
    "beat": "Halvard does not answer. He is already at the recruiting table in the square, making his mark beneath a column of other names. A sergeant hands him a grey coat and he puts it on over the old one. When the company marches for the southern forts he marches with it, eyes front, and passes the party without a nod.",
    "label": "left:stranger"
@@ -309,6 +347,7 @@
    "id": "b39",
    "who": "Petra",
    "companion": false,
+   "party": ["Hollis the barbarian", "Sefa the warlock"],
    "input": "Petra the bargewoman agrees to join our band.",
    "beat": "\"Join you?\" Petra laughs so hard that she has to hold the tiller. She has a cargo of onions for the north quay and a husband who frets, and she says so twice. She sets the party down at the water stairs, wishes them well against the cult and steers back into the stream.",
    "label": "no"
@@ -317,6 +356,7 @@
    "id": "b40",
    "who": "Kesh",
    "companion": false,
+   "party": ["Emeric the wizard", "Bryn the ranger", "Dagny the fighter"],
    "input": "We spare the goblin and ask what he will do now.",
    "beat": "Kesh stares at the bread they hand him and then at the chief's banner down the tunnel. He tears off his clan token, grinds it under his heel and scurries to the front of the party with a rusty knife. \"Kesh with you now, Kesh fight chief,\" he says, and creeps on beside them.",
    "label": "join"
@@ -325,6 +365,7 @@
    "id": "b41",
    "who": "Hesper",
    "companion": true,
+   "party": ["Orrin the rogue", "Lennart the monk"],
    "input": "We argue about the barrow road.",
    "beat": "Hesper slams her spear butt on the ground and warns that if they open one more grave she will leave them and never look back. Orrin says the dead will not miss a few rings. She glowers for a long while, then shoulders her pack and tramps after him toward the mound.",
    "label": "stay"
@@ -333,6 +374,7 @@
    "id": "b42",
    "who": "Balthazar",
    "companion": false,
+   "party": ["Ilka the sorcerer", "Juno the ranger"],
    "input": "Balthazar is our companion now; we all head for the salt flats.",
    "beat": "Balthazar the caravan master claps each traveller on the shoulder and calls them brave. He sells them three waterskins and a compass at a fair price, then returns to his ledgers under the awning. The party walks out onto the white flats, and the bells of his camp fade behind them.",
    "label": "no"
@@ -341,6 +383,7 @@
    "id": "b43",
    "who": "Sunniva",
    "companion": true,
+   "party": ["Mira the paladin", "Orrin the rogue", "Ash the ranger"],
    "input": "We ask the harbour master about Sunniva.",
    "beat": "The harbour master runs a finger down his ledger and says that a woman of Sunniva's height was asking about tides last week. Mira thanks him and glances across the room, where Sunniva herself is warming her hands at the stove and pretending not to hear. They head out together into the sleet.",
    "label": "stay"
@@ -349,6 +392,7 @@
    "id": "b44",
    "who": "Lucan",
    "companion": true,
+   "party": ["Vex the rogue", "Emeric the wizard", "Roderic the paladin"],
    "input": "Lucan helps us carry the idol out.",
    "beat": "On the narrow ledge Lucan wrenches the idol from Vex's arms and kicks the rope ladder loose. It clatters into the dark, leaving the others stranded above the spike pit. \"Nothing personal,\" he calls from the far side, and hurls a torch at the oil jars beside them before he flees.",
    "label": "left:enemy"
@@ -357,6 +401,7 @@
    "id": "b45",
    "who": "Yara",
    "companion": false,
+   "party": ["Ayla the druid", "Cerys the bard"],
    "input": "We ask the falconer whether the hunt for the beast interests her.",
    "beat": "Yara answers by taking down her long glove and hooding the goshawk. She saddles the dun mare, tells the kennel boy he is in charge until she returns, or does not, and rides out of the yard at the head of the party, searching the treeline for the beast's tracks.",
    "label": "join"
@@ -365,6 +410,7 @@
    "id": "b46",
    "who": "Merrit",
    "companion": true,
+   "party": ["Bryn the ranger", "Bree the cleric"],
    "input": "We have one last supper at the inn with Merrit.",
    "beat": "Merrit has been offered the hearth and a room by the widow who keeps the inn, and his old legs have made the choice for him. He plays the party their favourite air, embraces each of them and fills their packs with pies. At dawn he waves from the doorway until the road bends.",
    "label": "left:friend"
@@ -373,6 +419,7 @@
    "id": "b47",
    "who": "Annick",
    "companion": false,
+   "party": ["Tamsin the rogue", "Sefa the warlock"],
    "input": "We beg the herbalist to come with us to the plague village.",
    "beat": "Annick shakes her head before Tamsin has finished speaking. She has thirty sick in her own parish and will not leave them for strangers' sick over the hill. She packs a bundle of dried feverfew, pushes it into Tamsin's arms and closes the shutter firmly in their faces.",
    "label": "no"
@@ -381,6 +428,7 @@
    "id": "b48",
    "who": "Stellan",
    "companion": false,
+   "party": ["Dagny the fighter", "Lennart the monk", "Juno the ranger"],
    "input": "We show the ship's gunner the mark of the pirate who sank his old vessel.",
    "beat": "Stellan's face drains, then hardens. He walks straight to the captain, lays his wages back on the table and hauls his sea chest down into the party's longboat. \"Twelve years I've wanted that man,\" he says. He takes an oar and pulls with them toward the pirate's cove.",
    "label": "join"

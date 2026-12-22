@@ -110,6 +110,17 @@ let tells (refusal: Rejection) =
     | LeaveParty _ -> true
     | _ -> isStay refusal || refusal.Errors = [ undone ]
 
+/// The party as the questions are told it: each member but the person asked about, by name and class ("Hilde the
+/// paladin"), since a beat may call them only "the paladin".
+let partyBeside (world: World) (who: CharacterId) =
+    world.Party
+    |> List.filter ((<>) who)
+    |> List.choose world.Characters.TryFind
+    |> List.map (fun member' ->
+        match member'.Class with
+        | Some key -> $"{member'.Name} the {key}"
+        | None -> member'.Name)
+
 /// The ops that bring someone in: after the party first, if it has moved on without them.
 let joinOps (after: World) (classKey: string) (person: Character) =
     [ if after.Characters[person.Id].Location <> after.PartyLocation then

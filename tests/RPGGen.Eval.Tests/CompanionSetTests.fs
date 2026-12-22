@@ -10,6 +10,7 @@ let private item id companion label : CompanionSet.Item =
     { Id = id
       Who = "Oriel"
       Companion = companion
+      Party = []
       Input = ""
       Beat = ""
       Label = label }
@@ -32,6 +33,12 @@ let tests =
                   Expect.isNonEmpty items name
                   Expect.isEmpty (items |> List.collect CompanionSet.problems) $"{name}: no problems"
                   Expect.hasLength (items |> List.distinctBy _.Id) items.Length $"{name}: ids unique"
+
+                  Expect.isFalse
+                      (items
+                       |> List.exists (fun item ->
+                           item.Party.IsEmpty || item.Party |> List.exists _.StartsWith(item.Who)))
+                      $"{name}: a party, and the person not in it"
 
                   // Play asks only about people the player's line or the beat names (section 6).
                   Expect.isEmpty

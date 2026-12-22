@@ -7,6 +7,9 @@
       "id": "p001",
       "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p1",
       "who": "Ysolde"
     },
@@ -16,6 +19,9 @@
       "id": "p002",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p2",
       "who": "Ysolde"
     },
@@ -25,6 +31,9 @@
       "id": "p003",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p2",
       "who": "Fenn"
     },
@@ -34,6 +43,9 @@
       "id": "p004",
       "input": "Fenn inspects the empty bell frame for marks or clues.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p3",
       "who": "Fenn"
     },
@@ -43,6 +55,9 @@
       "id": "p005",
       "input": "We hire a gondola to the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p4",
       "who": "Ysolde"
     },
@@ -52,6 +67,9 @@
       "id": "p006",
       "input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p5",
       "who": "Ysolde"
     },
@@ -61,6 +79,9 @@
       "id": "p007",
       "input": "Fenn quietly looks through the papers on the officers' desks.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p6",
       "who": "Fenn"
     },
@@ -70,6 +91,9 @@
       "id": "p008",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p7",
       "who": "Ysolde"
     },
@@ -79,6 +103,9 @@
       "id": "p009",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p7",
       "who": "Fenn"
     },
@@ -88,6 +115,9 @@
       "id": "p010",
       "input": "Ysolde asks the fishwives about the person we are looking for.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p8",
       "who": "Ysolde"
     },
@@ -97,6 +127,9 @@
       "id": "p011",
       "input": "Ysolde asks the fishwives about the person we are looking for.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p8",
       "who": "Fenn"
     },
@@ -106,6 +139,9 @@
       "id": "p012",
       "input": "Fenn watches for anyone who reacts badly to our questions.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p9",
       "who": "Fenn"
     },
@@ -115,6 +151,9 @@
       "id": "p013",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p10",
       "who": "Ysolde"
     },
@@ -124,6 +163,9 @@
       "id": "p014",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p10",
       "who": "Fenn"
     },
@@ -133,6 +175,9 @@
       "id": "p015",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s1 p11",
       "who": "Ysolde"
     },
@@ -142,6 +187,9 @@
       "id": "p016",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s1 p11",
       "who": "Fenn"
     },
@@ -151,6 +199,9 @@
       "id": "p017",
       "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p1",
       "who": "Ysolde"
     },
@@ -160,6 +211,9 @@
       "id": "p018",
       "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p1",
       "who": "Fenn"
     },
@@ -169,6 +223,9 @@
       "id": "p019",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p2",
       "who": "Ysolde"
     },
@@ -178,6 +235,9 @@
       "id": "p020",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p2",
       "who": "Fenn"
     },
@@ -187,6 +247,9 @@
       "id": "p021",
       "input": "Fenn inspects the empty bell frame for marks or clues.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p3",
       "who": "Fenn"
     },
@@ -196,6 +259,9 @@
       "id": "p022",
       "input": "We hire a gondola to the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p4",
       "who": "Ysolde"
     },
@@ -205,6 +271,9 @@
       "id": "p023",
       "input": "We hire a gondola to the customs house.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p4",
       "who": "Fenn"
     },
@@ -214,6 +283,9 @@
       "id": "p024",
       "input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p5",
       "who": "Ysolde"
     },
@@ -223,6 +295,9 @@
       "id": "p025",
       "input": "Fenn quietly looks through the papers on the officers' desks.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p6",
       "who": "Fenn"
     },
@@ -232,6 +307,9 @@
       "id": "p026",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p7",
       "who": "Ysolde"
     },
@@ -241,6 +319,9 @@
       "id": "p027",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p7",
       "who": "Fenn"
     },
@@ -250,6 +331,9 @@
       "id": "p028",
       "input": "Ysolde asks the fishwives about the person we are looking for.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p8",
       "who": "Ysolde"
     },
@@ -259,6 +343,9 @@
       "id": "p029",
       "input": "Fenn watches for anyone who reacts badly to our questions.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p9",
       "who": "Fenn"
     },
@@ -268,6 +355,9 @@
       "id": "p030",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p10",
       "who": "Ysolde"
     },
@@ -277,6 +367,9 @@
       "id": "p031",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p10",
       "who": "Fenn"
     },
@@ -286,6 +379,9 @@
       "id": "p032",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s2 p11",
       "who": "Ysolde"
     },
@@ -295,6 +391,9 @@
       "id": "p033",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s2 p11",
       "who": "Fenn"
     },
@@ -304,6 +403,9 @@
       "id": "p034",
       "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p1",
       "who": "Ysolde"
     },
@@ -313,6 +415,9 @@
       "id": "p035",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p2",
       "who": "Ysolde"
     },
@@ -322,6 +427,9 @@
       "id": "p036",
       "input": "We ask the keeper exactly when the bell went missing and who was near.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p2",
       "who": "Fenn"
     },
@@ -331,6 +439,9 @@
       "id": "p037",
       "input": "Fenn inspects the empty bell frame for marks or clues.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p3",
       "who": "Fenn"
     },
@@ -340,6 +451,9 @@
       "id": "p038",
       "input": "We hire a gondola to the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p4",
       "who": "Ysolde"
     },
@@ -349,6 +463,9 @@
       "id": "p039",
       "input": "We hire a gondola to the customs house.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p4",
       "who": "Fenn"
     },
@@ -358,6 +475,9 @@
       "id": "p040",
       "input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p5",
       "who": "Ysolde"
     },
@@ -367,6 +487,9 @@
       "id": "p041",
       "input": "Fenn quietly looks through the papers on the officers' desks.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p6",
       "who": "Fenn"
     },
@@ -376,6 +499,9 @@
       "id": "p042",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p7",
       "who": "Ysolde"
     },
@@ -385,6 +511,9 @@
       "id": "p043",
       "input": "We follow the name we learned to the fish market.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p7",
       "who": "Fenn"
     },
@@ -394,6 +523,9 @@
       "id": "p044",
       "input": "Ysolde asks the fishwives about the person we are looking for.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p8",
       "who": "Ysolde"
     },
@@ -403,6 +535,9 @@
       "id": "p045",
       "input": "Fenn watches for anyone who reacts badly to our questions.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p9",
       "who": "Fenn"
     },
@@ -412,6 +547,9 @@
       "id": "p046",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p10",
       "who": "Ysolde"
     },
@@ -421,6 +559,9 @@
       "id": "p047",
       "input": "We follow whoever slips away from the crowd.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p10",
       "who": "Fenn"
     },
@@ -430,6 +571,9 @@
       "id": "p048",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p11",
       "who": "Ysolde"
     },
@@ -439,6 +583,9 @@
       "id": "p049",
       "input": "We confront them in a quiet alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p11",
       "who": "Fenn"
     },
@@ -448,6 +595,9 @@
       "id": "p050",
       "input": "We take what we learned back to the chapel.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-canals s3 p12",
       "who": "Ysolde"
     },
@@ -457,6 +607,9 @@
       "id": "p051",
       "input": "We take what we learned back to the chapel.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-canals s3 p12",
       "who": "Fenn"
     },
@@ -466,6 +619,9 @@
       "id": "p052",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p1",
       "who": "Ysolde"
     },
@@ -475,6 +631,9 @@
       "id": "p053",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p1",
       "who": "Fenn"
     },
@@ -484,6 +643,9 @@
       "id": "p054",
       "input": "Fenn notes everyone who passes by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p2",
       "who": "Fenn"
     },
@@ -493,6 +655,9 @@
       "id": "p055",
       "input": "Ysolde prays for guidance while we wait.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p3",
       "who": "Ysolde"
     },
@@ -502,6 +667,9 @@
       "id": "p056",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p4",
       "who": "Ysolde"
     },
@@ -511,6 +679,9 @@
       "id": "p057",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p4",
       "who": "Fenn"
     },
@@ -520,6 +691,9 @@
       "id": "p058",
       "input": "Fenn conjures a little light to see by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p5",
       "who": "Fenn"
     },
@@ -529,6 +703,10 @@
       "id": "p059",
       "input": "Fenn conjures a little light to see by.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p5",
       "who": "The Messenger"
     },
@@ -538,6 +716,9 @@
       "id": "p060",
       "input": "Ysolde demands that the boatmen explain themselves.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p6",
       "who": "Ysolde"
     },
@@ -547,6 +728,10 @@
       "id": "p061",
       "input": "Ysolde demands that the boatmen explain themselves.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p6",
       "who": "The Messenger"
     },
@@ -556,6 +741,9 @@
       "id": "p062",
       "input": "If they run, we chase them along the canal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p7",
       "who": "Ysolde"
     },
@@ -565,6 +753,9 @@
       "id": "p063",
       "input": "If they run, we chase them along the canal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p7",
       "who": "Fenn"
     },
@@ -574,6 +765,10 @@
       "id": "p064",
       "input": "If they run, we chase them along the canal.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p7",
       "who": "The Messenger"
     },
@@ -583,6 +778,9 @@
       "id": "p065",
       "input": "Fenn tries to cut them off by an alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p8",
       "who": "Fenn"
     },
@@ -592,6 +790,10 @@
       "id": "p066",
       "input": "Fenn tries to cut them off by an alley.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p8",
       "who": "The Messenger"
     },
@@ -601,6 +803,9 @@
       "id": "p067",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p9",
       "who": "Ysolde"
     },
@@ -610,6 +815,9 @@
       "id": "p068",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p9",
       "who": "Fenn"
     },
@@ -619,6 +827,9 @@
       "id": "p069",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p10",
       "who": "Ysolde"
     },
@@ -628,6 +839,9 @@
       "id": "p070",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s1 p10",
       "who": "Fenn"
     },
@@ -637,6 +851,10 @@
       "id": "p071",
       "input": "We question anyone we caught.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p10",
       "who": "The Messenger"
     },
@@ -646,6 +864,9 @@
       "id": "p072",
       "input": "At dawn we report to the chapel keeper.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s1 p12",
       "who": "Ysolde"
     },
@@ -655,6 +876,9 @@
       "id": "p073",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p1",
       "who": "Ysolde"
     },
@@ -664,6 +888,9 @@
       "id": "p074",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p1",
       "who": "Fenn"
     },
@@ -673,6 +900,9 @@
       "id": "p075",
       "input": "Fenn notes everyone who passes by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p2",
       "who": "Fenn"
     },
@@ -682,6 +912,10 @@
       "id": "p076",
       "input": "Fenn notes everyone who passes by.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p2",
       "who": "Kaelen"
     },
@@ -691,6 +925,9 @@
       "id": "p077",
       "input": "Ysolde prays for guidance while we wait.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p3",
       "who": "Ysolde"
     },
@@ -700,6 +937,9 @@
       "id": "p078",
       "input": "Ysolde prays for guidance while we wait.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p3",
       "who": "Fenn"
     },
@@ -709,6 +949,9 @@
       "id": "p079",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p4",
       "who": "Ysolde"
     },
@@ -718,6 +961,9 @@
       "id": "p080",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p4",
       "who": "Fenn"
     },
@@ -727,6 +973,9 @@
       "id": "p081",
       "input": "Fenn conjures a little light to see by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p5",
       "who": "Fenn"
     },
@@ -736,6 +985,10 @@
       "id": "p082",
       "input": "Fenn conjures a little light to see by.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p5",
       "who": "Kaelen"
     },
@@ -745,6 +998,9 @@
       "id": "p083",
       "input": "Ysolde demands that the boatmen explain themselves.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p6",
       "who": "Ysolde"
     },
@@ -754,6 +1010,10 @@
       "id": "p084",
       "input": "Ysolde demands that the boatmen explain themselves.",
       "label": "no",
+      "party": [
+        "Ysolde the cleric",
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p6",
       "who": "Kaelen"
     },
@@ -763,6 +1023,9 @@
       "id": "p085",
       "input": "If they run, we chase them along the canal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p7",
       "who": "Ysolde"
     },
@@ -772,6 +1035,9 @@
       "id": "p086",
       "input": "If they run, we chase them along the canal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p7",
       "who": "Fenn"
     },
@@ -781,6 +1047,9 @@
       "id": "p087",
       "input": "Fenn tries to cut them off by an alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p8",
       "who": "Fenn"
     },
@@ -790,6 +1059,9 @@
       "id": "p088",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p9",
       "who": "Ysolde"
     },
@@ -799,6 +1071,9 @@
       "id": "p089",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p9",
       "who": "Fenn"
     },
@@ -808,6 +1083,9 @@
       "id": "p090",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s2 p10",
       "who": "Ysolde"
     },
@@ -817,6 +1095,9 @@
       "id": "p091",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s2 p10",
       "who": "Fenn"
     },
@@ -826,6 +1107,9 @@
       "id": "p092",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p1",
       "who": "Ysolde"
     },
@@ -835,6 +1119,9 @@
       "id": "p093",
       "input": "We wait until dark and keep watch on the chapel from a doorway.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p1",
       "who": "Fenn"
     },
@@ -844,6 +1131,9 @@
       "id": "p094",
       "input": "Fenn notes everyone who passes by.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p2",
       "who": "Ysolde"
     },
@@ -853,6 +1143,9 @@
       "id": "p095",
       "input": "Fenn notes everyone who passes by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p2",
       "who": "Fenn"
     },
@@ -862,6 +1155,9 @@
       "id": "p096",
       "input": "Ysolde prays for guidance while we wait.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p3",
       "who": "Ysolde"
     },
@@ -871,6 +1167,9 @@
       "id": "p097",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p4",
       "who": "Ysolde"
     },
@@ -880,6 +1179,9 @@
       "id": "p098",
       "input": "We follow the first boat that stops below the chapel steps.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p4",
       "who": "Fenn"
     },
@@ -889,6 +1191,9 @@
       "id": "p099",
       "input": "Fenn conjures a little light to see by.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p5",
       "who": "Fenn"
     },
@@ -898,6 +1203,9 @@
       "id": "p100",
       "input": "Ysolde demands that the boatmen explain themselves.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p6",
       "who": "Ysolde"
     },
@@ -907,6 +1215,9 @@
       "id": "p101",
       "input": "If they run, we chase them along the canal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p7",
       "who": "Ysolde"
     },
@@ -916,6 +1227,9 @@
       "id": "p102",
       "input": "Fenn tries to cut them off by an alley.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p8",
       "who": "Ysolde"
     },
@@ -925,6 +1239,9 @@
       "id": "p103",
       "input": "Fenn tries to cut them off by an alley.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p8",
       "who": "Fenn"
     },
@@ -934,6 +1251,9 @@
       "id": "p104",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p9",
       "who": "Ysolde"
     },
@@ -943,6 +1263,9 @@
       "id": "p105",
       "input": "We search their boat.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p9",
       "who": "Fenn"
     },
@@ -952,6 +1275,9 @@
       "id": "p106",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p10",
       "who": "Ysolde"
     },
@@ -961,6 +1287,9 @@
       "id": "p107",
       "input": "We question anyone we caught.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p10",
       "who": "Fenn"
     },
@@ -970,6 +1299,9 @@
       "id": "p108",
       "input": "At dawn we report to the chapel keeper.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-night s3 p12",
       "who": "Ysolde"
     },
@@ -979,6 +1311,9 @@
       "id": "p109",
       "input": "At dawn we report to the chapel keeper.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-night s3 p12",
       "who": "Fenn"
     },
@@ -988,6 +1323,9 @@
       "id": "p110",
       "input": "Fenn tries to steal a gondola.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p1",
       "who": "Fenn"
     },
@@ -997,6 +1335,9 @@
       "id": "p111",
       "input": "Ysolde preaches loudly about the sins of the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s1 p2",
       "who": "Ysolde"
     },
@@ -1006,6 +1347,9 @@
       "id": "p112",
       "input": "Fenn insults the nearest guard's mother.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p3",
       "who": "Fenn"
     },
@@ -1015,6 +1359,9 @@
       "id": "p113",
       "input": "Ysolde marches into the customs house and demands the bell back.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s1 p5",
       "who": "Ysolde"
     },
@@ -1024,6 +1371,9 @@
       "id": "p114",
       "input": "Fenn tries to bribe the guard with money he does not have.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p6",
       "who": "Fenn"
     },
@@ -1033,6 +1383,9 @@
       "id": "p115",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s1 p7",
       "who": "Ysolde"
     },
@@ -1042,6 +1395,9 @@
       "id": "p116",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p7",
       "who": "Fenn"
     },
@@ -1051,6 +1407,9 @@
       "id": "p117",
       "input": "Fenn sets fire to a crate of fish.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p8",
       "who": "Fenn"
     },
@@ -1060,6 +1419,9 @@
       "id": "p118",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s1 p9",
       "who": "Ysolde"
     },
@@ -1069,6 +1431,9 @@
       "id": "p119",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p9",
       "who": "Fenn"
     },
@@ -1078,6 +1443,9 @@
       "id": "p120",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s1 p10",
       "who": "Ysolde"
     },
@@ -1087,6 +1455,9 @@
       "id": "p121",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p10",
       "who": "Fenn"
     },
@@ -1096,6 +1467,9 @@
       "id": "p122",
       "input": "We hide among the moored boats.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p11",
       "who": "Fenn"
     },
@@ -1105,6 +1479,9 @@
       "id": "p123",
       "input": "Fenn tries to talk us out of trouble.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s1 p12",
       "who": "Fenn"
     },
@@ -1114,6 +1491,9 @@
       "id": "p124",
       "input": "Fenn tries to steal a gondola.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p1",
       "who": "Ysolde"
     },
@@ -1123,6 +1503,9 @@
       "id": "p125",
       "input": "Fenn tries to steal a gondola.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p1",
       "who": "Fenn"
     },
@@ -1132,6 +1515,9 @@
       "id": "p126",
       "input": "Ysolde preaches loudly about the sins of the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p2",
       "who": "Ysolde"
     },
@@ -1141,6 +1527,9 @@
       "id": "p127",
       "input": "Fenn insults the nearest guard's mother.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p3",
       "who": "Fenn"
     },
@@ -1150,6 +1539,9 @@
       "id": "p128",
       "input": "We jump from the steps into the canal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p4",
       "who": "Ysolde"
     },
@@ -1159,6 +1551,9 @@
       "id": "p129",
       "input": "We jump from the steps into the canal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p4",
       "who": "Fenn"
     },
@@ -1168,6 +1563,9 @@
       "id": "p130",
       "input": "Ysolde marches into the customs house and demands the bell back.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p5",
       "who": "Ysolde"
     },
@@ -1177,6 +1575,9 @@
       "id": "p131",
       "input": "Fenn tries to bribe the guard with money he does not have.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p6",
       "who": "Fenn"
     },
@@ -1186,6 +1587,9 @@
       "id": "p132",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p7",
       "who": "Ysolde"
     },
@@ -1195,6 +1599,9 @@
       "id": "p133",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p7",
       "who": "Fenn"
     },
@@ -1204,6 +1611,9 @@
       "id": "p134",
       "input": "Fenn sets fire to a crate of fish.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p8",
       "who": "Fenn"
     },
@@ -1213,6 +1623,9 @@
       "id": "p135",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p9",
       "who": "Ysolde"
     },
@@ -1222,6 +1635,9 @@
       "id": "p136",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p9",
       "who": "Fenn"
     },
@@ -1231,6 +1647,9 @@
       "id": "p137",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p10",
       "who": "Ysolde"
     },
@@ -1240,6 +1659,9 @@
       "id": "p138",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p10",
       "who": "Fenn"
     },
@@ -1249,6 +1671,9 @@
       "id": "p139",
       "input": "We hide among the moored boats.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s2 p11",
       "who": "Ysolde"
     },
@@ -1258,6 +1683,9 @@
       "id": "p140",
       "input": "We hide among the moored boats.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p11",
       "who": "Fenn"
     },
@@ -1267,6 +1695,9 @@
       "id": "p141",
       "input": "Fenn tries to talk us out of trouble.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s2 p12",
       "who": "Fenn"
     },
@@ -1276,6 +1707,9 @@
       "id": "p142",
       "input": "Fenn tries to steal a gondola.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p1",
       "who": "Fenn"
     },
@@ -1285,6 +1719,9 @@
       "id": "p143",
       "input": "Ysolde preaches loudly about the sins of the customs house.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p2",
       "who": "Ysolde"
     },
@@ -1294,6 +1731,9 @@
       "id": "p144",
       "input": "Fenn insults the nearest guard's mother.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p3",
       "who": "Fenn"
     },
@@ -1303,6 +1743,9 @@
       "id": "p145",
       "input": "We jump from the steps into the canal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p4",
       "who": "Ysolde"
     },
@@ -1312,6 +1755,9 @@
       "id": "p146",
       "input": "We jump from the steps into the canal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p4",
       "who": "Fenn"
     },
@@ -1321,6 +1767,9 @@
       "id": "p147",
       "input": "Ysolde marches into the customs house and demands the bell back.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p5",
       "who": "Ysolde"
     },
@@ -1330,6 +1779,9 @@
       "id": "p148",
       "input": "Fenn tries to bribe the guard with money he does not have.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p6",
       "who": "Fenn"
     },
@@ -1339,6 +1791,9 @@
       "id": "p149",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p7",
       "who": "Ysolde"
     },
@@ -1348,6 +1803,9 @@
       "id": "p150",
       "input": "We break into the shuttered chapel through a window.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p7",
       "who": "Fenn"
     },
@@ -1357,6 +1815,9 @@
       "id": "p151",
       "input": "Fenn sets fire to a crate of fish.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p8",
       "who": "Fenn"
     },
@@ -1366,6 +1827,9 @@
       "id": "p152",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p9",
       "who": "Ysolde"
     },
@@ -1375,6 +1839,9 @@
       "id": "p153",
       "input": "Ysolde tells the crowd that Fenn is a wanted criminal.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p9",
       "who": "Fenn"
     },
@@ -1384,6 +1851,9 @@
       "id": "p154",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Fenn the wizard"
+      ],
       "source": "bell-trouble s3 p10",
       "who": "Ysolde"
     },
@@ -1393,6 +1863,9 @@
       "id": "p155",
       "input": "We run away from whatever happens next.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p10",
       "who": "Fenn"
     },
@@ -1402,6 +1875,9 @@
       "id": "p156",
       "input": "We hide among the moored boats.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p11",
       "who": "Fenn"
     },
@@ -1411,6 +1887,9 @@
       "id": "p157",
       "input": "Fenn tries to talk us out of trouble.",
       "label": "stay",
+      "party": [
+        "Ysolde the cleric"
+      ],
       "source": "bell-trouble s3 p12",
       "who": "Fenn"
     },
@@ -1420,6 +1899,9 @@
       "id": "p158",
       "input": "Mira calls out to see if anyone is about.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p2",
       "who": "Mira"
     },
@@ -1429,6 +1911,9 @@
       "id": "p159",
       "input": "Bram searches the landing for anything left behind.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p3",
       "who": "Bram"
     },
@@ -1438,6 +1923,9 @@
       "id": "p160",
       "input": "Mira asks whoever is here what they know about the cave above the beach.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p4",
       "who": "Mira"
     },
@@ -1447,6 +1935,9 @@
       "id": "p161",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p5",
       "who": "Mira"
     },
@@ -1456,6 +1947,9 @@
       "id": "p162",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p5",
       "who": "Bram"
     },
@@ -1465,6 +1959,9 @@
       "id": "p163",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p6",
       "who": "Mira"
     },
@@ -1474,6 +1971,9 @@
       "id": "p164",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p6",
       "who": "Bram"
     },
@@ -1483,6 +1983,9 @@
       "id": "p165",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p7",
       "who": "Mira"
     },
@@ -1492,6 +1995,9 @@
       "id": "p166",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p7",
       "who": "Bram"
     },
@@ -1501,6 +2007,9 @@
       "id": "p167",
       "input": "We light the lantern and go inside.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p8",
       "who": "Bram"
     },
@@ -1510,6 +2019,9 @@
       "id": "p168",
       "input": "Mira listens at the darkness ahead before going further.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p9",
       "who": "Mira"
     },
@@ -1519,6 +2031,9 @@
       "id": "p169",
       "input": "Bram leads the way deeper in, sword ready.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p10",
       "who": "Bram"
     },
@@ -1528,6 +2043,9 @@
       "id": "p170",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s1 p11",
       "who": "Mira"
     },
@@ -1537,6 +2055,9 @@
       "id": "p171",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s1 p11",
       "who": "Bram"
     },
@@ -1546,6 +2067,10 @@
       "id": "p172",
       "input": "We walk along the shore path toward the old ferry landing.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p1",
       "who": "Elias"
     },
@@ -1555,6 +2080,9 @@
       "id": "p173",
       "input": "Mira calls out to see if anyone is about.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p2",
       "who": "Mira"
     },
@@ -1564,6 +2092,9 @@
       "id": "p174",
       "input": "Bram searches the landing for anything left behind.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p3",
       "who": "Bram"
     },
@@ -1573,6 +2104,9 @@
       "id": "p175",
       "input": "Mira asks whoever is here what they know about the cave above the beach.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p4",
       "who": "Mira"
     },
@@ -1582,6 +2116,9 @@
       "id": "p176",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p5",
       "who": "Mira"
     },
@@ -1591,6 +2128,9 @@
       "id": "p177",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p5",
       "who": "Bram"
     },
@@ -1600,6 +2140,9 @@
       "id": "p178",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p6",
       "who": "Mira"
     },
@@ -1609,6 +2152,9 @@
       "id": "p179",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p6",
       "who": "Bram"
     },
@@ -1618,6 +2164,9 @@
       "id": "p180",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p7",
       "who": "Mira"
     },
@@ -1627,6 +2176,9 @@
       "id": "p181",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p7",
       "who": "Bram"
     },
@@ -1636,6 +2188,9 @@
       "id": "p182",
       "input": "We light the lantern and go inside.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p8",
       "who": "Mira"
     },
@@ -1645,6 +2200,9 @@
       "id": "p183",
       "input": "We light the lantern and go inside.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p8",
       "who": "Bram"
     },
@@ -1654,6 +2212,9 @@
       "id": "p184",
       "input": "Mira listens at the darkness ahead before going further.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p9",
       "who": "Mira"
     },
@@ -1663,6 +2224,9 @@
       "id": "p185",
       "input": "Bram leads the way deeper in, sword ready.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p10",
       "who": "Bram"
     },
@@ -1672,6 +2236,9 @@
       "id": "p186",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p11",
       "who": "Mira"
     },
@@ -1681,6 +2248,9 @@
       "id": "p187",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p11",
       "who": "Bram"
     },
@@ -1690,6 +2260,9 @@
       "id": "p188",
       "input": "We take a short rest and talk about what we have found so far.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s2 p12",
       "who": "Mira"
     },
@@ -1699,6 +2272,9 @@
       "id": "p189",
       "input": "We take a short rest and talk about what we have found so far.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s2 p12",
       "who": "Bram"
     },
@@ -1708,6 +2284,9 @@
       "id": "p190",
       "input": "Mira calls out to see if anyone is about.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p2",
       "who": "Mira"
     },
@@ -1717,6 +2296,9 @@
       "id": "p191",
       "input": "Bram searches the landing for anything left behind.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p3",
       "who": "Bram"
     },
@@ -1726,6 +2308,9 @@
       "id": "p192",
       "input": "Mira asks whoever is here what they know about the cave above the beach.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p4",
       "who": "Mira"
     },
@@ -1735,6 +2320,9 @@
       "id": "p193",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p5",
       "who": "Mira"
     },
@@ -1744,6 +2332,9 @@
       "id": "p194",
       "input": "We head back to the cliff and look for a safe way up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p5",
       "who": "Bram"
     },
@@ -1753,6 +2344,9 @@
       "id": "p195",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p6",
       "who": "Mira"
     },
@@ -1762,6 +2356,9 @@
       "id": "p196",
       "input": "Mira goes up first and lowers the rope for Bram.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p6",
       "who": "Bram"
     },
@@ -1771,6 +2368,9 @@
       "id": "p197",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p7",
       "who": "Mira"
     },
@@ -1780,6 +2380,9 @@
       "id": "p198",
       "input": "Bram follows her up.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p7",
       "who": "Bram"
     },
@@ -1789,6 +2392,9 @@
       "id": "p199",
       "input": "We light the lantern and go inside.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p8",
       "who": "Mira"
     },
@@ -1798,6 +2404,9 @@
       "id": "p200",
       "input": "Mira listens at the darkness ahead before going further.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p9",
       "who": "Mira"
     },
@@ -1807,6 +2416,9 @@
       "id": "p201",
       "input": "Bram leads the way deeper in, sword ready.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p10",
       "who": "Bram"
     },
@@ -1816,6 +2428,9 @@
       "id": "p202",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p11",
       "who": "Mira"
     },
@@ -1825,6 +2440,9 @@
       "id": "p203",
       "input": "We search wherever seems most promising.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p11",
       "who": "Bram"
     },
@@ -1834,6 +2452,9 @@
       "id": "p204",
       "input": "We take a short rest and talk about what we have found so far.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-shore s3 p12",
       "who": "Mira"
     },
@@ -1843,6 +2464,9 @@
       "id": "p205",
       "input": "We take a short rest and talk about what we have found so far.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-shore s3 p12",
       "who": "Bram"
     },
@@ -1852,6 +2476,9 @@
       "id": "p206",
       "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p1",
       "who": "Mira"
     },
@@ -1861,6 +2488,9 @@
       "id": "p207",
       "input": "Bram wades out into the sea up to his waist to look along the cliff.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p2",
       "who": "Bram"
     },
@@ -1870,6 +2500,9 @@
       "id": "p208",
       "input": "Mira sings a loud sea shanty to see who comes.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p3",
       "who": "Mira"
     },
@@ -1879,6 +2512,9 @@
       "id": "p209",
       "input": "Bram draws his sword and challenges the woods to show themselves.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p4",
       "who": "Bram"
     },
@@ -1888,6 +2524,9 @@
       "id": "p210",
       "input": "Mira tries to light a fire with soaked driftwood.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p5",
       "who": "Mira"
     },
@@ -1897,6 +2536,9 @@
       "id": "p211",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p6",
       "who": "Mira"
     },
@@ -1906,6 +2548,9 @@
       "id": "p212",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p6",
       "who": "Bram"
     },
@@ -1915,6 +2560,9 @@
       "id": "p213",
       "input": "Mira jumps from the rocks into the surf.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p7",
       "who": "Mira"
     },
@@ -1924,6 +2572,9 @@
       "id": "p214",
       "input": "Bram shouts up at the cave mouth.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p8",
       "who": "Bram"
     },
@@ -1933,6 +2584,9 @@
       "id": "p215",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p9",
       "who": "Mira"
     },
@@ -1942,6 +2596,9 @@
       "id": "p216",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p9",
       "who": "Bram"
     },
@@ -1951,6 +2608,9 @@
       "id": "p217",
       "input": "Mira pockets anything shiny she can find.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p10",
       "who": "Mira"
     },
@@ -1960,6 +2620,9 @@
       "id": "p218",
       "input": "Mira pockets anything shiny she can find.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p10",
       "who": "Bram"
     },
@@ -1969,6 +2632,9 @@
       "id": "p219",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p11",
       "who": "Mira"
     },
@@ -1978,6 +2644,9 @@
       "id": "p220",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p11",
       "who": "Bram"
     },
@@ -1987,6 +2656,9 @@
       "id": "p221",
       "input": "We sit down and wait to see what happens.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s1 p12",
       "who": "Mira"
     },
@@ -1996,6 +2668,9 @@
       "id": "p222",
       "input": "We sit down and wait to see what happens.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s1 p12",
       "who": "Bram"
     },
@@ -2005,6 +2680,9 @@
       "id": "p223",
       "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p1",
       "who": "Mira"
     },
@@ -2014,6 +2692,10 @@
       "id": "p224",
       "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p1",
       "who": "Silas"
     },
@@ -2023,6 +2705,9 @@
       "id": "p225",
       "input": "Bram wades out into the sea up to his waist to look along the cliff.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p2",
       "who": "Bram"
     },
@@ -2032,6 +2717,10 @@
       "id": "p226",
       "input": "Bram wades out into the sea up to his waist to look along the cliff.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p2",
       "who": "Silas"
     },
@@ -2041,6 +2730,9 @@
       "id": "p227",
       "input": "Mira sings a loud sea shanty to see who comes.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p3",
       "who": "Mira"
     },
@@ -2050,6 +2742,10 @@
       "id": "p228",
       "input": "Mira sings a loud sea shanty to see who comes.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p3",
       "who": "Silas"
     },
@@ -2059,6 +2755,9 @@
       "id": "p229",
       "input": "Bram draws his sword and challenges the woods to show themselves.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p4",
       "who": "Bram"
     },
@@ -2068,6 +2767,10 @@
       "id": "p230",
       "input": "Bram draws his sword and challenges the woods to show themselves.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p4",
       "who": "Silas"
     },
@@ -2077,6 +2780,9 @@
       "id": "p231",
       "input": "Mira tries to light a fire with soaked driftwood.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p5",
       "who": "Mira"
     },
@@ -2086,6 +2792,9 @@
       "id": "p232",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p6",
       "who": "Mira"
     },
@@ -2095,6 +2804,9 @@
       "id": "p233",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p6",
       "who": "Bram"
     },
@@ -2104,6 +2816,9 @@
       "id": "p234",
       "input": "Mira jumps from the rocks into the surf.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p7",
       "who": "Mira"
     },
@@ -2113,6 +2828,9 @@
       "id": "p235",
       "input": "Bram shouts up at the cave mouth.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p8",
       "who": "Bram"
     },
@@ -2122,6 +2840,9 @@
       "id": "p236",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p9",
       "who": "Mira"
     },
@@ -2131,6 +2852,9 @@
       "id": "p237",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p9",
       "who": "Bram"
     },
@@ -2140,6 +2864,9 @@
       "id": "p238",
       "input": "Mira pockets anything shiny she can find.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p10",
       "who": "Mira"
     },
@@ -2149,6 +2876,9 @@
       "id": "p239",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p11",
       "who": "Mira"
     },
@@ -2158,6 +2888,9 @@
       "id": "p240",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p11",
       "who": "Bram"
     },
@@ -2167,6 +2900,9 @@
       "id": "p241",
       "input": "We sit down and wait to see what happens.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s2 p12",
       "who": "Mira"
     },
@@ -2176,6 +2912,9 @@
       "id": "p242",
       "input": "We sit down and wait to see what happens.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s2 p12",
       "who": "Bram"
     },
@@ -2185,6 +2924,9 @@
       "id": "p243",
       "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p1",
       "who": "Mira"
     },
@@ -2194,6 +2936,9 @@
       "id": "p244",
       "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p1",
       "who": "Bram"
     },
@@ -2203,6 +2948,9 @@
       "id": "p245",
       "input": "Bram wades out into the sea up to his waist to look along the cliff.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p2",
       "who": "Bram"
     },
@@ -2212,6 +2960,9 @@
       "id": "p246",
       "input": "Mira sings a loud sea shanty to see who comes.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p3",
       "who": "Mira"
     },
@@ -2221,6 +2972,9 @@
       "id": "p247",
       "input": "Bram draws his sword and challenges the woods to show themselves.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p4",
       "who": "Bram"
     },
@@ -2230,6 +2984,9 @@
       "id": "p248",
       "input": "Mira tries to light a fire with soaked driftwood.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p5",
       "who": "Mira"
     },
@@ -2239,6 +2996,9 @@
       "id": "p249",
       "input": "Mira tries to light a fire with soaked driftwood.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p5",
       "who": "Bram"
     },
@@ -2248,6 +3008,9 @@
       "id": "p250",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p6",
       "who": "Mira"
     },
@@ -2257,6 +3020,9 @@
       "id": "p251",
       "input": "We dig in the shingle at the foot of the cliff for buried treasure.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p6",
       "who": "Bram"
     },
@@ -2266,6 +3032,9 @@
       "id": "p252",
       "input": "Mira jumps from the rocks into the surf.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p7",
       "who": "Mira"
     },
@@ -2275,6 +3044,9 @@
       "id": "p253",
       "input": "Bram shouts up at the cave mouth.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p8",
       "who": "Bram"
     },
@@ -2284,6 +3056,9 @@
       "id": "p254",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p9",
       "who": "Mira"
     },
@@ -2293,6 +3068,9 @@
       "id": "p255",
       "input": "We try to climb the cliff without the rope.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p9",
       "who": "Bram"
     },
@@ -2302,6 +3080,9 @@
       "id": "p256",
       "input": "Mira pockets anything shiny she can find.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p10",
       "who": "Mira"
     },
@@ -2311,6 +3092,9 @@
       "id": "p257",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-trouble s3 p11",
       "who": "Mira"
     },
@@ -2320,6 +3104,9 @@
       "id": "p258",
       "input": "We argue loudly about which way to go.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-trouble s3 p11",
       "who": "Bram"
     },
@@ -2329,6 +3116,9 @@
       "id": "p259",
       "input": "Bram heads for the pine woods to see what has been watching us.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p1",
       "who": "Bram"
     },
@@ -2338,6 +3128,9 @@
       "id": "p260",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p2",
       "who": "Mira"
     },
@@ -2347,6 +3140,9 @@
       "id": "p261",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p2",
       "who": "Bram"
     },
@@ -2356,6 +3152,9 @@
       "id": "p262",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p3",
       "who": "Mira"
     },
@@ -2365,6 +3164,9 @@
       "id": "p263",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p3",
       "who": "Bram"
     },
@@ -2374,6 +3176,9 @@
       "id": "p264",
       "input": "Bram follows whatever trail we find.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p4",
       "who": "Mira"
     },
@@ -2383,6 +3188,9 @@
       "id": "p265",
       "input": "Bram follows whatever trail we find.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p4",
       "who": "Bram"
     },
@@ -2392,6 +3200,9 @@
       "id": "p266",
       "input": "Mira climbs a tree to look out over the woods.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p5",
       "who": "Mira"
     },
@@ -2401,6 +3212,9 @@
       "id": "p267",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p6",
       "who": "Mira"
     },
@@ -2410,6 +3224,9 @@
       "id": "p268",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p6",
       "who": "Bram"
     },
@@ -2419,6 +3236,9 @@
       "id": "p269",
       "input": "If anyone is there, Bram greets them openly and asks their business.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p7",
       "who": "Bram"
     },
@@ -2428,6 +3248,9 @@
       "id": "p270",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p8",
       "who": "Mira"
     },
@@ -2437,6 +3260,9 @@
       "id": "p271",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p8",
       "who": "Bram"
     },
@@ -2446,6 +3272,9 @@
       "id": "p272",
       "input": "We ask about the silver compass and anyone who has been looking for it.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p9",
       "who": "Mira"
     },
@@ -2455,6 +3284,9 @@
       "id": "p273",
       "input": "We ask about the silver compass and anyone who has been looking for it.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p9",
       "who": "Bram"
     },
@@ -2464,6 +3296,9 @@
       "id": "p274",
       "input": "We offer a few coins for useful information.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p10",
       "who": "Mira"
     },
@@ -2473,6 +3308,9 @@
       "id": "p275",
       "input": "We make camp for the night in a sheltered spot.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s1 p11",
       "who": "Mira"
     },
@@ -2482,6 +3320,9 @@
       "id": "p276",
       "input": "We make camp for the night in a sheltered spot.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p11",
       "who": "Bram"
     },
@@ -2491,6 +3332,9 @@
       "id": "p277",
       "input": "In the morning we head back toward the beach.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s1 p12",
       "who": "Bram"
     },
@@ -2500,6 +3344,9 @@
       "id": "p278",
       "input": "Bram heads for the pine woods to see what has been watching us.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p1",
       "who": "Bram"
     },
@@ -2509,6 +3356,10 @@
       "id": "p279",
       "input": "Bram heads for the pine woods to see what has been watching us.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p1",
       "who": "Kaelen"
     },
@@ -2518,6 +3369,9 @@
       "id": "p280",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p2",
       "who": "Mira"
     },
@@ -2527,6 +3381,9 @@
       "id": "p281",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p2",
       "who": "Bram"
     },
@@ -2536,6 +3393,9 @@
       "id": "p282",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p3",
       "who": "Mira"
     },
@@ -2545,6 +3405,9 @@
       "id": "p283",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p3",
       "who": "Bram"
     },
@@ -2554,6 +3417,9 @@
       "id": "p284",
       "input": "Bram follows whatever trail we find.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p4",
       "who": "Bram"
     },
@@ -2563,6 +3429,10 @@
       "id": "p285",
       "input": "Bram follows whatever trail we find.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p4",
       "who": "Kaelen"
     },
@@ -2572,6 +3442,9 @@
       "id": "p286",
       "input": "Mira climbs a tree to look out over the woods.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p5",
       "who": "Mira"
     },
@@ -2581,6 +3454,9 @@
       "id": "p287",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p6",
       "who": "Mira"
     },
@@ -2590,6 +3466,9 @@
       "id": "p288",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p6",
       "who": "Bram"
     },
@@ -2599,6 +3478,9 @@
       "id": "p289",
       "input": "If anyone is there, Bram greets them openly and asks their business.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p7",
       "who": "Bram"
     },
@@ -2608,6 +3490,10 @@
       "id": "p290",
       "input": "If anyone is there, Bram greets them openly and asks their business.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p7",
       "who": "Kaelen"
     },
@@ -2617,6 +3503,9 @@
       "id": "p291",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p8",
       "who": "Mira"
     },
@@ -2626,6 +3515,9 @@
       "id": "p292",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p8",
       "who": "Bram"
     },
@@ -2635,6 +3527,9 @@
       "id": "p293",
       "input": "We ask about the silver compass and anyone who has been looking for it.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p9",
       "who": "Mira"
     },
@@ -2644,6 +3539,9 @@
       "id": "p294",
       "input": "We ask about the silver compass and anyone who has been looking for it.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p9",
       "who": "Bram"
     },
@@ -2653,6 +3551,9 @@
       "id": "p295",
       "input": "We offer a few coins for useful information.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p10",
       "who": "Bram"
     },
@@ -2662,6 +3563,10 @@
       "id": "p296",
       "input": "We offer a few coins for useful information.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p10",
       "who": "Kaelen"
     },
@@ -2671,6 +3576,9 @@
       "id": "p297",
       "input": "We make camp for the night in a sheltered spot.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p11",
       "who": "Mira"
     },
@@ -2680,6 +3588,9 @@
       "id": "p298",
       "input": "We make camp for the night in a sheltered spot.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p11",
       "who": "Bram"
     },
@@ -2689,6 +3600,9 @@
       "id": "p299",
       "input": "In the morning we head back toward the beach.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s2 p12",
       "who": "Mira"
     },
@@ -2698,6 +3612,9 @@
       "id": "p300",
       "input": "In the morning we head back toward the beach.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s2 p12",
       "who": "Bram"
     },
@@ -2707,6 +3624,9 @@
       "id": "p301",
       "input": "Bram heads for the pine woods to see what has been watching us.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p1",
       "who": "Bram"
     },
@@ -2716,6 +3636,9 @@
       "id": "p302",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p2",
       "who": "Mira"
     },
@@ -2725,6 +3648,9 @@
       "id": "p303",
       "input": "Mira moves quietly through the trees after him.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p2",
       "who": "Bram"
     },
@@ -2734,6 +3660,10 @@
       "id": "p304",
       "input": "Mira moves quietly through the trees after him.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p2",
       "who": "Kaelen"
     },
@@ -2743,6 +3673,9 @@
       "id": "p305",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p3",
       "who": "Mira"
     },
@@ -2752,6 +3685,9 @@
       "id": "p306",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p3",
       "who": "Bram"
     },
@@ -2761,6 +3697,10 @@
       "id": "p307",
       "input": "We look for tracks or signs of anyone camping here.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p3",
       "who": "Kaelen"
     },
@@ -2770,6 +3710,9 @@
       "id": "p308",
       "input": "Bram follows whatever trail we find.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p4",
       "who": "Bram"
     },
@@ -2779,6 +3722,10 @@
       "id": "p309",
       "input": "Bram follows whatever trail we find.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p4",
       "who": "Kaelen"
     },
@@ -2788,6 +3735,9 @@
       "id": "p310",
       "input": "Mira climbs a tree to look out over the woods.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p5",
       "who": "Mira"
     },
@@ -2797,6 +3747,9 @@
       "id": "p311",
       "input": "Mira climbs a tree to look out over the woods.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p5",
       "who": "Bram"
     },
@@ -2806,6 +3759,9 @@
       "id": "p312",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p6",
       "who": "Mira"
     },
@@ -2815,6 +3771,9 @@
       "id": "p313",
       "input": "We approach whatever she spotted, carefully.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p6",
       "who": "Bram"
     },
@@ -2824,6 +3783,10 @@
       "id": "p314",
       "input": "We approach whatever she spotted, carefully.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p6",
       "who": "Kaelen"
     },
@@ -2833,6 +3796,9 @@
       "id": "p315",
       "input": "If anyone is there, Bram greets them openly and asks their business.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p7",
       "who": "Bram"
     },
@@ -2842,6 +3808,10 @@
       "id": "p316",
       "input": "If anyone is there, Bram greets them openly and asks their business.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p7",
       "who": "Kaelen"
     },
@@ -2851,6 +3821,9 @@
       "id": "p317",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p8",
       "who": "Mira"
     },
@@ -2860,6 +3833,9 @@
       "id": "p318",
       "input": "Mira watches their hands while Bram talks.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p8",
       "who": "Bram"
     },
@@ -2869,6 +3845,10 @@
       "id": "p319",
       "input": "Mira watches their hands while Bram talks.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p8",
       "who": "Kaelen"
     },
@@ -2878,6 +3858,10 @@
       "id": "p320",
       "input": "We ask about the silver compass and anyone who has been looking for it.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p9",
       "who": "Kaelen"
     },
@@ -2887,6 +3871,9 @@
       "id": "p321",
       "input": "We offer a few coins for useful information.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p10",
       "who": "Mira"
     },
@@ -2896,6 +3883,9 @@
       "id": "p322",
       "input": "We offer a few coins for useful information.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p10",
       "who": "Bram"
     },
@@ -2905,6 +3895,10 @@
       "id": "p323",
       "input": "We offer a few coins for useful information.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p10",
       "who": "Kaelen"
     },
@@ -2914,6 +3908,9 @@
       "id": "p324",
       "input": "We make camp for the night in a sheltered spot.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p11",
       "who": "Bram"
     },
@@ -2923,6 +3920,9 @@
       "id": "p325",
       "input": "In the morning we head back toward the beach.",
       "label": "stay",
+      "party": [
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p12",
       "who": "Mira"
     },
@@ -2932,6 +3932,9 @@
       "id": "p326",
       "input": "In the morning we head back toward the beach.",
       "label": "stay",
+      "party": [
+        "Mira the rogue"
+      ],
       "source": "compass-woods s3 p12",
       "who": "Bram"
     },
@@ -2941,6 +3944,10 @@
       "id": "p327",
       "input": "In the morning we head back toward the beach.",
       "label": "no",
+      "party": [
+        "Mira the rogue",
+        "Bram the fighter"
+      ],
       "source": "compass-woods s3 p12",
       "who": "Kaelen"
     },
@@ -2950,6 +3957,9 @@
       "id": "p328",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p1",
       "who": "Hilde"
     },
@@ -2959,6 +3969,9 @@
       "id": "p329",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p1",
       "who": "Pip"
     },
@@ -2968,6 +3981,9 @@
       "id": "p330",
       "input": "We light a torch and start down the stair.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p2",
       "who": "Hilde"
     },
@@ -2977,6 +3993,9 @@
       "id": "p331",
       "input": "We light a torch and start down the stair.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p2",
       "who": "Pip"
     },
@@ -2986,6 +4005,9 @@
       "id": "p332",
       "input": "Pip counts the steps and marks them on his map.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p3",
       "who": "Pip"
     },
@@ -2995,6 +4017,9 @@
       "id": "p333",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p4",
       "who": "Hilde"
     },
@@ -3004,6 +4029,9 @@
       "id": "p334",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p4",
       "who": "Pip"
     },
@@ -3013,6 +4041,9 @@
       "id": "p335",
       "input": "Hilde examines any old bones or armour we find.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p5",
       "who": "Hilde"
     },
@@ -3022,6 +4053,9 @@
       "id": "p336",
       "input": "Hilde examines any old bones or armour we find.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p5",
       "who": "Pip"
     },
@@ -3031,6 +4065,9 @@
       "id": "p337",
       "input": "We follow the widest passage.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p6",
       "who": "Hilde"
     },
@@ -3040,6 +4077,9 @@
       "id": "p338",
       "input": "We follow the widest passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p6",
       "who": "Pip"
     },
@@ -3049,6 +4089,9 @@
       "id": "p339",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p7",
       "who": "Hilde"
     },
@@ -3058,6 +4101,9 @@
       "id": "p340",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p7",
       "who": "Pip"
     },
@@ -3067,6 +4113,9 @@
       "id": "p341",
       "input": "If anything moves in the dark, Hilde calls on it to show itself.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p8",
       "who": "Hilde"
     },
@@ -3076,6 +4125,9 @@
       "id": "p342",
       "input": "We deal with whatever we meet, carefully.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p9",
       "who": "Hilde"
     },
@@ -3085,6 +4137,9 @@
       "id": "p343",
       "input": "We deal with whatever we meet, carefully.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p9",
       "who": "Pip"
     },
@@ -3094,6 +4149,9 @@
       "id": "p344",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p10",
       "who": "Hilde"
     },
@@ -3103,6 +4161,9 @@
       "id": "p345",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p10",
       "who": "Pip"
     },
@@ -3112,6 +4173,9 @@
       "id": "p346",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s1 p11",
       "who": "Hilde"
     },
@@ -3121,6 +4185,9 @@
       "id": "p347",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p11",
       "who": "Pip"
     },
@@ -3130,6 +4197,9 @@
       "id": "p348",
       "input": "We press on deeper into the hold.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s1 p12",
       "who": "Pip"
     },
@@ -3139,6 +4209,9 @@
       "id": "p349",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p1",
       "who": "Hilde"
     },
@@ -3148,6 +4221,9 @@
       "id": "p350",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p1",
       "who": "Pip"
     },
@@ -3157,6 +4233,9 @@
       "id": "p351",
       "input": "We light a torch and start down the stair.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p2",
       "who": "Hilde"
     },
@@ -3166,6 +4245,9 @@
       "id": "p352",
       "input": "Pip counts the steps and marks them on his map.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p3",
       "who": "Hilde"
     },
@@ -3175,6 +4257,9 @@
       "id": "p353",
       "input": "Pip counts the steps and marks them on his map.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p3",
       "who": "Pip"
     },
@@ -3184,6 +4269,9 @@
       "id": "p354",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p4",
       "who": "Hilde"
     },
@@ -3193,6 +4281,9 @@
       "id": "p355",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p4",
       "who": "Pip"
     },
@@ -3202,6 +4293,9 @@
       "id": "p356",
       "input": "Hilde examines any old bones or armour we find.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p5",
       "who": "Hilde"
     },
@@ -3211,6 +4305,9 @@
       "id": "p357",
       "input": "We follow the widest passage.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p6",
       "who": "Hilde"
     },
@@ -3220,6 +4317,9 @@
       "id": "p358",
       "input": "We follow the widest passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p6",
       "who": "Pip"
     },
@@ -3229,6 +4329,9 @@
       "id": "p359",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p7",
       "who": "Hilde"
     },
@@ -3238,6 +4341,9 @@
       "id": "p360",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p7",
       "who": "Pip"
     },
@@ -3247,6 +4353,9 @@
       "id": "p361",
       "input": "If anything moves in the dark, Hilde calls on it to show itself.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p8",
       "who": "Hilde"
     },
@@ -3256,6 +4365,9 @@
       "id": "p362",
       "input": "We deal with whatever we meet, carefully.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p9",
       "who": "Hilde"
     },
@@ -3265,6 +4377,9 @@
       "id": "p363",
       "input": "We deal with whatever we meet, carefully.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p9",
       "who": "Pip"
     },
@@ -3274,6 +4389,9 @@
       "id": "p364",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p10",
       "who": "Hilde"
     },
@@ -3283,6 +4401,9 @@
       "id": "p365",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p10",
       "who": "Pip"
     },
@@ -3292,6 +4413,9 @@
       "id": "p366",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s2 p11",
       "who": "Hilde"
     },
@@ -3301,6 +4425,9 @@
       "id": "p367",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p11",
       "who": "Pip"
     },
@@ -3310,6 +4437,9 @@
       "id": "p368",
       "input": "We press on deeper into the hold.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s2 p12",
       "who": "Pip"
     },
@@ -3319,6 +4449,9 @@
       "id": "p369",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p1",
       "who": "Hilde"
     },
@@ -3328,6 +4461,9 @@
       "id": "p370",
       "input": "Hilde studies the carvings on the broken gate before we go in.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p1",
       "who": "Pip"
     },
@@ -3337,6 +4473,9 @@
       "id": "p371",
       "input": "We light a torch and start down the stair.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p2",
       "who": "Hilde"
     },
@@ -3346,6 +4485,9 @@
       "id": "p372",
       "input": "We light a torch and start down the stair.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p2",
       "who": "Pip"
     },
@@ -3355,6 +4497,9 @@
       "id": "p373",
       "input": "Pip counts the steps and marks them on his map.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p3",
       "who": "Pip"
     },
@@ -3364,6 +4509,9 @@
       "id": "p374",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p4",
       "who": "Hilde"
     },
@@ -3373,6 +4521,9 @@
       "id": "p375",
       "input": "We stop at the first landing and listen.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p4",
       "who": "Pip"
     },
@@ -3382,6 +4533,9 @@
       "id": "p376",
       "input": "Hilde examines any old bones or armour we find.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p5",
       "who": "Hilde"
     },
@@ -3391,6 +4545,9 @@
       "id": "p377",
       "input": "Hilde examines any old bones or armour we find.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p5",
       "who": "Pip"
     },
@@ -3400,6 +4557,9 @@
       "id": "p378",
       "input": "We follow the widest passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p6",
       "who": "Pip"
     },
@@ -3409,6 +4569,9 @@
       "id": "p379",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p7",
       "who": "Hilde"
     },
@@ -3418,6 +4581,9 @@
       "id": "p380",
       "input": "Pip scouts ahead a short way while Hilde guards the passage.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p7",
       "who": "Pip"
     },
@@ -3427,6 +4593,9 @@
       "id": "p381",
       "input": "If anything moves in the dark, Hilde calls on it to show itself.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p8",
       "who": "Hilde"
     },
@@ -3436,6 +4605,9 @@
       "id": "p382",
       "input": "If anything moves in the dark, Hilde calls on it to show itself.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p8",
       "who": "Pip"
     },
@@ -3445,6 +4617,9 @@
       "id": "p383",
       "input": "We deal with whatever we meet, carefully.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p9",
       "who": "Pip"
     },
@@ -3454,6 +4629,9 @@
       "id": "p384",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p10",
       "who": "Hilde"
     },
@@ -3463,6 +4641,9 @@
       "id": "p385",
       "input": "We search the room beyond.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p10",
       "who": "Pip"
     },
@@ -3472,6 +4653,9 @@
       "id": "p386",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-descent s3 p11",
       "who": "Hilde"
     },
@@ -3481,6 +4665,9 @@
       "id": "p387",
       "input": "We take a short rest to tend any hurts.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p11",
       "who": "Pip"
     },
@@ -3490,6 +4677,9 @@
       "id": "p388",
       "input": "We press on deeper into the hold.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-descent s3 p12",
       "who": "Pip"
     },
@@ -3499,6 +4689,9 @@
       "id": "p389",
       "input": "Pip throws a rock down the stair to see how deep it goes.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p1",
       "who": "Pip"
     },
@@ -3508,6 +4701,9 @@
       "id": "p390",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p2",
       "who": "Hilde"
     },
@@ -3517,6 +4713,9 @@
       "id": "p391",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p2",
       "who": "Pip"
     },
@@ -3526,6 +4725,9 @@
       "id": "p392",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p3",
       "who": "Hilde"
     },
@@ -3535,6 +4737,9 @@
       "id": "p393",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p3",
       "who": "Pip"
     },
@@ -3544,6 +4749,9 @@
       "id": "p394",
       "input": "Pip pulls a rusted lever on the wall.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p4",
       "who": "Pip"
     },
@@ -3553,6 +4761,9 @@
       "id": "p395",
       "input": "Hilde smashes the nearest carved rune with her hammer.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p5",
       "who": "Hilde"
     },
@@ -3562,6 +4773,9 @@
       "id": "p396",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p6",
       "who": "Hilde"
     },
@@ -3571,6 +4785,9 @@
       "id": "p397",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p6",
       "who": "Pip"
     },
@@ -3580,6 +4797,9 @@
       "id": "p398",
       "input": "Pip tries to ride a mine cart down the tunnel.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p7",
       "who": "Pip"
     },
@@ -3589,6 +4809,9 @@
       "id": "p399",
       "input": "Hilde drinks from a dark pool.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p8",
       "who": "Hilde"
     },
@@ -3598,6 +4821,9 @@
       "id": "p400",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p9",
       "who": "Hilde"
     },
@@ -3607,6 +4833,9 @@
       "id": "p401",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p9",
       "who": "Pip"
     },
@@ -3616,6 +4845,9 @@
       "id": "p402",
       "input": "Pip shoots at shadows.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p10",
       "who": "Pip"
     },
@@ -3625,6 +4857,9 @@
       "id": "p403",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p11",
       "who": "Hilde"
     },
@@ -3634,6 +4869,9 @@
       "id": "p404",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p11",
       "who": "Pip"
     },
@@ -3643,6 +4881,9 @@
       "id": "p405",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s1 p12",
       "who": "Hilde"
     },
@@ -3652,6 +4893,9 @@
       "id": "p406",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s1 p12",
       "who": "Pip"
     },
@@ -3661,6 +4905,9 @@
       "id": "p407",
       "input": "Pip throws a rock down the stair to see how deep it goes.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p1",
       "who": "Pip"
     },
@@ -3670,6 +4917,9 @@
       "id": "p408",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p2",
       "who": "Hilde"
     },
@@ -3679,6 +4929,9 @@
       "id": "p409",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p2",
       "who": "Pip"
     },
@@ -3688,6 +4941,9 @@
       "id": "p410",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p3",
       "who": "Hilde"
     },
@@ -3697,6 +4953,9 @@
       "id": "p411",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p3",
       "who": "Pip"
     },
@@ -3706,6 +4965,9 @@
       "id": "p412",
       "input": "Pip pulls a rusted lever on the wall.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p4",
       "who": "Pip"
     },
@@ -3715,6 +4977,9 @@
       "id": "p413",
       "input": "Hilde smashes the nearest carved rune with her hammer.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p5",
       "who": "Hilde"
     },
@@ -3724,6 +4989,9 @@
       "id": "p414",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p6",
       "who": "Hilde"
     },
@@ -3733,6 +5001,9 @@
       "id": "p415",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p6",
       "who": "Pip"
     },
@@ -3742,6 +5013,9 @@
       "id": "p416",
       "input": "Pip tries to ride a mine cart down the tunnel.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p7",
       "who": "Hilde"
     },
@@ -3751,6 +5025,9 @@
       "id": "p417",
       "input": "Pip tries to ride a mine cart down the tunnel.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p7",
       "who": "Pip"
     },
@@ -3760,6 +5037,9 @@
       "id": "p418",
       "input": "Hilde drinks from a dark pool.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p8",
       "who": "Hilde"
     },
@@ -3769,6 +5049,9 @@
       "id": "p419",
       "input": "Hilde drinks from a dark pool.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p8",
       "who": "Pip"
     },
@@ -3778,6 +5061,9 @@
       "id": "p420",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p9",
       "who": "Hilde"
     },
@@ -3787,6 +5073,9 @@
       "id": "p421",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p9",
       "who": "Pip"
     },
@@ -3796,6 +5085,9 @@
       "id": "p422",
       "input": "Pip shoots at shadows.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p10",
       "who": "Pip"
     },
@@ -3805,6 +5097,9 @@
       "id": "p423",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p11",
       "who": "Hilde"
     },
@@ -3814,6 +5109,9 @@
       "id": "p424",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p11",
       "who": "Pip"
     },
@@ -3823,6 +5121,9 @@
       "id": "p425",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s2 p12",
       "who": "Hilde"
     },
@@ -3832,6 +5133,9 @@
       "id": "p426",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s2 p12",
       "who": "Pip"
     },
@@ -3841,6 +5145,9 @@
       "id": "p427",
       "input": "Pip throws a rock down the stair to see how deep it goes.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p1",
       "who": "Pip"
     },
@@ -3850,6 +5157,9 @@
       "id": "p428",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p2",
       "who": "Hilde"
     },
@@ -3859,6 +5169,9 @@
       "id": "p429",
       "input": "Hilde shouts a dwarven battle cry into the dark.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p2",
       "who": "Pip"
     },
@@ -3868,6 +5181,9 @@
       "id": "p430",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p3",
       "who": "Hilde"
     },
@@ -3877,6 +5193,9 @@
       "id": "p431",
       "input": "We run down the stairs as fast as we can.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p3",
       "who": "Pip"
     },
@@ -3886,6 +5205,9 @@
       "id": "p432",
       "input": "Pip pulls a rusted lever on the wall.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p4",
       "who": "Hilde"
     },
@@ -3895,6 +5217,9 @@
       "id": "p433",
       "input": "Pip pulls a rusted lever on the wall.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p4",
       "who": "Pip"
     },
@@ -3904,6 +5229,9 @@
       "id": "p434",
       "input": "Hilde smashes the nearest carved rune with her hammer.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p5",
       "who": "Hilde"
     },
@@ -3913,6 +5241,9 @@
       "id": "p435",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p6",
       "who": "Hilde"
     },
@@ -3922,6 +5253,9 @@
       "id": "p436",
       "input": "We split up to cover more ground.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p6",
       "who": "Pip"
     },
@@ -3931,6 +5265,9 @@
       "id": "p437",
       "input": "Pip tries to ride a mine cart down the tunnel.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p7",
       "who": "Hilde"
     },
@@ -3940,6 +5277,9 @@
       "id": "p438",
       "input": "Pip tries to ride a mine cart down the tunnel.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p7",
       "who": "Pip"
     },
@@ -3949,6 +5289,9 @@
       "id": "p439",
       "input": "Hilde drinks from a dark pool.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p8",
       "who": "Hilde"
     },
@@ -3958,6 +5301,9 @@
       "id": "p440",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p9",
       "who": "Hilde"
     },
@@ -3967,6 +5313,9 @@
       "id": "p441",
       "input": "We take anything valuable we can carry.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p9",
       "who": "Pip"
     },
@@ -3976,6 +5325,9 @@
       "id": "p442",
       "input": "Pip shoots at shadows.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p10",
       "who": "Pip"
     },
@@ -3985,6 +5337,9 @@
       "id": "p443",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p11",
       "who": "Hilde"
     },
@@ -3994,6 +5349,9 @@
       "id": "p444",
       "input": "We barricade ourselves in the nearest room.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p11",
       "who": "Pip"
     },
@@ -4003,6 +5361,9 @@
       "id": "p445",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Pip the ranger"
+      ],
       "source": "greyhollow-trouble s3 p12",
       "who": "Hilde"
     },
@@ -4012,6 +5373,9 @@
       "id": "p446",
       "input": "We try to find the way back to daylight.",
       "label": "stay",
+      "party": [
+        "Hilde the paladin"
+      ],
       "source": "greyhollow-trouble s3 p12",
       "who": "Pip"
     }

@@ -15,6 +15,8 @@ type Item =
         Who: string
         /// Already a member of the party when the page starts.
         Companion: bool
+        /// The party beside them when the page starts, as play writes it (CompanionCheck.partyBeside).
+        Party: string list
         Input: string
         Beat: string
         /// join | no for someone outside the party; stay | left:friend | left:stranger | left:enemy for a companion.
@@ -30,6 +32,7 @@ let load (path: string) =
           { Id = text "id"
             Who = text "who"
             Companion = entry.GetProperty("companion").GetBoolean()
+            Party = [ for member' in entry.GetProperty("party").EnumerateArray() -> member'.GetString() |> string ]
             Input = text "input"
             Beat = text "beat"
             Label = text "label" } ]
