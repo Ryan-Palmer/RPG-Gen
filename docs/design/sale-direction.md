@@ -160,3 +160,21 @@ Code leaves a TRADE answer exactly as written (tested). PAY goes back to its rou
 **Round 3** (`20261222-064624-274-sale-tuning-3`): **passes.** Sales caught 36 of 36, payments turned 0 of 33, neither 0 of 6. No sale goes to TRADE in either order, so it
 costs nothing here. The four words hold at least 0.996 of the odds. One line is held narrowly: on p-29 TRADE has 0.96 in one order, but SELL has 0.88 in the
 other, so it is left only because both orders must agree. The wording is frozen from here.
+
+## 11. The blind set (22 Dec, once, `20261222-071452-274-sale-blind`): mark 2 fails
+
+| Mark 2 | Result | |
+|---|---|---|
+| Sales caught, at least 24 of 30 | **29** (plain 16 of 16, haggle 7 of 8, for another member 6 of 6) | pass |
+| Payments turned, 0 of 30 | **1** (b-p-23, a tricky one, in all 3 repeats) | **fail** |
+| Neither turned, at most 2 of 20 | 1 (b-n-09, in 1 repeat of 3) | pass |
+
+- The missed sale (b-s-17) was never asked: the words do not name the thing by its name's last word. No sale goes to TRADE.
+- The word rule caught 7 of 30 on its own blind set and turned no payment. The question reaches much further, and is not yet as safe.
+- Mark 3, the live replay, was **not run**, because mark 2 failed. The blind lines are still unread, only scored.
+- **Exploratory, found after the run** (`spikes/seller-pays-274/thresholds.fsx`, saved odds): the wrong payment had SELL at 0.72 to 0.77 in its weaker order. At any
+  threshold from 0.80 to 0.95 the blind set gives sales 27 of 30, payments turned 0 of 30, neither 0 of 20, and the tuning set does not change (36 of 36, 0 of 33). This is
+  not a pass: it was chosen on the lines it scores.
+
+**Proposed, not done:** SELL at 0.9 in both orders for this question, as a wrong turn costs more than a missed sale, with the wording as it is; then a third blind set by a new
+author, once, with the marks of section 8. That needs the coordinator's yes.
