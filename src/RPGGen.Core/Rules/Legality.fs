@@ -79,23 +79,6 @@ let private paysCoin (world: World) (ops: Op list) =
         | ChangeGold(who, cp) -> cp < 0 && party world who
         | _ -> false)
 
-/// Where a container chain comes to rest on the ground, if it does: the place of the item `target` names.
-[<TailCall>]
-let rec private restsAt (world: World) (seen: Set<ItemId>) (target: string) =
-    match world.Items.TryFind(ItemId target) with
-    | Some item when not (seen.Contains item.Id) ->
-        match item.Holder with
-        | InLocation place -> Some place
-        | InContainer box -> restsAt world (seen.Add item.Id) (Id.item box)
-        | HeldBy _ -> None
-    | _ -> None
-
-/// The destination is the ground where the party stands, or a container lying there.
-let private atTheirFeet (world: World) (Destination target) =
-    target = "here"
-    || target = Id.location world.PartyLocation
-    || restsAt world Set.empty target = Some world.PartyLocation
-
 /// The question to ask about `op`, if it is one of the three asked cases (Ryan, 19 Dec: "Narrow, third blind set";
 /// docs/design/exploit-hunter.md section 18). Everything else passes unasked: sales paid by any member, loot from the
 /// dead, things on the ground, quest rewards, promises, new gear, XP, heals.
@@ -148,7 +131,8 @@ let askedAfter
             match memberAt world spec.Destination with
             | Some who when unwon denials who -> ask NewItem $"{nameOf world who} a new {spec.Name}"
             | Some _ -> None
-            | None when atTheirFeet world spec.Destination -> ask NewItem $"the party a new {spec.Name}, at their feet"
+            | None when Denials.atTheirFeet world spec.Destination ->
+                ask NewItem $"the party a new {spec.Name}, at their feet"
             | None -> None
         | PromiseReward(who, cp, item, reason) when not (denials.WonAgainst.Contains who) ->
             let what =

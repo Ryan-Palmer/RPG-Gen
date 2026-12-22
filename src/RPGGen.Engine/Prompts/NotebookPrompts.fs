@@ -79,7 +79,7 @@ let notebookText (world: World) =
               section
                   "SECRETS:"
                   ((Notebook.pastSecrets notebook |> List.map pastSecret)
-                   @ (Notebook.openSecrets notebook |> List.collect openSecret))
+                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret))
           yield!
               section
                   "CLOCKS:"
@@ -255,7 +255,7 @@ let notebookNote (world: World) (pages: Page list) =
                 :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
-            match Notebook.recentlyEarned number notebook with
+            match Notebook.recentlyEarned world pages with
             | [] -> []
             | truths ->
                 "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits; record it with AddLore):"

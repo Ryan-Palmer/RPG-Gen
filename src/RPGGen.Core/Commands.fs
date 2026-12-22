@@ -592,6 +592,16 @@ let private order (world: World) (defaultActor: CharacterId) (part: string) =
     else
         parse world defaultActor part
 
+/// `/flee` and `/yield` are written once and are the whole party's (§3.2: it leaves and gives up together), so every
+/// member in the fight who can act gets the order (#304).
+let private wholeParty (world: World) (order: PlannedAction) =
+    let fighting =
+        world.Combat |> Option.map (fun combat -> combat.Order |> List.map _.Id) |> Option.defaultValue []
+
+    world.Party
+    |> List.filter (fun id -> List.contains id fighting && world.Characters.TryFind id |> Option.exists Sheet.canAct)
+    |> List.map (fun id -> { order with Actor = id })
+
 /// A fight line (#104): several orders, one per party member, joined by semicolons: `/attack wolf; mira: /dodge`.
 /// A refused part refuses the whole line. `/flee` and `/yield` are the whole party's, so they stand alone.
 let private fightLine (world: World) (defaultActor: CharacterId) (input: string) =
@@ -615,7 +625,8 @@ let private fightLine (world: World) (defaultActor: CharacterId) (input: string)
 
         match actions |> List.tryFind (fun action -> action.Kind.IsFlee || action.Kind.IsYield), actions with
         | Some _, _ :: _ :: _ -> Error "fleeing or yielding is the whole party's order; give it alone"
-        | _ ->
+        | Some order, _ -> Ok(wholeParty world order)
+        | None, _ ->
             actions
             |> List.countBy _.Actor
             |> List.tryFind (fun (_, count) -> count > 1)
@@ -641,6 +652,9 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
 let said (actions: PlannedAction list) =
     actions
+    // An order the whole party holds is said once.
+    |> List.distinctBy (fun action ->
+        (if action.Kind.IsFlee || action.Kind.IsYield then None else Some action.Actor), action.Intent)
     |> List.map (fun action ->
         let intent = action.Intent.Trim()
 
