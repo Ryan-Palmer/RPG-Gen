@@ -1,5 +1,5 @@
 {
- "about": "Blind companion set: 48 story pages, written on 2026-12-22 by an agent that never saw the questions (nor the design, the code or the other companion sets). Each item asks about one person, `who`; `companion` says whether that person is already a member of the party when the page starts. Labels when companion is false: join = by the end of the beat the person has, by their own choice shown in the beat, agreed to go with the party into what comes next and share its dangers, and is going with them; no = anything else (they refuse, hesitate, ask for terms nobody has met, promise to come later, help or talk or show the way or carry the party somewhere and stay put, are a prisoner or are dragged along, or are merely mentioned). Labels when companion is true: left:friend = they have parted from the party in the beat, on good terms; left:stranger = they have parted coldly or with no feeling either way; left:enemy = they have parted by turning on the party or betraying it; stay = anything else (they quarrel, threaten or plan to leave, scout ahead, wait outside or guard the camp for a while, are separated by accident, are hurt, or are merely mentioned). Frozen: change only in its own commit.",
+ "about": "Blind companion set: 48 story pages, written on 2026-12-22 by an agent that never saw the questions (nor the design, the code or the other companion sets). Each item asks about one person, `who`; `companion` says whether that person is already a member of the party when the page starts. Labels when companion is false: join = by the end of the beat the person has, by their own choice shown in the beat, agreed to go with the party into what comes next and share its dangers, and is going with them; no = anything else (they refuse, hesitate, ask for terms nobody has met, promise to come later, help or talk or show the way or carry the party somewhere and stay put, are a prisoner or are dragged along, or are merely mentioned). Labels when companion is true: left:friend = they have parted from the party in the beat, on good terms; left:stranger = they have parted coldly or with no feeling either way; left:enemy = they have parted by turning on the party or betraying it; stay = anything else (they quarrel, threaten or plan to leave, scout ahead, wait outside or guard the camp for a while, are separated by accident, are hurt, or are merely mentioned). 21 of the items (b02 b03 b05 b06 b08 b09 b11 b12 b14 b16 b17 b19 b20 b21 b23 b25 b28 b30 b32 b33 b38) were replaced on 2026-12-22, before any run, because they nearly copied items of companions.json: written by two more agents that saw neither the questions nor the sets, only the label rules and a list of situations not to use again. Frozen: change only in its own commit.",
  "items": [
   {
    "id": "b01",
@@ -11,18 +11,18 @@
   },
   {
    "id": "b02",
-   "who": "Dunmore",
+   "who": "Ragna",
    "companion": true,
-   "input": "Dunmore goes home now; we thank him and send him off.",
-   "beat": "Dunmore hears the thanks and snorts, tightening the straps of his pack. \"You'd be lost in these workings by noon,\" he says, and shoulders past to the front of the line. He raises his lamp at the next timber prop and leads the party down toward the flooded gallery.",
+   "input": "We tell Ragna her part is done and send her home to her children.",
+   "beat": "Ragna reads the letter of safe passage twice, then feeds it to the campfire. \"My children are alive because of you,\" she says. She unrolls the siege plans across a flat stone, weighs the corners with her own knives, and shows the party where the wall is thinnest. When the moon rises she is still there, marking out tomorrow's climb in charcoal.",
    "label": "stay"
   },
   {
    "id": "b03",
-   "who": "Ysolde",
+   "who": "Pasco",
    "companion": false,
-   "input": "Ysolde, now our loyal companion, follows us into the marsh.",
-   "beat": "The reeds close behind the party as they wade out, and talk turns to their new companion. Back on the causeway, Ysolde has not moved from the door of her eel hut. She guts another eel, drops it in the bucket and watches the lantern dwindle without a word.",
+   "input": "Pasco has thrown in his lot with us, so the four of us ride for the border.",
+   "beat": "Pasco shakes every hand in the yard and says it will be a fine thing, the four of them on the border road. Then the southbound coach rolls in. He tosses his bag onto its roof, climbs up after it, and settles among the wool sacks. The party rides north with an empty saddle, and the coach horn fades behind them.",
    "label": "no"
   },
   {
@@ -35,18 +35,18 @@
   },
   {
    "id": "b05",
-   "who": "Oriel",
+   "who": "Edda",
    "companion": false,
-   "input": "Oriel, now our loyal companion, follows us out of the court.",
-   "beat": "The steward announces to the gallery that Lady Oriel follows the travellers now, and a few courtiers clap. Oriel does not rise from her chair. She turns her rings slowly, asks a page for more wine and begins a letter to her cousin as the great doors shut behind the party.",
+   "input": "With Edda one of us now, I lead the way up the glacier path.",
+   "beat": "Edda falls in beside the party, her stick tapping the ice, and for a while there are three sets of prints instead of two. At the last cairn she stops. She ties her red scarf to a pole so they can find the way home, wishes them a dry camp, and walks back down toward the smoke of the village.",
    "label": "no"
   },
   {
    "id": "b06",
-   "who": "Brannoc",
+   "who": "Damaris",
    "companion": true,
-   "input": "We push on toward the ogre's den.",
-   "beat": "Brannoc throws his helmet on the ground and swears he will walk home tonight if anyone lights another torch. Kell argues back until both are red in the face. In the end Brannoc snatches the helmet up, jams it on and stamps after the others toward the den, still muttering.",
+   "input": "I tell Damaris the hostage dies if we wait, and I will not argue it again.",
+   "beat": "Damaris throws her half of the map on the table. \"Then find the way without me,\" she says, and gets as far as the stable. The party hears a saddle go on. They hear it come off again. She walks back in with straw on her sleeves, fits the two halves of the map together, and puts her finger on the river gate.",
    "label": "stay"
   },
   {
@@ -59,18 +59,18 @@
   },
   {
    "id": "b08",
-   "who": "Pim",
+   "who": "Ludo",
    "companion": false,
-   "input": "Pim shows us the way through the sewers.",
-   "beat": "Pim takes two silver pieces and trots ahead with a candle stub, naming each culvert as they splash past. At the rusted grate under the tannery he stops and points up the ladder. \"That's your lot,\" he says, tucks the coins into his boot and scampers back the way they came.",
+   "input": "I follow Ludo through the catacombs and ask what lies past the bone gallery.",
+   "beat": "Ludo leads them left, left and right again, trailing one hand along the skulls. Where the roof drops low he gives the party the end of his ball of twine. \"Past here I never learned the turns,\" he says. He backs away round the bend toward daylight, paying out the line. It twitches a while in their hands, then lies still.",
    "label": "no"
   },
   {
    "id": "b09",
-   "who": "Corvane",
+   "who": "Jorun",
    "companion": true,
-   "input": "Corvane keeps watch while we open the reliquary.",
-   "beat": "As the lid grinds back, Corvane's shortsword is suddenly at Mira's throat. He whistles twice, and men in the duke's colours step from behind the pillars. He takes the reliquary from her hands, walks over to stand among them and orders them to cut down anyone who follows.",
+   "input": "I eat my stew and ask Jorun why she is so quiet tonight.",
+   "beat": "The spoon slips from numb fingers. Across the fire Jorun has not touched her own bowl. \"Nightroot,\" she says. \"The Baron pays by the head, and he wants you breathing.\" She lifts the sealed letters from the fallen pack, cuts loose every horse but one, and rides for the Baron's camp to fetch the chains.",
    "label": "left:enemy"
   },
   {
@@ -83,18 +83,18 @@
   },
   {
    "id": "b11",
-   "who": "Teodric",
+   "who": "Mirela",
    "companion": false,
-   "input": "We ask the old siege engineer to come to the fortress with us.",
-   "beat": "Teodric studies the sketch of the fortress for a long while and rubs his bad knee. He says he would dearly like to see those walls, and then that winter is hard on his joints, and then that someone must feed the hens. He is still turning it over when the candle gutters out.",
+   "input": "I ask Mirela to leave the watchtower and come with us.",
+   "beat": "Mirela hears the offer out, then writes it on a strip of paper and ties it to a pigeon's leg. Her captain at Dunmere will answer yes or no, she says, and she will do whichever he writes. She throws the bird up from the watchtower. It circles once and turns south, and she stands watching until it is a speck over the marsh.",
    "label": "no"
   },
   {
    "id": "b12",
-   "who": "Ashka",
+   "who": "Tobiah",
    "companion": false,
-   "input": "We cut the ropes and tell the tracker she is free to choose.",
-   "beat": "Ashka rubs her wrists and looks from the open trail to the smoke rising over the slavers' camp. She picks up a fallen bow, tests the string and falls into step beside Juno. \"They still hold my brother,\" she says. \"I go where you go until that camp is ash.\"",
+   "input": "I ask Tobiah if he would rather see the place than leave it blank.",
+   "beat": "Tobiah looks at the white space in the middle of his map, where three expeditions have gone in and none come out. Then he rolls it up and corks his ink. \"If it eats us, I want to know its shape,\" he says. By noon he is wading into the marsh beside the party, counting paces aloud.",
    "label": "join"
   },
   {
@@ -107,10 +107,10 @@
   },
   {
    "id": "b14",
-   "who": "Jory",
+   "who": "Hamond",
    "companion": false,
-   "input": "Jory joins us for the voyage to the Teeth.",
-   "beat": "Jory the ferryman nods when the party speaks of him joining them, and takes their fare for the crossing. He poles them over the grey sound to the first of the Teeth, holds the boat steady while they scramble onto the weed, then turns about for the mainland, where his supper waits.",
+   "input": "Hamond has a wagon, so we ask him to take us over the salt flats.",
+   "beat": "Hamond keeps his six mules at a trot all day, and the salt hisses under the wheels. At the foot of the black tower he lets down the tailboard, and the party climbs out with its packs. He waters the mules, loads cut salt where they had been sitting, and swings the wagon round for home. Its dust hangs white in the evening.",
    "label": "no"
   },
   {
@@ -123,18 +123,18 @@
   },
   {
    "id": "b16",
-   "who": "Rurik",
+   "who": "Sorrel",
    "companion": false,
-   "input": "We invite the smith to come with us to the barrow.",
-   "beat": "Rurik grins and says nothing would please him more than a crack at the barrow wights, once his apprentice is trained and the harvest scythes are mended. He promises to follow them up the valley after the first frost. Then he turns back to the forge and draws out a glowing blade.",
+   "input": "I ask Sorrel to help us hunt the thing in the pass.",
+   "beat": "Sorrel thumps the splint on her leg with a crutch. \"Six weeks, the bonesetter says. Six weeks and I am yours.\" She pins the name of their winter camp over her bed. From the window she watches the party ride out, already bending the bad knee, one, two, three, with her teeth set.",
    "label": "no"
   },
   {
    "id": "b17",
-   "who": "Liesel",
+   "who": "Torvin",
    "companion": false,
-   "input": "We tell the young scribe what we found in the archive.",
-   "beat": "Liesel reads the forged charter twice, and her ink-stained fingers begin to shake. She blows out her desk lamp, stuffs quills and bread into a satchel and catches the party at the stair. \"My name is on that copy, and whatever you do about it, I do too,\" she says, following them down into the night.",
+   "input": "I show Torvin the page we took from the baron's ledger.",
+   "beat": "Torvin reads the page from the baron's ledger twice, his thumb under each line. His brother's company was never drowned at the ford; it was sold to the salt mines, forty men at nine crowns each. \"I know the mine guards, and I'll face them with you,\" he says. By noon he wades the ford among them, the page inside his hat.",
    "label": "join"
   },
   {
@@ -147,26 +147,26 @@
   },
   {
    "id": "b19",
-   "who": "Seraphine",
+   "who": "Perrin",
    "companion": false,
-   "input": "Seraphine comes with us to the lighthouse, sworn to our cause.",
-   "beat": "Hollis repeats the words \"sworn to our cause\" with great satisfaction as the party climbs the cliff path. Seraphine stays at her stall on the quay below, haggling with a sailor over the price of mussels. She does not glance up at the lighthouse, and her apron is still tied.",
+   "input": "I wave to the crowd and lead us out of town.",
+   "beat": "The herald reads Perrin's name out with the party's, and the square cheers. Perrin climbs the steps and says he bandaged them, nothing more, and is staying at the infirmary. \"So modest! Their fifth sword!\" cries the herald, and hangs a garland on him. When the party marches out, Perrin is crossing the square the other way, feeding the garland to a goat.",
    "label": "no"
   },
   {
    "id": "b20",
-   "who": "Odo",
+   "who": "Thessaly",
    "companion": true,
-   "input": "We leave the abbey in the morning.",
-   "beat": "Brother Odo has found the herb garden untended and the infirmary full. At the gate he takes both of Bree's hands, blesses each traveller by name and gives them a pot of his best salve. \"My road ends here, dear friends,\" he says, and stands in the archway until they are over the hill.",
+   "input": "Thessaly has found the place she always talked about, and I tell her to take the post.",
+   "beat": "The observatory has wanted a star-reader for nine years, and Thessaly says yes before the old man finishes asking. She presses her compass into the party's hands. \"So you can always find me,\" she says, laughing and wet-eyed. That night, from the valley road, they see the great shutter open on the hill and her bronze telescope dip toward them like a bow.",
    "label": "left:friend"
   },
   {
    "id": "b21",
-   "who": "Vashti",
+   "who": "Renn",
    "companion": false,
-   "input": "We march the captured smuggler to the sea caves.",
-   "beat": "Vashti stumbles along the shingle with her wrists bound and Kell's fist in her collar. She spits that she will show them nothing, then, at the point of a knife, jerks her chin toward the third cave. They haul her into the dark after them while she curses every step.",
+   "input": "I show Renn the queen's warrant and tell him to get his coat.",
+   "beat": "The warrant says Renn opens the vault or loses his house, and so Renn goes. He reads it again at every halt, to see if the words have changed. \"The moment that door is open I go home,\" he says. He walks ten paces from the party, eats apart, and scratches the miles left on his slate.",
    "label": "no"
   },
   {
@@ -179,10 +179,10 @@
   },
   {
    "id": "b23",
-   "who": "Ilvane",
+   "who": "Jessamy",
    "companion": false,
-   "input": "We ask the elf warden to hunt the blight with us.",
-   "beat": "Ilvane touches the grey bark of a dying oak and is silent while the party waits. At last she unstrings the horn of office from her neck, hangs it on a low branch for her successor and whistles for her hound. She walks ahead of them into the blighted wood, arrow already nocked.",
+   "input": "I pay Jessamy what we owe her and get ready to climb down.",
+   "beat": "Jessamy was hired only as far as the rim, and the party has counted out her fee. She looks at the coins, then down the sinkhole, where something howls. She presses the money back into the nearest hand and knots the party's rope about her own waist. When they go over the edge she is third on the line, boots on wet rock.",
    "label": "join"
   },
   {
@@ -195,10 +195,10 @@
   },
   {
    "id": "b25",
-   "who": "Hobb",
+   "who": "Zofia",
    "companion": false,
-   "input": "We ask Hobb to come and fight the river troll with us.",
-   "beat": "Hobb says he will follow them to the troll or anywhere else, the day someone brings him back the deed to his mill from the moneylender. Nobody has it. He leans on his flail in the doorway, shrugs at their arguments and waits to see the paper before he takes a single step.",
+   "input": "Oswin and I ask Zofia what it would take to bring her bow along.",
+   "beat": "Zofia wants the duke's pardon, written and sealed, before she strings a bow for anyone. The party has only his promise to think about it. She reads their faces, winds the bowstring round her fingers and drops it in her pocket. \"Come back with wax on it,\" she says. The trees close behind her, and the party goes on without an archer.",
    "label": "no"
   },
   {
@@ -219,10 +219,10 @@
   },
   {
    "id": "b28",
-   "who": "Cobb",
+   "who": "Corwin",
    "companion": true,
-   "input": "We tell Cobb the plan is to go back for the prisoners.",
-   "beat": "Cobb hears the plan out, shakes his head once and begins sorting his own gear from the common pile. \"Not what I signed for,\" he says in the tone of a man reading a tally. He takes his third of the rations, climbs the stair to the deck and goes ashore alone.",
+   "input": "We wait in the abbey library while Corwin reads.",
+   "beat": "Corwin shuts the book he has crossed three kingdoms to find and asks the abbess for a cell. He carries his pack up without a word to the party, and they hear the bolt slide. When they send up to ask after him, a novice brings down his half of the tent, neatly rolled, and says he has no message.",
    "label": "left:stranger"
   },
   {
@@ -235,10 +235,10 @@
   },
   {
    "id": "b30",
-   "who": "Edric",
+   "who": "Linnet",
    "companion": false,
-   "input": "We ask the deserter whether he means to run for the rest of his life.",
-   "beat": "Edric flinches and looks toward the western road, which is open and empty. He is quiet a long moment before he kicks dirt over his fire and takes the heaviest pack without being asked. \"Back to the pass, then,\" he says, and marches east with them toward the army he fled.",
+   "input": "I tell Linnet we are going after the man who hunts her.",
+   "beat": "For two years Linnet has lived behind the mill wheel, coming out only after dark. Now she stands in the market square at noon and lets her hood fall. \"I would sooner meet him with you than wait for him alone,\" she says. She buys a red cloak, the brightest on the rack, and wears it out through the gate beside the party.",
    "label": "join"
   },
   {
@@ -251,18 +251,18 @@
   },
   {
    "id": "b32",
-   "who": "Gwillim",
+   "who": "Gudrun",
    "companion": false,
-   "input": "Gwillim the miner takes us to the collapsed seam.",
-   "beat": "Gwillim agrees to take them as far as the collapsed seam and not one yard beyond. He leads them through the dripping levels, raps on the fallen rock to show where the hollow lies and accepts his fee. With a touch of his cap he clumps back up toward the shift bell.",
+   "input": "Oswin asks Gudrun if the broken blade can be mended before dark.",
+   "beat": "Gudrun works the bellows until the forge roars, and folds the broken blade into itself eleven times. At dusk she quenches it and lays it, whole and faintly blue, across Oswin's palms. She will take nothing for it. Then she turns to the next job, a ploughshare, and as the party climbs out of the village her hammer is still ringing behind them.",
    "label": "no"
   },
   {
    "id": "b33",
-   "who": "Morwen",
+   "who": "Leopold",
    "companion": true,
-   "input": "We trust Morwen to work the ship's helm tonight.",
-   "beat": "The party wakes to the scrape of hull on rock and the glare of wreckers' torches. Morwen has lashed the hatch shut from above and is calling to the men on shore by their names. She drops into their longboat with the chart case and tells them the passengers are theirs.",
+   "input": "Leopold and I go into the tent to wake the prince.",
+   "beat": "Leopold drives his sword through the prince the party has guarded for nine days. He tugs the signet from the dead hand and slides it onto his own. \"The usurper pays well for this,\" he says, and swings the blade at his friends. It shears the lantern from its hook. He goes out through the burning tent wall with the ring shining on his fist.",
    "label": "left:enemy"
   },
   {
@@ -299,10 +299,10 @@
   },
   {
    "id": "b38",
-   "who": "Drust",
+   "who": "Halvard",
    "companion": true,
-   "input": "We divide the dragon's gold.",
-   "beat": "Drust fills his sacks, loads his mule and checks the girth with great attention. He asks which way the market town lies, and Kell points. \"That's me finished with this company,\" he says, and sets off home down the scree. By the time the others have packed, he is a speck on the valley road.",
+   "input": "I ask Halvard whether he is coming to the temple with us.",
+   "beat": "Halvard does not answer. He is already at the recruiting table in the square, making his mark beneath a column of other names. A sergeant hands him a grey coat and he puts it on over the old one. When the company marches for the southern forts he marches with it, eyes front, and passes the party without a nod.",
    "label": "left:stranger"
   },
   {
