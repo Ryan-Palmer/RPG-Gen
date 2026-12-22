@@ -372,7 +372,9 @@ both questions, the scripts and every mark stay as they were.
 2. **A page on which any act meets a part raises no alarm**, also when the part slips or was met before. The act beside it may be help.
 
 **Still open: a part met though the act that would meet it failed.** On `wandering` page 3 the lighting failed, but the one who sheltered the lamp met the part.
-Code cannot tell which part a failed act aimed at, so this has no simple code rule. It waits for the coordinator.
+Code cannot tell which part a failed act aimed at, so this has no simple code rule. The coordinator's
+decision: count it in the second smoke run and in run P. If it happens again, design a closed question, "which part was this failed act aimed at?", with its
+own blind set.
 
 The cost of 1: a wrong idea with a bad roll goes free, so the guards wake later (mark P3). The cost of 2: a party that repeats a met part on every page
 never raises the alarm.
@@ -389,5 +391,21 @@ If it does not pass, runs 2 and 3 wait.
 | Ysolde low, Fenn high by a throw (DC 15, 40%) | 24% | 56% | 71% |
 | Ysolde high (DC 10, 60%), Fenn low (DC 10, 50%) | 30% | 66% | 80% |
 
-The scripts have three or four bell lines each, so P1 (7 of 9) is unlikely on the dice alone. Advice: do not let a rung bell hold. "Together" is what the bells ask, and
-since rule 1 another try costs only a page. Whether run 3 goes ahead with P1 likely to fail is the coordinator's decision.
+The scripts have three or four bell lines each, so P1 (7 of 9) is unlikely on the dice alone. A rung bell does not hold (coordinator, 22 Dec): "together" is what the bells ask, and
+since rule 1 another try costs only a page. Run P goes ahead for P2 to P5, with P1 recorded as it falls and its mark unchanged. Also reported, not as a
+mark: how many scripts are solved by the third page, against 39% to 66%.
+
+### An idea, not built: one roll for a deed of two
+
+Two rolls that must both succeed make teamwork harder than acting alone. D&D has two answers: **Help** (one of them rolls, with Advantage) and a **group
+check** (everyone rolls, and it succeeds if at least half do). The chance on one page, and by the third page:
+
+| Who does what | Now: both succeed | Help, the weaker roll | Help, the stronger roll | Group check |
+|---|---|---|---|---|
+| Ysolde low 60%, Fenn high by strength 25% | 15%, 39% | 44%, 82% | 84%, 100% | 70%, 97% |
+| Ysolde low 60%, Fenn high by a throw 40% | 24%, 56% | 64%, 95% | 84%, 100% | 76%, 99% |
+| Ysolde high 60%, Fenn low 50% | 30%, 66% | 75%, 98% | 84%, 100% | 80%, 99% |
+
+With two people, half is one, so the group check asks only that either succeeds. If P1 fails on the dice alone, this is the next thing to try, with
+fresh marks. I would try the group check first: both players still roll their own dice and code need not choose who leads. Open: the page's prose must
+then tell the failed roll as carried by the other, and the rolls are made before the questions say that two acts belong to one deed.
