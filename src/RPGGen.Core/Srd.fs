@@ -393,6 +393,10 @@ let healDice =
     | Greater -> Some(Dice.d 4 4 |> Dice.plus 4)
     | Full -> None
 
+/// What a healer's ordinary paid care gives back (#250; a house rule, the SRD has none): 1d4, never more than the
+/// least a Potion of Healing gives.
+let careDice = Dice.d 1 4
+
 // ---------- prices (#133) ----------
 
 /// SRD 5.2.1 prices in copper (1 SP = 10 CP, 1 GP = 100 CP), by lower-case name: the Weapons, Armor, Adventuring

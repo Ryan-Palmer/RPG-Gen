@@ -199,6 +199,11 @@ let private requestFor
         | Some _ -> ""
         | None -> if engine.Notebook then NotebookPrompts.notebookNote before pages else ""
 
+    let care =
+        match fight with
+        | Some _ -> ""
+        | None -> Prompts.careNote mechanics.World
+
     let request =
         match told with
         | Some round ->
@@ -207,6 +212,7 @@ let private requestFor
 
     request
     + Prompts.questNote mechanics.World
+    + care
     + note
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
@@ -539,6 +545,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
 /// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
 /// "saleasked"/"saleturned" (#274, and "salecheck" seconds), "coinsdropped" (coins that repeat a seller's gain, #282),
+/// "caredropped" (coin that repeats paid care's price, #250),
 /// "gearasked"/"geardropped" (#280, and "gearcheck" seconds; "gearfound": dropped in the first answer and the repair together)
 /// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
@@ -626,6 +633,7 @@ let pageTimings
           "geardropped", kept "geardropped"
           "gearfound", settled "geardropped"
           "coinsdropped", kept "coinsdropped"
+          "caredropped", kept "caredropped"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds
