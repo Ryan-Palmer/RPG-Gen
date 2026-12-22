@@ -1,0 +1,89 @@
+# Everyone's own pronouns (#311)
+
+Written 22 Dec, before any run. Branch `claude/pronouns-311-4cde91`, from v2 f7899975. Advisor consulted on the design.
+
+Ryan (22 Dec): "Genders don't have to be binary anyway."
+
+## 1. What is wrong
+
+Nobody's pronouns are recorded. Every reader works them out again from the words near a name, and some know only a man or a
+woman. A player cannot rely on a "they" hero, and code gives his boat to Mira.
+
+## 2. The field
+
+`Pronouns = She | He | They | It` (`Core/Pronouns.fs`), and `Character.Pronouns: Pronouns option`.
+
+- **They is a full choice.** No code reads it as "unknown", and nothing falls back to it.
+- **None means a log older than this ticket**, and nothing else. No old story is guessed at. Each reader below says what it does.
+- Never changed after the character is made. (An event to change them is a follow-up, if wanted.)
+
+Who chooses:
+
+| Character | Chosen by | How |
+|---|---|---|
+| A hero | the player | a choice on the new-story form with nothing chosen at first; Core refuses a hero without one |
+| A hero of "Surprise me" | the world roller | the same field in its schema, changeable on the form |
+| Someone the Resolver makes | the Resolver | `NewCharacter.Pronouns` |
+| Someone of the story arc | the arc writer | `CastEntry.Pronouns`; it also wins when the Resolver makes that person on a page |
+| Someone the player asked for in the quest builder | the brief's writer | `BriefPerson.Pronouns`, then as the arc's |
+| A companion, or anyone in a sequel | nobody | they keep theirs |
+
+The three records are stored in logs, so the field is an option there. A model is never offered null: `Schema` writes a
+`Pronouns option` as the four words alone.
+
+## 3. Every place that guesses today
+
+| Place | Today | Now | None (old log) |
+|---|---|---|---|
+| `Speakers.sounds`, `Clips.description` | reads "he muttered" after a quote; "A man" or "A woman", nothing else | from the field: a woman, a man, a person with an androgynous voice; `It` is the look alone. `sounds` and its pattern are deleted | the look alone |
+| `Illustrate.lead` | looks for woman, man, girl, boy, female, male, lady in the look, then the concept | from the field: a woman, a man, a person; `It` says only the people. The word list is deleted. A look that says it is a child gives girl, boy or child | the people only |
+| `PersonLook.Who`, `LookPrompts` | the look writer picks Woman, Man, Girl, Boy or Person from the page's he and she | it picks Adult, Child, Band or Creature; the noun comes from the field | "person", "child" |
+| `Objects.cued`, "whose thing" | any his, her, their or its is the actor's own | only a possessive the actor's pronouns allow. "Their" may always be theirs: it can be the party's | as today |
+| `Objects.otherOwnerNamed` | asks the owner question whenever anyone else is named before the possessive | asks only when the word fits the actor and also someone else named | as today |
+| `Objects.weaponMatch` | "never behind an its" | never behind a possessive that is not the attacker's | as today |
+| `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she", "he" or "it" fits that hero and nobody named | as today |
+| `Cues.group` ("they", "them") | always the whole party | not when a named hero is "they": then it is them | as today |
+| `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
+| The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here, and one line that says what the brackets mean | left out |
+
+Left alone, because they are lists of English words and give nobody a pronoun: the stop words (`Objects`, `Pacing`, `Spellcasting`,
+`AskSet`, `Checklist`), `Cues.ownership`, `Rulings`, `Targets`, `Names`. `FightMetrics` reads he and she in prose; it is a metric, and
+is not changed in the commit it would score.
+
+The peoples in `Illustrate` (dwarf, elf) are not pronouns and stay.
+
+## 4. The two lines of the ticket
+
+Both fail in code, so both are fixed in code.
+
+- "Mira haggles with Old Tam to buy his boat": Mira is she, so "his" is not hers. No question is asked.
+- "Bram swings at the wolf and she shoots it": Bram is he, so "she" is Mira, and her order stays. With two heroes who are both she
+  ("Hilde swings and she shoots") the word fits the one who is named, as today.
+
+"Mira unlocks the chest with its key" (a known miss of 8 Dec) goes the same way.
+
+## 5. Marks (committed before any run)
+
+Offline, no model:
+
+1. The two lines of section 4, and "its key", as unit tests.
+2. Saved Interpreter runs rescored (`labelled-rescore`): the only items whose answer changes are ones with a possessive or a
+   subject pronoun that is not the actor's, and none changes from right to wrong.
+3. Every saved story in the main checkout that loads on head loads on this build, and folds to the same world.
+4. The frozen picture set (`evals/images/dev.jsonl`) gives the same prompts as head once its characters have the field.
+
+Live, head against this build:
+
+5. **The page.** A lone "they" hero, 3 seeds of 8 turns, nobody else in the opening. Pages that call the hero he or she: at most 1
+   of 24. Counted by reading, every page with he, she, him, her, his or hers in it.
+6. **The Interpreter set** (`labelled --repeats 3`): every mark of `docs/evals.md` met, and no worse than head beyond head's spread.
+7. **The Resolver set** (`resolver-labelled --repeats 3`): the same.
+8. **People made in play.** In the stories of mark 5 and one `run talk`: everyone made has pronouns, and the pages agree with
+   them for at least 95% of the people a page calls he, she or they. An animal or a thing may be "it", a talking person never.
+9. **The arc.** 6 arcs: no cast person's Role or Wants uses a pronoun other than the chosen one, and no arc fails to draft that
+   drafts on head.
+10. **The brief.** `briefs --repeats 3` meets the marks of `docs/design/quest-builder.md`.
+11. **The look.** 12 looks of arc-made people, 3 each of she, he, they and it: the noun is the field's in all 12 (code decides it),
+    and no other word of the look says another.
+
+How a "they" voice sounds is for Ryan's ear and has no mark.
