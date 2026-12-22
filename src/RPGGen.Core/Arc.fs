@@ -488,10 +488,7 @@ module StoryArc =
                         | CastPerson, wants when wants <> "" -> Some wants
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
-                      Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
-                      // The people the arc's writer cast (#224); who owns an act's front is kept out while it is still
-                      // to come or under way (Companions.joinProblems). Owning only a notebook clock keeps nobody out.
-                      MayJoin = (kind = CastPerson) }
+                      Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe }
 
                 entries @ [ entry ], problems
 
@@ -530,8 +527,7 @@ module StoryArc =
                   Role = "where the story begins"
                   Wants = None
                   Bound = Some(Location start, page)
-                  Safe = false
-                  MayJoin = false })
+                  Safe = false })
             |> Option.toList
 
         let drafted, castProblems = castOf "k" world page startEntry spine.Cast
@@ -1439,8 +1435,7 @@ module StoryArc =
                              | line -> line)
                           Wants = None
                           Bound = Some(entity, page)
-                          Safe = false
-                          MayJoin = false }
+                          Safe = false }
 
                     entry.Key, Some entry)
 

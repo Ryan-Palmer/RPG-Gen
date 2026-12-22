@@ -1,7 +1,7 @@
 /// Parting (#224, docs/design/companions.md section 6): after a page's answer is kept, each companion who may leave and
 /// whom the page names (or the answer moved or turned) is asked about from the beat. Code writes the ops and Core judges
-/// them; a refusal is on the page like any other. Any failure, missing odds or a split changes nothing. Also the class
-/// someone takes up as they join, which nothing in play asks for yet.
+/// them; a refusal is on the page like any other. Any failure, missing odds or a split changes nothing. Also what an ask to
+/// join needs of the model (JoinStep): how willing they are, and the class they take up.
 module RPGGen.Engine.CompanionStep
 
 open System
@@ -65,13 +65,7 @@ let askWilling (engine: Engine) (known: AskedPrompts.Known) ct =
         let put question =
             QuestionPrompts.yesNoOrders
             |> inOrder (fun order ->
-                askSecretOdds
-                    engine
-                    "companioncheck"
-                    CompanionPrompts.willingRule
-                    (question known order)
-                    Recruit.words
-                    ct)
+                askSecretOdds engine "joincheck" CompanionPrompts.willingRule (question known order) Recruit.words ct)
 
         let! held = put CompanionPrompts.held
         let! drawn = put CompanionPrompts.drawn
@@ -92,7 +86,7 @@ let calling (engine: Engine) (request: string) ct =
 
             return
                 result |> Result.toOption |> Option.map (_.Class >> CompanionCheck.classKey),
-                [ { call with Agent = "companioncheck" } ]
+                [ { call with Agent = "joincheck" } ]
         with
         | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
         | _ -> return None, []
@@ -114,17 +108,18 @@ let private parting (engine: Engine) (before: World) (held: Op list) (beat: stri
                 answer.Calls @ terms.Calls
     }
 
+/// The rules' context for the ops code writes.
+let context (rng: Rng) : Decide.Context =
+    { Rng = rng
+      AttackedThisPage = Set.empty
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Decide.Budget.Unchecked
+      Denials = None }
+
 /// The answer with one more op, last, carried out or refused with the reasons.
 let private applied (rng: Rng) (resolved: Resolved) (op: Op) =
-    let context: Decide.Context =
-        { Rng = rng
-          AttackedThisPage = Set.empty
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked
-          Denials = None }
-
-    let outcome = Decide.applyInOrder context resolved.World [ op ]
+    let outcome = Decide.applyInOrder (context rng) resolved.World [ op ]
 
     { resolved with
         World = outcome.World
@@ -134,14 +129,25 @@ let private applied (rng: Rng) (resolved: Resolved) (op: Op) =
             { resolved.Resolution with
                 Ops = resolved.Resolution.Ops @ [ op ] } }
 
-/// The page's partings, on a page that is not a round page. `before`: the world the Resolver answered.
-let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng) (resolved: Resolved) ct =
+/// The page's partings, on a page that is not a round page. `before`: the world the Resolver answered. `joined`: who
+/// joined on this page, and is not asked about.
+let settleCompanions
+    (engine: Engine)
+    (before: World)
+    (joined: CharacterId option)
+    (input: string)
+    (rng: Rng)
+    (resolved: Resolved)
+    ct
+    =
     task {
         let beat = resolved.Resolution.Beat
 
         let held = resolved.CompanionHeld
 
-        let asked = CompanionCheck.asked resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
+        let asked =
+            CompanionCheck.asked resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
+            |> List.filter (fun member' -> Some member'.Id <> joined)
 
         let! answers = asked |> inOrder (parting engine before held beat ct)
         let settled = answers |> List.collect fst |> List.fold (applied rng) resolved

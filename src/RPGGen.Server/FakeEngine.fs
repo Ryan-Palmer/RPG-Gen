@@ -55,8 +55,7 @@ let arc (page: int) (here: LocationId) : Arc =
           Role = mark $"{name}'s part in it."
           Wants = wants
           Bound = bound
-          Safe = false
-          MayJoin = false }
+          Safe = false }
 
     let beat key act what turn opened reached : Beat =
         { Key = BeatKey key

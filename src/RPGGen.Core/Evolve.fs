@@ -30,6 +30,7 @@ let empty: World =
       Arc = None
       Judged = Map.empty
       Promises = []
+      Refusals = Map.empty
       Hooks = []
       Seeded = Map.empty
       Sides = []
@@ -200,13 +201,22 @@ let evolve (world: World) (event: Event) : World =
             Party = world.Party @ [ character.Id ] }
     | CompanionLeft(who, attitude, attacks) ->
         { world with
-            Party = world.Party |> List.filter ((<>) who) }
+            Party = world.Party |> List.filter ((<>) who)
+            Refusals =
+                world.Refusals.Add(
+                    who,
+                    { Attitude = attitude
+                      ActsEnded = World.actsEnded world }
+                ) }
         |> updateCharacter who (fun character ->
             { character with
                 Kind = NonPlayer
                 Joined = None
                 Attitude = attitude
                 Attacks = attacks })
+    | JoinRefused(who, refusal) ->
+        { world with
+            Refusals = world.Refusals.Add(who, refusal) }
     | PartyMoved(toward, members) ->
         let moved =
             members

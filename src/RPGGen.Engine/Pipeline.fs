@@ -497,21 +497,23 @@ let turn
         let play = playStage header number before pages answers actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
-        // command's or a round's.
-        let! asked =
-            if play.IsSome || (Commands.ofInput players input).IsSome then
-                Threading.Tasks.Task.FromResult AskPerson.nothing
-            else
-                AskPerson.ask engine before pages input actions ct
+        // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
+        let! joining =
+            match Commands.recruit players input with
+            | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | Some ask -> JoinStep.ofCommand engine before pages ask ct
+            | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | None -> JoinStep.ofWords engine before pages input actions ct
 
-        let actions = Asked.settle asked.Answer actions
-        let extraCalls = extraCalls @ asked.Calls
+        let actions, asked = joining.Actions, joining.Asked
         emit (Interpreted actions)
 
         // 2. Mechanics
         emit (Stage "rolling")
         let mechanics, rollText = mechanicsStage header answers rng before actions play
         emit (Rolled rollText)
+        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
+        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
@@ -529,6 +531,7 @@ let turn
             resolveWith
                 play
                 asked.Answer
+                joinAnswer
                 (Encounter.tierFor header.Difficulty)
                 engine
                 before
@@ -544,7 +547,11 @@ let turn
         let! resolverStep =
             match play with
             | Some _ -> Threading.Tasks.Task.FromResult resolverStep
-            | None -> CompanionStep.settleCompanions engine mechanics.World said rng resolverStep ct
+            | None ->
+                let joined =
+                    joinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
+
+                CompanionStep.settleCompanions engine mechanics.World joined said rng resolverStep ct
 
         let answered, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
@@ -570,7 +577,12 @@ let turn
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
-            narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
+            narrate
+                engine
+                (narrationRequest before after pages said resolution allEvents play
+                 + CompanionPrompts.joinNote after joinAnswer)
+                emit
+                ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,

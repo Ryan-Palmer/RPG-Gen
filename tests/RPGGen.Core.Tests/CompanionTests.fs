@@ -165,17 +165,6 @@ let tests =
                     let refused (reason: string) current =
                         Expect.stringContains (refusal current (JoinParty(tam, "fighter"))) reason reason
 
-                    let anyone = "not one of the people who may join"
-                    refused anyone { world with Arc = None }
-
-                    let barred =
-                        world
-                        |> arcOf (fun arc ->
-                            { arc with
-                                Cast = arc.Cast |> List.map (fun entry -> { entry with MayJoin = false }) })
-
-                    refused anyone barred
-
                     let elsewhere =
                         world
                         |> change tam (fun who ->
@@ -192,9 +181,16 @@ let tests =
                              { who with
                                  Tags = Set.ofList [ "hidden" ] }))
 
-                    refused "hostile" (world |> change tam (fun who -> { who with Attitude = Hostile }))
                     refused "during a fight" { world with Combat = Some wolfFight }
                     refused "already" (fst (joinTam "fighter" world))
+                }
+
+                test "anyone else may: with no arc, and someone hostile who was won over" {
+                    for start in
+                        [ { world with Arc = None }; world |> change tam (fun who -> { who with Attitude = Hostile }) ] do
+                        let joined, _ = joinTam "fighter" start
+                        Expect.equal joined.Party.Length 3 "one of them"
+                        Expect.equal (tamIn joined).Attitude Friendly "and a friend"
                 }
 
                 test "an unknown class is refused" {
@@ -238,10 +234,10 @@ let tests =
                     Expect.equal (fst (joinTam "fighter" mourning)).Party.Length 6 "four living, and one of the dead"
                 }
 
-                test "a cast person who is not marked, and a character of the story's own" {
+                test "a creature that cannot talk, and a character of the story's own" {
                     Expect.stringContains
                         (refusal world (JoinParty(CharacterId "wolf", "fighter")))
-                        "may join"
+                        "cannot be asked"
                         "the wolf"
 
                     Expect.stringContains

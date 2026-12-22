@@ -51,8 +51,7 @@ let private entry key name kind bound : CastEntry =
       Role = $"{name} moves stolen bells for the canal guild"
       Wants = None
       Bound = bound
-      Safe = false
-      MayJoin = false }
+      Safe = false }
 
 let private beat key turn what (routes: Route list) : Beat =
     { Key = BeatKey key

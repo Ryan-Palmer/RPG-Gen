@@ -181,6 +181,7 @@ let private requestFor
     (input: string)
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
+    (joining: Recruit.Answer option)
     =
     let resolverSlice = Slice.stateSlice mechanics.World pages
 
@@ -213,6 +214,7 @@ let private requestFor
     + note
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
+    + CompanionPrompts.joinNote mechanics.World joining
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -224,6 +226,7 @@ let private contextFor
     (actions: PlannedAction list)
     (round: RoundPlay option)
     (answer: Asked.Answer option)
+    (joining: Recruit.Answer option)
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
@@ -235,7 +238,8 @@ let private contextFor
         else
             Some
                 { Denials.ofPage before mechanics.Played with
-                    Answer = answer }
+                    Answer = answer
+                    Outside = joining |> Option.filter (fun answer -> answer.Reply <> Recruit.Joins) |> Option.map _.Who }
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome
@@ -433,10 +437,12 @@ let private repairStage
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
-/// (#263), a fact for the request's end and for the rules.
+/// (#263), a fact for the request's end and for the rules. `joining`: what came of an ask to join the party (#224), the
+/// same way.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
+    (joining: Recruit.Answer option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -458,8 +464,8 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer
-        let context = contextFor tier rng before mechanics pages actions round answer
+        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
+        let context = contextFor tier rng before mechanics pages actions round answer joining
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
@@ -533,7 +539,7 @@ let resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
@@ -551,6 +557,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// The person asked (#263): "askedcheck" and "personcheck" seconds (the reader; the person's two orders), and the counts
 /// "personasked" (a question put to somebody), "persontold" (of those, the player's words told the answer), "personyes",
 /// "personno" and "personunclear".
+/// Someone asked to join the party (#224): "joincheck" seconds (whether typed words ask it, how willing they are, their
+/// class), and the counts "joinasked", "joinyes", "joinno" and "joinoutside" (words that may say so, and nobody asked).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -590,6 +598,11 @@ let pageTimings
           "personyes", count "personyes"
           "personno", count "personno"
           "personunclear", count "personunclear"
+          "joincheck", secondsOf "joincheck"
+          "joinasked", count "joinasked"
+          "joinyes", count "joinyes"
+          "joinno", count "joinno"
+          "joinoutside", count "joinoutside"
           "rollasked", count "rollasked"
           "rollsettled", count "rollsettled"
           "restasked", count "restasked"

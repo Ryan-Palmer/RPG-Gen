@@ -88,8 +88,7 @@ let private arc: Arc =
             Role = "arc-role-hidden"
             Wants = None
             Bound = None
-            Safe = false
-            MayJoin = false } ]
+            Safe = false } ]
       Closed = None }
 
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and

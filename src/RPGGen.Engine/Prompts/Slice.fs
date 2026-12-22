@@ -338,6 +338,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
           | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
           | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
+          | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -451,6 +452,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
     | CompanionLeft(who, _, _)
+    | JoinRefused(who, _)
     | ZoneChanged(who, _)
     | DeathSaveRolled(who, _)
     | FeatureStarted(who, _)

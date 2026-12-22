@@ -200,8 +200,7 @@ module SideQuests =
               Role = role
               Wants = None
               Bound = Some(entity, page)
-              Safe = false
-              MayJoin = false }
+              Safe = false }
 
         match hook.Holder with
         | ContactPerson id ->

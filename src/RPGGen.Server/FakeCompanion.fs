@@ -21,8 +21,7 @@ let private casting (world: World) =
           Role = "a wrecker who lights false beacons"
           Wants = None
           Bound = Some(EntityRef.Character wren, 0)
-          Safe = false
-          MayJoin = true }
+          Safe = false }
 
     { world with
         Arc =

@@ -45,6 +45,8 @@ type Answer = { Ask: Ask; Yes: bool }
 /// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
 let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
 
+let canTalk (person: Character) = not (person.StatBlock |> Option.exists speechless.Contains)
+
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =
     match kind with
@@ -77,7 +79,7 @@ let offered (world: World) (actions: PlannedAction list) =
         |> List.filter (fun person ->
             not (List.contains person.Id world.Party)
             && Sheet.canAct person
-            && not (person.StatBlock |> Option.exists speechless.Contains)
+            && canTalk person
             && not (List.contains person.Id aimed)
             && (puppets.IsEmpty || List.contains person.Id puppets))
 

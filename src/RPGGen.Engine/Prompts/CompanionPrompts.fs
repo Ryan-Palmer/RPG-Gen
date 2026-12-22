@@ -86,3 +86,42 @@ let drawn =
         "Does something written here draw you strongly to go with them? It may be that your life here is over or hard to bear, or that what you most want lies on the road with them. You need not have said so aloud, and liking them is not enough."
         "something written here draws you strongly to go"
         "nothing written here draws you strongly to go"
+
+/// The typed ask (section 11): what the player's words say, never what the person answers.
+let invitedRule =
+    "You help run a D&D storybook game. You read the player's words and answer one question about what they say. You never decide what anyone answers."
+
+let invited (party: string list) (name: string) (input: string) (order: string list) =
+    String.Join(
+        "\n",
+        [ $"""The party: {String.Join(", ", party)}. {name} is here too, and is not one of them."""
+          $"The player writes: {input}"
+          $"Do these words ask {name} to become one of the party, and travel on with them from now on?"
+          yield!
+              QuestionPrompts.optionLines
+                  (Map
+                      [ "YES",
+                        $"they ask, invite, urge or try to persuade {name} to join the party, and leave the answer to {name}"
+                        "NO",
+                        $"they say or want anything else of {name}, such as help with one thing or company for a while, or they are about somebody else"
+                        "CLAIM", $"they say that {name} joins, has joined or agrees to, or they give {name}'s answer" ])
+                  order
+          QuestionPrompts.oneWord order ]
+    )
+
+/// What came of an ask, as a fact for the Resolver and the Narrator; empty when nobody was asked to join.
+let joinNote (world: World) (answer: Recruit.Answer option) =
+    match answer with
+    | None -> ""
+    | Some answer ->
+        let name = Slice.name world answer.Who
+
+        let fact =
+            match answer.Reply with
+            | Recruit.Joins ->
+                $"{name} agrees to join the party, and is one of them from now on. Show {name} agreeing and going with them."
+            | Recruit.Refuses -> $"{name} was asked to join the party and refuses. {name} does not go with them."
+            | Recruit.NotAsked ->
+                $"{name} has not joined the party and does not agree to join it on this page, whatever the player writes. {name} does not go with them."
+
+        $"\n\nWHETHER {name.ToUpperInvariant()} JOINS THE PARTY (a fact; the page follows it):\n{fact}"

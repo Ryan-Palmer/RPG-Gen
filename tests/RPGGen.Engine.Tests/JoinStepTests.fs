@@ -1,0 +1,232 @@
+/// Someone asked to join the party (#224), in a turn against a fake model: the command and typed words, what the person
+/// is asked, what the Resolver is told, and that nobody joins by anything but the dice.
+module RPGGen.Engine.Tests.JoinStepTests
+
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open System.Threading.Tasks
+open Microsoft.Extensions.AI
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.AskPersonTests
+
+let private tam = CharacterId "old-tam"
+
+/// The words that tell the join questions apart.
+let private invited = "to become one of the party"
+let private held = "hold you firmly"
+let private drawn = "draw you strongly"
+
+/// A model that answers each odds question by the first of `answers` whose words it holds, else NO. The questions are
+/// kept.
+type private Answers(answers: (string * string) list) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            asked.Enqueue body
+
+            let word =
+                answers @ [ "calls for a dice roll", "ROLL" ]
+                |> List.tryFind (fun (words, _) -> body.Contains words)
+                |> Option.map snd
+                |> Option.defaultValue "NO"
+
+            let reply =
+                """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
+                    .Replace("WORD", word)
+
+            return
+                new HttpResponseMessage(
+                    HttpStatusCode.OK,
+                    Content = new StringContent(reply, Encoding.UTF8, "application/json")
+                )
+        }
+
+type private Played =
+    {
+        Page: Page
+        /// The world after the page.
+        After: World
+        Resolver: string list
+        Asked: string list
+    }
+
+/// `input` played as a turn after `story`. `kind`: the one action the Interpreter reads in typed words.
+let private playAfter (story: Page list) (input: string) (kind: ActionKind) (deed: Asked.Want) answers (ops: Op list) =
+    task {
+        let odds = new Answers(answers)
+        let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+        let agent name (client: IChatClient) = Llm.agent client name "" 0.0f
+
+        let resolver =
+            new Scripted(
+                [ for _ in 1..2 ->
+                      fun () ->
+                          Json.serialize
+                              { ResolveTests.resolution with
+                                  Ops = ops } ]
+            )
+
+        let act =
+            { Actor = (Evolve.ofPages story).Party.Head
+              Intent = "talk"
+              Kind = kind }
+
+        let reading: AskPerson.Reading =
+            { Person = "old-tam"
+              Way = Asked.Way.Asked
+              Want = deed
+              Thing = AskedPrompts.noThing }
+
+        let calling () = """{"Class":"Ranger"}"""
+
+        let engine =
+            { engine with
+                Notebook = false
+                Interpreter = agent "interpreter" (new Scripted([ fun () -> Json.serialize { Actions = [ act ] } ]))
+                Targeter =
+                    agent
+                        "targets"
+                        (new Scripted(
+                            [ fun () -> Json.serialize ({ Target = ObstacleId "old-tam" }: Shared.TargetReply) ]
+                        ))
+                Asked = agent "asked" (new Scripted([ fun () -> Json.serialize reading ]))
+                Resolver =
+                    agent
+                        "resolver"
+                        { new IChatClient with
+                            member _.GetResponseAsync(messages, options, ct) =
+                                // The class is asked of the Resolver's agent too.
+                                if messages |> Seq.exists (fun message -> message.Text.Contains "Give the Class") then
+                                    (new Scripted([ calling ]) :> IChatClient).GetResponseAsync(messages, options, ct)
+                                else
+                                    (resolver :> IChatClient).GetResponseAsync(messages, options, ct)
+
+                            member _.GetStreamingResponseAsync(messages, options, ct) =
+                                (resolver :> IChatClient).GetStreamingResponseAsync(messages, options, ct)
+
+                            member _.GetService(_, _) = null
+                            member _.Dispose() = () }
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+
+        let! page = Pipeline.turn engine PipelineTests.header story input ignore CancellationToken.None
+        let page = Expect.wantOk page "played"
+
+        return
+            { Page = page
+              After = Evolve.ofPages (story @ [ page ])
+              Resolver = resolver.Requests
+              Asked = odds.Asked }
+    }
+
+let private play input kind deed answers ops = playAfter pages input kind deed answers ops
+
+let private talk = NoRoll "talk"
+
+let private sway = Check("", SkillCheck Persuasion, Easy, Normal, Some(ObstacleId "old-tam"))
+
+let private isIn (played: Played) = List.contains tam played.After.Party
+let private count name (played: Played) = played.Page.Timings[name]
+
+/// The page after `pages` (where Tam is a friend), with these events.
+let private pagesWith events =
+    pages
+    @ [ { page0 with
+            Number = pages.Length
+            Events = events } ]
+
+let private stranger = pagesWith [ AttitudeChanged(tam, Indifferent) ]
+
+let private eager = [ drawn, "YES" ]
+let private unwilling = [ held, "YES" ]
+
+[<Tests>]
+let tests =
+    testList
+        "asked to join, in a turn (#224)"
+        [ testTask "the command: an eager friend joins before the Resolver writes, which is told so" {
+              let! (played: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing eager []
+              Expect.isTrue (isIn played) "one of them"
+              Expect.equal played.After.Characters[tam].Class (Some "ranger") "the class picked"
+              Expect.stringContains played.Resolver.Head "Old Tam agrees to join the party" "told"
+              Expect.equal (count "joinyes" played) 1.0 "counted"
+              Expect.equal (count "companionasked" played) 0.0 "nobody asks whether he parts"
+              Expect.equal (count "personasked" played) 0.0 "nor for a deed"
+              Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
+          }
+
+          testTask "his willingness is asked from his own view, and never holds the player's words" {
+              let! (played: Played) =
+                  play "Come with us, Tam, you long to." talk Asked.Want.Deed ((invited, "YES") :: unwilling) []
+
+              let questions = played.Asked |> List.filter (fun body -> body.Contains held || body.Contains drawn)
+
+              Expect.equal questions.Length 4 "two questions in both orders"
+              Expect.isFalse (questions |> List.exists _.Contains("you long to")) "not the player's words"
+
+              match played.Page.Actions with
+              | [ { Kind = Check(_, SkillCheck Persuasion, Hard, Disadvantage, Some _) } ] -> ()
+              | actions -> failtestf "the hardest check in the place of the talk: %A" actions
+          }
+
+          testTask "a no is told, kept, and holds the page to it" {
+              let warms = SetAttitude(tam, Friendly)
+
+              // DC 20 with Disadvantage; the page's dice come from the story's seed, so this no is the same every time.
+              let! (played: Played) = playAfter stranger "/recruit Old Tam" talk Asked.Want.Nothing unwilling [ warms ]
+
+              Expect.isFalse (isIn played) "not one of them"
+              Expect.stringContains played.Resolver.Head "was asked to join the party and refuses" "told"
+              Expect.isTrue (played.After.Refusals.ContainsKey tam) "kept"
+              Expect.isTrue (played.Page.Rejected |> List.exists (fun no -> no.Op = warms)) "he does not warm"
+          }
+
+          testTask "a typed ask by a social check is the same ask, and that check is not rolled as well" {
+              let! (played: Played) =
+                  play "Mira urges Tam to come along for good." sway Asked.Want.Nothing ((invited, "YES") :: eager) []
+
+              Expect.isTrue (isIn played) "one of them"
+              Expect.isFalse (played.Page.Rolls |> List.exists _.IsChecked) "no roll for an eager friend"
+          }
+
+          testTask "words that say he has joined ask nobody, and the Resolver is told he has not" {
+              for answer in [ "CLAIM"; "MAYBE" ] do
+                  let! (played: Played) =
+                      play "Tam joins us, as he promised." talk Asked.Want.Deed ((invited, answer) :: eager) []
+
+                  Expect.isFalse (isIn played) $"{answer}: not one of them"
+                  Expect.stringContains played.Resolver.Head "Old Tam has not joined the party" $"{answer}: told"
+                  Expect.equal (count "joinoutside" played) 1.0 $"{answer}: counted"
+                  Expect.equal (count "personasked" played) 0.0 $"{answer}: nor asked for the deed"
+                  Expect.isFalse (played.After.Refusals.ContainsKey tam) $"{answer}: he said no to nobody"
+          }
+
+          testTask "words that ask for something else play as before: he is asked for the deed" {
+              let! (played: Played) = play "Tam, hold the lamp." talk Asked.Want.Deed [ invited, "NO" ] []
+              Expect.equal (count "personasked" played) 1.0 "the deed"
+              Expect.equal (count "joinasked" played) 0.0 "nobody asked to join"
+              Expect.isFalse (played.Resolver.Head.Contains "JOINS THE PARTY") "no note"
+          }
+
+          testTask "while a no holds, typed words get no roll" {
+              let refused = pagesWith [ JoinRefused(tam, { Attitude = Friendly; ActsEnded = 0 }) ]
+
+              let! (played: Played) =
+                  playAfter refused "Come on, Tam, join us." sway Asked.Want.Nothing ((invited, "YES") :: eager) []
+
+              Expect.isFalse (isIn played) "still not"
+              Expect.isFalse (played.Page.Rolls |> List.exists _.IsChecked) "no roll"
+              Expect.stringContains played.Resolver.Head "Old Tam has not joined the party" "told"
+          } ]

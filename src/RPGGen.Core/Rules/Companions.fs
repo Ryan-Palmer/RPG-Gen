@@ -1,4 +1,4 @@
-/// Companions (#224, docs/design/companions.md): the arc's people who join the party and leave it. A companion is a
+/// Companions (#224, docs/design/companions.md): people who join the party and leave it. A companion is a
 /// full member (`Kind` PlayerCharacter, in `World.Party`), so every rule for a player character holds for them too;
 /// `Character.Joined` alone says that they may leave.
 module RPGGen.Core.Companions
@@ -17,35 +17,35 @@ let private living (world: World) =
     |> List.choose world.Characters.TryFind
     |> List.filter (fun member' -> member'.Life <> Dead)
 
-/// The arc's cast entry bound to this person.
-let private castEntry (who: CharacterId) (arc: Arc) =
-    arc.Cast |> List.tryFind (fun entry -> StoryArc.entityOf entry = Some(Character who))
-
-/// Cast by the arc as someone who may join, and not the owner of a front still to come or under way.
-let private mayJoin (world: World) (who: CharacterId) =
+/// The owner of a front still to come or under way: the arc needs them outside the party.
+let ownsFront (world: World) (who: CharacterId) =
     world.Arc
     |> Option.exists (fun arc ->
-        castEntry who arc
-        |> Option.exists (fun entry ->
-            entry.MayJoin
-            && not (arc.Acts |> List.exists (fun act -> act.Ended.IsNone && act.Front.Owner = Some entry.Key))))
+        arc.Cast
+        |> List.exists (fun entry ->
+            StoryArc.entityOf entry = Some(Character who)
+            && arc.Acts |> List.exists (fun act -> act.Ended.IsNone && act.Front.Owner = Some entry.Key)))
 
-/// Why this person cannot join now, each reason a line; none when they can.
-let joinProblems (world: World) (person: Character) : string list =
+/// Why this person cannot be asked to join now, each reason a line; none when they can.
+let askProblems (world: World) (person: Character) : string list =
     [ if person.Kind = PlayerCharacter then
           $"{person.Name} is in the party already"
-      elif not (mayJoin world person.Id) then
-          $"{person.Name} is not one of the people who may join the party"
       if world.Combat.IsSome then
           "nobody joins the party during a fight"
       if person.Location <> world.PartyLocation || not (Sheet.canAct person) then
           $"{person.Name} is not here and able to join"
       if person.Tags.Contains "hidden" then
           $"{person.Name} is hidden"
-      if person.Attitude = Hostile then
-          $"{person.Name} is hostile"
+      if not (Asked.canTalk person) then
+          $"{person.Name} cannot be asked"
       if (living world).Length >= maxLiving then
           $"the party is full ({maxLiving})" ]
+
+/// Why this person cannot join now. Never shown to the players: its last reason tells who the villain is.
+let joinProblems (world: World) (person: Character) : string list =
+    [ yield! askProblems world person
+      if ownsFront world person.Id then
+          $"{person.Name} would never join the party" ]
 
 /// Why this member cannot leave now, each reason a line; none when they can.
 let leaveProblems (world: World) (person: Character) : string list =
@@ -58,9 +58,7 @@ let leaveProblems (world: World) (person: Character) : string list =
       if not (living world |> List.exists (fun member' -> member'.Id <> person.Id && Sheet.canAct member')) then
           "nobody else in the party can act" ]
 
-/// The people who may join now, and the companions who may leave now.
-let joinable (world: World) = World.present world |> List.filter (joinProblems world >> List.isEmpty)
-
+/// The companions who may leave now.
 let leavable (world: World) =
     world.Party
     |> List.choose world.Characters.TryFind

@@ -106,6 +106,7 @@ let words (world: World) (event: Event) : string =
     | CompanionJoined joined ->
         $"""{joined.Name} joins the party ({joined.Class |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
     | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
+    | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
     | Damaged(who, amount, damageType, reason, after) ->

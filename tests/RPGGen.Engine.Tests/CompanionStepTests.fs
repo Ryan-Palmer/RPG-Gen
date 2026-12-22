@@ -24,8 +24,7 @@ let private world =
           Role = "a wrecker"
           Wants = None
           Bound = Some(EntityRef.Character tam, 0)
-          Safe = false
-          MayJoin = true }
+          Safe = false }
 
     { here with
         Arc =
@@ -76,7 +75,8 @@ let private fake (word: string) (odds: float) (json: string) =
     Shared.create (new HttpClient(handler)) Llm.defaults, asked
 
 let private settled engine (before: World) (input: string) (resolved: Resolve.Resolved) =
-    (CompanionStep.settleCompanions engine before input (Rng.fixedRolls [ 4 ]) resolved CancellationToken.None).Result
+    (CompanionStep.settleCompanions engine before None input (Rng.fixedRolls [ 4 ]) resolved CancellationToken.None)
+        .Result
 
 let private settle engine (start: World) (input: string) (beat: string) =
     settled

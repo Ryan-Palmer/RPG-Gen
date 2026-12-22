@@ -17,15 +17,14 @@ let items (current: World) = (current.Items.Keys |> Seq.toList) @ [ ItemId "box"
 
 /// The fixture world with an arc in which Old Tam may join the party (#224) and the wolf is cast but may not.
 let world =
-    let entry key name bound mayJoin : CastEntry =
+    let entry key name bound : CastEntry =
         { Key = CastKey key
           Kind = CastPerson
           Name = name
           Role = "the smuggler's eyes on the shore"
           Wants = None
           Bound = Some(Character(CharacterId bound), 0)
-          Safe = false
-          MayJoin = mayJoin }
+          Safe = false }
 
     { world with
         Arc =
@@ -38,7 +37,7 @@ let world =
                       Present = [] }
                   Acts = []
                   Beats = []
-                  Cast = [ entry "k1" "Old Tam" "old-tam" true; entry "k2" "Wolf" "wolf" false ]
+                  Cast = [ entry "k1" "Old Tam" "old-tam"; entry "k2" "Wolf" "wolf" ]
                   Closed = None } }
 
 let genOp (current: World) : Gen<Op> =

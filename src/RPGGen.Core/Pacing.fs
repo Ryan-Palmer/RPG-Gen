@@ -64,6 +64,7 @@ let substantive (event: Event) =
     | CharacterMoved _
     | CompanionJoined _
     | CompanionLeft _
+    | JoinRefused _
     | PartyMoved _
     | ItemTransferred _
     | ItemDestroyed _

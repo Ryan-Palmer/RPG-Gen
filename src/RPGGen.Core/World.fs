@@ -309,8 +309,6 @@ type CastEntry =
         Bound: (EntityRef * int) option
         /// Places only: the arc writer's choice (§7, safe places).
         Safe: bool
-        /// People only: may become a companion (the companions ticket, #224; unused before it).
-        MayJoin: bool
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -688,6 +686,10 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
+/// or left it. They can be asked again once their attitude is better than this, or another act has ended (Recruit).
+type Refusal = { Attitude: Attitude; ActsEnded: int }
+
 type World =
     {
         Bible: WorldBible
@@ -717,6 +719,8 @@ type World =
         Judged: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// The latest no of each person who would not join the party, or left it (#224).
+        Refusals: Map<CharacterId, Refusal>
         /// Jobs on offer or taken (#227), oldest first.
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.
@@ -731,6 +735,12 @@ type World =
 
 module World =
     let minutes (GameTime elapsed) = elapsed
+
+    /// How many of the arc's acts are over.
+    let actsEnded (world: World) =
+        world.Arc
+        |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
+        |> Option.defaultValue 0
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6
