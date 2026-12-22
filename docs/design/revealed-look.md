@@ -333,3 +333,32 @@ reading the gate's looks uses it up.
 
 Reported, not marked: how alike the invented looks are (the same hair or coat for everyone), scene words, and carried
 things.
+
+### Result (22 Dec, eval mode): marks 1, 2, 3 and 5 fail
+
+New build 9ac5354, head 18be7d1, one after another in one slot, 189 calls. New: `20261222-024846-258s-old5-new`,
+`-024859-258s-gate1-new`, `-024929-258s-gate2-new`; head: `-024952-258s-old5-head`, `-025013-258s-gate1-head`,
+`-025100-258s-gate2-head`. Counted by a fresh reader (a Sonnet agent) over all 126 looks of people, both arms shuffled
+under plain ids; the reader was not told there were two arms, though the two styles are easy to tell apart.
+
+| Mark | New | Head | |
+|---|---|---|---|
+| 1 Momentary, gate | 11 of 48 (23%) | 46 of 48 (96%) | **Fails**: the mark is at most 9. The 40-point gap is met (73) |
+| 1 Momentary, old five | 0 of 15 | 14 of 15 | Met |
+| 2 Contradicts the page | 0 of 48, 0 of 15 | 0, 0 | Met |
+| 2 Keeps the page's lasting features, gate | 33 of 42 (79%) | 22 of 42 (52%) | **Fails**: the mark is at least 80% |
+| 3 Thin, one person | 13 of 46 gate, 6 of 15 old five | every one | **Fails**: the mark is none |
+| 4 Failures | 0 of 63 | 0 | Met |
+| 5 Odd cases | 9 fail, all "person" where the page gives the sex | 16 fail | **Fails**. The one band is told as a band; no creature or unlisted people came up, so `Kind` is untested live |
+| 6 Places and things | pinned by a test | | Met |
+
+Doubtful reads do not change a mark's verdict except in mark 2: two of the nine "person" looks are a Ferryman whose sex only
+his title gives, and without them it would be 33 of 40. The count stands as read.
+
+**Where the faults are.** All 11 momentary looks have the moment in `Mark` ("Eyes that dart wildly", "Trembling hands",
+"Nervous, darting eyes"); no other field held one. The thin looks are "none" for hair or clothes. The nine
+odd cases are the `Person` answer used although the page says he or his. So each fault is an escape or a free field, not
+the structure. Looks also read badly where hair does not say hair ("Short, dark, and unkempt").
+
+The build is far better than head on every mark, but it fails its own, so it is not merged on this result and nothing was
+tuned on it. The gate set is now seen; the reserve (9 people) is not.
