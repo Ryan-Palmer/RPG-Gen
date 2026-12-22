@@ -65,8 +65,11 @@ type Engine =
         /// The story arc's writer and reviser (#211): before the opening, at act breaks and on code's revision
         /// triggers; never part of a turn's own calls.
         ArcWriter: Llm.Agent
-        /// The look writer (#243): the look of what the arc made, from what the players may know; in the plot step.
+        /// The look writer (#243): the look of a place or thing the arc made, from what the players may know; in the
+        /// plot step.
         Describer: Llm.Agent
+        /// The look writer for a person (#258): how they look on any day.
+        PersonDescriber: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -100,6 +103,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
+      PersonDescriber = Llm.agent client "persondescriber" LookPrompts.personDescriber 0.7f
       Http = http
       Settings = settings
       Notebook = true }

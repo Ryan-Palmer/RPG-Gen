@@ -347,6 +347,62 @@ let tests =
                   "no lead: the prompt is as before"
           }
 
+          test "a structured look (#258): who leads the picture, and what they wear never says who they are" {
+              let draft: PersonLook.Draft =
+                  { Who = PersonLook.Who.Man
+                    People = PersonLook.People.Human
+                    Kind = "none"
+                    Age = PersonLook.Age.Old
+                    Build = PersonLook.Build.Slight
+                    Hair = "white hair"
+                    Clothes = "an elven cloak, a dead woman's boots"
+                    Mark = PersonLook.Mark.NoMark }
+
+              let drawn draft = npc "stranger" "Stranger" (Expect.wantOk (PersonLook.text draft) "a look")
+
+              let tabaxi =
+                  { draft with
+                      Who = PersonLook.Who.Person
+                      People = PersonLook.People.Other
+                      Kind = "tabaxi" }
+
+              let wolf =
+                  { tabaxi with
+                      Who = PersonLook.Who.Creature
+                      Kind = "grey wolf"
+                      Hair = "none"
+                      Clothes = "none" }
+
+              Expect.equal (lead (drawn draft)) (Some "a man") "an elven cloak is no elf, a woman's boots no woman"
+
+              Expect.equal
+                  (lead (
+                      drawn
+                          { draft with
+                              People = PersonLook.People.Dwarf }
+                  ))
+                  (Some "a man, a dwarf")
+                  "his people beside him, whatever the cloak"
+
+              Expect.isNone (lead (drawn tabaxi)) "no sex known, and a people the lead has no word for"
+              Expect.isNone (lead (drawn wolf)) "no person"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn draft))
+                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. Style:"
+                  "his portrait"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn tabaxi))
+                  "Stranger, An old tabaxi person, slight,"
+                  "a tabaxi, not a human"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn wolf))
+                  "Stranger, A grey wolf, slight. Style:"
+                  "a wolf, not a creature"
+          }
+
           test "prompt text is pinned: every sample's party, three NPCs, a page and a cover (#112)" {
               let greyhollow = openedFrom Samples.greyhollow
               let bell = openedFrom Samples.drownedBell
@@ -701,6 +757,46 @@ let tests =
                   (worldAt pages 2 |> World.tryCharacter tam.Id |> Option.map _.Life)
                   (Some Dead)
                   "dead on page 2"
+          }
+
+          test "a picture never reads the secret role of someone the arc made (#258)" {
+              let made id name visual role =
+                  CharacterCreated
+                      { npc id name visual with
+                          Concept = role
+                          Location = opened.PartyLocation }
+
+              let pages =
+                  [ { pageOf 0 openingEvents None with
+                        Arced =
+                            Some
+                                [ made
+                                      "knight"
+                                      "The Hollow Knight"
+                                      "The Hollow Knight"
+                                      "the armour of a man, once a dwarf"
+                                  made "moss-man" "The Moss-Man" "The Moss-Man" "a bog spirit"
+                                  made "spy" "Pell" "An old man, slight, white hair, a grey coat." "a goblin spy" ] }
+                    pageOf 1 [ made "guest" "Guest" "tall, in grey" "a dwarf cook" ] None ]
+
+              let drawn id =
+                  let _, look = (Portraits.at pages 1)[CharacterId id]
+                  Portraits.drawn look (worldAt pages 1).Characters[CharacterId id]
+
+              Expect.isNone (lead (drawn "knight")) "nobody knows whose armour it was"
+              Expect.isNone (lead (drawn "moss-man")) "a look that is only a name says no more than the name"
+              Expect.equal (lead (drawn "spy")) (Some "a man") "his look, not what he hides"
+              Expect.equal (lead (drawn "guest")) (Some "a dwarf") "a concept the arc did not write is still read"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn "knight"))
+                  "The Hollow Knight, The Hollow Knight. Style:"
+                  "its name alone"
+
+              Expect.stringContains
+                  (pagePrompt engraving { Shot = "A hall"; Mood = "" } None [ drawn "knight"; drawn "spy" ])
+                  "The Hollow Knight is the figure in <ref_image_0>; Pell is the person in <ref_image_1>;"
+                  "nor called a person"
           }
 
           test "after a tear-out, pictures past the last page and portraits of characters gone are stale (issue #21)" {
