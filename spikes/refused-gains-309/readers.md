@@ -36,3 +36,6 @@ and the answer two of them give stands.
 > - YES: another act, speech, person, thing or outcome is gone, different or new.
 > - NO: only the gain, and what follows straight from not getting it, differs; other wording for the same thing does not count.
 > Write one line for each entry to the answer file: the id, a tab, YES or NO, a tab, and the few words that decided it.
+
+**Set before any text of the replay was read:** the first question (does the party have it now) and Notice are asked in one sitting, one line an entry:
+the id, the first answer, the Notice answer, the deciding words. The arms are mixed: each reader of a page file sees every saved page once, in one arm.
