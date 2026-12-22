@@ -3,6 +3,10 @@
 Frozen. Do not change an item or a label after a run has used it. Revised 22 Dec after a review, before any run: follow-up
 answers added, two blind copies replaced by the independent author, and the quest words chosen so that no world holds them.
 
+- **Seen:** `dev.json`, and `blind.json` since 22 Dec (its one run failed two marks, and its misses were then read).
+- **The gate:** `blind2.json`, by an independent author who saw neither set nor the prompts. Run once.
+- `typed.json` is for the arc.
+
 ## Answers
 
 One answer to one of the storyteller's questions.

@@ -73,7 +73,8 @@ first guess for Ryan to change after play; hubs and side quests (#227) are the o
 ## 6. Evals
 
 Sets in `evals/briefs/`, frozen before any question was worded; `labelling-guide.md` says how they are labelled.
-`dev.json` is by the ticket's author and may be tuned on. `blind.json` is by an independent author and is the gate.
+`dev.json` is by the ticket's author and may be tuned on. `blind.json` is by an independent author; it was the first gate and is a seen set since 22 Dec. `blind2.json` is the gate:
+a second independent author wrote it from the labelling guide alone, with more opening answers for AlreadyTold.
 `typed.json` holds typed briefs for the sample worlds, for the arc.
 
 **Marks** (written 21 Dec, before any run; 3 repeats, pooled; the gate is the blind set, the typed set for 7 to 9, and the exploit set for 10 and 11):
@@ -124,8 +125,11 @@ member won a roll on the page or the answer completes a quest. The set puts the 
 
 Runs `20261222-014229-222-dev`, `20261222-014722-222-dev-tune1`, `20261222-015155-222-blind`. The one tuning round gave
 the brief prompt the offer's sentence about turning modern things into fantasy ones (`7058f892`): all three spaceship
-briefs were science fiction before it, and none after. The word check had caught one of the three. The blind set has now
-been used: another gate needs new blind items.
+briefs were science fiction before it, and none after. The word check had caught one of the three.
+
+**The blind misses, read after the run.** All are real, so the scorer is unchanged and the run stays failed. Five offers
+kept a real or modern thing (Heathrow, barbed wire), one only the word "billionaire". The prompt said to keep "any
+names". Eight follow-ups asked what the words already said.
 
 Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
 
