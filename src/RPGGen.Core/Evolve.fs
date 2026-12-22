@@ -485,7 +485,8 @@ let evolve (world: World) (event: Event) : World =
                     Bound = Some(entity, page) })
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
-    | ArcRevised _ -> world
+    | ArcRevised _
+    | SecretsCarried _ -> world
     | HooksSeeded(place, page, hooks) ->
         { world with
             Hooks = world.Hooks @ hooks

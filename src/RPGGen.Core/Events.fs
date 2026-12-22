@@ -113,6 +113,9 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
+    /// until a page of this book names it (PlayersView).
+    | SecretsCarried of secrets: EntityRef list
     // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.

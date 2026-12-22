@@ -77,8 +77,9 @@
     <form id="turn" class="quill-form">
       <p id="where" class="where"></p>
       <div id="tale-end" class="tale-end" hidden>
-        <p class="tale-end-note">Every one of the party is dead, and the tale is closed. Go back to tell it another way.</p>
+        <p id="tale-end-note" class="tale-end-note"></p>
         <div class="tale-end-buttons">
+          <button id="end-next" class="seal-button" type="button" hidden>Begin the next book</button>
           <button id="end-fork" class="plain-button" type="button">Tell it another way from the page before</button>
           <button id="end-undo" class="plain-button" type="button">Tear out the last page</button>
         </div>

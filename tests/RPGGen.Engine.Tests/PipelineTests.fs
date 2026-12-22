@@ -32,7 +32,8 @@ let header: StoryHeader =
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
-      Difficulty = None }
+      Difficulty = None
+      Follows = None }
 
 let playAll () : Threading.Tasks.Task<Page list * Shared.TurnEvent list> =
     task {
