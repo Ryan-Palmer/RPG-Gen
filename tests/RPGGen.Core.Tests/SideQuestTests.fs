@@ -300,21 +300,25 @@ let private hookTests =
               refused [ TagSet(Character tam, "hidden") ]
           }
 
-          test "taking a job: a quest the page started with its title, else one made from it" {
+          test "taking a job makes its quest, under an id of its own" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
-              let named = started "the salt mill!"
-
-              Expect.equal
-                  (SideQuests.take (Evolve.fold onOffer [ named ]) (page 2 [ named ]) hook)
-                  [ HookTaken(hook.Key, QuestId "the-salt-mill", 2) ]
-                  "the page's own"
-
               Expect.equal (SideQuests.take onOffer (page 2 []) hook) taking "made from the job"
-              let other = started "Find Pell"
-              let after = SideQuests.take (Evolve.fold onOffer [ other ]) (page 2 [ other ]) hook
-              Expect.contains after (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2)) "never a quest of another title"
-              let known = Evolve.fold onOffer taking
-              Expect.equal known.Hooks.Head.Taken (Some(QuestId "the-salt-mill", 2)) "taken"
+              let known = Evolve.fold onOffer [ started "The Salt Mill" ]
+
+              Expect.contains
+                  (SideQuests.take known (page 2 []) hook)
+                  (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2))
+                  "never another quest's id"
+          }
+
+          test "a page cannot start a job on offer itself (272-agree, agree-17)" {
+              let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
+              let job = StartQuest("the salt mill!", "Any goal")
+              let other = StartQuest("Find Pell", "Find him")
+              Expect.equal (SideQuests.dropStarts onOffer [ job; other ]) ([ other ], [ job ]) "only the job's"
+              Expect.equal (SideQuests.dropStarts opened [ job ]) ([ job ], []) "no such job"
+              let taken = Evolve.fold onOffer taking
+              Expect.equal (SideQuests.dropStarts taken [ job ]) ([ job ], []) "taken: the rules decide"
           }
 
           test "the arc writer's own place is judged by its choices when it is made, and never twice" {

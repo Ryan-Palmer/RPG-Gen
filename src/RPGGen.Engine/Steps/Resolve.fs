@@ -46,7 +46,7 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
-        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp), or that code alone starts (#272: SideQuests.dropStarts).
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
@@ -81,10 +81,12 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
+/// `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
-    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
+    let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
+    let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
@@ -103,7 +105,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       Rejected = paid.Rejected
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
-      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
       PriceFixed = priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }

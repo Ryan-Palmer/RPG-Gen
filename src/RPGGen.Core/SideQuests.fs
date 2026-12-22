@@ -165,28 +165,28 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// The party agreed to this job on `page` (the taken question said so): its quest is one the page started with the job's
-    /// title, else one made from the job. `world`: after the page.
+    /// An answer's ops without a StartQuest for a job nobody has taken, and those dropped: only the taken question starts
+    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17).
+    let dropStarts (world: World) (ops: Op list) : Op list * Op list =
+        let ofJob title =
+            world.Hooks |> List.exists (fun hook -> hook.Taken.IsNone && StoryArc.sameName title hook.Title)
+
+        ops
+        |> List.partition (function
+            | StartQuest(title, _) -> not (ofJob title)
+            | _ -> true)
+
+    /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.
     let take (world: World) (page: Page) (hook: Hook) : Event list =
-        let own =
-            page.Events
-            |> List.tryPick (fun event ->
-                match event with
-                | QuestStarted quest when StoryArc.sameName quest.Title hook.Title -> Some quest.Id
-                | _ -> None)
+        let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
 
-        match own with
-        | Some quest -> [ HookTaken(hook.Key, quest, page.Number) ]
-        | None ->
-            let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
-
-            [ QuestStarted
-                  { Id = id
-                    Title = hook.Title
-                    Goal = hook.Goal
-                    Notes = []
-                    Status = Active }
-              HookTaken(hook.Key, id, page.Number) ]
+        [ QuestStarted
+              { Id = id
+                Title = hook.Title
+                Goal = hook.Goal
+                Notes = []
+                Status = Active }
+          HookTaken(hook.Key, id, page.Number) ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

@@ -203,6 +203,23 @@ let tests =
               Expect.equal timings["falldropped"] 1.0 "the count marker"
           }
 
+          test "a StartQuest for a job on offer is dropped: only the taken question starts it (#272)" {
+              let hook: Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Lost Net"
+                    Goal = "Find the net"
+                    Holder = ContactPlace world.PartyLocation
+                    Pay = Fair
+                    Taken = None }
+
+              let offered = { world with Hooks = [ hook ] }
+              let job = StartQuest("The Lost Net", "Find the net")
+              let first = attempt (context ()) offered false (answer [ job; SetFact("tide", "out") ])
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
+              Expect.equal first.RuleDropped [ job ] "dropped by code"
+              Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
+          }
+
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
               let here = MoveParty world.PartyLocation
               let first = attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
