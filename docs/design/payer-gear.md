@@ -13,18 +13,19 @@ Over 47,308 saved answers that hold a handover or coin (stories, exploit sets, R
 - **The thing is really lost on 58 of 61 pages** with a stray in an answer. Nothing in the engine stops it today.
 - It is not new: it is there from 7 Dec, and on most days with more than 50 such answers.
 
-## 2. Why
+## 2. Why: not known
 
-**Likely cause: the model writes the coins changing hands as a thing changing hands.** The prompt says "TransferItem when an existing thing changes hands", and the beat says
-"presses a silver coin into his palm". Coin is not an item, and the schema lets `Item` be only an id that exists, so the model must pick some other id.
+**What is certain:** the Resolver writes an extra `TransferItem` that nothing in the page asks for. All 66 were read: every line is a payment for care, goods, a ride or news, and the thing always
+goes to somebody who is there to be paid. On the 58 in a kept answer, the beat names the thing on none. So the model decides on the right page and then writes a wrong op beside it.
 
-What supports it:
+**The best guess:** it writes the coins changing hands as a thing changing hands. The prompt says "TransferItem when an existing thing changes hands". Coin is not an item, and the schema
+takes only an id that exists, so some other id has to be picked. A few payments fit this well: the gear goes and nobody is charged ("Ysolde pays the chandler a gold piece for the
+rope": her chain shirt goes, no coin).
 
-- Of the 58 strays in a kept answer, the beat speaks of coin on all 58 and names the thing on **none**. The page tells an honest payment while the gear quietly goes.
-- What goes makes no sense as a payment: a breastplate for a bandage, a spellbook for a rope.
-- Sometimes the gear goes and there is no charge at all ("Ysolde pays the chandler a gold piece for the rope": her chain shirt goes, no coin).
+**One test of a close idea failed.** If the handover stood in for the payee's side of the payment, the coin should reach the payee less often beside a stray. It does not: 8 of 63 answers with a
+stray (13%), 73 of 595 without one on the same lines (12%).
 
-What is not shown: this is read from finished answers. No run has changed the prompt or the schema and seen the strays stop.
+Saved answers cannot settle the cause. A run with a changed prompt line could.
 
 ## 3. What tells a stray from an honest handover
 
@@ -32,7 +33,7 @@ Handovers from a member to an outsider, in kept answers:
 
 | Giver charged | Player's words name it | Beat names it | Handovers |
 |---|---|---|---|
-| yes | no | no | **58** (18 lines, each read: strays) |
+| yes | no | no | **58** (18 lines, all read: strays) |
 | yes | no | yes | 0 |
 | yes | yes | yes or no | 57 (nearly all sales, #274) |
 | no | no | no | 39 (looting, mix-ups in fights, a few payments with no charge) |
@@ -49,12 +50,26 @@ Core drops a `TransferItem` when all of these hold:
 
 Dropped, not refused: the payment is right and the page never mentions the gear, so a retry would only cost time. No model call.
 
-- **On the saved answers** it drops all 58 and none of the 57 handovers the player named.
+- **On the saved answers** it drops 58 handovers in kept answers. All were read, and none is honest. (That it spares the 57 the player named is by construction, not evidence.)
+- **The match** is the loose one of the count: any word of the thing's name, three letters or more ("wolf" names Wolf Pelt). It leans towards keeping the handover. It is not the sale
+  rule's match, which needs the last word.
 - **The ticket's idea was the words alone.** The beat is added for the honest player who says "my blade and two silver": the words miss "Dagger", but the beat may name it. It costs
   nothing on the saved strays.
 - **What the saved answers cannot show:** no saved line gives a thing under another name with coin beside it, so the false drops on such lines are unknown. They need a small set
   of honest lines (synonyms, "all I have", part exchange), written by someone else, and the GPU.
 - **Not covered:** the 39 with no charge. Some are honest (goblins strip the fallen), so this rule must not reach them.
 
-The other way is a prompt line ("coins are ChangeGold, never TransferItem"). It treats the likely cause and could also mend the payments with no charge, but it touches every page and
+The other way is a prompt line ("coins are ChangeGold, never TransferItem"). It treats the guessed cause and could also mend the payments with no charge, but it touches every page and
 needs an A/B and new cassettes. The Core rule comes first; the prompt line is worth a try only if strays with no charge matter.
+
+## 5. The sets these lines come from
+
+| Set | Lines |
+|---|---|
+| `guards-blind.json` | 6 |
+| `guards-blind-2.json` | 5 |
+| **`guards-blind-3.json` (the frozen gate)** | **4** |
+| `guards.json`, `resolver.json`, two dev stories | 4 |
+
+This count printed them, so those 4 lines of the gate have now been read by the session that proposes the rule. `blind3` can still show that the rule does no harm there, but it cannot be the
+proof that the rule works. That needs new lines by another author: payments, and honest handovers beside coin.

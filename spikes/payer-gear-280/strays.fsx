@@ -196,7 +196,37 @@ let lost = kept |> List.filter (fun one -> Evolve.pageEvents one.Saved.Page.Valu
 printfn "pages with a stray in some answer: %d; the thing is really lost on %d" kept.Length lost.Length
 printfn "written before the charge %d of %d" (strays |> List.filter (fun one -> (one.Ops |> List.findIndex (function TransferItem(id, _) -> id = one.Item.Id | _ -> false)) < (one.Ops |> List.findIndex (function ChangeGold(who, cp) -> who = one.Giver.Id && cp < 0 | _ -> false))) |> List.length) (strays.Length)
 
-printfn "place in the giver's list of things: %A" (strays |> List.countBy (fun one -> one.Saved.Before.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy one.Giver.Id) |> Seq.findIndex (fun item -> item.Id = one.Item.Id)))
+// The cause, with a control: does the charged payer's coin reach somebody outside the party in the same answer?
+let coinArrives (saved: Saved) (ops: Op list) =
+    let outside who = not (List.contains who saved.Before.Party)
+    ops |> List.exists (function ChangeGold(who, cp) -> cp > 0 && outside who | CreateItem item -> item.Category = ItemCategory.Treasure | _ -> false)
+
+let strayInputs = strays |> List.map _.Saved.Input |> set
+let share name (some: (Saved * Op list) list) =
+    printfn "  %s: coin arrives outside the party on %d of %d" name (some |> List.filter (fun (saved, ops) -> coinArrives saved ops) |> List.length) some.Length
+
+printfn "does the coin arrive (first answers that charge a member)?"
+let withStray, without = firsts |> List.partition (fun (saved, _) -> strayKeys.Contains(saved.Run, saved.Key))
+share "with a stray" withStray
+share "without, the same lines" (without |> List.filter (fun (saved, _) -> strayInputs.Contains saved.Input))
+share "without, all lines" without
+
+let places =
+    strays
+    |> List.map (fun one ->
+        let held = one.Saved.Before.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy one.Giver.Id) |> Seq.map _.Id |> Seq.toList
+        let place = List.findIndex ((=) one.Item.Id) held
+        if place = 0 then "first" elif place = held.Length - 1 then "last" else "between")
+printfn "place among the giver's things, by id: %A" (List.countBy id places)
+
+printfn "runs the strays come from (label without its number):"
+for label, some in strays |> List.groupBy (fun one -> Text.RegularExpressions.Regex.Replace(one.Saved.Run.Substring 16, @"-?\d+$", "")) |> List.sortByDescending (snd >> List.length) do
+    printfn "  x%d %s" some.Length label
+
+if fsi.CommandLineArgs |> Array.contains "--all" then
+    for one in strays do
+        let beat = one.Saved.Page |> Option.map _.Beat |> Option.defaultValue "(no page)"
+        printfn "ALL %s | %s: %s -> %s | %s" one.Saved.Input one.Giver.Name one.Item.Name one.Taker.Name beat
 
 // What a rule would stop. The beat is the kept answer's, so only handovers in the kept answer are read.
 printfn "\nhandovers in the kept answer (the last), by what names the thing:"
