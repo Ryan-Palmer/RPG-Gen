@@ -31,7 +31,9 @@ let empty: World =
       Judged = Map.empty
       Promises = []
       Hooks = []
-      Sides = [] }
+      Sides = []
+      Factions = Map.empty
+      Links = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -500,6 +502,18 @@ let evolve (world: World) (event: Event) : World =
         world |> updateSideBeat key part (fun beat -> { beat with Reached = Some page })
     | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Returning = Some page })
     | SideQuestEnded(key, how, page) -> world |> updateSide key (fun side -> { side with Ended = Some(page, how) })
+    | FactionFounded faction ->
+        { world with
+            Factions = world.Factions.Add(faction.Id, faction) }
+    | LinkChanged(record, _) ->
+        let same (held: LinkRecord) = held.Link = record.Link
+
+        { world with
+            Links =
+                if world.Links |> List.exists same then
+                    world.Links |> List.map (fun held -> if same held then record else held)
+                else
+                    world.Links @ [ record ] }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

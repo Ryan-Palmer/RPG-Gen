@@ -125,3 +125,7 @@ type Event =
     /// The job is settled, and only the way back to the hand-in is left: the main arc moves again.
     | SideQuestReturning of side: SideKey * page: int
     | SideQuestEnded of side: SideKey * how: SideEnd * page: int
+    // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
+    | FactionFounded of Faction
+    /// A link's record after a change, and why it changed.
+    | LinkChanged of record: LinkRecord * cause: LinkCause

@@ -149,7 +149,8 @@ let check (before: World) (world: World) : string list =
               [ world.Characters.Keys |> Seq.map Id.character
                 world.Items.Keys |> Seq.map Id.item
                 world.Locations.Keys |> Seq.map Id.location
-                world.Quests.Keys |> Seq.map Id.quest ]
+                world.Quests.Keys |> Seq.map Id.quest
+                world.Factions.Keys |> Seq.map Id.faction ]
           |> Seq.countBy id do
           if count > 1 then
               $"id {shared} names {count} things"
@@ -173,7 +174,8 @@ let check (before: World) (world: World) : string list =
 
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then
-                  $"{Id.character shared} is in the order of battle {count} times" ]
+                  $"{Id.character shared} is in the order of battle {count} times"
+      yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
 /// time and with a foe, and on a round page nobody Down or Dead takes a turn: not anyone fallen at its start (a death save is not a turn;
