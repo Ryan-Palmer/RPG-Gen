@@ -195,10 +195,12 @@ soak, Poisoned 10 of 35 and Frightened 21 of 35; all runs, 140 of 449 and 848 of
 The replay cannot show how a story would have gone on, and it does not show that ending a condition frees a stuck
 scene. On the same first dice, 40% of the soak's checks made with either would have passed, against 16% as rolled.
 
-### Rule C is built, and waits for Ryan
+### Rule C is built, and Ryan said yes (22 Dec)
+
+Yes to both parts: outside a fight Frightened lasts at most 1 minute, and getting any condition again while it lasts never adds time.
 
 C passes marks 0, 1, 3 and 4 and **fails mark 2 by a little: 24.3% fewer checks, against 25%.** The mark stays. By the
-rule above, the choice is Ryan's; the branch is built so they can say yes or no, and does not merge before that.
+rule above, the choice was Ryan's.
 
 - **Outside a fight, a condition with an end keeps that end.** Once it is over, a new one is new. This covers every
   condition and everyone. In all runs since 11 Dec today's rule gave 1,217 later ends outside a fight; 1,093 were a
@@ -222,12 +224,8 @@ that was on in a fight is behind 49 of C's 661 soak pages, so the fight path is 
 **Not shown:** that stories move on. C also makes the Resolver's repeats matter more: in all runs, 1,056 new gives go to
 a hero who had it before, against 281 today. Conditions with no cause on the page are #281.
 
-### With #281 in as well
+### Conditions with no cause (#281)
 
-#281 (branch `claude/conditions-no-cause-281`, `docs/design/no-cause-conditions.md` section 8) asks what caused each Poisoned and Frightened the
-Resolver gives, and drops those with no cause. It decides whether a condition is given; this section decides how long it lasts.
-
-- The question comes first on the page, then `Clock.addCondition`. They share no code, and either can merge first.
-- Rule C lets conditions end, so the Resolver gives them again more often (1,056 against 281 above). #281 drops the ones with no cause.
-- A poison the story still tells after its end is given again, and stays.
-- The numbers above were taken with the false gives in. Mark 2 stays missed: #281 does not settle it, and no run yet has both.
+#281 tried a question that drops a Poisoned or Frightened with no cause on the page. It is parked (22 Dec): it lost too many real ones
+(`docs/design/no-cause-conditions.md` on branch `claude/conditions-no-cause-281`). So false conditions are still given, and this rule limits how
+long they last. Mark 2 stays missed.
