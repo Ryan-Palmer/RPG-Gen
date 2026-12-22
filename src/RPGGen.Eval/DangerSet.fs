@@ -74,7 +74,7 @@ let asked (set: Set) : Asked list =
           { Part = "clock"
             Id = item.Id
             Want = item.Foe
-            Ask = fun calls -> DangerStep.brings calls item.Name item.Steps item.Place item.PlaceText item.LastPage }
+            Ask = fun calls -> DangerStep.brings calls item.Name item.Steps item.Place }
       for item in set.Threats ->
           { Part = "threat"
             Id = item.Id

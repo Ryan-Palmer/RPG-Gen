@@ -44,13 +44,13 @@ let sure (calls: Calls) (input: string) (beat: string) (narration: string) (ques
                 return threatened
         }
 
-/// Whether a filled clock surely brings a foe on the party, at this place after a page with this summary.
-let brings (calls: Calls) (clock: string) (steps: string list) (place: string) (placeText: string) (lastPage: string) =
+/// Whether a filled clock surely brings a foe on the party, at this place.
+let brings (calls: Calls) (clock: string) (steps: string list) (place: string) =
     calls.Ask
         Dangers.threatened
         "clockcheck"
         NotebookPrompts.clockRule
-        (NotebookPrompts.clockQuestion clock steps place placeText lastPage)
+        (NotebookPrompts.clockQuestion clock steps place)
 
 /// A new foe made at the party's place: its id and the events.
 let private made (world: World) (number: int) (foe: Newcomer) =
@@ -77,9 +77,7 @@ let private made (world: World) (number: int) (foe: Newcomer) =
 /// touched yet: a page must show it first.
 let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page) (clock: ProgressClock) =
     task {
-        let place = world.Locations[world.PartyLocation]
-
-        let! comes = brings calls clock.Name clock.Steps place.Name place.Description page.Summary
+        let! comes = brings calls clock.Name clock.Steps world.Locations[world.PartyLocation].Name
         let blocks = Dangers.blocks world |> List.map _.Key
 
         if not comes || blocks.IsEmpty then

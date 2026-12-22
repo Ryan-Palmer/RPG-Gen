@@ -237,26 +237,23 @@ let answerQuestion (name: string) (input: string) (beat: string) (order: string 
         $"nothing that happened stops {name}"
         order
 
-/// Does a filled clock bring someone to fight, here? A hazard and a thing that happens elsewhere are both NO: their
-/// note stays as it was.
+/// Does a filled clock bring someone to fight, here? Only its last two steps are shown (spikes/dangers-286/
+/// clockwords.fsx, 93 tuning clocks): with the page's summary and every step, Gemma said yes to a rising tide.
 let clockRule =
-    "You help run a D&D storybook game. A plan or danger has run its whole course while the party did other things. Say whether it now brings a creature or people who come at the party themselves, where they are, and could be fought. A flood, a fire or a collapse is not someone to fight. Trouble for other people or other places does not come at the party."
+    "You help run a D&D storybook game. Say whether the last thing that happens brings a hostile creature or hostile people to the party."
 
-let clockQuestion
-    (name: string)
-    (steps: string list)
-    (place: string)
-    (placeText: string)
-    (lastPage: string)
-    (order: string list)
-    =
-    let told = steps |> List.mapi (fun index step -> $"{index + 1}. {step}") |> String.concat "\n"
+let clockQuestion (name: string) (steps: string list) (place: string) (order: string list) =
+    let first, last =
+        match List.rev steps with
+        | last :: before :: _ -> before, last
+        | [ last ] -> name, last
+        | [] -> name, name
 
-    $"{name}, all of it now happened:\n{told}\nThe party is at {place}: {placeText}\nThe last page: {lastPage}\n"
+    $"The party is at {place}.\nPart of: {name}\nFirst: {first}\nThen: {last}\n"
     + yesNo
-        "Does this bring a creature or people to attack the party there now?"
-        "a creature or people now come at the party themselves, where they are"
-        "it is a hazard with nobody to fight, or it happens to others, elsewhere, or only changes the mood"
+        "By then, has a creature or people that could be fought arrived, closed in or attacked where the party is?"
+        "a creature or people have arrived, closed in or attacked where the party is"
+        "it is water, fire, magic, a collapse or a sign, or it happens to others or in another place"
         order
 
 /// The plotter's request for who a filled clock brings (Schema.dangerFoe).
