@@ -20,7 +20,29 @@ type TurnEvent =
     | PictureReady of Store.Picture
     /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
     | ChronicleReady of Store.ChronicleLine
+    /// The DM asks the player first (#224): do they mean to ask `invites` to join the party? No page was written, and the
+    /// turn is still theirs.
+    | Questioned of question: string * invites: CharacterId
     | Failed of error: string
+
+/// What the player sent for a turn. `Answering`: the DM has asked about these words already (#224), so their page is
+/// written; nobody is asked twice. `Invites`: whom the player chose to ask to join the party; None when they carried on.
+type PlayerTurn =
+    { Input: string
+      Answering: bool
+      Invites: CharacterId option }
+
+module PlayerTurn =
+    /// Words sent for the first time.
+    let first (input: string) =
+        { Input = input
+          Answering = false
+          Invites = None }
+
+/// What a turn came to (#224): its page, or the DM's question, with nothing rolled and nothing to store.
+type Turned =
+    | Written of Page
+    | DmAsks of question: string * invites: CharacterId
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
 type CopiedObject = { Actor: CharacterId; Words: string }

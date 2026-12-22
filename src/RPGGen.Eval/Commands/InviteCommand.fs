@@ -49,7 +49,7 @@ let run (set: string) (repeats: int) (label: string) =
                         | Ok(actions, _) -> actions
                         | Error error -> failwith $"{item.Id}: {error}"
 
-                    let! outcome = JoinStep.ofWords engine world pages item.Input actions ct
+                    let! outcome = JoinStep.ofWords engine world pages (Shared.PlayerTurn.first item.Input) actions ct
                     let read = InviteSet.readOf item outcome.Asking
 
                     Jsonl.append

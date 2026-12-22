@@ -239,7 +239,10 @@ let private contextFor
             Some
                 { Denials.ofPage before mechanics.Played with
                     Answer = answer
-                    Outside = joining |> Option.filter (fun answer -> answer.Reply <> Recruit.Joins) |> Option.map _.Who }
+                    Outside =
+                        joining
+                        |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
+                        |> Option.map _.Who }
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome
@@ -605,6 +608,7 @@ let pageTimings
           "joinyes", count "joinyes"
           "joinno", count "joinno"
           "joinoutside", count "joinoutside"
+          "joinaside", count "joinaside"
           "rollasked", count "rollasked"
           "rollsettled", count "rollsettled"
           "restasked", count "restasked"

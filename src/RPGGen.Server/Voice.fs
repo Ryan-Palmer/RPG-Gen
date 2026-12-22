@@ -150,8 +150,9 @@ let private alone (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
     }
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes, within a deadline of
-/// its own. Error, and the recording as it was, however it fails.
-let private speak (voice: Voice) (reader: Reader) story page (recording: Recording) (text: string) clip =
+/// its own. `page`: None for a line of the story's, heard whatever page is on view. Error, and the recording as it was,
+/// however it fails.
+let private speak (voice: Voice) (reader: Reader) story (page: int option) (recording: Recording) (text: string) clip =
     alone voice.Lane (fun () ->
         task {
             try
@@ -201,12 +202,12 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
     task {
         match voiced with
         | Some(path, clip: Speech.Clip) when not (recording.Failed.Contains path) ->
-            match! speak voice reader story page recording text (Some clip) with
+            match! speak voice reader story (Some page) recording text (Some clip) with
             | Ok recording -> return Ok recording
             | Error error ->
                 reader.Log $"story {story}, page {page}: the narrator speaks for {path} ({error})"
 
-                match! speak voice reader story page recording text None with
+                match! speak voice reader story (Some page) recording text None with
                 | Error error -> return Error error
                 | Ok recording ->
                     try
@@ -218,7 +219,7 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
                         Ok
                             { recording with
                                 Failed = recording.Failed.Add path }
-        | _ -> return! speak voice reader story page recording text None
+        | _ -> return! speak voice reader story (Some page) recording text None
     }
 
 /// Write the page's audio whole (Store.writeWhole: a temporary file moved into place, the move tried again while a
@@ -381,6 +382,22 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                             reader.Log $"story {story}, page {page.Number}: no audio ({error})"
                     })
         }
+
+/// Say one line of the DM's (#224) in the narrator's voice, whatever page is on view. Live only, never saved; a
+/// failure is logged and costs only the sound.
+let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
+    match voice.Reader with
+    | None -> Task.FromResult()
+    | Some reader ->
+        alone voice.Reading (fun () ->
+            task {
+                match! speak voice reader story None fresh text None with
+                | Ok _ -> ()
+                | Error error -> reader.Log $"story {story}: the DM's question was not read aloud ({error})"
+
+                // The line is over: the browsers' player goes idle.
+                said voice.Relay {| kind = "silent"; story = story |}
+            })
 
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).
 let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }

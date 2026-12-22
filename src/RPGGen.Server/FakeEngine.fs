@@ -347,17 +347,24 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         cancel
             }
       Turn =
-        fun _ pages input emit cancel ->
+        fun _ pages sent emit cancel ->
             task {
+                let input = sent.Input
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
+                let players = PlayersView.world pages world
+                let offered = FakeCompanion.offers players input
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Commands.ofInput (PlayersView.world pages world) input with
-                | Some(Error reason) -> return Error reason
-                | command ->
+                match Commands.ofInput players input, offered with
+                | Some(Error reason), _ -> return Error reason
+                | None, Some who when not sent.Answering ->
+                    emit (Shared.Stage "interpreting")
+                    do! pause pauses.Interpret cancel
+                    return Ok(Shared.DmAsks(CompanionPrompts.offer players.Characters[who].Name, who))
+                | command, _ ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
                     match FakeFight.next world pages.Length input with
@@ -375,7 +382,15 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         // Wren joins or parts when the words say so (#224), after the page's own events; the command asks
                         // anyone here.
                         let page =
-                            match Commands.recruit (PlayersView.world pages world) input with
+                            let confirmed =
+                                sent.Invites
+                                |> Option.map (fun who ->
+                                    { Who = who
+                                      By = world.Party.Head
+                                      Skill = Persuasion }
+                                    : Recruit.Ask)
+
+                            match Commands.recruit players input |> Option.orElse confirmed with
                             | Some ask -> FakeCompanion.recruited (Evolve.fold world page.Events) ask page
                             | None -> page
 
@@ -416,7 +431,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         do! pause pauses.Resolve cancel
                         (resolving :> IDisposable).Dispose()
                         emit (Shared.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
-                        return! narrate page emit cancel
+                        let! written = narrate page emit cancel
+                        return written |> Result.map Shared.Written
             }
       Suggest =
         fun _ cancel ->

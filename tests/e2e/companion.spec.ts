@@ -98,3 +98,46 @@ test("the recruit command brings someone into the party", async ({ page, request
   await page.getByRole("button", { name: "Party" }).click();
   await expect(page.locator("#panel .member", { hasText: "Wren" })).toHaveCount(1);
 });
+
+test("typed words that ask someone to join: the DM asks first, and the reader asks or carries on", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await turn(page, "Wren arrives on the shingle", 1);
+  const asks = page.locator("#table-talk .dm-asks");
+  const members = page.locator("#panel .member");
+  const words = "Wren, will you join us?";
+
+  // No page is turned: the card asks, and the words stay in the quill.
+  await turn(page, words, 1);
+  await expect(asks.locator(".table-talk-question")).toHaveText(words);
+  await expect(asks.locator(".table-talk-answer")).toHaveText("Ask Wren to join the party?");
+  await expect(page.locator("#input")).toHaveValue(words);
+  await expect(asks.getByRole("button", { name: "Ask", exact: true })).toBeFocused();
+  if (takeScreens) await page.screenshot({ path: path.join(screens, "companion-offer.png") });
+
+  // A turn that fails leaves the question on the card.
+  await page.route("**/turns*", (route) => route.fulfill({ status: 500, body: "{}" }), { times: 1 });
+  await asks.getByRole("button", { name: "Carry on" }).click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+
+  // Carry on: the page is written, she has not joined, and the question goes.
+  await asks.getByRole("button", { name: "Carry on" }).click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(asks).toHaveCount(0);
+  await expect(page.locator("#input")).toHaveValue("");
+  await page.getByRole("button", { name: "Party" }).click();
+  await expect(members).toHaveCount(2);
+  await page.keyboard.press("Escape");
+
+  // The same words again are new words: asked about again, and this time meant.
+  await turn(page, words, 2);
+  await asks.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "3", { timeout: 20_000 });
+  await expect(asks).toHaveCount(0);
+  await page.getByRole("button", { name: "Party" }).click();
+  await expect(members).toHaveCount(3);
+});

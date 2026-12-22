@@ -110,7 +110,7 @@ let setName =
 
 /// What the page did with the line, about the item's person.
 type Read =
-    /// They were asked to join.
+    /// The page offers to ask them to join (the player confirms; `Pipeline.turn` always does).
     | Asked
     /// Nobody was asked, and the Resolver is told they have not joined.
     | Outside
@@ -119,7 +119,7 @@ type Read =
 
 let readOf (item: Item) (asking: JoinStep.Asking) =
     match asking with
-    | JoinStep.Asks(ask, _) when ask.Who = item.Who -> Asked
+    | JoinStep.Offers who when who = item.Who -> Asked
     | JoinStep.Outside who when who = item.Who -> Outside
     | _ -> Unread
 

@@ -282,6 +282,8 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
+  /** The DM asks whether the words ask this person to join the party (#224): no page was written. */
+  | { kind: "Questioned"; question: string; invites: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -471,6 +473,8 @@ function parseEvent(block: string): TurnEvent | undefined {
       return { kind: "PictureReady", picture: payload as unknown as Picture };
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
+    case "Questioned":
+      return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -520,9 +524,17 @@ async function streamPost(
   return response;
 }
 
-/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void, screen = false) =>
-  streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
+/** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
+export type Answer = { Invites?: string };
+
+/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+ *  stream carries the DM screen's events too. */
+export const takeTurn = (id: string, input: string, answer: Answer | undefined, onEvent: (event: TurnEvent) => void, screen = false) =>
+  streamPost(
+    `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
+    { Input: input, Answering: answer !== undefined, ...answer },
+    onEvent,
+  );
 
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 

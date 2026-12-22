@@ -12,6 +12,10 @@ open RPGGen.Engine.Shared
 type Asking =
     | Nobody
     | Asks of Recruit.Ask * action: PlannedAction
+    /// The words ask them, and the player is asked whether they mean it, before any dice.
+    | Offers of CharacterId
+    /// The player did not mean it: the page plays as written.
+    | Aside of CharacterId
     /// Somebody the words may bring into the party, who was not asked: the page says so.
     | Outside of CharacterId
 
@@ -85,68 +89,92 @@ let private invited (engine: Engine) (world: World) (input: string) (person: Cha
 
 /// Typed words: who is asked for what (#263), and whether that is to join the party. The question follows a social check
 /// aimed at a person, or a deed the reader found; the words may ask for it either way.
-let ofWords (engine: Engine) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
+let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn) (actions: PlannedAction list) ct =
     task {
+        let input = sent.Input
         let players = PlayersView.world pages world
-        let asker = AskPerson.asker engine
-        let! read = AskPerson.readWith asker world pages input actions ct
+        let swayed = Recruit.swayed players input actions
 
-        let meant =
-            match Recruit.swayed players input actions with
-            | Some(person, check) -> Some(person, Some check)
-            | None ->
-                read.Reading
-                |> Option.filter (fun reading -> reading.Want = Asked.Want.Deed)
-                |> Option.bind (fun reading -> players.Characters.TryFind(CharacterId reading.Person))
-                |> Option.filter (Recruit.mayBeMeant players)
-                |> Option.map (fun person -> person, None)
+        let confirmed =
+            sent.Invites
+            |> Option.bind players.Characters.TryFind
+            // As when it was offered: the choice comes from the browser.
+            |> Option.filter (fun person ->
+                Recruit.mayBeMeant players person && (Recruit.problems world world.Characters[person.Id]).IsEmpty)
+            |> Option.bind (fun person ->
+                let check = swayed |> Option.filter (fun (swayed, _) -> swayed.Id = person.Id) |> Option.map snd
 
-        let asPlayed odds (calls: Llm.CallRecord list) =
-            task {
-                let! asked = AskPerson.answerWith asker world pages input read ct
+                Recruit.typedAsk world person check actions |> Option.map (fun ask -> ask, check))
 
-                return
-                    { nothing (Asked.settle asked.Answer actions) with
-                        Asked = asked
-                        Invited = odds
-                        Calls = calls }
-            }
+        match confirmed with
+        | Some(ask, check) ->
+            let! action, calls = asks engine world pages ask ct
 
-        match meant with
-        | None -> return! asPlayed [] []
-        | Some(person, check) ->
-            let! odds, calls = invited engine players input person ct
-            // The person is not asked for the deed as well: a yes to it would read as a yes to joining.
-            let unasked = { read with Ask = None }
+            return
+                { nothing (Recruit.placed action check actions) with
+                    Asking = Asks(ask, action)
+                    Calls = calls }
+        | None ->
 
-            let outside (actions: PlannedAction list) =
-                { nothing actions with
-                    Asking = Outside person.Id
-                    Asked = unasked
-                    Invited = odds
-                    Calls = calls @ [ marker "joinoutside" ] }
+            let asker = AskPerson.asker engine
+            let! read = AskPerson.readWith asker world pages input actions ct
 
-            match Recruit.invited odds, Recruit.typedAsk world person check actions with
-            | Recruit.AsksNot, _ -> return! asPlayed odds calls
-            | Recruit.Doubt, _
-            | _, None -> return outside actions
-            // They cannot join now, or their no still holds: no roll can change that.
-            | Recruit.Asks, Some ask when not (Recruit.problems world world.Characters[person.Id]).IsEmpty ->
-                let talked =
-                    { Actor = ask.By
-                      Intent = Recruit.intent world ask
-                      Kind = NoRoll "it is not up to the dice" }
+            let meant =
+                match swayed with
+                | Some(person, check) -> Some(person, Some check)
+                | None ->
+                    read.Reading
+                    |> Option.filter (fun reading -> reading.Want = Asked.Want.Deed)
+                    |> Option.bind (fun reading -> players.Characters.TryFind(CharacterId reading.Person))
+                    |> Option.filter (Recruit.mayBeMeant players)
+                    |> Option.map (fun person -> person, None)
 
-                return outside (Recruit.placed talked check actions)
-            | Recruit.Asks, Some ask ->
-                let! action, tierCalls = asks engine world pages ask ct
+            let asPlayed odds (calls: Llm.CallRecord list) =
+                task {
+                    let! asked = AskPerson.answerWith asker world pages input read ct
 
-                return
-                    { nothing (Recruit.placed action check actions) with
-                        Asking = Asks(ask, action)
+                    return
+                        { nothing (Asked.settle asked.Answer actions) with
+                            Asked = asked
+                            Invited = odds
+                            Calls = calls }
+                }
+
+            match meant with
+            | None -> return! asPlayed [] []
+            | Some(person, _) when sent.Answering ->
+                let! played = asPlayed [] [ marker "joinaside" ]
+                return { played with Asking = Aside person.Id }
+            | Some(person, check) ->
+                let! odds, calls = invited engine players input person ct
+                // The person is not asked for the deed as well: a yes to it would read as a yes to joining.
+                let unasked = { read with Ask = None }
+
+                let outside (actions: PlannedAction list) =
+                    { nothing actions with
+                        Asking = Outside person.Id
                         Asked = unasked
                         Invited = odds
-                        Calls = calls @ tierCalls }
+                        Calls = calls @ [ marker "joinoutside" ] }
+
+                match Recruit.invited odds, Recruit.typedAsk world person check actions with
+                | Recruit.AsksNot, _ -> return! asPlayed odds calls
+                | Recruit.Doubt, _
+                | _, None -> return outside actions
+                // They cannot join now, or their no still holds: no roll can change that.
+                | Recruit.Asks, Some ask when not (Recruit.problems world world.Characters[person.Id]).IsEmpty ->
+                    let talked =
+                        { Actor = ask.By
+                          Intent = Recruit.intent world ask
+                          Kind = NoRoll "it is not up to the dice" }
+
+                    return outside (Recruit.placed talked check actions)
+                | Recruit.Asks, Some _ ->
+                    return
+                        { nothing actions with
+                            Asking = Offers person.Id
+                            Invited = odds
+                            Calls = calls }
     }
 
 /// The class a person with none takes up; a fighter when the model gives no answer, since the dice have said yes.
@@ -178,7 +206,10 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
 
     task {
         match asking with
-        | Nobody -> return mechanics, None, []
+        | Nobody
+        // The page is not written until the player has answered.
+        | Offers _ -> return mechanics, None, []
+        | Aside who -> return mechanics, answer who Recruit.NotMeant, []
         | Outside who -> return mechanics, answer who Recruit.NotAsked, []
         | Asks(ask, action) ->
             let person = mechanics.World.Characters[ask.Who]

@@ -104,6 +104,9 @@ let invited (party: string list) (name: string) (input: string) (order: string l
           QuestionPrompts.oneWord order ]
     )
 
+/// What the player is asked before a typed ask costs a roll.
+let offer (name: string) = $"Ask {name} to join the party?"
+
 /// What came of an ask, as a fact for the Resolver and the Narrator; empty when nobody was asked to join.
 let joinNote (world: World) (answer: Recruit.Answer option) =
     match answer with
@@ -118,5 +121,7 @@ let joinNote (world: World) (answer: Recruit.Answer option) =
             | Recruit.Refuses -> $"{name} was asked to join the party and refuses. {name} does not go with them."
             | Recruit.NotAsked ->
                 $"{name} has not joined the party and does not agree to join it on this page, whatever the player writes. {name} does not go with them."
+            | Recruit.NotMeant ->
+                $"The player is not asking {name} to join the party. {name} has not joined it and does not agree to join it on this page."
 
         $"\n\nWHETHER {name.ToUpperInvariant()} JOINS THE PARTY (a fact; the page follows it):\n{fact}"

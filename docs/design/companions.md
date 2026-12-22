@@ -467,9 +467,14 @@ closed and the wording is not touched again.
 - Wrongly asked (1): a claim, "Glad you said yes, Captain. Welcome aboard". It leads to a roll, not to a free member.
 - Claims the page was told nothing about: 2 of 8, both in passing ("Now that Holt is one of our company, ..."). Mark 10 reads their pages.
 
-**What a wrong reading costs the player:** there is no confirming step. The roll goes to the ask, so what they really wanted is not
-answered. If it is won, someone joins unwanted, and only the story can part them; if it is lost, a no is held that they
-never asked for. The way back is to tear out the page.
+**What a wrong reading costs the player:** one click. Before any dice, and before the person is asked anything, typed words
+read as an ask stop the turn with "Ask Old Tam to join the party?" on the DM's card beside the book, with Ask and Carry on
+(Ryan, 22 Dec: "Yes, check first"). No page is written and the server keeps nothing; the words stay in the quill, and the
+click sends them again with the answer. Ask goes on to the tier and the roll. Carry on plays the line as written: nobody is
+asked to join, nothing is rolled for it, no no is held, and the page is told that the player is not asking. The line is not
+asked about again. The button and `/recruit` say what they mean, so they are never asked about. The question names the
+person, so it also catches the wrong one. Marks 9 and 9b stay as measured: they count offers. The evals' `Pipeline.turn` always clicks Ask.
+The shape (`Pipeline.turnOrAsk`, the `Questioned` event, the card) is #297's.
 
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.

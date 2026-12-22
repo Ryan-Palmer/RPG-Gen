@@ -279,7 +279,7 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   state.live = undefined;
   state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
   byId("story-title").textContent = view.Header.Title;
-  quill.setStory(view.Header.Id);
+  quill.setStory(view.Header.Id, view.Pages.length);
   byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
   document.title = `${view.Header.Title} — RPGGen`;
   book.show(spreadAt(state.index));
@@ -320,7 +320,7 @@ async function refresh(id: string): Promise<boolean> {
   state.live?.dispose();
   state.live = undefined;
   state.index = Math.min(state.index, latest());
-  quill.setStory(id);
+  quill.setStory(id, view.Pages.length);
   book.show(spreadAt(state.index));
   byId("book").querySelector(".dice-row")?.classList.add("arrived");
   byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
@@ -492,7 +492,8 @@ function onScreen(storyId: string, number: number, event: api.ScreenEvent): void
   if (state.panel === "screen") renderPanel();
 }
 
-async function play(typed: string): Promise<void> {
+/** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
+async function play(typed: string, answer?: api.Answer): Promise<void> {
   const view = state.view;
   if (!view || state.writing) return;
   asked++; // a story asked for before this turn began is not opened over it
@@ -504,6 +505,7 @@ async function play(typed: string): Promise<void> {
   state.writing = true;
   state.index = latest();
   const storyId = view.Header.Id;
+  let question: { question: string; invites: string } | undefined;
   // The server holds this turn until the last page's picture is drawn.
   const waiting = state.engraving?.storyId === storyId;
   if (waiting) live.setStage("waiting");
@@ -516,16 +518,17 @@ async function play(typed: string): Promise<void> {
   const watched = state.panel === "screen";
   try {
     await book.turn("forward", spreadAt(state.index));
-    await api.takeTurn(storyId, typed, (event) => {
+    await api.takeTurn(storyId, typed, answer, (event) => {
       if (event.kind === "Screen") onScreen(storyId, page.Number, event.screen);
       else if (shown) shown = shown.then(() => onPicture(storyId, page.Number, event));
       else if (event.kind === "PageReady") shown = turnShown(storyId);
+      else if (event.kind === "Questioned") question = event;
       else {
         if (event.kind === "Failed") failed = true;
         feed(live, event);
       }
     }, watched);
-    if (!shown && !failed) {
+    if (!shown && !failed && question === undefined) {
       // The stream closed with neither the page nor a failure. The page counts only if it was stored after all
       // (else the reader would send it twice); otherwise say so, and keep the words to send again.
       const stored = await api.getStory(storyId).then(
@@ -555,7 +558,18 @@ async function play(typed: string): Promise<void> {
       // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
       try {
         if (failed) await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
-        await refresh(storyId).catch((error: Error) => say(error.message, true));
+        const ask = question;
+        await refresh(storyId).then(
+          () => {
+            if (ask === undefined) return;
+            quill.dmAsks(typed, ask.question, [
+              { label: "Ask", choose: () => void play(typed, { Invites: ask.invites }) },
+              { label: "Carry on", choose: () => void play(typed, {}) },
+            ]);
+            say("");
+          },
+          (error: Error) => say(error.message, true),
+        );
       } finally {
         state.writing = false;
         updateControls();

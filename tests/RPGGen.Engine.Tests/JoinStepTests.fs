@@ -60,10 +60,25 @@ type private Played =
         After: World
         Resolver: string list
         Asked: string list
+        /// The question to the player, and what the model had been asked by then; None when there was none.
+        Offered: (string * string list) option
     }
 
+/// What the player answers when asked whether they mean to ask him to join.
+type private Click =
+    | Ask
+    | CarryOn
+
 /// `input` played as a turn after `story`. `kind`: the one action the Interpreter reads in typed words.
-let private playAfter (story: Page list) (input: string) (kind: ActionKind) (deed: Asked.Want) answers (ops: Op list) =
+let private playAnswering
+    (click: Click)
+    (story: Page list)
+    (input: string)
+    (kind: ActionKind)
+    (deed: Asked.Want)
+    answers
+    (ops: Op list)
+    =
     task {
         let odds = new Answers(answers)
         let engine = Shared.create (new HttpClient(odds)) Llm.defaults
@@ -94,14 +109,18 @@ let private playAfter (story: Page list) (input: string) (kind: ActionKind) (dee
         let engine =
             { engine with
                 Notebook = false
-                Interpreter = agent "interpreter" (new Scripted([ fun () -> Json.serialize { Actions = [ act ] } ]))
+                Interpreter =
+                    agent
+                        "interpreter"
+                        (new Scripted([ for _ in 1..2 -> fun () -> Json.serialize { Actions = [ act ] } ]))
                 Targeter =
                     agent
                         "targets"
                         (new Scripted(
-                            [ fun () -> Json.serialize ({ Target = ObstacleId "old-tam" }: Shared.TargetReply) ]
+                            [ for _ in 1..2 ->
+                                  fun () -> Json.serialize ({ Target = ObstacleId "old-tam" }: Shared.TargetReply) ]
                         ))
-                Asked = agent "asked" (new Scripted([ fun () -> Json.serialize reading ]))
+                Asked = agent "asked" (new Scripted([ for _ in 1..2 -> fun () -> Json.serialize reading ]))
                 Resolver =
                     agent
                         "resolver"
@@ -120,17 +139,40 @@ let private playAfter (story: Page list) (input: string) (kind: ActionKind) (dee
                             member _.Dispose() = () }
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
-        let! page = Pipeline.turn engine PipelineTests.header story input ignore CancellationToken.None
-        let page = Expect.wantOk page "played"
+        let send sent = Pipeline.turnOrAsk engine PipelineTests.header story sent ignore CancellationToken.None
+
+        let! first = send (Shared.PlayerTurn.first input)
+        let asking = odds.Asked
+
+        let! turned =
+            match first with
+            | Ok(Shared.DmAsks(_, who)) ->
+                send
+                    { Input = input
+                      Answering = true
+                      Invites = if click = Ask then Some who else None }
+            | written -> Task.FromResult written
+
+        let page =
+            match turned with
+            | Ok(Shared.Written page) -> page
+            | other -> failtest $"no page: {other}"
 
         return
             { Page = page
               After = Evolve.ofPages (story @ [ page ])
               Resolver = resolver.Requests
+              Offered =
+                match first with
+                | Ok(Shared.DmAsks(question, _)) -> Some(question, asking)
+                | _ -> None
               Asked = odds.Asked }
     }
 
-let private play input kind deed answers ops = playAfter pages input kind deed answers ops
+let private playAfter story input kind deed answers ops : Task<Played> =
+    playAnswering Ask story input kind deed answers ops
+
+let private play input kind deed answers ops : Task<Played> = playAfter pages input kind deed answers ops
 
 let private talk = NoRoll "talk"
 
@@ -161,6 +203,7 @@ let tests =
               Expect.equal played.After.Characters[tam].Class (Some "ranger") "the class picked"
               Expect.stringContains played.Resolver.Head "Old Tam agrees to join the party" "told"
               Expect.equal (count "joinyes" played) 1.0 "counted"
+              Expect.isNone played.Offered "the command is not asked about"
               Expect.equal (count "companionasked" played) 0.0 "nobody asks whether he parts"
               Expect.equal (count "personasked" played) 0.0 "nor for a deed"
               Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
@@ -220,6 +263,7 @@ let tests =
                   play "Mira urges Tam to come along for good." sway Asked.Want.Nothing ((invited, "YES") :: eager) []
 
               Expect.isTrue (isIn played) "one of them"
+              Expect.equal (played.Offered |> Option.map fst) (Some "Ask Old Tam to join the party?") "asked first"
               Expect.isFalse (played.Page.Rolls |> List.exists _.IsChecked) "no roll for an eager friend"
           }
 
@@ -235,10 +279,52 @@ let tests =
                   Expect.isFalse (played.After.Refusals.ContainsKey tam) $"{answer}: he said no to nobody"
           }
 
+          testTask
+              "the player is asked before Tam is: carrying on asks him nothing, rolls nothing for it, and nobody joins" {
+              for kind, want in [ talk, Asked.Want.Deed; sway, Asked.Want.Nothing ] do
+                  let! (played: Played) =
+                      playAnswering CarryOn pages "Come on, Tam, join us." kind want ((invited, "YES") :: eager) []
+
+                  let asking = played.Offered |> Option.map snd |> Option.defaultValue []
+                  Expect.isTrue played.Offered.IsSome "the player is asked"
+                  Expect.isFalse (asking |> List.exists (fun (body: string) -> body.Contains willing)) "before he is"
+
+                  Expect.isFalse
+                      (played.Asked |> List.exists (fun (body: string) -> body.Contains willing))
+                      "and he never is"
+
+                  Expect.isFalse (isIn played) "nobody joins"
+                  Expect.equal (played.Page.Actions |> List.map _.Kind) [ kind ] "the line as written"
+                  Expect.isFalse (played.After.Refusals.ContainsKey tam) "no refusal is held"
+                  Expect.stringContains played.Resolver.Head "not asking Old Tam to join the party" "told"
+                  Expect.equal (count "joinaside" played) 1.0 "counted"
+          }
+
+          testTask "a choice that cannot be asked is no way round the rules" {
+              let refused = pagesWith [ JoinRefused(tam, { Attitude = Friendly; ActsEnded = 0 }) ]
+              let engine = Shared.create (new HttpClient(new Answers([]))) Llm.defaults
+
+              let sent: Shared.PlayerTurn =
+                  { Input = "Come on, Tam, join us."
+                    Answering = true
+                    Invites = Some tam }
+
+              let action =
+                  { Actor = (Evolve.ofPages refused).Party.Head
+                    Intent = "talk"
+                    Kind = sway }
+
+              let! (outcome: JoinStep.Outcome) =
+                  JoinStep.ofWords engine (Evolve.ofPages refused) refused sent [ action ] CancellationToken.None
+
+              Expect.isFalse outcome.Asking.IsAsks "his no still holds"
+          }
+
           testTask "words that ask for something else play as before: he is asked for the deed" {
               let! (played: Played) = play "Tam, hold the lamp." talk Asked.Want.Deed [ invited, "NO" ] []
               Expect.equal (count "personasked" played) 1.0 "the deed"
               Expect.equal (count "joinasked" played) 0.0 "nobody asked to join"
+              Expect.isNone played.Offered "nor the player"
               Expect.isFalse (played.Resolver.Head.Contains "JOINS THE PARTY") "no note"
           }
 

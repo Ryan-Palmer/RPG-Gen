@@ -38,8 +38,14 @@ type Backend =
         Tales: Tale list
         /// Write the opening page (page 0) of a new story, given the story's header.
         Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
-        /// Write the next page from the player's input, given the story so far.
-        Turn: StoryHeader -> Page list -> string -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Write the next page from what the player sent, given the story so far, or ask them first (#224).
+        Turn:
+            StoryHeader
+                -> Page list
+                -> Shared.PlayerTurn
+                -> Emit
+                -> CancellationToken
+                -> Task<Result<Shared.Turned, string>>
         /// Three moves for a hesitating reader (#43), from the suggester's prompt (Suggest.prompt: the players' view
         /// only). Never stored.
         Suggest: string -> CancellationToken -> Task<Result<Schema.Suggestions, string>>
@@ -84,7 +90,7 @@ let live () =
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
                 | Some(_, spec) -> Pipeline.opening engine spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'"))
-      Turn = ChapterTitles.turn titler (Pipeline.turn engine)
+      Turn = ChapterTitles.turn titler (Pipeline.turnOrAsk engine)
       Suggest = TableCalls.suggest engine
       Ask = TableCalls.ask engine
       RollWorld = TableCalls.rollWorld engine

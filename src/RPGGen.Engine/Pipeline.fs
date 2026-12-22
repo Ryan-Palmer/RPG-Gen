@@ -465,16 +465,21 @@ let private timingsStage
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
 
-/// Take a turn on a story. Returns the finished page (not yet stored).
-let turn
+/// Why a turn writes no page: the DM asks the player first (#224), or it failed.
+type private Unwritten =
+    | Asks of question: string * invites: CharacterId
+    | Broke of error: string
+
+let private writeTurn
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
-    (input: string)
+    (sent: PlayerTurn)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
-    =
+    : Tasks.Task<Result<Page, Unwritten>> =
     taskResult {
+        let input = sent.Input
         let total = Stopwatch.StartNew()
         let number = pages.Length
         use span = Telemetry.span "turn"
@@ -489,7 +494,7 @@ let turn
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said, interpreted =
-            interpretStage engine header before players view input span emit ct
+            interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
 
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
@@ -503,7 +508,13 @@ let turn
             | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
             | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
-            | None -> JoinStep.ofWords engine before pages input actions ct
+            | None -> JoinStep.ofWords engine before pages sent actions ct
+
+        // Nothing is rolled yet, so the page written once the player has answered has the same dice.
+        do!
+            match joining.Asking with
+            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), who))
+            | _ -> Ok()
 
         let actions, asked = joining.Actions, joining.Asked
         emit (Interpreted actions)
@@ -542,6 +553,7 @@ let turn
                 rng
                 emit
                 ct
+            |> TaskResult.mapError Broke
 
         // Who joins the party or leaves it on this page (#224); never during a fight.
         let! resolverStep =
@@ -583,6 +595,7 @@ let turn
                  + CompanionPrompts.joinNote after joinAnswer)
                 emit
                 ct
+            |> TaskResult.mapError Broke
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -634,4 +647,43 @@ let turn
 
         emit (PageReady page)
         return page
+    }
+
+/// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
+/// (#224: whether they mean to ask someone into the party).
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        match! writeTurn engine header pages sent emit ct with
+        | Ok page -> return Ok(Written page)
+        | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
+        | Error(Broke error) -> return Error error
+    }
+
+/// A turn by a player who means what they type (the evals and tests): always a page, or an error.
+let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =
+    task {
+        let send sent = turnOrAsk engine header pages sent emit ct
+
+        let! first = send (PlayerTurn.first input)
+
+        let! turned =
+            match first with
+            | Ok(DmAsks(_, invites)) ->
+                send
+                    { Input = input
+                      Answering = true
+                      Invites = Some invites }
+            | written -> Threading.Tasks.Task.FromResult written
+
+        match turned with
+        | Ok(Written page) -> return Ok page
+        | Ok(DmAsks(question, _)) -> return Error $"the DM asked again: {question}"
+        | Error error -> return Error error
     }

@@ -30,6 +30,10 @@ let private arrives (world: World) =
             world.PartyLocation
             wren
 
+/// Words that ask Wren to join are asked about first, as in the real pipeline.
+let offers (players: World) (input: string) =
+    if says "will you join us" input && players.Characters.ContainsKey wren then Some wren else None
+
 /// The events the player's words ask for: none for any other turn, or when Core refuses them.
 let events (world: World) (input: string) : Event list =
     let change (before: World) (rule: World -> Character -> Lookup.Checked<Event list>) =

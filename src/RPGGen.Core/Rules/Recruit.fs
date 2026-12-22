@@ -58,6 +58,8 @@ type Reply =
     | Refuses
     /// Nobody asked them, or not plainly: they have not joined, and the page may not say so.
     | NotAsked
+    /// The player was asked whether they meant it, and did not: the page plays as written, and nobody joins.
+    | NotMeant
 
 type Answer = { Who: CharacterId; Reply: Reply }
 
