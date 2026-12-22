@@ -33,6 +33,8 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
+`resolver-conditions.json` and `resolver-conditions-blind.json` (30 items each, both seen) are #281's frozen sets. This build cannot score them: their
+label kinds are on the parked branch (`docs/design/no-cause-conditions.md`).
 
 `evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
 written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run

@@ -773,6 +773,8 @@ let main args =
 
     let app = builder.Build()
     app.UseWebSockets() |> ignore
+    // Ahead of everything that can change a story (#305).
+    CrossSite.guard app |> ignore
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
     app.UseDefaultFiles(DefaultFilesOptions(FileProvider = files)) |> ignore

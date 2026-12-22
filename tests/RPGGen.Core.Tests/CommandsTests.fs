@@ -99,16 +99,49 @@ let fightTests =
 
           test "/flee and /yield are whole-party orders that stand alone" {
               match line "/flee ledge cave" with
-              | Ok [ action ] -> Expect.isTrue action.Kind.IsFlee "flee"
+              | Ok [ first; second ] ->
+                  Expect.equal (first.Actor, second.Actor) (mira, bram) "everyone who can act (#304)"
+                  Expect.isTrue (first.Kind.IsFlee && second.Kind = first.Kind) "the same way out"
+                  Expect.equal (Commands.said [ first; second ]) (Commands.said [ first ]) "said once"
               | other -> failtestf "%A" other
 
               match line "/yield please, mercy" with
-              | Ok [ action ] -> Expect.equal action.Kind (Yield "please, mercy") "yield"
+              | Ok [ first; second ] ->
+                  Expect.equal (first.Actor, second.Actor) (mira, bram) "both"
+                  Expect.equal (first.Kind, second.Kind) (Yield "please, mercy", Yield "please, mercy") "yield"
               | other -> failtestf "%A" other
 
               match line "/yield" with
-              | Ok [ action ] -> Expect.equal action.Kind (Yield "we yield") "default words"
+              | Ok(action :: _) -> Expect.equal action.Kind (Yield "we yield") "default words"
               | other -> failtestf "%A" other
+
+              let down =
+                  { fight with
+                      Characters =
+                          fight.Characters.Add(
+                              bram,
+                              { fight.Characters[bram] with
+                                  Life = Down }
+                          ) }
+
+              Expect.equal
+                  (Commands.ofInput down "/yield" |> Option.map (Result.map (List.map _.Actor)))
+                  (Some(Ok [ mira ]))
+                  "a downed member gives no order"
+
+              // Bram has joined the party since the fight began, so has no turn in it.
+              let late =
+                  { fight with
+                      Combat =
+                          fight.Combat
+                          |> Option.map (fun combat ->
+                              { combat with
+                                  Order = combat.Order |> List.filter (fun combatant -> combatant.Id <> bram) }) }
+
+              Expect.equal
+                  (Commands.ofInput late "/yield" |> Option.map (Result.map (List.map _.Actor)))
+                  (Some(Ok [ mira ]))
+                  "nor does a member outside the fight"
 
               Expect.equal
                   (line "/yield; bram: /dodge")
@@ -122,7 +155,7 @@ let fightTests =
               let exit = (Commands.exits fight).Head
 
               match line $"/flee {exit.Label}" with
-              | Ok [ action ] -> Expect.equal action.Kind (Flee exit.To) "toward the exit"
+              | Ok(action :: _) -> Expect.equal action.Kind (Flee exit.To) "toward the exit"
               | other -> failtestf "%A" other
 
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
