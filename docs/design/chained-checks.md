@@ -72,8 +72,8 @@ Advantage.
 
 ## 4. Who decides what
 
-- **The Interpreter** writes each step as its own action. One new prompt sentence asks for that. Its schema does not
-  change: an extra field there shifted its roll choices (DECISIONS, 8 Dec).
+- **The Interpreter** writes each step as its own action, and mostly does so already. Its prompt does not change (a
+  sentence asking for it was tried and dropped, section 9). Its schema does not change either: an extra field there shifted its roll choices (DECISIONS, 8 Dec).
 - **The link question** (agent `linkcheck`, first-word odds in two option orders, as the rulings of #181) picks from the
   offered links. It sees the player's words and the two intents. A link counts only at 0.7 or more in both orders.
   Otherwise there is no link and the turn plays as today. No question on a turn with fewer than two rolls.
@@ -165,3 +165,8 @@ back as one step are 3 of 51 in each run, and the sentence did not split them.
 **The one wording change** (allowed by section 8). It was made after reading these misses, so `chains` is now a seen set and
 `chains-blind` is the real check. `REQUIRES` now reads "it acts on something the first step finds, frees, throws or reaches,
 so if the first step fails there is nothing to try".
+**The prompt sentence is dropped, against the rule set in advance** (22 Dec, coordinator: "Yes, drop the Interpreter
+sentence"). Section 8 kept it when `Unsplit` was over 10%, and it was 16%. Why depart: `Unsplit` turned out to count split
+plans with a step that needs no roll; plans that came back as one step were 3 of 51 with and without the sentence; and 4
+more lines right of 51 is within noise. Dropping it leaves the Interpreter's prompt as head has it, so this claims nothing
+for the feature. Mark 1 stays failed for this round.
