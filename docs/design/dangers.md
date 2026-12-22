@@ -197,3 +197,11 @@ New `20261222-154046-286-b-new` (`3e42b278`) beside head `...-286-b-head` (v2 `6
 - **Note echoes.** None of the three pages came after a warning. Head has them too, so the mark of 0 was one today's build does not meet. It stays recorded as failed.
 - **Deaths: 3 in new, 0 in head.** None in a fight that code started. foe-11 and foe-33: the party attacked and lost a hero, and it began that fight in head too. foe-36: the Resolver
   shot a hero on the answer page, though the note says no blow lands, and nobody helped her. Head's Resolver also hurt both heroes on that same page.
+
+**The top-up, fixed before it runs (coordinator, 22 Dec).** Seeds 2 and 3 of the same 40 cases, with the same frozen build (`3e42b278`), new arm only.
+
+- Marks 3 and 4 are judged once, on seeds 1 to 3 pooled. No further seeds, whatever they say. With fewer than 10 strikes, or fewer than 10 honest answers, that mark is reported as not
+  judged and the coordinator decides from the reading. The readers are fresh, with seed 1's questions. Only answers the reader counted are pooled, not the borderline ones.
+- Seed 1's note echoes stay recorded as failed and do not block.
+- **Hurt on the answer page.** Counted in all three seeds and in head's one: every page outside a fight's rounds, after the saved page, on which a hero takes damage (`look.fsx`), then read:
+  was it the foe that did it? Two or more such plays of the 120 is more than a one-off. Then a fix is proposed with its own mark; the frozen build does not change.
