@@ -246,3 +246,16 @@ and pay already made is deleted.
   told to show a promise. That is **#294**. Until it is mended, the plain shape does little for these two lines in play. The promise is the fault to mend, not this rule: with
   coin and a promise in one answer, code cannot tell which one is the price.
 - **The live result of section 13 describes the wider rule**, not this one. This one has not been played.
+
+## 15. Marks for the plain shape's replay (22 Dec, committed before the run; it waits for the GPU)
+
+The same 30 tries (5 runs of the two sale lines, 3 repeats each, eval mode) on the merged v2 with this rule and #294's fix. Runs `274-sale-plain-1` to `-5`; scored by
+`live.fsx` as before, on the kept pages.
+
+1. **Fenn charged: at most 6 of 30** (head: 14). The rule leaves about 4 of head's 14 as written, so about 4 are expected. 6 is also the most that differs
+   clearly from 14 (one-sided Fisher p about 0.03).
+2. **Fenn better off: at least 24 of 30** (head: 16; the wider rule: 26).
+3. **Reported, not marked:** tries with a `PromiseReward` in the first or kept answer (`274-sale-live`: 26; that mark is #294's), pages asked and turned, and for each miss, whether
+   the question was asked and what stood beside the sale.
+
+One run, no added tries. If mark 1 or 2 fails, it is reported as failed, with the reason for each miss; the rule is not widened on these two lines.
