@@ -357,7 +357,7 @@ let tests =
 
                               Expect.equal
                                   (List.ofSeq order)
-                                  [ "design: A man, stooped, grey robe"
+                                  [ "design: stooped, grey robe"
                                     "say first: The Keeper looks up."
                                     "tried"
                                     "say: \"The bell is gone.\""
