@@ -431,3 +431,65 @@ Reported, not marked: the looks are much alike. Of the gate's 50, 38 have wool, 
 whether or not the page gives it.
 
 Not merged, and nothing was tuned on this result. This was the last round, so the choice is Ryan's. The gate is now seen.
+
+## 9. After the second version: two offline checks for Ryan's choice (22 Dec, no model run)
+
+### How often is a named "person" not one?
+
+Every person the arc made and a page named, in 35 saved runs (20 have any, 147 people). A fresh agent read the name, the
+DM's secret role and the page words. It reported only counts for the 49 people still unread, so they stay unread.
+
+| What it is, by its role | Of 147 | In the unread 49 |
+|---|---|---|
+| One person | 135 | 47 |
+| Several people under one name | 8 | 1 |
+| A creature (two animated armours; the third is unread) | 3 | 1 |
+| No being at all (the Grey Fog) | 1 | 0 |
+
+So 4 of 147 (3%) are not people; the gate drew 2 of the 4. For 6 of the 147, 3 of them people, the page only hints: a cry,
+a sound, a shape.
+
+**Does Core know it? No.**
+- The kind: the arc writer answers Person, Place or Thing, with no case for a creature, and it answered Person for all four.
+- The bestiary: `ArcStep.creation` gives no stat block, so all 147 are the default commoner.
+- Only the role's free text says it ("a hollow suit of plate armor", "a creeping, unnatural mist"). Core has it (the
+  person's `Concept`); the look writer is never told it.
+
+**Rules in code, tried on the saved data:**
+
+| Rule | Catches | Wrongly stops | |
+|---|---|---|---|
+| A word list over the name and role (animated, undead, mist, ...) | 4 of 4 | 1 of 143 | The words were picked from three of the four, so this flatters it. A list to keep for ever |
+| Refuse a look that shares 4 or more words with a party member's look | the 4 bad looks | 0 of the gate's other 46 (at most 3 shared) | The limit was picked after seeing them. It stops a copied look, not a fog written as an ordinary man |
+| A fourth answer in the arc's cast, Creature, beside Person, Place and Thing | not tried | not tried | The writer who knows the role answers a closed choice, and code then follows it. It changes the arc request, so both cassettes need recording again |
+
+With any of them the name keeps its plain look, but that look is "an ordinary-looking person in everyday clothes"
+(`PlayersView.publicLook`), which is also wrong for a fog. It should be the name alone, as for a place.
+
+**The 49 unread people cannot test this**: only one of them is not a person. They can show that people did not get worse.
+The rule itself needs other cases, such as made-up asks or new stories with haunted things.
+
+### Why the looks are alike
+
+Partly the request, partly the model's own habit, partly the set. The request has no example looks, but it prints the closed
+lists. Counts are looks that have the word; "not on the page" means the request's page words do not.
+
+| | Head, 50 | First version, 48 | Second version, 50 | Second, not on the page |
+|---|---|---|---|---|
+| sturdy (or stocky, burly, broad) | 1 | 26 | 30 | 28 |
+| weathered (or lined) | 5 | 6 | 30 | 27 |
+| wool | 0 | 9 | 38 | 38 |
+| short (hair, or a beard) | 0 | 21 | 39 | 37 |
+
+(The first version's looks are of other people, so its column is a guide, not a pair.)
+
+- **Weathered skin: most likely our list.** It rose from 6 to 30 when `Mark` became a closed list with `WeatheredSkin` in it.
+  The request says NoMark unless the story gives the mark; the writer mostly did not keep to that.
+- **Sturdy: most likely our list too.** `Build` has it, and the build must be answered even where the page says nothing.
+- **Wool and short hair: the model's own.** Neither word is in the instructions. "Choose something ordinary that fits the
+  world" gets the same ordinary answer each time, and more often once hair and clothes were always required.
+- **The set.** 21 of the 25 are in the one cold, wet shore world, many of them fishermen and ferrymen. Wool is in 38 of the
+  42 looks there and in none of the 8 from the other two worlds.
+
+None of this was tested by changing one thing at a time. Ways to vary them, not tried: Core drops a mark or a build the page
+does not give, or Core draws the build, age and hair colour by dice where the page is silent, so the writer fills in less.
