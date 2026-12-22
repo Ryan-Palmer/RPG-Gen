@@ -106,6 +106,13 @@ ask; never something said or written by someone who is not there. The clue stays
 
 - The loss of variety is in the arc's routes: 32 of 48 beats varied before, 22 of 48 after.
 - The new wording all but stops "anywhere": 14 clues before, 1 after. A clue at one spot is on offer only there.
+- In code: beats whose three routes all share one spot went from 11 to 27 of 48, and `anywhere` routes from 11 to 0 of
+  144, though the prompt still asks for different places. Beats with a route the party could reach at the start
+  (anywhere, the start place or someone there) fell from 36 to 30 of 48, so long runs would likely be worse. The reader's
+  "same" does not follow the one-spot count closely (it judges what the party would do).
+- The change would reach about 17 of the 78 missed pages at best: those on told clues that lie `anywhere` (drummer,
+  newspaper, traveller, dockworker). The other 21 told pages are clues sited with a teller, which the new wording still
+  allows (15 new clues say someone mentions, grumbles or whispers, against 19 before).
 - Freshly drafted clues are findable 89% of the time even before the change. The told clues are a much larger share of
   what stays **on offer** (7 of 20), because they are the ones that are not found.
 - Plan drafts were not put through `Notebook.merge`, so mark 5 covers the routes only.
