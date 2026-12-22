@@ -1,6 +1,6 @@
 # Conditions with nothing on the page behind them (#281)
 
-Status: investigation, 22 Dec. Offline only; nothing is built.
+Status: **parked, 22 Dec.** Built on branch `claude/conditions-no-cause-281` and not merged: the cause question missed its marks on saved play twice (section 7).
 
 ## 1. How the pages are read (fixed before the sample was drawn)
 
@@ -407,6 +407,31 @@ section 7's rate (26 of 443). A miss still parks #281.
 
 **Then one new dev seed (seed 1)**, with part 3's marks above, and one more: at most one in six of its failed-check pages has no op at all (head 6 of 144). It is
 wide because about 48 such pages is a small sample.
+
+### Party members only: missed, #281 is parked (22 Dec)
+
+The two cause readers agreed on 181 of 189. Labels and C's odds are in `spikes/no-cause-281/party/`; the labels were committed before C was asked.
+
+| | Mark | Result |
+|---|---|---|
+| a. Real ones | at least 85% kept (29 of 34), at most 6 lost | **26 of 34 (76%), 8 lost: missed** |
+| b. False ones | at least two thirds dropped | 129 of 141 (91%): met |
+| c. Fewer | at most 66 failed-check pages (132 as saved) | 36: met |
+| d. Free failures | at most 10 | 10: met, but the reader found only 11 such pages in all 41, so it could hardly miss |
+| Reported | failed-check pages with no op (48 as saved) | 80 of 724 |
+
+The main Resolver set needed no run (no label can move). The new dev seed was not played.
+
+- **It is not one unlucky label.** 21 of the 34 real ones are two scripted lines, Hilde drinking from the pool (12) and Fenn talking his way out (9), and C kept
+  all 21. Of the other 13 it kept 5. The 34 come from only 10 different situations.
+- **Poisoned works, Frightened does not.** Poisoned: 14 of 15 real ones kept, 13 of 13 false ones dropped. Frightened: 12 of 19 kept, 116 of 128 dropped.
+- **Why:** all 7 lost Frightened were answered "alarm", mostly with 0.8 to 0.99. The pages show a hero frozen and wide-eyed at a noise in the dark, or whose
+  "nerves fail them". Some are fair to argue about, but both readers called them fear on their own. "Alarm" takes in the start of real fear, and that word was
+  what dropped the false ones.
+- **Why the blind set did not show it:** its real ones were written to be clear. Fear on real pages is weaker.
+
+**If this is taken up again:** do not tune the word "alarm" on these pages; they have now been read. Asking about Poisoned alone looks good here, but was picked after the
+result and would touch only 13 of the 141 false ones.
 
 ## 8. With #277 in as well
 
