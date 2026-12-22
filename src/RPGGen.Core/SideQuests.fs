@@ -11,6 +11,7 @@ module SideDraft =
             Goal: string
             /// The id of the party's place or of a person there (SideQuests.holders).
             Holder: string
+            Pay: JobPay
         }
 
     type Hooks = { Hooks: Hook list }
@@ -53,7 +54,7 @@ module SideQuests =
 
     let personHooks = 1
 
-    /// Hooks on offer in one page's note, so at most this many questions after it.
+    /// Hooks on offer in one page's note.
     let maxOffered = placeHooks + personHooks
 
     /// Pages on which the draft of a job taken is asked for; then it stays an ordinary quest.
@@ -98,7 +99,7 @@ module SideQuests =
                     && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
                 | None -> false)
 
-    /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
+    /// The hooks in the note of the next page (`world`: before it), and so the ones it can take: held by the
     /// party's place or someone with them. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
     /// fight, or when the book is closing.
     let offered (world: World) (page: int) : Hook list =
@@ -114,14 +115,14 @@ module SideQuests =
             |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
             |> List.truncate maxOffered
 
-    /// Hooks are wanted here now: the party stands in a safe place, no job is open or being drafted,
+    /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.
     let toSeed (world: World) (page: int) =
         let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
 
         StoryArc.inPlay world
         && world.Combat.IsNone
-        && StoryArc.isSafe world
+        && world.Hubs.TryFind world.PartyLocation = Some true
         && (openSides world).IsEmpty
         && (undrafted world page).IsNone
         && (offered world (page + 1)).IsEmpty
@@ -152,41 +153,34 @@ module SideQuests =
                 able
                 |> List.tryFind (fun entity -> reference entity = hook.Holder)
                 |> Option.filter (fun _ -> Slug.ofName title <> "" && goal <> "")
-                |> Option.map (fun holder -> title, goal, holder))
-            |> List.distinctBy (fun (title, _, _) -> StoryArc.nameWords title)
+                |> Option.map (fun holder ->
+                    { Key = HookKey ""
+                      Title = title
+                      Goal = goal
+                      Holder = holder
+                      Pay = hook.Pay
+                      Taken = None }))
+            |> List.distinctBy (_.Title >> StoryArc.nameWords)
 
-        let ofPlace, ofPeople = usable |> List.partition (fun (_, _, holder) -> holder.IsContactPlace)
+        let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
 
         List.truncate placeHooks ofPlace @ List.truncate personHooks ofPeople
-        |> List.mapi (fun index (title, goal, holder) ->
-            { Key = HookKey $"h{world.Hooks.Length + index + 1}"
-              Title = title
-              Goal = goal
-              Holder = holder
-              Taken = None })
+        |> List.mapi (fun index hook ->
+            { hook with
+                Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// The party took this job on `page`: its quest is the one the page started, if it started exactly one,
-    /// else one made from the hook. `world`: after the page.
-    let take (world: World) (page: Page) (hook: Hook) : Event list =
-        let started =
+    /// The job that `page` took on: the first on offer whose title is the title of a quest the page started, by its words
+    /// (as for cast names; the note gives the page the exact title). `shown`: the world before the page.
+    let taken (shown: World) (page: Page) : Event list =
+        offered shown page.Number
+        |> List.tryPick (fun hook ->
             page.Events
-            |> List.choose (fun event ->
+            |> List.tryPick (fun event ->
                 match event with
-                | QuestStarted quest -> Some quest.Id
-                | _ -> None)
-
-        match started with
-        | [ quest ] -> [ HookTaken(hook.Key, quest, page.Number) ]
-        | _ ->
-            let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
-
-            [ QuestStarted
-                  { Id = id
-                    Title = hook.Title
-                    Goal = hook.Goal
-                    Notes = []
-                    Status = Active }
-              HookTaken(hook.Key, id, page.Number) ]
+                | QuestStarted quest when StoryArc.sameName quest.Title hook.Title ->
+                    Some(HookTaken(hook.Key, quest.Id, page.Number))
+                | _ -> None))
+        |> Option.toList
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =
@@ -197,6 +191,7 @@ module SideQuests =
               Wants = None
               Bound = Some(entity, page)
               Safe = false
+              Hub = None
               MayJoin = false }
 
         match hook.Holder with

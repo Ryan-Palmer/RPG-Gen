@@ -294,6 +294,7 @@ let tests =
                     Title = "The nephew"
                     Goal = "Bring Pell home."
                     Holder = ContactPerson tam
+                    Pay = Fair
                     Taken = None }
 
               let taken =
@@ -313,7 +314,8 @@ let tests =
                           Open = true } ]
 
               let plot =
-                  [ HooksSeeded(world.PartyLocation, 1, [ hook ])
+                  [ HubJudged(world.PartyLocation, true)
+                    HooksSeeded(world.PartyLocation, 1, [ hook ])
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
                     QuestServed(Some side.Key, 1)
@@ -325,6 +327,7 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
               Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 

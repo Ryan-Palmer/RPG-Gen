@@ -42,6 +42,21 @@ let hubs (path: string) : Hub list = items<Hub> path
 
 let lines (path: string) : Line list = items<Line> path
 
+/// Plain lines of our own, to try the note and the wiring on the model without spending the frozen set.
+let smoke: Line list =
+    [ "sit-01", true, "We shake hands on it: we will do this job."
+      "sit-02", false, "We look around for somewhere to eat."
+      "sit-03", true, "Count us in, I say, and we get our packs ready."
+      "sit-04", false, "I ask how long ago the trouble started and who else has tried."
+      "sit-07", true, "We take the work and ask which way to start."
+      "sit-08", false, "Not today, I say. We have business of our own." ]
+    |> List.mapi (fun index (situation, agrees, input) ->
+        { Key = $"smoke-{index + 1}"
+          Situation = situation
+          Input = input
+          Agrees = agrees
+          Why = "" })
+
 /// What is wrong with the sets, offline. Keys only.
 let problems (hubs: Hub list) (lines: Line list) (situations: SideQuestSet.Situation list) =
     let known = situations |> List.map _.Key

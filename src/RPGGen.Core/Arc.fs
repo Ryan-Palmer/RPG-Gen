@@ -18,6 +18,11 @@ module ArcDraft =
         | Safe
         | Dangerous
 
+    /// Whether a place has work on offer (#272): a village, an inn, a market.
+    type Hub =
+        | Hub
+        | NotHub
+
     type Cast =
         {
             Name: string
@@ -27,6 +32,8 @@ module ArcDraft =
             Wants: string
             /// Places only; ignored for people and things.
             Safety: Safety
+            /// Places only; ignored for people and things.
+            Hub: Hub
         }
 
     type Front =
@@ -559,6 +566,7 @@ module StoryArc =
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
+                      Hub = if kind = CastPlace then Some draft.Hub.IsHub else None
                       MayJoin = false }
 
                 entries @ [ entry ], problems
@@ -599,6 +607,7 @@ module StoryArc =
                   Wants = None
                   Bound = Some(Location start, page)
                   Safe = false
+                  Hub = None
                   MayJoin = false })
             |> Option.toList
 
@@ -898,8 +907,17 @@ module StoryArc =
             | ItemCreated item -> Some(item.Name, Item item.Id)
             | _ -> None)
 
+    /// The arc writer's choices for its own place, now in the world: safe or not (`PlaceJudged`), a hub or not
+    /// (`HubJudged`). Nothing that was answered already is answered again.
+    let choices (world: World) (entry: CastEntry) (place: LocationId) : Event list =
+        [ if not (world.Judged.ContainsKey place) then
+              PlaceJudged(place, entry.Safe)
+          match entry.Hub with
+          | Some hub when not (world.Hubs.ContainsKey place) -> HubJudged(place, hub)
+          | _ -> () ]
+
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
-    /// they created, of its kind. A place of the writer's own carries its choice of safe (`PlaceJudged`).
+    /// they created, of its kind. A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =
         created events
         |> List.fold
@@ -918,7 +936,7 @@ module StoryArc =
         |> List.collect (fun (entry, entity) ->
             CastBound(entry.Key, entity, page)
             :: (match entity with
-                | Location place when not (world.Judged.ContainsKey place) -> [ PlaceJudged(place, entry.Safe) ]
+                | Location place -> choices world entry place
                 | _ -> []))
 
     /// The cast bound by page `page`'s events (`bindIn`): the arc's and every open side quest's, served or not.
@@ -935,9 +953,9 @@ module StoryArc =
         |> fst
         |> List.concat
 
-    /// The places the safe-place question is asked about after a page (§7): the party's place and the places the page
-    /// created, never judged before.
-    let unjudged (world: World) (events: Event list) : LocationId list =
+    /// The places a question is asked about after a page (§7): the party's place and the places the page created, but not
+    /// those with an answer already (`world.Judged` for the safe-place question, `world.Hubs` for the hub question).
+    let unjudged (answers: Map<LocationId, bool>) (world: World) (events: Event list) : LocationId list =
         let made =
             events
             |> List.choose (fun event ->
@@ -947,7 +965,7 @@ module StoryArc =
 
         world.PartyLocation :: made
         |> List.distinct
-        |> List.filter (fun place -> world.Locations.ContainsKey place && not (world.Judged.ContainsKey place))
+        |> List.filter (fun place -> world.Locations.ContainsKey place && not (answers.ContainsKey place))
 
     // ---------- After a page: the act ----------
 
@@ -1550,6 +1568,7 @@ module StoryArc =
                           Wants = None
                           Bound = Some(entity, page)
                           Safe = false
+                          Hub = None
                           MayJoin = false }
 
                     entry.Key, Some entry)

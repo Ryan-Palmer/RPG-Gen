@@ -18,6 +18,9 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+        /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
+        /// no job is written (#272: play has none until slice 4, when this is no longer an option).
+        Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -49,13 +52,14 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
         return result |> Result.mapError firstLine
     }
 
-/// The arc writer's calls against the model.
+/// The arc writer's calls against the model, without the jobs' (`hookWriter`).
 let writer (engine: Engine) : ArcWriter =
     { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
+      Hooks = None
       Odds =
         fun agent rule question ct ->
             task {
@@ -70,6 +74,10 @@ let writer (engine: Engine) : ArcWriter =
             // A point span: ended at once, so later spans do not nest under it.
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
+
+/// `ArcWriter.Hooks` against the model.
+let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
+    run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let private twice
@@ -445,7 +453,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         |> List.collect (fun (entry, entity) ->
             CastBound(entry.Key, entity, page)
             :: (match entity with
-                | Location place when not (world.Judged.ContainsKey place) -> [ PlaceJudged(place, entry.Safe) ]
+                | Location place -> StoryArc.choices world entry place
                 | _ -> []))
 
     let afterMade = Evolve.fold world created
@@ -456,6 +464,22 @@ let siteRoutes (world: World) (page: int) : Event list =
 type Calls =
     { Ask: string -> string -> (string list -> string) -> Task<bool>
       Writer: ArcWriter }
+
+/// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
+let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
+    let holders =
+        SideQuests.holders world
+        |> List.map (fun holder ->
+            match holder with
+            | ContactPlace id -> Id.location id
+            | ContactPerson id -> Id.character id)
+
+    let check draft =
+        match SideQuests.ofHooks world draft with
+        | [] -> Error [ "no job has a title, a goal and a holder" ]
+        | made -> Ok made
+
+    twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
@@ -488,7 +512,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world bound
 
             let! judged =
-                StoryArc.unjudged world last.Events
+                StoryArc.unjudged world.Judged world last.Events
                 |> inOrder (fun place ->
                     task {
                         let location = world.Locations[place]
@@ -496,6 +520,20 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                         return PlaceJudged(place, safe)
                     })
 
+            let! hubs =
+                match calls.Writer.Hooks with
+                | None -> Task.FromResult []
+                | Some _ ->
+                    StoryArc.unjudged world.Hubs world last.Events
+                    |> inOrder (fun place ->
+                        task {
+                            let location = world.Locations[place]
+                            let question = ArcPrompts.hubQuestion location.Name location.Description
+                            let! hub = calls.Ask "hubcheck" ArcPrompts.hubRule question
+                            return HubJudged(place, hub)
+                        })
+
+            let judged = judged @ hubs
             let world = Evolve.fold world judged
 
             let! reached =
@@ -540,7 +578,22 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
-            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled
+            let world = Evolve.fold world settled
+            let taken = if turnPage last then SideQuests.taken shown last else []
+            let world = Evolve.fold world taken
+
+            let! seeded, seedProblems =
+                match calls.Writer.Hooks with
+                | Some hooks when SideQuests.toSeed world last.Number ->
+                    task {
+                        // A failed call leaves the hub unseeded: it is asked for again after the next page.
+                        match! seed hooks world pages ct with
+                        | Ok made -> return [ HooksSeeded(world.PartyLocation, last.Number, made) ], []
+                        | Error error -> return [], [ $"the jobs: {error}" ]
+                    }
+                | _ -> Task.FromResult([], [])
+
+            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 
             let served =
                 if turnPage last && not world.Sides.IsEmpty then
@@ -563,7 +616,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 else
                     []
 
-            return events @ served, draftProblems @ detailProblems
+            return events @ served, draftProblems @ detailProblems @ seedProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push

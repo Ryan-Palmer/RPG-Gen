@@ -605,6 +605,12 @@ let arcDetail =
     |> sizeAt [ "Cast" ] 0 4
     |> sizeAt [ "Beats"; "Needs" ] 0 3
 
+/// The jobs of a hub (#272): two or three, each held by one of these ids.
+let jobHooks (holders: string list) =
+    forType<SideDraft.Hooks> Ids.Empty
+    |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
+    |> enumAt [ "Hooks"; "Holder" ] holders
+
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

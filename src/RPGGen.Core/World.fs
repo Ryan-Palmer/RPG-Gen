@@ -306,6 +306,8 @@ type CastEntry =
         Bound: (EntityRef * int) option
         /// Places only: the arc writer's choice (§7, safe places).
         Safe: bool
+        /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
+        Hub: bool option
         /// People only: may become a companion (the companions ticket, #224; unused before it).
         MayJoin: bool
     }
@@ -441,6 +443,14 @@ type Contact =
     | ContactPerson of CharacterId
     | ContactPlace of LocationId
 
+/// The writer's choice of pay for a job, from an enum (docs/design/side-quests-in-play.md section 6). Code makes it coin.
+type JobPay =
+    /// Thanks, or a favour.
+    | Unpaid
+    | Small
+    | Fair
+    | Rich
+
 /// A job someone or somewhere holds. Only words until the party takes it.
 type Hook =
     {
@@ -449,6 +459,7 @@ type Hook =
         /// What is asked, and when it is done.
         Goal: string
         Holder: Contact
+        Pay: JobPay
         /// The quest it became, and the page the party took it on.
         Taken: (QuestId * int) option
     }
@@ -689,6 +700,8 @@ type World =
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>
+        /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
+        Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Jobs on offer or taken (#227), oldest first.

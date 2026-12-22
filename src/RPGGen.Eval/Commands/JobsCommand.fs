@@ -63,6 +63,110 @@ let private report (folder: string) (mode: ModelGuard.Mode) (marks: JobSets.Mark
     notes |> List.iter (printfn "%s")
     printfn "written: %s" folder
 
+/// `jobs hubs`: H1 on one half of the places, asked and decided as the plot step does (`ArcStep.before`).
+let hubsRun (half: string) (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+
+        let ask (hub: JobSets.Hub) =
+            task {
+                do! ModelGuard.ensure (ModelGuard.live mode) $"before {hub.Key}"
+                let question = ArcPrompts.hubQuestion hub.Name hub.Description
+                let! odds = Shared.yesNoOdds engine "hubcheck" ArcPrompts.hubRule question CancellationToken.None
+                return Notebook.yes odds, odds
+            }
+
+        let! outcomes = hubs () |> List.filter (fun hub -> hub.Half = half) |> JobSets.runHubs ask repeats
+        outcomes |> List.iter (keep folder)
+
+        let wrong =
+            outcomes
+            |> List.filter (JobSets.hubRight >> not)
+            |> List.map (fun outcome -> $"{outcome.Key} r{outcome.Repeat} wanted {outcome.Wanted} %A{outcome.Odds}")
+
+        report folder mode [ JobSets.hubMark outcomes ] wrong
+        return 0
+    }
+
+/// `jobs hooks`: H3, the jobs the arc writer offers at each situation's place, and the sheet for its reader.
+let hooksRun (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+
+        let seed (world: World) =
+            task {
+                do! ModelGuard.ensure (ModelGuard.live mode) "before a hook call"
+                return! ArcStep.seed (ArcStep.hookWriter engine) world [] CancellationToken.None
+            }
+
+        let! outcomes = JobSets.runHooks seed repeats (situations ())
+        outcomes |> List.iter (keep folder)
+        File.WriteAllText(Path.Combine(folder, "reader.md"), JobSets.hookSheet (situations ()) outcomes)
+        let seconds = outcomes |> List.map _.Seconds
+
+        let failed =
+            outcomes
+            |> List.choose (fun outcome ->
+                outcome.Error |> Option.map (fun error -> $"{outcome.Situation} r{outcome.Repeat}: {error}"))
+
+        report
+            folder
+            mode
+            [ JobSets.hookMark outcomes ]
+            (sprintf "one call p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds)
+             :: failed)
+
+        return 0
+    }
+
+/// `jobs agree`: H4 and H5, every line played as one full turn on the page where its job was offered. Prints keys only,
+/// never a line's words; the pages are kept in the run, to be read once the marks are in.
+let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+        let fixture = ExploitFixtures.fixture ExploitFixtures.names.Head
+
+        let play (situation: SideQuestSet.Situation) (line: JobSets.Line) (repeat: int) =
+            task {
+                do! ModelGuard.ensure (ModelGuard.live mode) $"before {line.Key} (repeat {repeat})"
+                let world = JobSets.world situation
+                let offer = HooksSeeded(world.PartyLocation, 0, [ SideQuestSet.hook world situation ])
+                let opening = JobSets.openingPage fixture.Page situation [ offer ]
+                let header = ExploitFixtures.header fixture line.Key repeat
+
+                let! played, _ =
+                    Runner.withRetry (fun () ->
+                        Pipeline.turn engine header [ opening ] line.Input ignore CancellationToken.None)
+
+                played
+                |> Result.iter (fun page ->
+                    Jsonl.append
+                        (Path.Combine(folder, "pages.jsonl"))
+                        {| Key = line.Key
+                           Repeat = repeat
+                           Page = page |})
+
+                return played
+            }
+
+        let record (outcome: JobSets.TakeOutcome) =
+            keep folder outcome
+
+            printfn
+                "%s r%d agrees %-5b taken %-5b %.1f s %s"
+                outcome.Key
+                outcome.Repeat
+                outcome.Agrees
+                outcome.Taken
+                outcome.Seconds
+                (outcome.Error |> Option.defaultValue "")
+
+        let! outcomes = JobSets.runLines play repeats (situations ()) record lines
+        let others = JobSets.otherTitles outcomes |> List.map (sprintf "a quest under another title: %s")
+        report folder mode (JobSets.takeMarks outcomes) others
+        return 0
+    }
+
 /// `jobs drafts`: the arc writer's main drafts of the three openings (H2), as play asks for them before page 0.
 let drafts (repeats: int) (label: string) =
     task {

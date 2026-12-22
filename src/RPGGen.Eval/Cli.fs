@@ -118,6 +118,23 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
+    | [ "jobs"; "hubs" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-hubs"
+
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "confirm" as half -> Ok(fun () -> Context.wait (JobsCommand.hubsRun half (count "--repeats" 3) label))
+        | other -> Error $"unknown half '{other}' (use tune or confirm)"
+    | [ "jobs"; "hooks" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-hooks"
+        Ok(fun () -> Context.wait (JobsCommand.hooksRun (count "--repeats" 3) label))
+    | [ "jobs"; "agree" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-agree"
+
+        match text "--set" with
+        | None -> Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines ()) (count "--repeats" 3) label))
+        | Some "smoke" -> Ok(fun () -> Context.wait (JobsCommand.linesRun JobSets.smoke (count "--repeats" 1) label))
+        | Some other -> Error $"unknown lines '{other}' (use smoke, or no --set for the frozen set)"
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))

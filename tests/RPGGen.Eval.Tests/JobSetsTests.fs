@@ -60,6 +60,7 @@ let private hooked count : JobSets.HookOutcome =
               Title = "The Lost Bell"
               Goal = "Find it."
               Holder = ContactPlace(LocationId "here")
+              Pay = Fair
               Taken = None }
       Error = None
       Seconds = 0.0 }

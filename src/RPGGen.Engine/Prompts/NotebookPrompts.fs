@@ -215,7 +215,7 @@ let notebookNote (world: World) (pages: Page list) =
     let number = pages.Length
 
     // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
-    let arcLines = ArcPrompts.noteLines world
+    let arcLines = ArcPrompts.noteLines world number
 
     if world.Combat.IsSome || (Notebook.isEmpty notebook && arcLines.IsEmpty) then
         ""
