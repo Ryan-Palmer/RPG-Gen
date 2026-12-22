@@ -1759,6 +1759,8 @@ marks: Ryan chooses; `spikes/phase3/hilde_variants.fsx`, run `20261222-003143-hi
 none drew a beard: "jaw braids" and "sideburn braids" came out as braids of the hair. Claude's pick: D, "stocky dwarf
 woman with long auburn hair in two thick braids, ...", because its words are what was drawn (each phrase of a `Visual`
 is also a judge question). The sample and the frozen set are unchanged until Ryan picks.
+This step comes before the marked run and is chosen by eye: the look Ryan picks then gets the full draw and the
+judge, with the marks above as committed.
 
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
