@@ -282,7 +282,8 @@ let tests =
               let questing, _ = apply owing [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head
 
-              accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); owedTo miraId; purse "mira" ]
+              for reward in [ owedTo miraId; purse "mira" ] do
+                  accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); reward ]
           }
 
           test "nor is treasure made in a member's hands or pack; on the ground it passes" {
