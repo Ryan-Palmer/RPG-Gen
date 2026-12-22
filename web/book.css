@@ -1598,3 +1598,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-tree { margin: 0; padding-left: 1.1em; }
 dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
+
+/* Push-to-talk (#45): the Speak button under the seal. */
+.dictate { touch-action: none; user-select: none; }
+.dictate:disabled { opacity: 0.5; cursor: not-allowed; }
+.dictate[data-state="recording"] { border-color: var(--vermilion); color: var(--vermilion); background: rgba(178, 60, 42, 0.1); }
