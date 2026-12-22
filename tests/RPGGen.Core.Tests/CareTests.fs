@@ -77,6 +77,33 @@ let tests =
               Expect.equal (healed events) [ bramId, 2 ] "healed"
           }
 
+          test "the healer's own answer: a no bars their care, a yes does not, nor does another's no (#263)" {
+              let answered person yes =
+                  let ask: Asked.Ask =
+                      { Person = person
+                        Favour = Asked.Favour.Deed
+                        Open = true }
+
+                  let context =
+                      { ctx [ 2; 2; 2; 2 ] with
+                          Denials =
+                              Some
+                                  { Denials.ofPage hurtBram [] with
+                                      Answer = Asked.answer ask (Some yes) } }
+
+                  let _, events, rejected = Decide.applyOps context hurtBram [ pay; tend ]
+
+                  healed events,
+                  rejected |> List.map (fun rejection -> rejection.Op, String.concat "; " rejection.Errors)
+
+              let events, rejected = answered tamId false
+              Expect.isEmpty events "he said no"
+              rejected |> refusedWith "said no on this page"
+
+              Expect.equal (answered tamId true) ([ bramId, 2 ], []) "he said yes"
+              Expect.equal (answered (CharacterId "someone-else") false) ([ bramId, 2 ], []) "another person's no"
+          }
+
           test "nobody pays: no care" {
               hurtBram |> page 2 [] [ tend ] |> snd |> refusedWith "no party member pays"
               hurtBram |> page 2 [] [ ChangeGold(miraId, 20); tend ] |> snd |> refusedWith "no party member pays"

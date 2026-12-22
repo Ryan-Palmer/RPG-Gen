@@ -363,7 +363,8 @@ and healing both go through Core on all 7 care items, with no answer, a told yes
 **What stays:** on a `Told` page the healer's act is still refused, so `d-buy-maud-self` keeps its "Cannot" (3 of 3 in that run), but is healed.
 
 **A gap:** after a healer's NO, Core still accepts a paid TendWound by that healer, if the model writes one against the note. The
-fix would be one more case in `Denials.refusedByPerson`. It has not been seen: no care page has had a NO. Not built.
+fix is one more case in `Denials.refusedByPerson`, built on the coordinator's yes before the rerun of section 18. It has not been seen in a
+run: no care page has had a NO. The party's payment still stands beside a refused TendWound unless the repair drops it.
 
 **The Resolver's request differs from what was measured** on pages where the person's answer counts: it ends with their answer, after the care
 note, and the healer's act reads as agreed, not refused.
@@ -375,3 +376,11 @@ note, and the healer's act reads as agreed, not refused.
 | 5 (scripted) | No: the model wrote no TendWound there, and #263 measured its own effect on that set |
 | 7, 8 (dev) | Not run yet: run them once, on the merged build |
 | 9 (sales) | No: stays failed, with section 14 as the evidence |
+
+## 18. The rerun on the merged build (22 Dec, written before the runs)
+
+**Why.** The first `blind` runs (sections 10 and 13) were measured before #263. The Resolver's request now ends with the person's answer on
+pages where it counts, and Core now rejects care by a healer who said no. So `blind` is played again and `dev` for the first time,
+head = v2 9d426d89, new = this commit's build. The marks of sections 9 and 11 stay as committed: 1, 2, 3, 6 and 7 on
+`blind` (6 against the new head: gains kept at least head - 3, denied at most head + 3), 7 and 8 on `dev`. The two sale items are in
+`blind`, so mark 9's count is reported; it stays failed. `blind` is a seen set. If a mark on `blind` fails, `dev` is not run.

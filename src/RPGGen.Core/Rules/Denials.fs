@@ -338,6 +338,8 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
             | _ -> None
         | Asked.Favour.Deed, AddCondition(who, Charmed, _) when who = ask.Person ->
             refused "they are not charmed" "AddCondition"
+        | Asked.Favour.Deed, TendWound(healer, _) when Id.ofHealer healer = ask.Person ->
+            refused "they tend no wound" "TendWound"
         | _ -> None
     | _ -> None
 
