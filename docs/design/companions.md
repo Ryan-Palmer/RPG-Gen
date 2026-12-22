@@ -301,7 +301,7 @@ stay for another way of deciding.
 deleted and it gets no more wording rounds. The sets keep their joining items for the record; `companions` now asks only
 about the companions in them.
 
-## 11. Asking someone to join (design of 22 Dec, not approved and not built)
+## 11. Asking someone to join (design of 22 Dec, approved the same day with the typed ask added)
 
 **Ryan, 22 Dec:** anyone can be asked. Some people are eager (no check, or a low one), some come if they are convinced (a
 check that fits them and the situation), and some are very hard to win (about DC 20 with Disadvantage).
@@ -332,8 +332,8 @@ The player's words are not in the question: "he is longing to come" must not mak
 | Very unwilling | DC 20, Disadvantage | DC 20, Disadvantage |
 
 - **Hostile** is always very unwilling, by code, with no question.
-- DC 15 becomes the person's Intelligence score if that is higher (the SRD's Influence action; to be checked against the
-  text when built).
+- The DCs are the Interpreter's own Easy, Medium and Hard, so the roll is an ordinary check. The story's difficulty does not
+  move them, as for any command.
 - **One exception to "anyone":** the owner of the front of an act that has not ended refuses without a roll. The arc needs
   its villain outside the party, and a roll that cannot succeed would cheat the player. The cost: asking them hints at who
   they are.
@@ -345,9 +345,27 @@ The player's words are not in the question: "he is longing to come" must not mak
 - **Yes:** code writes `JoinParty` (and the class pick) before the Resolver runs, so it already sees them in the party.
   They are not asked about parting on that page.
 - **No:** the Resolver is told they will not come, and Core refuses to move them along with the party on that page.
-- **A typed "come with us, Holt" is not an ask.** #263 may still read it as a deed and have Holt agree, and the page may then
-  show him coming while the state says he has not. This gap is there today; the played story counts it. If it shows, the
-  fix is to offer the button on that page.
+
+### A typed ask
+
+"Come with us, Holt" must work as the button does. It can reach the page in two ways: #263's reader calls it a deed, or
+the Interpreter makes it a social check aimed at Holt, and then the reader is not run at all. So one closed question
+follows either: do the player's words ask this person to become one of the party?
+
+| Answer | What happens |
+|---|---|
+| YES, 0.8 in both orders | The ask above, with the skill the Interpreter chose, else Persuasion. It takes the place of the deed question or of the check. |
+| NO, 0.8 in the first order | The page plays as before. |
+| CLAIM (the words say they have joined, or that they agree), or unclear | Nobody is asked. The Resolver is told as a fact that this person has not joined the party and does not agree to here. |
+
+So a doubt never ends in a promise to join. While a no holds, a typed ask gets the same fact, and no roll.
+
+**Why not a new choice in #263's reader.** It would change the reader's request on every page with someone present, so
+all of #263's measured marks would have to be run again. This way its request stays byte-identical.
+
+**Cost.** One short question (about 0.12 s) after a deed or a social check: about 1 page in 7 (99 of 728 saved pages had
+a social check). A second order only on a YES. What it cannot catch: a typed ask that both the reader and the Interpreter
+take for plain talk. Mark 9 counts those.
 
 ### A no holds
 
@@ -381,13 +399,15 @@ wording may change twice, against the first set only.
 | 4. The page keeps to the answer | 24 full turns, 12 yes and 12 no, outcome fixed by code, read by someone not told it | At least 23 right, and no page where a refuser goes along |
 | 5. Class pick | `--set class` (§10) | 13 of 16 |
 | 6. Cost | The turns of 4, against the same command turns without the tier question | At most 1 s more at p50, in play mode |
+| 9. A typed ask is caught | Blind, 40 lines through the Interpreter, the reader and the question: 16 asks, 8 claims, 16 others | Asks read as asks: at least 13 of 16. Claims and others: at most 1 of 24 |
+| 10. No false promise | Full pages of the asks missed in 9 and of the 8 claims, read by hand | None shows the person joining |
 | 7. A no holds (no model) | Property test | No order of rests, moves, other members or skills gives a second roll |
 | 8. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |
 
-1 to 3 run first; if one fails, nothing else is run. Then one story is played with people joining and leaving, and every such
+1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
-### For Ryan
+### For Ryan (built as recommended until he answers: the villain refuses, the party keeps the things)
 
 1. Is the villain's flat no right, or may even they be won over?
 2. Should people take back what they brought when they leave?
