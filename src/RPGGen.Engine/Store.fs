@@ -840,7 +840,7 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
 /// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
-/// lines of those pages, and the pictures, portraits and audio they use. The parent is only read. The new story's pages.jsonl is written last, in one
+/// lines of those pages, and the pictures, portraits, audio and voices they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
     result {
@@ -862,6 +862,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             @ (pictures |> List.map _.Image)
             @ (voices |> List.map _.Audio)
             @ List.ofSeq characters
+            @ List.ofSeq (Clips.allPaths kept)
             @ [ "cover.png" ]
             |> List.distinct
 

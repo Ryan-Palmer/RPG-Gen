@@ -26,7 +26,6 @@
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="PlayersView.fs" />
-    <Compile Include="Speakers.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
@@ -45,6 +44,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
+    <Compile Include="Speakers.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />

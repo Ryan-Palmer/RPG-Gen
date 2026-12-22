@@ -365,7 +365,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
-/// After a tear-out, the torn page's picture and audio and the portraits of characters and looks it made go too (its
+/// After a tear-out, the torn page's picture and audio and the portraits and voices of characters and looks it made go too (its
 /// lines in pictures.jsonl and voice.jsonl went with the page, Store.tearOut), so a page or character made again under
 /// the same number or id gets its own picture. A file that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =
@@ -390,9 +390,26 @@ let private pruneAfterTearOut (services: Services) (id: string) =
             with error ->
                 Error $"the torn-out page's audio could not be deleted ({error.Message})"
 
+        // The voices (#46) of people no longer in the story.
+        let strayClips () =
+            try
+                let folder = Store.folder services.Stories id
+                let clips = Path.Combine(folder, Clips.folder)
+                let kept = Clips.allPaths story.Pages
+
+                if Directory.Exists clips then
+                    for file in Directory.GetFiles(clips, "*.wav") do
+                        if not (kept.Contains $"{Clips.folder}/{Path.GetFileName file}") then
+                            File.Delete file
+
+                Ok()
+            with error ->
+                Error $"a voice could not be deleted ({error.Message})"
+
         // Its lines in pictures.jsonl and voice.jsonl went with the page (Store.tearOut, #240).
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
-          tornAudio () ]
+          tornAudio ()
+          strayClips () ]
         |> List.iter (function
             | Ok() -> ()
             | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")
@@ -609,8 +626,8 @@ let main args =
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
 
-    // The backend and the plot step's calls (#30).
-    let written, plotter =
+    // The backend, the plot step's calls (#30) and who speaks a page's quotes (#46).
+    let written, plotter, who =
         match settings.Fake with
         | None -> Backend.live ()
         | Some folder ->
@@ -618,7 +635,7 @@ let main args =
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace, FakeEngine.plotter
+                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace, FakeEngine.plotter, Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
     let pictures =
@@ -657,10 +674,10 @@ let main args =
 
             // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
             let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
-            Voice.start (Speech.sidecar http address) stories (eprintfn "Voice: %s")
+            Voice.start (Speech.sidecar http address) who stories (eprintfn "Voice: %s")
         | FakeVoice ->
             printfn "Voice: a fake tone for each sentence (no GPU)."
-            Voice.start (Voice.fake settings.FakePace) stories (eprintfn "Voice: %s")
+            Voice.start (Voice.fake settings.FakePace) who stories (eprintfn "Voice: %s")
 
     let services =
         { Stories = stories

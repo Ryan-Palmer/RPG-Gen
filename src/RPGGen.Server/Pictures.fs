@@ -190,8 +190,8 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
 let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Covers = Some artist }
 
-/// The engraver, with each new page also read aloud by `voice` (#14): as its narration streams, or after its picture,
-/// as the voice's Order says. Turns wait for the reading as they wait for pictures (settled).
+/// The engraver, with each new page also read aloud by `voice` (#14), after its picture. Turns wait for the reading as
+/// they wait for pictures (settled).
 let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice = voice }
 
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
@@ -235,14 +235,9 @@ let pageThenPicture
     (ct: CancellationToken)
     : Task<Result<Page, string>> =
     task {
-        let pageVoice = Voice.forPage engraver.Voice header.Id before.Length
-
         let held (event: Shared.TurnEvent) =
             match event with
             | Shared.PageReady _ -> ()
-            | Shared.NarrationDelta text ->
-                pageVoice.Hear text
-                emit event
             | other -> emit other
 
         let store (page: Page) = Store.append root header.Id page |> Result.map (fun () -> page)
@@ -282,14 +277,7 @@ let pageThenPicture
                 | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
             }
 
-        // A write that throws drops the page's voice too; the throw goes on to the caller.
-        let writing = write held ct
-        let! _ = Task.WhenAny writing
-
-        if not writing.IsCompletedSuccessfully then
-            do! pageVoice.Drop()
-
-        let! written = writing
+        let! written = write held ct
 
         // Once the page is stored nothing fails it (#241): a step after that which throws (showing the page on the DM
         // screen, the picture, the reading, the chronicle, the plot step) is logged, and the steps after it still run.
@@ -308,9 +296,7 @@ let pageThenPicture
         let show (page: Page) = afterStored page "showing the page" (fun () -> task { emit (Shared.PageReady page) })
 
         match written with
-        | Error error ->
-            do! pageVoice.Drop()
-            return Error error
+        | Error error -> return Error error
         | Ok page ->
             match engraver.Illustrator with
             | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
@@ -328,7 +314,6 @@ let pageThenPicture
 
                 match store page with
                 | Error error ->
-                    do! pageVoice.Drop()
                     engraver.Drawing.TryRemove key |> ignore
                     finished.SetResult()
                     return Error error
@@ -351,7 +336,9 @@ let pageThenPicture
                                     | None -> ()
                                 })
 
-                        do! afterStored page "the reading" (fun () -> task { do! pageVoice.Speak() })
+                        do!
+                            afterStored page "the reading" (fun () ->
+                                task { do! Voice.readPage engraver.Voice header.Id story.Pages })
 
                         // The chronicle entry, when one is due (#29): after the picture and the reading, so the
                         // chronicler never runs beside FLUX.3 or the voice.

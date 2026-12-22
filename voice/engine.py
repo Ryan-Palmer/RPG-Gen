@@ -10,7 +10,9 @@ float32 chunks to the event loop.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import re
+import tempfile
 import threading
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -18,11 +20,13 @@ from pathlib import Path
 import numpy as np
 
 MODEL_ID = "openbmb/VoxCPM2"
+DATA_DIR = Path(__file__).parent / "data"
 # VoxCPM sizes its KV caches for 8,192 tokens and attends over all of it every
 # step. A sentence plus the reference needs well under 2,048 (Holly's finding).
 CACHE_TOKENS = 2048
 SILENCE_LEVEL = 0.01  # -40 dBFS
 LEAD_IN_S = 0.02
+MAX_VOICES = 16  # encoded clips kept besides the narrator's; far more than one page's speakers
 _DONE = object()
 
 
@@ -51,6 +55,7 @@ class Narrator:
         self.sample_rate = int(getattr(tts, "sample_rate", 48_000))
         self.prompt = None
         self.prompt_tokens = 0
+        self.voices: dict[str, tuple[dict, int]] = {}  # other people's encoded clips (#46), by their bytes
         self._dtype = dtype
         self._reference: tuple[Path, str] | None = None
         self.parked = False
@@ -60,10 +65,36 @@ class Narrator:
     def set_reference(self, wav: Path, text: str) -> None:
         self._reference = (wav, text)
         with self._lock:
-            self.prompt = self.tts.build_prompt_cache(
-                prompt_text=text, prompt_wav_path=str(wav), reference_wav_path=str(wav))
-            self.prompt_tokens = (self.prompt["ref_audio_feat"].shape[0] + self.prompt["audio_feat"].shape[0]
-                                  + len(self.tts.text_tokenizer(text)) + 8)
+            self.prompt, self.prompt_tokens = self._encode(wav, text)
+
+    def _encode(self, wav: Path, text: str) -> tuple[dict, int]:
+        prompt = self.tts.build_prompt_cache(
+            prompt_text=text, prompt_wav_path=str(wav), reference_wav_path=str(wav))
+        return prompt, (prompt["ref_audio_feat"].shape[0] + prompt["audio_feat"].shape[0]
+                        + len(self.tts.text_tokenizer(text)) + 8)
+
+    # ---- the voices of other people (#46): (WAV bytes, words) sent with the sentence, encoded once and kept until park
+    def _voice(self, clip: tuple[bytes, str] | None) -> tuple[dict, int]:
+        """The encoded clip, or the narrator's. Call with the lock held."""
+        if clip is None:
+            return self.prompt, self.prompt_tokens
+        wav, text = clip
+        key = hashlib.sha256(wav + text.encode("utf-8")).hexdigest()
+        if key not in self.voices:
+            if len(self.voices) >= MAX_VOICES:
+                self.voices.clear()
+            with tempfile.TemporaryDirectory(dir=DATA_DIR) as folder:
+                path = Path(folder) / "clip.wav"
+                path.write_bytes(wav)
+                self.voices[key] = self._encode(path, text)
+        return self.voices[key]
+
+    def learn(self, clip: tuple[bytes, str]) -> None:
+        """Encode a clip before its sentence is spoken, so a bad one is an error and not a broken stream."""
+        if self.parked:
+            self.unpark()
+        with self._lock:
+            self._voice(clip)
 
     @property
     def has_reference(self) -> bool:
@@ -80,6 +111,7 @@ class Narrator:
             for lm in (self.tts.base_lm, self.tts.residual_lm):
                 lm.kv_cache = None
             self.prompt = None
+            self.voices.clear()
             self.tts.to("cpu")
             torch.cuda.empty_cache()
             self.parked = True
@@ -99,17 +131,20 @@ class Narrator:
 
     # ---- voice design (no reference): one whole clip
     def design(self, description: str, text: str, cfg_value: float = 2.0) -> np.ndarray:
+        if self.parked:
+            self.unpark()
         with self._lock:
             wav = self.model.generate(text=f"({description}){text}", cfg_value=cfg_value,
                                       inference_timesteps=self.timesteps)
         return np.asarray(wav, dtype=np.float32).reshape(-1)
 
     # ---- cloned streaming speech
-    def _generate(self, text: str):
+    def _generate(self, text: str, clip: tuple[bytes, str] | None):
+        prompt, prompt_tokens = self._voice(clip)
         text = re.sub(r"\s+", " ", text).strip()
-        room = CACHE_TOKENS - self.prompt_tokens - len(self.tts.text_tokenizer(text))
+        room = CACHE_TOKENS - prompt_tokens - len(self.tts.text_tokenizer(text))
         result = self.tts._generate_with_prompt_cache(
-            target_text=text, prompt_cache=self.prompt, max_len=max(room, 16),
+            target_text=text, prompt_cache=prompt, max_len=max(room, 16),
             inference_timesteps=self.timesteps, streaming=True)
         try:
             for wav, _, _ in result:
@@ -117,18 +152,19 @@ class Narrator:
         finally:
             result.close()
 
-    async def stream(self, text: str, trim_lead: bool = False) -> AsyncIterator[np.ndarray]:
+    async def stream(self, text: str, trim_lead: bool = False,
+                     clip: tuple[bytes, str] | None = None) -> AsyncIterator[np.ndarray]:
         if self.parked:
             self.unpark()
         if self.prompt is None:
             raise RuntimeError("No narrator reference voice set")
-        chunks = self._stream(text)
+        chunks = self._stream(text, clip)
         if trim_lead:
             chunks = trim_leading_silence(chunks, self.sample_rate)
         async for c in chunks:
             yield c
 
-    async def _stream(self, text: str) -> AsyncIterator[np.ndarray]:
+    async def _stream(self, text: str, clip: tuple[bytes, str] | None) -> AsyncIterator[np.ndarray]:
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue = asyncio.Queue()
         stop = threading.Event()
@@ -136,7 +172,7 @@ class Narrator:
         def work() -> None:
             try:
                 with self._lock:
-                    for chunk in self._generate(text):
+                    for chunk in self._generate(text, clip):
                         if stop.is_set():
                             break
                         loop.call_soon_threadsafe(queue.put_nowait, np.asarray(chunk, dtype=np.float32).reshape(-1))

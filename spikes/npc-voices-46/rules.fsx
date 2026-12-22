@@ -4,7 +4,7 @@
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
-#load "../../src/RPGGen.Core/Speakers.fs" // the rules as they stand, without a build
+#load "Rules.fs"
 
 open System.IO
 open RPGGen.Core
@@ -29,11 +29,11 @@ let found =
 for index, (run, scenario, seed, pages, page) in found do
     let worldAt number = pages |> List.filter (fun page -> page.Number <= number) |> Evolve.ofPages
     let after = worldAt page.Number
-    let people = Speakers.people (worldAt (page.Number - 1)) after
+    let people = Rules.people (worldAt (page.Number - 1)) after
     let names = people |> List.map _.Name |> String.concat ", "
     printfn $"\n#{index} {run} {scenario}/{seed} p{page.Number} <{names}>"
 
-    for quote in Speakers.quotes after.Party people page.Narration do
+    for quote in Rules.quotes after.Party people page.Narration do
         let from = max 0 (quote.Start - 90)
         let length = min (quote.Length + 150) (page.Narration.Length - from)
         let who = quote.Speaker |> Option.map Id.character |> Option.defaultValue "-"

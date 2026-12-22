@@ -5,7 +5,7 @@
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
-#load "../../src/RPGGen.Core/Speakers.fs"
+#load "Rules.fs"
 
 open System.IO
 open System.Text.RegularExpressions
@@ -40,7 +40,7 @@ let items =
 
           {| Source = $"{run} {scenario}/{seed} p{page.Number}"
              Party = after.Party
-             People = Speakers.people (worldAt (page.Number - 1)) after
+             People = Rules.people (worldAt (page.Number - 1)) after
              Narration = page.Narration |} ]
 
 File.WriteAllLines(args[1], items |> List.map Json.serialize)

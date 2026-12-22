@@ -1,0 +1,40 @@
+/// The voice of each person outside the party (#46, docs/design/npc-voices.md): one clip, designed once from their look
+/// and frozen in the story folder, which every later line is cloned from. Pure: paths and words, never files.
+module RPGGen.Engine.Clips
+
+open System
+open RPGGen.Core
+
+/// What every designed clip says: about eight seconds of plain talk, in nobody's words.
+/// Never change it: every clip in a saved story says it, and is cloned with it.
+let words =
+    "Well now, you have come a long way to find me, and the road is no kinder than it was. Sit down, then, and tell me what you want."
+
+let folder = "clips"
+
+/// Where a person's clip lives in the story folder. People of one name share it ("Gondolier", "Gondolier 2").
+let path (person: Character) =
+    let name =
+        match (Names.nameKey person.Name).Replace(' ', '-').Replace("'", "") with
+        | "" -> Id.character person.Id
+        | key -> key
+
+    $"{folder}/{name}.wav"
+
+/// Every clip the people of these pages may have, made or not: what a fork copies and a tear-out keeps.
+let allPaths (pages: Page list) : Set<string> =
+    (Evolve.ofPages pages).Characters |> Map.values |> Seq.map path |> Set.ofSeq
+
+/// What a person's voice is designed from: their look, after "A man" or "A woman" when the page says which
+/// (Speakers.sounds). Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
+/// it is their secret role). None while they have no look, or still wear the plain one (#243): the narrator speaks for
+/// them until it is written, since a frozen voice made from it would fit nobody.
+let description (sounds: string option) (person: Character) : string option =
+    let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
+
+    if look = "" || look = PlayersView.publicLook then
+        None
+    else
+        match sounds with
+        | Some who -> Some $"{who}, {look}"
+        | None -> Some look

@@ -1,7 +1,10 @@
 """Voice sidecar for RPGGen: http://127.0.0.1:8766
 
 GET  /health            {"ok", "sample_rate", "has_reference", "vram_mb"}
-POST /speak             {"text", "trim_lead"?}  -> streamed 16-bit LE mono PCM (audio/L16)
+POST /speak             {"text", "trim_lead"?, "voice"?}  -> streamed 16-bit LE mono PCM (audio/L16); voice
+                        {"text", "wav" (base64)} is another person's clip and its words (#46), else the narrator
+POST /design            {"description", "text"}  -> a new voice saying the text (audio/wav), made from the
+                        description alone; the caller keeps it and sends it back as a voice
 POST /reference         {"wav", "text"}         -> switch narrator voice (paths under voice/data)
 POST /transcribe        <WAV bytes>             -> {"text", "audio_seconds", "seconds"} (faster-whisper large-v3-turbo,
                                                    loaded on first use; for the voice evals, never in play)
@@ -15,7 +18,10 @@ Run: voice/.venv/Scripts/python.exe -m uvicorn server:app --app-dir voice --host
 
 from __future__ import annotations
 
+import base64
+import io
 import time
+import wave
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -23,7 +29,7 @@ import torch
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import JSONResponse, StreamingResponse
+from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
 from engine import Narrator, to_pcm16
@@ -64,13 +70,38 @@ async def speak(request: Request):
         return JSONResponse({"error": "text is empty"}, status_code=400)
     if narrator is None or not narrator.has_reference:
         return JSONResponse({"error": "no narrator voice set; POST /reference first"}, status_code=503)
+    clip = None
+    if voice := body.get("voice"):
+        try:
+            clip = (base64.b64decode(voice["wav"], validate=True), str(voice["text"]))
+            await run_in_threadpool(narrator.learn, clip)
+        except Exception as error:  # noqa: BLE001 - the caller falls back to the narrator
+            return JSONResponse({"error": f"that voice cannot be used: {error}"}, status_code=400)
 
     async def pcm():
-        async for chunk in narrator.stream(text, trim_lead=bool(body.get("trim_lead", False))):
+        async for chunk in narrator.stream(text, trim_lead=bool(body.get("trim_lead", False)), clip=clip):
             yield to_pcm16(chunk)
 
     return StreamingResponse(pcm(), media_type=f"audio/L16; rate={narrator.sample_rate}; channels=1",
                              headers={"X-Sample-Rate": str(narrator.sample_rate)})
+
+
+async def design(request: Request) -> Response:
+    body = await request.json()
+    description, text = str(body.get("description", "")).strip(), str(body.get("text", "")).strip()
+    if not description or not text:
+        return JSONResponse({"error": "send a description and a text"}, status_code=400)
+    if narrator is None:
+        return JSONResponse({"error": "the voice is not loaded"}, status_code=503)
+    # Parentheses mark the description for VoxCPM2, so it may hold none of its own.
+    audio = await run_in_threadpool(narrator.design, description.replace("(", "").replace(")", ""), text)
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(narrator.sample_rate)
+        out.writeframes(to_pcm16(audio))
+    return Response(buffer.getvalue(), media_type="audio/wav")
 
 
 async def transcribe(request: Request) -> JSONResponse:
@@ -120,6 +151,7 @@ async def unpark(_: Request) -> JSONResponse:
 app = Starlette(routes=[
     Route("/health", health),
     Route("/speak", speak, methods=["POST"]),
+    Route("/design", design, methods=["POST"]),
     Route("/transcribe", transcribe, methods=["POST"]),
     Route("/reference", reference, methods=["POST"]),
     Route("/park", park, methods=["POST"]),
