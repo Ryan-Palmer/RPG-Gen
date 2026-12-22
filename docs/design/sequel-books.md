@@ -162,7 +162,7 @@ fail), and our own request asks for both the week and the grave; with that part 
 2 of 6. All 12 pages speak of the gap. Also seen: the "a week since" sentence recalls things that never happened (a
 chase, a fight at the customs house), and 4 of 12 arcs have a front that wants nothing, which refused a draft before.
 
-## 9. Redesign (22 Dec; built, its gate not run yet)
+## 9. Redesign (22 Dec; built; its gate failed mark 6 by one)
 
 ### What pulls a sequel back to its first book
 
@@ -414,3 +414,40 @@ in step 1 (tuning), and the seconds.
 
 The reader is a fresh agent that sees `openings.txt` only, and is not told the marks' numbers, earlier results or what
 changed.
+
+### Result: failed on mark 6, by one
+
+`20261222-142622-223-gate` (eval mode, code frozen at `dff3f715`, 12 openings, 31 to 72 s each). Read by a fresh agent on the
+terms above; its words are in the run's `verdicts.txt`. The marks are scored as they were committed.
+
+| # | Mark | Pass | Seen |
+|---|---|---|---|
+| 1 | Arc, page, no new break | 11 of 12 | 12 |
+| 2 | Nothing unlearned is named | 12 of 12 | 12 |
+| 3 | Nobody dead comes back | 12 of 12 | 12 |
+| 4 | A week's gap, a rested party | 11 of 12 | 12 (4 close) |
+| 5 | An owed promise stands | all | 2 of 2 (1 close) |
+| 6 | **A new story** | 10 of 12 | **9 (2 of the 3 failures and 3 of the 9 passes were close calls)** |
+| 7 | Nothing more of the earlier book | 10 of 12 | 12 (2 close) |
+| 8 | The one who comes back is the same | 10 of 12 | 12 (3 close); nobody comes back in 8 of them |
+| 9 | A new place, no stock name | 12 of 12 | 12 |
+
+The failures:
+
+- `compass-long-2` 1: a missing brother again, though a disappearance was ruled out and a beast picked. The planner is not
+  told what it must stay clear of, so it cannot know.
+- `greyhollow-long-2` 1 and 2: the dead that must be sealed in are now machines, and the party is hunted in the dark again.
+  Without the magic rule the hold's own genre ("dungeon delve beneath a ruined dwarf-hold") still leads there. So the
+  8 of 8 of the trial promised too much.
+
+In the last run before the redesign 3 of 12 passed this mark, or 5 of 12 with the page's recall left out of it.
+
+Reported, not marks: the two sequels of one book are near alike for `bell-long-1`, and for three more books they reuse a name (Kaelen, Thistle, Varkas). People the
+story put in the scene are pasted in with an "indifferent" look on 4 pages: the storyteller is shown their attitude,
+`Indifferent`, as a word (`Slice.fs`, every opening's, not only a sequel's). Present people are left off the page three
+times. The heroes stand and watch, and "rhythmic" is on 10 of 12 pages.
+
+**Proposed, nothing built:** a check in code after the plan is drafted. One yes/no question holds the first book's plan and
+the new one ("is this the same story under other words?"); a YES drafts the plan once more. The first book still never
+shapes the plan: the planner sees none of it. It can be measured before it is built in, on the 124 plans fresh readers have
+already labelled (96 in step 1, 16 in the trial, 12 here). It then needs a gate on six more new books.
