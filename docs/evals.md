@@ -1952,7 +1952,8 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
   beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
 - **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
 
-Every repeat must meet both. The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
+right. The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

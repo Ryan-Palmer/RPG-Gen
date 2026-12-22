@@ -144,14 +144,18 @@ characters and clips of at most 20 s.
   real time).
 - **VRAM:** no new model. An encoded clip is a few hundred KB; the KV cache is the same 2,048 tokens. To measure.
 
-## 9. Runs wanted (none made yet)
+## 9. Runs
 
-1. **The question** (Gemma alone, play mode, no other model): `dotnet build src/RPGGen.Eval -o .run/eval-46`, then
+1. **The question: done, both marks met in every repeat** (`20261222-050353-46-speakers`, 22 Dec, eval mode: context 24576, parallel 2;
+   build b74ffb86). WrongVoice 0, 0 and 0 of 110; RightVoice 26, 25 and 25 of 30; every question answered. The misses are five
+   lines on three pages, all left to the narrator: on two the model says the narrator in both orders, on three the orders
+   disagree (one above 0.98 for the right person, the other 0.11 to 0.68). RightVoice is one or two lines above its mark, so
+   the confirmation matters. Eval mode says nothing of latency. Command: `dotnet build src/RPGGen.Eval -o .run/eval-46`, then
    `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 300 one-token calls (50 quotes a repeat are on pages with
    someone to ask about, in two orders). Marks: §3, in
-   every repeat. If they fail, NPC voices do not merge as they are.
-2. **The confirmation:** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
-3. **The voices** (the sidecar with this branch's `voice/`; no Gemma needed):
+   every repeat.
+2. **The confirmation (not run):** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
+3. **The voices (not run)** (the sidecar with this branch's `voice/`; no Gemma needed):
    `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
    words heard and GPU memory. A designed clip whose words heard include its description has read the description aloud: a
