@@ -170,3 +170,20 @@ sentence"). Section 8 kept it when `Unsplit` was over 10%, and it was 16%. Why d
 plans with a step that needs no roll; plans that came back as one step were 3 of 51 with and without the sentence; and 4
 more lines right of 51 is within noise. Dropping it leaves the Interpreter's prompt as head has it, so this claims nothing
 for the feature. Mark 1 stays failed for this round.
+
+**Round 2, the new `REQUIRES`, no prompt sentence (22 Dec, `20261222-022513-262-chains-plain-2`).** The probe first: 12 of
+14 lines right, 2 unclear, which make no link. Then `chains`, 3 repeats:
+
+- Chained lines right: 37 of 51 (mark: 36). Unchained lines with no link: 42 of 42 (mark: 38). **Mark 1 passes, by one.**
+- `FalseThing` 0, `FalseLink` 0 of 42.
+- `chains` was read before the wording changed, so this pass is weak evidence. `chains-blind` decides.
+- The wording won five lines (canal, reliquary, barrel, clay jar, lever) and lost two that were right before: boosting a
+  friend up the rock, and climbing the cliff to leap from its top. Both are now unclear, so they make no link.
+
+| Why the 14 misses missed | Misses |
+|---|---|
+| Split into two rolls, no clear link (the boost, the cliff leap) | 6 |
+| Split, but one step needed no roll (the tossed bottle, the found lamp) | 5 |
+| One step (the wine bottle) | 3 |
+
+The wording is now final. Mark 2 runs next, before marks 4 and 5: it is the shortest run and it can stop the rest.
