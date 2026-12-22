@@ -219,3 +219,17 @@ against the head run above. It tests the repair, not a fresh set. The first buil
 - **Mark 9, new. Sales:** `b-sell-dagger` and `b-sell-staff` keep their gain (the seller is paid) on at least 4 of 6.
 
 If any fails, stop. If all pass, ask for `blind3` (marks 4 and 6), then the rest of section 9.
+
+## 12. The second build (22 Dec)
+
+- **`Care.uncovered`** also rejects a `Heal` for a patient beside their accepted, paid `TendWound`, unless the answer destroys an item.
+  An SRD healing potion is drunk by code already.
+- **The offline mark passes** (`heals.fsx`, every saved run and played story: 368 answers with a `Heal`). Exactly 2 have a
+  `TendWound` for the same patient: the failures of section 10. At its widest (any paid answer that uses up no item) the rule
+  reaches 105, and all 105 are the paid care itself. No honest heal is refused. No saved answer has care and a potion
+  together, so that exemption rests on a unit test.
+- **The note** no longer says to write a payment. It still says "if the party pays", because Core rejects free care.
+- **The note is not tied to the player's words.** The only fitting list in the code is `Objects.hurts`, and two of blind's four
+  care items name no hurt ("see to Fenn's hand", "Patch the big lump up"). They would lose the note, and mark 1 with it.
+- **Known gap:** a `Heal` written before the `TendWound` that fills the patient's hit points makes the care fail as "not hurt", and the
+  `Heal` stands. All 12 care pages of the first build wrote the `TendWound` first or straight after the payment.

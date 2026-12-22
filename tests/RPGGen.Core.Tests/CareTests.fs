@@ -111,6 +111,36 @@ let tests =
               Expect.equal (healed events) [ bramId, 3; miraId, 3 ] "one payment may cover both"
           }
 
+          test "a Heal beside the paid care of the same patient is the care again; a potion used up is not" {
+              let again = Heal(bramId, "Old Tam's care", Light)
+
+              for ops in [ [ pay; tend; again ]; [ again; tend; pay ] ] do
+                  let events, rejected = hurtBram |> page 1 [] ops
+                  Expect.equal (healed events) [ bramId, 1 ] "the care alone"
+                  Expect.equal (rejected |> List.map fst) [ again ] "the Heal"
+
+              let events, rejected = hurtBram |> page 1 [] [ pay; again ]
+              Expect.isEmpty rejected "no paid care: the Heal is judged as before"
+              Expect.isNonEmpty (healed events) "healed"
+
+              let potion = hurtBram.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy bramId)
+
+              let events, rejected = hurtBram |> page 1 [] [ pay; tend; DestroyItem(potion.Id, "drunk"); again ]
+
+              Expect.isEmpty rejected "used up"
+              Expect.equal (List.length (healed events)) 2 "both heal"
+
+              let events, rejected =
+                  hurtBram
+                  |> change miraId (fun mira ->
+                      { mira with
+                          Hp = { mira.Hp with Current = 1 } })
+                  |> page 1 [] [ pay; tend; Heal(miraId, "a salve", Light) ]
+
+              Expect.isEmpty rejected "another member's heal stands"
+              Expect.equal (healed events |> List.map fst) [ bramId; miraId ] "both"
+          }
+
           test "who may tend: not a member, a foe, or someone who cannot act or is elsewhere" {
               let by healer = TendWound(HealerId healer, bramId)
               hurtBram |> page 2 [] [ pay; by "mira" ] |> snd |> refusedWith "cannot tend a wound"

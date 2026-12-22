@@ -524,7 +524,7 @@ let careNote (world: World) =
             |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
             |> String.concat ", "
 
-        $"\n\nPAID CARE: {names} could tend a party member's wound for coin. If a party member pays for that on this page and it is done, write TendWound (the healer and the patient) and the ChangeGold that pays. Code heals a little. Never write a Heal or an AddCondition for it."
+        $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write TendWound (the healer and the patient) for the care. Code heals a little. Never write a Heal or an AddCondition for it."
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
