@@ -83,8 +83,9 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
-/// arc's secret role, #238).
-let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
+/// arc's secret role, #238). `storyteller`: Indifferent goes unsaid (#316: the storyteller wrote the word as a look, "an
+/// indifferent gaze"; no word means neither Friendly nor Hostile).
+let private npcLine (storyteller: bool) (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter (fun item -> live item && shows item.Id)
@@ -93,7 +94,12 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    let attitude =
+        match character.Attitude with
+        | Indifferent when storyteller -> ""
+        | said -> $"{said}; "
+
+    $"- {character.Name} [{Id.character character.Id}]: {concept}{attitude}HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -127,7 +133,8 @@ let storySoFar (pages: Page list) : string list =
               yield! lines since ]
 
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
-let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
+/// `storyteller`: for the request that writes prose (see `npcLine`).
+let private slice (storyteller: bool) (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
     let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
 
     let showsItem id = seen |> Option.forall (fun seen -> PlayersView.showsItem seen id)
@@ -195,7 +202,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
           $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}"
       if not others.IsEmpty then
           yield "  People and creatures here:"
-          for character in others -> "  " + npcLine showsItem (concept character) world character
+          for character in others -> "  " + npcLine storyteller showsItem (concept character) world character
       if not loose.IsEmpty then
           yield "  Things here:"
           for item in loose -> $"  - {itemLine showsItem world None item}"
@@ -249,12 +256,15 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 
 /// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
 /// (storySoFar) over `pages`, the pages before the one being written.
-let stateSlice (world: World) (pages: Page list) = slice None world pages
+let stateSlice (world: World) (pages: Page list) = slice false None world pages
 
-/// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
+/// The players' slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
 /// arc-made person's Concept, which is the arc's secret role.
-let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
+let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice false (Some seen) seen.World pages
+
+/// The Narrator's slice (#316): the players' slice, with Indifferent unsaid.
+let storytellerSlice (seen: PlayersView.Seen) (pages: Page list) = slice true (Some seen) seen.World pages
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
