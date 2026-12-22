@@ -161,24 +161,15 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
             | _ -> false)
     | _ -> failwith $"unknown resolver label '{label}'"
 
-/// The item's dice: its actions rolled with the forced dice, or on a mid-fight fixture the whole round, whose dice come
-/// from the item's first number as the story's seed (a round gives each fighter their own stream).
-let private rolled (rng: Rng) (world: World) (item: Item) : Mechanics.Outcome * RoundPlay option =
-    let page = 4
+/// The item's page as the pipeline makes it: the mechanics, the round on a mid-fight fixture, and the words and actions
+/// the Resolver reads. A round's dice come from the item's first number as the story's seed (each fighter has a stream),
+/// and its words are the orders as played (`Commands.roundSaid`), never the player's.
+let private playedItem (rng: Rng) (world: World) (item: Item) =
+    let seed = item.Dice |> List.tryHead |> Option.defaultValue 1 |> uint64
 
-    let round =
-        Combat.playRoundWith
-            None
-            (uint64 (List.tryHead item.Dice |> Option.defaultValue 1))
-            page
-            world
-            []
-            []
-            item.Actions
-
-    match round with
-    | None -> Mechanics.run rng world item.Actions, None
-    | Some play -> Pipeline.roundMechanics play, Some play
+    match Combat.playRoundWith None seed 4 world [] [] item.Actions with
+    | None -> Mechanics.run rng world item.Actions, None, item.Input, item.Actions
+    | Some play -> Pipeline.roundMechanics play, Some play, Commands.roundSaid world play.Orders, play.Orders
 
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
@@ -197,7 +188,7 @@ let run
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
             let world = Fixtures.world item.Fixture
             let rng = Rng.fixedRolls item.Dice
-            let mechanics, round = rolled rng world item
+            let mechanics, round, said, played = playedItem rng world item
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
             let! resolved =
@@ -211,8 +202,8 @@ let run
                                 world
                                 mechanics
                                 []
-                                item.Input
-                                (round |> Option.map _.Orders |> Option.defaultValue item.Actions)
+                                said
+                                played
                                 rng
                                 ignore
                                 CancellationToken.None
@@ -273,7 +264,7 @@ let rescore (outcomes: Outcome list) =
             let item = outcome.Item
             let world = Fixtures.world item.Fixture
             let rng = Rng.fixedRolls item.Dice
-            let mechanics, round = rolled rng world item
+            let mechanics, round, said, _ = playedItem rng world item
 
             let context: Decide.Context =
                 { Rng = rng
@@ -292,7 +283,7 @@ let rescore (outcomes: Outcome list) =
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
-            let applied = Resolve.attempt context world mechanics item.Input answer
+            let applied = Resolve.attempt context world mechanics said answer
             let all = mechanics.Events @ applied.Events
             let asked = outcome.FirstOps @ applied.Resolution.Ops
 
