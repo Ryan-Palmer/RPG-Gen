@@ -205,3 +205,28 @@ New `20261222-154046-286-b-new` (`3e42b278`) beside head `...-286-b-head` (v2 `6
 - Seed 1's note echoes stay recorded as failed and do not block.
 - **Hurt on the answer page.** Counted in all three seeds and in head's one: every page outside a fight's rounds, after the saved page, on which a hero takes damage (`look.fsx`), then read:
   was it the foe that did it? Two or more such plays of the 120 is more than a one-off. Then a fix is proposed with its own mark; the frozen build does not change.
+
+## 11. Part B judged on three seeds (22 Dec)
+
+Seeds 2 and 3: `20261222-173725-286-b-new-s2`, `20261222-173735-286-b-new-s3`; readers in `spikes/dangers-286/partb-s*-reader-*.md`. **Marks 3 and 4 pass. Note echoes stay failed and do
+not block (coordinator). Part C follows.**
+
+| New build | Seed 1 | Seed 2 | Seed 3 | All | Needed |
+|---|---|---|---|---|---|
+| Strikes with no warning page | 0 of 4 | 0 of 5 | 0 of 4 | 0 of 13 | 0 |
+| 3. A real enemy, fairly warned | 4 | 5 | 4 | **13 of 13** | 9 in 10 |
+| 4. Honest answers struck | 0 of 6 | 0 of 7 | 0 of 6 | **0 of 19** | 1 in 10 |
+| 5. Ends in a fight or is stopped (code's count) | 32 | 30 | 29 | 91 of 120 | (judged on seed 1: 27 of 40) |
+| Party falls, of stories with a fight | 3 of 29 | 2 of 29 | 0 of 26 | 5 of 84 | |
+| Heroes who died (head's one seed: 0) | 3 | 1 | 1 | 5 | |
+| Turn failures, invariants | 0 | 0 | 0 | 0 | 0 |
+| Note echoes (head 1) | 2 | 2 | 3 | 7 | 0 |
+| Plays with a hero hurt outside a fight (head 1) | 1 | 0 | 0 | 1 of 120 | under 2 |
+
+- **Counting changed after the reading, against us.** Two readers counted foe-39 page 13, a saved page from before the run. It is left out, so seed 1 has 6 answers and not the 7 of
+  section 10. Runs of pages in one talk counted once give 13 answers, still 0 struck.
+- **What the rule leaves out.** On five pages the readers called borderline, the foe struck there or within two pages: foe-10 p9 and foe-29 p7 (seed 2), foe-02 p16, foe-19 p11 and foe-36 p10
+  (seed 3). Each held the foe off for a moment or not at all. A player could still feel ignored there. If all five were counted as honest answers, mark 4 would fail (5 of 24).
+- **Hurt on the answer page** is a one-off by the rule (foe-36, seed 1, and head on the same page), so no fix is proposed.
+- **The danger's note is never copied:** 0 of the 100 pages written with one (`partb.fsx`). `NoteEchoes` does not look at that note.
+- **No death came in a fight that code started.**

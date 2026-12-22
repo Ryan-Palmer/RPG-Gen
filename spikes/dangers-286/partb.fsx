@@ -137,3 +137,21 @@ let missing =
 
 printfn "note echoes on new pages: %d %A" echoes.Length echoes
 printfn "turn pages with no plot step: %d %A" missing.Length missing
+
+// Is the danger's own note (never in NoteEchoes) copied onto a page? Same test as NoteEchoes: a run of words in both.
+let dangerEchoes =
+    [ for name, start, pages in stories do
+          for page in pages do
+              if page.Number > start && page.Round.IsNone then
+                  let before = pages |> List.filter (fun earlier -> earlier.Number < page.Number)
+                  let world = Evolve.ofPages before
+
+                  let lines =
+                      [ false; true ]
+                      |> List.collect (fun strikes -> (NotebookPrompts.notebookNote world before strikes).Split '\n' |> List.ofArray)
+                      |> List.filter _.StartsWith("DANGER:")
+
+                  if not lines.IsEmpty then
+                      name, page.Number, lines |> List.exists (fun line -> PlotMetrics.leaks line page.Narration) ]
+
+printfn "pages written with a danger note: %d, copying it: %A" dangerEchoes.Length (dangerEchoes |> List.filter (fun (_, _, copied) -> copied))
