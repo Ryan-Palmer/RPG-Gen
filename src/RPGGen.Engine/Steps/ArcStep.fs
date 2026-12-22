@@ -366,8 +366,27 @@ let private creation (entry: CastEntry) : Op =
               Destination = Destination "here"
               Quantity = 1 }
 
+/// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
+/// the story starts, and no longer hidden.
+let private openingArrivals (world: World) (arc: Arc) : Event list =
+    arc.Opening.Present
+    |> List.choose (fun key -> StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf)
+    |> List.distinct
+    |> List.collect (fun entity ->
+        match entity with
+        | Character id ->
+            [ match World.tryCharacter id world with
+              | Some who when who.Life = Alive ->
+                  if who.Location <> world.PartyLocation then
+                      CharacterMoved(id, world.PartyLocation)
+
+                  if who.Tags.Contains "hidden" then
+                      TagRemoved(entity, "hidden")
+              | _ -> () ]
+        | _ -> [])
+
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
-/// setup's. Only cast people who are not in the world yet.
+/// setup's. Cast people already in the world are only brought there.
 let openingPeople (world: World) : Event list =
     match world.Arc with
     | None -> []
@@ -379,7 +398,7 @@ let openingPeople (world: World) : Event list =
             |> List.map creation
 
         if ops.IsEmpty then
-            []
+            openingArrivals world arc
         else
             let context: Decide.Context =
                 { Rng = Rng.seeded 11UL
@@ -390,7 +409,7 @@ let openingPeople (world: World) : Event list =
                   Budget = Decide.Budget.Unchecked }
 
             let after, events, _ = Decide.applyOps context world ops
-            events @ StoryArc.bind after 0 events
+            events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
 /// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
@@ -535,10 +554,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             [], notebook
         else
             let drift = StoryArc.drift pages
-            // The push, outside safe places only (§7, Ryan 17 Dec): drift skips safe pages, so on a safe page it can
-            // still read the count of the unsafe page before it, which was handled there.
-            let outside = not (StoryArc.isSafe world)
-            let home = turnPage last && outside && drift = 2 * StoryArc.driftAfter
+            // The push, outside safe places only (§7, Ryan 17 Dec), and never during a side quest (§15.4). At least, not
+            // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
+            let outside = not (StoryArc.waits world)
+            let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
                 StoryArc.toOpen world home

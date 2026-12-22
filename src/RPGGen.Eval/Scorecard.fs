@@ -164,10 +164,10 @@ let soak (metrics: Metrics.StoryMetrics list) =
                  LengthOk = ratio (sum _.LengthOkPages) pages |} ]
 
     {| SoakPages = Metrics.soakPages
-       // Turn and round pages: a fight's turns are round pages.
+       // Turn and round pages: a fight's turns are round pages. A story that ended is over, not short (#279).
        ShortStories =
         metrics
-        |> List.filter (fun story -> story.Pages + story.RoundMarks.Pages < Metrics.soakPages)
+        |> List.filter (fun story -> story.Ended.IsNone && story.Pages + story.RoundMarks.Pages < Metrics.soakPages)
         |> List.length
        Windows = windows
        Drift =
@@ -245,6 +245,16 @@ let overall (runs: StoryRun list) =
 
     {| Stories = runs.Length
        Pages = total _.Pages
+       // The stories that ended before their turns ran out, or on the last one (#279).
+       Ended =
+        runs
+        |> List.choose (fun run ->
+            run.Metrics.Ended
+            |> Option.map (fun ending ->
+                {| Scenario = run.Scenario
+                   Seed = run.Seed
+                   Cause = ending.Cause
+                   Page = ending.Page |}))
        TurnFailures = total _.TurnFailures
        TransportRetries = total _.TransportRetries
        InvariantViolations = metrics |> List.collect _.InvariantViolations

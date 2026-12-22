@@ -79,6 +79,11 @@ let opening: Setup.OpeningSpec =
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 
+/// `count` values from a generator, the same ones on every run (Gen.sample draws new ones each time). For a test that
+/// counts what a generator makes: it must not fail on an unlucky draw. A property keeps drawing new cases, since a case
+/// that breaks it is a real fault.
+let sampled count generator = FsCheck.FSharp.Gen.sampleWithSeed (FsCheck.Rnd 1UL) 50 count generator
+
 let ctx rolls : Decide.Context =
     { Rng = Rng.fixedRolls rolls
       AttackedThisPage = Set.empty

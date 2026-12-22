@@ -309,11 +309,11 @@ module Notebook =
 
         { notebook with Secrets = secrets }
 
-    /// The running clock nearest its end (the largest share filled; the first of equals).
-    let private fullest (clocks: ProgressClock list) =
+    /// The running clock nearest its end (the largest share filled; the first of equals), `paused` ones left out.
+    let private fullest (paused: ProgressClock -> bool) (clocks: ProgressClock list) =
         clocks
         |> List.indexed
-        |> List.filter (snd >> running)
+        |> List.filter (fun (_, clock) -> running clock && not (paused clock))
         |> List.sortByDescending (fun (_, clock) -> float clock.Filled / float clock.Steps.Length)
         |> List.tryHead
         |> Option.map fst
@@ -333,6 +333,7 @@ module Notebook =
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
     /// - In a safe place (#211 §7) no clock ticks or waits, a long rest there included, and no nudge comes.
+    /// - While a side quest is in play, the main front's clock stands still the same way (#227, `World.waitingFront`).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
     /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
@@ -358,12 +359,16 @@ module Notebook =
             // and no stall nudge comes.
             let safe = world.Judged.TryFind world.PartyLocation = Some true
 
-            let nudged = if not safe && Pacing.stuckRun pages = nudgeAfter then Some(fullest stopped) else None
+            let waiting = World.waitingFront world
+            let paused (clock: ProgressClock) = Some clock.Name = waiting
+
+            let nudged =
+                if not safe && Pacing.stuckRun pages = nudgeAfter then Some(fullest paused stopped) else None
 
             let clocks, notes =
                 stopped
                 |> List.mapi (fun index clock ->
-                    if not (running clock) || safe then
+                    if not (running clock) || safe || paused clock then
                         clock, None
                     elif nudged = Some(Some index) then
                         let step, after = tick clock

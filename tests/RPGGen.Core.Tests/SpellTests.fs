@@ -855,7 +855,7 @@ let properties =
               Expect.equal (Evolve.fold casters events) after "")
 
           test "the generator casts often enough to matter" {
-              let samples = Gen.sample 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.choose (0, 1000)))
+              let samples = sampled 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.choose (0, 1000)))
               let casts = samples |> Array.sumBy (fun sample -> let _, _, casts = play sample in casts)
               Expect.isGreaterThan casts 100 $"{casts} accepted casts in 2000 steps"
           } ]

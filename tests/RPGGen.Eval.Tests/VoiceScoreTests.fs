@@ -58,7 +58,8 @@ let private header: StoryHeader =
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
-      Difficulty = None }
+      Difficulty = None
+      Follows = None }
 
 let private narration = "The road was long and the lantern burned low."
 

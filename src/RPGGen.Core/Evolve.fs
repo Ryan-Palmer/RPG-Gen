@@ -31,6 +31,9 @@ let empty: World =
       Judged = Map.empty
       Promises = []
       Brief = None
+      Hooks = []
+      Seeded = Map.empty
+      Sides = []
       Factions = Map.empty
       Links = [] }
 
@@ -145,6 +148,29 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
             Ending = ending }
     | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true })
     | AddCast entry -> { arc with Cast = arc.Cast @ [ entry ] }
+
+// ---------- Side quests (#227): copied in with no checks (SideQuests.fs checks before an event is made) ----------
+
+let private updateSide key update (world: World) =
+    { world with
+        Sides = world.Sides |> List.map (fun side -> if side.Key = key then update side else side) }
+
+let private updateSideBeat key part update (world: World) =
+    world
+    |> updateSide key (fun side ->
+        match part with
+        | SideObstacle ->
+            { side with
+                Obstacle = update side.Obstacle }
+        | SideSetback ->
+            { side with
+                Setback = update side.Setback }
+        | SideClimax ->
+            { side with
+                Climax = update side.Climax }
+        | SideReward ->
+            { side with
+                Reward = update side.Reward })
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -460,8 +486,41 @@ let evolve (world: World) (event: Event) : World =
                     Bound = Some(entity, page) })
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
-    | ArcRevised _ -> world
     | BriefGiven brief -> { world with Brief = Some brief }
+    | ArcRevised _
+    | SecretsCarried _ -> world
+    | HooksSeeded(place, page, hooks) ->
+        { world with
+            Hooks = world.Hooks @ hooks
+            Seeded = world.Seeded.Add(place, page) }
+    | HookTaken(key, quest, page) ->
+        { world with
+            Hooks =
+                world.Hooks
+                |> List.map (fun hook -> if hook.Key = key then { hook with Taken = Some(quest, page) } else hook) }
+    | SideQuestDrafted side ->
+        { world with
+            Sides = world.Sides @ [ side ] }
+    | SideCastBound(key, cast, entity, page) ->
+        world
+        |> updateSide key (fun side ->
+            { side with
+                Cast =
+                    side.Cast
+                    |> List.map (fun entry ->
+                        if entry.Key = cast then
+                            { entry with
+                                Bound = Some(entity, page) }
+                        else
+                            entry) })
+    | SideBeatReached(key, part, page) ->
+        world |> updateSideBeat key part (fun beat -> { beat with Reached = Some page })
+    | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Stage = SideReturning page })
+    | SideQuestEnded(key, how, page) ->
+        world
+        |> updateSide key (fun side ->
+            { side with
+                Stage = SideEnded(page, how) })
     | FactionFounded faction ->
         { world with
             Factions = world.Factions.Add(faction.Id, faction) }

@@ -21,6 +21,8 @@
     <Compile Include="MoveSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
+    <Compile Include="SetPieceFixtures.fs" />
+    <Compile Include="SetPieceSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
     <Compile Include="Metrics\PlotMetrics.fs" />
@@ -29,6 +31,7 @@
     <Compile Include="Scorecard.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
+    <Compile Include="SaleSet.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="LegalitySet.fs" />
     <Compile Include="LegalityRun.fs" />
@@ -43,6 +46,7 @@
     <Compile Include="Images.fs" />
     <Compile Include="BriefSet.fs" />
     <Compile Include="PictureCast.fs" />
+    <Compile Include="SpeakerSet.fs" />
     <Compile Include="PortraitLabels.fs" />
     <Compile Include="Faults.fs" />
     <Compile Include="StoryJudge.fs" />
@@ -52,9 +56,12 @@
     <Compile Include="Commands\FightOrdersCommand.fs" />
     <Compile Include="Commands\AskCommand.fs" />
     <Compile Include="Commands\CastCommand.fs" />
+    <Compile Include="Commands\SpeakersCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\BriefsCommand.fs" />
+    <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
+    <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
     <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />

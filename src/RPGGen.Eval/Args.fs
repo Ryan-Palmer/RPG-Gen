@@ -91,15 +91,30 @@ let commands =
           [ set; "--arcs", Switch; repeats; label ]
           "[--set blind|blind2 | --arcs] [--repeats N] [--label L]"
       spec
+          [ "sales" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind|blind2] [--check] [--repeats N] [--label L]"
+      spec
           [ "cast" ]
           []
           [ set; "--tiebreak", Switch; repeats; label ]
           "[--set confirm] [--tiebreak [--repeats N]] [--label L]"
       spec
+          [ "speakers" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set NAME] [--check] [--repeats N] [--label L]"
+      spec
           [ "rulings" ]
           []
           [ set; "--words", Switch; "--probe", Switch; repeats; label ]
           "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
+      spec
+          [ "setpieces" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set dev|blind] [--check | [--repeats N] [--label L]]"
       spec
           [ "exploits" ]
           []

@@ -70,6 +70,28 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
               "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world ]
 
+/// What a sequel's spine request has more than another's (#223, docs/design/sequel-books.md §5), at its end. The first
+/// book's story is in the world's lore already.
+let sequelSpine (sequel: Sequel.Sequel) =
+    let dead =
+        sequel.World.Characters.Values
+        |> Seq.filter (fun character -> character.Life = Dead && not (character.Tags.Contains "hidden"))
+        |> Seq.map _.Name
+        |> Seq.toList
+
+    String.concat
+        "\n"
+        [ yield ""
+          yield ""
+          yield
+              "THIS IS A NEW BOOK about the same party in the same world, about a week after the earlier book ended. The earlier book is finished, its last scene is over and its danger is dealt with:"
+          yield $"- It was about this: {sequel.Throughline}"
+          yield $"- It settled this question: {sequel.Ending}"
+          if not dead.IsEmpty then
+              yield $"""- Dead, and never cast: {String.Join(", ", dead)}"""
+          yield
+              "Write a new story: another threat with another cause, and an ending question about something else. It may grow out of what the earlier book left behind, but never tells it again in other words, and its opening situation is a new one, not that last scene going on. People and places of the earlier book may be in the cast again, by their exact names." ]
+
 let private castLines (arc: Arc) =
     arc.Cast
     |> List.map (fun entry ->
@@ -95,7 +117,8 @@ let private actLine (arc: Arc) (act: Act) =
         | Some page, None -> $" (in play since page {page})"
         | None, None -> " (to come)"
 
-    $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}, wanting {act.Front.Wants}.{turn}"
+    let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants}"
+    $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
 
 let private beatLine (beat: Beat) =
     let state =
@@ -307,6 +330,17 @@ let openingBrief (world: World) =
     | Some arc when arc.Opening.Situation <> "" ->
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
+
+/// The Narrator's opening request in a sequel (#223), after the usual one.
+let sequelOpening (sequel: Sequel.Sequel) =
+    String.concat
+        " "
+        [ yield
+              "\nThis page opens a new book about a party the reader knows from the earlier book. A week has passed since that book's last scene: that scene is over, its fights and dangers are past, its wounds have healed, and nobody is still where it left them or doing what they did in it. The party is rested and on its feet."
+          if not sequel.Fallen.IsEmpty then
+              yield
+                  $"""{String.Join(" and ", sequel.Fallen)} died in the earlier book and lies buried: say so plainly in a few words, and show no body."""
+          yield "Begin the new story; recall the earlier one in a sentence at most." ]
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 

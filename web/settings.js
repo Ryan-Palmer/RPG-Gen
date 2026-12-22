@@ -87,6 +87,7 @@ if (button) {
         save(settings);
     });
     button.after(panel);
+    button.disabled = false; // it needs only the script (#268)
     const toggle = (open) => {
         panel.hidden = !open;
         button.setAttribute("aria-expanded", String(open));

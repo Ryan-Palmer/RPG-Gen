@@ -16,7 +16,8 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
       Created = created
       Parent = None
       Style = None
-      Difficulty = None }
+      Difficulty = None
+      Follows = None }
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =

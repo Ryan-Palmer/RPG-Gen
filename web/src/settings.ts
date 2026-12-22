@@ -87,7 +87,7 @@ function group(title: string, name: string, options: [string, string][], current
 let settings = load();
 apply(settings);
 
-const button = document.getElementById("settings-button");
+const button = document.getElementById("settings-button") as HTMLButtonElement | null;
 if (button) {
   const panel = document.createElement("div");
   panel.id = "settings";
@@ -112,6 +112,7 @@ if (button) {
     save(settings);
   });
   button.after(panel);
+  button.disabled = false; // it needs only the script (#268)
 
   const toggle = (open: boolean) => {
     panel.hidden = !open;
