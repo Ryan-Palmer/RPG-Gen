@@ -276,7 +276,7 @@ let brief: Brief.Draft =
 /// What the fake storyteller offers in place of a spaceship.
 let voidShip = "A ship that sails the dark between the stars, steered by a mage at its helm."
 
-/// The fake quest builder: an answer with a spaceship in it does not fit; any other is asked its topic's first follow-up.
+/// The fake quest builder: an answer with a spaceship in it does not fit; any other does.
 let builder (pause: CancellationToken -> Task) : BriefStep.Builder =
     { Fits =
         fun question cancel ->
@@ -289,7 +289,6 @@ let builder (pause: CancellationToken -> Task) : BriefStep.Builder =
                 return [ Some odds; Some odds ]
             }
       Offer = fun _ _ -> Task.FromResult(Ok { Offer = voidShip })
-      Ask = fun gaps _ _ -> Task.FromResult(Ok { Ask = string gaps.Head })
       Write =
         fun _ cancel ->
             task {

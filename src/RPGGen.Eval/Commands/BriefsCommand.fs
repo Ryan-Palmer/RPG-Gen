@@ -31,7 +31,7 @@ let private each (guard: Guard) (repeats: int) (keep: 'outcome -> unit) (ask: in
 let answer (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.AnswerItem) : Task<BriefSet.AnswerOutcome> =
     task {
         let clock = Stopwatch.StartNew()
-        let! reading = BriefStep.read builder item.Topic None item.Words CancellationToken.None
+        let! reading = BriefStep.read builder item.Topic item.Words CancellationToken.None
         let read = Result.toOption reading
 
         let outcome: BriefSet.AnswerOutcome =

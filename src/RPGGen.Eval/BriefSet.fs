@@ -76,8 +76,7 @@ let talk (item: BriefItem) : Brief.Talk =
         item.Given
         |> List.map (fun given ->
             { Topic = given.Topic
-              Words = given.Words
-              FollowUp = None })
+              Words = given.Words })
       Scale = Some item.Scale }
 
 /// What is wrong with a set, one line each.

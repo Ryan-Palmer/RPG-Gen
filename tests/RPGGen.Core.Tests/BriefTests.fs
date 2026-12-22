@@ -107,10 +107,7 @@ let tests =
           }
 
           test "a talk: nothing asked for, a question answered twice, an answer too long" {
-              let answer topic words : Brief.Answer =
-                  { Topic = topic
-                    Words = words
-                    FollowUp = None }
+              let answer topic words : Brief.Answer = { Topic = topic; Words = words }
 
               let problems answers scale = Brief.talkProblems { Answers = answers; Scale = scale }
 
@@ -124,13 +121,6 @@ let tests =
                   (problems [ answer Brief.Topic.World (String.replicate 501 "x") ] None)
                   [ "an answer is longer than 500 characters" ]
                   "long"
-          }
-
-          test "every topic has three gaps of its own, each with its question" {
-              let every = Brief.topics |> List.collect Brief.gaps
-              Expect.equal every.Length 12 "three each"
-              Expect.equal (List.distinct every) every "no gap in two topics"
-              Expect.equal (every |> List.map Brief.followUp |> List.distinct).Length 12 "worded apart"
           }
 
           test "the brief's people and places are in the arc's cast by code, with the brief's words" {

@@ -143,8 +143,8 @@ async function postTalk(path, body) {
         throw await failure(response);
     return (await response.json());
 }
-/** One answer of the quest builder's talk, read by the storyteller; `gap` when it answers that follow-up. */
-export const answerTopic = (topic, words, gap) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words, Gap: gap });
+/** One answer of the quest builder's talk, read by the storyteller. */
+export const answerTopic = (topic, words) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words });
 /** The whole talk's brief. */
 export const writeBrief = (talk) => postTalk("/api/creation/brief", talk);
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);

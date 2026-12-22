@@ -19,49 +19,8 @@ let question (topic: Topic) =
     | Topic.People -> "Who will the party meet?"
     | Topic.Places -> "Where should the tale go?"
 
-/// Something an answer may leave open: at most one is asked about, picked by the model.
-[<RequireQualifiedAccess>]
-type Gap =
-    | Power
-    | Magic
-    | Mood
-    | Opponent
-    | Stakes
-    | Reason
-    | Side
-    | Want
-    | Manner
-    | Danger
-    | Draw
-    | Sight
-
-let gaps (topic: Topic) =
-    match topic with
-    | Topic.World -> [ Gap.Power; Gap.Magic; Gap.Mood ]
-    | Topic.Quest -> [ Gap.Opponent; Gap.Stakes; Gap.Reason ]
-    | Topic.People -> [ Gap.Side; Gap.Want; Gap.Manner ]
-    | Topic.Places -> [ Gap.Danger; Gap.Draw; Gap.Sight ]
-
-let followUp (gap: Gap) =
-    match gap with
-    | Gap.Power -> "Who holds the power there, and who wants it?"
-    | Gap.Magic -> "Is magic common or rare, and what does it cost?"
-    | Gap.Mood -> "Should the tale feel light, grim, or somewhere between?"
-    | Gap.Opponent -> "Who or what stands in the way?"
-    | Gap.Stakes -> "What is lost if nobody acts?"
-    | Gap.Reason -> "Why does it fall to this party?"
-    | Gap.Side -> "Friend, rival or foe?"
-    | Gap.Want -> "What do they want?"
-    | Gap.Manner -> "What are they like to meet?"
-    | Gap.Danger -> "Is it safe to stop there, or dangerous?"
-    | Gap.Draw -> "What would bring the party there?"
-    | Gap.Sight -> "What do they see there first?"
-
-/// One topic's answer in the player's words, with their answer to its follow-up.
-type Answer =
-    { Topic: Topic
-      Words: string
-      FollowUp: (Gap * string) option }
+/// One topic's answer in the player's words.
+type Answer = { Topic: Topic; Words: string }
 
 /// The talk so far. A topic with no answer is left to the storyteller; no scale chosen reads as `Full`.
 type Talk =
@@ -84,16 +43,11 @@ let oneLine (text: string) =
 let talkProblems (talk: Talk) =
     let said = talk.Answers |> List.map _.Topic
 
-    let tooLong (words: string) = words.Length > maxWords
-
     [ if talk.Answers.IsEmpty && talk.Scale.IsNone then
           "nothing was asked for"
       if (List.distinct said).Length < said.Length then
           "a question is answered twice"
-      if
-          talk.Answers
-          |> List.exists (fun answer -> tooLong answer.Words || answer.FollowUp |> Option.exists (snd >> tooLong))
-      then
+      if talk.Answers |> List.exists (fun answer -> answer.Words.Length > maxWords) then
           $"an answer is longer than {maxWords} characters" ]
 
 /// The brief as the model writes it (the scale is the player's).

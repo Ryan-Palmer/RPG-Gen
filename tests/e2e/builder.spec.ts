@@ -1,5 +1,5 @@
 // The quest builder (#222), against the fake engine: an answer with "spaceship" in it does not fit and is offered its
-// fantasy form; any other is asked its topic's first follow-up; the brief is always the same (FakeEngine.brief).
+// fantasy form; any other fits; the brief is always the same (FakeEngine.brief).
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
@@ -41,7 +41,7 @@ async function begin(page: BrowserPage) {
 }
 
 test.describe("the quest builder", () => {
-  test("a talk: a misfit is offered its fantasy form, an answer may have a follow-up, and the story begins with the brief", async ({ page }) => {
+  test("a talk: a misfit is offered its fantasy form, and the story begins with the brief", async ({ page }) => {
     await openTalk(page);
     await shot(page, "talk-start");
     await press(page, "Talk it over");
@@ -66,10 +66,6 @@ test.describe("the quest builder", () => {
 
     await expect(question(page)).toHaveText("What is the tale about?");
     await say(page, "Somebody steals the city's bells");
-    await expect(question(page)).toHaveText("Who or what stands in the way?");
-    await shot(page, "talk-follow-up");
-    await say(page, "A guild of night founders");
-
     await expect(question(page)).toHaveText("Who will the party meet?");
     await press(page, "You decide");
     await expect(question(page)).toHaveText("Where should the tale go?");
@@ -82,7 +78,7 @@ test.describe("the quest builder", () => {
     expect((await asked).postDataJSON()).toEqual({
       Answers: [
         { Topic: "World", Words: "A ship that sails the dark between the stars, steered by a mage at its helm." },
-        { Topic: "Quest", Words: "Somebody steals the city's bells", FollowUp: ["Opponent", "A guild of night founders"] },
+        { Topic: "Quest", Words: "Somebody steals the city's bells" },
       ],
       Scale: "Short",
     });
@@ -114,12 +110,17 @@ test.describe("the quest builder", () => {
     // One answer and enough: the brief comes; then it is left out.
     await press(page, "Talk it over");
     await say(page, "a cold coast");
-    await expect(question(page)).toHaveText("Who holds the power there, and who wants it?");
+    await expect(question(page)).toHaveText("What is the tale about?");
     // The answer typed when the reader has had enough is read too, and nothing more is asked.
     await talk(page).locator("textarea").fill("a tide witch");
     const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/brief");
     await press(page, "That is enough");
-    expect((await asked).postDataJSON()).toEqual({ Answers: [{ Topic: "World", Words: "a cold coast", FollowUp: ["Power", "a tide witch"] }] });
+    expect((await asked).postDataJSON()).toEqual({
+      Answers: [
+        { Topic: "World", Words: "a cold coast" },
+        { Topic: "Quest", Words: "a tide witch" },
+      ],
+    });
     await expect(talk(page).locator(".talk-brief")).toBeVisible();
     await press(page, "Roll a world from this");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
@@ -144,7 +145,7 @@ test.describe("the quest builder", () => {
     await expect(talk(page).locator(".talk-status")).toContainText("Try again");
     await expect(talk(page).locator("textarea")).toHaveValue("a cold coast");
     await press(page, "Answer");
-    await expect(question(page)).toHaveText("Who holds the power there, and who wants it?");
+    await expect(question(page)).toHaveText("What is the tale about?");
   });
 
   test("the tale does not begin over an unfinished talk, and the talk can be dropped", async ({ page }) => {

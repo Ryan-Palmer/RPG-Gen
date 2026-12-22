@@ -45,43 +45,38 @@ export function createTalk(offer, actions) {
     };
     /** Go back to before the talk, forgetting it. */
     const never = () => button("Never mind the talk", start);
-    /** Ask topic `index`, or one of its follow-ups; after the last topic, the scale. */
-    const ask = (index, followUp, draft = "") => {
+    /** Ask topic `index`; after the last topic, the scale. */
+    const ask = (index, draft = "") => {
         if (index >= offer.Questions.length)
             return askScale();
-        const { Topic: topic, Question: opening } = offer.Questions[index];
-        const question = followUp?.Question ?? opening;
+        const { Topic: topic, Question: question } = offer.Questions[index];
         const words = el("textarea", { class: "talk-answer", rows: 2, maxlength: offer.MaxAnswer, "aria-label": question });
         words.value = draft;
         const keep = (text) => {
             remember(question, text);
-            if (followUp)
-                answers = answers.map((answer) => (answer.Topic === topic ? { ...answer, FollowUp: [followUp.Gap, text] } : answer));
-            else
-                answers = [...answers, { Topic: topic, Words: text }];
+            answers = [...answers, { Topic: topic, Words: text }];
         };
         const leave = (next) => {
             remember(question, "(left to the storyteller)");
             next();
         };
         const onward = () => ask(index + 1);
-        /** Send the words; `enough`: they are the talk's last, so the brief follows and nothing more is asked. */
+        /** Send the words; `enough`: they are the talk's last, so the brief follows. */
         const send = (enough = false) => {
             const text = words.value.trim();
             if (!text)
                 return enough ? finish() : words.focus();
             const next = enough ? finish : onward;
             void waiting("The storyteller is thinking…", async () => {
-                const reply = await actions.answer(topic, text, followUp?.Gap);
-                const { Offer: nearest, FollowUp: more } = reply;
+                const { Offer: nearest } = await actions.answer(topic, text);
                 if (nearest)
                     return () => offerInstead(text, nearest, next);
                 keep(text);
-                return more && !enough ? () => ask(index, more) : next;
+                return next;
             });
         };
         const offerInstead = (text, nearest, next) => {
-            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), next()), true), button("Keep my words", () => (keep(text), next())), button("Say it another way", () => ask(index, followUp, text)), button("You decide", () => leave(next)), never()));
+            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), next()), true), button("Keep my words", () => (keep(text), next())), button("Say it another way", () => ask(index, text)), button("You decide", () => leave(next)), never()));
             now.querySelector("button")?.focus();
         };
         words.addEventListener("keydown", (event) => {

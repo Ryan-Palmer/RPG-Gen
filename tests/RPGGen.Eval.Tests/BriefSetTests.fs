@@ -208,7 +208,6 @@ let tests =
               let builder: BriefStep.Builder =
                   { Fits = fun _ _ -> System.Threading.Tasks.Task.FromResult []
                     Offer = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "not asked")
-                    Ask = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "not asked")
                     Write = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "no words") }
 
               let item: BriefSet.BriefItem =

@@ -1,13 +1,13 @@
 // The quest builder (#222, docs/design/quest-builder.md): a short talk before a new story. The questions, their order
 // and the scales come from Core (GET /api/creation); the page keeps the answers and sends each one to be read. The
 // talk ends in a brief, which the wizard sends with the new story.
-import type { BriefTalk, CreationView, FollowUpView, QuestBrief, StoryScale, TalkAnswer, TopicReply } from "./api.js";
+import type { BriefTalk, CreationView, QuestBrief, StoryScale, TalkAnswer, TopicReply } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface TalkActions {
-  /** Read one answer; `gap` when it answers that follow-up. Throws with the reason. */
-  answer: (topic: string, words: string, gap?: string) => Promise<TopicReply>;
+  /** Read one answer. Throws with the reason. */
+  answer: (topic: string, words: string) => Promise<TopicReply>;
   /** The whole talk's brief. Throws with the reason. */
   write: (talk: BriefTalk) => Promise<QuestBrief>;
   /** Roll a world from the brief: it fills the wizard's form. */
@@ -76,35 +76,32 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   /** Go back to before the talk, forgetting it. */
   const never = () => button("Never mind the talk", start);
 
-  /** Ask topic `index`, or one of its follow-ups; after the last topic, the scale. */
-  const ask = (index: number, followUp?: FollowUpView, draft = "") => {
+  /** Ask topic `index`; after the last topic, the scale. */
+  const ask = (index: number, draft = "") => {
     if (index >= offer.Questions.length) return askScale();
-    const { Topic: topic, Question: opening } = offer.Questions[index];
-    const question = followUp?.Question ?? opening;
+    const { Topic: topic, Question: question } = offer.Questions[index];
     const words = el("textarea", { class: "talk-answer", rows: 2, maxlength: offer.MaxAnswer, "aria-label": question });
     words.value = draft;
 
     const keep = (text: string) => {
       remember(question, text);
-      if (followUp) answers = answers.map((answer) => (answer.Topic === topic ? { ...answer, FollowUp: [followUp.Gap, text] } : answer));
-      else answers = [...answers, { Topic: topic, Words: text }];
+      answers = [...answers, { Topic: topic, Words: text }];
     };
     const leave = (next: () => void) => {
       remember(question, "(left to the storyteller)");
       next();
     };
     const onward = () => ask(index + 1);
-    /** Send the words; `enough`: they are the talk's last, so the brief follows and nothing more is asked. */
+    /** Send the words; `enough`: they are the talk's last, so the brief follows. */
     const send = (enough = false) => {
       const text = words.value.trim();
       if (!text) return enough ? finish() : words.focus();
       const next = enough ? finish : onward;
       void waiting("The storyteller is thinking…", async () => {
-        const reply = await actions.answer(topic, text, followUp?.Gap);
-        const { Offer: nearest, FollowUp: more } = reply;
+        const { Offer: nearest } = await actions.answer(topic, text);
         if (nearest) return () => offerInstead(text, nearest, next);
         keep(text);
-        return more && !enough ? () => ask(index, more) : next;
+        return next;
       });
     };
     const offerInstead = (text: string, nearest: string, next: () => void) => {
@@ -116,7 +113,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
           { class: "talk-actions" },
           button("Use it", () => (keep(nearest), next()), true),
           button("Keep my words", () => (keep(text), next())),
-          button("Say it another way", () => ask(index, followUp, text)),
+          button("Say it another way", () => ask(index, text)),
           button("You decide", () => leave(next)),
           never(),
         ),

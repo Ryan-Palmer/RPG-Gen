@@ -565,22 +565,14 @@ export interface ScaleView {
   About: string;
 }
 
-/** The quest builder's follow-up: the gap the storyteller picked, in code's words. */
-export interface FollowUpView {
-  Gap: string;
-  Question: string;
-}
-
-/** What came of one answer: at most one of these; neither, and the talk goes on. */
+/** What came of one answer; no offer, and the talk goes on. */
 export interface TopicReply {
   Offer?: string; // the nearest fantasy form of an answer that does not fit
-  FollowUp?: FollowUpView;
 }
 
 export interface TalkAnswer {
   Topic: string;
   Words: string;
-  FollowUp?: [gap: string, words: string];
 }
 
 export interface BriefTalk {
@@ -691,9 +683,9 @@ async function postTalk<Reply>(path: string, body: unknown): Promise<Reply> {
   return (await response.json()) as Reply;
 }
 
-/** One answer of the quest builder's talk, read by the storyteller; `gap` when it answers that follow-up. */
-export const answerTopic = (topic: string, words: string, gap?: string) =>
-  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words, Gap: gap });
+/** One answer of the quest builder's talk, read by the storyteller. */
+export const answerTopic = (topic: string, words: string) =>
+  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words });
 
 /** The whole talk's brief. */
 export const writeBrief = (talk: BriefTalk) => postTalk<QuestBrief>("/api/creation/brief", talk);

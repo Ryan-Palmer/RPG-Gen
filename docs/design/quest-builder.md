@@ -24,14 +24,10 @@ keeps it as `World.Brief`. So it is there when a failed arc is asked for again, 
 |---|---|
 | The questions, their words and their order: world, main quest, people, places, scale | Code (`Brief.questions`) |
 | The scale | The player, by a button. No model call |
-| Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both; the answer to a follow-up is judged beside that follow-up. No odds in either order means the model did not answer: the player is told, and tries again or goes on |
+| Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both. No odds in either order means the model did not answer: the player is told, and tries again or goes on |
 | The nearest fantasy form of an answer that does not fit | Model: one sentence. The player takes it, keeps their own words, writes again, or leaves the question to the storyteller |
-| A follow-up | Model: one pick from the topic's three gaps, or none. Code words each gap's question and allows one follow-up a topic |
 | The brief, with every gap filled | Model: one constrained call. Code checks it and asks once more with the problems |
 | Whether the brief may begin a story | Code (`Brief.problems`), beside the world's own reasons |
-
-The gaps, by topic: World: `Power`, `Magic`, `Mood`. Quest: `Opponent`, `Stakes`, `Reason`. People: `Side`, `Want`,
-`Manner`. Places: `Danger`, `Draw`, `Sight`.
 
 ## 3. Skipping
 
@@ -131,9 +127,30 @@ briefs were science fiction before it, and none after. The word check had caught
 kept a real or modern thing (Heathrow, barbed wire), one only the word "billionaire". The prompt said to keep "any
 names". Eight follow-ups asked what the words already said.
 
-Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
+Reported only: Either answers steered, first-try passes, seconds p50 and p95 for each call.
 
 ## 7. Later
 
 - The player asks the storyteller a question during the talk (Ryan, 17 Dec; story-arc.md section 6.1).
 - A sequel (#223) that has its own talk.
+
+## 8. The follow-up, tried and dropped (22 Dec)
+
+After an answer that fitted, the storyteller could ask one more question: one of the topic's three gaps (for the quest:
+who stands in the way, what is lost, why this party), worded by code and picked by the model. It asked too often about
+what the player had just said. Marks: **AlreadyTold** at most 10%, and **FollowUpAsked** at least 80%, so that the first
+could not pass by asking less. On the first blind set (3 repeats), the last two after it was a seen set:
+
+| How the gap was picked | AlreadyTold | FollowUpAsked | Run |
+|---|---|---|---|
+| The model picks, told not to ask what was said | 8/78, fails | 57/57 | `20261222-015155-222-blind` |
+| The model marks each gap told or open, then picks; code drops one it marked told | 10/69, fails | 51/57 | `20261222-021110-222-seen-tune2` |
+| One yes/no question a gap, read from odds in both orders; the model picks from what is open | 8/76, fails | 55/57 | `20261222-021558-222-seen-tune3` |
+
+The yes/no question missed 9 of the 20 things those answers told (3 of 13 on dev), and about as many at any threshold
+from 0.35 to 0.9: the model did not see them, so no threshold helps. The dev set passed each time. Two rounds of tuning
+were the limit agreed beforehand, so it went whole. The talk is four questions and a scale.
+
+The same rounds fixed the offers (48/54 clean, then 53/54): keep only the names the player made up, turn modern words
+too, and give real places a new name. A stricter fit question ("does everything in the answer fit") steered more misfits
+(57/60) but also one good answer in every repeat, so it was not kept.

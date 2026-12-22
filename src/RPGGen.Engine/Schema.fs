@@ -681,14 +681,6 @@ type BriefOffer = { Offer: string }
 
 let briefOffer = forType<BriefOffer> Ids.Empty
 
-/// The follow-up to ask: a gap of the topic, or "None".
-type BriefAsk = { Ask: string }
-
-let noGap = "None"
-
-let briefAsk (gaps: Brief.Gap list) =
-    forType<BriefAsk> Ids.Empty |> enumAt [ "Ask" ] ((gaps |> List.map string) @ [ noGap ])
-
 /// The brief with its gaps filled (Brief.ofDraft checks it).
 let briefDraft =
     forType<Brief.Draft> Ids.Empty

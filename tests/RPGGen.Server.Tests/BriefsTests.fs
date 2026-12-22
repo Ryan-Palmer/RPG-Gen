@@ -56,33 +56,17 @@ let private canned: QuestBrief =
 let tests =
     testList
         "quest builder routes"
-        [ testTask "an answer that fits is asked its follow-up; the follow-up's answer is not asked another" {
+        [ testTask "an answer that fits lets the talk go on" {
               let! status, text = post Briefs.answer builder """{"Topic":"World","Words":" a cold coast "}"""
               Expect.equal status 200 text
-
-              Expect.equal
-                  (reply<Briefs.AnswerReply> text)
-                  { Offer = None
-                    FollowUp =
-                      Some
-                          { Gap = Brief.Gap.Power
-                            Question = Brief.followUp Brief.Gap.Power } }
-                  "code's words for the gap"
-
-              let! status, text = post Briefs.answer builder """{"Topic":"World","Words":"a duke","Gap":"Power"}"""
-              Expect.equal status 200 text
-              Expect.equal (reply<Briefs.AnswerReply> text) { Offer = None; FollowUp = None } "the talk goes on"
+              Expect.equal (reply<Briefs.AnswerReply> text) { Offer = None } "nothing to say"
           }
 
-          testTask "a spaceship is offered its fantasy form, with no follow-up" {
+          testTask "a spaceship is offered its fantasy form" {
               let! status, text = post Briefs.answer builder """{"Topic":"World","Words":"on a spaceship"}"""
               Expect.equal status 200 text
 
-              Expect.equal
-                  (reply<Briefs.AnswerReply> text)
-                  { Offer = Some FakeEngine.voidShip
-                    FollowUp = None }
-                  "the offer"
+              Expect.equal (reply<Briefs.AnswerReply> text) { Offer = Some FakeEngine.voidShip } "the offer"
           }
 
           testTask "no words, too many words and unreadable JSON are refused; a failed call is a 502" {
@@ -101,19 +85,11 @@ let tests =
               let! down, text = post Briefs.answer failing """{"Topic":"World","Words":"a coast"}"""
               Expect.equal down 502 text
 
-              let! followUp, text = post Briefs.answer failing """{"Topic":"People","Words":"foe","Gap":"Side"}"""
-
-              Expect.equal followUp 502 text
-              let! misplaced, _ = post Briefs.answer builder """{"Topic":"World","Words":"foe","Gap":"Side"}"""
-              Expect.equal misplaced 400 "another topic's follow-up"
           }
 
           testTask "the talk's brief comes back with the player's scale; nothing asked for is refused" {
               let! status, text =
-                  post
-                      Briefs.write
-                      builder
-                      """{"Answers":[{"Topic":"World","Words":"a coast","FollowUp":["Power","a duke"]}],"Scale":"Short"}"""
+                  post Briefs.write builder """{"Answers":[{"Topic":"World","Words":"a coast"}],"Scale":"Short"}"""
 
               Expect.equal status 200 text
               Expect.equal (reply<QuestBrief> text) canned "the brief"
@@ -127,8 +103,7 @@ let tests =
                     """{"Answers":null}"""
                     """{"Answers":[null]}"""
                     """{"Answers":[{"Topic":null,"Words":"a coast"}]}"""
-                    """{"Answers":[{"Topic":"World","Words":null}]}"""
-                    """{"Answers":[{"Topic":"World","Words":"a coast","FollowUp":["Power",null]}]}""" ] do
+                    """{"Answers":[{"Topic":"World","Words":null}]}""" ] do
                   let! status, text = post Briefs.write builder body
                   Expect.equal status 400 $"{body}: {text}"
 
