@@ -83,13 +83,17 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 ## 5. Jobs on offer
 
 - **Hubs.** The arc writer marks its own places (an enum beside Safe). For a new place, one yes/no question goes with the
-  safe-place question. `PlaceJudged` gains `hub: bool option`; an old log reads None.
+  safe-place question. The answer is an event of its own, `HubJudged`, so old logs and `PlaceJudged` stay as they are, and
+  a place judged safe before slice 4 can still be asked.
 - **Hooks.** The arc writer seeds them when it details an act: 2 or 3 a hub, at most 1 a person. *Added:* a hub first
   found in mid-act is seeded then. Acts almost never end today (#288), so it would otherwise stay empty.
 - **The note** lists the hub's hooks for when the party asks about work, and a person's hook while they are present.
 - **Taken** when a page starts a quest whose title matches the hook (the sketch's word match). The note gives the exact
   title. If it fails its marks (H4, H5), the yes/no question of the first plan replaces it. Its frozen set, `taken.json`,
   stays unread until then.
+- **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Hooks`) that the server does not
+  pass. Without it no place is asked, and no job is written, offered or taken. Slice 4 makes it a plain field. Only the
+  arc writer's hub choice for its own places is in play from slice 2.
 - **The draft** follows on the same plot step, in one arc-writer call, last in the step. The `Shape` enum leaves out the
   last 3 shapes.
 
