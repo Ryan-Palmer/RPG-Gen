@@ -1,13 +1,17 @@
 /// The speaker set (#46): the frozen set's labels fit its quotes, and the scoring rules.
 module RPGGen.Eval.Tests.SpeakerSetTests
 
+open System
 open System.IO
 open System.Threading.Tasks
 open Expecto
+open RPGGen.Core
+open RPGGen.Engine
 open RPGGen.Eval
 
-let private items =
-    lazy (SpeakerSet.load (Path.Combine(Context.repoRoot, "evals", "speakers", "dev.jsonl")))
+let private load (set: string) = SpeakerSet.load (Path.Combine(Context.repoRoot, "evals", "speakers", $"{set}.jsonl"))
+
+let private items = lazy (load "dev")
 
 [<Tests>]
 let tests =
@@ -17,6 +21,17 @@ let tests =
               Expect.hasLength items.Value 89 "pages"
               Expect.isEmpty (items.Value |> List.collect SpeakerSet.problems) "problems"
               Expect.equal (items.Value |> List.sumBy _.Speakers.Length) 113 "quotes"
+          }
+
+          test "no word of a frozen page is lost when its quotes change voice" {
+              let letters (text: string) = text |> String.filter Char.IsLetterOrDigit
+
+              for item in items.Value @ load "talk" do
+                  let voiced =
+                      Speakers.quotes item.Narration |> List.indexed |> List.map (fun (index, quote) -> quote, index)
+
+                  let read = Speech.lines voiced item.Narration |> List.map fst |> String.concat ""
+                  Expect.equal (letters read) (letters item.Narration) item.Source
           }
 
           test "a label too many, or for a stranger, is a problem" {
