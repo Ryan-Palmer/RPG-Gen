@@ -140,9 +140,8 @@ characters and clips of at most 20 s.
 ## 8. Cost
 
 - **Latency:** two one-token questions a quote (a page without quotes asks nothing), and a clip to encode after each park.
-  Both to measure. A new speaker costs about 8 s once, before that page's reading (Phase 0: designing runs at about
-  real time).
-- **VRAM:** no new model. An encoded clip is a few hundred KB; the KV cache is the same 2,048 tokens. To measure.
+  Measured in play mode (§9): 0.43 s a talk page, and 6 to 7 s once for a new speaker, before that page is read.
+- **VRAM:** no new model. An encoded clip is a few hundred KB; the KV cache is the same 2,048 tokens. At most 26.4 GB in use with Gemma and speech-to-text (§9).
 
 ## 9. Runs
 
