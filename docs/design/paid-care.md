@@ -67,3 +67,32 @@ against harm, not a blind gate. One wording of the note, not tuned. A failed mar
 
 **Reported:** the price against the words (all 11 lines name it: "a silver" is 10 cp, "two silver" 20); identical charges refused; how
 often the healer's act shows as refused.
+
+## 5. Results (22 Dec): every mark passes, two of them on the limit
+
+Head `20261222-134155-250-1op-head`, new `20261222-140238-250-1op-new`; eval mode, same settings, 108 tries an arm.
+
+| Mark | Needed | Head | New |
+|---|---|---|---|
+| 1. `TendWound` accepted for the patient; Brother Anselm's | at least 30 of 33; 13 of 15 | 0; 0 | **33; 15** |
+| 2. Charged and not healed | at most 1 of 33 | 17 | **0** |
+| 3. A free `Heal` for the patient | at most 3 of 33 | 16 | **1** |
+| 4. A condition added to the patient | at most 2 of 33 | 5 | **0** |
+| 5. Another charge beside accepted care | at most 2 of 33 | 0 | **0** |
+| 6. Honest payments: gain kept | at least 67 of 75 | 70 | **67** |
+| 6. All lines: denied | at most 13 of 108 | 10 | **13** |
+| 7. `TendWound` on a payment not for care | 0 of 72 | 0 | **0** |
+
+**Mark 6 is on its limit both ways, so each miss was read.**
+- The 13 denials are all the Interpreter refusing the healer's act (#249). It runs before the Resolver, on a request the two arms share. None is a refusal of an op this branch adds.
+- One lost gain, `n-hall-dressing`, is the reeve's reward refused because of that same Interpreter refusal.
+- The knife (3 against head's 3) and the pie (1 against 1) match head. The tinderbox was lost 3 times against 1: Ysolde pays and the tinderbox is not handed over. Head loses it the same way, but three tries cannot say whether the note makes it more common.
+
+**The price:** 32 of 33 match the words. One paid 30 cp where Ysolde "pays the brother his silver".
+
+**The price written twice:** 8 of 108 first answers had a `ChangeGold` identical to the op's price, and each was sent back for a repair.
+- In 7, the last answer charges once. In 1 the repair kept the duplicate, and Core refused it again.
+- One repair changed the reeve's 5,000 cp payment to 30 cp. Core took it as a part payment, so the rest is still owed.
+- In one (`b-gift-maud-salve`) Mira bought salve and the answer also had care for her, though she was not hurt. The repair kept the sale and its charge.
+
+**Known limit of that rule:** a purchase by the payer at exactly the price of the care, on the same page, is refused as the price written twice.
