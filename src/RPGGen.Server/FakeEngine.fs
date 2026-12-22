@@ -39,6 +39,70 @@ let private askRuling () =
         span.Tag("rpggen.question", question)
         span.Tag("rpggen.odds", odds)
 
+/// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
+let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
+
+/// The fake story arc, drafted on `page` with the party at `here`: one act in play with a beat reached, one open, one
+/// not reached and its turning point; a second act still a sketch. None of its words are ever shown to the players.
+let arc (page: int) (here: LocationId) : Arc =
+    // No apostrophe: the server writes one as \u0027, and the leak tests look for this mark in raw replies.
+    let mark (words: string) = $"Fake arc: {words}"
+
+    let entry key kind name wants bound : CastEntry =
+        { Key = CastKey key
+          Kind = kind
+          Name = mark name
+          Role = mark $"{name}'s part in it."
+          Wants = wants
+          Bound = bound
+          Safe = false
+          MayJoin = false }
+
+    let beat key act what turn opened reached : Beat =
+        { Key = BeatKey key
+          Act = act
+          What = mark what
+          Lead = mark $"the way to it: {what}"
+          Turn = turn
+          Needs = []
+          Routes = []
+          Opened = opened
+          Pushed = None
+          Reached = reached
+          Lost = None }
+
+    let act number question began detailed : Act =
+        { Number = number
+          Question = mark question
+          Front =
+            { Name = mark $"the plot of act {number}"
+              Owner = Some(CastKey "c1")
+              Wants = mark "the lamp dark."
+              Steps = [ mark "the oil runs low."; mark "the lamp goes out." ]
+              Pace = ClockPace.Steady
+              TimeBound = false }
+          Began = began
+          Ended = None
+          Detailed = detailed }
+
+    { Throughline = mark "someone wants the harbour dark."
+      Ending = mark "will the light burn again?"
+      Opening =
+        { Place = CastKey "c2"
+          Situation = mark "the lamp is out."
+          Present = [] }
+      Acts = [ act 1 "who took the oil?" (Some page) true; act 2 "where did it go?" None false ]
+      Beats =
+        [ beat "a1" 1 "the chandler admits the sale." false (Some page) (Some page)
+          beat "a2" 1 "the receipt turns up." false (Some page) None
+          beat "a3" 1 "the cart tracks lead north." false None None
+          beat "a4" 1 "the casks are found in the cave." true None None
+          beat "b1" 2 "the buyer shows their hand." true None None ]
+      Cast =
+        [ entry "c1" CastPerson "Old Keeper" (Some(mark "to be paid and left alone.")) None
+          entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page)) ]
+      Closed = None }
+
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
@@ -315,6 +379,18 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             do! pause pauses.Interpret cancel
                             (interpreting :> IDisposable).Dispose()
                             askRuling ()
+
+                        // The fake arc (#225) comes with the page that was asked for it, and its place as safe.
+                        let page =
+                            if arcStarts input then
+                                let drafted =
+                                    [ ArcDrafted(arc page.Number world.PartyLocation)
+                                      PlaceJudged(world.PartyLocation, true) ]
+
+                                { page with
+                                    Events = page.Events @ drafted }
+                            else
+                                page
 
                         // The dice lines name the round's wolves, which round 1's own events bring in.
                         let named = if page.Round.IsSome then Evolve.fold world page.Events else world

@@ -355,6 +355,49 @@ export const getScreen = (id: string, spoilers: boolean) =>
 export const getNotebooks = (id: string) =>
   getJson<NotebookLine[]>(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
 
+/** The story arc as it stands (#225, DmScreen.ArcScreen): a spoiler like the notebook. */
+export interface ArcBeat {
+  What: string;
+  Lead: string;
+  Turn: boolean;
+  State: "reached" | "lost" | "open" | "not reached";
+  Page?: number;
+  Pushed: boolean;
+  Aim: boolean;
+}
+
+export interface ArcAct {
+  Number: number;
+  Question: string;
+  State: "done" | "in play" | "to come";
+  Sketch: boolean;
+  Front: { Name: string; Wants: string; Owner?: string; Steps: string[]; Filled?: number };
+  Beats: ArcBeat[];
+}
+
+export interface ArcCast {
+  Name: string;
+  Kind: "person" | "place" | "thing";
+  Role: string;
+  Wants?: string;
+  Bound?: number;
+  Gone: boolean;
+}
+
+export interface StoryArc {
+  Throughline: string;
+  Ending: string;
+  Act?: number;
+  Safe: boolean;
+  Closing: boolean;
+  Closed?: number;
+  Acts: ArcAct[];
+  Cast: ArcCast[];
+}
+
+/** No `Arc` for a story that has none. */
+export const getArc = (id: string) => getJson<{ Arc?: StoryArc }>(`/api/stories/${encodeURIComponent(id)}/screen/arc`);
+
 async function failure(response: Response): Promise<Error> {
   const body = (await response.json().catch(() => ({}))) as { error?: string };
   return new Error(body.error ?? response.statusText);

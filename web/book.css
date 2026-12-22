@@ -1585,6 +1585,16 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-call.failed td { color: var(--vermilion); }
 .screen-trace { color: var(--vermilion); }
 .screen-notebook { font-size: 0.85em; }
+.screen-arc { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0.8em; background: rgba(43, 29, 20, 0.05); }
+.screen-arc h3 { margin: 0 0 0.4em; font-variant: small-caps; color: var(--vermilion); }
+.screen-arc p { margin: 0 0 0.3em; }
+.arc-throughline, .arc-question { font-style: italic; }
+.arc-beats { margin: 0.3em 0 0; padding: 0; list-style: none; }
+.arc-beat, .arc-cast { margin: 0 0 0.5em; }
+.arc-beat[data-state="reached"] .arc-what, .arc-beat[data-state="lost"] .arc-what { color: var(--faded); }
+.arc-state { font-variant: small-caps; color: var(--faded); }
+.arc-beat .arc-state, .arc-what, .arc-lead { display: block; }
+.arc-lead, .arc-front { font-size: 0.85em; }
 .screen-tree { margin: 0; padding-left: 1.1em; }
 dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }

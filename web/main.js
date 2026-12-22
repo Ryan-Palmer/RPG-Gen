@@ -437,7 +437,7 @@ function screenState() {
         state.screen = { storyId: id, spoilers: false, open: new Map() };
     return state.screen;
 }
-/** Read the DM screen from the log (and the notebook, if the reader asked for it), then redraw it if it is open. */
+/** Read the DM screen from the log (and the spoilers, if the reader asked for them), then redraw it if it is open. */
 async function loadScreen() {
     const screen = screenState();
     if (!screen)
@@ -445,9 +445,10 @@ async function loadScreen() {
     const { storyId, spoilers } = screen;
     screen.readAt = state.view?.Pages.length;
     try {
-        const [read, notebooks] = await Promise.all([
+        const [read, notebooks, arc] = await Promise.all([
             api.getScreen(storyId, spoilers),
             spoilers ? api.getNotebooks(storyId) : Promise.resolve(undefined),
+            spoilers ? api.getArc(storyId) : Promise.resolve(undefined),
         ]);
         if (state.screen !== screen || screen.spoilers !== spoilers)
             return;
@@ -455,6 +456,7 @@ async function loadScreen() {
         screen.pages = pages;
         screen.unwritten = read.Unwritten;
         screen.notebooks = notebooks;
+        screen.arc = arc;
         screen.error = undefined;
         // The live page is in the log now.
         if (screen.live && pages.some((page) => page.Number === screen.live?.number))
@@ -622,6 +624,9 @@ async function begin(title, ask) {
         if (shown && storyId) {
             await shown;
             pictureDone(storyId, 0);
+            // The stream ends after the opening's plot step: a DM screen opened meanwhile was read too soon.
+            if (state.panel === "screen")
+                void loadScreen();
             return true;
         }
         const id = response.headers.get("X-Story-Id");

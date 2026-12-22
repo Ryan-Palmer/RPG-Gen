@@ -3,6 +3,8 @@
 /** Every page on the DM screen; the plot step's questions only with `spoilers`. */
 export const getScreen = (id, spoilers) => getJson(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
 export const getNotebooks = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
+/** No `Arc` for a story that has none. */
+export const getArc = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/screen/arc`);
 async function failure(response) {
     const body = (await response.json().catch(() => ({})));
     return new Error(body.error ?? response.statusText);
