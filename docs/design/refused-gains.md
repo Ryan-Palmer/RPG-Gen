@@ -79,6 +79,24 @@ Narrator as v2 does. The new arm makes the rewrite first. The dice, the Resolver
 
 "Never" is the aim; marks 1 and 2 are the most this set can be asked to show. A failed mark is recorded, not moved.
 
+### Added before any run (22 Dec, the coordinator's rule)
+
+**A third arm on the tuning half: code only, no extra call.** The plain sentences open the beat the Narrator reads, are among its facts,
+and follow the summary. The stored beat stays as written.
+
+**The choice, on the tuning half:** if code only comes within 5 points of the rewrite, both for "the page says they got it" and for "the
+summary says so", code only is frozen, the call is deleted, and code only goes to the gate. If not, the rewrite is frozen. The simplest
+fix that works should win at 1 page in 270.
+
+**One more mark, on the gate half.** The readers are also asked of each page (`readers.md`, "Notice"): does it read like a rules
+notice, or dwell on what was not given?
+
+| 7. The new page reads like a notice or dwells on the refusal | at most 5 of 99, and at most 3 more than head |
+|---|---|
+
+The same is asked of the summaries and reported, with no mark. Where code only goes to the gate, mark 3 (the rewritten beat) and marks 4 and
+5 do not apply. **GPU:** three arms on the tuning half (15 min), one second tuning run if the wording needs it (10), the gate once (11).
+
 ## 5. Not covered
 
 - **A promise refused for its own shape** ("coin or an item, not both"): the page tells of an offer that the state does not hold. 168 pages, 20 of

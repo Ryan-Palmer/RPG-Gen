@@ -1,12 +1,10 @@
 // #309: the pages of set.tsv told again from their saved beat, summary, shot and events (docs/design/refused-gains.md section 4). The dice,
 // the Resolver and the rules are not run again.
-//   dotnet fsi spikes/refused-gains-309/replay.fsx tune|gate requests <out folder>        (no model: every request, and the pages with no gain
-//                                                                                    lost are checked to be asked nothing)
-//   bash I:/Repos/RPGGen/.run/gpu.sh 309 dotnet fsi spikes/refused-gains-309/replay.fsx tune|gate play <out folder>
-// Both arms in turn on each page: head asks the Narrator as v2 does (with nothing lost the request is v2's, byte for byte);
-// new makes the rewrite first and tells the Narrator what the party did not get.
-#load "../refs.fsx"
-
+//   bash spikes/refused-gains-309/replay.sh tune|gate requests <out folder>    (no model: writes the requests)
+//   bash I:/Repos/RPGGen/.run/gpu.sh 309 bash spikes/refused-gains-309/replay.sh tune|gate play <out folder>
+// The arms, in turn on each page. head: the Narrator is asked as v2 asks (with nothing lost the request is v2's, byte for byte).
+// code: no extra call; the plain sentences open the beat the Narrator reads, are among its facts, and follow the summary.
+// new: the rewrite first, then the Narrator with the sentences among its facts.
 open System
 open System.IO
 open System.Reflection
@@ -141,6 +139,8 @@ match part with
                 do! ModelGuard.ensure (ModelGuard.live mode) $"at {case.Key}"
                 let before, after, draft, lost, facts = prepared case
                 let! head = telling engine (request case before after draft [])
+                let opened = { draft with Beat = String.concat " " (lost @ [ draft.Beat ]) }
+                let! code = telling engine (request case before after opened lost)
                 let! amended, calls = AmendStep.amend engine case.Page.Input lost facts draft CancellationToken.None
                 let! told = telling engine (request case before after amended lost)
 
@@ -156,6 +156,8 @@ match part with
                            HeadBeat = draft.Beat
                            HeadSummary = draft.Summary
                            HeadPage = head
+                           CodeSummary = LostGains.toldAfter lost draft.Summary
+                           CodePage = code
                            NewBeat = amended.Beat
                            NewShot = amended.Illustration.Shot
                            NewSummary = amended.Summary
