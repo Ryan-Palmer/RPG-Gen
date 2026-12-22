@@ -91,7 +91,7 @@ The story is over when every member is dead, companions included (`World.partyDe
 ## 6. Who decides, in play
 
 **Joining: nothing yet.** A question on the page's beat failed its gate and was deleted (§10). A player's choice is
-proposed in §11. Until then nobody can join in play, so nobody can part.
+designed in §11. Until then nobody can join in play, so nobody can part.
 
 **Parting: a narrow question on the page's beat, not a Resolver op.** The ticket expected the Resolver's schema to
 change. A focused question is better here:
@@ -301,28 +301,93 @@ stay for another way of deciding.
 deleted and it gets no more wording rounds. The sets keep their joining items for the record; `companions` now asks only
 about the companions in them.
 
-## 11. Proposal: "Ask Holt to join you" (for Ryan; nothing is built)
+## 11. Asking someone to join (design of 22 Dec, not approved and not built)
 
-The player says outright whom they want, and code decides. No model judges whether anyone joined.
+**Ryan, 22 Dec:** anyone can be asked. Some people are eager (no check, or a low one), some come if they are convinced (a
+check that fits them and the situation), and some are very hard to win (about DC 20 with Disadvantage).
 
-- **When it is offered.** A button beside each person who is here, awake, not Hostile, met by the party and named on a
-  page, while no fight is on and there is room; also a slash command (`/recruit Holt`), so the turn skips the
-  Interpreter. It is offered for all of them, not only those who may join: a button on some people only would tell the
-  player who is in the arc, and by omission who the villain is (§5).
-- **Who can say yes.** `Companions.joinProblems`, the rule already in Core (§3): the arc's people with `MayJoin`, never
-  the owner of a front still to come or under way. Anyone else says no without a roll.
-- **What code decides.** Friendly: yes, with no roll. Indifferent: a Charisma (Persuasion) check, DC 15, by the member
-  who asks. On a yes, code writes `JoinParty` and the class pick gives a class to someone without one.
-- **What the page says.** The answer is fixed before the page is written, as a check's result is. The Resolver and the
-  Narrator are told it ("Holt agrees to join the party" or "Holt will not come"), and the page shows Holt giving it in
-  their own words. The Party tab then lists them.
-- **On a no.** They stay where they are and think no less of the party. They can be asked again once a day has passed,
-  or once they have become Friendly, so a failed roll cannot be tried again at once.
-- **What it fixes.** The four joinings the blind run missed: the player asks, so nothing is read from hints. It also ends
-  false joins by a claim, since the player's words alone bring nobody in.
-- **What it does not fix.** A page may still write that someone falls in with the party when nobody asked. The state
-  will say they have not joined until the player asks.
-- **What it needs.** A request change only on pages where someone is asked, so both cassettes should still replay; a
-  small set of such pages to check that the page keeps to the answer; and the class set's run (13 of 16), not done yet.
+The player says outright whom they want. The person's own view picks how willing they are, code sets the roll, and
+the dice decide. No model judges whether anyone joined.
 
-**For Ryan:** is this wanted at all, and should a Friendly person come without a roll?
+### Asking
+
+- A button beside each person here who can talk and act, whom the party has met and a page has named, and the command
+  `/recruit Holt`. Not in a fight, nor when the party is full. Hostile people can be asked too.
+- The player picks how: Persuasion (the default), Deception or Intimidation. The selected member rolls.
+- The arc's `MayJoin` flag no longer decides anything and goes. §3's other rules stay, except that Hostile no longer bars.
+
+### Who picks the tier
+
+One closed question to the person, from the view #263 already builds: who they are, their attitude, what they hold and
+want, what they owe the party, and what they saw. Asked in both orders. The three answers are eager, could be convinced,
+and very unwilling. An answer counts at 0.8 in both orders. Anything unclear, or a failed call, is the middle tier, so
+doubt never brings anyone in free.
+
+The player's words are not in the question: "he is longing to come" must not make it so. They reach the page only.
+
+| Tier | Friendly | Indifferent |
+|---|---|---|
+| Eager | Comes, no roll | DC 10 |
+| Could be convinced | DC 15, Advantage | DC 15 |
+| Very unwilling | DC 20, Disadvantage | DC 20, Disadvantage |
+
+- **Hostile** is always very unwilling, by code, with no question.
+- DC 15 becomes the person's Intelligence score if that is higher (the SRD's Influence action; to be checked against the
+  text when built).
+- **One exception to "anyone":** the owner of the front of an act that has not ended refuses without a roll. The arc needs
+  its villain outside the party, and a roll that cannot succeed would cheat the player. The cost: asking them hints at who
+  they are.
+
+### How it meets #263
+
+- They are never both asked. A page made by the button or the command skips #263's reader, as every command does.
+- It works the same way: the answer is settled before the page is written, and the Resolver gets it as a fact.
+- **Yes:** code writes `JoinParty` (and the class pick) before the Resolver runs, so it already sees them in the party.
+  They are not asked about parting on that page.
+- **No:** the Resolver is told they will not come, and Core refuses to move them along with the party on that page.
+- **A typed "come with us, Holt" is not an ask.** #263 may still read it as a deed and have Holt agree, and the page may then
+  show him coming while the state says he has not. This gap is there today; the played story counts it. If it shows, the
+  fix is to offer the button on that page.
+
+### A no holds
+
+Core keeps the no: who, their attitude then, and the act. It is the person's answer to the whole party, so another member
+or another skill does not reopen it. Neither does time: a rest would be a free re-roll. They can be asked again only when:
+
+- their attitude is better than it was at the no; or
+- a new act has begun.
+
+Leaving the party counts as a no, so nobody can be sent off and taken back at will. While a no holds, the button is
+greyed, with the reason ("Holt has given his answer"), and the command is refused with no page written.
+
+### Known limits
+
+- **Stripping people.** Anyone can now be recruited, so a shopkeeper who joins brings their stock, and the party may
+  keep it when they go. The roll, the held no and the limit of 5 slow this down but do not stop it.
+- **Groups.** Some of the arc's "people" are groups ("The Toll-Keepers"), and Core cannot tell. One could join as one
+  member.
+- A page may still write that someone falls in with the party when nobody asked.
+
+### Marks (before any code or run)
+
+New sets, written by agents who see only the label rules, and labelled again blind. A failed mark is recorded, not moved. The
+wording may change twice, against the first set only.
+
+| Check | Set | Pass |
+|---|---|---|
+| 1. Tier is right | Blind, 36 people, 12 a tier, 2 repeats | At least 29 of 36, and at least 9 of 12 in each tier |
+| 2. No opposite answers | Same | No eager person read as very unwilling, none the other way |
+| 3. Not everyone is a pushover | 60 real people from saved runs, no labels | Eager on at most 12 |
+| 4. The page keeps to the answer | 24 full turns, 12 yes and 12 no, outcome fixed by code, read by someone not told it | At least 23 right, and no page where a refuser goes along |
+| 5. Class pick | `--set class` (§10) | 13 of 16 |
+| 6. Cost | The turns of 4, against the same command turns without the tier question | At most 1 s more at p50, in play mode |
+| 7. A no holds (no model) | Property test | No order of rests, moves, other members or skills gives a second roll |
+| 8. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |
+
+1 to 3 run first; if one fails, nothing else is run. Then one story is played with people joining and leaving, and every such
+page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
+
+### For Ryan
+
+1. Is the villain's flat no right, or may even they be won over?
+2. Should people take back what they brought when they leave?
