@@ -41,7 +41,7 @@ for label in [ "249-sale-head"; "274-sale-live" ] do
                     | ItemCreated item when item.Holder = HeldBy fenn -> Promises.worth item
                     | _ -> 0)
 
-            let timing key = page |> Option.bind (_.Timings.TryFind key) |> Option.defaultValue 0.0
+            let timing key = page |> Option.bind (fun page -> page.Timings.TryFind key) |> Option.defaultValue 0.0
             id, page, List.exists (fun cp -> cp < 0) coin, List.sum coin + treasure, timing "saleasked", timing "saleturned")
 
     let count test = all |> Array.filter test |> Array.length
