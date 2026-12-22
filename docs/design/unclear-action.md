@@ -306,8 +306,11 @@ the one frozen at `5a9f649d`.
 
 The set has been run once and is spent for deciding; its lines are still unread by the builder.
 
-After it: `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one),
-then in play mode the skirmish recording and the added time (mark 7).
+**Mark 7 passes** (play mode, at most 0.3 s). The new skirmish recording has only two typed fight lines, since the fight now
+ends in round 3: 0.13 s, and 0.23 s for "We keep fighting.", which needs the second order. Two lines are too few for a
+median, so the 30 tuning lines were timed too: 0.16 s (run `20261222-190206-297-tuning-play`).
+
+**Left:** `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one).
 
 ## Evidence
 
