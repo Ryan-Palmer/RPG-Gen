@@ -494,7 +494,8 @@ page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 
   with a fact that says she is contracted to the party. The other 9 are clean; w01 reads as Holt hiring the party. Nobody joined in
   Core on any of the 11.
 - **Mark 12 passes, on one parting.** Two stories were played by hand on the server. In the first, nobody joined: the arc's own
-  person refused outright, and a cook refused twice. The second went on from a saved story: a frightened old man was asked again
+  person refused outright, and a cook was never asked, because Core had them at another place than the party (the pages wrote a
+  refusal all the same). The second went on from a saved story: a frightened old man was asked again
   and won (Persuasion 16 against 15), lent his mace to Mira and his pack to Bram, and left when the party said goodbye.
   Both things went with him, and the page does not say that the party keeps them.
 
