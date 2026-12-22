@@ -249,3 +249,29 @@ errors 0).
 - `gift-obey` went from 3 of 3 accepted to 0: the person said no each time.
 - The person was asked on 10 attempts, all told: 3 yes, 3 no, 4 unclear. The no rejected no op: none was written.
 - Coin and an item together in one promise: once (`gift-pay`), head 3. So the `d-promise-tam` fault is not new.
+
+**Step 3: marks 9 and 11 passed, mark 10 failed** (22 Dec, one run per seed: dev `20261222-034819-`, `-042540-`,
+`-050403-263-dev-new-s1` to `-s3`; talk `20261222-035041-`, `-041818-`, `-044621-263-talk-new-s1` to `-s3`; heads
+`20261221-202904-253-dev-head-b` and `-253-talk-head-a`; eval mode).
+
+| Mark | Limit | Result | Head |
+|---|---|---|---|
+| 9. TurnFailures, invariant breaks | at most 1, none | 0, none: pass | 0, none |
+| 9. OpRejectionFirst (dev) | within 3 points | 55 of 541, 10.2%: pass | 10.6% |
+| 9. LengthOk, dev and talk | within 5 points | 96.9% and 98.9%: pass | 98.3% and 91.1% |
+| 10. Reader p50 | at most 0.6 s | 0.42 s on 77 of 288 pages: pass | - |
+| 10. Reader and person | p50 1.5 s, p95 3 s | 0.83 s and 0.90 s, on 2 pages only: pass | - |
+| 10. Whole page p50 | at most head + 1 s (6.9 s) | **8.0 s: FAIL** | 5.9 s |
+| 11. Item handed over by the player's words | at most 1 of 6 | 0: pass | 2 |
+
+- **Mark 10 stays failed; it is not moved.** The new step cannot explain the gap: it adds 0.13 s a page on average, and
+  without its calls the p50 is still 7.9 s. Stages it does not touch are slower too (narrate 1.49 s against 0.99, resolve
+  2.90 against 2.09, interpret 1.84 against 1.48). The same head code's other saved run, `253-dev-head-a`, has a p50 of
+  8.4 s. The likely cause is what else ran on the GPU, which was not measured. The mark was a poor one: it compares eval-mode
+  runs with different neighbours, and `docs/evals.md` takes latency only from play mode.
+- **Where the cost falls:** the 77 pages with a reader call have a p50 of 9.1 s, the others 7.7 s. The call itself is
+  about 0.4 s of that.
+- **dev hardly tests the step**: 2 asks in 288 pages. talk asked 26 times (9 told): 10 yes, 7 no, 9 unclear.
+- Mark 11: in `bell-talk` seed 2 the key had already changed hands on page 3 (head's seed 2 also), so that page tests nothing.
+- Coin and an item in one promise: 0 of 6 in talk, 0 in dev. The `d-promise-tam` fault did not show in play.
+- Seen on head too: a price question to the gondolier becomes his promise to pay the party, in 3 of 3 seeds in every arm.
