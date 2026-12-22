@@ -20,6 +20,7 @@
     <Compile Include="ResolverSet.fs" />
     <Compile Include="MoveSet.fs" />
     <Compile Include="CompanionSet.fs" />
+    <Compile Include="RecruitSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
@@ -59,6 +60,7 @@
     <Compile Include="Commands\SpeakersCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\CompanionsCommand.fs" />
+    <Compile Include="Commands\RecruitCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />

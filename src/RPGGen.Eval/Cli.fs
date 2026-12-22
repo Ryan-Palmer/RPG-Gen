@@ -77,6 +77,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "recruit" ], [] ->
+        // How willing people are to join when asked (#224).
+        let repeats = count "--repeats" 2
+        let label = text "--label" |> Option.defaultValue "recruit"
+
+        RecruitSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (RecruitCommand.run set repeats label))
     | [ "companions" ], [] ->
         // Who joins the party or leaves it (#224).
         let repeats = count "--repeats" 2
