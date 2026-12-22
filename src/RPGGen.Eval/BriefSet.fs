@@ -195,6 +195,8 @@ type Summary =
         OfferMissing: Stats.Ratio
         OfferClean: Stats.Ratio
         AlreadyTold: Stats.Ratio
+        /// Opening answers that fit and leave a gap open, asked a follow-up: AlreadyTold must not pass by asking less.
+        FollowUpAsked: Stats.Ratio
         FollowUps: Map<string, int>
         BriefWritten: Stats.Ratio
         FirstTry: Stats.Ratio
@@ -279,6 +281,10 @@ let summarise
       OfferMissing = answered |> List.filter steered |> share (fun (_, outcome) -> outcome.Offer.IsNone)
       OfferClean = offers |> share clean
       AlreadyTold = followed |> share told
+      FollowUpAsked =
+        labelled Fit.Yes
+        |> List.filter (fun (item, _) -> item.Gap.IsNone && item.Told.Length < (Brief.gaps item.Topic).Length)
+        |> share (fun (_, outcome) -> outcome.Asked.IsSome)
       FollowUps =
         answered
         |> List.filter (fun (item, outcome) -> item.Gap.IsNone && not outcome.Steered)
@@ -348,6 +354,7 @@ let marks (ran: Part list) (summary: Summary) =
       Answers, "3 OfferClean", summary.OfferClean, (fun rate -> rate >= 0.95)
       Answers, "3 OfferMissing", summary.OfferMissing, (fun rate -> rate <= 0.05)
       Answers, "4 AlreadyTold", summary.AlreadyTold, (fun rate -> rate <= 0.10)
+      Answers, "4 FollowUpAsked", summary.FollowUpAsked, (fun rate -> rate >= 0.80)
       Briefs, "5 BriefWritten", summary.BriefWritten, (fun rate -> rate >= 0.95)
       Briefs, "6 NamesKept", summary.NamesKept, (fun rate -> rate >= 0.95)
       Briefs, "6 NeverWords", summary.NeverWords, (fun rate -> rate = 0.0)

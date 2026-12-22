@@ -95,6 +95,7 @@ let tests =
               Expect.equal (hits summary.EitherSteered) (1, 1) "reported apart"
               Expect.equal (hits summary.OfferClean) (1, 2) "one offer keeps the laser"
               Expect.equal (hits summary.AlreadyTold) (1, 2) "the mood was told"
+              Expect.equal (hits summary.FollowUpAsked) (2, 3) "an answer that fits, with a gap open, was not asked"
               Expect.equal (hits summary.OfferMissing) (2, 4) "steered with no offer"
               Expect.equal summary.Misses.Length 6 "each miss is listed"
 
@@ -105,7 +106,8 @@ let tests =
                     "2 FalseSteer", false
                     "3 OfferClean", false
                     "3 OfferMissing", false
-                    "4 AlreadyTold", false ]
+                    "4 AlreadyTold", false
+                    "4 FollowUpAsked", false ]
                   "only the parts that ran"
           }
 

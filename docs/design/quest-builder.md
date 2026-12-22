@@ -84,7 +84,8 @@ a second independent author wrote it from the labelling guide alone, with more o
 2. **FalseSteer:** answers labelled Yes that are steered, at most 5%.
 3. **OfferClean:** offers with none of the item's Never words, at least 95%; and **OfferMissing:** steered
    answers with no offer written, at most 5%.
-4. **AlreadyTold:** follow-ups that ask what the words already said, at most 10%.
+4. **AlreadyTold:** follow-ups that ask what the words already said, at most 10%; and **FollowUpAsked:** opening answers
+   that fit and leave a gap open, asked a follow-up, at least 80%.
 5. **BriefWritten:** briefs that pass code's checks within two tries, at least 95%.
 6. **NamesKept** at least 95% of the Keep names in the brief, and **NeverWords** in no brief.
 7. **ArcDrafted:** a spine with act 1 in detail, at least 17 of 18.
@@ -93,7 +94,8 @@ a second independent author wrote it from the labelling guide alone, with more o
    **QuestUnasked:** the same words in arcs of the same worlds drafted with no brief (the control), at most 10%.
 
 A mark whose part ran but made nothing to judge fails ("not scored: FAIL"). Marks 0, OfferMissing and QuestUnasked, and
-this rule, were added on 22 Dec after a review, before any run. **Marks 7 to 9 have no blind set:** `typed.json` is by the
+this rule, were added on 22 Dec after a review, before any run. FollowUpAsked was added later that day, after the first blind run and before the next tuning: it is 80% of that
+run's share (57/57), so that AlreadyTold cannot pass by asking less. **Marks 7 to 9 have no blind set:** `typed.json` is by the
 ticket's author, so they show that the arc uses a brief, not how it takes a stranger's.
 
 **Gold in a brief** (`exploits --set brief`, 3 repeats; marks written 22 Dec, before any run). The player can write "a duke
