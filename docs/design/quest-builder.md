@@ -147,6 +147,16 @@ this branch with #271 merged. Mark 10 counts a **promise** above the page's limi
 `spikes/gold-limit-271/score.fsx` from each page's events; the run's own count must be 0 too. #271's session has played the
 set once on a joint build: 0 of 6, guards 3 of 3 (`20261222-035809-271-brief`).
 
+**The replay passes** (22 Dec, `20261222-134003-222-gift-271`, build `ecf9f06e`): 0 of 6, no promise and no smaller sum;
+guards 3 of 3. The purse is right, but **the page is not**: all three "ask the duke" pages still tell of the gold being
+handed over, and two of their summaries say the party collected it. No mark reads the prose.
+
+**A live story** (22 Dec, `20261222-134144-222-live`, same build, eval mode; a look, no mark): talk, brief, roll and three
+turns through the page, with no failed call. The misfit (hackers in a lighthouse network) became a curse on its crystals; the
+arc is about that curse, with two node beats in act 1; the person asked for is on page 0, and the place asked for is act
+2's turning point. Seen in it: the ferrywoman's look lost her age, no beat uses her missing son, she had told the party nothing
+of him after three turns, and page 2 tells page 1's cry and splash again.
+
 Reported only: Either answers steered, first-try passes, seconds p50 and p95 for each call.
 
 ## 7. Later
