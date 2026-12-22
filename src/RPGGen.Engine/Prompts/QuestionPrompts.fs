@@ -464,9 +464,9 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
 
     let options =
         Map
-            [ "GIVES",
+            [ "HAND",
               $"{giver} hands the {item} over to {taker} (as a gift, a loan, a pledge, for repair or as part of the price), by whatever name or description the player calls it"
-              "KEEPS", $"{giver} gives {taker} only coin, or some other thing: nothing says the {item} is handed over"
+              "KEEP", $"{giver} gives {taker} only coin, or some other thing: nothing says the {item} is handed over"
               "UNCLEAR",
               $"something of {giver}'s is handed over besides coin, and it may be the {item}, but the words do not say" ]
 

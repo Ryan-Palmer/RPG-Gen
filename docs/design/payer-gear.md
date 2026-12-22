@@ -183,3 +183,7 @@ answer as written.
 
 **The blind set was frozen twice, before any run.** The first commit (`27b326a4`) caught it two minutes before its author had finished; 8 lines then changed. The second commit is the set that is played. Its author opened
 only the world sheet; they also saw this branch's name and commit subjects, and the project instructions, not the question or the first set. They report every line's thing and payer checked by script.
+
+**Round 1 on the seen set measured nothing** (`20261222-113315-280q-seen-1`): every odd was 0. The odds read an answer's first token, and need two letters of it. Gemma writes GIVES as "G" + "IVES" and KEEPS as
+"K" + "EE" + "PS". A probe of single words showed HAND and KEEP are one token each, so the answers are now HAND, KEEP and UNCLEAR ("UNC" + "LEAR" is readable, as in #274). The options' texts are unchanged. It
+counts as a round, so one is left.

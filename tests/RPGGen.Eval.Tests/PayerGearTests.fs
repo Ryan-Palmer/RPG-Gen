@@ -74,16 +74,16 @@ let tests =
                   "the reeve's"
           }
 
-          test "only a clear KEEPS in both orders drops" {
-              let odds keeps = Some(Map [ "KEEPS", keeps; "GIVES", 1.0 - keeps ])
+          test "only a clear KEEP in both orders drops" {
+              let odds keeps = Some(Map [ "KEEP", keeps; "HAND", 1.0 - keeps ])
               Expect.isTrue (PayerGear.isKept [ odds 0.97; odds 0.92 ]) "clear in both"
               Expect.isFalse (PayerGear.isKept [ odds 0.97; odds 0.85 ]) "one order unsure"
               Expect.isFalse (PayerGear.isKept [ odds 0.97; None ]) "missing odds"
           }
 
-          testTask "KEEPS drops the handover and nothing else; any other answer leaves it" {
+          testTask "KEEP drops the handover and nothing else; any other answer leaves it" {
               let ops = [ twoSilver; tools; Heal(CharacterId "bram", "a poultice", Light) ]
-              let! kept, asked, calls = judge "KEEPS" payment ops
+              let! kept, asked, calls = judge "KEEP" payment ops
               Expect.equal kept [ twoSilver; Heal(CharacterId "bram", "a poultice", Light) ] "the payment stays"
 
               Expect.equal
@@ -96,11 +96,11 @@ let tests =
                   [ "gearcheck", 2; "gearasked", 1; "geardropped", 1 ]
                   "counted in the page timings"
 
-              for word in [ "GIVES"; "UNCLEAR"; "BANANA" ] do
+              for word in [ "HAND"; "UNCLEAR"; "BANANA" ] do
                   let! left, _, _ = judge word payment ops
                   Expect.equal left ops $"{word}: as written"
 
-              let! _, none, calls = judge "KEEPS" payment [ twoSilver ]
+              let! _, none, calls = judge "KEEP" payment [ twoSilver ]
               Expect.isEmpty none "a plain payment"
               Expect.isEmpty calls "costs no call"
           } ]

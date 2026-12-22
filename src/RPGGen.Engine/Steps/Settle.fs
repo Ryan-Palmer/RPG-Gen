@@ -181,7 +181,7 @@ let private settleSale (engine: Engine) (world: World) (input: string) (resoluti
     }
 
 /// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
-/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEPS drops the
+/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
 /// handover. Anything else, or any failure, leaves it. Returns the ops kept, each question's thing and odds, and the
 /// calls. Public for the gear sets (Eval GearCommand), so they measure this code.
 let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
