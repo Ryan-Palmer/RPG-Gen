@@ -116,6 +116,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    // Slice 2's marks for side quests (#272): `check` asks no model.
+    | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
+    | [ "jobs"; "drafts" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-drafts"
+        Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
         let label = text "--label" |> Option.defaultValue "setpieces"

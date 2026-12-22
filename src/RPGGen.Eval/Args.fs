@@ -110,6 +110,9 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set dev|blind] [--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "check" ] [] [] ""
+      spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names or unique suffixes)"
       spec
           [ "exploits" ]
           []

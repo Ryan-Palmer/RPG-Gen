@@ -161,6 +161,15 @@ Slice 2's sets are frozen (22 Dec): `evals/side-quests/hubs.json` (H1; tune on i
 H5). Each has an author who had not seen this plan. A second reader, without the labels, agreed on all 40 places and all
 24 lines. No line of `agree.json` is read before its run.
 
+How the scorers read the marks (`JobSets.fs`, committed before the code):
+
+- H2: a draft passes if act 1 is detailed and Core finds no problem, after code's own one retry, as in play. First-try
+  passes are reported.
+- H3: the reader sees each situation's first call. One bad job fails its situation.
+- H4, H5: a job is taken when the page starts a quest with its title. A failed turn fails H4. The page before the line shows
+  who asks and for what, but not the title. Quests started under another title are listed.
+
+
 **Slice 3. The draft.** About 15 min.
 
 - D1: 30 drafts on `situations.json`: at least 27 pass Core's checks (three routes a beat) within one retry.
