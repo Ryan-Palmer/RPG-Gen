@@ -15,10 +15,7 @@ open RPGGen.Engine
 let private targetMiB = 30500
 
 /// Memory a v1 clip may need on top of what is in use (measured: 8,000).
-let private neededMiB = 9500
-
-/// The same for ACE-Step 1.5 XL: its four files (14,500) and room to work. An estimate until the first clip.
-let private xlNeededMiB = 17500
+let neededMiB = 9500
 
 /// A clip to make: its file name and its workflow.
 type Job = { File: string; Graph: Comfy.Graph }
@@ -54,8 +51,8 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
 
 /// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. With none to make it
 /// touches nothing, so models the app has loaded stay. It does not start when the
-/// card has too little room, and stops at a clip that fails or goes over the target.
-let drawJobs (needed: int) (folder: string) (jobs: Job list) =
+/// card has too little room, and stops at a clip that fails or goes over the target. `made` hears of each clip saved.
+let drawJobs (needed: int) (made: Job -> Music.Made -> unit) (folder: string) (jobs: Job list) =
     task {
         let ct = CancellationToken.None
 
@@ -81,13 +78,16 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun job ->
                     task {
-                        let! made = Music.make client Gpu.used targetMiB (Path.Combine(folder, job.File)) job.Graph ct
+                        let! outcome =
+                            Music.make client Gpu.used targetMiB (Path.Combine(folder, job.File)) job.Graph ct
 
-                        match made with
-                        | Ok made -> printfn "%s: %.1f s, peak %d MiB" job.File made.Seconds made.PeakMiB
+                        match outcome with
+                        | Ok clip ->
+                            printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
+                            made job clip
                         | Error error -> eprintfn "%s failed: %s" job.File error
 
-                        return made
+                        return outcome
                     })
                 |> TaskSeq.takeWhileInclusive Result.isOk
                 |> TaskSeq.toListAsync
@@ -110,72 +110,7 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
             return if List.forall Result.isOk outcomes && Result.isOk after then 0 else 1
     }
 
-let draw (folder: string) (clips: Music.Clip list) = drawJobs neededMiB folder (List.map job clips)
-
-/// One clip of the listening test (#47): what made it, for the key, and its job under a name that does not tell.
-type Blind =
-    { Mood: MusicMoods.MusicMood
-      Made: string
-      Job: Job }
-
-/// The listening test's v1 clips and XL clips. v1 is a take nobody has heard (5), at 50 steps for every mood, so no
-/// mood's clips are all XL, and also at 100 and 150 steps for three moods. Letters are shuffled in each mood, the same
-/// way every time, so a second run makes only what is missing.
-let comparison: Blind list * Blind list =
-    let v1 mood =
-        [ for steps in
-              (if List.contains mood [ MusicMoods.Calm; MusicMoods.Battle; MusicMoods.Mystery ] then
-                   [ 50; 100; 150 ]
-               else
-                   [ 50 ]) -> $"v1, {steps} steps", Music.graphWithSteps steps { Mood = mood; Take = 5; Seconds = 60 } ]
-
-    let xl mood =
-        MusicXl.scores mood
-        |> List.mapi (fun index score ->
-            let seed =
-                Music.seed
-                    { Mood = mood
-                      Take = index + 1
-                      Seconds = 60 }
-
-            $"1.5 XL, {score.Bpm} bpm, {score.Key}: {score.Words}", MusicXl.graph score seed 60)
-
-    let shuffle = Random 47
-
-    MusicMoods.all
-    |> List.collect (fun mood ->
-        let arms = List.map (fun made -> true, made) (v1 mood) @ List.map (fun made -> false, made) (xl mood)
-        let letters = [ 'a' .. 'z' ] |> List.take arms.Length |> List.randomShuffleWith shuffle
-
-        List.map2
-            (fun letter (isV1, (made, graph)) ->
-                isV1,
-                { Mood = mood
-                  Made = made
-                  Job =
-                    { File = $"{MusicMoods.key mood}-{letter}.mp3"
-                      Graph = graph } })
-            letters
-            arms)
-    |> List.partition fst
-    |> fun (v1, xl) -> List.map snd v1, List.map snd xl
-
-/// Make the listening test's clips and its key. ComfyUI is freed between the models, so XL never loads beside v1; if XL
-/// has no room, the v1 clips stay and a later run makes the rest.
-let compare (folder: string) =
-    task {
-        let v1, xl = comparison
-        Directory.CreateDirectory folder |> ignore
-
-        File.WriteAllLines(
-            Path.Combine(folder, "key.txt"),
-            v1 @ xl |> List.sortBy _.Job.File |> List.map (fun blind -> $"{blind.Job.File}\t{blind.Made}")
-        )
-
-        match! drawJobs neededMiB folder (List.map _.Job v1) with
-        | 0 -> return! drawJobs xlNeededMiB folder (List.map _.Job xl)
-        | failed -> return failed
-    }
+let draw (folder: string) (clips: Music.Clip list) = drawJobs neededMiB (fun _ _ -> ()) folder (List.map job clips)
 
 /// Write the workflow for one mood's first take, as ComfyUI's API JSON.
 let graph (file: string) =

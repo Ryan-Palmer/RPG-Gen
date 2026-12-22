@@ -31,21 +31,41 @@ let tests =
               Expect.isFalse (List.contains (MusicMoods.Triumph, 1) kept) "triumph-1"
           }
 
-          test "the listening test's names do not tell the arm, and every mood has both" {
-              let v1, xl = MusicCommand.comparison
-              Expect.equal (v1.Length, xl.Length) (13, 14) "clips"
-              let names = v1 @ xl |> List.map _.Job.File
-              Expect.equal (List.distinct names) names "each its own name"
+          test
+              "the listening test has XL twice and a kept clip once in every mood, and v1 at three step counts in three" {
+              let entries = MusicCompareCommand.entries
+              Expect.equal entries.Length 30 "clips"
+              Expect.equal (entries |> List.map _.Id |> List.distinct |> List.length) 30 "each its own id"
+              Expect.equal (entries |> List.map _.Mood |> List.distinct) MusicMoods.all "the page's order"
 
               for mood in MusicMoods.all do
-                  let letters (arm: MusicCommand.Blind list) =
-                      arm |> List.filter (fun blind -> blind.Mood = mood) |> List.map _.Job.File
+                  let own = entries |> List.filter (fun entry -> entry.Mood = mood)
 
-                  Expect.isNonEmpty (letters v1) "v1"
-                  Expect.hasLength (letters xl) 2 "XL"
+                  let count (is: MusicCompareCommand.Source -> bool) =
+                      own |> List.filter (_.Source >> is) |> List.length
 
-                  for name in letters v1 @ letters xl do
-                      Expect.isMatch name $"^{MusicMoods.key mood}-[a-e]\\.mp3$" "mood and letter only"
+                  Expect.equal (count _.IsXl) 2 "XL"
+                  Expect.equal (count _.IsYardstick) 1 "yardstick"
+
+                  if count _.IsV1 > 0 then
+                      let steps = own |> List.filter _.Source.IsV1 |> List.map _.Steps |> List.sort
+                      Expect.equal steps [ 50; 100; 150 ] "v1"
+
+              Expect.equal (entries |> List.filter _.Source.IsV1 |> List.length) 9 "v1 in three moods"
+              let firsts = entries |> List.filter _.Id.EndsWith("-a") |> List.map _.Source.IsXl |> List.distinct
+              Expect.hasLength firsts 2 "the letter does not follow the arm"
+          }
+
+          test "an MP3 loses its tags and nothing else" {
+              let sound = [| 0xFFuy; 0xFBuy; 1uy; 2uy |]
+              let tag = Array.concat [ "ID3"B; [| 4uy; 0uy; 0uy; 0uy; 0uy; 1uy; 2uy |]; Array.create 130 7uy ]
+              let old = Array.append "TAG"B (Array.create 125 0uy)
+              Expect.equal (MusicCompareCommand.untagged (Array.concat [ tag; sound; old ])) sound "both tags"
+              Expect.equal (MusicCompareCommand.untagged sound) sound "none"
+          }
+
+          test "every clip is turned down to the quietest" {
+              Expect.equal (MusicCompareCommand.volumes [ -14.0; -20.0; -17.0 ]) [ 0.501; 1.0; 0.708 ] "volumes"
           }
 
           testTask "with no clip to make, draw touches neither the GPU nor ComfyUI" {

@@ -50,20 +50,37 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 ## 5. Listening test: more steps, or ACE-Step 1.5 XL (22 December)
 
-Ryan asked whether more time gives better clips. `RPGGen.Eval music compare` makes 27 clips of 60 seconds in the main checkout's `.run/47-compare/`, named by mood and a shuffled letter, with `key.txt` beside them:
+Ryan asked whether more time gives better clips, and rates each clip Bad, OK, Good or Great on a page that does not say what made it. `RPGGen.Eval music compare` makes the clips (60 seconds each) and packs 30 of them in the main checkout's `.run/47-compare/`:
 
 | Arm | Clips |
 |---|---|
-| v1, same words and seed | 50, 100 and 150 steps for Calm, Battle and Mystery; 50 steps for the other four moods, so that no mood's clips are all XL |
-| 1.5 XL sft (`Engine/MusicXl.fs`) | Two takes of each mood, with different instruments, tempo and key |
+| v1 (9) | 50, 100 and 150 steps for Calm, Mystery and Battle, same words and seed |
+| 1.5 XL sft (14; `Engine/MusicXl.fs`) | Two takes of each mood, with different instruments, tempo and key |
+| Yardstick (7) | The first take of each mood that Ryan kept |
 
-- v1 uses take 5, which nobody has heard. Takes 1 to 4 are already sorted by ear, which would favour v1.
-- XL follows ComfyUI's template `audio_ace_step1_5_xl_sft` (50 steps, guidance 7, shift 3). One difference: the 1.7B model writes the audio codes, where the template has the 4B one (8.4 GB, not approved). If XL nearly wins, try the 4B.
+`clips/<mood>-<letter>.mp3` has shuffled letters and no tags (ComfyUI writes the workflow into them). `clips.json` is the page's list, with a volume for each clip that brings all to the loudness of the quietest (LUFS, `scripts/music-loudness.mjs`). `key.json` says what made each clip: it is never published, and Ryan does not open it before rating.
+
+- v1 uses take 5, which nobody has heard. Takes 1 to 4 are already sorted by ear at 50 steps, which would favour 50.
+- XL follows ComfyUI's template `audio_ace_step1_5_xl_sft` (50 steps, guidance 7, shift 3). One difference: the 1.7B model writes the audio codes, where the template has the 4B one (8.4 GB, not approved).
 - The arms differ in words as well as model: XL's are sentences, with tempo and key in their own inputs. The test says which set-up sounds better, not why.
-- Loudness is not matched. Listen at one level for each mood, or bring the clips to the same average level as the player does.
-- Memory: XL's files need 14,500 MiB before room to work, so it starts only with 13,000 MiB or less in use: Gemma must be unloaded. ComfyUI is freed between the arms. If XL has no room, the v1 clips stay and a second run makes the rest.
+- It is not fully blind: Ryan has heard the yardsticks and knows v1's instruments.
+- Memory: XL's files need 14,500 MiB before room to work, so it starts only with 13,000 MiB or less in use: Gemma must be unloaded. ComfyUI is freed between the arms. If XL has no room, the v1 clips stay and a second run makes the rest. After a change to words or settings, clear the folder first.
 
-If XL loses, delete `MusicXl.fs`, `music compare` and the four files. If it wins, it replaces v1 in `Music.graph`.
+### How the ratings decide (written before Ryan rates)
+
+Bad 0, OK 1, Good 2, Great 3.
+
+1. **Are the ratings steady?** Ryan already kept the seven yardsticks. If two or more are now Bad, nothing is decided; Ryan rates again on another day.
+2. **Move to XL** if all three hold. A mood's XL score is the mean of its two takes, set against its yardstick.
+   - XL is higher in at least five of the seven moods and lower in at most one.
+   - XL is at least half a mark higher on average over the seven.
+   - At most two of the 14 XL clips are Bad. (Ryan turned down 7 of 28 v1 clips, a rate that would give 3 or 4.)
+3. **Move to more steps** (only if XL does not win) if 100 steps is rated above 50 in at least two of the three moods and below it in none. Take 150 only if it beats 100 in the same way, or if it beats 50 so and 100 does not.
+4. **Anything else: stay with v1 at 50 steps.** If XL is higher on average but misses the rule, the next thing to try is the 4B model, with Ryan's yes to the download.
+
+The yardsticks are picked clips and XL's are not, so rule 2 leans towards v1. Three moods is little evidence for steps: a pass there is a reason to use more steps, not proof. Favourites and notes help choose clips and words, and do not decide. Whatever wins, any new clip rated OK or better may join the library.
+
+If XL loses, delete `MusicXl.fs`, `music compare`, `scripts/music-loudness.mjs` and the four files. If it wins, it replaces v1 in `Music.graph`, and the rejected takes (v1's seeds) go.
 
 ## 6. Licence
 

@@ -1,0 +1,230 @@
+/// The blind listening test (#47, docs/design/music.md section 5): v1 at more steps, ACE-Step 1.5 XL, and one kept clip
+/// of each mood as a yardstick. `music compare` makes the clips and packs them for the listening page.
+module RPGGen.Eval.MusicCompareCommand
+
+open System
+open System.Diagnostics
+open System.Globalization
+open System.IO
+open System.Threading
+open System.Threading.Tasks
+open RPGGen.Core
+open RPGGen.Engine
+
+/// Memory XL may need on top of what is in use (MiB): its four files (14,500) and room to work. An estimate until the
+/// first clip.
+let private neededMiB = 17500
+
+/// The page that carries the clips takes no more than this.
+let private mostBytes = 60_000_000L
+
+/// Where a clip comes from.
+type Source =
+    | V1 of Comfy.Graph
+    | Xl of Comfy.Graph
+    /// A clip of the library that Ryan kept, by its file name.
+    | Yardstick of string
+
+/// One clip of the test. Its id ("calm-a") does not tell its source; the rest is for the key.
+type Entry =
+    { Id: string
+      Mood: MusicMoods.MusicMood
+      Source: Source
+      Steps: int
+      Seed: uint64
+      Words: string }
+
+let private seconds = 60
+
+let private clip mood take : Music.Clip =
+    { Mood = mood
+      Take = take
+      Seconds = seconds }
+
+/// v1 is a take nobody has heard (5): the kept ones were picked by ear at 50 steps, which would favour 50.
+let private v1 mood =
+    if List.contains mood [ MusicMoods.Calm; MusicMoods.Battle; MusicMoods.Mystery ] then
+        [ for steps in [ 50; 100; 150 ] ->
+              V1(Music.graphWithSteps steps (clip mood 5)), steps, clip mood 5, Music.tags mood ]
+    else
+        []
+
+let private xl mood =
+    MusicXl.scores mood
+    |> List.mapi (fun index score ->
+        let clip = clip mood (index + 1)
+        Xl(MusicXl.graph score (Music.seed clip) seconds), 50, clip, $"{score.Words} {score.Bpm} bpm, {score.Key}")
+
+/// The first take Ryan kept.
+let private yardstick mood =
+    let kept =
+        Seq.initInfinite ((+) 1)
+        |> Seq.find (fun take -> not (List.contains (mood, take) Music.rejected))
+        |> clip mood
+
+    [ Yardstick(Music.fileName kept), 50, kept, Music.tags mood ]
+
+/// Every clip, by mood and letter. The letters are shuffled in each mood, the same way every time, so a second run
+/// makes only what is missing.
+let entries: Entry list =
+    let shuffle = Random 47
+
+    MusicMoods.all
+    |> List.collect (fun mood ->
+        v1 mood @ xl mood @ yardstick mood
+        |> List.randomShuffleWith shuffle
+        |> List.mapi (fun index (source, steps, clip, words) ->
+            { Id = $"{MusicMoods.key mood}-{char (int 'a' + index)}"
+              Mood = mood
+              Source = source
+              Steps = steps
+              Seed = Music.seed clip
+              Words = words }))
+
+let private fileOf (entry: Entry) = entry.Id + ".mp3"
+
+/// An MP3 without its ID3 tags: ComfyUI writes the whole workflow into one at the start (ID3v2); an old one (ID3v1) is
+/// the last 128 bytes.
+let untagged (bytes: byte array) : byte array =
+    let starts (at: int) (word: string) =
+        at >= 0
+        && bytes.Length >= at + word.Length
+        && bytes[at .. at + word.Length - 1] = Text.Encoding.ASCII.GetBytes word
+
+    // Ten bytes of header, the last four the tag's size in sevens of bits.
+    let first =
+        if bytes.Length >= 10 && starts 0 "ID3" then
+            10 + (bytes[6..9] |> Array.fold (fun size next -> size * 128 + int next) 0)
+        else
+            0
+
+    let last = if starts (bytes.Length - 128) "TAG" then bytes.Length - 128 else bytes.Length
+    bytes[first .. last - 1]
+
+/// The volume (0 to 1) that brings each clip down to the quietest one, from their loudness in LUFS.
+let volumes (loudness: float list) =
+    let quietest = List.min loudness
+    loudness |> List.map (fun level -> Math.Round(10.0 ** ((quietest - level) / 20.0), 3))
+
+/// Each file's loudness, in order, measured by Playwright's Chromium.
+let private measure (files: string list) : Task<Result<float list, string>> =
+    task {
+        let start = ProcessStartInfo("node", Path.Combine("scripts", "music-loudness.mjs") :: files)
+        start.WorkingDirectory <- Context.repoRoot
+
+        if isNull (Environment.GetEnvironmentVariable "PLAYWRIGHT_BROWSERS_PATH") then
+            start.Environment["PLAYWRIGHT_BROWSERS_PATH"] <- @"I:\.cache\ms-playwright"
+
+        let! output = Gpu.outputWithin (TimeSpan.FromMinutes 2.0) start CancellationToken.None
+
+        return
+            output
+            |> Result.bind (fun text ->
+                let levels =
+                    text.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+                    |> List.ofArray
+                    |> List.map (fun line -> Double.Parse(line, CultureInfo.InvariantCulture))
+
+                if levels.Length = files.Length then
+                    Ok levels
+                else
+                    Error $"loudness of {levels.Length} clips, not {files.Length}")
+    }
+
+/// The page's list (clips.json) and what made each clip (key.json, which stays here).
+let private pack (folder: string) =
+    task {
+        let clips = Path.Combine(folder, "clips")
+        let files = entries |> List.map (fun entry -> Path.Combine(clips, fileOf entry))
+
+        for entry, file in List.zip entries files do
+            match entry.Source with
+            | Yardstick kept -> File.Copy(Path.Combine(Music.libraryFolder Context.repoRoot, kept), file, true)
+            | V1 _
+            | Xl _ -> ()
+
+            Store.writeWhole file (untagged (File.ReadAllBytes file))
+
+        match! measure files with
+        | Error error ->
+            eprintfn "ERROR: %s" error
+            return 1
+        | Ok loudness ->
+            let list =
+                List.zip entries (volumes loudness)
+                |> List.map (fun (entry, volume) ->
+                    {| id = entry.Id
+                       mood = string entry.Mood
+                       name = $"{entry.Mood} {Char.ToUpper entry.Id[entry.Id.Length - 1]}"
+                       file = $"clips/{fileOf entry}"
+                       volume = volume |})
+
+            // "calm-a<tab>8.2" for each clip made, in every run so far.
+            let took =
+                File.ReadAllLines(Path.Combine(folder, "seconds.txt"))
+                |> Array.map (fun line -> line.Split '\t')
+                |> Array.map (fun words -> words[0], Double.Parse(words[1], CultureInfo.InvariantCulture))
+                |> Map.ofArray
+
+            let key =
+                entries
+                |> List.map (fun entry ->
+                    {| id = entry.Id
+                       arm =
+                        match entry.Source with
+                        | V1 _ -> "v1"
+                        | Xl _ -> "xl"
+                        | Yardstick kept -> $"yardstick {kept}"
+                       steps = entry.Steps
+                       seed = entry.Seed
+                       words = entry.Words
+                       secondsToMake = Map.tryFind entry.Id took |})
+
+            File.WriteAllText(Path.Combine(folder, "clips.json"), Json.serialize list)
+            File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize key)
+            let bytes = files |> List.sumBy (fun file -> FileInfo(file).Length)
+            printfn "%d clips, %.1f MB, in %s" files.Length (float bytes / 1e6) folder
+
+            if bytes > mostBytes then
+                eprintfn "ERROR: over %d MB" (mostBytes / 1_000_000L)
+                return 1
+            else
+                return 0
+    }
+
+/// Make the missing clips, then pack them all. ComfyUI is freed between the models, so XL never loads beside v1; if XL
+/// has no room, the v1 clips stay and a later run makes the rest.
+let compare (folder: string) =
+    task {
+        let made (job: MusicCommand.Job) (made: Music.Made) =
+            let id = Path.GetFileNameWithoutExtension job.File
+            let took = made.Seconds.ToString("F1", CultureInfo.InvariantCulture)
+            File.AppendAllText(Path.Combine(folder, "seconds.txt"), $"{id}\t{took}\n")
+
+        let draw needed (graphOf: Source -> Comfy.Graph option) =
+            entries
+            |> List.choose (fun entry ->
+                graphOf entry.Source
+                |> Option.map (fun graph ->
+                    { MusicCommand.File = fileOf entry
+                      MusicCommand.Graph = graph }))
+            |> MusicCommand.drawJobs needed made (Path.Combine(folder, "clips"))
+
+        Directory.CreateDirectory folder |> ignore
+        File.AppendAllText(Path.Combine(folder, "seconds.txt"), "")
+
+        match!
+            draw MusicCommand.neededMiB (function
+                | V1 graph -> Some graph
+                | _ -> None)
+        with
+        | 0 ->
+            match!
+                draw neededMiB (function
+                    | Xl graph -> Some graph
+                    | _ -> None)
+            with
+            | 0 -> return! pack folder
+            | failed -> return failed
+        | failed -> return failed
+    }
