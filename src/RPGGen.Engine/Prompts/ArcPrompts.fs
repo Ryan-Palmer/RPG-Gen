@@ -232,6 +232,78 @@ let hooksUser (seen: PlayersView.Seen) (world: World) (pages: Page list) =
           yield
               "- Pay: Unpaid (thanks or a favour), Small (an errand with little danger), Fair (some danger) or Rich (great danger, from someone who can pay it)." ]
 
+let private shapeWords (shape: SideShape) =
+    match shape with
+    | Rescue -> "bring someone back from danger"
+    | Hunt -> "track down a beast or an outlaw"
+    | Mystery -> "find out what happened"
+    | Heist -> "get something out of a guarded place"
+    | Defence -> "hold a place or a person against an attack"
+    | Escort -> "bring someone or something safely to a place"
+    | Feud -> "settle a quarrel"
+    | Race -> "get there or get it before a rival"
+    | Fetch -> "find something and bring it back"
+
+/// The small story of a job the party took (#272, docs/design/side-quests-in-play.md sections 2 and 5). The DM's own: no
+/// player reads it before a page tells it. The main story is there only to be kept out of it.
+let questUser (world: World) (pages: Page list) (hook: Hook) =
+    let holder = SideQuests.holderName world hook
+
+    // The main story often starts where a job is offered, and a job's clues may be there too.
+    let here = world.Locations[world.PartyLocation].Name
+
+    let mainStory =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            let names =
+                arc.Cast
+                |> List.map _.Name
+                |> List.filter (fun name -> not (StoryArc.sameName holder name || StoryArc.sameName here name))
+                |> String.concat ", "
+
+            [ ""
+              "THE MAIN STORY (this job is not part of it):"
+              arc.Throughline
+              $"Its people, places and things, never used in this job: {names}" ]
+
+    let shapes =
+        SideQuests.shapes world
+        |> List.map (fun shape -> $"{shape} ({shapeWords shape})")
+        |> String.concat ", "
+
+    String.concat
+        "\n"
+        [ yield (Slice.stateSlice world pages).TrimEnd()
+          yield ""
+          yield "THE PARTY (never in the cast):"
+          yield! partyLines world
+          yield! mainStory
+          yield ""
+          yield "THE JOB THE PARTY TOOK:"
+          yield $"{hook.Title}: {hook.Goal}"
+          yield $"Offered by: {holder}"
+          yield ""
+          yield
+              "WRITE NOW: this job as a small story near here in three parts, then its reward. Doing the job gets done exactly what was asked, no less and nothing else."
+          yield $"- Shape: the kind of job. One of: {shapes}."
+          yield
+              $"- Cast: two to five people, creatures, places and things that the parts need: new ones, or from HERE by their exact names. {holder} is in the cast already, so do not list that name. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe or Dangerous. Hub: NotHub, unless it is a place where strangers could hear of paid work. Include at least one new place."
+          yield
+              "- Who: the cast name of the person or creature the job matters to most. Loses: what they lose if it fails."
+          yield
+              "- Obstacle: what stands in the way. Setback: what turns out to be worse or different than it seemed. Climax: where the job is decided, with the one or the thing that it is about."
+          yield
+              "  For each of the three. What: one page-sized sentence of at most 25 words saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names that What names."
+          yield
+              "  Routes: three clues that point the party toward the part without stating it. Text: one sentence saying what the party could see, hear, find or be told. Via: the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three in different places, at least one of them anywhere or where the party already is."
+          yield
+              $"- HandIn: {holder} if the party goes back there to be thanked or paid, or {StoryArc.nobody} if the job ends where it is decided."
+          yield
+              "- Reward: What, one sentence saying what happens when the job is done, without a sum of money; Needs, the cast names it needs."
+          yield
+              "Every name in Who, Needs and Via is the exact name of an entry in your Cast, or the one who offered the job." ]
+
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
     | BeatLost key ->

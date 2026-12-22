@@ -79,7 +79,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Routes = fun _ _ _ _ -> refused ()
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
-              Hooks = None
+              Jobs = None
               Noted = ignore }
       Looks = None }
 

@@ -164,6 +164,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "choose" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-choose"
         Ok(fun () -> Context.wait (JobsCommand.chooseRun (count "--repeats" 3) label))
+    | [ "jobs"; "side" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-side"
+        Ok(fun () -> Context.wait (JobsCommand.sideRun (count "--repeats" 3) label))
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))

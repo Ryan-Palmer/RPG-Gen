@@ -188,6 +188,12 @@ module SideQuests =
             | StartQuest(title, _) -> not (jobs |> List.exists (fun hook -> StoryArc.sameName title hook.Title))
             | _ -> true)
 
+    /// The name of whoever or whatever has the job. `world`: any that holds them.
+    let holderName (world: World) (hook: Hook) =
+        match hook.Holder with
+        | ContactPerson id -> world.Characters[id].Name
+        | ContactPlace id -> world.Locations[id].Name
+
     /// Whoever or whatever has the job can still give it: not dead and not Hostile. They need not be with the party, who
     /// may have set off on the page they agreed.
     let stands (world: World) (hook: Hook) =

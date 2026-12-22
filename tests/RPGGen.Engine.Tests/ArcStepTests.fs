@@ -121,7 +121,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
-          Hooks = None
+          Jobs = None
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
@@ -562,17 +562,25 @@ let tests =
               "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken when the party agrees (#272)" {
               let offers = ConcurrentQueue<string list>()
 
+              let quests () : Result<SideDraft.Quest, string> = Error "no draft"
+
               let fake jobs =
                   let fake = fakeWriter [ spine ]
 
                   { fake with
                       Writer =
                           { fake.Writer with
-                              Hooks =
-                                  Some(fun holders prompt _ ->
-                                      offers.Enqueue holders
-                                      fake.Asked.Enqueue("hooks", prompt)
-                                      Task.FromResult jobs) } }
+                              Jobs =
+                                  Some
+                                      { Hooks =
+                                          fun holders prompt _ ->
+                                              offers.Enqueue holders
+                                              fake.Asked.Enqueue("hooks", prompt)
+                                              Task.FromResult jobs
+                                        Quest =
+                                          fun _ _ prompt _ ->
+                                              fake.Asked.Enqueue("side", prompt)
+                                              Task.FromResult(quests ()) } } }
 
               let place = Id.location world.PartyLocation
 
@@ -734,6 +742,139 @@ let tests =
                       let unnamed = PlayersView.unrevealed [ arced ] "" known
                       Expect.isFalse (unnamed.Contains(Character id)) "nobody whom no page has named"
                   | ContactPlace _ -> ()
+          }
+
+          test "a job taken gets its small story in the same step, tried again on later pages when it fails (#272)" {
+              let place = world.Locations[world.PartyLocation].Name
+
+              let part what via : SideDraft.Beat =
+                  { What = what
+                    Lead = "The dyers know more."
+                    Needs = [ "The Dye Shed" ]
+                    Routes =
+                      [ { Text = "Blue water runs in the ditch."
+                          Via = "anywhere" }
+                        { Text = "A torn net hangs by the door."
+                          Via = via }
+                        { Text = "Someone saw a cart at dusk."
+                          Via = place } ] }
+
+              let good: SideDraft.Quest =
+                  { Shape = Fetch
+                    Cast =
+                      [ { Name = "The Dye Shed"
+                          Kind = ArcDraft.Place
+                          Role = "a shed of vats"
+                          Wants = ""
+                          Safety = ArcDraft.Dangerous
+                          Hub = ArcDraft.NotHub }
+                        { Name = "Wat Blueing"
+                          Kind = ArcDraft.Person
+                          Role = "a dyer in debt"
+                          Wants = "to sell the net"
+                          Safety = ArcDraft.Dangerous
+                          Hub = ArcDraft.NotHub } ]
+                    Who = "Wat Blueing"
+                    Loses = "his last friend"
+                    Obstacle = part "Two dogs bark at the shed's gate." "The Dye Shed"
+                    Setback = part "The vats leak and the floor is slick." "The Dye Shed"
+                    Climax = part "The net is half cut up on the bench." "Wat Blueing"
+                    HandIn = place
+                    Reward =
+                      { What = "The fishers cheer the party."
+                        Needs = [] } }
+
+              let hook: Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Lost Net"
+                    Goal = "goal-of-the-job"
+                    Holder = ContactPlace world.PartyLocation
+                    Pay = Fair
+                    Taken = None }
+
+              let start =
+                  [ { openingPage () with
+                        Arced = Some [ HooksSeeded(world.PartyLocation, 0, [ hook ]) ] } ]
+
+              let answers = ConcurrentQueue<Result<SideDraft.Quest, string>>()
+              let asked = ConcurrentQueue<SideShape list * string list * string>()
+
+              let writing (drafts: Result<SideDraft.Quest, string> list) =
+                  answers.Clear()
+                  asked.Clear()
+                  drafts |> List.iter answers.Enqueue
+                  let fake = fakeWriter [ spine ]
+
+                  { fake with
+                      Writer =
+                          { fake.Writer with
+                              Jobs =
+                                  Some
+                                      { Hooks = fun _ _ _ -> Task.FromResult(Error "none")
+                                        Quest =
+                                          fun shapes handIns prompt _ ->
+                                              asked.Enqueue(shapes, handIns, prompt)
+
+                                              match answers.TryDequeue() with
+                                              | true, answer -> Task.FromResult answer
+                                              | _ -> Task.FromResult(Error "nothing left") } } }
+
+              let agreeing = plotter (fun agent -> agent = "takencheck")
+              let pages = start @ [ blank 1 ]
+              let misnamed = { good with Who = "Nobody Known" }
+              let result = step (agreeing (writing [ Ok misnamed; Ok good ])) pages
+              Expect.isNone result.Problem "the retry passes"
+              let after = Evolve.ofPages (recorded result pages)
+              let side = Expect.wantSome (List.tryHead after.Sides) "drafted"
+              Expect.equal after.Serving (Some side.Key) "served from this page on"
+
+              Expect.equal
+                  (result.Arc |> List.filter _.IsQuestServed)
+                  [ QuestServed(Some side.Key, 1) ]
+                  "and it is said once"
+
+              let shapes, handIns, prompt = Seq.head asked
+              Expect.equal shapes.Length 9 "every shape is free"
+              Expect.equal handIns [ place; StoryArc.nobody ] "back to the place of the notice, or to nobody"
+              Expect.stringContains prompt "goal-of-the-job" "the job"
+
+              let banned = prompt.Split '\n' |> Array.find _.StartsWith("Its people, places and things")
+
+              Expect.isFalse (banned.Contains place) "clues may be where the party is"
+              let _, _, again = Seq.last asked
+              Expect.stringContains again "Nobody Known" "the retry names the problem"
+
+              let failed = step (agreeing (writing [])) pages
+              Expect.isTrue (failed.Arc |> List.exists _.IsHookTaken) "the job is still taken"
+              Expect.stringContains (Expect.wantSome failed.Problem "said") "the job's story" "the reason"
+              let waiting = recorded failed pages
+              let later = step (plotter (fun _ -> false) (writing [ Ok good ])) (waiting @ [ blank 2 ])
+              Expect.isTrue (later.Arc |> List.exists _.IsSideQuestDrafted) "tried again after the next page"
+
+              let given =
+                  [ blank 2; blank 3; blank 4 ]
+                  |> List.fold
+                      (fun pages next ->
+                          let pages = pages @ [ next ]
+                          recorded (step (plotter (fun _ -> false) (writing [])) pages) pages)
+                      waiting
+
+              Expect.isEmpty asked "not after `draftTries` pages"
+
+              Expect.isTrue
+                  ((Evolve.ofPages given).Quests.Values |> Seq.exists (fun quest -> quest.Status = Active))
+                  "an ordinary quest"
+          }
+
+          test "the job's schema holds three parts with three clues each, and the shapes and hand-ins given" {
+              let schema = Schema.jobQuest [ Fetch; Feud ] [ "Old Tam"; "nobody" ]
+              Expect.stringContains schema "[\"Fetch\",\"Feud\"]" "the shapes"
+              Expect.stringContains schema "[\"Old Tam\",\"nobody\"]" "the hand-ins"
+
+              Expect.equal
+                  (System.Text.RegularExpressions.Regex.Matches(schema, "\"maxItems\":3,\"minItems\":3").Count)
+                  3
+                  "three clues a part"
           }
 
           test "the jobs' schema offers two or three, held by the ids given" {

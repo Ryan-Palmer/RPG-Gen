@@ -33,7 +33,7 @@ let stories (run: string) =
     |> List.groupBy fst
     |> List.map (fun (key, pages) -> key, pages |> List.map snd)
 
-/// The arc writer never offers jobs here (`ArcWriter.Hooks`, #272, is left as the build makes it: none).
+/// The arc writer never offers jobs here (`ArcWriter.Jobs`, #272, is left as the build makes it: none).
 let writer =
     ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults)
 

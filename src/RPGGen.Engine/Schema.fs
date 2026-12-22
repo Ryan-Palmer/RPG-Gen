@@ -624,6 +624,23 @@ let jobHooks (holders: string list) =
     |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
     |> enumAt [ "Hooks"; "Holder" ] holders
 
+/// The small story of a job taken (#272): one of these shapes, three clues for each of its three parts, handed in to one of
+/// these names (whoever or whatever offered it, or nobody).
+let jobQuest (shapes: SideShape list) (handIns: string list) =
+    let parts = [ "Obstacle"; "Setback"; "Climax" ]
+
+    forType<SideDraft.Quest> Ids.Empty
+    |> enumAt [ "Shape" ] (shapes |> List.map string)
+    |> sizeAt [ "Cast" ] 1 5
+    |> enumAt [ "HandIn" ] handIns
+    |> sizeAt [ "Reward"; "Needs" ] 0 2
+    |> fun schema ->
+        parts
+        |> List.fold
+            (fun schema part ->
+                schema |> sizeAt [ part; "Needs" ] 1 3 |> sizeAt [ part; "Routes" ] StoryArc.routes StoryArc.routes)
+            schema
+
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

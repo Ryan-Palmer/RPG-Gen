@@ -122,6 +122,7 @@ let commands =
       spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "choose" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "jobs"; "side" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec

@@ -10,6 +10,15 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
+/// The calls that make jobs (#272).
+type JobWriter =
+    {
+        /// Jobs for the hub the party is in, held by one of these ids.
+        Hooks: string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>
+        /// The small story of a job taken: one of these shapes, handed in to one of these names.
+        Quest: SideShape list -> string list -> string -> CancellationToken -> Task<Result<SideDraft.Quest, string>>
+    }
+
 /// The arc writer's calls, so a fake can stand in for them (the server's fake engine, the tests). Each takes the
 /// request text.
 type ArcWriter =
@@ -20,9 +29,9 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
-        /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
-        /// no job is written (#272: play has none until slice 4, when this is no longer an option).
-        Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
+        /// None: no place is asked whether it is a hub, and no job is written, taken or drafted (#272: play has none until
+        /// slice 4, when this is no longer an option).
+        Jobs: JobWriter option
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -54,14 +63,14 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
         return result |> Result.mapError firstLine
     }
 
-/// The arc writer's calls against the model, without the jobs' (`hookWriter`).
+/// The arc writer's calls against the model, without the jobs' (`jobWriter`).
 let writer (engine: Engine) : ArcWriter =
     { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
-      Hooks = None
+      Jobs = None
       Odds =
         fun agent rule question ct ->
             task {
@@ -77,9 +86,11 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
-/// `ArcWriter.Hooks` against the model.
-let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
-    run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
+/// `ArcWriter.Jobs` against the model.
+let jobWriter (engine: Engine) : JobWriter =
+    { Hooks = fun holders prompt ct -> run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
+      Quest =
+        fun shapes handIns prompt ct -> run<SideDraft.Quest> engine "side" (Schema.jobQuest shapes handIns) prompt ct }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twice
@@ -473,7 +484,7 @@ type Calls =
       Writer: ArcWriter }
 
 /// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
-let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
+let seed (jobs: JobWriter) (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
     let seen = PlayersView.seen pages "" world
 
     let holders =
@@ -488,18 +499,25 @@ let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<
         | [] -> Error [ "no job has a title, a goal and a holder" ]
         | made -> Ok made
 
-    twice (hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
+    twice (jobs.Hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
+
+/// The small story of a job the party took (`hook`: `SideQuests.undrafted`), checked by Core (`SideQuests.ofQuest`); one
+/// retry, with every problem. `pages`: the story so far, the job taken on them.
+let quest (jobs: JobWriter) (pages: Page list) (hook: Hook) (ct: CancellationToken) : Task<Result<SideQuest, string>> =
+    let world = Evolve.ofPages pages
+    let holder = SideQuests.holderName world hook
+
+    twice
+        (jobs.Quest (SideQuests.shapes world) [ holder; StoryArc.nobody ])
+        (SideQuests.ofQuest pages hook)
+        (ArcPrompts.questUser world pages hook)
+        ct
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
 /// The taken question about this job on `page`, for an option order. `shown`: the world before the page.
 let takenQuestion (shown: World) (page: Page) (hook: Hook) : string list -> string =
-    let holder =
-        match hook.Holder with
-        | ContactPerson id -> shown.Characters[id].Name
-        | ContactPlace id -> shown.Locations[id].Name
-
-    ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
+    ArcPrompts.takenQuestion hook.Title hook.Goal (SideQuests.holderName shown hook) page.Input page.Beat
 
 /// Did the party agree to this job on `page`?
 let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
@@ -577,7 +595,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     })
 
             let! hubs =
-                match calls.Writer.Hooks with
+                match calls.Writer.Jobs with
                 | None -> Task.FromResult []
                 | Some _ ->
                     StoryArc.unjudged world.Hubs world last.Events
@@ -639,11 +657,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =
-                match calls.Writer.Hooks with
-                | Some hooks when SideQuests.toSeed world last.Number ->
+                match calls.Writer.Jobs with
+                | Some jobs when SideQuests.toSeed world last.Number ->
                     task {
                         // A failed call, tried twice, counts as this act's: it is not asked for after every page.
-                        let! made = seed hooks world pages ct
+                        let! made = seed jobs world pages ct
 
                         return
                             [ HooksSeeded(world.PartyLocation, last.Number, made |> Result.defaultValue []) ],
@@ -655,13 +673,28 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 
-            let served =
-                if turnPage last && not world.Sides.IsEmpty then
-                    let known =
-                        List.truncate (pages.Length - 1) pages
-                        @ [ { last with
-                                Arced = Some((last.Arced |> Option.defaultValue []) @ events) } ]
+            let known =
+                List.truncate (pages.Length - 1) pages
+                @ [ { last with
+                        Arced = Some((last.Arced |> Option.defaultValue []) @ events) } ]
 
+            // The job just taken gets its small story, last: the longest call here. One that fails is tried again after
+            // the next pages (`draftTries`); then the job stays an ordinary quest.
+            let! made, questProblems =
+                match calls.Writer.Jobs, SideQuests.undrafted world last.Number with
+                | Some jobs, Some hook when turnPage last ->
+                    task {
+                        match! quest jobs known hook ct with
+                        | Ok side -> return SideQuests.drafted side last.Number, []
+                        | Error error -> return [], [ $"the job's story: {error}" ]
+                    }
+                | _ -> Task.FromResult([], [])
+
+            // A job drafted now is served from this page on.
+            let served =
+                if not made.IsEmpty then
+                    made
+                elif turnPage last && not world.Sides.IsEmpty then
                     let before = (Evolve.ofPages known).Serving
 
                     let story =
@@ -676,7 +709,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 else
                     []
 
-            return events @ served, draftProblems @ detailProblems @ seedProblems
+            return events @ served, draftProblems @ detailProblems @ seedProblems @ questProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push

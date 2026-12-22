@@ -104,11 +104,12 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 - **A failed call for jobs counts as that act's.** It has had one retry, and is not asked for again after every page.
 - **A quest under another title** beside a job taken: 0 of the 69 saved pages that took a job. So nothing is built for it;
   slice 4 reports the count.
-- **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Hooks`) that the server does not
+- **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Jobs`) that the server does not
   pass. Without it no place is asked, and no job is written, offered or taken. Slice 4 makes it a plain field. Only the
   arc writer's hub choice for its own places is in play from slice 2.
 - **The draft** follows on the same plot step, in one arc-writer call, last in the step. The `Shape` enum leaves out the
-  last 3 shapes.
+  last 3 shapes. The `HandIn` enum is whoever or whatever offered the job, or nobody. A draft that fails twice is tried
+  again after the next two pages; then the job stays an ordinary quest. The page it is drafted on serves it.
 
 ## 6. Pay
 

@@ -152,11 +152,7 @@ let hooksRun (repeats: int) (label: string) =
                         Narration = JobSets.arrived situation }
 
                 return!
-                    ArcStep.seed
-                        (ArcStep.hookWriter engine)
-                        (JobSets.world situation)
-                        [ opening ]
-                        CancellationToken.None
+                    ArcStep.seed (ArcStep.jobWriter engine) (JobSets.world situation) [ opening ] CancellationToken.None
             }
 
         let! outcomes = JobSets.runHooks seed repeats (situations ())
@@ -342,6 +338,61 @@ let chooseRun (repeats: int) (label: string) =
             |> List.map (fun outcome -> $"another quest started beside the job: {outcome.Key} r{outcome.Repeat}")
 
         report folder mode (JobChoices.marks outcomes) beside
+        return 0
+    }
+
+/// `jobs side`: D1 and D3, the small story of each situation's job, drafted as the plot step does, and the sheet for D2's
+/// reader.
+let sideRun (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+        let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+        let calls = System.Collections.Concurrent.ConcurrentQueue<Result<SideDraft.Quest, string>>()
+        let live = ArcStep.jobWriter engine
+
+        let jobs =
+            { live with
+                Quest =
+                    fun shapes handIns prompt ct ->
+                        task {
+                            let! drafted = live.Quest shapes handIns prompt ct
+                            calls.Enqueue drafted
+                            return drafted
+                        } }
+
+        let draft (situation: SideQuestSet.Situation) =
+            task {
+                do! ModelGuard.ensure (ModelGuard.live mode) $"before {situation.Key}"
+                let pages = JobDrafts.taken template situation
+                let hook = (Evolve.ofPages pages).Hooks.Head
+                calls.Clear()
+                let! drafted = ArcStep.quest jobs pages hook CancellationToken.None
+
+                for draft in calls do
+                    Jsonl.append
+                        (Path.Combine(folder, "drafts.jsonl"))
+                        {| Situation = situation.Key
+                           Draft = draft |}
+
+                return calls.Count, drafted
+            }
+
+        let record (outcome: JobDrafts.Outcome) =
+            keep folder outcome
+            let error = outcome.Error |> Option.defaultValue ""
+
+            printfn
+                "%s r%d passed %b  calls %d  %.1f s %s"
+                outcome.Situation
+                outcome.Repeat
+                outcome.Side.IsSome
+                outcome.Calls
+                outcome.Seconds
+                error
+
+        let! outcomes = JobDrafts.run draft repeats record (situations ())
+        File.WriteAllText(Path.Combine(folder, "reader.md"), JobDrafts.sheet (situations ()) outcomes)
+        report folder mode (JobDrafts.marks outcomes) []
         return 0
     }
 
