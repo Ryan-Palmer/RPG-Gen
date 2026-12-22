@@ -145,6 +145,23 @@ Reported: secret ties and their share, ties by kind, dropped ties and why, secon
 often pointed the wrong way. Round 2 (`266-tune-2`) says who gives the orders and makes `Secret` the exception: 5 of 6
 arcs. Its wording is the one the marks run uses.
 
+**Result, 22 Dec: marks 2 and 3 fail, so this stops here** (`266-marks`, run once; the reader's verdicts are its `reader.md`).
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| 1. An open tie to tell | 17 of 22 arcs | 20 of 22 | pass |
+| 2. Ties fit | 80% | 42 of 55 (76%), 15 of the 42 borderline | **fail** |
+| 3. Open ties give a beat away | at most 10% | 9 of 30 (30%), 6 of the 9 borderline | **fail** |
+
+- **`Serves` is the trouble.** It is wrong on 8 of 24, and 6 of the 7 open ones give a beat away ("Captain Vane serves
+  the Tide-Callers" says who took the bell). It is also the tie this design is about: "I work for Silas the Pale".
+- Of the other 23 open ties 3 give a beat away, but many of them say little: the law hates a smuggler.
+- Many cast "people" are groups, spirits or mindless dead, who fit few ties.
+- Reported: 163 ties over the 3 repeats, 76 secret (47%). `HostileTo` 75, `Serves` 67, `FriendlyTo` 13, `SiblingOf` 5,
+  `ParentOf` 3. 34 dropped: 29 tied a person to themselves, 5 clashed. No call failed. 1.5 s p50, 2.3 s p95.
+- One reader, read once. Mark 2 is a near miss; mark 3 is not. The split by kind was seen after the run, so a rule built
+  on it needs new arcs to test it.
+
 
 **Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story
 counts when a person with an open tie to someone unmet was here on at least 3 turn pages, told or not. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
