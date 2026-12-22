@@ -190,7 +190,8 @@ Wording frozen at `5a9f649d`. Blind run `20261222-145534-297-blind`: 60 lines x 
 | 1 | 3 of 42 lines with a needless question (b09 in one repeat of three; b10 and b15 in all) | **No** (at most 2) |
 | 2 | 16 of 16 vague lines caught | Yes |
 | 3 | 7 of 14: `down` 2 of 2, `some` 5 of 12 | **No** (at least 12) |
-| 4, 5 | Guard run: see below | |
+| 4 | Guard run `20261222-150050-297-guard` (89 lines x 1, no errors): 0 lines, other than "We fight!" | Yes |
+| 5 | 1 line, other than "We fight!" (blind-20 of the orders sets: Ysolde acts, and the DM asks about her, not Fenn) | Yes |
 | 6 | Not measured. `20261222-150135-297-combat-clear` was stopped soon after it started, once mark 1 had failed; do not use it | |
 | 7 | Not measured (needs the play-mode recording). In eval mode the median was 0.15 s | |
 
