@@ -333,3 +333,24 @@ for rule, stories in byRule do
 
     let back = gaps |> List.choose id
     printfn "%s: %d new gives; %d to a hero who had it before; %d of those within 3 pages of its end" rule.Name gaps.Length back.Length (count (fun gap -> gap <= 3) back)
+
+// Rule C covers everyone, not only the heroes, and "no later end" covers every condition: the later ends today's rule
+// gave outside a fight that it would not.
+let moved =
+    [ for steps in asToday do
+          for step in steps do
+              if not step.InFight then
+                  for event in step.Page.Events do
+                      match event with
+                      | ConditionAdded(who, condition, Some later) ->
+                          match held condition who step.Before with
+                          // Not one that ended on this page and began again.
+                          | Some(Some running) when later > running && running > step.After.Clock ->
+                              (condition, (if List.contains who step.Before.Party then "hero" else "other")), World.minutes later - World.minutes running
+                          | _ -> ()
+                      | _ -> () ]
+
+printfn "\nlater ends given outside a fight, by condition (count, median minutes added):"
+
+for (condition, who), some in moved |> List.groupBy fst |> List.sortByDescending (snd >> List.length) do
+    printfn "  %A, %s: %d, %d" condition who some.Length (some |> List.map snd |> medianOf)
