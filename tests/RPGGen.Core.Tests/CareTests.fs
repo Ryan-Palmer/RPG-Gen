@@ -173,8 +173,11 @@ let tests =
                   let _, events, _ = hurtBram |> afterNo once
                   Expect.isEmpty (coin events) "refused care charges nothing"
 
+              let both = Care.once [ again; tend; ChangeGold(tamId, 20); lore ]
+              Expect.equal both [ tend; lore ] "the healer's half goes too"
+
               for other in
-                  [ ChangeGold(miraId, -5); ChangeGold(bramId, -20); ChangeGold(tamId, 20); ChangeGold(miraId, 20) ] do
+                  [ ChangeGold(miraId, -5); ChangeGold(bramId, -20); ChangeGold(tamId, 5); ChangeGold(miraId, 20) ] do
                   Expect.equal (Care.once [ tend; other ]) [ tend; other ] $"%A{other}"
 
               Expect.equal (Care.once [ again; lore ]) [ again; lore ] "no care, no change"
@@ -191,6 +194,13 @@ let tests =
               match Legality.alongside hurtBram [ tend ] with
               | [ said ] -> Expect.stringContains said "Mira pays Old Tam" "the fact"
               | other -> failtestf "one fact, got %A" other
+          }
+
+          test "care refused is a price not paid: an agreed gift beside it is asked about (#263)" {
+              let agreed = (answered tamId true (Denials.ofPage hurtBram [])).Answer
+              Expect.isSome (Asked.paidFor hurtBram [] agreed) "nothing refused"
+              Expect.isNone (Asked.paidFor hurtBram [ ChangeGold(miraId, -20) ] agreed) "a refused charge"
+              Expect.isNone (Asked.paidFor hurtBram [ tend ] agreed) "refused care"
           }
 
           test "who may tend: not a foe, or someone who cannot act, is unseen or is elsewhere" {

@@ -17,11 +17,7 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
 
     let inParty (character: Character) = List.contains character.Id world.Party
 
-    let charged (character: Character) =
-        ops
-        |> List.exists (function
-            | ChangeGold(who, cp) -> who = character.Id && cp < 0
-            | _ -> false)
+    let charged (character: Character) = ops |> List.exists (fun op -> Op.payer op = Some character.Id)
 
     match op with
     | TransferItem(id, Destination target) ->

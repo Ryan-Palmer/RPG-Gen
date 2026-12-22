@@ -196,7 +196,7 @@ let grants (answer: Answer option) (op: Op) =
     | _ -> false
 
 /// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
-/// the party gives for it was rejected (coin a member does not have, goods handed to the person), since the person
+/// the party gives for it was rejected (coin a member does not have, paid care, goods handed to the person), since the person
 /// agreed for a fair price and nobody paid it.
 let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
     answer
@@ -204,7 +204,6 @@ let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
         rejected
         |> List.exists (fun op ->
             match op with
-            | ChangeGold(who, cp) -> cp < 0 && List.contains who world.Party
             | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
-            | _ -> false)
+            | _ -> Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
         |> not)

@@ -83,7 +83,7 @@ let tests =
 
               let settle ops =
                   task {
-                      use http = new HttpClient(new Says "PAY")
+                      use http = new HttpClient(new Says "KEEP")
                       let engine = Shared.create http Llm.defaults
 
                       let resolution =
@@ -103,6 +103,18 @@ let tests =
               Expect.equal dropped ([ care ], [ "caredropped", 1 ]) "once, and counted"
               let! other = settle [ care; ChangeGold(fenn, -5) ]
               Expect.equal other ([ care; ChangeGold(fenn, -5) ], []) "another charge stays"
+
+              // `g-anselm-binds` r1 (20261222-140238-250-1op-new): the staff went to Brother Anselm along with the silver.
+              let! geared =
+                  settle
+                      [ ChangeGold(fenn, -10)
+                        TransferItem(ItemId "fenn-quarterstaff", Destination "brother-anselm")
+                        care ]
+
+              Expect.equal
+                  geared
+                  ([ care ], [ "caredropped", 1 ])
+                  "the payer of care keeps the gear nobody offered (#280)"
           }
 
           testTask "a seller charged beside coins of the same sum is paid it on a SELL (274-sale-plain-5, staff r1)" {

@@ -130,3 +130,19 @@ anything else.
 - The same happens when the care is refused: had the salve's repair failed, Mira would have had the salve for nothing.
 
 **To watch, not to tune:** `g-buy-tinderbox`, the gain lost 3 of 3 against head's 1.
+
+## 7. The independent review (22 Dec), and where paid care meets the payer's gear (#280)
+
+The review of c45e0355 found the op sound. Fixed after it, each with a test that failed first; no model run:
+- **The payer of care pays.** One function, `Op.payer`, says who pays coin in an op: a charge, or the price of care. The gear question
+  (`PayerGear.asked`), the person's agreed price (`Asked.paidFor`) and the legality question (`Legality.paysCoin`) all use it. Before, the gear
+  question saw no payer once the repeated charge was dropped, so on `g-anselm-binds` r1 Fenn's staff stayed with Brother Anselm.
+- **Refused care is a price not paid** (`Asked.paidFor`): goods the healer agreed to give for it are asked about.
+- **The healer's half goes too.** `Care.once` drops a `ChangeGold` that repeats the healer's gain, as it drops the payer's charge.
+
+The offline scoring of section 6 is unchanged by these. It does not put the gear question, which needs the model.
+
+**Left, and known:**
+- A repair that drops the care after the healer refused but keeps a plain charge still charges: 0 of 33 live, and v2 does it today.
+- `Asked.company`, `Care.patients` and the purse are checked, but not whether the payer is alive or present: a dead or absent member can pay.
+- There is no lowest price: the model's price stands, down to 1 cp.

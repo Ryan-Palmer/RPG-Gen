@@ -74,12 +74,7 @@ let private completesQuest (denials: Denials.Denials) (ops: Op list) =
 
 /// Some party member pays coin in the answer (a purchase, whoever receives the goods; or a healer, #250, who may hand
 /// over a salve with the care).
-let private paysCoin (world: World) (ops: Op list) =
-    ops
-    |> List.exists (function
-        | ChangeGold(who, cp) -> cp < 0 && party world who
-        | TendWound _ -> true
-        | _ -> false)
+let private paysCoin (world: World) (ops: Op list) = ops |> List.exists (Op.payer >> Option.exists (party world))
 
 /// The question to ask about `op`, if it is one of the three asked cases (Ryan, 19 Dec: "Narrow, third blind set";
 /// docs/design/exploit-hunter.md section 18). Everything else passes unasked: sales paid by any member, loot from the

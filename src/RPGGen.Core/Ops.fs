@@ -104,3 +104,11 @@ type Op =
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
     /// model until its measured prompt change.
     | [<ModelHidden>] StartFight of foes: CharacterId list * surprised: bool * reason: string
+
+module Op =
+    /// Who pays coin in this op: a charge, or the price of care (#250).
+    let payer (op: Op) =
+        match op with
+        | ChangeGold(who, cp) when cp < 0 -> Some who
+        | TendWound(_, _, who, _) -> Some who
+        | _ -> None
