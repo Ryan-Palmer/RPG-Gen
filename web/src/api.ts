@@ -88,6 +88,7 @@ export interface MemberView {
   Conditions: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
+  Joined?: string; // when a companion joined the party (#224); absent for the story's own characters
   Gold: number; // copper pieces
   Items: ItemView[];
   Portrait?: string; // relative to the story folder, once drawn (Phase 3): the newest drawn look's (#44)

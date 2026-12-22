@@ -54,6 +54,8 @@ type MemberView =
         Exhaustion: int
         /// alive | down | dead
         Life: string
+        /// When a companion joined the party ("Day 2, evening", #224); None for the story's own characters.
+        Joined: string option
         Gold: int // copper pieces
         Items: ItemView list
         /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
@@ -263,6 +265,22 @@ let private life =
     | Down -> "down"
     | Dead -> "dead"
 
+/// "Day 2, early morning"
+let clock (GameTime minutes) =
+    let day = minutes / 1440 + 1
+    let hour = (minutes % 1440) / 60
+
+    let part =
+        if hour < 5 then "deep night"
+        elif hour < 8 then "early morning"
+        elif hour < 12 then "morning"
+        elif hour < 14 then "midday"
+        elif hour < 17 then "afternoon"
+        elif hour < 20 then "evening"
+        else "night"
+
+    $"Day {day}, {part}"
+
 /// `portraitsOf` gives a character's drawn portraits, oldest first: the last is the one shown.
 let memberView (portraitsOf: CharacterId -> string list) (world: World) (character: Character) : MemberView =
     let drawn = portraitsOf character.Id
@@ -298,6 +316,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> words) |> Seq.toList
       Exhaustion = character.Exhaustion
       Life = life character.Life
+      Joined = character.Joined |> Option.map clock
       Gold = character.Gold
       Items = carried world character
       Portrait = List.tryLast drawn
@@ -513,22 +532,6 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
           Rolls = rollViewsIn world page.Round sideOf page.Rolls
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
-
-/// "Day 2, early morning"
-let clock (GameTime minutes) =
-    let day = minutes / 1440 + 1
-    let hour = (minutes % 1440) / 60
-
-    let part =
-        if hour < 5 then "deep night"
-        elif hour < 8 then "early morning"
-        elif hour < 12 then "morning"
-        elif hour < 14 then "midday"
-        elif hour < 17 then "afternoon"
-        elif hour < 20 then "evening"
-        else "night"
-
-    $"Day {day}, {part}"
 
 let headerView (header: StoryHeader) : HeaderView =
     { Id = header.Id

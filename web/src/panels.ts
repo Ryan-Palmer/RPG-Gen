@@ -153,6 +153,7 @@ function memberCard(character: MemberView, storyId: string): HTMLElement {
         { class: "member-names" },
         el("h3", { class: "member-name", text: character.Name }),
         classLine ? el("p", { class: "member-class", text: classLine }) : null,
+        character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null,
         el("p", { class: "member-concept", text: character.Concept }),
         el("p", { class: "member-description", text: character.Description }),
       ),

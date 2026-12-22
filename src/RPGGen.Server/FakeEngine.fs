@@ -261,6 +261,11 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                                     Actions = actions }
                             | _ -> nextPage canned pages input
 
+                        // Wren joins or parts when the words say so (#224), after the page's own events.
+                        let page =
+                            { page with
+                                Events = page.Events @ FakeCompanion.events (Evolve.fold world page.Events) input }
+
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")
                             let interpreting = Telemetry.span "interpret"
