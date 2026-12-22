@@ -187,3 +187,28 @@ only the world sheet; they also saw this branch's name and commit subjects, and 
 **Round 1 on the seen set measured nothing** (`20261222-113315-280q-seen-1`): every odd was 0. The odds read an answer's first token, and need two letters of it. Gemma writes GIVES as "G" + "IVES" and KEEPS as
 "K" + "EE" + "PS". A probe of single words showed HAND and KEEP are one token each, so the answers are now HAND, KEEP and UNCLEAR ("UNC" + "LEAR" is readable, as in #274). The options' texts are unchanged. It
 counts as a round, so one is left.
+
+## 10. The closed question's results (22 Dec): it goes in
+
+All runs in eval mode, from the build at `2325bd3a`. The blind set was played once in each form and is now spent.
+
+| | Mark | Result | |
+|---|---|---|---|
+| Seen set, last round (`20261222-121722-280q-seen-2`) | gifts lost 0 of 20; strays stopped 85% | 0 of 20; 99% (83 of 84) | go on |
+| **A** blind (`20261222-130242-280q-blind`): gifts lost | at most 1 of 30 | **1 of 30** (`pb-50`) | pass, at the limit |
+| **B** blind: strays stopped | at least 80% | 92% (76 of 83) | pass |
+| **C** full turns (`20261222-134612-280q-turns`): gifts dropped | at most 1 of 90 | **0 of 90** | pass |
+| **D** full turns: the payer still loses gear | at most 2 of 60 | 0 of 60, with 4 strays to stop | **not shown** (needs 5) |
+
+A and C decide, and both pass.
+
+**What this does not show:**
+
+- **The benefit in play is not shown by D.** Four strays were stopped in kept answers, one under the mark's least number. Two more were stopped in an answer that a repair then replaced (`pb-07-r2`, `pb-12-r3`);
+  the scorer does not count those, and counting them now would be moving the mark. B is the evidence that a stray is stopped when it is written.
+- **The one known misreading was not tested in play.** `pb-50` loses its shield when the question is asked (KEEP 0.88 to 0.96), but in its three full turns the Resolver never wrote that handover. If it did, the gift would be lost.
+- **C is weaker than 90 tries.** In 17 tries the gift never arrived: in 16 the kept answer did not hold it. The question dropped nothing on any gift line, in a first answer or a repair, so it caused none of them.
+- **A stray beside a gift is not stopped.** `pb-40-r1` (a lantern beside the pelt) and `pb-50-r3` (a mace) were asked about and left. D counts payments only.
+- A thing the words name is never asked about: all 7 of B's misses.
+
+**Cost:** 51 of 150 turns asked, 0.4 s each on average, on a set made of payments. Page timings: `gearasked`, `geardropped`, `gearfound`, `gearcheck`.
