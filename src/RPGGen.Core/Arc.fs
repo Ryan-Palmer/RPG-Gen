@@ -67,6 +67,18 @@ module ArcDraft =
           Opening: Opening
           Acts: Act list }
 
+    /// Where a sequel's story may start (#223), and the places offered.
+    type NewPlace =
+        {
+            Name: string
+            /// One or two sentences, as the players will read of it.
+            Description: string
+            /// What an illustrator would draw there.
+            Visual: string
+        }
+
+    type NewPlaces = { Places: NewPlace list }
+
     type NodeBeat =
         { What: string
           Lead: string

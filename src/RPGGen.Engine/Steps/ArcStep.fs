@@ -13,6 +13,8 @@ open RPGGen.Engine.Shared
 /// request text.
 type ArcWriter =
     {
+        /// Where a sequel may start (#223).
+        Places: string -> CancellationToken -> Task<Result<ArcDraft.NewPlaces, string>>
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
         Detail: string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
@@ -51,7 +53,8 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
 
 /// The arc writer's calls against the model.
 let writer (engine: Engine) : ArcWriter =
-    { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
+    { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
+      Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
@@ -223,13 +226,22 @@ let private checkedDraft
                 return remade
     }
 
-/// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`.
-let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int) (page: int) (ct: CancellationToken) =
+/// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
+/// writer in place of the world's state (ArcPrompts.sequelAbout).
+let private detailWith
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (number: int)
+    (page: int)
+    (ct: CancellationToken)
+    =
     task {
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            let detailPrompt = ArcPrompts.detailUser world pages arc act
+            let detailPrompt = ArcPrompts.detailUser about world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
             let! first = twice calls.Detail detailCheck detailPrompt ct
 
@@ -266,7 +278,7 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
                     twice
                         (calls.Routes keys sites)
                         (StoryArc.withRoutes cast beats)
-                        (ArcPrompts.routesUser world pages shown beats)
+                        (ArcPrompts.routesUser about world pages shown beats)
                         ct
 
                 match routed with
@@ -274,10 +286,21 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
                 | Ok beats -> return Ok(ActDetailed(number, beats, added))
     }
 
+let detailAct (calls: ArcWriter) = detailWith None calls
+
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail. A failed spine is an error (the story goes on without an arc, and it is asked
 /// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
-let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationId) (page: int) (ct: CancellationToken) =
+/// `about` as for `detailWith`.
+let draftWith
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (start: LocationId)
+    (page: int)
+    (ct: CancellationToken)
+    =
     task {
         // The opening's arc is written outside the plot step: its calls are the DM's too (#238).
         use _draft = Telemetry.spoilerSpan "arcdraft"
@@ -285,7 +308,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
-            let spinePrompt = ArcPrompts.spineUser world pages place
+            let spinePrompt = ArcPrompts.spineUser about world pages place
             let spineCheck = StoryArc.ofSpine world start page
             let! first = twice calls.Spine spineCheck spinePrompt ct
 
@@ -309,7 +332,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
-                let! detail = detailAct calls drafted pages 1 page ct
+                let! detail = detailWith about calls drafted pages 1 page ct
 
                 match detail with
                 | Ok(ActDetailed(number, beats, added)) ->
@@ -328,6 +351,58 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
                 | Error error -> return Ok([ ArcDrafted arc ], Some error)
     }
+
+let draft (calls: ArcWriter) = draftWith None calls
+
+/// The finished book's kinds of threat (#223): each that gets a YES in both orders. A question with no answer is a NO.
+let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken) =
+    task {
+        let! asked =
+            Sequel.threats
+            |> inOrder (fun threat ->
+                task {
+                    let! odds =
+                        calls.Odds "threatcheck" ArcPrompts.threatRule (ArcPrompts.threatQuestion finished threat) ct
+
+                    return if Odds.allAtLeast 0.5 [ "YES"; "NO" ] "YES" odds then Some threat else None
+                })
+
+        return List.choose id asked
+    }
+
+/// A sequel ready for its opening (#223, docs/design/sequel-books.md §9): what code picks for the story by `seed`, and the
+/// party at the new place it starts at (Sequel.wayside when no place offered would do).
+let beginSequel (calls: ArcWriter) (seed: uint64) (sequel: Sequel.Sequel) (ct: CancellationToken) =
+    task {
+        // The questions hold the finished arc and the picks are the DM's: a spoiler on the DM screen (#238).
+        use span = Telemetry.spoilerSpan "sequelpicks"
+        let! old = oldThreats calls sequel.Finished ct
+        let picks = Sequel.pick seed old sequel
+
+        let! place =
+            twice
+                calls.Places
+                (fun offered -> Sequel.choosePlace seed sequel offered.Places)
+                (ArcPrompts.newPlacesUser sequel.World)
+                ct
+
+        span.Tag("rpggen.old_threats", String.concat "; " old)
+        span.Tag("rpggen.picks", $"{picks.Threat}; {picks.Stake}")
+        place |> Result.mapError (fun problem -> span.Tag("rpggen.place_problem", problem)) |> ignore
+        return picks, Sequel.startingAt (place |> Result.defaultValue Sequel.wayside) sequel
+    }
+
+/// `calls` with every draft held to a sequel's picks (Sequel.heldSpine, heldDetail).
+let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : ArcWriter =
+    let held hold (drafted: Task<Result<'draft, string>>) =
+        task {
+            let! draft = drafted
+            return Result.map hold draft
+        }
+
+    { calls with
+        Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+        Detail = fun prompt ct -> calls.Detail prompt ct |> held (Sequel.heldDetail picks sequel) }
 
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
