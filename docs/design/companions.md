@@ -196,5 +196,9 @@ people are added after the arc is drafted, so they are never of its cast.) And o
 one of the arc's people to come along and later to go, since their names are not known beforehand. Every joining and parting is read by hand: at most 1
 false one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
 
-**If it fails.** The wording may change twice, against the first set only. If the blind set still fails, the questions
-are deleted, and Core and the Party tab stay for another way of deciding.
+**If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
+blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
+new wording needs fresh blind items, written in the same way (by an agent that has only the label rules, with a second
+labeller) and committed before the run. The play set follows the same rule: the harvest script makes a fresh one from
+another saved dev run. If the second rewording fails its gate, the questions are deleted, and Core and the Party tab
+stay for another way of deciding.
