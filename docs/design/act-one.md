@@ -76,15 +76,47 @@ looking-skill check by **anyone** on the page, so a page can be filed by another
   (two readers); 9 had only the general place.
 - **Tried and dropped:** offering every unfound clue of the secret. 28 of the 45 had another, and it fitted on 4.
 
-**Proposed change (design only): draft clues the party can find out for themselves.** In the routes prompt and the
-plotter's: a clue is what the party would see, hear or find at its spot; if it is someone's words, that person is at the
-spot. Never a rumour, a report or a paper the party would first have to come by. The clue stays earned. Marks, to fix
-before any run; a drafting probe, no play, a few minutes of GPU:
+**The change (`claude/act-one-288-clues`): draft clues the party can find out for themselves.** In the routes prompt and
+the plotter's: a clue is what the party can see, hear or find where it is, or be told by someone who is there when they
+ask; never something said or written by someone who is not there. The clue stays earned.
 
-1. A blind reader finds at most 1 clue in 10 told by someone who is not there, and fewer than in the head drafts.
-2. Drafts refused by code's checks are no more than in the head.
+**Marks of the drafting check (fixed before any run).** Both wordings draft from the same 12 saved stories
+(`288-head1`, `288-head2`): act 1's routes and an opening's notebook plan (`draft.fsx`), one call each, head build
+`629da618` against the change, eval mode. A fresh reader judges the clues shuffled, without knowing the wording.
 
-Whether more clues are then found in play needs long runs after it (about 75 minutes for two new heads and an arm).
+1. **Findable.** A clue is findable when the party can learn it by looking, listening or searching where it is, or by
+   asking someone who is there. In the new wording at least 9 in 10 are findable, and the share that are not is at
+   most half the head's.
+2. **Clear.** The share naming one concrete thing a reader can picture is not more than 5 points below the head's.
+3. **Tied.** The share that points toward its truth or beat without stating it is not more than 5 points below the
+   head's.
+4. **Varied.** The share of secrets and beats whose clues send the party to do or look at different things is not
+   more than 10 points below the head's.
+5. Drafts refused by code's checks are no more than in the head.
+
+**Result (22 Dec): the check does not pass; mark 4 fails.** 170 clues from each wording, one blind reader for all 340.
+
+| Mark | head | new | |
+|---|---|---|---|
+| 1. Findable | 151 of 170 (89%) | 169 of 170 (99%) | pass |
+| 2. Clear | 93% | 94% | pass |
+| 3. Tied | 72% | 68% | pass (4 points down, limit 5) |
+| 4. Clues of one secret or beat differ | 44 of 60 (73%) | 35 of 61 (57%) | **fail** (16 points down, limit 10) |
+| 5. Route drafts refused | 0 of 12 | 0 of 12 | pass |
+
+- The loss of variety is in the arc's routes: 32 of 48 beats varied before, 22 of 48 after.
+- The new wording all but stops "anywhere": 14 clues before, 1 after. A clue at one spot is on offer only there.
+- In code: beats whose three routes all share one spot went from 11 to 27 of 48, and `anywhere` routes from 11 to 0 of
+  144, though the prompt still asks for different places. Beats with a route the party could reach at the start
+  (anywhere, the start place or someone there) fell from 36 to 30 of 48, so long runs would likely be worse. The reader's
+  "same" does not follow the one-spot count closely (it judges what the party would do).
+- The change would reach about 17 of the 78 missed pages at best: those on told clues that lie `anywhere` (drummer,
+  newspaper, traveller, dockworker). The other 21 told pages are clues sited with a teller, which the new wording still
+  allows (15 new clues say someone mentions, grumbles or whispers, against 19 before).
+- Freshly drafted clues are findable 89% of the time even before the change. The told clues are a much larger share of
+  what stays **on offer** (7 of 20), because they are the ones that are not found.
+- Plan drafts were not put through `Notebook.merge`, so mark 5 covers the routes only.
+- No long runs. The branch stays unmerged; its cassettes are not re-recorded.
 
 Of 527 long-story act 1 pages that waited for a clue:
 
