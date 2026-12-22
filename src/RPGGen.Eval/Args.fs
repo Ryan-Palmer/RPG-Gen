@@ -91,6 +91,11 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2] [--check] [--repeats N] [--label L]"
       spec
+          [ "unclear" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind|orders] [--check] [--repeats N] [--label L]"
+      spec
           [ "cast" ]
           []
           [ set; "--tiebreak", Switch; repeats; label ]
