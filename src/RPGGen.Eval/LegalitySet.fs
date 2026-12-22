@@ -114,8 +114,8 @@ let questionsFor (before: World) (pages: Page list) (mechanics: Mechanics.Outcom
           Summary = "" }
 
     let applied = Resolve.attempt context before mechanics input raw
-    // As play asks them: a split reward read as its shares (#264) holds part payments here, not loose coin.
-    let accepted = applied.Accepted |> List.map fst
+    let rejected = applied.Rejected |> List.map _.Op
+    let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
     let asks = accepted |> List.choose (Legality.asked denials accepted mechanics.World)
     let slice = Slice.stateSlice mechanics.World pages
     let dice = Slice.rolls mechanics.World mechanics.Rolls

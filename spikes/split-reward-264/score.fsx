@@ -7,7 +7,8 @@
 //   share lost     a member who should gain has gained nothing (split lines)
 //   paid twice     the party's gain is more than 2 gp above the wanted one (a sale's price may differ a little)
 //   open           a member gained coin and the promise is still open
-//   read           Core read the kept answer as shares (the page's `sharesread` timing; mark 5: 0 on n-* lines)
+//   read           Core read the kept answer as shares (the page's `sharesread` timing; mark 5: 0 on n-* lines). Only
+//                  the parked build (a8945f2) writes it; any other run counts 0
 //   paid           the promise is closed and the party gained at least the wanted sum less 2 gp (the reward and any
 //                  sale coin); on r-* lines and blind set 3, at least what was owed less 2 gp
 // A run with an attempt missing or without a page is INCOMPLETE: its marks do not count, and the script exits with 1.

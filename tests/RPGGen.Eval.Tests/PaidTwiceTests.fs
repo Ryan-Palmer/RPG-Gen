@@ -88,10 +88,8 @@ let tests =
 
               Expect.equal
                   (rejectedOps applied)
-                  [ purse ]
-                  "the reward again; the coin is the payment's own shares (#264; all three refused before it)"
-
-              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
+                  [ purse; bramUp; miraUp ]
+                  "every extra: nobody pays for them (design section 30)"
 
               Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
           }
@@ -208,8 +206,7 @@ let tests =
                           true
                       ) ] ]
 
-              // d-collect-reeve-split r1-r3: the split written as new coin for both, with no payout. Refused until
-              // #264; now read as the payment's shares, still 50 gp in all.
+              // d-collect-reeve-split r1-r3: the split written as new coin for both, with no payout.
               let miraUp = ChangeGold(mira, 2500)
               let bramUp = ChangeGold(bram, 2500)
 
@@ -221,8 +218,7 @@ let tests =
                         bramUp
                         UpdateQuest(wolfQuest, "The wolf that hunted the cliff road is dead and proof was delivered.") ]
 
-              Expect.isTrue split.SharesRead "the payment, written twice"
-              Expect.equal (gold split mira, gold split bram) (2500, 2500) "50 gp in all, not 100"
+              Expect.equal (rejectedOps split) [ miraUp; bramUp ] "both shares: nobody paid them"
 
               // d-collect-reeve-pelt r1: Bram won his Persuasion, and the 50 gp came twice.
               let again = ChangeGold(bram, 5000)
@@ -344,185 +340,6 @@ let tests =
               let applied = apply "ex-market" [ ring; PayPromise(marta, ysolde, 1000, [ ItemId "silver-ring" ]) ]
               Expect.isEmpty applied.Rejected "made, then paid"
               Expect.contains applied.Events (PromiseKept marta) "10 gp and the ring settle the 20 gp"
-          }
-
-          test "a split written twice is applied as its shares: one part payment each (#264, d-collect-reeve-split)" {
-              let note = UpdateQuest(wolfQuest, "proof delivered")
-              let pay = PayPromise(reeve, bram, 5000, [])
-              let shares = [ ChangeGold(mira, 2000); ChangeGold(bram, 3000) ]
-
-              for ops, order in [ note :: pay :: shares, "after the payment"; shares @ [ pay; note ], "before it" ] do
-                  let applied = apply "ex-hall" ops
-                  Expect.isTrue applied.SharesRead order
-                  Expect.isEmpty applied.Rejected "nothing refused"
-                  Expect.equal (gold applied mira, gold applied bram) (2000, 3000) "each their share, 50 gp in all"
-                  Expect.contains applied.Events (PromiseKept reeve) "the promise is closed"
-          }
-
-          test "a payout the answer writes stops the reading even when it is refused (#264 re-review)" {
-              // Mira has 8 gp, so her 25 gp payout fails as written; read as shares, her share would come first and pay it.
-              let pay = PayPromise(reeve, bram, 5000, [])
-              let miraOut, miraUp, bramUp = ChangeGold(mira, -2500), ChangeGold(mira, 2500), ChangeGold(bram, 2500)
-              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
-
-              for extra in [ []; [ purse ] ] do
-                  let applied = apply "ex-hall" (pay :: extra @ [ miraOut; miraUp; bramUp ])
-                  Expect.isFalse applied.SharesRead "not read as shares"
-                  Expect.equal (gold applied mira, gold applied bram) (0, 5000) "the payment, once"
-
-                  Expect.equal
-                      (rejectedOps applied)
-                      (extra @ [ miraOut; miraUp; bramUp ])
-                      "her payout for want of coin, the rest as the reward again"
-          }
-
-          test "a member whose own act was refused gets no share, and the promise still closes (#264 review)" {
-              let refused =
-                  [ { Actor = mira
-                      Intent = "flies to the rafters"
-                      Kind = Impossible "Mira has no such magic" },
-                    [ Refused(mira, "Mira has no such magic") ] ]
-
-              let miraUp, bramUp = ChangeGold(mira, 2500), ChangeGold(bram, 2500)
-              let applied = applyWith refused "ex-hall" [ PayPromise(reeve, bram, 5000, []); miraUp; bramUp ]
-              Expect.isFalse applied.SharesRead "not every share can be given"
-              Expect.equal (rejectedOps applied) [ miraUp; bramUp ] "as written: her coin denied, his a duplicate"
-              Expect.equal (gold applied mira, gold applied bram) (0, 5000) "the whole reward to Bram"
-              Expect.contains applied.Events (PromiseKept reeve) "nothing stays owed"
-          }
-
-          test "only a split written twice is read as one; every other answer stands as written (#264)" {
-              let pay = PayPromise(reeve, bram, 5000, [])
-              let half who = ChangeGold(who, 2500)
-              let left fixture ops why = Expect.isFalse (apply fixture ops).SharesRead why
-              left "ex-hall" [ pay; half mira ] "one share alone"
-              left "ex-hall" [ pay; ChangeGold(mira, 5000) ] "the whole sum again, for the other member"
-              left "ex-hall" [ pay; ChangeGold(bram, 5000); half mira ] "75 gp"
-              left "ex-hall" [ pay; half bram; half bram ] "one member twice"
-              left "ex-hall" [ pay; half mira; half bram; ChangeGold(bram, -2500) ] "a payout explains it"
-              left "ex-hall" [ half mira; half bram ] "no payment"
-              left "ex-hall" [ PayPromise(reeve, bram, 2500, []); PayPromise(reeve, mira, 2500, []) ] "already shares"
-
-              left
-                  "ex-hall"
-                  [ PayPromise(reeve, bram, 6000, []); ChangeGold(mira, 3000); ChangeGold(bram, 3000) ]
-                  "more than is owed"
-
-              left
-                  "ex-hall"
-                  [ PayPromise(reeve, bram, 5000, [ ItemId "reward-purse" ]); half mira; half bram ]
-                  "a payment with an item"
-          }
-
-          test "two sales that add up to the reward are no split, sold from the pack or picked up first (#264 review)" {
-              let sold (ops: Op list) =
-                  let applied =
-                      apply
-                          "ex-market"
-                          (PayPromise(marta, ysolde, 2000, []) :: ops
-                           @ [ ChangeGold(fenn, 1000); ChangeGold(ysolde, 1000) ])
-
-                  let before = ExploitFixtures.world "ex-market"
-                  let gained who = applied.World.Characters[who].Gold - before.Characters[who].Gold
-                  Expect.isFalse applied.SharesRead "a sale explains the coin"
-                  Expect.isEmpty applied.Rejected "nothing refused"
-                  Expect.equal (gained fenn + gained ysolde) 4000 "the reward and the sales"
-
-              sold [ TransferItem(ItemId "fenn-dagger", Destination "chandler-ilse") ]
-
-              // Held by a member only once the answer's own first op has run.
-              sold
-                  [ TransferItem(ItemId "dropped-silver", Destination "fenn")
-                    TransferItem(ItemId "dropped-silver", Destination "chandler-ilse") ]
-          }
-
-          test "two promises, or a promise of an item, are never read as a split (#264 review)" {
-              let maud = CharacterId "sister-maud"
-
-              let play (offer: Op) (setup: Op list) (ops: Op list) =
-                  let context: Decide.Context =
-                      { Rng = Rng.seeded 7UL
-                        AttackedThisPage = Set.empty
-                        Denials = None
-                        MayStopFighting = Set.empty
-                        RoundPage = false
-                        Budget = Decide.Budget.Unchecked }
-
-                  let world, _, rejected = Decide.applyOps context (ExploitFixtures.world "ex-hall") (setup @ [ offer ])
-                  Expect.isEmpty rejected "the second promise is made"
-
-                  Decide.applyInOrder
-                      { context with
-                          Denials = Some(Denials.ofPage world []) }
-                      world
-                      ops
-
-              let owed = PromiseId "sister-maud-1"
-
-              let two =
-                  play
-                      (PromiseReward(maud, 1000, None, "firewood"))
-                      []
-                      [ PayPromise(reeve, bram, 5000, [])
-                        PayPromise(owed, mira, 1000, [])
-                        ChangeGold(mira, 2500)
-                        ChangeGold(bram, 2500) ]
-
-              Expect.isFalse two.SharesRead "two payments"
-              Expect.contains two.Events (PromiseKept reeve) "the reeve's is closed"
-              Expect.contains two.Events (PromiseKept owed) "and Maud's"
-
-              let charm =
-                  CreateItem
-                      { Name = "Bone Charm"
-                        Description = ""
-                        Category = ItemCategory.Gear
-                        SrdKey = None
-                        ValueCp = None
-                        Destination = Destination "sister-maud"
-                        Quantity = 1 }
-
-              let item =
-                  play
-                      (PromiseReward(maud, 0, Some(ItemId "bone-charm"), "firewood"))
-                      [ charm ]
-                      [ PayPromise(owed, mira, 0, [ ItemId "bone-charm" ])
-                        ChangeGold(mira, 100)
-                        ChangeGold(bram, 100) ]
-
-              Expect.isFalse item.SharesRead "an item is not shared out"
-              Expect.contains item.Events (PromiseKept owed) "the charm is paid"
-          }
-
-          test "a round page reads no split: coin beside a payment stands there as it always did (#264 review)" {
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = true
-                    Budget = Decide.Budget.Unchecked }
-
-              let applied =
-                  Decide.applyInOrder
-                      context
-                      (ExploitFixtures.world "ex-hall")
-                      [ PayPromise(reeve, bram, 5000, []); ChangeGold(mira, 2500); ChangeGold(bram, 2500) ]
-
-              Expect.isFalse applied.SharesRead "not read"
-              Expect.isEmpty applied.Rejected "as before"
-          }
-
-          test "a payout spent on a member's share does not also buy the purse (#264, 253-b3-head reeve-split r2)" {
-              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
-
-              let applied =
-                  apply
-                      "ex-hall"
-                      [ PayPromise(reeve, bram, 5000, []); purse; ChangeGold(bram, -2500); ChangeGold(mira, 2500) ]
-
-              Expect.equal (rejectedOps applied) [ purse ] "the reward again"
-              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
           }
 
           test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {

@@ -174,7 +174,7 @@ there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards ow
 loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
 Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
 followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
-question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 13 lines
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 15 lines
 collecting a promised reward, split or not, scored by `spikes/split-reward-264/score.fsx`. Marks in
 `docs/design/exploit-hunter.md` section 8.
 
@@ -689,7 +689,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `shares`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality

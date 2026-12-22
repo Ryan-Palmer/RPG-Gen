@@ -53,9 +53,6 @@ type Attempt =
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
         Accepted: (Op * World) list
-        /// A split reward was read as its shares (#264, `Promises.sharesOf`): `Resolution` keeps the ops as the model
-        /// wrote them, `Accepted` and the events hold the part payments.
-        SharesRead: bool
         /// Ops the page's denials rejected that the legality question would have asked about (`legalShadow`, #259).
         LegalShadow: int
     }
@@ -109,7 +106,6 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
       PriceFixed = priceFixed
       Accepted = paid.Accepted
-      SharesRead = paid.SharesRead
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
@@ -135,7 +131,6 @@ type Resolved =
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
         PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
-        SharesRead: bool // of the kept answer (Attempt.SharesRead, #264)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -297,7 +292,6 @@ let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op li
     span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
     span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
     span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
-    span.Tag("rpggen.sharesread", first.SharesRead)
     span.Tag("rpggen.slipdropped", Json.serialize slipDropped)
 
 let private moved (check: MoveCheck option) = check |> Option.exists _.Moved
@@ -325,7 +319,6 @@ let private resolvedFrom
       ShapeDropped = kept.ShapeDropped
       RuleDropped = kept.RuleDropped
       PriceFixed = kept.PriceFixed
-      SharesRead = kept.SharesRead
       SlipDropped = slipDropped
       HarmDropped = harm
       XpDropped = xp
@@ -519,7 +512,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133; "sharesread": 1 when the kept answer's split reward was read as its shares, #264)
+/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
@@ -575,7 +568,6 @@ let pageTimings
           "shapedropped", float resolved.ShapeDropped.Length
           "ruledropped", float resolved.RuleDropped.Length
           "pricefixed", float resolved.PriceFixed.Length
-          "sharesread", (if resolved.SharesRead then 1.0 else 0.0)
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls
