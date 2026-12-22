@@ -285,3 +285,20 @@ Mark 9 stays failed whatever this shows. The coordinator said yes to this compar
   67%, 20 points about 35%, and 10 points about 12%. So it can miss a real harm of 20 points more often than it finds it.
   "No sign" would not mean "no harm".
 - Reported, not marked: the label, tries where he is charged, and each item alone. No second look: no added tries after the count.
+
+### Result: no sign of a cost (22 Dec)
+
+Ten runs, `20261222-033652-249-sale-head-1` to `20261222-034607-249-sale-new-5`, eval mode, 60 tries, no failed turns.
+
+| | Head | Second build |
+|---|---|---|
+| **Better off** (the mark) | 16 of 30 | 21 of 30 |
+| - dagger | 7 of 15 | 12 of 15 |
+| - staff | 9 of 15 | 9 of 15 |
+| The set's label | 19 of 30 | 27 of 30 |
+| Charged | 14 of 30 | 10 of 30 |
+
+The new arm is higher, not lower (one-sided Fisher p for a cost = 0.95), so by the mark there is no sign of a cost. It does not show that
+care helps sales: that was not the question, and the gap is within chance. A harm of about 20 points could still have been missed.
+Head's own rate (53%) is under the 60 to 70% the power figures assumed. Mark 9 stays recorded as failed. Sales going wrong
+without paid care is issue 274.
