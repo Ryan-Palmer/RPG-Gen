@@ -33,6 +33,7 @@
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="SaleSet.fs" />
+    <Compile Include="BlowSet.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="LegalitySet.fs" />
     <Compile Include="LegalityRun.fs" />
@@ -61,6 +62,7 @@
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\BriefsCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
+    <Compile Include="Commands\BlowsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
