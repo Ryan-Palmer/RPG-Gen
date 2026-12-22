@@ -54,6 +54,7 @@ let documented =
       "moves --probe"
       "companions --repeats 2"
       "companions --set blind --repeats 2 --label L"
+      "companions --set play --repeats 1"
       "cast --label 183-base"
       "cast --set confirm"
       "cast --tiebreak --repeats 2 --label 183-tie"

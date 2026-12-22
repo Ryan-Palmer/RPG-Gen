@@ -1,6 +1,7 @@
 /// The companions sets (#224, docs/design/companions.md section 10): frozen pages on which a person might join the party
 /// or a companion might leave it, each with the outcome the beat shows. `companions.json` was written and labelled
-/// before the questions were worded; `companions-blind.json` by an agent that never saw them. The set files and the
+/// before the questions were worded; `companions-blind.json` by an agent that never saw them;
+/// `companions-play.json` holds every page of a saved run on which nobody joins or parts. The set files and the
 /// scoring here change only in their own commits.
 module RPGGen.Eval.CompanionSet
 
@@ -37,7 +38,8 @@ let setName =
     function
     | None -> Ok "companions"
     | Some "blind" -> Ok "companions-blind"
-    | Some other -> Error $"unknown companions set '{other}' (blind)"
+    | Some "play" -> Ok "companions-play"
+    | Some other -> Error $"unknown companions set '{other}' (blind, play)"
 
 let private labelsFor (companion: bool) =
     if companion then [ "stay"; "left:friend"; "left:stranger"; "left:enemy" ] else [ "join"; "no" ]

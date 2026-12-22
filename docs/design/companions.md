@@ -174,6 +174,21 @@ their own choice, shown in the beat.
 | Terms (friend, stranger, enemy) right, of the partings found | At least 80% |
 | Answer mass | At least half in every order of every question |
 
+The blind set is blind to the questions' wording, not to their categories: its writer had the label rules, and the
+questions' options follow the same rules.
+
+**Ordinary pages** (added 22 Dec, before any run). The sets above hold hard cases, so they do not give the rate on
+ordinary pages, and that is where the parting question is mostly asked: a page names a given member about three times
+in four, so a companion is asked about nearly all the time. `companions-play.json` is every exploration page of
+`20261221-202904-253-dev-head-b` (24 stories; `spikes/companions-224/harvest.fsx`), where nobody joins or parts: 420
+`stay` items, a living member standing in for a companion, and 26 `no` items, the people of the arc's cast that play
+would ask about. So the join question is asked on 26 of 288 pages (9%).
+
+| Mark, on the play set, `--repeats 1` | Pass |
+|---|---|
+| False partings | At most 1 of 420 (a companion asked about 15 times in a story is then lost by mistake in under 4% of stories) |
+| False joins | None of 26 |
+
 A false join costs more than a missed one: it changes the party, and the player can always ask again.
 
 **Then in play.** `run dev --seeds 1`: its scripts recruit nobody, so it is the test for false ones. (Not `talk`: its

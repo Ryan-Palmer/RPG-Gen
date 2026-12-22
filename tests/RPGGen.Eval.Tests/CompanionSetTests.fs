@@ -26,7 +26,7 @@ let tests =
     testList
         "companions sets (#224)"
         [ test "the frozen sets load, every label fits its item, and each names its person" {
-              for name in [ "companions"; "companions-blind" ] do
+              for name in [ "companions"; "companions-blind"; "companions-play" ] do
                   let items = set name
                   Expect.isNonEmpty items name
                   Expect.isEmpty (items |> List.collect CompanionSet.problems) $"{name}: no problems"
