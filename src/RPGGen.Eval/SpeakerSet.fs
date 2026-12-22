@@ -92,10 +92,12 @@ let run
             return List.concat outcomes
         }
 
-/// One repeat's numbers. WrongVoice is out of Judged (mark 1, the gate); RightVoice out of Theirs (mark 2).
+/// One repeat's numbers. WrongVoice is out of Judged (mark 1, the gate); RightVoice out of Theirs (mark 2). Asked: the
+/// judged quotes the question was asked about, the only ones that can be given a wrong voice (reported beside mark 1).
 type Tally =
     { Repeat: int
       Judged: int
+      Asked: int
       WrongVoice: int
       Theirs: int
       RightVoice: int
@@ -106,9 +108,11 @@ let tallies (outcomes: Outcome list) =
     |> List.groupBy _.Repeat
     |> List.map (fun (repeat, outcomes) ->
         let theirs = outcomes |> List.filter isTheirs
+        let judged = outcomes |> List.filter (fun outcome -> outcome.Label <> either)
 
         { Repeat = repeat
-          Judged = outcomes |> List.filter (fun outcome -> outcome.Label <> either) |> List.length
+          Judged = judged.Length
+          Asked = judged |> List.filter (_.Odds >> List.isEmpty >> not) |> List.length
           WrongVoice = outcomes |> List.filter wrongVoice |> List.length
           Theirs = theirs.Length
           RightVoice = theirs |> List.filter (fun outcome -> outcome.Given = outcome.Label) |> List.length

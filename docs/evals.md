@@ -1933,7 +1933,8 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 (`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
 `summary.json`. `--check` checks the labels alone (no model).
 
-- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110).
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
+  beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
 - **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
 
 Every repeat must meet both. The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).

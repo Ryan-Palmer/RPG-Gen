@@ -53,10 +53,11 @@ let run (label: string) (set: string) (check: bool) (repeats: int) =
 
                 for tally in SpeakerSet.write folder runId set (ModelGuard.recorded mode) model outcomes do
                     printfn
-                        "repeat %d: WrongVoice %d of %d, RightVoice %d of %d, unanswered %d"
+                        "repeat %d: WrongVoice %d of %d (of %d asked about), RightVoice %d of %d, unanswered %d"
                         tally.Repeat
                         tally.WrongVoice
                         tally.Judged
+                        tally.Asked
                         tally.RightVoice
                         tally.Theirs
                         tally.Unanswered

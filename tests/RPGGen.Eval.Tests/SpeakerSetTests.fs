@@ -39,7 +39,7 @@ let tests =
               let! outcomes = SpeakerSet.run unanswered items.Value 2
 
               for tally in SpeakerSet.tallies outcomes do
-                  Expect.equal (tally.Judged, tally.WrongVoice) (110, 0) "judged"
+                  Expect.equal (tally.Judged, tally.Asked, tally.WrongVoice) (110, 47, 0) "judged, and asked about"
                   Expect.equal (tally.Theirs, tally.RightVoice) (30, 0) "a person's"
 
               Expect.hasLength (SpeakerSet.tallies outcomes) 2 "repeats"
