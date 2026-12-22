@@ -95,7 +95,7 @@ for run in runs do
             |> List.choose (fun outcome -> outcome.Page |> Option.map (fun page -> outcome, page, row outcome page))
 
         printfn "%s: %d pages, %d errors" run rows.Length (outcomes.Length - rows.Length)
-        let named (start: string) = rows |> List.map (fun (_, _, row) -> row) |> List.filter _.Id.StartsWith(start)
+        let named (start: string) = rows |> List.map (fun (_, _, row) -> row) |> List.filter (fun row -> row.Id.StartsWith start)
 
         for id in stated.Keys do
             line id (named id)

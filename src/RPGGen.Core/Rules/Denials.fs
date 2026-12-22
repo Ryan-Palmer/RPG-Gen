@@ -37,6 +37,8 @@ type Denials =
         Failed: bool
         /// The items that existed before the page: anything else was made on it.
         Known: Set<ItemId>
+        /// The items the party held before the page, in hand or in a container they hold: goods they can sell.
+        Carried: Set<ItemId>
         /// The quests open before the page: completing one pays its reward.
         Open: Set<QuestId>
         /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
@@ -76,6 +78,24 @@ let private namesIn (text: string) =
         let words = name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries) |> Array.map Regex.Escape
 
         Regex.IsMatch(text, $"""\b{String.concat @"[\s-]+" words}\b""", RegexOptions.IgnoreCase))
+
+/// Whose hands a destination ends in: a person, or the holder of the container it names, however deep.
+[<TailCall>]
+let rec holderOf (world: World) (seen: Set<ItemId>) (target: string) =
+    let id = ItemId target
+
+    if world.Characters.ContainsKey(CharacterId target) then
+        Some(CharacterId target)
+    else
+        match world.Items.TryFind id with
+        | Some item when not (seen.Contains id) ->
+            match item.Holder with
+            | HeldBy who -> Some who
+            | InContainer box -> holderOf world (seen.Add id) (Id.item box)
+            | InLocation _ -> None
+        | _ -> None
+
+let private party (world: World) id = world.Party |> List.contains id
 
 /// What the page said no to: `before` is the world before the page's mechanics, `played` each action with its own
 /// rolls (`Mechanics.Outcome.Played`).
@@ -141,6 +161,10 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
       Known = before.Items.Keys |> Set.ofSeq
+      Carried =
+        before.Items.Keys
+        |> Seq.filter (fun item -> holderOf before Set.empty (Id.item item) |> Option.exists (party before))
+        |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Questioned = []
@@ -166,30 +190,25 @@ let private nameOf (world: World) id =
 let private refusedClaim (denials: Denials) (who: CharacterId) =
     denials.Claims |> List.tryFind (fun claim -> claim.Actor = who)
 
-/// Whose hands a destination ends in: a person, or the holder of the container it names, however deep.
-[<TailCall>]
-let rec holderOf (world: World) (seen: Set<ItemId>) (target: string) =
-    let id = ItemId target
-
-    if world.Characters.ContainsKey(CharacterId target) then
-        Some(CharacterId target)
-    else
-        match world.Items.TryFind id with
-        | Some item when not (seen.Contains id) ->
-            match item.Holder with
-            | HeldBy who -> Some who
-            | InContainer box -> holderOf world (seen.Add id) (Id.item box)
-            | InLocation _ -> None
-        | _ -> None
-
-let private party (world: World) id = world.Party |> List.contains id
-
 /// The member's purchase on the page: they pay coin in the same ops (Pip buys a rope).
 let private buys (denials: Denials) (who: CharacterId) =
     denials.Ops
     |> List.exists (function
         | ChangeGold(payer, cp) -> payer = who && cp < 0
         | _ -> false)
+
+/// A sale (#302): a member hands goods the party held before the page to every person the player's words acted for, so
+/// the coin beside it is their pay. The legality question judges it, as it does all loose coin.
+let private sells (denials: Denials) (world: World) (who: CharacterId) =
+    let given =
+        denials.Ops
+        |> List.choose (function
+            | TransferItem(item, Destination target) when denials.Carried.Contains item ->
+                holderOf world Set.empty target
+            | _ -> None)
+        |> Set.ofList
+
+    (refusedClaim denials who).IsNone && Set.isSubset denials.Puppeted given
 
 /// The page completes an open quest: its reward may be paid.
 let private completesQuest (denials: Denials) =
@@ -303,7 +322,8 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
                 None
         )
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
+    // Not the pay for goods handed to that non-player (#302).
+    | ChangeGold(who, cp) when cp > 0 && not (sells denials world who) ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None

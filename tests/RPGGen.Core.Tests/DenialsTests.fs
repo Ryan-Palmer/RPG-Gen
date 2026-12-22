@@ -226,6 +226,43 @@ let tests =
               rejected world [ impossible miraId "Mira has no winnings" ] (ChangeGold(miraId, 50000)) |> ignore
           }
 
+          test "the pay for goods handed to the person the words acted for passes, in either order, and is asked (#302)" {
+              let owned = world.Items |> Map.values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
+              let handed = TransferItem(owned.Id, Destination "old-tam")
+              let pay = ChangeGold(miraId, 1000)
+              accepted world puppet [ handed; pay ]
+              accepted world puppet [ pay; handed ]
+
+              let denials = Denials.ofPage world puppet
+
+              Expect.equal
+                  (Legality.askedInOrder denials [ handed, world; pay, world ] |> List.map _.Op)
+                  [ pay ]
+                  "the coin is the legality question's"
+          }
+
+          test "no sale (#302): nothing of the party's reaches that person, or the seller's own act was refused" {
+              let owned = world.Items |> Map.values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
+              let handed = TransferItem(owned.Id, Destination "old-tam")
+              let pay = ChangeGold(miraId, 1000)
+              // Goods to another member, or made on this page.
+              rejectedAmong world puppet [ TransferItem(owned.Id, Destination "bram"); pay ] |> ignore
+
+              rejectedAmong world puppet [ gear "Twig" "here"; TransferItem(ItemId "twig", Destination "old-tam"); pay ]
+              |> ignore
+              // His own thing handed to him again.
+              let his = fst (apply world [ gear "Net" "old-tam" ])
+
+              rejectedAmong his puppet [ TransferItem(ItemId "net", Destination "old-tam"); pay ]
+              |> List.last
+              |> Denials.isDenial
+              |> ignore
+
+              rejectedAmong world (impossible miraId "Mira has no cloak" :: puppet) [ handed; pay ] |> ignore
+              // Only loose coin: made treasure beside the handover is still refused.
+              rejectedAmong world puppet [ handed; purse "mira" ] |> ignore
+          }
+
           test "a won roll excuses only its winner's coin: one easy Perception roll is no licence" {
               let page = puppet @ [ check bramId true ]
               rejected world page (ChangeGold(miraId, 5000)) |> ignore
