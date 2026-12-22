@@ -356,9 +356,24 @@ module StoryArc =
 
     /// The served story is here: someone or something its aim asks for now is in the world and with the party. A clue
     /// that can turn up anywhere, or a beat brought to the party, does not make it so. A side quest whose aim has nothing
-    /// in the world yet is here with whoever offered the job, or it could never come back.
+    /// in the world yet is here with whoever offered the job, or it could never come back. With only its reward left, it
+    /// is here with whom or where the party returns to, or at the reward's place: what the party carries is always here.
     let private isHere (world: World) (thread: Thread) =
-        match thread.Aim |> Option.map (asked thread >> List.filter _.Bound.IsSome) with
+        let returning =
+            world.Sides |> List.tryFind (fun side -> Some side.Key = thread.Side && side.Stage.IsSideReturning)
+
+        let counts (entry: CastEntry) =
+            match returning with
+            | None -> true
+            | Some side ->
+                match entityOf entry, side.HandIn with
+                | Some(Location _), _ -> true
+                | Some(Character id), Some(ContactPerson handIn) -> id = handIn
+                | _ -> false
+
+        let bound (entry: CastEntry) = entry.Bound.IsSome && counts entry
+
+        match thread.Aim |> Option.map (asked thread >> List.filter bound) with
         | None -> false
         | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists (present world)
         | Some bound -> bound |> List.exists (present world)

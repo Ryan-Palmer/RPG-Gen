@@ -256,6 +256,10 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
     [ for beat in beats do
           beat.What
 
+          // The reward has no clue, so no lead.
+          if beat.Lead <> "" then
+              beat.Lead
+
           for route in beat.Routes do
               route.Text
       for entry in cast do
@@ -317,6 +321,14 @@ let private tellsMain (pages: Page list) = mainWords pages |> List.exists (noteO
 let private foundIn (pages: Page list) (beat: Beat) =
     StoryArc.secretOf (Evolve.ofPages pages).Notebook beat
     |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
+
+/// Pages on which clues are found, until the beat's truth is earned.
+[<TailCall>]
+let rec private earn (beat: Beat) (pages: Page list) =
+    if foundIn pages beat >= Some Notebook.cluesToEarn || pages.Length > 60 then
+        pages
+    else
+        earn beat (play (plotter (yesTo [ "cluecheck" ])) pages (made (Evolve.ofPages pages)))
 
 let private isParked (pages: Page list) (beat: Beat) = (World.parked (Evolve.ofPages pages)).Contains beat.Lead
 
@@ -431,7 +443,11 @@ let tests =
               Expect.isNone (serving after) "the job set aside"
               Expect.isFalse (isParked after aim) "the secret is back"
               Expect.equal (foundIn after aim) (Some 1) "with its clue still"
-              Expect.isTrue (tellsMain after) "and its lines"
+              // Its next clue is where the story began, and the wait has not moved it.
+              Expect.isFalse (tellsMain after) "nothing of it is on offer out here"
+              let home = (Evolve.ofPages begun).PartyLocation
+              let back = play never after [ PartyMoved(home, (Evolve.ofPages after).Party) ]
+              Expect.isTrue (tellsMain back) "its next clue is on offer at home"
           }
 
           test "C3: a job set aside keeps its found clue, takes no place and offers nothing; then it comes back" {
@@ -469,6 +485,54 @@ let tests =
               // Where the main story is here too, the page before decides until the question of slice 4 (#272).
               let hub = play never away [ PartyMoved((Evolve.ofPages start).PartyLocation, world.Party) ]
               Expect.isNone (serving hub) "a tie keeps the main story"
+          }
+
+          test "a job with only its reward left is not here because the party carries what the reward needs" {
+              let situation = situations.Value.Head
+
+              let settled =
+                  taken situation (oneJob situation)
+                  |> playUntil (fun pages -> (sideIn 0 pages).Stage.IsSideReturning)
+
+              let world = Evolve.ofPages settled
+              let bridle = world.Items.Values |> Seq.find (fun item -> item.Name = "The Star Bridle")
+              let carried = ItemTransferred(bridle.Id, HeldBy world.Party.Head)
+              let away = play never settled (carried :: faraway world)
+              Expect.equal (serving away) (Some first) "one page away"
+              let later = away |> quiet 7
+              Expect.isNone (serving later) "eight pages away: the main story goes on"
+              Expect.isTrue (tellsMain later) "with its lines"
+
+              let goodwin = world.Characters.Values |> Seq.find (fun who -> who.Name = "Goodwin Tansley")
+              let met = play never later [ CharacterMoved(goodwin.Id, elsewhere) ]
+              Expect.equal (serving met) (Some first) "whom the party returns to is here"
+              Expect.isTrue ((noteOf met).Contains (List.last (sideIn 0 met).Beats).What) "and the reward is due"
+          }
+
+          test "an earned truth is told only while its own story is served, and for three such pages" {
+              let situation = situations.Value.Head
+              let serve story (pages: Page list) = play never pages [ QuestServed(story, pages.Length) ]
+              let tells (beat: Beat) (pages: Page list) = (noteOf pages).Contains beat.Lead
+
+              // The main story's truth, during a job.
+              let main = play never (opening situation) []
+              let turn = (StoryArc.aim (Evolve.ofPages main)).Value
+              let known = earn turn main
+              Expect.isTrue (tells turn known) "the main story's truth"
+              let during = takenAfter known situation (oneJob situation)
+              Expect.isFalse (tells turn during) "not in the job's note"
+
+              // The job's truth, while the main story is served.
+              let start = play never (taken situation (oneJob situation)) []
+              let aim = (World.sideAim (sideIn 0 start)).Value
+              let learned = earn aim start
+              Expect.isTrue (tells aim learned) "one"
+              let other = serve None learned
+              Expect.isFalse (tells aim other) "not in the main story's note"
+              let back = other |> quiet 5 |> serve (Some first)
+              Expect.isTrue (tells aim back) "two: it was not lost"
+              Expect.isTrue (tells aim (quiet 1 back)) "three"
+              Expect.isFalse (tells aim (quiet 2 back)) "then no longer"
           }
 
           test "a climax on the page that completes the quest settles the job once" {

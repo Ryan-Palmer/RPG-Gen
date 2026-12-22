@@ -684,6 +684,36 @@ let private waitingTests =
               Expect.equal (StoryArc.drift (start @ quiet 3 9 @ [ main 10; page 11 [] ])) 3 "page 11"
           }
 
+          test "a secret is not stranded by the pages on which its story waited" {
+              let secret: Secret =
+                  { Truth = "lead a2"
+                    Clues =
+                      [ { Text = "marks in the cave"
+                          Site = AtPlace cave
+                          FoundOn = None } ]
+                    EarnedOn = None }
+
+              let notebook =
+                  { DmNotebook.Empty with
+                      Secrets = [ secret ] }
+
+              let pages last =
+                  match story false withHandIn with
+                  | [ zero; one; two ] ->
+                      [ zero
+                        { one with
+                            Events = one.Events @ [ NotebookUpdated notebook ] }
+                        two ]
+                      @ quiet 3 9
+                      @ [ page 10 [ QuestServed(None, 10) ] ]
+                      @ quiet 11 last
+                  | _ -> failwith "three pages"
+
+              Expect.isEmpty (Notebook.stranded (pages 10)) "the job's eight pages do not count"
+              Expect.isEmpty (Notebook.stranded (pages 14)) "one page before the job and five after"
+              Expect.equal (Notebook.stranded (pages 15)) [ 0 ] "six"
+          }
+
           test "no revision for drift while a job is served" {
               let idle last = page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ]) :: quiet 1 last
               let eighth events = idle 7 @ [ page 8 (HooksSeeded(here, 1, hooks) :: taking @ events) ]

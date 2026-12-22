@@ -165,10 +165,20 @@ module Notebook =
                             Clue = clueIndex },
                           clue) ]
 
-    /// Truths earned in the last `earnedShown` pages before page `number`: they may now be told.
-    let recentlyEarned (number: int) (notebook: DmNotebook) =
-        notebook.Secrets
-        |> List.filter (fun secret -> secret.EarnedOn |> Option.exists (fun page -> number - page <= earnedShown))
+    /// Truths earned that may now be told on the page after `pages` (`world`: before it), each for `earnedShown` pages.
+    /// The truth of a story's beat is told only while that story is served, and only those pages count.
+    let recentlyEarned (world: World) (pages: Page list) =
+        // Whose note each page had: the story served after the page before it.
+        let served = if world.Sides.IsEmpty then [] else Pacing.worldsOf pages |> List.map _.Serving
+
+        world.Notebook.Secrets
+        |> List.filter (fun secret ->
+            match secret.EarnedOn, (if served.IsEmpty then None else World.storyOf world secret.Truth) with
+            | None, _ -> false
+            | Some earned, None -> pages.Length - earned <= earnedShown
+            | Some earned, Some story ->
+                world.Serving = story
+                && served |> List.skip earned |> List.filter ((=) story) |> List.length <= earnedShown)
         |> List.map _.Truth
 
     /// What each living non-player with the party wants.
@@ -270,7 +280,8 @@ module Notebook =
 
     /// The secrets (by their place in the notebook) that are stranded after the last of `pages`: not earned, and none
     /// of their unfound clues was on offer on any of the last `strandedAfter` turn pages, nor is one now. A secret
-    /// written fewer turn pages ago than that is never stranded, nor is a parked one.
+    /// written fewer turn pages ago than that is never stranded, nor is a parked one; pages on which it was parked do not
+    /// count.
     let stranded (pages: Page list) : int list =
         let worlds = Pacing.worldsOf pages
 
@@ -279,12 +290,18 @@ module Notebook =
             pages
             |> List.indexed
             |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
-            |> List.map (fun (index, _) -> worlds[index - 1])
+            |> List.map (fun (index, _) -> worlds[index - 1], World.parked worlds[index - 1])
+            |> List.rev
 
         match List.tryLast worlds with
-        | Some now when shown.Length >= strandedAfter ->
-            let parked = World.parked now
-            let watched = now :: (shown |> List.rev |> List.truncate strandedAfter)
+        | Some now ->
+            let parkedNow = World.parked now
+
+            let watched (secret: Secret) =
+                shown
+                |> List.filter (fun (_, parked) -> not (parked.Contains secret.Truth))
+                |> List.truncate strandedAfter
+                |> List.map fst
 
             let outOfReach (index: int) (secret: Secret) (world: World) =
                 match List.tryItem index world.Notebook.Secrets with
@@ -296,8 +313,10 @@ module Notebook =
             |> List.indexed
             |> List.filter (fun (index, secret) ->
                 not (earned secret)
-                && not (parked.Contains secret.Truth)
-                && watched |> List.forall (outOfReach index secret))
+                && not (parkedNow.Contains secret.Truth)
+                && outOfReach index secret now
+                && (let before = watched secret
+                    before.Length = strandedAfter && before |> List.forall (outOfReach index secret)))
             |> List.map fst
         | _ -> []
 

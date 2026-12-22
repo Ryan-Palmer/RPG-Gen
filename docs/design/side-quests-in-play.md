@@ -39,7 +39,10 @@ After each turn page, code decides which quest the page **serves** (the sketch's
 3. Two or more here: one narrow question picks, from an enum of those quests.
 
 **Here** means one bound person, place or thing is with the party. A clue that can turn up anywhere, or a beat brought to
-the party, does not make a quest here.
+the party, does not make a quest here. When only the reward is left, only its place or whom the party returns to counts:
+the party may carry everything else that the reward needs.
+
+**An earned truth** is told in the note for 3 pages. Only pages that serve its own quest show it and count.
 
 The answer is stored (`Serves`, None for the main story). It does two jobs: it says whose page that was, and it picks
 whose clues, cast and next turn go in the next page's note. So a note holds one quest's lines, however many are open.
@@ -69,6 +72,13 @@ The sketch has two gaps here.
 A job set aside costs one line in the quest list, as any open quest does. It has no note line, no slot, no question and
 no push. It comes back when the party meets its people, places or things again. No page limit ends it. It ends when it
 is paid, when its quest ends, or when its reward cannot happen any more.
+
+**Left for slice 4's question** (review, 22 Dec):
+
+- A job that is always here (its person travels with the party, or its thing is in a pack) keeps every tie, so the main
+  story may never be served while that job is open.
+- A long stay in a safe town holds the main story: safe pages do not count toward setting a job aside.
+- A job that was set aside does not come back where the main story is here too: a tie keeps the story of the page before.
 
 ## 5. Jobs on offer
 

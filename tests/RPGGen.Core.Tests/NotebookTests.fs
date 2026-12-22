@@ -351,9 +351,11 @@ let tests =
 
               Expect.equal later.Secrets[0].EarnedOn (Some 2) "earned with the second clue"
               Expect.equal later.Secrets[0].Clues[1].FoundOn (Some 1) "the first find keeps its page"
-              Expect.equal (Notebook.recentlyEarned 3 later) [ secret.Truth ] "told on the next page"
-              Expect.equal (Notebook.recentlyEarned 5 later) [ secret.Truth ] "and for three pages"
-              Expect.isEmpty (Notebook.recentlyEarned 6 later) "then no longer"
+              let toldOn number = Notebook.recentlyEarned { world with Notebook = later } (List.replicate number blank)
+
+              Expect.equal (toldOn 3) [ secret.Truth ] "told on the next page"
+              Expect.equal (toldOn 5) [ secret.Truth ] "and for three pages"
+              Expect.isEmpty (toldOn 6) "then no longer"
           }
 
           test "a clock waits, then ticks, and its step is the note" {

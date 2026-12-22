@@ -100,7 +100,9 @@
   "HandIn": "Goodwin Tansley",
   "Reward": {
    "What": "Goodwin pays the party in front of the whole fair.",
-   "Needs": []
+   "Needs": [
+    "The Star Bridle"
+   ]
   }
  },
  "sit-02": {

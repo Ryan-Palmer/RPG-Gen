@@ -762,6 +762,16 @@ module World =
         | SideReturning _ -> List.tryLast side.Beats
         | SideRunning -> side.Beats |> List.tryFind _.Reached.IsNone
 
+    /// Whose secret this truth is, by its beat's lead: the main arc's (Some None) or a side quest's; None: the plotter's
+    /// own, which belongs to no story.
+    let storyOf (world: World) (truth: string) : SideKey option option =
+        let leads (beats: Beat list) = beats |> List.exists (fun beat -> beat.Lead = truth)
+
+        match world.Sides |> List.tryFind (fun side -> leads side.Beats) with
+        | Some side -> Some(Some side.Key)
+        | None when world.Arc |> Option.exists (fun arc -> leads arc.Beats) -> Some None
+        | None -> None
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve. A parked
     /// secret keeps its found clues, but offers none and takes none of the notebook's places. With no side quest there
     /// is none.
