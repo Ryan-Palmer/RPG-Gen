@@ -5,13 +5,13 @@ module RPGGen.Server.Dictation
 open System
 open System.Net.Http
 open System.Net.Http.Headers
-open System.Text
 open System.Text.Json
 open System.Threading
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Http
 open Giraffe
 open Giraffe.EndpointRouting
+open RPGGen.Engine
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 /// What turns a WAV into words: Ok "" when it hears none; Error with the detail for the log.
@@ -23,15 +23,12 @@ let maxBytes = 44 + 16_000 * 2 * 31
 /// A sample this loud or louder is something to hear (-40 dBFS, the voice's SILENCE_LEVEL).
 let private audibleLevel = 328
 
-/// Is there anything to hear in this WAV (the page's own: a 44-byte header, then 16-bit mono PCM)? Silence is answered
+/// Is there anything to hear in this WAV? Only the page's own is read: the 44-byte header of 16-bit mono PCM at 16 kHz,
+/// then its samples (a header claiming another rate could make a few bytes into hours of audio). Silence is answered
 /// here, so no model is asked to make words of it. Error: not such a WAV.
 let audible (wav: byte array) : Result<bool, string> =
-    if
-        wav.Length < 44
-        || Encoding.ASCII.GetString(wav, 0, 4) <> "RIFF"
-        || Encoding.ASCII.GetString(wav, 8, 4) <> "WAVE"
-    then
-        Error "not a WAV"
+    if wav.Length < 44 || Array.take 44 wav <> Speech.wavHeader 16_000 (wav.Length - 44) then
+        Error "not a 16 kHz mono 16-bit WAV"
     else
         wav
         |> Seq.skip 44
@@ -96,6 +93,9 @@ let hear (listen: Listen option) (log: string -> unit) : HttpHandler =
         task {
             match listen with
             | None -> return! problem 503 "speaking is off: the server runs without its voice service" next ctx
+            // Not a type another site's page may send without asking first, so none can set the model to work.
+            | Some _ when not (String.Equals(ctx.Request.ContentType, "audio/wav", StringComparison.OrdinalIgnoreCase)) ->
+                return! problem 415 "send the recording as audio/wav" next ctx
             | Some listen ->
                 let! wav = recording ctx
 

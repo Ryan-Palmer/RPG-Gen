@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import struct
 import sys
 import unittest
 from pathlib import Path
@@ -17,6 +18,7 @@ from unittest import mock
 
 import numpy as np
 import soundfile as sf
+from starlette.requests import Request
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -45,11 +47,12 @@ def wav(seconds: float = 1.0) -> bytes:
     return out.getvalue()
 
 
-def post(handler, body: bytes):
-    async def read():
-        return body
+def post(handler, body: bytes, content_type: str = "audio/wav"):
+    async def receive():
+        return {"type": "http.request", "body": body, "more_body": False}
 
-    response = asyncio.run(handler(SimpleNamespace(body=read)))
+    scope = {"type": "http", "method": "POST", "headers": [(b"content-type", content_type.encode())]}
+    response = asyncio.run(handler(Request(scope, receive)))
     return response.status_code, json.loads(response.body)
 
 
@@ -82,6 +85,17 @@ class Dictate(unittest.TestCase):
         for heard, expected in (("Thank you for watching!", ""), (" you ", ""), ("Thank you, friend.", "Thank you, friend.")):
             FakeWhisper.words = heard
             self.assertEqual(post(server.dictate, wav())[1]["text"], expected, heard)
+
+    def test_only_the_pages_own_wav_of_a_bounded_size_reaches_the_model(self):
+        one_hertz = bytearray(wav())
+        one_hertz[24:32] = struct.pack("<II", 1, 2)
+        for body, content_type, expected in (
+            (bytes(one_hertz), "audio/wav", 400),
+            (wav(32), "audio/wav", 413),
+            (wav(), "text/plain", 415),
+        ):
+            self.assertEqual(post(server.dictate, body, content_type)[0], expected, (expected, content_type))
+        self.assertEqual(FakeWhisper.made, [])
 
     def test_an_empty_or_unreadable_body_is_refused_before_any_model_is_made(self):
         for body in (b"", b"not audio"):

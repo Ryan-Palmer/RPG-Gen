@@ -154,3 +154,141 @@ test("sending the quill's words while still speaking drops the recording", async
   await expect(quill(page)).toHaveValue("");
   expect(posted).not.toContain("/api/dictation");
 });
+
+/** Every microphone track the page opens is kept, to see that it is closed. */
+async function watchTracks(page: BrowserPage): Promise<void> {
+  await page.addInitScript(() => {
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const tracks: MediaStreamTrack[] = [];
+    Object.assign(window, { tracks });
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      const stream = await real(wanted);
+      tracks.push(...stream.getTracks());
+      return stream;
+    };
+  });
+}
+
+const openTracks = (page: BrowserPage) =>
+  page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks.filter((track) => track.readyState === "live").length);
+
+/** Hold the key, do `meanwhile` while it records, and see the recording end with its words written. */
+async function endedBy(page: BrowserPage, meanwhile: () => Promise<unknown>): Promise<void> {
+  await page.keyboard.down("F2");
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.waitForTimeout(1500);
+  await meanwhile();
+  await expect(quill(page)).toHaveValue(heard);
+  await expect(speak(page)).toHaveAttribute("data-state", "idle");
+  expect(await openTracks(page)).toBe(0);
+}
+
+test("the window losing the reader ends the recording", async ({ page, request }) => {
+  await watchTracks(page);
+  await open(page, request);
+  await endedBy(page, () => page.evaluate(() => window.dispatchEvent(new Event("blur"))));
+});
+
+test("switching to another tab ends the recording", async ({ page, request }) => {
+  await watchTracks(page);
+  await open(page, request);
+  await endedBy(page, () =>
+    page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }),
+  );
+});
+
+test("a recording stops by itself after 30 seconds", async ({ page, request }) => {
+  await watchTracks(page);
+  await page.clock.install();
+  await open(page, request);
+  await endedBy(page, () => page.clock.fastForward(30_000));
+});
+
+test("Escape drops the recording", async ({ page, request }) => {
+  await watchTracks(page);
+  const posted = await open(page, request);
+  await page.keyboard.down("F2");
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.keyboard.press("Escape");
+  await expect(speak(page)).toHaveAttribute("data-state", "idle");
+  await page.keyboard.up("F2");
+  expect(await openTracks(page)).toBe(0);
+  expect(posted).not.toContain("/api/dictation");
+});
+
+test("words for a story the reader has left are not written", async ({ page, request }) => {
+  await open(page, request);
+  const other = (await request.post("/api/stories", { data: {} })).headers()["x-story-id"]!;
+  await page.route("**/api/dictation", async (route) => {
+    await page.evaluate((id) => (location.hash = `#/${id}`), other);
+    await expect(page).toHaveURL(new RegExp(`${other}/0$`));
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ text: heard }) });
+  });
+  await holdKey(page);
+  await expect(note(page)).toContainText("The page moved on");
+  await expect(quill(page)).toHaveValue("");
+});
+
+test("clicking Speak starts, and clicking again stops", async ({ page, request }) => {
+  await watchTracks(page);
+  await open(page, request);
+  await speak(page).click();
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.waitForTimeout(1500);
+  await speak(page).click();
+  await expect(quill(page)).toHaveValue(heard);
+  expect(await openTracks(page)).toBe(0);
+});
+
+test("a screen reader's click, with no pointer, starts and stops", async ({ page, request }) => {
+  await open(page, request);
+  await speak(page).dispatchEvent("click");
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.waitForTimeout(1500);
+  await speak(page).dispatchEvent("click");
+  await expect(quill(page)).toHaveValue(heard);
+});
+
+test("tabbing away from a held Speak button ends the recording", async ({ page, request }) => {
+  await watchTracks(page);
+  await open(page, request);
+  await speak(page).focus();
+  await page.keyboard.down("Space");
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.waitForTimeout(1500);
+  await page.keyboard.press("Tab");
+  await expect(quill(page)).toHaveValue(heard);
+  await page.keyboard.up("Space");
+  expect(await openTracks(page)).toBe(0);
+});
+
+test("a microphone taken away mid-recording is said, and closed", async ({ page, request }) => {
+  await watchTracks(page);
+  const posted = await open(page, request);
+  await page.keyboard.down("F2");
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[0]!.dispatchEvent(new Event("ended")));
+  await expect(note(page)).toContainText("The microphone stopped");
+  await expect(speak(page)).toHaveAttribute("data-state", "idle");
+  await page.keyboard.up("F2");
+  expect(await openTracks(page)).toBe(0);
+  expect(posted).not.toContain("/api/dictation");
+});
+
+test("a recorder that cannot start leaves the microphone closed", async ({ page, request }) => {
+  await watchTracks(page);
+  await page.addInitScript(() => {
+    window.MediaRecorder.prototype.start = () => {
+      throw new DOMException("no", "NotSupportedError");
+    };
+  });
+  await open(page, request);
+  await page.keyboard.down("F2");
+  await expect(note(page)).toContainText("could not be opened");
+  await page.keyboard.up("F2");
+  await expect(speak(page)).toHaveAttribute("data-state", "idle");
+  expect(await openTracks(page)).toBe(0);
+});

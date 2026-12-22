@@ -22,7 +22,7 @@ let private wav (samples: int) (level: int16) =
 let private spoken = wav 16_000 3_000s
 
 /// The route's status and body for `bytes`, what was logged, and how often the ears were asked.
-let private hear (ears: Result<string, string> option) (bytes: byte array) =
+let private hearAs (contentType: string) (ears: Result<string, string> option) (bytes: byte array) =
     task {
         let asked = Collections.Concurrent.ConcurrentQueue<unit>()
         let logged = Collections.Concurrent.ConcurrentQueue<string>()
@@ -36,6 +36,7 @@ let private hear (ears: Result<string, string> option) (bytes: byte array) =
 
         let context = DefaultHttpContext()
         use body = new MemoryStream()
+        context.Request.ContentType <- contentType
         context.Request.Body <- new MemoryStream(bytes)
         context.Response.Body <- body
         let finish: Giraffe.Core.HttpFunc = fun ctx -> Task.FromResult(Some ctx)
@@ -44,16 +45,17 @@ let private hear (ears: Result<string, string> option) (bytes: byte array) =
         return context.Response.StatusCode, Encoding.UTF8.GetString(body.ToArray()), List.ofSeq logged, asked.Count
     }
 
+let private hear ears bytes = hearAs "audio/wav" ears bytes
+
 type private Canned(answer: unit -> HttpResponseMessage) =
     inherit HttpMessageHandler()
-    let mutable path = ""
-    member _.Path = path
+    let paths = Collections.Concurrent.ConcurrentQueue<string>()
+    member _.Path = String.concat "," paths
 
     override _.SendAsync(request: HttpRequestMessage, _: CancellationToken) =
-        path <-
-            match request.RequestUri with
-            | null -> ""
-            | uri -> uri.AbsolutePath
+        match request.RequestUri with
+        | null -> ()
+        | uri -> paths.Enqueue uri.AbsolutePath
 
         Task.FromResult(answer ())
 
@@ -104,6 +106,19 @@ let tests =
           testTask "a recording longer than the most taken is refused" {
               let! status, _, _, asked = hear (Some(Ok "x")) (wav (Dictation.maxBytes / 2) 3_000s)
               Expect.equal (status, asked) (413, 0) "too long"
+          }
+
+          testTask "a body not sent as audio/wav is refused: another site's page cannot send that type unasked" {
+              for contentType in [ "text/plain"; "application/octet-stream"; "" ] do
+                  let! status, _, _, asked = hearAs contentType (Some(Ok "x")) spoken
+                  Expect.equal (status, asked) (415, 0) contentType
+          }
+
+          testTask "a WAV claiming another rate is refused before anything reads it" {
+              let slow = Array.copy spoken
+              Array.blit (BitConverter.GetBytes 1) 0 slow 24 4
+              let! status, _, _, asked = hear (Some(Ok "x")) slow
+              Expect.equal (status, asked) (400, 0) "1 Hz"
           }
 
           testTask "a body that is no recording is refused" {

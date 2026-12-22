@@ -29,7 +29,8 @@ from starlette.responses import JSONResponse, StreamingResponse
 from starlette.routing import Route
 
 from engine import Narrator, to_pcm16
-from stt import PLAY_COMPUTE_TYPE, PLAY_CPU_THREADS, PLAY_DEVICE, Transcriber, decode_wav
+from stt import (DICTATION_MAX_BYTES, PLAY_COMPUTE_TYPE, PLAY_CPU_THREADS, PLAY_DEVICE, Transcriber, decode_wav,
+                 is_dictation_wav)
 
 HERE = Path(__file__).parent
 NARRATOR_DIR = HERE / "data" / "narrator"
@@ -77,8 +78,7 @@ async def speak(request: Request):
                              headers={"X-Sample-Rate": str(narrator.sample_rate)})
 
 
-async def heard(request: Request, by: Transcriber) -> JSONResponse:
-    data = await request.body()
+async def hear(data: bytes, by: Transcriber) -> JSONResponse:
     if not data:
         return JSONResponse({"error": "send the WAV bytes as the request body"}, status_code=400)
     try:
@@ -92,11 +92,22 @@ async def heard(request: Request, by: Transcriber) -> JSONResponse:
 
 
 async def transcribe(request: Request) -> JSONResponse:
-    return await heard(request, transcriber)
+    return await hear(await request.body(), transcriber)
 
 
 async def dictate(request: Request) -> JSONResponse:
-    return await heard(request, dictation)
+    # Checked here too: any web page can reach this port. The type cannot be sent cross-site without asking first, and
+    # the size and header bound the work a recording can ask for.
+    if request.headers.get("content-type", "").lower() != "audio/wav":
+        return JSONResponse({"error": "send the recording as audio/wav"}, status_code=415)
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > DICTATION_MAX_BYTES:
+            return JSONResponse({"error": "too long: at most 31 s"}, status_code=413)
+    if not is_dictation_wav(data):
+        return JSONResponse({"error": "not a 16 kHz mono 16-bit WAV"}, status_code=400)
+    return await hear(bytes(data), dictation)
 
 
 async def reference(request: Request) -> JSONResponse:

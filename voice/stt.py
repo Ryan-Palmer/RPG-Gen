@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import io
 import re
+import struct
 import threading
 import time
 
@@ -31,6 +32,20 @@ PLAY_COMPUTE_TYPE = "int8"
 PLAY_CPU_THREADS = 8  # 4, 8 and 16 timed about the same (4-5 s an utterance)
 # Whisper's stock lines for breath or noise (Holly's list), dropped only when one is the whole transcript.
 STOCK_LINES = {"you", "thanks for watching", "thank you for watching", "uh", "um", "hmm"}
+
+
+# The longest recording /dictate takes: a 44-byte header and 31 s of 16 kHz 16-bit mono (server Dictation.maxBytes).
+DICTATION_MAX_BYTES = 44 + 16_000 * 2 * 31
+
+
+def is_dictation_wav(data: bytes) -> bool:
+    """Is `data` the page's own WAV: the 44-byte header of 16 kHz mono 16-bit PCM, then its samples? Another rate could
+    make a few bytes into hours of audio when resampled."""
+    if len(data) < 44:
+        return False
+    header = struct.pack("<4sI8sIHHIIHH4sI", b"RIFF", len(data) - 8, b"WAVEfmt ", 16, 1, 1, 16_000, 32_000, 2, 16,
+                         b"data", len(data) - 44)
+    return bytes(data[:44]) == header
 
 
 def stock_line(text: str) -> bool:

@@ -31,7 +31,7 @@ const button = document.createElement("button");
 button.id = "dictate";
 button.type = "button";
 button.className = "plain-button dictate";
-button.title = `Hold to speak (or hold ${talkKey}); your words are written here for you to send`;
+button.title = `Hold to speak, or click to start and again to stop (or hold ${talkKey}); your words are written here for you to send`;
 byId("go").after(button);
 
 // The page's one status line (#64): dictation speaks there too, and clears only what it said itself.
@@ -105,12 +105,31 @@ async function press(): Promise<void> {
     return say(`The microphone is ready. ${holdHint}`);
   }
   const chunks: Blob[] = [];
-  const recorder = new MediaRecorder(stream);
-  recorder.addEventListener("dataavailable", (event) => chunks.push(event.data));
-  recorder.start();
+  let recorder: MediaRecorder;
+  try {
+    recorder = new MediaRecorder(stream);
+    recorder.addEventListener("dataavailable", (event) => chunks.push(event.data));
+    recorder.addEventListener("error", () => lost(stream));
+    recorder.start();
+  } catch (error) {
+    release(stream);
+    set("idle");
+    return say(refusal(error));
+  }
+  // The microphone was unplugged, or the browser took it back.
+  stream.getTracks().forEach((track) => track.addEventListener("ended", () => lost(stream)));
   recording = { stream, recorder, chunks, began: performance.now(), timer: window.setTimeout(letGo, longestMs) };
   set("recording");
   say("Speak now; let go when you have finished.");
+}
+
+const lostNote = "The microphone stopped; try again.";
+
+/** The recording of `stream` failed under us: close it and say so. */
+function lost(stream: MediaStream): void {
+  if (recording?.stream !== stream) return;
+  cancel();
+  say(lostNote);
 }
 
 /** The key or button came up (or the window lost the reader): hear what was said. */
@@ -118,6 +137,8 @@ function letGo(): void {
   held = false;
   const take = recording;
   if (state !== "recording" || !take) return;
+  // A recorder that stopped by itself raises no second stop event: waiting for one would hang.
+  if (take.recorder.state === "inactive") return lost(take.stream);
   recording = undefined;
   window.clearTimeout(take.timer);
   const mine = ticket;
@@ -249,13 +270,31 @@ document.addEventListener("visibilitychange", () => document.hidden && letGo());
 
 const buttonKey = (event: KeyboardEvent) => event.key === " " || event.key === "Enter";
 button.addEventListener("mousedown", (event) => event.preventDefault()); // keep the focus in the quill
+// Held, it records until let go; clicked (a press too short to be a hold), it records until clicked again.
+let downAt: number | undefined;
 button.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
+  downAt = undefined;
+  if (state === "asking" || state === "recording") return letGo();
+  downAt = performance.now();
   button.setPointerCapture(event.pointerId);
   void press();
 });
-button.addEventListener("pointerup", letGo);
-button.addEventListener("pointercancel", letGo);
+button.addEventListener("pointerup", () => {
+  if (downAt !== undefined && performance.now() - downAt >= shortestMs) letGo();
+  downAt = undefined;
+});
+button.addEventListener("pointercancel", () => {
+  downAt = undefined;
+  letGo();
+});
+// A click with no pointer behind it (detail 0) is a screen reader's or another tool's: start, or stop.
+button.addEventListener("click", (event) => {
+  if (event.detail !== 0) return;
+  if (state === "idle") void press();
+  else letGo();
+});
+button.addEventListener("blur", letGo);
 button.addEventListener("contextmenu", (event) => event.preventDefault()); // a long touch is a hold, not a menu
 button.addEventListener("keydown", (event) => {
   if (!buttonKey(event)) return;
