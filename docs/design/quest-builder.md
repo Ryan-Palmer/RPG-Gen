@@ -159,6 +159,23 @@ of him after three turns, and page 2 tells page 1's cry and splash again.
 
 Reported only: Either answers steered, first-try passes, seconds p50 and p95 for each call.
 
+### Marks for the review's three gaps (22 Dec, written before the code; tests, no model)
+
+12. **What the player said of a person is their look**, word for word (without a last full stop), in both `Visual` and
+    `Description`, whoever makes them: the arc's opening, a sited route, or the page's own `CreateCharacter`. No look is
+    then asked for them, and the page writer's and the picture's requests hold the words once a page names them.
+    A person the player did not ask for is made as before.
+13. **"Never mind the talk" works while a call runs**, for an answer and for the brief: the talk is back at its start at
+    once, the request is dropped, and a late reply changes nothing.
+14. **A sequel keeps the length** through the log (`Evolve.fold Evolve.empty Setup`), and a sequel of that sequel too. It
+    keeps nothing else of the brief. A book with no brief has a sequel with the same events as before.
+
+A line that mixes looks with a secret ("a smith who is really the thief") is used whole. The player wrote or accepted it
+and it is on their screen, so nothing leaks; but the page writer reads it, and may tell it before the story would. No rule in
+code can split such a line without a list of words: of 339 lines the briefs' runs wrote, 61 have a word like "secret",
+"hide", "claims" or "knows", nearly all of them no secret ("knows the secret paths"). Someone who wants a twist kept should leave
+it out of the talk.
+
 ## 7. Later
 
 - The player asks the storyteller a question during the talk (Ryan, 17 Dec; story-arc.md section 6.1).
