@@ -98,3 +98,25 @@ About 7 minutes in all, in eval mode. `<exe>` is this branch's built `RPGGen.Eva
 - #271's branch lets any page that sells goods pass its limit. So converted coin is counted, but on a sale the limit does not act. That is #271's choice to make.
 - Finds are sometimes written twice too, in the purse and as coins (27 answers that hand nothing over). Not changed here.
 - Merging with #280's parked branch gives 5 small conflicts (`Sales.fs`, `Resolve.fs`, `NetMetrics.fs`, one test project file). With #271's branch, none.
+
+## 6. The GPU runs (22 Dec, eval mode, build `abad69be`): mark 5 passes, mark 6 fails on one of its three parts
+
+**Mark 5** (`20261222-130715-282-coins`, once): **passes.** Sales caught 9 of 10 (at least 8), payments turned 0 of 10 (0), found or token coins turned 0 of 10 (at most 1).
+The miss, e-s-09, leans to TRADE in one order.
+
+**Mark 6** (`274-pay-282-1` to `-5`, scored by `live.fsx` from the kept pages' events):
+
+| Of 30 tries | `274-sale-plain` | Mark | Result | |
+|---|---|---|---|---|
+| Fenn charged | 3 | at most 1 | **1** | pass |
+| Paid twice | 8 | at most 4 | **1** | pass |
+| Fenn's purse up | 27 | at least 28 | **26** | **fail** |
+
+The rule dropped repeated coins on 8 kept pages. The four tries with the purse not up:
+
+- **Two had no sale.** Ilse says no to the dagger, and nothing changes hands. The mark was written as if every try sells; `274-sale-plain` had no refusal. This rule
+  has no part in them: it runs after the Resolver's answer, and these answers move nothing.
+- **One is ten times out:** charged 15 beside coins worth 150, left as written by design (section 2). It is also the one charged try.
+- **One writes the same handover twice,** with coins and no coin change. Two handovers are not the plain shape, so nothing was asked.
+
+So where a sale happened the purse went up on 26 of 28. That is a reading after the run, not a pass: the mark stays failed. The rule is not widened on these two lines.
