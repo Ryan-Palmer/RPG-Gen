@@ -25,9 +25,7 @@ What each check covers (SRD):
   knowledge. AnimalHandling: calming or directing beasts. Medicine: tending the hurt or diagnosing.
   AbilityCheck Strength: raw force such as bursting, lifting or prying. SavingThrow: resisting something
   that happens to the character (Dexterity to dodge, Constitution to endure, Wisdom to keep one's mind).
-Helping someone else with the same task is not its own roll: give the helped character Advantage instead.
-A plan in steps is one action per step, in order, even when one character does them all: first the act that
-opens the way, then the act that follows, each with its own roll.
+Helping someone else is not its own roll: give the helped character Advantage instead.
 
 Kinds:
 - Check: give the reason first, then the skill (SkillCheck),
