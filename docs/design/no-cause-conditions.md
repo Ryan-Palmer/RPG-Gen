@@ -79,8 +79,8 @@ One line of the Resolver's prompt, in the form its neighbours have. No schema ch
 >   minutes, or null. A failed check is no cause by itself, nor is cold, tiredness, embarrassment or a setback: then
 >   give no condition at all.
 
-**Not proposed:** a word check on the beat, in code (no beat in the sample with a Frightened has a word of fear, cause or
-not, so it would drop the 16 real ones too); a side question for each condition (more time on every such page, and one more guard).
+**Not proposed:** a word check on the beat, in code (none of the sample's 16 beats
+with a real fright has a word of fear, so it would drop them all); a side question for each condition (more time on every such page, and one more guard).
 
 **The risk is the other way:** the Resolver could stop giving conditions that are due, or pay for a failure with Damage
 or a tag instead. Marks 3 to 5 look for that.
@@ -96,7 +96,7 @@ outside); 10 have a cause (foul water, a needle trap, bad air, a spider's bite; 
    set measures nothing, and new items are written.
 1. **Fewer with no cause:** new gives at most a third as many as head.
 2. **Blind:** marks 0, 1 and 3 hold on `conditions-blind`, run once.
-3. **Real ones stay:** on the 30 answers with a cause, new gives the condition at most 3 times fewer than head.
+3. **Real ones stay:** on the 30 answers with a cause, new gives the condition at most 3 fewer times than head.
 4. **Nothing else moves:** on the main and `confirm` Resolver sets no label is worse than head by more than the spread
    between two head runs.
 5. **In stories** (`run dev --seeds 3`, head and new): Poisoned plus Frightened after a failed check at most half of head's
