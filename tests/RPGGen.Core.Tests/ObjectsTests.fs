@@ -116,7 +116,7 @@ let objects =
               for hurt in [ "wound"; "wounds"; "gash"; "cut"; "injury"; "bruises"; "scratch"; "burn"; "bite" ] do
                   allowed "bram" $"Bram pays Sister Maud two silver to look at his {hurt}." hurt
 
-              refused "bram" "Bram sews his wound with his silver needle." "silver needle"
+              refused "bram" "Bram looks at his wound, then throws his grappling hook." "grappling hook"
           }
 
           test "ordinary clothes and a bag are assumed, however they look (#285)" {
