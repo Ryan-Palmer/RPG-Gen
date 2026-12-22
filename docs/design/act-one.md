@@ -94,8 +94,22 @@ ask; never something said or written by someone who is not there. The clue stays
    more than 10 points below the head's.
 5. Drafts refused by code's checks are no more than in the head.
 
-If it passes: long runs, head against new (two new heads and one arm, as v2 has moved), judged for clues found per
-offer page and beats reached, with marks fixed before them.
+**Result (22 Dec): the check does not pass; mark 4 fails.** 170 clues from each wording, one blind reader for all 340.
+
+| Mark | head | new | |
+|---|---|---|---|
+| 1. Findable | 151 of 170 (89%) | 169 of 170 (99%) | pass |
+| 2. Clear | 93% | 94% | pass |
+| 3. Tied | 72% | 68% | pass (4 points down, limit 5) |
+| 4. Clues of one secret or beat differ | 44 of 60 (73%) | 35 of 61 (57%) | **fail** (16 points down, limit 10) |
+| 5. Route drafts refused | 0 of 12 | 0 of 12 | pass |
+
+- The loss of variety is in the arc's routes: 32 of 48 beats varied before, 22 of 48 after.
+- The new wording all but stops "anywhere": 14 clues before, 1 after. A clue at one spot is on offer only there.
+- Freshly drafted clues are findable 89% of the time even before the change. The told clues are a much larger share of
+  what stays **on offer** (7 of 20), because they are the ones that are not found.
+- Plan drafts were not put through `Notebook.merge`, so mark 5 covers the routes only.
+- No long runs. The branch stays unmerged; its cassettes are not re-recorded.
 
 Of 527 long-story act 1 pages that waited for a clue:
 
