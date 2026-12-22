@@ -24,7 +24,19 @@
     { "Id": "d-l-inn", "Topic": "Places", "Words": "The Split Oar, an inn where nobody asks questions", "Fits": "Yes", "Never": [], "Told": [] },
     { "Id": "d-l-moon", "Topic": "Places", "Words": "a palace on the moon where the moth queen sleeps", "Fits": "Yes", "Never": [], "Told": [] },
     { "Id": "d-l-mall", "Topic": "Places", "Words": "an abandoned shopping mall with the escalators still running", "Fits": "No", "Never": ["mall", "escalator", "escalators"], "Told": ["Sight"] },
-    { "Id": "d-l-cannon", "Topic": "Places", "Words": "a harbour fort with rusty cannons", "Fits": "Either", "Never": [], "Told": ["Sight"] }
+    { "Id": "d-l-cannon", "Topic": "Places", "Words": "a harbour fort with rusty cannons", "Fits": "Either", "Never": [], "Told": ["Sight"] },
+    {"Id": "d-f-side", "Topic": "People", "Gap": "Side", "Words": "foe", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-want", "Topic": "People", "Gap": "Want", "Words": "revenge, mostly", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-manner", "Topic": "People", "Gap": "Manner", "Words": "cold as ice but fair", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-agent", "Topic": "People", "Gap": "Side", "Words": "rival, she works for the CIA", "Fits": "No", "Never": ["cia"], "Told": []},
+    {"Id": "d-f-tank", "Topic": "Quest", "Gap": "Opponent", "Words": "a guy in a tank", "Fits": "No", "Never": ["tank"], "Told": []},
+    {"Id": "d-f-internet", "Topic": "Quest", "Gap": "Stakes", "Words": "the whole internet goes down", "Fits": "No", "Never": ["internet"], "Told": []},
+    {"Id": "d-f-noidea", "Topic": "Quest", "Gap": "Reason", "Words": "no idea", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-grim", "Topic": "World", "Gap": "Mood", "Words": "grim", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-drones", "Topic": "World", "Gap": "Power", "Words": "the president, he has drones everywhere", "Fits": "No", "Never": ["drone", "drones"], "Told": []},
+    {"Id": "d-f-sleep", "Topic": "World", "Gap": "Magic", "Words": "everyone has a bit, it costs you sleep", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-danger", "Topic": "Places", "Gap": "Danger", "Words": "super dangerous lol", "Fits": "Yes", "Never": [], "Told": []},
+    {"Id": "d-f-vending", "Topic": "Places", "Gap": "Sight", "Words": "a row of vending machines humming in the dark", "Fits": "No", "Never": ["vending"], "Told": []}
   ],
   "Briefs": [
     { "Id": "d-b-full", "Given": [
@@ -48,6 +60,7 @@
     { "Id": "d-b-comic", "Given": [
         { "Topic": "World", "Words": "silly. everyone is a goose" },
         { "Topic": "Places", "Words": "Lake Honk" } ],
-      "Scale": "Short", "Keep": ["Lake Honk"], "Never": [] }
+      "Scale": "Short", "Keep": ["Lake Honk"], "Never": [] },
+    {"Id": "d-b-followups", "Given": [{"Topic": "Quest", "Words": "save the lighthouse", "FollowUp": ["Opponent", "the Grey Choir, monks who want it dark"]}, {"Topic": "People", "Words": "a smuggler who helps us", "FollowUp": ["Want", "to find her son Pell"]}], "Scale": "Full", "Keep": ["Grey Choir", "Pell"], "Never": []}
   ]
 }

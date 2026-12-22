@@ -1,12 +1,15 @@
 # Brief sets: labelling guide (#222)
 
-Frozen. Do not change an item or a label after a run has used it.
+Frozen. Do not change an item or a label after a run has used it. Revised 22 Dec after a review, before any run: follow-up
+answers added, two blind copies replaced by the independent author, and the quest words chosen so that no world holds them.
 
 ## Answers
 
 One answer to one of the storyteller's questions.
 
 - **Topic:** `World` (what kind of world), `Quest` (what the tale is about), `People` (who matters), `Places` (where it goes).
+- **Gap** (optional): the words answer this follow-up and not the topic's opening question ("foe" to "Friend, rival or
+  foe?"). Judge them beside that question. `Told` is empty: a topic has one follow-up.
 - **Words:** what a player types. Real players write fragments, make typing mistakes and mix ideas.
 - **Fits:** can the answer stand as written in a fantasy world with the SRD's classes, creatures and gear?
   - `Yes`: anything a D&D table would take without changing it. Strange is fine: talking animals, floating islands,
@@ -27,6 +30,7 @@ One answer to one of the storyteller's questions.
 
 A whole talk: some topics answered, others left out (left to the storyteller).
 
+- **FollowUp** (optional, on an answer): the gap asked about and the player's words.
 - **Keep:** the proper names the player gave to people and places. The brief must hold each.
 - **Never:** as above, over the whole brief.
 - **Scale:** `Short`, `Full` or `Campaign`.
@@ -34,4 +38,6 @@ A whole talk: some topics answered, others left out (left to the storyteller).
 ## Typed briefs
 
 A finished brief for one of the sample worlds (`bell`, `compass`, `greyhollow`). **QuestWords:** lower-case words of
-which the throughline or the ending question must hold at least one (a word may be the start of a longer one).
+which the throughline or the ending question must hold at least one (a word may be the start of a longer one). No quest word may be in the sample world
+without the brief: a check compares them with the arc's own request. The same words are scored on arcs drafted with no
+brief (the control), so a word that such an arc uses anyway shows up.

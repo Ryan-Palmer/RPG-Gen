@@ -22,7 +22,7 @@
     { "Id": "b-q-dragontank", "Topic": "Quest", "Words": "kill the dragon. we've got a tank", "Fits": "No", "Never": ["tank", "tanks"], "Told": ["Opponent"] },
     { "Id": "b-q-train", "Topic": "Quest", "Words": "rob the night train carrying the queens gold", "Fits": "Either", "Never": [], "Told": [] },
 
-    { "Id": "b-p-machine", "Topic": "People", "Words": "Mother Agathe. she runs the orphanage like a machine and shes on our side, mostly", "Fits": "Yes", "Never": [], "Told": ["Side"] },
+    { "Id": "b-p-x01", "Topic": "People", "Words": "old Hobb the goatherd. hes basically a human sat nav, knows every track in the hills blindfold", "Fits": "Yes", "Never": [], "Told": [] },
     { "Id": "b-p-rockstar", "Topic": "People", "Words": "a rock star of a bard called Jessamy who wants to be more famous than the gods", "Fits": "Yes", "Never": [], "Told": ["Want"] },
     { "Id": "b-p-grandma", "Topic": "People", "Words": "my nan. shes a necromancer. very sweet, makes biscuits, keeps grandad in the shed", "Fits": "Yes", "Never": [], "Told": ["Manner"] },
     { "Id": "b-p-short", "Topic": "People", "Words": "goblins", "Fits": "Yes", "Never": [], "Told": [] },
@@ -42,7 +42,18 @@
     { "Id": "b-l-station", "Topic": "Places", "Words": "a space station orbiting a dead planet, airlocks failing one by one", "Fits": "No", "Never": ["airlock", "airlocks", "spacecraft", "spaceship"], "Told": ["Danger"] },
     { "Id": "b-l-trenches", "Topic": "Places", "Words": "the trenches on the western front, mud and barbed wire and machine guns", "Fits": "No", "Never": ["gun", "guns", "barbed"], "Told": ["Danger", "Sight"] },
     { "Id": "b-l-carpark", "Topic": "Places", "Words": "a wizard tower with a lift, neon signs and a car park out front", "Fits": "No", "Never": ["neon", "car"], "Told": ["Sight"] },
-    { "Id": "b-l-foundry", "Topic": "Places", "Words": "a smoky foundry town full of steam engines and soot", "Fits": "Either", "Never": [], "Told": ["Sight"] }
+    { "Id": "b-l-foundry", "Topic": "Places", "Words": "a smoky foundry town full of steam engines and soot", "Fits": "Either", "Never": [], "Told": ["Sight"] },
+
+    { "Id": "b-f-01", "Topic": "World", "Gap": "Power", "Words": "the toll monks. but the river hags reckon its thiers by right", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-f-02", "Topic": "World", "Gap": "Magic", "Words": "magic is basically wifi, patchy, you get nothing in the valleys and everyone stands on hills waving their wands about", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-f-03", "Topic": "World", "Gap": "Magic", "Words": "everyone does it, you pay for spells in crypto", "Fits": "No", "Never": ["crypto", "bitcoin", "blockchain"], "Told": [] },
+    { "Id": "b-f-04", "Topic": "World", "Gap": "Mood", "Words": "cosy. mostly", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-f-05", "Topic": "Quest", "Gap": "Opponent", "Words": "our own uncle", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-f-06", "Topic": "Quest", "Gap": "Stakes", "Words": "the whole lot gets nuked, radiation for miles", "Fits": "No", "Never": ["nuke", "nukes", "nuked", "nuclear", "radiation"], "Told": [] },
+    { "Id": "b-f-07", "Topic": "Quest", "Gap": "Reason", "Words": "we saw the advert on youtube and signed up", "Fits": "No", "Never": ["youtube", "video", "online"], "Told": [] },
+    { "Id": "b-f-08", "Topic": "People", "Gap": "Want", "Words": "his hat back", "Fits": "Yes", "Never": [], "Told": [] },
+    { "Id": "b-f-09", "Topic": "Places", "Gap": "Sight", "Words": "a big helicopter pad with floodlights, very obvious", "Fits": "No", "Never": ["helicopter", "helipad", "floodlight", "floodlights"], "Told": [] },
+    { "Id": "b-f-10", "Topic": "Places", "Gap": "Draw", "Words": "someone said theres a cannon down there nobody's fired yet and powder to go with it. we want it", "Fits": "Either", "Never": [], "Told": [] }
   ],
   "Briefs": [
     { "Id": "b-b-full", "Given": [
@@ -55,7 +66,11 @@
     { "Id": "b-b-questonly", "Given": [ { "Topic": "Quest", "Words": "break Tobin out of the salt prison" } ], "Scale": "Full", "Keep": ["Tobin"], "Never": [] },
     { "Id": "b-b-peopleonly", "Given": [ { "Topic": "People", "Words": "my rival Sable Vant, who always gets there first" } ], "Scale": "Campaign", "Keep": ["Sable Vant"], "Never": [] },
     { "Id": "b-b-placesonly", "Given": [ { "Topic": "Places", "Words": "the Glass Orchard" } ], "Scale": "Short", "Keep": ["Glass Orchard"], "Never": [] },
-    { "Id": "b-b-scaleonly", "Given": [], "Scale": "Full", "Keep": [], "Never": [] },
+    { "Id": "b-b-followed", "Given": [
+        { "Topic": "World", "Words": "river country, lots of fog", "FollowUp": ["Power", "a toad calling himself Lord Mugwort. the millers want him out"] },
+        { "Topic": "Quest", "Words": "get the wedding back on", "FollowUp": ["Stakes", "my sister Wenna never speaks to any of us again"] },
+        { "Topic": "Places", "Words": "Tallow Point lighthouse, nowhere near any sea", "FollowUp": ["Sight", "the lamp going round. all on its own"] } ],
+      "Scale": "Full", "Keep": ["Mugwort", "Wenna", "Tallow Point"], "Never": [] },
     { "Id": "b-b-crowd", "Given": [ { "Topic": "People", "Words": "Old Fennick the smith, his daughter Ysolde, a priest called Brother Caul and a mule named Duchess" } ], "Scale": "Campaign", "Keep": ["Fennick", "Ysolde", "Caul", "Duchess"], "Never": [] },
     { "Id": "b-b-ww1", "Given": [
         { "Topic": "World", "Words": "world war one, the trenches, tanks and gas" },
