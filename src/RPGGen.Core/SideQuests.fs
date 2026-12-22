@@ -179,12 +179,12 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// An answer's ops without a StartQuest for a job that was in the page's note (`jobs`: `offered`), as only the taken
+    /// An answer's ops, and those dropped: a StartQuest for a job that was in the page's note (`jobs`: `offered`), as only the taken
     /// question starts one (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17). Away
     /// from the job it is an ordinary quest: no question is asked there, and the party must not agree and get nothing.
-    let dropStarts (jobs: Hook list) (ops: Op list) : Op list =
+    let dropStarts (jobs: Hook list) (ops: Op list) : Op list * Op list =
         ops
-        |> List.filter (function
+        |> List.partition (function
             | StartQuest(title, _) -> not (jobs |> List.exists (fun hook -> StoryArc.sameName title hook.Title))
             | _ -> true)
 

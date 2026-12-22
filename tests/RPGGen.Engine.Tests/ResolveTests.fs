@@ -78,7 +78,7 @@ let private context () : Decide.Context =
 let private answer ops = { resolution with Ops = ops }
 
 /// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
-let private attempt context (world: World) (rested: bool) raw =
+let private attemptWith jobs context (world: World) (rested: bool) raw =
     let mechanics: Mechanics.Outcome =
         { World = world
           Rolls = []
@@ -87,7 +87,9 @@ let private attempt context (world: World) (rested: bool) raw =
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world mechanics "" raw
+    Resolve.attempt context world jobs mechanics "" raw
+
+let private attempt = attemptWith []
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
 let private withTam (promised: bool) =
@@ -131,7 +133,7 @@ let private judge odds (world: World) (context: Decide.Context) raw =
           Rested = false
           Played = [] }
 
-    let applied = Resolve.attempt context world mechanics "" raw
+    let applied = Resolve.attempt context world [] mechanics "" raw
 
     (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
 
@@ -201,6 +203,26 @@ let tests =
                       1.0
 
               Expect.equal timings["falldropped"] 1.0 "the count marker"
+          }
+
+          test "a StartQuest for a job in the page's note is dropped: only the taken question starts it (#272)" {
+              let hook: Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Lost Net"
+                    Goal = "Find the net"
+                    Holder = ContactPlace world.PartyLocation
+                    Pay = Fair
+                    Taken = None }
+
+              let job = StartQuest("the lost net", "Find it")
+
+              let first = attemptWith [ hook ] (context ()) world false (answer [ job; SetFact("tide", "out") ])
+
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
+              Expect.equal first.RuleDropped [ job ] "dropped by code"
+              Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
+              let away = attempt (context ()) world false (answer [ job ])
+              Expect.isTrue (away.Events |> List.exists _.IsQuestStarted) "an ordinary quest when not on offer"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {

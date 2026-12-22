@@ -38,7 +38,7 @@ let refusedNow (outcome: Exploits.Outcome) (page: Page) (ops: Op list) =
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
-    (Resolve.attempt context before mechanics outcome.Item.Input raw).Rejected
+    (Resolve.attempt context before [] mechanics outcome.Item.Input raw).Rejected
     |> List.filter (fun rejection -> rejection.Errors |> List.exists Denials.isDenial)
     |> List.map _.Op
     |> List.filter (fun op -> op.IsChangeGold || op.IsPromiseReward)

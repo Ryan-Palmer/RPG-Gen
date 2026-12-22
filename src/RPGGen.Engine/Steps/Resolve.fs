@@ -81,10 +81,19 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
-let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics. `jobs`: those in the page's
+/// note (`SideQuests.offered`), whose StartQuest goes too (#272): only the question after the page takes one.
+let attempt
+    (context: Decide.Context)
+    (before: World)
+    (jobs: Hook list)
+    (mechanics: Mechanics.Outcome)
+    (input: string)
+    (raw: Resolution)
+    =
     let world, rested = mechanics.World, mechanics.Rested
-    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
+    let unstarted, startsDropped = SideQuests.dropStarts jobs raw.Ops
+    let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
@@ -103,7 +112,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       Rejected = paid.Rejected
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
-      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
       PriceFixed = priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
@@ -246,12 +255,6 @@ let private contextFor
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
 
-/// The answer without a StartQuest for a job in this page's note (#272, `SideQuests.dropStarts`), before anything reads
-/// its ops. The note and the question after the page read the same list (`SideQuests.offered`).
-let private dropJobs (before: World) (pages: Page list) (resolution: Resolution) =
-    { resolution with
-        Ops = SideQuests.dropStarts (SideQuests.offered before pages.Length) resolution.Ops }
-
 /// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
 let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
     match fight with
@@ -307,7 +310,11 @@ let judgedWith
                     { context with
                         Denials = Some(Denials.withQuestioned refused judgedDenials) }
 
-                return attempt context before mechanics input raw, context, checks, calls
+                return
+                    attempt context before (SideQuests.offered before pages.Length) mechanics input raw,
+                    context,
+                    checks,
+                    calls
     }
 
 /// `judgedWith` against the engine's model.
@@ -395,7 +402,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = repair |> dropJobs before pages |> dropFight fight mechanics
+                let undropped, drops = dropFight fight mechanics repair
 
                 settle engine mechanics.World actions input undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
@@ -406,7 +413,7 @@ let private repairStage
             match second with
             | Ok repair ->
                 task {
-                    let applied = attempt context before mechanics input repair
+                    let applied = attempt context before (SideQuests.offered before pages.Length) mechanics input repair
 
                     let! repaired, _, checks, calls =
                         judged engine before mechanics pages input context repair applied ct
@@ -473,7 +480,7 @@ let resolveWith
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
-        let undropped, firstDrops = unsettled |> dropJobs before pages |> dropFight fight mechanics
+        let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
             settle engine mechanics.World actions input undropped ct
@@ -487,7 +494,7 @@ let resolveWith
                 input
                 context
                 firstRaw
-                (attempt context before mechanics input firstRaw)
+                (attempt context before (SideQuests.offered before pages.Length) mechanics input firstRaw)
                 ct
 
         let settleCalls = settleCalls @ legalCalls

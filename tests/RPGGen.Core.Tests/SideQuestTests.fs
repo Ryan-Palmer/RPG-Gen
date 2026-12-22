@@ -335,7 +335,7 @@ let private hookTests =
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
               let job = StartQuest("the salt mill!", "Any goal")
               let other = StartQuest("Find Pell", "Find him")
-              let kept world = SideQuests.dropStarts (SideQuests.offered world 2) [ job; other ]
+              let kept world = SideQuests.dropStarts (SideQuests.offered world 2) [ job; other ] |> fst
               Expect.equal (kept onOffer) [ other ] "only the job's (272-agree, agree-17)"
               Expect.equal (kept opened) [ job; other ] "no such job"
 

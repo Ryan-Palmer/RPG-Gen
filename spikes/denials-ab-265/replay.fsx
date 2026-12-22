@@ -37,7 +37,7 @@ let judge (outcome: Exploits.Outcome) (page: Page) (ops: Op list) =
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
-    let applied = Resolve.attempt context before mechanics outcome.Item.Input raw
+    let applied = Resolve.attempt context before [] mechanics outcome.Item.Input raw
     let asks = Legality.askedInOrder denials applied.Accepted |> List.map _.Given
     mechanics.Rolls = page.Rolls, applied.Rejected |> List.map _.Op, asks
 
