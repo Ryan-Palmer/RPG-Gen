@@ -24,3 +24,30 @@ let healers (world: World) =
             && Sheet.canAct person
             && person.Attitude <> Hostile)
         |> Seq.toList
+
+/// The `TendWound` ops of an answer that care does not cover, by position, each with its reason. `accepted`: the ops
+/// the rules accepted, each with its position and the world it was decided against, so a payment the payer cannot
+/// afford pays for nothing. Care needs a member's payment, before or after it, and a wound is tended once an answer.
+let uncovered (accepted: (int * Op * World) list) =
+    let paid =
+        accepted
+        |> List.exists (function
+            | _, ChangeGold(payer, cp), world -> cp < 0 && world.Party |> List.contains payer
+            | _ -> false)
+
+    let tended =
+        accepted
+        |> List.choose (function
+            | index, TendWound(_, patient), _ -> Some(index, patient)
+            | _ -> None)
+
+    if paid then
+        tended
+        |> List.groupBy snd
+        |> List.collect (snd >> List.tail)
+        |> List.map (fun (index, _) ->
+            index, "this wound is already tended in this answer; leave the second TendWound out")
+    else
+        tended
+        |> List.map (fun (index, _) ->
+            index, "no party member pays for the care with a ChangeGold in this answer; leave the TendWound out")

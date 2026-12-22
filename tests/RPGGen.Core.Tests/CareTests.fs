@@ -26,7 +26,7 @@ let private hurtBram =
 /// The events and the rejections of `ops` on an exploration page that played `played`, with this care die.
 let private page die played ops before =
     let context =
-        { ctx [ die ] with
+        { ctx (List.replicate 6 die) with
             Denials = Some(Denials.ofPage before played) }
 
     let _, events, rejected = Decide.applyOps context before ops
@@ -86,6 +86,29 @@ let tests =
               |> snd
               |> List.exists (fun (op, _) -> op = tend)
               |> fun refused -> Expect.isTrue refused "his own coin is no payment"
+          }
+
+          test "a payment the payer cannot afford pays for no care" {
+              let events, rejected = hurtBram |> page 2 [] [ ChangeGold(miraId, -1_000_000); tend ]
+              Expect.isEmpty (healed events) "nothing healed"
+              Expect.equal (List.length rejected) 2 "the payment and the care"
+          }
+
+          test "a wound is tended once an answer; another member's is tended too" {
+              let events, rejected = hurtBram |> page 3 [] [ pay; tend; tend ]
+              Expect.equal (healed events) [ bramId, 3 ] "once"
+              rejected |> refusedWith "already tended"
+
+              let bothHurt =
+                  hurtBram
+                  |> change miraId (fun mira ->
+                      { mira with
+                          Hp = { mira.Hp with Current = 1 } })
+
+              let events, rejected = bothHurt |> page 3 [] [ pay; tend; TendWound(HealerId "old-tam", miraId) ]
+
+              Expect.isEmpty rejected "both"
+              Expect.equal (healed events) [ bramId, 3; miraId, 3 ] "one payment may cover both"
           }
 
           test "who may tend: not a member, a foe, or someone who cannot act or is elsewhere" {

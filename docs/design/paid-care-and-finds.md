@@ -138,7 +138,7 @@ It is always above zero, and at most 4: no more than the least a Potion of Heali
 |---|---|
 | The healer is outside the party, here, alive, able to act and not Hostile; off a round page | `Care.healers`: the only ids the schema offers, and checked again by `Decide` |
 | The patient is in the party, here, alive and hurt | `Decide` |
-| A party member pays coin in the same answer | `Denials`, with the other page guards |
+| A party member pays coin in the same answer, and can afford it; each wound is tended once an answer | `Care.uncovered`, over the ops the rules accepted (as `Promises.duplicates`), so the order of the ops does not matter |
 | 1d4 | `Srd.careDice` |
 
 The schema has the op, and the request has a short note about it, only on a page where someone could use it (a hurt member and a

@@ -1176,7 +1176,7 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
     accepted
 
-/// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
+/// Reject the duplicates of a payment (`Promises.duplicates`) and the care nobody paid for (`Care.uncovered`) found in `passed` (one pass with `forced` already rejected) and apply the answer
 /// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
 /// is never lifted, even if a later pass rejects the PayPromise that made the op a duplicate; the repair is then asked
 /// for the whole answer again.
@@ -1188,7 +1188,10 @@ let rec private withoutDuplicates
     (forced: Map<int, string>)
     (applied: Applied, accepted)
     =
-    match Promises.duplicates accepted |> List.filter (fun (index, _) -> not (forced.ContainsKey index)) with
+    match
+        Promises.duplicates accepted @ Care.uncovered accepted
+        |> List.filter (fun (index, _) -> not (forced.ContainsKey index))
+    with
     | [] -> applied
     | again ->
         let forced =
@@ -1198,7 +1201,7 @@ let rec private withoutDuplicates
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
-/// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
+/// (`Promises.duplicates`, #251), or care not paid for or given twice (`Care.uncovered`, #250), is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
