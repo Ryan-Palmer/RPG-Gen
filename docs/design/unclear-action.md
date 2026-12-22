@@ -156,12 +156,13 @@ A run counts only with no errors.
 | 4 | Guard, x 1: lines read as giving nobody an act, other than "We fight!" (which should be) | 0 |
 | 5 | Guard, x 1: lines with a question about a covered hero, other than "We fight!" | At most 3 |
 | 6 | `combat-clear`, 3 seeds: pages with `actnone`, failed turns, broken invariants | 0 of each |
-| 7 | Seconds of the act question on the blind lines, play mode, median | At most 0.3 |
+| 7 | Seconds of the act question on the typed fight lines of the skirmish recording (play mode), median | At most 0.3 |
 
 If mark 1, 4, 5 or 6 fails, it does not ship. A new wording needs a new blind set. If only 2 or 3 fails, Ryan decides:
 the DM then misses some lines, which play as before. If only 7 fails, the coordinator decides.
 
-**GPU: about 40 minutes, all in play mode** (estimated from 2 to 4 s an orders call): tuning 3 (two tries), blind 8,
+**GPU: about 40 minutes.** The marks run in eval mode; only the recording, and mark 7 read from it, needs play mode
+(coordinator, 22 Dec, before any run) (estimated from 2 to 4 s an orders call): tuning 3 (two tries), blind 8,
 guard 5, `combat-clear` about 20, the skirmish recording 2. Head is not played beside it: the orders call is unchanged, and
 mark 6 needs no pair.
 
