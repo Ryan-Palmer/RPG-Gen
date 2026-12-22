@@ -18,7 +18,10 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
         if not item.Companion then
             let! joined = CompanionStep.askJoined engine item.Who item.Beat ct
             let text = if CompanionCheck.isYes joined.Odds then "join" else "no"
-            return text, MoveSet.leastMass CompanionCheck.yesNo joined.Odds, joined.Odds
+            // Nothing asked: code settled it, so no order lacked an answer.
+            let mass = if joined.Odds.IsEmpty then 1.0 else MoveSet.leastMass CompanionCheck.yesNo joined.Odds
+
+            return text, mass, joined.Odds
         else
             let! parted = CompanionStep.askParted engine item.Who item.Beat ct
             let mass = MoveSet.leastMass CompanionCheck.yesNo parted.Odds
