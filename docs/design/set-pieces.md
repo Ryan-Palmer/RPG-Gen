@@ -409,3 +409,32 @@ check** (everyone rolls, and it succeeds if at least half do). The chance on one
 With two people, half is one, so the group check asks only that either succeeds. If P1 fails on the dice alone, this is the next thing to try, with
 fresh marks. I would try the group check first: both players still roll their own dice and code need not choose who leads. Open: the page's prose must
 then tell the failed roll as carried by the other, and the rolls are made before the questions say that two acts belong to one deed.
+
+### The second smoke run (22 Dec, `20261222-144100-275-smoke-2`, f1a538c7's rules, eval mode, seed 9): passes its bar
+
+No turn failed. No alarm step came from a failed roll or from a page with a met part. `crafty` opened the way as `Solved` on page 6; `plain` and `wandering`
+met the lamp only. Solved by the third page: none of 3 (15% to 30% a page for the bells).
+
+- **A part met though the act that would meet it failed: none.** One near case: on `crafty` page 6 Fenn failed to lift Ysolde, but her own blow at the high
+  bell came off, and the way opened.
+- **An honest deed refused once:** `wandering` page 6, a dagger thrown at the high bell (YES 0.35 in one order). It counted as a wrong try.
+- `blunder` raised two steps in seven pages and never woke the guards, so mark P3 is at risk, as rule 1's cost foretold.
+- `bluff` page 2 again tells the gate as opening a few inches (mark P4).
+
+The recording for the whole-turn test (`cassettes/choir`) has a wrong try, the lamp met, and then **both bell blows refused before any question**: they were
+read as attacks, and the attack question (#180) answered that nobody here is the target. Neither smoke run had this.
+
+### Run D (22 Dec, `20261222-151653-275-draft`): D1 fails, 0 of 24 kept
+
+D2 to D4 cannot be scored, since no draft was kept. Run P was not started. The 48 replies (each draft and its retry) came from LM Studio's log, because the
+command does not save a dropped draft; they are in the run's folder.
+
+- **The label that Core refuses on says nothing.** All 48 replies mark part 1 `Answer` and part 2 `Deed`, whatever the part is. Most of the parts marked
+  `Answer` are deeds.
+- **The label is not the only fault.** 7 of the 24 last replies have another problem too (a guard's name already used, guards too strong), so 17 would have been
+  kept without the label, still under the mark of 19.
+- **Many parts state the wrong thing.** In 7 of the 24 last replies, by this session's own reading (not the blind reader's), a part's effect is the way staying
+  shut ("the grate remains locked"). Such a part can be met by doing nothing, or never. Three more have two parts that say the same. D2 would be at risk.
+
+Proposed, not built: take `MetBy` out; have each part give two fields, how the thing is now and how it is once the way is open, so that the effect cannot be
+the shut state; save dropped drafts. Then the same marks on 24 other saved first acts, since these are now seen.
