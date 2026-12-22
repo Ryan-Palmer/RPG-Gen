@@ -118,6 +118,33 @@ ask; never something said or written by someone who is not there. The clue stays
 - Plan drafts were not put through `Notebook.merge`, so mark 5 covers the routes only.
 - No long runs. The branch stays unmerged; its cassettes are not re-recorded.
 
+### Sizing a rule on clue spots (22 Dec, offline)
+
+The rule: refuse an act's routes when a beat's three share one spot, or none is within the party's reach (`spots.fsx`,
+tested on the page where act 1 was detailed). It can only help a page that waited with **nothing unfound within
+reach**: every other page had a clue on offer, or one resting. None of the 78 pages is of that kind.
+
+| Act 1 pages that waited for a clue and found none | `288-head1/2` | all long runs (older code too) |
+|---|---|---|
+| All | 128 | 883 |
+| Clue on offer, no looking roll | 47 | 342 |
+| Clue on offer, looking rolls lost | 23 | 93 |
+| Clue on offer, a looking roll won | 15 | 84 |
+| Resting after a find, or no secret yet | 10 | 122 |
+| Nothing unfound within reach | 33 | 242 |
+| ... of which on a beat the rule would refuse | **6** | **75** |
+
+- At the found rate of pages with a clue on offer (about 23%), 75 pages give about 18 more finds beside 167 (6 pages
+  give 1 beside 24 in the head runs). Two runs could not show that: beats reached differ by 2 to 4 between equal runs.
+- Offers from the plotter's own secrets (42 of 96 clues) never pass the rule.
+- **Verdict: small. Not built.**
+
+**The won looking rolls (#303), on the 78 pages** (`wins.fsx`; aim from one model reader). 20 pages had a won roll and no
+clue. 11 looked into something else. Of the 9 that aimed: 7 were on told clues (the drummer 4), 1 roll was another
+member's, and 1 was plainly owed. Code cannot simply pay: the clue check reads the page after it is written, so a clue
+marked found by code would be one the reader never saw, and a check holds no target that says where the party looked.
+Paying means telling the Resolver before it writes, which is a prompt change.
+
 Of 527 long-story act 1 pages that waited for a clue:
 
 | Share | On the page |
