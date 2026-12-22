@@ -124,6 +124,15 @@ test("a closed book offers another next book when one has been begun already", a
   const [one, other] = [await viewOf(request, second), await viewOf(request, third)];
   expect(other.Header.Follows).toEqual({ Story: first, Book: 2 });
   expect(other.Party).toEqual(one.Party);
+
+  // The library offers it still, and shelves both after it.
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Library" }).click();
+  await expect(page.locator(`[data-next="${first}"]`)).toHaveCount(1);
+  await expect(page.locator(`.volume[data-story="${third}"]`)).toHaveCount(1);
+  const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));
+  const at = ids.indexOf(first);
+  expect(ids.slice(at + 1, at + 3).sort()).toEqual([second, third].sort());
 });
 
 test("a dead party's tale offers no next book", async ({ page, request }) => {

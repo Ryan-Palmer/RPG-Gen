@@ -272,6 +272,10 @@ let tests =
                   (2, "Mill Ford, book 2, tale 2")
                   "another after the same book"
 
+              let tale = header "c" "Mill Ford, book 2, tale 2" (Some { Story = "a"; Book = 2 })
+              Expect.equal (Store.sequelTitle 0 tale) (3, "Mill Ford, book 3") "the next after a second tale"
+              Expect.equal (Store.sequelTitle 1 tale) (3, "Mill Ford, book 3, tale 2") "and another after it"
+
               let second = Some { Story = "a"; Book = 2 }
 
               Expect.equal

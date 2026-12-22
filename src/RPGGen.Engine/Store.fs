@@ -7,6 +7,7 @@ module RPGGen.Engine.Store
 
 open System
 open System.IO
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 
@@ -835,7 +836,8 @@ let sequelTitle (others: int) (earlier: StoryHeader) =
     let book, title =
         match earlier.Follows with
         | Some link when earlier.Title.Contains $", book {link.Book}" ->
-            link.Book + 1, earlier.Title.Replace($", book {link.Book}", $", book {link.Book + 1}")
+            // Which tale of its book the earlier one was is not the next book's.
+            link.Book + 1, Regex.Replace(earlier.Title, $", book {link.Book}(, tale \\d+)?", $", book {link.Book + 1}")
         | link ->
             let book = 1 + (link |> Option.map _.Book |> Option.defaultValue 1)
             book, $"{earlier.Title}, book {book}"
