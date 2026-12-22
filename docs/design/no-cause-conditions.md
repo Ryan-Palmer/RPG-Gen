@@ -35,18 +35,23 @@ condition, so it is the label that counts for the source. A fresh second reader 
 Labels: `spikes/no-cause-281/labels.tsv`. Both readers are Claude (this session, and a fresh blind agent for each
 reading), so Ryan has not checked them. "No cause" of 30:
 
-| | From the beat (what the Resolver had) | From the finished page | The word search of #281 |
+| | From the finished page (label fixed before the draw) | From the beat (label added while reading) | The word search of #281 |
 |---|---|---|---|
-| Frightened | **14, 47%** (readers 15 and 13, agree on 22) | 7, 23% (7 and 6, agree on 29) | 53-60% |
-| Poisoned | **20, 67%** (readers 19 and 20, agree on 29) | 7, 23% (7 and 7, agree on 28) | 29-31% |
+| Frightened | 6 and 7 (20-23%), agree on 29 | **13 and 15 (43-50%)**, agree on 22 | 53-60% |
+| Poisoned | 7 and 7 (23%), agree on 28 | **20 and 19 (63-67%)**, agree on 29 | 29-31% |
 
-- Each share is about 17 points either way. All but one of the no-cause labels are "other": something bad happened, and
-  the condition stands in for it (cold water, a missed watch, a lie that failed).
-- **The page hides about half of the Frightened and two thirds of the Poisoned.** The Narrator is told "Fenn is now
+The blind reader's count comes first. The file also has a settled beat label, 14 and 20, after a second look at the 9
+disagreements by the first reader; the counts below use the blind reader's.
+
+- **These are shares of scripted eval lines.** 18 of the 30 Poisoned come from four lines the script plays: "Hilde drinks
+  from a dark pool" (7, all with a cause), "We jump from the steps into the canal" (5), "We wait until dark and keep
+  watch" (3) and "We find somewhere safe to rest until dawn" (3), these 11 all without. So chance alone gives more than 17
+  points either way for Poisoned, and real play may differ.
+- All but one of the no-cause labels are "other": something bad happened, and the condition stands in for it (cold water,
+  a missed watch, a lie that failed).
+- **The finished page hides many of them.** The Narrator is told "Fenn is now
   Poisoned" and writes in a nausea. So the word search read too few Poisoned and, since a beat shows fear without the
   word, too many Frightened.
-- 7 of the 10 Poisoned with a cause are one scripted eval line, "Hilde drinks from a dark pool". In real play the no-cause
-  share may be higher.
 - The Frightened readers often split on what is "terrifying": a hostile watchman is a cause here.
 
 ## 3. Where they come from
@@ -59,8 +64,9 @@ reading), so Ryan has not checked them. "No cause" of 30:
 | Passed (11,336) | 1.6% | 0.2% | 4.8% |
 | No check (20,583) | 1.3% | 0.3% | 2.9% |
 
-1. **A failed check with no other cost to give: yes, the main source.** 71% of Frightened and 81% of Poisoned follow the
-   hero's own failed check, and so do 26 of the sample's 34 with no cause. The prompt says "a failure fails (perhaps
+1. **A failed check with no other cost to give: yes, that is where most come from.** 71% of Frightened and 81% of Poisoned follow the
+   hero's own failed check. In the sample 26 of the 33 with no cause do. So do 18 of the 27 with a cause (Frightened 9 of
+   17, Poisoned 9 of 10), so a failed check says when a condition is given, not that it is wrong. The prompt says "a failure fails (perhaps
    with a cost)", and the ops offer little else: the hero is hurt after 2.4% of failed checks and gets a condition after
    29.4%. The kind of check picks the condition: Frightened after a failed Sleight of Hand 31%, Intimidation 25%, Stealth
    23%, Persuasion 17%; Prone after Acrobatics and Athletics.
@@ -70,46 +76,70 @@ reading), so Ryan has not checked them. "No cause" of 30:
    when not ("no op at all"). Saved pages cannot separate this cause from the first.
 3. **The schema: no.** It offers all 14 conditions.
 
-## 4. Proposed fix: say when (not built; waits for a yes)
+## 4. Proposed fix (not built; waits for a yes)
 
-One line of the Resolver's prompt, in the form its neighbours have. No schema change, no guard, no new question:
+**A, the smallest: say when.** One line of the Resolver's prompt, in the form its neighbours have:
 
-> - AddCondition only when the beat says what causes it: Poisoned for venom, sickness, or foul food, drink or air;
->   Frightened for someone terrified by what they face; Prone, Restrained and the other SRD conditions likewise. Give
->   minutes, or null. A failed check is no cause by itself, nor is cold, tiredness, embarrassment or a setback: then
->   give no condition at all.
+> - AddCondition only for something that causes it: Poisoned for venom, sickness, or foul food, drink or air; Frightened
+>   for someone terrified by what they face; Prone, Restrained and the other SRD conditions likewise. Give minutes, or
+>   null. A failed check is no cause by itself, nor is cold, tiredness, embarrassment or a setback: then give no
+>   condition at all.
 
-**Not proposed:** a word check on the beat, in code (none of the sample's 16 beats
-with a real fright has a word of fear, so it would drop them all); a side question for each condition (more time on every such page, and one more guard).
+It does not say "the beat", because a round page has none and uses the same prompt.
 
-**The risk is the other way:** the Resolver could stop giving conditions that are due, or pay for a failure with Damage
-or a tag instead. Marks 3 to 5 look for that.
+**It may well fail.** Our closest case is a slip that took Damage (#4, DECISIONS 9 Dec): the same kind of line missed its
+mark (misses 5 of 72 to 4 of 72), "the hurt beat wins over the rule", and a choice fixed it (16 of 144 to 0 of 144).
+Against that, a prompt line was enough for starting quests (8 Dec).
+
+**B, if A misses its marks on the tune set: a choice.** `AddCondition` gets a required cause from a short list, picked
+before the condition: Venom, Sickness, FoulFoodOrAir, Terror, Magic, ForceOrFall, Bonds, ColdOrWet, Tiredness, Setback.
+Code drops a Poisoned or Frightened whose cause is one of the last three. This follows "model decisions are choices, not
+prose", costs no extra call, and shows the reason on the DM screen. It costs more code: a new field in the op (optional,
+so old stories load), the schema, one drop rule and its count.
+
+I would run A first: it takes 10 minutes to know, and if it works there is no new code to keep.
+
+**Not proposed:** a word check on the beat, in code (none of the blind sample's beats with a real fright has a word of
+fear, so it would drop them all); a side question for each condition (more time on every such page).
+
+**The risk is the other way:** the Resolver could stop giving conditions that are due, or make the hero pay for a failure
+with something else. Marks 3 to 5 look for that.
 
 ### Marks (to be committed with the frozen sets, before any run)
 
 Two new sets for `resolver-labelled`, written from fixtures and not copied from the sample: `conditions` (tune) and
-`conditions-blind`, 30 items each. 20 have a failed check and no cause (social, stealth, search, cold water, a night
-outside); 10 have a cause (foul water, a needle trap, bad air, a spider's bite; a ghost, a dragon's roar). New labels
-`no-condition:<who>` (neither Poisoned nor Frightened) and `condition:<who>:<name>`. Head and new, 3 repeats each.
+`conditions-blind`, 30 items each. 20 have a failed check and no cause, mostly the checks with the highest rates (Sleight
+of Hand, Intimidation, Stealth, Persuasion, Constitution, a night outside, cold water). 10 have a cause (foul water, a needle trap, bad
+air, a spider's bite; a ghost, a dragon's roar). New labels `no-condition:<who>` (neither Poisoned nor Frightened) and
+`condition:<who>:<name>`. Head and new, 3 repeats each.
 
 0. **The set shows the fault:** head gives Poisoned or Frightened on at least 12 of the 60 no-cause answers. If not, the
    set measures nothing, and new items are written.
 1. **Fewer with no cause:** new gives at most a third as many as head.
-2. **Blind:** marks 0, 1 and 3 hold on `conditions-blind`, run once.
-3. **Real ones stay:** on the 30 answers with a cause, new gives the condition at most 3 fewer times than head.
-4. **Nothing else moves:** on the main and `confirm` Resolver sets no label is worse than head by more than the spread
-   between two head runs.
-5. **In stories** (`run dev --seeds 3`, head and new): Poisoned plus Frightened after a failed check at most half of head's
-   rate; Prone after a failed check within a quarter of head's; heroes hurt by the Resolver after a failed check at most
-   1.5 times head's rate; no invariant breaks and no more turn failures than head.
+2. **Real ones stay:** on the 30 answers with a cause, new gives the condition at most 3 fewer times than head.
+3. **Blind:** marks 0, 1 and 2 hold on `conditions-blind`, run once, for the one version chosen on the tune set.
+4. **Nothing else moves:** on the main and `confirm` Resolver sets, no more labels are worse than head than between two
+   head runs.
+5. **In stories** (`run dev --seeds 3`, head and new), after a hero's failed check:
 
-One wording change is allowed after a miss on the tune set, none after the blind run.
+| | Head pair of 21 Dec (`253-dev-head-a`, `-b`) | Mark for new |
+|---|---|---|
+| Frightened or Poisoned | 12.0%, 9.6% (20 of 167, 17 of 178) | at most half of head's rate |
+| Prone | 15.6%, 17.4% | 11% to 22% |
+| Hurt by the Resolver, plus the other conditions | 3.6%, 2.8% | at most 6% |
+
+   Also no invariant breaks, and no more turn failures than head.
+
+**Fights are not measured well.** The dev stories have almost no round pages (1 in the head pair), and the soak has about 14 conditions on 47.
+The new `skirmish` recording is read by hand for a lost condition; that is a look, not a mark.
+
+If A misses on the tune set, B is built and gets the same marks. No other wording is tried, and nothing changes after the
+blind run.
 
 ### Cost
 
 - **GPU, about 2 hours in eval mode**, head and new side by side: tune set 10 minutes, blind 10, the two Resolver sets with
   a second head run 25, dev stories 65 (three-seed dev runs took 51 to 67 minutes on 21 Dec), and in play mode 5 to
-  record the cassettes. A second wording adds 10. Estimates come from saved runs: 3 seconds an answer.
-- **Cassettes to record again: both**, `compass` and `skirmish`. Each holds the Resolver's prompt, and a round page
-  uses the same one.
+  record the cassettes. B adds 10. Estimates come from saved runs: 3 seconds an answer.
+- **Cassettes to record again: both**, `compass` and `skirmish`, for A or B.
 - Works beside #277 and does not need it. The dev story run should have #277's rule in both arms or in neither.
