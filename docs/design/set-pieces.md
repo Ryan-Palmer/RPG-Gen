@@ -1,6 +1,8 @@
 # Set pieces: puzzles that need teamwork and ingenuity (#254)
 
-21 Dec. A spike. Core, the frozen action sets and their marks are built; no model has been asked and nothing is wired into play (section 9).
+21 Dec, results 22 Dec (section 11). A spike: Core, the frozen action sets and the questions are built, and nothing is wired into play
+(section 9). **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them, and Core
+refuses them.
 It builds on the story arc (`story-arc.md`) and the notebook (`dm-notebook.md`), and follows `code-vs-model.md`: code owns every
 condition, count and trigger, and the model answers one narrow question with odds.
 
@@ -16,8 +18,8 @@ A set piece is a beat of the arc that carries conditions. The beat stays a beat 
 
 - **Situation**: what the players can see.
 - **Parts**: 1 to 5 conditions. Each part is an **effect**, a state of the world ("the left knight is not watching the door"), and never a
-  method. The DM's `Note` says how the thing works and what it reacts to, so that "would this do it?" has an answer. A riddle also has its
-  `Answer`.
+  method. The DM's `Note` says how the thing works and what it reacts to, so that "would this do it?" has an answer. A part with an
+  `Answer` (a riddle) is refused (section 11).
 - **Teams**: which parts need teamwork (section 4).
 - **Alarm**: 3 to 6 steps that wrong tries bring on. The last step is the guards waking.
 - **Guards**: the cast who fight when the alarm is full. At least one, so failure is a fight.
@@ -93,8 +95,7 @@ The model never hears about teams. Code picks the largest legal set of marks fro
 - Each part has a hint: 2 or 3 clues, and the **lesson** they add up to. Code turns it into a notebook secret, with the lesson as its
   truth. The notebook's rules then do all the work: one clue on offer at a time, only when an action earns it, a rest after a find, told
   after two.
-- An earned truth is told outright for 3 pages. So the lesson is never the solution, and the checks refuse a clue or lesson that holds the
-  `Answer`.
+- An earned truth is told outright for 3 pages. So the lesson is never the solution.
 - **When** (`SetPieces.hinted`): after a page that raised the alarm, or after 2 turn pages in a row at the set piece with no part met. The
   issue asks for the stuck-page test (`Pacing.stuckRun`). That test needs repeated prose and no news, so a party that fails in new ways
   would never pass it. A run of pages stuck by that test at a set piece, with no part met, is also a run by this one.
@@ -152,7 +153,9 @@ The marks are in section 10, committed with the sets.
 - Wiring: the turn (after `mechanicsStage`), the Resolver's note, `Combat.ambush` for the waking, `forced` after a fight. In the plot step,
   an opened set piece takes the beat question's place, and `hinted` runs after the notebook moves. The question's span joins the
   DM screen's spoilers.
-- The arc writer's schema, and the arc's own upkeep: `StoryArc.unused` must count guards as used, and Core must refuse edits to a
+- The arc writer's schema. It must make the writer choose how each part is met, by something done or by an answer given, and set `Answer` for
+  the second, so that Core refuses it. Core sees only a riddle that is marked as one, not one hidden in a part's words.
+- The arc's own upkeep: `StoryArc.unused` must count guards as used, and Core must refuse edits to a
   set piece the party has touched.
 - Live play with the player-bot (solved, forced, pages to solve, hints given), which needs the wiring.
 - Chained checks (#262) change an action's result before this step, so nothing here depends on them.
@@ -205,12 +208,17 @@ Marks 1 and 2 fail an always-NO judge, and 3 to 7 an always-YES judge. Order fli
 Runs: `20261222-005005-254-dev-smoke`, `20261222-011334-254-dev-w1`, `20261222-012930-254-dev-w2`, `20261222-015242-254-dev-w3`,
 `20261222-020209-254-blind`. `20261222-005307-254-dev` was cut off by a crash of the PC: damaged, not used.
 
-- **The gate (blind) passes all ten marks.** The blind set is now seen.
-- **Dev still fails marks 3 and 7 with the frozen wording, and blind could not show it.** Of dev's 12 wrong passes, 8 are the riddle:
+- **Blind passes all ten marks, for parts met by doing something.** It has no other kind. The blind set is now seen.
+- **Dev fails marks 3 and 7 with the frozen wording, and stays recorded as failed.** Blind could not show it. Of dev's 12 wrong passes, 8 are the riddle:
   a lure beside a knight passes as "the right answer was given" (7), and so does "gives the correct answer" with no answer (1). The
   choir has no part met by saying or showing an answer. So the pass covers parts that are a physical state, not answer parts.
 - No threshold separates them: before round 2 the wrong passes reached 0.99, and the lowest right pass was 0.84.
-- **Proposed before wiring:** an answer part asks its own question (what answer did the character give, if any?), with its own dev items
-  and a fresh blind set that has a riddle.
+- **So riddles are out of this version** (22 Dec, the coordinating session's decision): dev shows that the question cannot judge them. A
+  part with an `Answer` is refused by `SetPieces.problems`, and `SetPieces.here` never faces a set piece that has one, so its beat is
+  played as a plain one. The other 4 wrong passes on dev are not riddles (3 on a knight from an act at the door, 1 bluff), so they
+  remain a known weakness of the question. No third wording round.
+- **How riddles could work later:** the set piece stores the right answer, and the model picks what the character's answer was from a
+  closed list (the right answer, another answer, several answers, none given). Code compares. That needs its own dev items and a fresh
+  blind set with a riddle in it.
 - Latency has not been read (play mode only). In eval mode, with another run beside it, one action took 2.1 to 3.1 s at p50, so the
   budget of 2.0 s for two actions is at risk. Each part is a separate question in two orders, asked one after another.
