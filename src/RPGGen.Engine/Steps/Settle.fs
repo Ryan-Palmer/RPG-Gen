@@ -155,21 +155,33 @@ let private askSale (engine: Engine) (input: string) (sale: Sales.Sale) ct =
             ct)
 
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
-/// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. Anything
+/// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. The same
+/// question settles pay made as an item (Core/Pay.fs, #282), once coins that repeat the seller's gain are dropped. Anything
 /// else, or any failure, leaves the answer as written. Returns the ops, the odds in each order when asked, and the
 /// calls. Public for the sale sets (Eval SaleSet), so they measure this code.
 let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     task {
-        match Sales.asked world input ops with
-        | None -> return ops, None, []
-        | Some sale ->
+        let written = ops
+        let ops = Pay.once world input written
+
+        // Counted in the page timings (#282).
+        let repeated = markers "coinsdropped" (written.Length - ops.Length)
+
+        let found =
+            Sales.asked world input ops
+            |> Option.map (fun sale -> sale, Sales.turn ops)
+            |> Option.orElse (Pay.asked world input ops)
+
+        match found with
+        | None -> return ops, None, repeated
+        | Some(sale, settled) ->
             let! answers = askSale engine input sale ct
             let odds = answers |> List.map fst
             let sold = Sales.isSale odds
 
             // Counted in the page timings: asked, and turned.
             return
-                (if sold then Sales.turn ops else ops),
+                (if sold then settled else ops),
                 Some odds,
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
