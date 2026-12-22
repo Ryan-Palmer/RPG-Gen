@@ -275,8 +275,8 @@ let tests =
 
               Expect.equal
                   (leadOf "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
-                  (Some "a woman, a dwarf")
-                  "Hilde"
+                  (Some "a woman, a dwarf, with a smooth feminine face and a bare upper lip")
+                  "Hilde, whose beard-locks FLUX reads as a man's"
 
               Expect.equal
                   (leadOf "wiry young man, a longbow" "a cheerful human ranger")
@@ -318,7 +318,12 @@ let tests =
               Expect.equal (lead cloaked) (Some "a woman, a dwarf") "nothing is read from the update"
 
               Expect.equal (leadOf "a human shape, a manticore tail" "") None "whole words only"
-              Expect.equal (leadOf "a female dwarf with a braided beard" "") (Some "a woman, a dwarf") "female"
+
+              Expect.equal
+                  (leadOf "a female dwarf with a braided beard" "")
+                  (Some "a woman, a dwarf, with a smooth feminine face and a bare upper lip")
+                  "female"
+
               Expect.equal (leadOf "an elderly lady in black" "") (Some "a woman") "lady"
 
               let updated =
@@ -329,7 +334,7 @@ let tests =
 
               Expect.stringContains
                   (portraitPrompt engraving updated)
-                  "Old Tam, a woman, a dwarf. Stocky dwarf woman with braided beard-locks. Now: a scar across her cheek."
+                  "Old Tam, a woman, a dwarf, with a smooth feminine face and a bare upper lip. Stocky dwarf woman with braided beard-locks. Now: a scar across her cheek."
                   "an updated look keeps its lead"
 
               let shadow =

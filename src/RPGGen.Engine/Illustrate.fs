@@ -257,9 +257,18 @@ let lead (character: Character) =
             | "male" -> "man"
             | word -> word)
 
+    // FLUX draws a woman with "beard-locks" as a man whatever the lead calls her, so say what her face is.
+    let face =
+        let frozen = (looks character).Split(Portraits.updateMark)[0]
+
+        if sex = Some "woman" && frozen.Contains("beard", StringComparison.OrdinalIgnoreCase) then
+            ", with a smooth feminine face and a bare upper lip"
+        else
+            ""
+
     match sex, kind with
-    | Some sex, Some kind -> Some $"{article sex}, {article kind}"
-    | Some sex, None -> Some(article sex)
+    | Some sex, Some kind -> Some $"{article sex}, {article kind}{face}"
+    | Some sex, None -> Some(article sex + face)
     | None, Some kind -> Some(article kind)
     | None, None -> None
 
