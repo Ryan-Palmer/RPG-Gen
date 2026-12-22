@@ -75,6 +75,11 @@ let maxPeople = 3
 
 let maxPlaces = 3
 
+/// Some words on one line: every run of white space (line breaks of any kind too) is one space, so a field cannot add
+/// lines of its own to a request.
+let oneLine (text: string) =
+    System.String.Join(" ", text.Split(([||]: char[]), System.StringSplitOptions.RemoveEmptyEntries))
+
 /// What is wrong with a talk, one line each. An empty talk has no brief to write: the story is begun without one.
 let talkProblems (talk: Talk) =
     let said = talk.Answers |> List.map _.Topic
@@ -132,6 +137,23 @@ let problems (brief: QuestBrief) =
        |> List.filter (fun (words, count) -> not words.IsEmpty && count > 1)
        |> List.map (fun (words, _) -> $"""the brief names "{String.concat " " words}" twice"""))
 
+/// The brief with every field on one line. Whatever comes from outside is cleaned before it is checked.
+let clean (brief: QuestBrief) : QuestBrief =
+    { brief with
+        Premise = oneLine brief.Premise
+        MainQuest = oneLine brief.MainQuest
+        People =
+            brief.People
+            |> List.map (fun person ->
+                { Name = oneLine person.Name
+                  Nature = oneLine person.Nature })
+        Places =
+            brief.Places
+            |> List.map (fun place ->
+                { place with
+                    Name = oneLine place.Name
+                    About = oneLine place.About }) }
+
 /// A person the party would meet cannot be one of the party: the arc never casts a party member.
 let partyProblems (party: string list) (brief: QuestBrief) =
     brief.People
@@ -140,12 +162,13 @@ let partyProblems (party: string list) (brief: QuestBrief) =
 
 /// The brief of a draft, or its problems.
 let ofDraft (scale: StoryScale) (draft: Draft) : Result<QuestBrief, string list> =
-    let brief: QuestBrief =
-        { Premise = draft.Premise.Trim()
-          MainQuest = draft.MainQuest.Trim()
-          People = draft.People
-          Places = draft.Places
-          Scale = scale }
+    let brief =
+        clean
+            { Premise = draft.Premise
+              MainQuest = draft.MainQuest
+              People = draft.People
+              Places = draft.Places
+              Scale = scale }
 
     match problems brief with
     | [] -> Ok brief

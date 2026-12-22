@@ -88,12 +88,12 @@ let private builder (asked: ConcurrentQueue<string>) no (offer: string) (pick: s
 
 let private kinds (asked: ConcurrentQueue<string>) = asked |> Seq.map (fun line -> line.Split(' ')[0]) |> Seq.toList
 
-let private readWith no offer pick followingUp : Task<BriefStep.Reading * string list> =
+let private readWith no offer pick gap : Task<BriefStep.Reading * string list> =
     task {
         let asked = ConcurrentQueue()
         let calls = builder asked no offer pick []
-        let! reading = BriefStep.read calls Brief.Topic.World "a coast" followingUp CancellationToken.None
-        return reading, kinds asked
+        let! reading = BriefStep.read calls Brief.Topic.World gap "a coast" CancellationToken.None
+        return Expect.wantOk reading "read", kinds asked
     }
 
 [<Tests>]
@@ -130,7 +130,7 @@ let tests =
 
           testTask "NO in both orders steers, and gets an offer; anything less goes on to the follow-up" {
               let! (reading: BriefStep.Reading), (asked: string list) =
-                  readWith [ Some 0.9; Some 0.85 ] " a ship\n of the void " "Power" false
+                  readWith [ Some 0.9; Some 0.85 ] " a ship\n of the void " "Power" None
 
               Expect.isTrue reading.Steered "steered"
               Expect.equal reading.Offer (Some "a ship of the void") "tidied"
@@ -138,20 +138,49 @@ let tests =
               Expect.equal asked [ "fits"; "offer" ] "two calls"
 
               for odds in [ [ Some 0.9; Some 0.7 ]; [ Some 0.9; None ]; [ Some 0.1; Some 0.1 ] ] do
-                  let! (reading: BriefStep.Reading), (asked: string list) = readWith odds "x" "Power" false
+                  let! (reading: BriefStep.Reading), (asked: string list) = readWith odds "x" "Power" None
                   Expect.isFalse reading.Steered "let through"
                   Expect.equal reading.FollowUp (Some Brief.Gap.Power) "its follow-up"
                   Expect.equal asked [ "fits"; "ask" ] "two calls"
           }
 
           testTask "no follow-up when none is picked, for another topic's gap, or after a follow-up" {
-              let! (none: BriefStep.Reading), (_: string list) = readWith [ Some 0.1; Some 0.1 ] "x" Schema.noGap false
+              let! (none: BriefStep.Reading), (_: string list) = readWith [ Some 0.1; Some 0.1 ] "x" Schema.noGap None
               Expect.isNone none.FollowUp "none picked"
-              let! (other: BriefStep.Reading), (_: string list) = readWith [ Some 0.1; Some 0.1 ] "x" "Stakes" false
+              let! (other: BriefStep.Reading), (_: string list) = readWith [ Some 0.1; Some 0.1 ] "x" "Stakes" None
               Expect.isNone other.FollowUp "not this topic's"
-              let! (after: BriefStep.Reading), (asked: string list) = readWith [ Some 0.1; Some 0.1 ] "x" "Power" true
+
+              let! (after: BriefStep.Reading), (asked: string list) =
+                  readWith [ Some 0.1; Some 0.1 ] "x" "Power" (Some Brief.Gap.Magic)
+
               Expect.isNone after.FollowUp "one a topic"
               Expect.equal asked [ "fits" ] "not even asked"
+          }
+
+          testTask "a follow-up's answer is judged, and offered its fantasy form, beside the follow-up's question" {
+              let asked = ConcurrentQueue()
+              let calls = builder asked [ Some 0.9; Some 0.9 ] "a war elephant" "" []
+
+              let! _ =
+                  BriefStep.read
+                      calls
+                      Brief.Topic.Quest
+                      (Some Brief.Gap.Opponent)
+                      "a guy\n- in a tank"
+                      CancellationToken.None
+
+              Expect.equal (kinds asked) [ "fits"; "offer" ] "both asked"
+
+              for request in asked do
+                  Expect.stringContains request (Brief.followUp Brief.Gap.Opponent) "the question asked"
+                  Expect.isFalse (request.Contains(Brief.question Brief.Topic.Quest)) "not the topic's own"
+                  Expect.stringContains request "answered: a guy - in a tank" "the answer stays on one line"
+          }
+
+          testTask "no odds in either order is a failure, not a pass" {
+              let calls = builder (ConcurrentQueue()) [ None; None ] "x" "Power" []
+              let! read = BriefStep.read calls Brief.Topic.World None "a coast" CancellationToken.None
+              Expect.equal read (Error BriefStep.unread) "not read"
           }
 
           testTask "the brief: written from the talk, once more with code's problems, then given up" {

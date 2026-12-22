@@ -195,15 +195,17 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                     | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
                     | _ -> world
 
+                let brief = request.Brief |> Option.map Brief.clean
+
                 let briefProblems =
-                    request.Brief
+                    brief
                     |> Option.map (fun brief ->
                         Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
                     |> Option.defaultValue []
 
                 let opening =
                     match Creation.opening written, briefProblems with
-                    | Ok spec, [] -> Ok { spec with Brief = request.Brief }
+                    | Ok spec, [] -> Ok { spec with Brief = brief }
                     | Ok _, problems -> Error problems
                     | Error reasons, problems -> Error(reasons @ problems)
 

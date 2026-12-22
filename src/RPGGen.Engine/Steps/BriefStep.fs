@@ -44,42 +44,64 @@ type Reading =
       Offer: string option
       FollowUp: Brief.Gap option }
 
-/// Read one answer. `followingUp`: the words answer a follow-up, so there is no other.
-let read (builder: Builder) (topic: Brief.Topic) (words: string) (followingUp: bool) (ct: CancellationToken) =
+/// No odds in either order: the model did not answer (yesNoOdds never throws), so nothing was read.
+let unread = "the storyteller did not answer"
+
+/// Read one answer. `gap`: the follow-up the words answer, so there is no other; None: the topic's own question.
+let read
+    (builder: Builder)
+    (topic: Brief.Topic)
+    (gap: Brief.Gap option)
+    (words: string)
+    (ct: CancellationToken)
+    : Task<Result<Reading, string>> =
+    let judged (odds: Map<string, float> option list) =
+        task {
+            let steered = Odds.allAtLeast threshold [ "YES"; "NO" ] "NO" odds
+
+            let! offer =
+                if steered then
+                    task {
+                        let! offered = builder.Offer (BriefPrompts.offerUser topic gap words) ct
+
+                        return
+                            offered
+                            |> Option.ofResult
+                            |> Option.map (_.Offer >> Notebook.tidy)
+                            |> Option.filter ((<>) "")
+                    }
+                else
+                    Task.FromResult None
+
+            let! followUp =
+                if steered || gap.IsSome then
+                    Task.FromResult None
+                else
+                    task {
+                        let gaps = Brief.gaps topic
+                        let! picked = builder.Ask gaps (BriefPrompts.askUser topic words) ct
+
+                        return
+                            picked
+                            |> Option.ofResult
+                            |> Option.bind (fun reply -> gaps |> List.tryFind (fun gap -> string gap = reply.Ask))
+                    }
+
+            return
+                { Odds = odds
+                  Steered = steered
+                  Offer = offer
+                  FollowUp = followUp }
+        }
+
     task {
-        let! odds = builder.Fits (BriefPrompts.fitQuestion topic words) ct
-        let steered = Odds.allAtLeast threshold [ "YES"; "NO" ] "NO" odds
+        let! odds = builder.Fits (BriefPrompts.fitQuestion topic gap words) ct
 
-        let! offer =
-            if steered then
-                task {
-                    let! offered = builder.Offer (BriefPrompts.offerUser topic words) ct
-
-                    return
-                        offered |> Option.ofResult |> Option.map (_.Offer >> Notebook.tidy) |> Option.filter ((<>) "")
-                }
-            else
-                Task.FromResult None
-
-        let! followUp =
-            if steered || followingUp then
-                Task.FromResult None
-            else
-                task {
-                    let gaps = Brief.gaps topic
-                    let! picked = builder.Ask gaps (BriefPrompts.askUser topic words) ct
-
-                    return
-                        picked
-                        |> Option.ofResult
-                        |> Option.bind (fun reply -> gaps |> List.tryFind (fun gap -> string gap = reply.Ask))
-                }
-
-        return
-            { Odds = odds
-              Steered = steered
-              Offer = offer
-              FollowUp = followUp }
+        if odds |> List.forall _.IsNone then
+            return Error unread
+        else
+            let! reading = judged odds
+            return Ok reading
     }
 
 /// The brief for a talk, checked by code and asked for once more with its problems.

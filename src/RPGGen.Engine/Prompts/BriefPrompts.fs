@@ -17,7 +17,11 @@ let questBuilder =
 let fitRule =
     "You help set up a D&D storybook game. The tale is fantasy, with swords, spells and D&D creatures. Strange, comic, dark, dreamlike and magical ideas all fit, and so do machines that run on magic or clockwork. Technology of our own time or the future, and real places of our own time, do not fit. A figure of speech is judged by what it means."
 
-let fitQuestion (topic: Brief.Topic) (words: string) (order: string list) =
+/// The question the words answer: the follow-up's, or the topic's own.
+let private asked (topic: Brief.Topic) (gap: Brief.Gap option) =
+    gap |> Option.map Brief.followUp |> Option.defaultValue (Brief.question topic)
+
+let fitQuestion (topic: Brief.Topic) (gap: Brief.Gap option) (words: string) (order: string list) =
     let options =
         Map
             [ "YES", "it fits a fantasy world as it is"
@@ -25,17 +29,17 @@ let fitQuestion (topic: Brief.Topic) (words: string) (order: string list) =
 
     String.concat
         "\n"
-        [ yield $"The storyteller asked: {Brief.question topic}"
-          yield $"The player answered: {words}"
+        [ yield $"The storyteller asked: {asked topic gap}"
+          yield $"The player answered: {Brief.oneLine words}"
           yield "Does the answer fit a fantasy world as it is?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
-let offerUser (topic: Brief.Topic) (words: string) =
+let offerUser (topic: Brief.Topic) (gap: Brief.Gap option) (words: string) =
     String.concat
         "\n"
-        [ $"You asked: {Brief.question topic}"
-          $"The player answered: {words}"
+        [ $"You asked: {asked topic gap}"
+          $"The player answered: {Brief.oneLine words}"
           ""
           "WRITE NOW: Offer, the nearest thing to this that a fantasy world can hold, in one or two sentences, as the player might have said it. Keep the shape, the mood and any names of what they asked for, and turn every piece of modern or future technology and every modern place into its fantasy counterpart. Never name what you replaced, and give no reasons." ]
 
@@ -45,7 +49,7 @@ let askUser (topic: Brief.Topic) (words: string) =
     String.concat
         "\n"
         [ yield $"You asked: {Brief.question topic}"
-          yield $"The player answered: {words}"
+          yield $"The player answered: {Brief.oneLine words}"
           yield ""
           yield "You may ask one more question about this answer:"
           yield! Brief.gaps topic |> List.map meaning
@@ -72,9 +76,9 @@ let briefUser (talk: Brief.Talk) =
         match talk.Answers |> List.tryFind (fun answer -> answer.Topic = topic) with
         | None -> [ $"{topicName topic}: left to you" ]
         | Some answer ->
-            $"{topicName topic}: {answer.Words}"
+            $"{topicName topic}: {Brief.oneLine answer.Words}"
             :: (answer.FollowUp
-                |> Option.map (fun (gap, words) -> $"  {Brief.followUp gap} {words}")
+                |> Option.map (fun (gap, words) -> $"  {Brief.followUp gap} {Brief.oneLine words}")
                 |> Option.toList)
 
     String.concat

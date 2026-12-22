@@ -40,7 +40,9 @@ let private body<'T> (what: string) (ctx: Microsoft.AspNetCore.Http.HttpContext)
 
 /// The answer's words, or why they are refused.
 let wordsOf (request: AnswerRequest) =
-    match (request.Words |> Option.defaultValue "").Trim() with
+    match Brief.oneLine (request.Words |> Option.defaultValue "") with
+    | _ when request.Gap |> Option.exists (fun gap -> not (List.contains gap (Brief.gaps request.Topic))) ->
+        Error "that follow-up belongs to another question"
     | "" -> Error "say something, or leave it to the storyteller"
     | words when words.Length > Brief.maxWords -> Error $"the answer is longer than {Brief.maxWords} characters"
     | words -> Ok words
@@ -74,16 +76,17 @@ let answer (backend: Backend.Backend) (pictures: Pictures.Engraver) : HttpHandle
             | Ok(request, words) ->
                 let work ct =
                     task {
-                        let! reading = BriefStep.read backend.Builder request.Topic words request.Gap.IsSome ct
+                        let! reading = BriefStep.read backend.Builder request.Topic request.Gap words ct
 
                         return
-                            Ok
+                            reading
+                            |> Result.map (fun reading ->
                                 { Offer = reading.Offer
                                   FollowUp =
                                     reading.FollowUp
                                     |> Option.map (fun gap ->
                                         { Gap = gap
-                                          Question = Brief.followUp gap }) }
+                                          Question = Brief.followUp gap }) })
                     }
 
                 return! asking pictures "an answer could not be read" work next ctx

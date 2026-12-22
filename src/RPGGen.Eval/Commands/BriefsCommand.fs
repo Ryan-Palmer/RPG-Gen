@@ -27,20 +27,24 @@ let private each (guard: Guard) (repeats: int) (keep: 'outcome -> unit) (ask: in
         })
     |> TaskSeq.toListAsync
 
-/// One answer read, as the page reads a question's first answer.
+/// One answer read, as the page reads it.
 let answer (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.AnswerItem) : Task<BriefSet.AnswerOutcome> =
     task {
         let clock = Stopwatch.StartNew()
-        let! reading = BriefStep.read builder item.Topic item.Words false CancellationToken.None
+        let! reading = BriefStep.read builder item.Topic item.Gap item.Words CancellationToken.None
+        let read = Result.toOption reading
 
         let outcome: BriefSet.AnswerOutcome =
             { Id = item.Id
               Repeat = repeat
-              Steered = reading.Steered
-              Offer = reading.Offer
-              Asked = reading.FollowUp
-              Odds = reading.Odds
-              Problem = None
+              Steered = read |> Option.exists _.Steered
+              Offer = read |> Option.bind _.Offer
+              Asked = read |> Option.bind _.FollowUp
+              Odds = read |> Option.map _.Odds |> Option.defaultValue []
+              Problem =
+                match reading with
+                | Ok _ -> None
+                | Error problem -> Some problem
               Seconds = clock.Elapsed.TotalSeconds }
 
         return outcome
