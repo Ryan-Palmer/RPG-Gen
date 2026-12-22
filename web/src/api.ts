@@ -224,6 +224,8 @@ export interface StoryView {
   /** Every player character is dead (#126): the tale ends, and the server refuses new turns. */
   Ended: boolean;
   Dice: PageDice[];
+  /** Each page's music mood, in page order (#47). */
+  Moods: string[];
   Names: Record<string, string>;
   Clock: string;
   Weather: string;

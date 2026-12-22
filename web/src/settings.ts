@@ -1,11 +1,12 @@
-// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, and suggested moves under the quill
-// (#43, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
+// Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, suggested moves under the quill
+// (#43, off by default) and music (#47, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
 // Loaded by its own script tag so main.ts stays untouched.
 
 export type TextSize = "small" | "normal" | "large" | "larger";
 export type Contrast = "normal" | "high";
 export type Motion = "system" | "reduce";
 export type Suggest = "off" | "on";
+export type Music = "off" | "soft" | "medium" | "full";
 
 export interface Settings {
   size: TextSize;
@@ -13,15 +14,18 @@ export interface Settings {
   motion: Motion;
   /** Offer three moves under the quill when the reader pauses (#43). Off unless the reader turns it on. */
   suggest: Suggest;
+  /** Music behind the page, and how loud (#47). */
+  music: Music;
 }
 
 const storageKey = "rpggen.settings";
-const defaults: Settings = { size: "normal", contrast: "normal", motion: "system", suggest: "off" };
+const defaults: Settings = { size: "normal", contrast: "normal", motion: "system", suggest: "off", music: "off" };
 
 /** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
 export const changedEvent = "rpggen:settings";
 
 const sizes: [TextSize, string][] = [["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]];
+const musics: [Music, string][] = [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]];
 
 function load(): Settings {
   try {
@@ -31,6 +35,7 @@ function load(): Settings {
       contrast: stored.contrast === "high" ? "high" : "normal",
       motion: stored.motion === "reduce" ? "reduce" : "system",
       suggest: stored.suggest === "on" ? "on" : "off",
+      music: musics.find(([music]) => music === stored.music)?.[0] ?? defaults.music,
     };
   } catch {
     return defaults;
@@ -43,6 +48,7 @@ function apply(settings: Settings): void {
   root.dataset.contrast = settings.contrast;
   root.dataset.motion = settings.motion;
   root.dataset.suggest = settings.suggest;
+  root.dataset.music = settings.music;
 }
 
 function save(settings: Settings): void {
@@ -94,6 +100,7 @@ if (button) {
     group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast),
     group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion),
     group("Suggestions", "suggest", [["off", "Off"], ["on", "Offer three moves when I pause"]], settings.suggest),
+    group("Music", "music", musics, settings.music),
   );
   panel.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
@@ -101,6 +108,7 @@ if (button) {
     else if (input.name === "contrast") settings = { ...settings, contrast: input.value as Contrast };
     else if (input.name === "motion") settings = { ...settings, motion: input.value as Motion };
     else if (input.name === "suggest") settings = { ...settings, suggest: input.value as Suggest };
+    else if (input.name === "music") settings = { ...settings, music: input.value as Music };
     save(settings);
   });
   button.after(panel);
