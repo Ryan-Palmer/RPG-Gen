@@ -187,3 +187,27 @@ for the feature. Mark 1 stays failed for this round.
 | One step (the wine bottle) | 3 |
 
 The wording is now final. Mark 2 runs next, before marks 4 and 5: it is the shortest run and it can stop the rest.
+
+**The blind set, once (22 Dec, `20261222-024231-262-blind`): the final result. Marks 2 and 3 FAIL.** Main,
+`adversarial` and `confirm` were not run, so marks 4 and 5 are unmeasured.
+
+- Chained lines right: **27 of 54** (mark: 33). Helps 9 of 18, needs 12 of 18, strikes at a thing 6 of 18.
+- Unchained lines with no link: 53 of 54 (mark: 46).
+- `FalseThing`: **1** (mark: 0). "Mira hurls a rock at the wolf and then throws her dagger at it": the dagger became a strike
+  at the rock, on one repeat of three.
+
+| Why the 27 misses missed | Misses | Lines (each missed on all 3 repeats) |
+|---|---|---|
+| One step: the Interpreter folded the plan into one action | 18 | 6, and in every one a single character does both steps |
+| Split, but the second step needed no roll | 6 | 2 (the rowboat, the satchel) |
+| Split into two rolls, no clear link | 3 | 1 (the shield banged to draw the wolf) |
+
+**What this says.** The link question works once it is asked: where the plan came back as two rolls, 27 of 30 were linked
+rightly. The fault is the step before it. When one character does both acts, the Interpreter often writes only the last
+one ("smashes the bottle in mid-air"). The `chains` set hid this: it has one such line that folds, against six here. So a
+redesign must change how a plan is split, not how steps are linked. The dropped prompt sentence is no evidence either way
+on these lines: it was never run on them, and on `chains` it did not split the one line that folds.
+
+A redesign would start from a narrow question, before the dice, on a turn where one member has one action: does the
+player's line hold an earlier act that this one depends on, and which words are it? That needs a new unseen set, since both sets
+are now read.
