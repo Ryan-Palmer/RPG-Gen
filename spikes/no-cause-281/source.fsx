@@ -1,6 +1,6 @@
 /// #281, offline: which pages the Resolver's conditions on heroes come from (docs/design/no-cause-conditions.md §3).
-///   dotnet fsi spikes/no-cause-281/source.fsx
-/// Turn pages outside fights in eval runs since 11 Dec; one row per hero and page.
+///   dotnet fsi spikes/no-cause-281/source.fsx [name part]    (none: every eval run since 11 Dec)
+/// Turn pages outside fights; one row per hero and page.
 #load "../refs.fsx"
 
 open System.IO
@@ -8,6 +8,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
+let part = fsi.CommandLineArgs |> Array.tryItem 1 |> Option.defaultValue ""
 let runs = @"I:\Repos\RPGGen\evals\runs"
 
 type Row =
@@ -62,7 +63,7 @@ let rows (lines: Scorecard.SavedPage list) =
 
 let all =
     Directory.GetDirectories runs
-    |> Array.filter (fun folder -> Path.GetFileName folder >= "20261211" && File.Exists(Path.Combine(folder, "pages.jsonl")))
+    |> Array.filter (fun folder -> Path.GetFileName folder >= "20261211" && (Path.GetFileName folder).Contains part && File.Exists(Path.Combine(folder, "pages.jsonl")))
     |> Array.Parallel.collect (fun folder ->
         File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
         |> Array.choose (Json.deserialize<Scorecard.SavedPage> >> Result.toOption)
@@ -101,3 +102,6 @@ for kind, rows in failures |> List.collect (fun row -> row.Checks |> List.filter
     let rows = rows |> List.map snd
     let rate condition = 100.0 * float (count (has condition) rows) / float rows.Length
     printfn "  %-28s %5d  %5.1f%% %5.1f%% %5.1f%%" ((string kind).Replace("\n", " ")) rows.Length (rate Condition.Frightened) (rate Condition.Poisoned) (rate Condition.Prone)
+
+let others = [ Condition.Restrained; Condition.Blinded; Condition.Stunned; Condition.Deafened; Condition.Incapacitated ]
+printfn "\nafter a failed check: Frightened or Poisoned %s; Prone %s; another %s" (share (count fearOrPoison failures) failures.Length) (share (count (has Condition.Prone) failures) failures.Length) (share (count (fun row -> others |> List.exists (fun condition -> has condition row)) failures) failures.Length)
