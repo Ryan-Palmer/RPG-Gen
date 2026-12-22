@@ -1,0 +1,43 @@
+{
+  "about": "Blind confirmation half of the chained-lines set (#262), written by an agent that saw neither the link question's wording nor the design. Same fixtures and item shape as interpreter.json. Frozen: change only in its own commit. Labels: chain:helps is two rolls where success on the first makes the second easier, but the second (not an attack on a creature) could still be tried after a failure. chain:needs is two rolls where the second (not an attack on a creature, and able to fail) can only be tried if the first succeeds. chain:aims is two rolls where the first throws, rolls, drops or swings a thing and the second is a shot or blow at that thing, not at a creature. no-chain is any line where no roll is linked to another in one of those three ways.",
+  "items": [
+    { "fixture": "compass-beach", "input": "Bram bangs his shield and bellows to draw the wolf's eye, while Mira creeps through the rocks toward the old ferry landing.", "label": "chain:helps" },
+    { "fixture": "compass-beach", "input": "Mira searches the iron chest's lock for a hidden needle trap before setting her thieves' tools to work on it.", "label": "chain:helps" },
+    { "fixture": "compass-beach", "input": "Mira climbs up to the ledge and, once she is up there, edges along it to squeeze through the narrow crack beside the cave.", "label": "chain:needs" },
+    { "fixture": "compass-beach", "input": "Bram wades out to drag the drifting rowboat ashore so that Mira can patch the split in its hull.", "label": "chain:needs" },
+    { "fixture": "compass-beach", "input": "Mira tosses a lump of driftwood high into the air and flings her dagger to pin it before it drops.", "label": "chain:aims" },
+    { "fixture": "compass-beach", "input": "Bram heaves an old cork float out into the surf so Mira can try to skewer it with a thrown dagger.", "label": "chain:aims" },
+    { "fixture": "compass-beach", "input": "Mira picks at the iron chest's lock while Bram tries to calm the wolf with a low, soothing voice.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "We search the shingle for fresh tracks leading away from the old ferry landing.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Mira balances along the slippery rocks to the tide pool, and later tries to remember what she has heard about the ferryman.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Bram plants his boots in the shingle and hauls with all his weight at the handle of the iron chest.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Mira hurls a rock at the wolf and then throws her dagger at it while it is still snarling.", "label": "no-chain" },
+    { "fixture": "compass-beach", "input": "Bram thanks Old Tam for the warning and then scrambles up the bank to peer into the pine woods.", "label": "no-chain" },
+
+    { "fixture": "bell-steps", "input": "Fenn spins the guard a tall tale about a fire at the fish market so that Ysolde has a better chance of slipping past him.", "label": "chain:helps" },
+    { "fixture": "bell-steps", "input": "Ysolde studies the harbourmaster's face for what worries him, then presses him to let them see the customs ledger.", "label": "chain:helps" },
+    { "fixture": "bell-steps", "input": "Fenn jimmies the chapel shutter open with his dagger, climbs inside, and hunts through the dark vestry for the bell records.", "label": "chain:needs" },
+    { "fixture": "bell-steps", "input": "Ysolde dives into the canal to bring up the sunken satchel so that Fenn can piece together the sodden pages inside.", "label": "chain:needs" },
+    { "fixture": "bell-steps", "input": "Fenn lobs an empty bottle up over the canal and whips his dagger after it to smash it in midair.", "label": "chain:aims" },
+    { "fixture": "bell-steps", "input": "Ysolde swings the hanging mooring block out on its rope and cracks it with her mace as it comes back toward her.", "label": "chain:aims" },
+    { "fixture": "bell-steps", "input": "Ysolde questions Corvo about the night the bell vanished, and Fenn tries to lift the customs seal from the guard's table.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "We creep along the alley toward the fish market without letting anyone see us.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Fenn leaps across to a moored gondola, and then he tries to recall the old song about the drowned saints.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Ysolde braces her feet on the wet marble and heaves at the chapel door with her shoulder.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Fenn bids the harbourmaster good morning and then tries to persuade him that the Academy sent them.", "label": "no-chain" },
+    { "fixture": "bell-steps", "input": "Ysolde examines the markings on the sealed reliquary while Fenn watches the customs house windows for anyone spying on them.", "label": "no-chain" },
+
+    { "fixture": "greyhollow-gate", "input": "Hilde clashes her warhammer on her shield to hold the goblin's attention as Pip sneaks round through the rubble to the stair.", "label": "chain:helps" },
+    { "fixture": "greyhollow-gate", "input": "Pip brushes the grit from the carvings and reads the old mason marks, then tries to work out how to open the rune door.", "label": "chain:helps" },
+    { "fixture": "greyhollow-gate", "input": "Hilde levers the fallen slab off the gap with a rusted spear shaft so Pip can wriggle through into the chamber behind.", "label": "chain:needs" },
+    { "fixture": "greyhollow-gate", "input": "Pip rummages through the bones for the gatekeeper's iron box and, if he turns it up, tries to force the rusted catch.", "label": "chain:needs" },
+    { "fixture": "greyhollow-gate", "input": "Hilde hurls a rusted helmet high across the gateway and Pip tries to put an arrow through it in flight.", "label": "chain:aims" },
+    { "fixture": "greyhollow-gate", "input": "Hilde rolls a round stone off the top step and smashes it with her warhammer before it tumbles into the dark.", "label": "chain:aims" },
+    { "fixture": "greyhollow-gate", "input": "Hilde tries to shoulder the leaning gate block upright while Pip searches the rubble for signs of who passed this way.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "We crouch behind the rubble and keep a careful watch on the stair for anything coming up.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip scrambles up the fallen pillar for a better view, and afterwards tries to remember what the map sellers said about Greyhollow.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip draws his longbow to the cheek, holds his breath and looses at the goblin lookout.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip flings a pebble that bounces off the goblin's helmet and then shoots the goblin while it is cursing.", "label": "no-chain" },
+    { "fixture": "greyhollow-gate", "input": "Pip unrolls his map by the gate and then listens hard for anything moving down the stair.", "label": "no-chain" }
+  ]
+}

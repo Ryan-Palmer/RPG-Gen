@@ -31,7 +31,7 @@ let private act question owner what needs : ArcDraft.Act =
           Lead = $"lead-to {what}"
           Needs = needs } }
 
-let private spine: ArcDraft.Spine =
+let spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
       Ending = "ending-question-words?"
       Cast =
@@ -72,12 +72,12 @@ let private routes (beats: string list) : ArcDraft.Routes =
                   { Text = $"route-ledger-{beat}"
                     Via = "Salt Ledger" } ] }) }
 
-type private Fake =
+type Fake =
     { Asked: ConcurrentQueue<string * string>
       Writer: ArcStep.ArcWriter }
 
 /// A fake arc writer: spines from `spines` in turn (the last repeats), the detail and routes above.
-let private fakeWriter (spines: ArcDraft.Spine list) =
+let fakeWriter (spines: ArcDraft.Spine list) =
     let asked = ConcurrentQueue<string * string>()
     let count = ref 0
 
@@ -392,6 +392,126 @@ let tests =
               let result = step calls (opening @ [ opened; page ])
               Expect.contains (agents fake) "beatcheck" "asked"
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
+          }
+
+          test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
+              let arc = Evolve.fold world (drafted ())
+              let blank = openingPage ()
+
+              let at number events =
+                  { blank with
+                      Number = number
+                      Events = events }
+
+              let idle =
+                  { blank with
+                      Events = blank.Events @ [ PlaceJudged(world.PartyLocation, false) ] }
+                  :: [ for number in 1 .. 2 * StoryArc.driftAfter -> at number [] ]
+
+              let pushes pages =
+                  ArcStep.after pages arc.Notebook
+                  |> fst
+                  |> List.exists (fun event ->
+                      match event with
+                      | BeatPushed _ -> true
+                      | _ -> false)
+
+              Expect.isTrue (pushes idle) "sixteen idle pages push"
+
+              let sideBeat: SideBeat =
+                  { What = "w"
+                    Lead = "l"
+                    Needs = []
+                    Reached = None }
+
+              let side: SideQuest =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = QuestId "q"
+                    Shape = Fetch
+                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
+                    HandIn = None
+                    Cast = []
+                    Obstacle = sideBeat
+                    Setback = sideBeat
+                    Climax = sideBeat
+                    Reward = sideBeat
+                    Drafted = 17
+                    Stage = SideRunning }
+
+              let during = idle @ [ at 17 [ SideQuestDrafted side ]; at 18 [] ]
+              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter + 1) "page 18 adds nothing"
+              Expect.isFalse (pushes during) "not while it is in play"
+
+              // Page 16's push was held back: the count is past sixteen when the side quest is over.
+              let over =
+                  during
+                  @ [ { at 19 [] with
+                          Arced = Some [ SideQuestEnded(side.Key, LeftBehind, 19) ] }
+                      at 20 [] ]
+
+              Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
+              Expect.isTrue (pushes over) "the push still comes"
+
+              let pushed =
+                  match ArcStep.after over arc.Notebook with
+                  | events, notebook ->
+                      List.updateAt
+                          (over.Length - 1)
+                          { List.last over with
+                              Arced = Some events
+                              Plotted = Some notebook }
+                          over
+
+              Expect.isFalse (pushes (pushed @ [ at 21 [] ])) "once"
+          }
+
+          test "the side-quest events survive the log (#227)" {
+              let sideBeat reached : SideBeat =
+                  { What = "w"
+                    Lead = "l"
+                    Needs = [ CastKey "s1k1" ]
+                    Reached = reached }
+
+              let key = SideKey "s1"
+
+              let side handIn stage : SideQuest =
+                  { Key = key
+                    Hook = HookKey "h1"
+                    Quest = QuestId "q"
+                    Shape = Hunt
+                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
+                    HandIn = handIn
+                    Cast = []
+                    Obstacle = sideBeat (Some 3)
+                    Setback = sideBeat None
+                    Climax = sideBeat None
+                    Reward = sideBeat None
+                    Drafted = 2
+                    Stage = stage }
+
+              let hook holder : Hook =
+                  { Key = HookKey "h1"
+                    Title = "t"
+                    Goal = "g"
+                    Holder = holder
+                    Taken = Some(QuestId "q", 2) }
+
+              let place, person = LocationId "inn", CharacterId "tam"
+
+              let events =
+                  [ HooksSeeded(place, 1, [])
+                    HooksSeeded(place, 1, [ hook (ContactPlace place); hook (ContactPerson person) ])
+                    HookTaken(HookKey "h1", QuestId "q", 2)
+                    SideQuestDrafted(side None SideRunning)
+                    SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
+                    SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
+                    SideCastBound(key, CastKey "s1k1", Character person, 3)
+                    SideBeatReached(key, SideClimax, 4)
+                    SideQuestReturning(key, 4)
+                    SideQuestEnded(key, Rewarded, 5) ]
+
+              Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "read back"
           }
 
           test "the turning point ends the act; the next act is detailed in the same step" {

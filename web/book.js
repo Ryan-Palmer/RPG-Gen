@@ -2,7 +2,8 @@
 //
 // Turning forward, the new right page is laid down under the old one, and a leaf carrying the old right page on
 // its front and the new left page on its back swings over the spine. Turning back is the mirror image. The book's
-// data-state is "turning" while a leaf is in the air and "still" otherwise (tests wait on it).
+// data-state is "opening" until the page is ready, then "turning" while a leaf is in the air and "still" otherwise
+// (tests wait on it).
 import { el, reducedMotion } from "./dom.js";
 const turnMilliseconds = 900;
 export class Book {
@@ -20,6 +21,9 @@ export class Book {
         this.spread = spread;
         this.left = left;
         this.right = right;
+    }
+    /** The page is ready: its script has run and the story it opens on is laid down (or it has none). */
+    ready() {
         this.root.dataset.state = "still";
     }
     get isTurning() {

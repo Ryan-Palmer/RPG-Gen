@@ -444,6 +444,144 @@ let spoilers =
                       })
           }
 
+          testTask "the story arc reaches the screen only on its own route" {
+              do!
+                  withStory "arc" (fun stories ->
+                      task {
+                          use _listening = DmScreen.listen stories ignore
+                          let services = services stories
+                          let mark = "Fake arc:"
+
+                          let readArc () =
+                              task {
+                                  let context = request "GET" "" ""
+                                  let! _ = Program.screenArc services "arc" finish context
+                                  return responseText context
+                              }
+
+                          let! none = readArc ()
+                          Expect.equal none "{}" "a story with no arc"
+
+                          let turn = request "POST" "?screen=1" """{"Input":"We ask about the prophecy."}"""
+                          let! _ = Program.takeTurn services "arc" finish turn
+                          let streamed = responseText turn
+                          Expect.stringContains streamed "\"PageShown\"" "the page was shown"
+                          Expect.stringContains streamed "arc changes" "its arc events in the neutral words"
+                          Expect.isFalse (streamed.Contains mark) "nothing of the arc on the turn's stream"
+
+                          for query in [ ""; "?notebook=1" ] do
+                              let context = request "GET" query ""
+                              let! _ = Program.screen services "arc" finish context
+                              Expect.isFalse ((responseText context).Contains mark) $"nor on the screen{query}"
+
+                          let view = request "GET" "" ""
+                          let! _ = Program.getStory services "arc" finish view
+                          Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
+
+                          let! asked = readArc ()
+                          Expect.stringContains asked mark "the mark as the raw reply writes it"
+
+                          let arc =
+                              Expect.wantSome
+                                  (Expect.wantOk (Json.deserialize<{| Arc: DmScreen.ArcScreen option |}> asked) "reads")
+                                      .Arc
+                                  "an arc"
+
+                          Expect.stringContains arc.Ending mark "the ending question"
+                          Expect.equal arc.Act (Some 1) "where the story is"
+                          Expect.isTrue arc.Safe "the party's place was judged safe"
+                          Expect.equal (arc.Acts |> List.map _.State) [ "in play"; "to come" ] "acts"
+                          Expect.equal (arc.Acts |> List.map _.Sketch) [ false; true ] "the second is a sketch"
+
+                          Expect.equal
+                              (arc.Acts.Head.Beats |> List.map (fun beat -> beat.State, beat.Aim))
+                              [ "reached", false; "open", true; "not reached", false; "not reached", false ]
+                              "beats, and the one it leans toward"
+
+                          Expect.equal
+                              (arc.Cast |> List.map (fun cast -> cast.Kind, cast.Wants.IsSome, cast.Bound.IsSome))
+                              [ "person", true, false; "place", false, true ]
+                              "the cast"
+
+                          Expect.all
+                              arc.Cast
+                              (fun cast -> cast.Name.StartsWith(mark, StringComparison.Ordinal))
+                              "names marked"
+
+                          Expect.equal arc.Acts.Head.Front.Owner (Some $"{mark} Old Keeper") "the owner by name"
+                      })
+          }
+
+          testTask "an arc recorded by the plot step (Arced) stays behind its route" {
+              do!
+                  withStory "arc-recorded" (fun stories ->
+                      task {
+                          let mark = "Fake arc:"
+                          let last = Fixture.story.Pages.Length - 1
+                          let here = (Evolve.ofPages Fixture.story.Pages).PartyLocation
+                          let drafted = FakeEngine.arc last here
+
+                          // As Plots.recorder writes it: the arc's events and the notebook on one notebook.jsonl line.
+                          Expect.isOk
+                              (Store.appendPlot
+                                  stories
+                                  "arc-recorded"
+                                  last
+                                  Evolve.empty.Notebook
+                                  [ ArcDrafted drafted; BeatGone(BeatKey "a3", last) ])
+                              "the plot step's line"
+
+                          let stored = Expect.wantOk (Store.load stories "arc-recorded") "loads"
+                          Expect.isSome (List.last stored.Pages).Arced "merged onto the page as Arced"
+                          Expect.isSome (List.last stored.Pages).Plotted "and its notebook"
+
+                          let services = services stories
+
+                          for query in [ ""; "?notebook=1" ] do
+                              let context = request "GET" query ""
+                              let! _ = Program.screen services "arc-recorded" finish context
+                              Expect.isFalse ((responseText context).Contains mark) $"not on the screen{query}"
+
+                          let view = request "GET" "" ""
+                          let! _ = Program.getStory services "arc-recorded" finish view
+                          Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
+
+                          let asked = request "GET" "" ""
+                          let! _ = Program.screenArc services "arc-recorded" finish asked
+                          Expect.stringContains (responseText asked) $"{mark} will the light burn again?" "the arc"
+                          Expect.stringContains (responseText asked) "\"State\":\"lost\"" "with the later step"
+                      })
+          }
+
+          test "a lost beat, a front's clock and a closed book show on the arc" {
+              let drafted = FakeEngine.arc 3 (LocationId "cliff-foot")
+              let front = drafted.Acts.Head.Front
+
+              let clock =
+                  { Name = front.Name
+                    Owner = None
+                    Steps = front.Steps
+                    Filled = 1
+                    Every = 4
+                    Waited = 0
+                    Stopped = false }
+
+              let world =
+                  Evolve.fold
+                      Evolve.empty
+                      [ ArcDrafted drafted
+                        BeatGone(BeatKey "a3", 4)
+                        BookClosed 5
+                        NotebookUpdated
+                            { Evolve.empty.Notebook with
+                                Clocks = [ clock ] } ]
+
+              let arc = Expect.wantSome (DmScreen.arc world) "an arc"
+              Expect.equal arc.Closed (Some 5) "closed"
+              Expect.equal arc.Acts.Head.Front.Filled (Some 1) "the front's step"
+              Expect.equal (arc.Acts.Head.Beats[2].State, arc.Acts.Head.Beats[2].Page) ("lost", Some 4) "lost"
+          }
+
           test "a run that wrote no page is shown after the pages, until a later run writes it" {
               let next = Fixture.story.Pages.Length
               let failed = [ line next "failed" "interpret" 1; line next "failed" "resolve" 2 ]
@@ -472,7 +610,8 @@ let replayed =
                     Created = DateTimeOffset.UnixEpoch
                     Parent = None
                     Style = None
-                    Difficulty = None }
+                    Difficulty = None
+                    Follows = None }
 
               try
                   do!

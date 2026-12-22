@@ -892,6 +892,11 @@ let private decidePromiseReward
         let! promiser = findCharacter world who
         let made = world.Promises |> List.filter (fun promise -> promise.From = who)
 
+        // The next number not taken: a sequel's world holds only the promises still open (#223).
+        let id =
+            Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
+            |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+
         do!
             require
                 [ promiser.Location = world.PartyLocation && Sheet.canAct promiser,
@@ -909,7 +914,7 @@ let private decidePromiseReward
 
         return
             [ PromiseMade
-                  { Id = PromiseId $"{Id.character who}-{made.Length + 1}"
+                  { Id = id
                     From = who
                     Cp = max cp 0
                     Item = item
@@ -1159,7 +1164,9 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
     accepted
 
 /// Reject the duplicates of a payment found in `passed` (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops.
+/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
+/// is never lifted, even if a later pass rejects the PayPromise that made the op a duplicate; the repair is then asked
+/// for the whole answer again.
 [<TailCall>]
 let rec private withoutDuplicates
     (ctx: Context)

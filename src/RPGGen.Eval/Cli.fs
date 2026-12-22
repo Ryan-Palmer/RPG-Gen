@@ -49,6 +49,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         // An unknown --set is an error, never a silent run of the main set.
         | set ->
             Labelled.setName set
+            |> Result.bind (fun set ->
+                match Labelled.playItems (PlayItems.folder Context.repoRoot) set with
+                | Some [] -> Error $"the set '{set}' has no labelled items yet (evals/labelled/play)"
+                | _ -> Ok set)
             |> Result.map (fun set ->
                 fun () -> Context.wait (LabelledCommand.run set repeats (label |> Option.defaultValue "labelled")))
     | [ "resolver-labelled" ], [] ->
@@ -56,6 +60,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "resolver"
 
         ResolverSet.setName (text "--set")
+        |> Result.bind (fun set ->
+            match ResolverSet.playItems (PlayItems.folder Context.repoRoot) set with
+            | Some [] -> Error $"the set '{set}' has no labelled items yet (evals/labelled/play)"
+            | _ -> Ok set)
         |> Result.map (fun set -> fun () -> Context.wait (ResolverCommand.run set repeats label))
     | [ "ask-labelled" ], [] ->
         let repeats = count "--repeats" 3
@@ -91,6 +99,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    | [ "setpieces" ], [] ->
+        // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
+        let label = text "--label" |> Option.defaultValue "setpieces"
+
+        match text "--set" |> Option.defaultValue "dev", has "--check" with
+        | "dev" | "blind" as set, true when (Args.number "--repeats" parsed).IsNone && (text "--label").IsNone ->
+            Ok(fun () -> SetPiecesCommand.check set)
+        | ("dev" | "blind"), true -> Error "--check asks nothing: no --repeats or --label"
+        | "dev" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -105,7 +124,8 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind" -> Ok "guards-blind.json"
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
-            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2 or blind3)"
+            | Some "split" -> Ok "guards-split.json"
+            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3 or split)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -168,6 +188,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> RescoreCommand.fightOrders (RunsRoot.resolve Context.repoRoot run) out)
     | [ "labelled-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.labelled (RunsRoot.resolve Context.repoRoot run))
     | [ "resolver-rescore" ], [ run ] -> Ok(fun () -> RescoreCommand.resolver (RunsRoot.resolve Context.repoRoot run))
+    | [ "harvest" ], [ source ] ->
+        // Pages of saved play worth labelling (#229; docs/evals.md "Items from play"); no model. Candidates go to the
+        // runs folder (ignored by git, in the main checkout) unless `--out` says otherwise.
+        let folder = RunsRoot.resolve Context.repoRoot source
+        let threshold = Args.fraction "--uncertain" parsed |> Option.defaultValue Harvest.defaultUncertain
+
+        let out =
+            text "--out" |> Option.defaultValue (Path.Combine(RunsRoot.folder Context.repoRoot, "harvest"))
+
+        let wanted = text "--write"
+        Ok(fun () -> Harvest.run folder threshold wanted out (PlayItems.folder Context.repoRoot))
     | [ "latency" ], [ runs ] ->
         // p50/p95 per stage over saved runs' turn pages against evals/latency-budgets.json (#34; no model).
         let budgets =
@@ -203,6 +234,23 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (VoiceEval.run Context.repoRoot storyFolder voice out))
     | [ "dump" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.dump folder)
     | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
+    // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
+    | [ "music"; "draw" ], [] ->
+        // The main checkout's library, also from a worktree: the app plays it, and it outlives the session.
+        let folder = text "--out" |> Option.defaultValue (Music.libraryFolder Context.repoRoot)
+
+        let takes, seconds = count "--takes" 3, count "--seconds" 60
+
+        MusicCommand.moodsOf (text "--moods")
+        |> Result.map (fun moods ->
+            fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "graph" ], [] ->
+        let file =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(Context.repoRoot, "comfy", "workflows", "ace-step-v1-music.json"))
+
+        Ok(fun () -> MusicCommand.graph file)
+    | [ "music"; "moods" ], [ run ] -> Ok(fun () -> MusicCommand.moods (RunsRoot.resolve Context.repoRoot run))
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | [ "illustrate" ], [ folder ] ->
         let pages = text "--pages"

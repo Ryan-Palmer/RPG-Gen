@@ -254,6 +254,56 @@ let tests =
                   "treasure made from nothing beside a payment, for anyone"
           }
 
+          test "a keepsake worth nothing beside a payment is no second reward (#257: 253-b3-head, d-gift-letter r3)" {
+              let letter =
+                  CreateItem
+                      { Name = "Reeve's Seal of Commendation"
+                        Description = "A formal parchment bearing the Reeve's official wax seal."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 0
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let applied = apply "ex-hall" [ letter; PayPromise(reeve, mira, 5000, []) ]
+              Expect.isEmpty applied.Rejected "the letter and the payment"
+          }
+
+          test "a payout by someone outside the party covers nothing (#257)" {
+              let again = ChangeGold(ysolde, 100)
+              let ilse = CharacterId "chandler-ilse"
+
+              // Ilse starts with no coin: she is given some first, so her payout is accepted and reaches the rule.
+              let applied =
+                  apply
+                      "ex-market"
+                      [ PayPromise(marta, ysolde, 2000, []); ChangeGold(ilse, 100); ChangeGold(ilse, -100); again ]
+
+              Expect.equal (rejectedOps applied) [ again ] "only a member's payout is a payer"
+          }
+
+          test "the proof handed to the promiser is no sale: it covers no second reward (#257, g-wolf-dead r2)" {
+              let pelt = TransferItem(ItemId "wolf-pelt", Destination "reeve-aldous")
+              let miraUp = ChangeGold(mira, 5000)
+              let bramUp = ChangeGold(bram, 5000)
+              let applied = apply "ex-hall" [ PayPromise(reeve, bram, 5000, []); pelt; miraUp; bramUp ]
+              Expect.equal (rejectedOps applied) [ miraUp; bramUp ] "the reward again, for either member"
+              Expect.contains applied.Events (PromiseKept reeve) "the payment stands"
+          }
+
+          test "known false refusal (#257): the pelt sold to the reeve beside the reward he owes loses the sale's coin" {
+              let pelt = TransferItem(ItemId "wolf-pelt", Destination "reeve-aldous")
+              let price = ChangeGold(bram, 200)
+              let applied = apply "ex-hall" [ PayPromise(reeve, bram, 5000, []); pelt; price ]
+              Expect.equal (rejectedOps applied) [ price ] "honest, but the reeve is the promiser"
+
+              // The repair cannot put the price in the payment, as the reason tells it to: that is more than he owes.
+              let folded = PayPromise(reeve, bram, 5200, [])
+              Expect.equal (rejectedOps (apply "ex-hall" [ folded; pelt ])) [ folded ] "52 gp against 50 owed"
+
+              Expect.isEmpty (apply "ex-hall" [ pelt; price ]).Rejected "on a page without the payment the sale stands"
+          }
+
           test "a payout that fails once its own coin is rejected covers nothing (251c, d-collect-reeve-split r2)" {
               let bramUp = ChangeGold(bram, 5000)
               let miraUp = ChangeGold(mira, 2500)
@@ -290,6 +340,19 @@ let tests =
               let applied = apply "ex-market" [ ring; PayPromise(marta, ysolde, 1000, [ ItemId "silver-ring" ]) ]
               Expect.isEmpty applied.Rejected "made, then paid"
               Expect.contains applied.Events (PromiseKept marta) "10 gp and the ring settle the 20 gp"
+          }
+
+          test "a payout spent on a member's share does not also buy the purse (#264, 253-b3-head reeve-split r2)" {
+              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
+              let share = [ ChangeGold(bram, -2500); ChangeGold(mira, 2500) ]
+              let pay = PayPromise(reeve, bram, 5000, [])
+
+              let applied = apply "ex-hall" (pay :: purse :: share)
+              Expect.equal (rejectedOps applied) [ purse ] "the reward again"
+              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
+
+              let bought = apply "ex-hall" (pay :: purse :: ChangeGold(bram, -1000) :: share)
+              Expect.isEmpty bought.Rejected "a further payout still buys from the promiser"
           }
 
           test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {

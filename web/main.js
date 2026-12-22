@@ -9,6 +9,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
 import { Voice } from "./voice.js";
+import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
@@ -19,6 +20,8 @@ const tearOutButton = byId("undo");
 // The tale's end (#126): in place of the quill once every player character is dead.
 const taleEnd = byId("tale-end");
 const quillRow = byId("quill-row");
+const endNote = byId("tale-end-note");
+const endNext = byId("end-next");
 const endFork = byId("end-fork");
 const endUndo = byId("end-undo");
 const statusLine = byId("status");
@@ -29,6 +32,8 @@ const panel = byId("panel");
 const panelBody = byId("panel-body");
 // The narration read aloud (#14): live as it is spoken, and again from its saved audio.
 const voice = new Voice(byId("voice"), byId("voice-mute"), byId("voice-replay"));
+// Music for the mood of the page on view (#47), if the reader turned it on.
+const music = new Music(byId("voice"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
@@ -71,7 +76,7 @@ function context(page) {
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
         chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
-        // The tale's last page, once the whole party is dead (#126); not a page being written.
+        // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
     };
 }
@@ -93,7 +98,8 @@ function updateControls() {
     next.disabled = state.writing || state.index >= latest();
     previous.setAttribute("aria-disabled", String(turning));
     next.setAttribute("aria-disabled", String(turning));
-    // The whole party is dead (#126): on the last page the quill gives way to tear-out and fork; the server refuses turns.
+    // The whole party is dead (#126) or the book has closed: on the last page the quill gives way to the next book (#223,
+    // when someone is alive to go on), tear-out and fork; the server refuses turns.
     const ended = state.view?.Ended === true && onLatest && !state.writing;
     // Disabled as well as hidden once the tale has ended, so nothing is asked of it (suggested moves, #153).
     input.disabled = state.writing || !onLatest || !state.view || ended;
@@ -104,6 +110,11 @@ function updateControls() {
     const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
     tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
     taleEnd.hidden = !ended;
+    const mayFollow = state.view?.Header.MayFollow === true;
+    endNext.hidden = !mayFollow;
+    endNote.textContent = mayFollow
+        ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way."
+        : "Every one of the party is dead, and the tale is closed. Go back to tell it another way.";
     quillRow.hidden = ended;
     endUndo.hidden = tearOutButton.hidden;
     byId("book").dataset.page = String(state.index);
@@ -133,6 +144,7 @@ function updateControls() {
 function voiceFollows(play = false) {
     const id = state.view?.Header.Id;
     const page = state.pages[state.index];
+    music.show(state.view?.Moods[state.index]);
     if (id && page)
         voice.show(id, page.Number, page.Audio, play);
 }
@@ -387,6 +399,13 @@ async function refreshJournal(storyId) {
     state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People };
     renderPanel();
 }
+/** The book may have closed in the step after its last page: the page then offers the next one (#223). */
+async function refreshEnding(storyId) {
+    const view = await api.getStory(storyId).catch(() => undefined);
+    if (!view?.Ended || state.writing || state.view?.Header.Id !== storyId || state.view.Ended)
+        return;
+    await refresh(storyId).catch((error) => say(error.message, true));
+}
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
 function pictureDone(storyId, number) {
     if (state.engraving?.storyId !== storyId || state.engraving.number !== number)
@@ -422,7 +441,7 @@ function screenState() {
         state.screen = { storyId: id, spoilers: false, open: new Map() };
     return state.screen;
 }
-/** Read the DM screen from the log (and the notebook, if the reader asked for it), then redraw it if it is open. */
+/** Read the DM screen from the log (and the spoilers, if the reader asked for them), then redraw it if it is open. */
 async function loadScreen() {
     const screen = screenState();
     if (!screen)
@@ -430,9 +449,10 @@ async function loadScreen() {
     const { storyId, spoilers } = screen;
     screen.readAt = state.view?.Pages.length;
     try {
-        const [read, notebooks] = await Promise.all([
+        const [read, notebooks, arc] = await Promise.all([
             api.getScreen(storyId, spoilers),
             spoilers ? api.getNotebooks(storyId) : Promise.resolve(undefined),
+            spoilers ? api.getArc(storyId) : Promise.resolve(undefined),
         ]);
         if (state.screen !== screen || screen.spoilers !== spoilers)
             return;
@@ -440,6 +460,7 @@ async function loadScreen() {
         screen.pages = pages;
         screen.unwritten = read.Unwritten;
         screen.notebooks = notebooks;
+        screen.arc = arc;
         screen.error = undefined;
         // The live page is in the log now.
         if (screen.live && pages.some((page) => page.Number === screen.live?.number))
@@ -532,6 +553,7 @@ async function play(typed) {
         if (shown) {
             await shown;
             pictureDone(storyId, page.Number);
+            await refreshEnding(storyId);
         }
         else {
             // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
@@ -549,7 +571,11 @@ async function play(typed) {
     }
 }
 /** Begin a story from a tale or a written world. True once it has begun. */
-async function beginStory(beginning) {
+const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen));
+/** Begin the book after a closed one, with its world and party (#223). */
+const beginSequel = (id) => begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, onEvent, onOpen));
+/** Begin a story: `ask` streams its opening. True once it has begun. */
+async function begin(title, ask) {
     if (state.writing)
         return false;
     asked++; // a story asked for before this one began is not opened over it
@@ -560,7 +586,6 @@ async function beginStory(beginning) {
     state.view = undefined;
     voice.show(undefined, 0, undefined);
     state.live?.dispose();
-    const title = "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale";
     const live = new LivePage(page, { storyId: "", title });
     state.live = live;
     state.pages = [page];
@@ -577,7 +602,7 @@ async function beginStory(beginning) {
     // Set once the opening page is stored and shown; the engraver's events after it wait for it.
     let shown;
     try {
-        const response = await api.newStory(beginning, (event) => {
+        const response = await ask((event) => {
             const id = storyId;
             if (shown && id)
                 shown = shown.then(() => onPicture(id, 0, event));
@@ -603,6 +628,9 @@ async function beginStory(beginning) {
         if (shown && storyId) {
             await shown;
             pictureDone(storyId, 0);
+            // The stream ends after the opening's plot step: a DM screen opened meanwhile was read too soon.
+            if (state.panel === "screen")
+                void loadScreen();
             return true;
         }
         const id = response.headers.get("X-Story-Id");
@@ -685,6 +713,10 @@ tearOutButton.addEventListener("click", async () => {
     }
 });
 // The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
+endNext.addEventListener("click", () => {
+    if (state.view)
+        void beginSequel(state.view.Header.Id);
+});
 endUndo.addEventListener("click", () => tearOutButton.click());
 endFork.addEventListener("click", () => void forkHere(Math.max(0, latest() - 1)));
 // New story opens the library at its tales.
@@ -767,6 +799,11 @@ function renderPanel() {
             void openStory(id, undefined, true).catch((error) => say(error.message, true));
         },
         newStory: (tale) => void beginStory({ Tale: tale }),
+        sequel: (id) => {
+            if (state.writing)
+                return say("Wait for the page being written to finish.", true);
+            void beginSequel(id);
+        },
         writeOwn: () => void writeOwn(),
         fork: (page) => void forkHere(page),
     });
@@ -821,22 +858,37 @@ ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
 }));
 byId("panel-close").addEventListener("click", closePanel);
 // ---------- Start ----------
+/** The page is ready (#268): what waited for it can be used. `asNamed`: the story the address named is the one open. */
+function ready(asNamed) {
+    if (!state.view)
+        updateControls(); // no story to write in
+    for (const button of [byId("new-story"), ...ribbons])
+        button.disabled = false;
+    book.ready();
+    quill.open(asNamed);
+}
 async function start() {
-    await loadLibrary();
-    const { id, page } = readHash();
-    const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
-    if (chosen) {
-        try {
-            await openStory(chosen.Id, chosen.Id === id ? page : undefined, true);
-            return;
+    let asNamed = false;
+    try {
+        await loadLibrary();
+        const { id, page } = readHash();
+        const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
+        if (chosen) {
+            try {
+                asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                return;
+            }
+            catch (error) {
+                say(error.message, true); // and offer the library, so another story can be chosen
+            }
         }
-        catch (error) {
-            say(error.message, true); // and offer the library, so another story can be chosen
-        }
+        byId("book").classList.add("closed");
+        updateControls();
+        openPanel("library");
     }
-    byId("book").classList.add("closed");
-    updateControls();
-    openPanel("library");
+    finally {
+        ready(asNamed);
+    }
 }
 window.addEventListener("hashchange", () => {
     const { id, page } = readHash();

@@ -21,7 +21,9 @@ let lapsed (world: World) (promise: Promise) =
 let opened (world: World) = world.Promises |> List.filter (fun promise -> promise.Open && not (lapsed world promise))
 
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
-/// kept. Recorded once, so a lapsed promise stays closed if its item later comes back.
+/// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
+/// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`
+/// leaves the promise out until then.
 let lapses (world: World) =
     world.Promises
     |> List.filter (fun promise -> promise.Open && lapsed world promise)
@@ -31,9 +33,12 @@ let lapses (world: World) =
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
 /// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
 /// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
-/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party); an item a paying
-/// promiser holds handed to a member is paid for when a member pays coin (a purchase); treasure made in a member's
-/// hands or pack has no payer. A won roll does not make a second payment legitimate. Gains from anyone else go to the
+/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party other
+/// than a paying promiser: goods handed to the promiser are the proof the reward is for, #257); an item a paying
+/// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
+/// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
+/// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
+/// 36). A won roll does not make a second payment legitimate. Gains from anyone else go to the
 /// legality question.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
@@ -62,14 +67,15 @@ let duplicates (accepted: (int * Op * World) list) =
             match op with
             | TransferItem(item, Destination target) ->
                 (Denials.holderOf world Set.empty (Id.item item) |> Option.exists (party world))
-                && (Denials.holderOf world Set.empty target |> Option.exists (party world >> not))
+                && (Denials.holderOf world Set.empty target
+                    |> Option.exists (fun taker -> not (party world taker || List.contains taker promisers)))
             | _ -> false)
 
     let again =
         "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
 
     // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
-    let _, uncovered =
+    let unspent, uncovered =
         accepted
         |> List.fold
             (fun (left, uncovered) (index, op, world) ->
@@ -89,8 +95,11 @@ let duplicates (accepted: (int * Op * World) list) =
             toMember world destination
             && promisers
                |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
-            && payouts = 0
-        | CreateItem spec -> spec.Category = ItemCategory.Treasure && toMember world spec.Destination
+            && unspent = 0
+        | CreateItem spec ->
+            spec.Category = ItemCategory.Treasure
+            && defaultArg spec.ValueCp 0 > 0
+            && toMember world spec.Destination
         | _ -> false
 
     if promisers.IsEmpty then

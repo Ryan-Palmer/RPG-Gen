@@ -12,7 +12,16 @@ let rec private noLoop (world: World) (id: ItemId) (seen: Set<ItemId>) =
 
 /// Broken invariants of `world`, given the world `before` it (for "nothing removed" and "the dead stay dead").
 let check (before: World) (world: World) : string list =
-    [ for id in world.Party do
+    [ // Side quests (#227): each is of a taken hook and a real quest, and at most one is in play.
+      for side in world.Sides do
+          if
+              not (world.Quests.ContainsKey side.Quest)
+              || not (world.Hooks |> List.exists (fun hook -> hook.Key = side.Hook && hook.Taken.IsSome))
+          then
+              $"side quest {side.Key} has no quest or no taken hook"
+      if (world.Sides |> List.filter _.Stage.IsSideRunning).Length > 1 then
+          "two side quests in play"
+      for id in world.Party do
           match world.Characters.TryFind id with
           | Some character when character.Location <> world.PartyLocation -> $"{character.Name} is not with the party"
           | None -> $"party member {Id.character id} is missing"
@@ -140,7 +149,8 @@ let check (before: World) (world: World) : string list =
               [ world.Characters.Keys |> Seq.map Id.character
                 world.Items.Keys |> Seq.map Id.item
                 world.Locations.Keys |> Seq.map Id.location
-                world.Quests.Keys |> Seq.map Id.quest ]
+                world.Quests.Keys |> Seq.map Id.quest
+                world.Factions.Keys |> Seq.map Id.faction ]
           |> Seq.countBy id do
           if count > 1 then
               $"id {shared} names {count} things"
@@ -164,7 +174,8 @@ let check (before: World) (world: World) : string list =
 
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then
-                  $"{Id.character shared} is in the order of battle {count} times" ]
+                  $"{Id.character shared} is in the order of battle {count} times"
+      yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
 /// time and with a foe, and on a round page nobody Down or Dead takes a turn: not anyone fallen at its start (a death save is not a turn;

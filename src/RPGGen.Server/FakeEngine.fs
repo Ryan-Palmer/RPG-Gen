@@ -39,6 +39,70 @@ let private askRuling () =
         span.Tag("rpggen.question", question)
         span.Tag("rpggen.odds", odds)
 
+/// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
+let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
+
+/// The fake story arc, drafted on `page` with the party at `here`: one act in play with a beat reached, one open, one
+/// not reached and its turning point; a second act still a sketch. None of its words are ever shown to the players.
+let arc (page: int) (here: LocationId) : Arc =
+    // No apostrophe: the server writes one as \u0027, and the leak tests look for this mark in raw replies.
+    let mark (words: string) = $"Fake arc: {words}"
+
+    let entry key kind name wants bound : CastEntry =
+        { Key = CastKey key
+          Kind = kind
+          Name = mark name
+          Role = mark $"{name}'s part in it."
+          Wants = wants
+          Bound = bound
+          Safe = false
+          MayJoin = false }
+
+    let beat key act what turn opened reached : Beat =
+        { Key = BeatKey key
+          Act = act
+          What = mark what
+          Lead = mark $"the way to it: {what}"
+          Turn = turn
+          Needs = []
+          Routes = []
+          Opened = opened
+          Pushed = None
+          Reached = reached
+          Lost = None }
+
+    let act number question began detailed : Act =
+        { Number = number
+          Question = mark question
+          Front =
+            { Name = mark $"the plot of act {number}"
+              Owner = Some(CastKey "c1")
+              Wants = mark "the lamp dark."
+              Steps = [ mark "the oil runs low."; mark "the lamp goes out." ]
+              Pace = ClockPace.Steady
+              TimeBound = false }
+          Began = began
+          Ended = None
+          Detailed = detailed }
+
+    { Throughline = mark "someone wants the harbour dark."
+      Ending = mark "will the light burn again?"
+      Opening =
+        { Place = CastKey "c2"
+          Situation = mark "the lamp is out."
+          Present = [] }
+      Acts = [ act 1 "who took the oil?" (Some page) true; act 2 "where did it go?" None false ]
+      Beats =
+        [ beat "a1" 1 "the chandler admits the sale." false (Some page) (Some page)
+          beat "a2" 1 "the receipt turns up." false (Some page) None
+          beat "a3" 1 "the cart tracks lead north." false None None
+          beat "a4" 1 "the casks are found in the cave." true None None
+          beat "b1" 2 "the buyer shows their hand." true None None ]
+      Cast =
+        [ entry "c1" CastPerson "Old Keeper" (Some(mark "to be paid and left alone.")) None
+          entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page)) ]
+      Closed = None }
+
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
@@ -78,6 +142,47 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
         Number = number
         Input = input
         Timings = page.Timings.Add("fake", 1.0) }
+
+/// The words that close the book (#223).
+let closes (input: string) = input.Contains("happily ever after", StringComparison.OrdinalIgnoreCase)
+
+/// A story arc that has run its course, so the fake engine can close a book. Its words are never shown to the reader.
+let finishedArc: Arc =
+    { Throughline = "The fake engine's throughline: the lamp oil was sold."
+      Ending = "The fake engine's ending question: is the lamp lit again?"
+      Opening =
+        { Place = CastKey "k1"
+          Situation = ""
+          Present = [] }
+      Acts = []
+      Beats = []
+      Cast = []
+      Closed = None }
+
+/// The canned last page (#223). The book closes in the step after it (`closing`), as in play.
+let lastPage (canned: Page list) (number: int) (input: string) : Page =
+    { nextPage canned [] input with
+        Number = number
+        Actions = []
+        Rolls = []
+        Requested = []
+        Rejected = []
+        Events = []
+        Beat = ""
+        Summary = "The party's story came to its end, and the lamp was lit again."
+        Narration = "The lamp was lit again, and its light went out over the water. There the story came to its end."
+        Shot = None }
+
+/// A sequel's canned opening (#223): the carried world and party.
+let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
+    let party = sequel.World.Party |> List.map (fun id -> sequel.World.Characters[id].Name) |> Names.joinAnd
+
+    let place = sequel.World.Locations[sequel.World.PartyLocation].Name
+
+    { canned.Head with
+        Events = sequel.Setup
+        Summary = $"The new book began at {place} with {party}."
+        Narration = $"A week had gone by at {place}. {party} were rested, and a new story was about to find them." }
 
 /// The fake engine's suggested moves (#43): the same three every time, so Playwright can find them.
 let suggestions: Schema.Suggestions =
@@ -224,15 +329,21 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Genre = "the canned story (fake engine)"
             Party = party } ]
       Opening =
-        fun _ _ emit cancel ->
+        fun beginning _ emit cancel ->
             task {
                 use _opening = Telemetry.span "opening"
                 do! pause pauses.Interpret cancel
 
+                let page =
+                    match beginning with
+                    | NextBook(sequel, _) -> sequelOpening canned sequel
+                    | FromTale _
+                    | Written _ -> canned.Head
+
                 return!
                     narrate
-                        { canned.Head with
-                            Timings = canned.Head.Timings.Add("fake", 1.0) }
+                        { page with
+                            Timings = page.Timings.Add("fake", 1.0) }
                         emit
                         cancel
             }
@@ -256,6 +367,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         let page =
                             match fight, command with
                             | Some(Ok round), _ -> round
+                            | None, None when closes input -> lastPage canned pages.Length input
                             | _, Some(Ok actions) ->
                                 { nextPage canned pages input with
                                     Actions = actions }
@@ -267,6 +379,18 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             do! pause pauses.Interpret cancel
                             (interpreting :> IDisposable).Dispose()
                             askRuling ()
+
+                        // The fake arc (#225) comes with the page that was asked for it, and its place as safe.
+                        let page =
+                            if arcStarts input then
+                                let drafted =
+                                    [ ArcDrafted(arc page.Number world.PartyLocation)
+                                      PlaceJudged(world.PartyLocation, true) ]
+
+                                { page with
+                                    Events = page.Events @ drafted }
+                            else
+                                page
 
                         // The dice lines name the round's wolves, which round 1's own events bring in.
                         let named = if page.Round.IsSome then Evolve.fold world page.Events else world
@@ -349,6 +473,25 @@ let load (folder: string) : Result<Store.Story, string> =
                 Error $"{full}: a canned story needs an opening and at least one turn"
             else
                 Ok story)
+
+/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), recorded
+/// where the plot step records it.
+let closing
+    (root: Store.StoriesRoot)
+    (step: StoryHeader -> Page list -> Task<unit>)
+    (header: StoryHeader)
+    (pages: Page list)
+    =
+    task {
+        match List.tryLast pages with
+        | Some last when closes last.Input ->
+            let events = [ ArcDrafted finishedArc; BookClosed last.Number ]
+
+            match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
+            | Ok() -> ()
+            | Error error -> eprintfn $"Fake engine: the book did not close ({error})"
+        | _ -> do! step header pages
+    }
 
 /// The fake plotter's plan (#30): the same every time. A real plotter's words are never these, and none of them is
 /// ever shown to the reader.
