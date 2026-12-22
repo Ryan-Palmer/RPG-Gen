@@ -63,13 +63,13 @@ let sequelSpine (sequel: Sequel.Sequel) =
         [ yield ""
           yield ""
           yield
-              "THIS IS A NEW BOOK about the same party in the same world, about a week after the earlier book ended. The earlier book is finished:"
+              "THIS IS A NEW BOOK about the same party in the same world, about a week after the earlier book ended. The earlier book is finished, its last scene is over and its danger is dealt with:"
           yield $"- It was about this: {sequel.Throughline}"
           yield $"- It settled this question: {sequel.Ending}"
           if not dead.IsEmpty then
               yield $"""- Dead, and never cast: {String.Join(", ", dead)}"""
           yield
-              "Write a new story with a new throughline and a new ending question. It may grow out of what the earlier book left behind, but never tells it again. People and places of the earlier book may be in the cast again, by their exact names." ]
+              "Write a new story: another threat with another cause, and an ending question about something else. It may grow out of what the earlier book left behind, but never tells it again in other words, and its opening situation is a new one, not that last scene going on. People and places of the earlier book may be in the cast again, by their exact names." ]
 
 let private castLines (arc: Arc) =
     arc.Cast
@@ -303,8 +303,15 @@ let openingBrief (world: World) =
     | _ -> ""
 
 /// The Narrator's opening request in a sequel (#223), after the usual one.
-let sequelOpening =
-    "\nThis page opens a new book about a party the reader knows from the earlier book, about a week later. Begin the new story; recall the earlier one in a sentence at most."
+let sequelOpening (sequel: Sequel.Sequel) =
+    String.concat
+        " "
+        [ yield
+              "\nThis page opens a new book about a party the reader knows from the earlier book. A week has passed since that book's last scene: that scene is over, its fights and dangers are past, its wounds have healed, and nobody is still where it left them or doing what they did in it. The party is rested and on its feet."
+          if not sequel.Fallen.IsEmpty then
+              yield
+                  $"""{String.Join(" and ", sequel.Fallen)} died in the earlier book and lies buried: say so plainly in a few words, and show no body."""
+          yield "Begin the new story; recall the earlier one in a sentence at most." ]
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 
