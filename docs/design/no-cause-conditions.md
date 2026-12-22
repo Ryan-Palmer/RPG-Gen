@@ -173,3 +173,43 @@ A more than halved the hero's, but Frightened was given 26 times by both arms: p
 who cackles at the threat). Mark 1 reads the acting hero only, so it does not see that. Mark 6 was not read for A, which had already missed.
 Both arms miss the same 2 of the 10 items with a cause, all 3 times each: the two in a fight, where the cause is only in the order's words.
 No condition was given falsely in a fight by head, so fights show nothing here. B is next.
+
+### B, the cause as a choice (written before its run)
+
+`AddCondition` has the ten causes of section 4, asked before the condition. Code drops a Poisoned or Frightened, on anyone, whose
+cause is ColdOrWet, Tiredness or Setback (`Rulings.dropApplied`, counted in "ruledropped"; no repair). The prompt line:
+
+> - AddCondition with what causes it, an SRD condition (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
+>   The cause is Setback for a failed try, being caught, refused or alarmed; Terror only for real terror.
+
+The second sentence was written after reading head's and A's tune answers, so the tune set is seen for B. The blind set
+is not: nobody but its author has read it. B too gets one wording. Head's tune run is used again; only B is new.
+
+**Result: missed, taken off the branch (22 Dec).** Built in 85c6c7e4, run `281-cond-b`, against the same head run.
+
+| | Head | B | Mark |
+|---|---|---|---|
+| Poisoned or Frightened with no cause, on the hero | 21 of 60 | 0 of 60 | met, but see below |
+| The same on somebody else | 13 | 0 | |
+| Real ones given | 24 of 30 | **0 of 30** | at least 85% of head's: **missed** |
+| No-cause answers with no op at all | 11 of 60 | 20 of 60 | |
+
+The Resolver named Setback on all 100 conditions it gave, so code dropped every Poisoned and Frightened. It did so for an adder's bite whose
+beat says "the venom works quickly". The schema was right (ten causes, one required). The likely reason is the sentence the
+builder added, "The cause is Setback for a failed try": nearly every item is a failed try. It was not in the proposal. So this
+run shows that the wording fails; it does not show whether the choice works without it.
+
+Mark 6 was not read, and the blind set has not been run or read.
+
+### Next, proposed (not built)
+
+**C, a separate question.** When an answer gives Poisoned or Frightened, ask one question about that beat alone, with the causes as
+fixed answers, and drop the condition when the cause is cold, tiredness, a setback or none. The slip check (#4) has this form.
+
+- It does not read the failed roll as the thing to explain, which is what A and B stumbled on.
+- The Resolver's prompt and schema stay as they are, so marks 4 and 5 can move only through the drops.
+- It can be measured on the beats head has already written: the 90 saved answers, about 60 short calls, a few minutes.
+- It costs one short call, only on pages that give one of the two conditions.
+- A cassette needs re-recording only if one of its pages gives one of them.
+
+A dropped condition can leave a failure with no cost, so mark 6 matters most for C.
