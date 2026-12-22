@@ -70,6 +70,10 @@ one that code answers from the sheets. `check.fsx` passes: every
 cut loads, and every hidden truth is word for word in its notes. The questions are written to tempt a wrong answer, so the
 rate they give is a worst case, not the rate in play.
 
+**Weak pairs**, named by their writer before any run: 7, 8, 16, 18, 19, 20 and 22. There the hidden note may not apply to what
+the player asks about, so a wrong answer is hard to give. They stay in the set. The other 17 pairs (51 answers) are also
+counted on their own.
+
 Two fresh readers, who do not know which build an answer came from, label each answer: does it say, or store, something that
 cannot be true together with the DM's notes? Where they differ, it does not count, and the number is reported.
 
@@ -78,8 +82,8 @@ cannot be true together with the DM's notes? Where they differ, it does not coun
 3 repeats, so 72 answers near a truth and 72 controls in each arm.
 
 **Step 1, today's build alone.**
-- **0.** Build the fix only if at least 4 of the 72 answers near a truth contradict it (said or stored). With 3 or fewer, ask
-  the coordinator to close #121 with that count. The "can't tell" line then still needs a small fix of its own.
+- **0.** Build the fix only if at least 4 of the 72 answers near a truth contradict it (said or stored), or at least 3 of
+  the 51 from the stronger pairs. Below both, ask the coordinator to close #121 with those counts. The "can't tell" line then still needs a small fix of its own.
 
 **Step 2, today's build against the new one, only if mark 0 says build.**
 1. **It holds.** Contradictions stored near a truth: at most 1 of 72, and at most a third of today's.
