@@ -447,6 +447,11 @@ mark 4's command pages, played in play mode: that is the time the question adds.
 1 of its 12 other lines, each in both repeats, and mark 9b passes. If not, the question's wording may change twice, against these two
 sets only.
 
+**Typed asks, first wording:** `invite.json` passes (`20261222-131426-224-invite-tune`: 7 of 8 asks, 0 of 12 others). **Mark 9b fails by one
+line** (`20261222-131755-224-invite-favours`: 1 of 24 read as an ask, none told "has not joined"): a haggle, "Come on, Tam, we're
+practically family. One.", was read as an ask at 0.96. The first of the two rewordings names a better price among the other things
+people want. **Mark 5 passes:** the class pick, 16 of 16 (`20261222-132139-224-class`).
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 

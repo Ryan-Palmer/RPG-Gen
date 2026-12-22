@@ -98,7 +98,7 @@ let invited (party: string list) (name: string) (input: string) (order: string l
                       [ "YES",
                         $"they ask, invite, urge or try to persuade {name} to join the party, and leave the answer to {name}"
                         "NO",
-                        $"they want anything else of {name}, such as help with one thing or company for a while, even if they also say that {name} agrees to it, or they are about somebody else"
+                        $"they want anything else of {name}, such as help with one thing, a better price or company for a while, even if they also say that {name} agrees to it, or they are about somebody else"
                         "CLAIM", $"they say that {name} joins the party, has joined it or agrees to join it" ])
                   order
           QuestionPrompts.oneWord order ]
