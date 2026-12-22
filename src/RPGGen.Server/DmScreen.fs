@@ -172,11 +172,12 @@ let words (world: World) (event: Event) : string =
     | HooksSeeded _
     | HookTaken _
     | SideQuestDrafted _
-    | SideCastBound _
-    | SideBeatReached _
+    | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
     | ArcRevised _ -> "the DM looks over the arc"
+    | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
+    | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _
@@ -481,6 +482,7 @@ let arc (world: World) : ArcScreen option =
               Kind =
                 match cast.Kind with
                 | CastPerson -> "person"
+                | CastCreature -> "creature"
                 | CastPlace -> "place"
                 | CastThing -> "thing"
               Role = cast.Role

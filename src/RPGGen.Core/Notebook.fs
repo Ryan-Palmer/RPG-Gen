@@ -144,14 +144,17 @@ module Notebook =
 
     /// The clues on offer on page `number` (the page being written; `world` is the state before it): for each secret
     /// not yet earned, the first of its clues that is not yet found and is reachable now. One at a time, and none
-    /// while the secret rests after a find (`clueRest`), so a secret is earned over several pages.
+    /// while the secret rests after a find (`clueRest`), so a secret is earned over several pages. None of a parked secret
+    /// (`World.parked`).
     let cluesOnOffer (world: World) (number: int) : (ClueRef * Clue) list =
+        let parked = World.parked world
+
         [ for secretIndex, secret in List.indexed world.Notebook.Secrets do
               let resting =
                   secret.Clues
                   |> List.exists (fun clue -> clue.FoundOn |> Option.exists (fun found -> number - found <= clueRest))
 
-              if not (earned secret) && not resting then
+              if not (earned secret) && not (parked.Contains secret.Truth) && not resting then
                   yield!
                       secret.Clues
                       |> List.indexed
@@ -162,10 +165,20 @@ module Notebook =
                             Clue = clueIndex },
                           clue) ]
 
-    /// Truths earned in the last `earnedShown` pages before page `number`: they may now be told.
-    let recentlyEarned (number: int) (notebook: DmNotebook) =
-        notebook.Secrets
-        |> List.filter (fun secret -> secret.EarnedOn |> Option.exists (fun page -> number - page <= earnedShown))
+    /// Truths earned that may now be told on the page after `pages` (`world`: before it), each for `earnedShown` pages.
+    /// The truth of a story's beat is told only while that story is served, and only those pages count.
+    let recentlyEarned (world: World) (pages: Page list) =
+        // Whose note each page had: the story served after the page before it.
+        let served = if world.Sides.IsEmpty then [] else Pacing.worldsOf pages |> List.map _.Serving
+
+        world.Notebook.Secrets
+        |> List.filter (fun secret ->
+            match secret.EarnedOn, (if served.IsEmpty then None else World.storyOf world secret.Truth) with
+            | None, _ -> false
+            | Some earned, None -> pages.Length - earned <= earnedShown
+            | Some earned, Some story ->
+                world.Serving = story
+                && served |> List.skip earned |> List.filter ((=) story) |> List.length <= earnedShown)
         |> List.map _.Truth
 
     /// What each living non-player with the party wants.
@@ -181,8 +194,10 @@ module Notebook =
 
     let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
-    /// The secrets not yet earned, in the notebook's order.
-    let openSecrets (notebook: DmNotebook) = notebook.Secrets |> List.filter (earned >> not)
+    /// The secrets not yet earned and not parked (`World.parked`), in the notebook's order.
+    let openSecrets (parked: Set<string>) (notebook: DmNotebook) =
+        notebook.Secrets
+        |> List.filter (fun secret -> not (earned secret) && not (parked.Contains secret.Truth))
 
     /// The last `pastShown` secrets the party earned, the newest last.
     let pastSecrets (notebook: DmNotebook) =
@@ -265,7 +280,8 @@ module Notebook =
 
     /// The secrets (by their place in the notebook) that are stranded after the last of `pages`: not earned, and none
     /// of their unfound clues was on offer on any of the last `strandedAfter` turn pages, nor is one now. A secret
-    /// written fewer turn pages ago than that is never stranded.
+    /// written fewer turn pages ago than that is never stranded, nor is a parked one; pages on which it was parked do not
+    /// count.
     let stranded (pages: Page list) : int list =
         let worlds = Pacing.worldsOf pages
 
@@ -274,11 +290,18 @@ module Notebook =
             pages
             |> List.indexed
             |> List.filter (fun (index, page) -> index > 0 && page.Round.IsNone)
-            |> List.map (fun (index, _) -> worlds[index - 1])
+            |> List.map (fun (index, _) -> worlds[index - 1], World.parked worlds[index - 1])
+            |> List.rev
 
         match List.tryLast worlds with
-        | Some now when shown.Length >= strandedAfter ->
-            let watched = now :: (shown |> List.rev |> List.truncate strandedAfter)
+        | Some now ->
+            let parkedNow = World.parked now
+
+            let watched (secret: Secret) =
+                shown
+                |> List.filter (fun (_, parked) -> not (parked.Contains secret.Truth))
+                |> List.truncate strandedAfter
+                |> List.map fst
 
             let outOfReach (index: int) (secret: Secret) (world: World) =
                 match List.tryItem index world.Notebook.Secrets with
@@ -289,7 +312,11 @@ module Notebook =
             now.Notebook.Secrets
             |> List.indexed
             |> List.filter (fun (index, secret) ->
-                not (earned secret) && watched |> List.forall (outOfReach index secret))
+                not (earned secret)
+                && not (parkedNow.Contains secret.Truth)
+                && outOfReach index secret now
+                && (let before = watched secret
+                    before.Length = strandedAfter && before |> List.forall (outOfReach index secret)))
             |> List.map fst
         | _ -> []
 
@@ -333,7 +360,7 @@ module Notebook =
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
     /// - In a safe place (#211 §7) no clock ticks or waits, a long rest there included, and no nudge comes.
-    /// - While a side quest is in play, the main front's clock stands still the same way (#227, `World.waitingFront`).
+    /// - While a side quest is served, the main front's clock stands still the same way (#227, `World.waitingFront`).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
     /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
@@ -408,11 +435,10 @@ module Notebook =
 
         member needs.Any = needs.Scene || needs.Secret || needs.Clock
 
-    let needs (notebook: DmNotebook) : Needs =
+    let needs (parked: Set<string>) (notebook: DmNotebook) : Needs =
         { Scene = notebook.Scene.IsNone
-          Secret = notebook.Secrets |> List.forall earned
-          // While a danger waits, it is what presses the party (#286): no new clock yet.
-          Clock = notebook.Clocks |> List.forall (running >> not) && notebook.Danger |> Option.forall _.Stage.IsOver }
+          Secret = (openSecrets parked notebook).IsEmpty
+          Clock = notebook.Clocks |> List.forall (running >> not) }
 
     /// One line, trimmed, at most `maxLine` characters.
     let tidy (text: string) =
@@ -544,7 +570,7 @@ module Notebook =
         : DmNotebook =
         let secrets =
             if wanted.Secret then
-                let room = maxOpenSecrets - (notebook.Secrets |> List.filter (earned >> not) |> List.length)
+                let room = maxOpenSecrets - (openSecrets (World.parked world) notebook).Length
                 plan.Secrets |> List.choose (secretOf world) |> List.truncate (max 0 room)
             else
                 []

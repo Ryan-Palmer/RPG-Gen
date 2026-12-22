@@ -528,6 +528,20 @@ let questNote (world: World) =
 
         $"\n\nACTIVE QUESTS:\n{lines}\nIf this page meets a quest's goal, end the quest with CompleteQuest, not UpdateQuest. UpdateQuest is only for progress that falls short of the goal."
 
+/// The care note (#250, docs/design/paid-care.md), appended after the Resolver's request only when someone here could tend
+/// a hurt member (`Care.healers`), the pages whose schema has `TendWound`. The prompt's own "Heal only for healing magic
+/// or potions" stands.
+let careNote (world: World) =
+    match Care.healers world with
+    | [] -> ""
+    | healers ->
+        let names =
+            healers
+            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
+            |> String.concat ", "
+
+        $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write one TendWound: the healer, the patient, the member who pays, and the price in cp (a silver piece is 10 cp). It takes the coin and heals a little, so write no ChangeGold, Heal or AddCondition for it."
+
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
         rejections

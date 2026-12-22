@@ -14,7 +14,8 @@ open RPGGen.Engine.Shared
 type ArcWriter =
     {
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
-        Detail: string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// The act's node beats (StoryArc.nodesOf).
+        Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
@@ -52,7 +53,7 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
 /// The arc writer's calls against the model.
 let writer (engine: Engine) : ArcWriter =
     { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
-      Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
+      Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
@@ -72,7 +73,7 @@ let writer (engine: Engine) : ArcWriter =
             span.Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let private twice
+let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
     (prompt: string)
@@ -231,7 +232,8 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
         | Some(arc, act) ->
             let detailPrompt = ArcPrompts.detailUser world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
-            let! first = twice calls.Detail detailCheck detailPrompt ct
+            let write = calls.Detail(StoryArc.nodesOf world)
+            let! first = twice write detailCheck detailPrompt ct
 
             let! detailed =
                 match first with
@@ -242,7 +244,7 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
                             checkedDraft
                                 calls
                                 (fst >> nodeParts)
-                                (fun note -> twice calls.Detail detailCheck (detailPrompt + note) ct)
+                                (fun note -> twice write detailCheck (detailPrompt + note) ct)
                                 made
                                 ct
 
@@ -315,7 +317,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Ok(ActDetailed(number, beats, added)) ->
                     // Extras the writer named that nothing uses are dropped (StoryArc.unused).
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
-                    let keep (entry: CastEntry) = not (unused.Contains entry.Key)
+                    let keep (entry: CastEntry) = not (unused.Contains entry.Key) || StoryArc.askedFor world entry
 
                     return
                         Ok(
@@ -332,19 +334,23 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
 /// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
-/// until the plot step writes its look (#243, LookStep).
+/// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
+/// writer, never told the role, gave a fog and a haunted armour the looks of party members.
 let private creation (entry: CastEntry) : Op =
-    match entry.Kind with
-    | CastPerson ->
+    let character look =
         CreateCharacter
             { Name = entry.Name
               Concept = entry.Role
-              Visual = PlayersView.publicLook
-              Description = PlayersView.publicLook
+              Visual = look
+              Description = look
               StatBlock = None
               Attitude = Indifferent
               Place = Place "here"
               Carrying = [] }
+
+    match entry.Kind with
+    | CastPerson -> character PlayersView.publicLook
+    | CastCreature -> character entry.Name
     | CastPlace ->
         CreateLocation
             { Name = entry.Name
@@ -405,7 +411,7 @@ let openingPeople (world: World) : Event list =
         let ops =
             arc.Opening.Present
             |> List.choose (fun key -> StoryArc.tryCast key arc)
-            |> List.filter (fun entry -> entry.Bound.IsNone && entry.Kind = CastPerson)
+            |> List.filter (fun entry -> entry.Bound.IsNone && StoryArc.canAct entry.Kind)
             |> List.map creation
 
         if ops.IsEmpty then
@@ -500,7 +506,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                                 ArcPrompts.beatRule
                                 (ArcPrompts.beatQuestion beat last.Input last.Beat)
 
-                        return if happened then StoryArc.reached arc last.Number beat else []
+                        return
+                            match World.servedSide shown with
+                            | _ when not happened -> []
+                            | Some side -> SideQuests.reached side last.Number beat
+                            | None -> StoryArc.reached arc last.Number beat
                     }
                 | _ -> Task.FromResult []
 
@@ -525,7 +535,33 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            return drafted @ bound @ judged @ reached @ closed @ lost @ detailed, draftProblems @ detailProblems
+            // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
+            let world = Evolve.fold world detailed
+            let settled = SideQuests.after world last.Number
+            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled
+
+            let served =
+                if turnPage last && not world.Sides.IsEmpty then
+                    let known =
+                        List.truncate (pages.Length - 1) pages
+                        @ [ { last with
+                                Arced = Some((last.Arced |> Option.defaultValue []) @ events) } ]
+
+                    let before = (Evolve.ofPages known).Serving
+
+                    let story =
+                        match StoryArc.serves known with
+                        | StoryArc.Serves story -> story
+                        // The question that chooses comes with slice 4 (#272): until then the story of the page before,
+                        // else the first side quest here.
+                        | StoryArc.Unsure several when List.contains before several -> before
+                        | StoryArc.Unsure several -> List.head several
+
+                    if story = before then [] else [ QuestServed(story, last.Number) ]
+                else
+                    []
+
+            return events @ served, draftProblems @ detailProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push
@@ -544,7 +580,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             [], notebook
         else
             let drift = StoryArc.drift pages
-            // The push, outside safe places only (§7, Ryan 17 Dec), and never during a side quest (§15.4). At least, not
+            // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
             let outside = not (StoryArc.waits world)
             let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter

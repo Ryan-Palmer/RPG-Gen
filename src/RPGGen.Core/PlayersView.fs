@@ -54,6 +54,21 @@ let private arcMadeOn (page: Page) =
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
+/// `world` with the Concept of everyone the arc made, which is the arc's secret role, replaced by their public look: for
+/// a reader that asks who someone is and must not learn the role (the Interpreter's questions, the pictures, #258).
+let roleless (pages: Page list) (world: World) : World =
+    let made = arcMade pages |> List.map fst |> Set.ofList
+
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun id character ->
+                if made.Contains(EntityRef.Character id) then
+                    { character with
+                        Concept = character.Visual }
+                else
+                    character) }
+
 /// Is `event` one of page `page`'s own events that makes something for the DM's arc (the opening's people)? The DM
 /// screen shows it only behind its spoiler toggle.
 let makesForArc (page: Page) (event: Event) =

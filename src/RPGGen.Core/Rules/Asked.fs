@@ -4,8 +4,6 @@
 /// words are the Engine's.
 module RPGGen.Core.Asked
 
-open System.Text.RegularExpressions
-
 /// How the player's words put it (the reader's field).
 [<RequireQualifiedAccess>]
 type Way =
@@ -45,6 +43,14 @@ type Answer = { Ask: Ask; Yes: bool }
 /// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
 let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
 
+/// The people here the party can deal with: seen, outside the party, able to act and to talk.
+let company (world: World) =
+    PlayersView.present world
+    |> List.filter (fun person ->
+        not (List.contains person.Id world.Party)
+        && Sheet.canAct person
+        && not (person.StatBlock |> Option.exists speechless.Contains))
+
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =
     match kind with
@@ -61,7 +67,7 @@ let private swaysUnnamed (kind: ActionKind) =
     | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, None) -> true
     | _ -> false
 
-/// The people the reader may pick (section 2): here, seen, outside the party, able to act and talk, and with nothing
+/// The people the reader may pick (section 2): the party's company, with nothing
 /// aimed at them that the dice or the rules settle. When the player's words acted for someone (`SideQuestions.partyOnly`
 /// refused it), only them.
 let offered (world: World) (actions: PlannedAction list) =
@@ -73,13 +79,9 @@ let offered (world: World) (actions: PlannedAction list) =
     if party |> List.exists (fun action -> swaysUnnamed action.Kind) then
         []
     else
-        PlayersView.present world
+        company world
         |> List.filter (fun person ->
-            not (List.contains person.Id world.Party)
-            && Sheet.canAct person
-            && not (person.StatBlock |> Option.exists speechless.Contains)
-            && not (List.contains person.Id aimed)
-            && (puppets.IsEmpty || List.contains person.Id puppets))
+            not (List.contains person.Id aimed) && (puppets.IsEmpty || List.contains person.Id puppets))
 
 /// Everything `person` holds, as they know it themselves.
 let carried (world: World) (person: CharacterId) =
@@ -90,21 +92,12 @@ let carried (world: World) (person: CharacterId) =
 let holdings (world: World) (person: CharacterId) =
     carried world person |> List.filter (fun item -> not (item.Tags.Contains "hidden"))
 
-/// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
-let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
-
-/// Do the player's words name this thing?
-let private names (input: string) (item: Item) =
-    Cues.namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) input
-
-/// Do the words say what the thing is: the "pelt" of a Wolf Pelt, the "map" of a Map of the Hills? Its other words may be about
-/// something else (what would he pay to have the wolf gone).
-let private saysWhat (input: string) (item: Item) =
-    let noun =
-        item.Name.Split(" of ").[0].Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-        |> Array.tryLast
-
-    noun |> Option.exists (fun noun -> Cues.namesSomeone noun (Id.item item.Id) input)
+/// Does the text say what the thing is: the "pelt" of a Wolf Pelt, the "map" of a Map of the Hills? Its other words may
+/// be about something else (what would he pay to have the wolf gone).
+let private saysWhat (text: string) (item: Item) =
+    item.Name.Split(" of ").[0].Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+    |> Array.tryLast
+    |> Option.exists (fun noun -> Cues.namesSomeone noun (Id.item item.Id) text)
 
 /// The question the reader's answer calls for, if any. Nothing is asked for nobody, a plain question, a promise to
 /// collect (the Resolver pays it, section 5) or a thing the person does not hold in Core. Nor for a reward, or the thing
@@ -133,7 +126,7 @@ let ofReading
             holdings world person
             |> List.tryFind (fun held -> Some held.Id = thing)
             |> Option.filter (fun held -> debts |> List.forall (fun promise -> promise.Item <> Some held.Id))
-            |> Option.map (fun held -> Thing held.Id, names input held)
+            |> Option.map (fun held -> Thing held.Id, Cues.namesThing input held)
         | Want.Deed -> Some(Deed, true)
         | Want.Reward -> if debts.IsEmpty && not (selling ()) then Some(Reward, true) else None
         | Want.Owed
@@ -203,7 +196,7 @@ let grants (answer: Answer option) (op: Op) =
     | _ -> false
 
 /// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
-/// the party gives for it was rejected (coin a member does not have, goods handed to the person), since the person
+/// the party gives for it was rejected (coin a member does not have, paid care, goods handed to the person), since the person
 /// agreed for a fair price and nobody paid it.
 let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
     answer
@@ -211,7 +204,6 @@ let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
         rejected
         |> List.exists (fun op ->
             match op with
-            | ChangeGold(who, cp) -> cp < 0 && List.contains who world.Party
             | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
-            | _ -> false)
+            | _ -> Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
         |> not)

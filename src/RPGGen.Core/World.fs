@@ -303,6 +303,39 @@ type ClockPace =
     | Steady
     | Slow
 
+// ---------- The quest builder's brief (#222, docs/design/quest-builder.md) ----------
+
+/// How long a tale the player asked for: it sets the node beats of each act (StoryArc.nodesOf).
+[<RequireQualifiedAccess>]
+type StoryScale =
+    | Short
+    | Full
+    | Campaign
+
+type BriefPerson =
+    {
+        Name: string
+        /// One line: who they are and what they are like.
+        Nature: string
+    }
+
+type BriefPlace =
+    {
+        Name: string
+        /// One line: what it is.
+        About: string
+        /// The party can rest, talk and trade there without danger.
+        Safe: bool
+    }
+
+/// What the player asked for before the story began. The arc is written from it.
+type QuestBrief =
+    { Premise: string
+      MainQuest: string
+      People: BriefPerson list
+      Places: BriefPlace list
+      Scale: StoryScale }
+
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -315,7 +348,10 @@ type CastKey = CastKey of string
 
 /// Not Person and Thing: Obstacle has those cases.
 type CastKind =
+    /// One of the world's peoples, or several of them under one name.
     | CastPerson
+    /// A being that acts and is no person (#258): a character in the world like a person, whose look is its name.
+    | CastCreature
     | CastPlace
     | CastThing
 
@@ -328,7 +364,7 @@ type CastEntry =
         Name: string
         /// One line: who or what they are to the story.
         Role: string
-        /// A person's aim.
+        /// A person's or a creature's aim.
         Wants: string option
         /// The world id and the page it was bound on.
         Bound: (EntityRef * int) option
@@ -380,7 +416,7 @@ type Front =
         Steps: string list
         /// Turn pages per step, as the plotter's clocks.
         Pace: ClockPace
-        /// Meant to keep ticking while a side quest is in play (#227, story-arc.md §15.8). Nothing sets or reads it yet.
+        /// Meant to keep ticking while a side quest is served (#227). Nothing sets or reads it yet.
         TimeBound: bool
     }
 
@@ -455,9 +491,9 @@ type Revision =
     | Drift of pages: int
     | ActBreak of act: int
 
-// ---------- Side quests (#227, docs/design/story-arc.md §15) ----------
-// Hidden from the players, like the arc. Their own beats and cast, so the main arc's rules never see them
-// (SideQuests.fs).
+// ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
+// Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
+// whichever story the page serves (StoryArc.serving).
 
 /// Keys are given by code ("h1", "s1"), never by the model, and never reused in a story.
 type HookKey = HookKey of string
@@ -496,25 +532,6 @@ type SideShape =
     | Race
     | Fetch
 
-/// The beats after the hook, in the order they happen (the five room dungeon, §15.3).
-type SidePart =
-    | SideObstacle
-    | SideSetback
-    | SideClimax
-    | SideReward
-
-/// Something that happens. Each beat leads to the next, so there are no routes.
-type SideBeat =
-    {
-        /// What happens there: one concrete, page-sized sentence.
-        What: string
-        /// What the party learns that points them there.
-        Lead: string
-        Needs: CastKey list
-        /// The page on which it happened.
-        Reached: int option
-    }
-
 /// Whom the job matters to, and what they lose if it fails.
 type Stakes = { Who: CastKey; Loses: string }
 
@@ -525,13 +542,10 @@ type SideEnd =
     | QuestOver
     /// The reward can no longer happen: whom the party was to return to, or whom or what the reward needs, is gone.
     | Broken
-    /// The party did nothing about it for too long.
-    | LeftBehind
 
 type SideStage =
-    /// In play: the main arc waits.
     | SideRunning
-    /// The job was settled on this page, and only the way back to the hand-in is left.
+    /// The job was settled on this page, and only the reward is left.
     | SideReturning of page: int
     | SideEnded of page: int * how: SideEnd
 
@@ -546,10 +560,9 @@ type SideQuest =
         HandIn: Contact option
         /// Its own cast, the hook's holder first; the keys carry the side quest's ("s1k1").
         Cast: CastEntry list
-        Obstacle: SideBeat
-        Setback: SideBeat
-        Climax: SideBeat
-        Reward: SideBeat
+        /// Obstacle, setback, climax (its `Turn`) and reward, in the order they open; keys "s1b1" to "s1b4". The hook,
+        /// the first beat of five, has happened: the job is taken.
+        Beats: Beat list
         /// The page it was drafted after.
         Drafted: int
         Stage: SideStage
@@ -742,12 +755,18 @@ type World =
         Judged: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// What the player asked for in the quest builder (#222). None: the story was begun without it.
+        Brief: QuestBrief option
+        /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
+        Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.
         Seeded: Map<LocationId, int>
         /// Side quests (#227), oldest first, over or not.
         Sides: SideQuest list
+        /// The side quest the last turn page served; None for the main arc.
+        Serving: SideKey option
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
@@ -796,14 +815,58 @@ module World =
            |> List.forall (fun id ->
                world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead))
 
-    /// The side quest in play (#227): not over, and not only waiting for the party's return. At most one. While there is
-    /// one, the main arc waits (story-arc.md §15.4).
-    let sideRunning (world: World) = world.Sides |> List.tryFind _.Stage.IsSideRunning
+    /// The side quest the story serves now (#272), if it is not the main arc. While it does, the main arc waits
+    /// (docs/design/side-quests-in-play.md §3).
+    let servedSide (world: World) =
+        world.Serving
+        |> Option.bind (fun key ->
+            world.Sides |> List.tryFind (fun side -> side.Key = key && not side.Stage.IsSideEnded))
 
-    /// The main arc's front that waits for a side quest: the act in play's. Its notebook clock has the front's
-    /// name.
+    /// The one beat of a side quest that can happen next: the first that has not; once the job is settled, the reward.
+    /// None when it is over.
+    let sideAim (side: SideQuest) : Beat option =
+        match side.Stage with
+        | SideEnded _ -> None
+        | SideReturning _ -> List.tryLast side.Beats
+        | SideRunning -> side.Beats |> List.tryFind _.Reached.IsNone
+
+    /// Whose secret this truth is, by its beat's lead: the main arc's (Some None) or a side quest's; None: the plotter's
+    /// own, which belongs to no story.
+    let storyOf (world: World) (truth: string) : SideKey option option =
+        let leads (beats: Beat list) = beats |> List.exists (fun beat -> beat.Lead = truth)
+
+        match world.Sides |> List.tryFind (fun side -> leads side.Beats) with
+        | Some side -> Some(Some side.Key)
+        | None when world.Arc |> Option.exists (fun arc -> leads arc.Beats) -> Some None
+        | None -> None
+
+    /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve. A parked
+    /// secret keeps its found clues, but offers none and takes none of the notebook's places. With no side quest there
+    /// is none.
+    let parked (world: World) : Set<string> =
+        if world.Sides.IsEmpty then
+            Set.empty
+        else
+            let served = servedSide world
+            let aim = served |> Option.bind sideAim |> Option.map _.Key
+
+            let ofMain =
+                match served, world.Arc with
+                | Some _, Some arc -> arc.Beats |> List.map _.Lead
+                | _ -> []
+
+            let ofSides =
+                world.Sides
+                |> List.collect _.Beats
+                |> List.filter (fun beat -> Some beat.Key <> aim)
+                |> List.map _.Lead
+
+            Set.ofList (ofMain @ ofSides)
+
+    /// The main arc's front that waits while a side quest is served: the act in play's. Its notebook clock has the
+    /// front's name.
     let waitingFront (world: World) =
-        match world.Arc, sideRunning world with
+        match world.Arc, servedSide world with
         | Some arc, Some _ ->
             arc.Acts
             |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)

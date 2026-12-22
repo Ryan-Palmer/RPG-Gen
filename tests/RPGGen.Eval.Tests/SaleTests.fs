@@ -12,7 +12,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 /// A model whose first word is always `word`.
-type private Says(word: string) =
+type internal Says(word: string) =
     inherit HttpMessageHandler()
 
     override _.SendAsync(_, _) =

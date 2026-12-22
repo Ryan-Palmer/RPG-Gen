@@ -237,7 +237,7 @@ let tests =
               Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
               Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
               Expect.equal result.Problem (Some "the model said no") "the reason is reported"
-              Expect.isTrue (Notebook.needs after).Scene "so the plotter is asked again after the next page"
+              Expect.isTrue (Notebook.needs Set.empty after).Scene "so the plotter is asked again after the next page"
           }
 
           test "a refused redraft is refused again after the next page: the closed questions are remembered (#201)" {
