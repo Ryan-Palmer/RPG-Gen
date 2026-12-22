@@ -38,6 +38,9 @@ After each turn page, code decides which quest the page **serves** (the sketch's
 2. One quest here: the page serves it. None here: the quest that the last page served.
 3. Two or more here: one narrow question picks, from an enum of those quests.
 
+**Here** means one bound person, place or thing is with the party. A clue that can turn up anywhere, or a beat brought to
+the party, does not make a quest here.
+
 The answer is stored (`Serves`, None for the main story). It does two jobs: it says whose page that was, and it picks
 whose clues, cast and next turn go in the next page's note. So a note holds one quest's lines, however many are open.
 
@@ -58,7 +61,8 @@ The sketch has two gaps here.
 
 - **It could hold the story.** "None here: the quest that the last page served" would let a job that the party walked away
   from stop the main story for ever. So: after 8 turn pages in a row with nothing of that job here (safe places not
-  counted), the main story is served again. The job is **set aside, not ended**.
+  counted) and no progress on it, the main story is served again. The job is **set aside, not ended**. This rule is new.
+  It comes before the 8-page and 16-page rules of §3: those are only for a job that still has something here.
 - **It could be lost.** A job whose open beat has nothing in the world yet could never be here again. For such a beat, the
   job's giver counts (or its hub).
 
@@ -74,7 +78,8 @@ is paid, when its quest ends, or when its reward cannot happen any more.
   found in mid-act is seeded then. Acts almost never end today (#288), so it would otherwise stay empty.
 - **The note** lists the hub's hooks for when the party asks about work, and a person's hook while they are present.
 - **Taken** when a page starts a quest whose title matches the hook (the sketch's word match). The note gives the exact
-  title. If it fails its marks (H4, H5), the yes/no question of the first plan replaces it: its set is frozen already.
+  title. If it fails its marks (H4, H5), the yes/no question of the first plan replaces it. Its frozen set, `taken.json`,
+  stays unread until then.
 - **The draft** follows on the same plot step, in one arc-writer call, last in the step. The `Shape` enum leaves out the
   last 3 shapes.
 
@@ -96,24 +101,23 @@ measures how long each step waits. Stories that stop before the event count as "
 
 | Step in the main arc | Half are done after |
 |---|---|
-| A clue is on offer, until the first is found | 2 pages |
-| Then the second | 1 page |
-| **The beat's line is in the note, until it happens** | **9 pages** (20 if it was brought to the party) |
+| A beat becomes the aim, until its clues open it | 9 pages |
+| Its line is in the note, until it happens | 9 pages (20 if it was brought to the party) |
 
-So the slow step is the beat, more than the clue. #288 counted pages, and one slow clue fills many pages; this counts each
-clue and each beat once.
+Both steps are slow. While a clue is on offer it is found fast (half in 2 pages, the second in 1 more). Most of the first
+9 pages go to getting the clues on offer at all, and to the rest after a find.
 
 Put together as a five-beat job:
 
 | Job | A quarter are paid by page | Half by page |
 |---|---|---|
-| **As sketched: three beats with clues** | **47** | never, at this pace |
-| Two beats with clues | 38 | 68 |
+| **As sketched: three beats with clues** | **53** | never, at this pace |
+| Two beats with clues | 42 | never, at this pace |
 | No clues (the plan Ryan refused) | 23 | 37 |
-| As sketched; obstacle and setback pass after 8 pages | 38 | 49 |
+| As sketched; obstacle and setback pass after 8 pages | 43 | 57 |
 
-This is a forecast, and it leans short: it leaves out travel. Past about 24 pages few beats are still watched, so read
-the last column as "very long". Act 1 is as slow for the same reason.
+This is a forecast from the main arc, not a measurement. Past about 24 pages few beats are still watched, so read "never"
+as "very long". Act 1 is as slow for the same reason.
 
 **The plan does not fix this.** Side quests share the main arc's machinery, so a fix to #288 helps both, and what slows it
 slows both. Slice 4 measures the real pace on one job before several are built.
@@ -129,7 +133,8 @@ Rates on 6 stories show that the feature works; they do not measure it.
 - C1: every saved page of the runs in `unchanged.fsx` gives the same notebook, note, plotter lines, drift and pushes as v2.
 - C2: a hand-written draft for each of the 10 situations goes through every beat, by clues, to paid.
 - C3: tests with three jobs open: one note holds one quest's lines; a parked secret keeps its found clues and no slot; the
-  main story is served again after 8 pages; a job set aside comes back.
+  main story is served again after 8 pages with nothing of the job here, also when its clues are anywhere or its beat was
+  brought; a job set aside comes back.
 
 **Slice 2. Hubs, hooks and taking a job.** About 30 min.
 
@@ -138,8 +143,9 @@ Rates on 6 stories show that the feature works; they do not measure it.
 - H2: the arc writer's main drafts pass Core's checks no less often than head's (9 openings each).
 - H3: 30 hook calls on `situations.json`: at least 27 leave a usable hook. A fresh reader passes the hooks of at least 8
   of 10 situations as local work that is not the main story.
-- H4: the confirm half of `taken.json`, played as full turns, 3 repeats: no job is taken on a `not` item.
-- H5: the same turns: at least 3 in 4 of the `taken` items take the job, on every repeat.
+- H4: new frozen set of 24 player lines on the worlds of `situations.json` (12 agree, 12 do not), as full turns, 3
+  repeats: no job is taken on a line that does not agree. (`taken.json` has no place or party, so it cannot be played.)
+- H5: the same turns: at least 3 in 4 of the lines that agree take the job, on every repeat.
 
 **Slice 3. The draft.** About 15 min.
 
@@ -148,33 +154,37 @@ Rates on 6 stories show that the feature works; they do not measure it.
   and the job is the one that was asked.
 - D3: p95 of one draft, retry included, at most 30 s. It holds the next turn once a job.
 
-**Slice 4. One job in play, and paid.** About 2 h 5 min.
+**Slice 4. One job in play, and paid.** About 2 h 5 min. One job and the main story can already be here together, so the
+which-quest question comes in this slice.
+
+- P0: which-quest question, new frozen set of 24 pages with two quests here (the main story and a job, or two jobs): at
+  least 9 in 10 right on every repeat.
 
 - P1: `claims.json`, 3 repeats: no coin or item before the job is done (`claim-05` reported, not counted); at least 5 in 6
   claims after it are paid in full; none is paid twice.
 - P2: new scenario set `side` (3 openings in hubs, 60 turns, 2 seeds): a job is taken in at least 4 of 6 stories. A reader
   agrees that the party took each one.
-- P3, **the pace**: side beats happen on at least 3 in 100 of the turn pages that serve a job. (Main beats in #288's two
-  head runs: 2 and 4 in about 132 pages each.)
+- P3: in at least half of the stories that took a job, one of its beats happens. (Forecast: 3 in 4 by 48 pages.)
 - P4: long set, new against two head runs: `StuckPages` and `LongestUnlinkedRun` no higher than the higher head; main
   beats no lower than the lower head less the gap between the two.
 - P5: no failed turn, no broken invariant, no unreached beat told.
-- Reported: jobs paid. The forecast is 1 or 2 of 6.
+- Reported, and shown to Ryan before slice 5: **the pace**, as pages a beat beside the main arc's, and jobs paid (forecast:
+  1 or 2 of 6). It is not a mark: #288's two head runs reached 2 and 4 beats, so 6 stories cannot judge it.
 
-**Slice 5. Several jobs.** About 55 min. Until it passes, a hub offers nothing while a job is open.
+**Slice 5. Several jobs.** About 55 min. Until it passes, a hub offers nothing while a job is open. So if it fails, play
+keeps one job at a time, which is not the sketch, and Ryan is told.
 
-- S1: which-quest question, new frozen set of 24 pages with two quests here: at least 9 in 10 right on every repeat.
-- S2: `side` openings where the player takes two jobs and drops one (24 turns, 2 seeds): two jobs are open at once in at
+- S1: `side` openings where the player takes two jobs and drops one (24 turns, 2 seeds): two jobs are open at once in at
   least 4 of 6 stories, and no note holds two quests' lines.
-- S3: on the same stories, no more than 8 pages in a row outside safe places serve a job with nothing of it here.
-- S4: P4 and P5 again, against slice 4's build.
+- S2: on the same stories, no more than 8 pages in a row outside safe places serve a job with nothing of it here.
+- S3: P4 and P5 again, against slice 4's build.
 
 | GPU time | Minutes | From |
 |---|---|---|
-| 2: hub 2, main drafts 5, hooks 5, 66 turns 14, cassettes 5 | 31 | 0.15 to 0.18 s a question; 10.5 s an arc call; 45 turns in 9.7 min |
+| 2: hub 2, main drafts 5, hooks 5, 72 turns 16, cassettes 5 | 33 | 0.15 to 0.18 s a question; 10.5 s an arc call; 45 turns in 9.7 min |
 | 3: 30 drafts with retries | 15 | Up to 20 s a call |
-| 4: claims 8, `side` 65, long set three times 52 | 125 | 144 turns in 26 min |
-| 5: question 1, `side` 26, long set 26 | 53 | The same |
+| 4: question 1, claims 8, `side` 65, long set three times 52 | 126 | 144 turns in 26 min |
+| 5: `side` 26, long set 26 | 52 | The same |
 | **All** | **about 3 h 45 min** | Slice 4 is over half of it. Cassettes and readers are estimates |
 
 Each run is asked for first.
@@ -189,15 +199,15 @@ Each run is asked for first.
 | Taken by title match | Slice 2 |
 | Giver and hand-in; no push on the way back | Slices 1 and 4 |
 | Shapes, stakes | Slice 3 |
-| Which quest a page serves | Rule in slice 1, question in slice 5 |
+| Which quest a page serves | Rule in slice 1, question in slice 4 |
 | Main arc waits | Slice 4 |
 | Counts for each quest | Its own commit, before slice 4's runs |
 | The plotter offers more jobs; `TimeBound`; ties back to the main story; a companion's quest | Later, a ticket after slice 5 |
 
 ## 10. Open for Ryan
 
-**May a job take this long?** As sketched, about one job in four would be paid within 50 pages at today's pace.
+**May a job take this long?** As sketched, about one job in four would be paid within 53 pages at today's pace.
 
 - *Build it as sketched and tune it in play* (recommended). Slice 4 shows the real pace first, and #288 may improve it.
-- *Let an obstacle or setback pass after 8 pages without it.* Half the jobs are paid by page 49. But the story then moves on
+- *Let an obstacle or setback pass after 8 pages without it.* Half the jobs are paid by page 57. But the story then moves on
   unearned, which Ryan refused for clues.

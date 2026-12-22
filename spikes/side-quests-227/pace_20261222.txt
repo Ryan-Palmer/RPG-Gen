@@ -1,4 +1,6 @@
 572 stories with an arc
+aim -> opened by its clues, every page         n  691, happened  460; by page 2   0%, 4  29%, 8  49%, 12  74%, 24  90%; median 9
+aim -> opened by its clues, not safe places    n  678, happened  404; by page 2   0%, 4  28%, 8  46%, 12  73%, 24  90%; median 9
 clue on offer -> first clue                    n  668, happened  594; by page 2  66%, 4  78%, 8  86%, 12  95%, 24  98%; median 2
 first clue -> second clue                      n  552, happened  457; by page 2  66%, 4  76%, 8  89%, 12  92%, 24  95%; median 1
 line in the note -> happened, all              n  341, happened  152; by page 2  22%, 4  33%, 8  49%, 12  56%, 24  71%; median 9
@@ -22,11 +24,11 @@ line in the note -> happened, all              n  341, happened  152; by page 2 
   a node                                       n  248, happened  109; by page 2  23%, 4  36%, 8  52%, 12  62%, 24  84%; median 8
   a turning point                              n    2, happened    0; by page 2   0%, 4   0%, 8   0%, 12   0%, 24   0%; median over 40
 
-side quest paid, three beats with clues     : a quarter by page 47, half by page never; by page 24   2%, by 48  27%
-side quest paid, two beats with clues       : a quarter by page 38, half by page 68; by page 24   6%, by 48  39%
+side quest paid, three beats with clues     : a quarter by page 53, half by page never; by page 24   1%, by 48  20%
+side quest paid, two beats with clues       : a quarter by page 42, half by page never; by page 24   4%, by 48  33%
 side quest paid, no clues at all            : a quarter by page 23, half by page 37; by page 24  28%, by 48  58%
-side quest paid, three, steps aside after 8 : a quarter by page 38, half by page 49; by page 24   3%, by 48  48%
-side quest paid, three, steps aside after 4 : a quarter by page 33, half by page 44; by page 24   7%, by 48  56%
-1 side beats happened: a quarter by page 10, half by page 17; by 24 68%, by 48 78%
-2 side beats happened: a quarter by page 26, half by page 40; by 24 21%, by 48 57%
-3 side beats happened: a quarter by page 45, half by page never; by 24 3%, by 48 30%
+side quest paid, three, steps aside after 8 : a quarter by page 43, half by page 57; by page 24   1%, by 48  36%
+side quest paid, three, steps aside after 4 : a quarter by page 38, half by page 52; by page 24   2%, by 48  45%
+1 side beats happened: a quarter by page 12, half by page 20; by 24 63%, by 48 76%
+2 side beats happened: a quarter by page 30, half by page 46; by 24 15%, by 48 52%
+3 side beats happened: a quarter by page 51, half by page never; by 24 1%, by 48 22%

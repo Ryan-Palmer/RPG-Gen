@@ -130,7 +130,41 @@ let clueWaits (wanted: int) =
                   { Pages = found.Length
                     Happened = found |> List.exists snd } ]
 
+/// Every turn page from a beat becoming the aim until it opens by its clues, whatever held it: no clue in reach, no slot,
+/// a safe place. A beat opened by the push counts as not yet. This is the real wait before a beat's line.
+let openWaits (skipSafe: bool) =
+    [ for story in stories do
+          let aimed =
+              turns story
+              |> List.choose (fun (page, before, _) ->
+                  StoryArc.aim before
+                  |> Option.filter (fun beat -> beat.Opened.IsNone && not (skipSafe && StoryArc.isSafe before))
+                  |> Option.map (fun beat ->
+                      let events = StoryArc.eventsOf page
+
+                      let brought =
+                          events
+                          |> List.exists (fun event ->
+                              match event with
+                              | BeatPushed(key, _) -> key = beat.Key
+                              | _ -> false)
+
+                      beat.Key,
+                      not brought
+                      && events
+                         |> List.exists (fun event ->
+                             match event with
+                             | BeatOpened(key, _) -> key = beat.Key
+                             | _ -> false)))
+
+          for _, found in aimed |> List.groupBy fst do
+              yield
+                  { Pages = found.Length
+                    Happened = found |> List.exists snd } ]
+
 printfn "%d stories with an arc" stories.Length
+report "aim -> opened by its clues, every page" (openWaits false)
+report "aim -> opened by its clues, not safe places" (openWaits true)
 report "clue on offer -> first clue" (clueWaits 1)
 report "first clue -> second clue" (clueWaits 2)
 report "line in the note -> happened, all" (beatWaits (fun _ _ -> true))
@@ -174,9 +208,8 @@ report "  a node" (beatWaits (fun _ beat -> beat.Pushed.IsNone && not beat.Turn)
 report "  a turning point" (beatWaits (fun _ beat -> beat.Pushed.IsNone && beat.Turn))
 
 // ---------- Forecast: a five-beat side quest at this pace (docs/design/side-quests-in-play.md) ----------
-// The hook is taken on page 0. Obstacle, setback and climax each need two clues, with a page's rest between them, and
-// then happen; the reward comes 2 pages after the climax. No travel, no wait for a notebook slot, and each wait is
-// independent of the others, so it leans short. Few beats are still watched after 24 pages, so read the early quarter
+// The hook is taken on page 0. Obstacle, setback and climax each open by their clues (`openWaits`), and then
+// happen; the reward comes 2 pages after the climax. Each wait is independent of the others. Few beats are still watched after 24 pages, so read the early quarter
 // and the median, never the far tail. `limit`: after this many pages with its line, an obstacle or setback steps aside
 // (an idea, not the design). `clued`: how many of the three beats need clues.
 let horizon = 160
@@ -209,7 +242,7 @@ let stepsAside (limit: int option) (wait: float list) =
         let before = wait |> List.truncate limit
         before @ [ 1.0 - List.sum before ]
 
-let clues = next (next (pagesOf (clueWaits 1)) (fixedWait 1)) (pagesOf (clueWaits 2))
+let clues = pagesOf (openWaits false)
 let happens = pagesOf (beatWaits (fun _ beat -> beat.Pushed.IsNone))
 
 let quest (clued: int) (limit: int option) =
