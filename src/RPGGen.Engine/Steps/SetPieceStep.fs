@@ -90,31 +90,44 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
         | Some(beat, piece) ->
             let attempts = if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
 
+            /// Whether the attempt meets each of these parts.
+            let meeting actor attempt parts =
+                parts
+                |> inOrder (fun (part: Part) ->
+                    task {
+                        let! met, calls =
+                            isYes
+                                ask
+                                "partcheck"
+                                SetPiecePrompts.meetsRule
+                                (SetPiecePrompts.meetsQuestion piece part input actor attempt)
+                                ct
+
+                        return (if met then Some part.Key else None), calls
+                    })
+
             let! judged =
                 attempts
                 |> inOrder (fun attempt ->
                     task {
                         let actor = world.Characters[attempt.Action.Actor].Name
 
-                        let! answers =
-                            (if attempt.CameOff then SetPieces.unmet piece else [])
-                            |> inOrder (fun part ->
-                                task {
-                                    let! met, calls =
-                                        isYes
-                                            ask
-                                            "partcheck"
-                                            SetPiecePrompts.meetsRule
-                                            (SetPiecePrompts.meetsQuestion piece part input actor attempt)
-                                            ct
-
-                                    return (if met then Some part.Key else None), calls
-                                })
+                        let! answers = meeting actor attempt (if attempt.CameOff then SetPieces.unmet piece else [])
 
                         let meets = answers |> List.choose fst
 
+                        // Doing again what is already done is no wrong try: it raises no alarm.
+                        let! again =
+                            meeting
+                                actor
+                                attempt
+                                (if meets.IsEmpty && attempt.CameOff then
+                                     piece.Parts |> List.filter _.Met.IsSome
+                                 else
+                                     [])
+
                         let! tried, tryCalls =
-                            if meets.IsEmpty then
+                            if meets.IsEmpty && again |> List.forall (fst >> Option.isNone) then
                                 isYes
                                     ask
                                     "trycheck"
@@ -129,7 +142,7 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                                Meets = meets
                                Tried = tried }
                             : SetPieces.Verdict),
-                            List.collect snd answers @ tryCalls
+                            List.collect snd (answers @ again) @ tryCalls
                     })
 
             match SetPieces.play world number (List.map fst judged) with

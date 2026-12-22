@@ -343,7 +343,7 @@ let draftParts = 2
 let maxText = 400
 
 /// The beats an obstacle may stand at: waiting node beats with exactly one place among their needs, one that is not in the
-/// world yet, so that the party meets it as they arrive.
+/// world yet, so that the party meets it as they arrive. Another beat may need the place too: it happens in front of the shut way.
 let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
     beats
     |> List.filter (fun beat ->

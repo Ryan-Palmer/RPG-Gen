@@ -254,9 +254,11 @@ code settles the page and the Resolver is told what holds.
 ### Why here
 
 - **A node beat, never a turning point.** Two of three nodes bring the turning point in reach, so a set piece nobody solves never blocks an act.
-- **A beat with one place of its own** (one cast place in `Needs`, not in the world yet). The obstacle stands there, and the party faces it by
-  standing there. Saved stories, no model: 26 of the 28 newest arcs have such a beat in act 1, and 167 of 491 stories came to such a
-  place, half of them by page 5.
+- **A beat with one place among its needs**, not in the world yet. The obstacle stands there, and the party faces it by standing there. Saved
+  stories, no model: 26 of the 28 newest arcs have such a beat in act 1, and 167 of 491 stories came to such a place, half of them by page 5.
+- **Another beat may need the same place.** In 13 of 41 later arcs every such place is shared, 12 times with the turning point. A place that only
+  one beat needs would be cleaner, but the stories that come to one would drop from 16 to 7 of 66. So the other beat happens in front of the
+  shut way, and an act can end with the way still shut.
 - **Two parts**, so a page of two actions is at most 8 question calls and 4 try calls. The second order is asked only when the first said YES: a
   verdict needs both, so it cannot change.
 
@@ -270,7 +272,8 @@ code settles the page and the Resolver is told what holds.
    guard's name must be new, so it can never be someone who is elsewhere.
 3. **Before the way is open the beat is not the story's next turn**: its line is not in the note and the beat question is not asked. The note says what
    bars the way instead.
-4. **The turn** asks after the dice (section 3) and puts the page's result in the Resolver's request.
+4. **The turn** asks after the dice (section 3) and puts the page's result in the Resolver's request. An action that meets no open part is also
+   asked about the parts already met: doing again what is done is no wrong try, and raises no alarm.
 5. **Solved:** the request tells the beat, and code marks it reached. **Forced** (no guard stands after a fight): the beat is the next page's turn, as
    any other, and the beat question decides.
 6. **Nobody comes:** the push (`openWait` pages) asks the Resolver to lead the party to the place. After `driftAfter` more pages elsewhere, the story
@@ -293,6 +296,11 @@ The reviser may only add routes to a beat with an obstacle: the words of the obs
 - A set piece at a turning point, more than one a story, three or more parts, and riddles.
 - **Core cannot stop the Resolver from telling the party past a shut way**: the way is words, not an exit. Mark P4 measures it.
 - The page does not change, so the fake engine and the browser tests do not either.
+
+- **A deed shared by two on one part has never been measured.** The choir's lamp can be lit by one member while another shelters it. The question
+  says to judge only what one member does, and no item of the frozen sets covers this. If it answers NO, honest teamwork is refused. The scripts
+  have such lines, and `wandering` has no others for the lamp, so P1 would then fail. The wording is frozen, so a fix needs new wording and a new
+  blind set. The smoke run below shows it.
 
 ### Marks (written before the code and before any run)
 
@@ -325,5 +333,11 @@ and then `20261222-075336-249-m-dev-head` (`setpieces draft`). A reader who has 
 | S3 | Beats reached a story, and failed turns: no worse than head by more than head's own spread |
 
 **L. Latency, play mode:** L1, a page of two actions at a set piece: the questions take at most 2.0 s at p50. L2, the draft adds at most 8 s to the opening.
+
+**First, a smoke run, not scored:** `run setpieces --seeds 1 --from-seed 9`. No test runs the whole turn at a set piece with a model, so it checks
+the wiring, and it shows how a shared deed is judged.
+
+Known before any run: the scripts were written for Bram and now belong to Fenn, a wizard with Strength 8 (their author was given the wrong name),
+and the party's extra gear comes from the scenario's setup. Hard throws may fail their rolls more often, which counts against P1.
 
 A mark that fails stays recorded as failed.

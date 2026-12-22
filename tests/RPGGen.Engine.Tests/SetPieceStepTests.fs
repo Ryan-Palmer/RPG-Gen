@@ -115,6 +115,16 @@ let private turnTests =
               Expect.stringContains woke.Note "The guards attack" "told"
           }
 
+          test "doing again what is already done raises no alarm; a wrong try beside it still does" {
+              let says agent question = byName agent question || agent = "trycheck"
+              let lit = Evolve.fold chapel [ lampLit ]
+              let again, asked = play says lit [ acts mira "lights the lamp" ]
+              Expect.isEmpty again.Events "no part twice, and no alarm"
+              Expect.isFalse (List.contains "trycheck" asked) "not asked whether it was a try"
+              let beside, _ = play says lit [ acts mira "lights the lamp"; acts bram "shouts at the gate" ]
+              Expect.equal beside.Events [ AlarmRaised(BeatKey "a1", 3) ] "the shout is one"
+          }
+
           test "no answer (a failed call) meets nothing and raises nothing" {
 
               let ask _ _ _ _ = Task.FromResult(None, call)

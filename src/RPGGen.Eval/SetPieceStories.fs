@@ -71,5 +71,4 @@ let beforeDraft (pages: Page list) : (World * Arc * Beat list) option =
     |> Option.bind (fun index ->
         let world = Evolve.fold Evolve.empty (List.truncate (index + 1) opening)
 
-        world.Arc
-        |> Option.map (fun arc -> world, arc, StoryArc.beatsOf 1 arc |> List.filter (_.Turn >> not)))
+        world.Arc |> Option.map (fun arc -> world, arc, StoryArc.beatsOf 1 arc))
