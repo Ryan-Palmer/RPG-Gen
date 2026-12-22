@@ -101,7 +101,8 @@ is paid, when its quest ends, or when its reward cannot happen any more.
   on the page they agree.
 - **The job writer reads only what the players know,** because a job's title and goal are shown word for word. It gets
   nothing of the arc.
-- **A failed call for jobs counts as that act's.** It has had one retry, and is not asked for again after every page.
+- **A failed call for jobs.** Each call has one retry. Drafts that code cannot use count as that act's answer. If no answer
+  came at all (a timeout), the place is asked once more on the next visit, and then no more in that act.
 - **A quest under another title** beside a job taken: 0 of the 69 saved pages that took a job. So nothing is built for it;
   slice 4 reports the count.
 - **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Jobs`) that the server does not

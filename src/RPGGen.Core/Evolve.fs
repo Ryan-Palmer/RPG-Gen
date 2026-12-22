@@ -35,6 +35,7 @@ let empty: World =
       Scale = None
       Hooks = []
       Seeded = Map.empty
+      Unanswered = Map.empty
       TakenAsked = 0
       Serving = None
       Sides = []
@@ -199,7 +200,9 @@ let evolve (world: World) (event: Event) : World =
                     movedSoFar |> updateCharacter id (fun character -> { character with Location = toward }))
                 world
 
-        { moved with PartyLocation = toward }
+        { moved with
+            PartyLocation = toward
+            Unanswered = world.Unanswered |> Map.map (fun place left -> left || place <> toward) }
     | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world
@@ -499,7 +502,11 @@ let evolve (world: World) (event: Event) : World =
     | HooksSeeded(place, page, hooks) ->
         { world with
             Hooks = world.Hooks @ hooks
-            Seeded = world.Seeded.Add(place, page) }
+            Seeded = world.Seeded.Add(place, page)
+            Unanswered = world.Unanswered.Remove place }
+    | HooksUnanswered(place, _) ->
+        { world with
+            Unanswered = world.Unanswered.Add(place, false) }
     | TakenAsked page -> { world with TakenAsked = page }
     | HookTaken(key, quest, page) ->
         { world with

@@ -92,27 +92,30 @@ let jobWriter (engine: Engine) : JobWriter =
       Quest =
         fun shapes handIns prompt ct -> run<SideDraft.Quest> engine "side" (Schema.jobQuest shapes handIns) prompt ct }
 
-/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let twice
+/// Why a call and its retry made nothing. `Answered`: at least one draft came back, and code refused it.
+type Failure = { Answered: bool; Problem: string }
+
+/// `twice`, with whether the model answered at all.
+let private twiceAsked
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
     (prompt: string)
     (ct: CancellationToken)
-    : Task<Result<'made, string>> =
+    : Task<Result<'made, Failure>> =
     let once (prompt: string) =
         task {
             let! drafted = call prompt ct
 
             return
                 match drafted with
-                | Error error -> Error [ error ]
-                | Ok draft -> check draft
+                | Error error -> Error(false, [ error ])
+                | Ok draft -> check draft |> Result.mapError (fun problems -> true, problems)
         }
 
     task {
         match! once prompt with
         | Ok made -> return Ok made
-        | Error problems ->
+        | Error(first, problems) ->
             let again =
                 prompt
                 + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
@@ -120,8 +123,16 @@ let twice
 
             match! once again with
             | Ok made -> return Ok made
-            | Error problems -> return Error(String.concat "; " problems)
+            | Error(second, problems) ->
+                return
+                    Error
+                        { Answered = first || second
+                          Problem = String.concat "; " problems }
     }
+
+/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
+let twice call check (prompt: string) (ct: CancellationToken) =
+    twiceAsked call check prompt ct |> Task.map (Result.mapError _.Problem)
 
 // ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
 
@@ -484,7 +495,12 @@ type Calls =
       Writer: ArcWriter }
 
 /// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
-let seed (jobs: JobWriter) (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
+let seed
+    (jobs: JobWriter)
+    (world: World)
+    (pages: Page list)
+    (ct: CancellationToken)
+    : Task<Result<Hook list, Failure>> =
     let seen = PlayersView.seen pages "" world
 
     let holders =
@@ -499,7 +515,7 @@ let seed (jobs: JobWriter) (world: World) (pages: Page list) (ct: CancellationTo
         | [] -> Error [ "no job has a title, a goal and a holder" ]
         | made -> Ok made
 
-    twice (jobs.Hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
+    twiceAsked (jobs.Hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
 
 /// The small story of a job the party took (`hook`: `SideQuests.undrafted`), checked by Core (`SideQuests.ofQuest`); one
 /// retry, with every problem. `pages`: the story so far, the job taken on them.
@@ -660,14 +676,15 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 match calls.Writer.Jobs with
                 | Some jobs when SideQuests.toSeed world last.Number ->
                     task {
-                        // A failed call, tried twice, counts as this act's: it is not asked for after every page.
-                        let! made = seed jobs world pages ct
+                        let place = world.PartyLocation
 
-                        return
-                            [ HooksSeeded(world.PartyLocation, last.Number, made |> Result.defaultValue []) ],
-                            (match made with
-                             | Ok _ -> []
-                             | Error error -> [ $"the jobs: {error}" ])
+                        match! seed jobs world pages ct with
+                        | Ok made -> return [ HooksSeeded(place, last.Number, made) ], []
+                        // Drafts code cannot use, or no answer for the second time: not asked for again in this act.
+                        | Error failure when failure.Answered || world.Unanswered.ContainsKey place ->
+                            return [ HooksSeeded(place, last.Number, []) ], [ $"the jobs: {failure.Problem}" ]
+                        | Error failure ->
+                            return [ HooksUnanswered(place, last.Number) ], [ $"the jobs: {failure.Problem}" ]
                     }
                 | _ -> Task.FromResult([], [])
 

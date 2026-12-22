@@ -640,10 +640,45 @@ let tests =
               let failing = fake (Error "no model")
               let failed = step (plotter (fun agent -> agent = "hubcheck") failing) [ openingPage () ]
 
+              Expect.contains failed.Arc (HooksUnanswered(world.PartyLocation, 0)) "no answer"
+              let asks () = agents failing |> List.filter ((=) "hooks") |> List.length
+              Expect.equal (asks ()) 2 "one retry"
+              let elsewhere = LocationId "elsewhere"
+
+              let leaving =
+                  [ LocationCreated
+                        { world.Locations[world.PartyLocation] with
+                            Id = elsewhere
+                            Name = "Elsewhere" }
+                    PartyMoved(elsewhere, world.Party) ]
+
+              let home = [ PartyMoved(world.PartyLocation, world.Party) ]
+
+              // No question is answered yes: the first place is a hub already, and elsewhere is none.
+              let played (pages: Page list) events =
+                  let pages =
+                      pages
+                      @ [ { blank pages.Length with
+                              Events = events } ]
+
+                  recorded (step (plotter (fun _ -> false) failing) pages) pages
+
+              let stayed = played (recorded failed [ openingPage () ]) []
+              Expect.equal (asks ()) 2 "not again while the party stays"
+              let back = played (played stayed leaving) home
+              Expect.equal (asks ()) 4 "once more on the next visit"
+
               Expect.contains
-                  failed.Arc
-                  (HooksSeeded(world.PartyLocation, 0, []))
-                  "this act's, so not asked for every page"
+                  ((List.last back).Arced |> Option.defaultValue [])
+                  (HooksSeeded(world.PartyLocation, 3, []))
+                  "then it is this act's"
+
+              played (played back [ PartyMoved(elsewhere, world.Party) ]) home |> ignore
+              Expect.equal (asks ()) 4 "and no third time"
+
+              let unusable = fake (Ok { Hooks = [] })
+              let refused = step (plotter (fun agent -> agent = "hubcheck") unusable) [ openingPage () ]
+              Expect.contains refused.Arc (HooksSeeded(world.PartyLocation, 0, [])) "a draft code refuses is an answer"
 
               Expect.stringContains (Expect.wantSome failed.Problem "said") "the jobs" "the reason"
               Expect.isSome failed.Notebook "the step goes on"

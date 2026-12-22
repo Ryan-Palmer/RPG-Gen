@@ -6,6 +6,7 @@ open System.Diagnostics
 open System.IO
 open System.Text.Json
 open System.Threading
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -153,6 +154,7 @@ let hooksRun (repeats: int) (label: string) =
 
                 return!
                     ArcStep.seed (ArcStep.jobWriter engine) (JobSets.world situation) [ opening ] CancellationToken.None
+                    |> Task.map (Result.mapError _.Problem)
             }
 
         let! outcomes = JobSets.runHooks seed repeats (situations ())

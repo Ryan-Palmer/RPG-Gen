@@ -126,6 +126,8 @@ type Event =
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.
     | HooksSeeded of place: LocationId * page: int * hooks: Hook list
+    /// The call for this place's jobs got no answer (a timeout, no model). It is made once more when the party comes back.
+    | HooksUnanswered of place: LocationId * page: int
     /// The party took a job on: the quest it is.
     | HookTaken of hook: HookKey * quest: QuestId * page: int
     /// The taken question was answered for every page up to `page` (#272): a page after it, with a job in its note, had its

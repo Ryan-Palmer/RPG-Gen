@@ -121,7 +121,8 @@ module SideQuests =
             |> List.truncate maxOffered
 
     /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
-    /// no open hook is on offer here, and none was asked for here in this act.
+    /// no open hook is on offer here, and none was asked for here in this act. A call that got no answer is made once more,
+    /// when the party comes back.
     let toSeed (world: World) (page: int) =
         let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
 
@@ -132,6 +133,7 @@ module SideQuests =
         && (undrafted world page).IsNone
         && (offered world (page + 1)).IsEmpty
         && world.Seeded.TryFind world.PartyLocation |> Option.forall (fun seeded -> seeded < began)
+        && world.Unanswered.TryFind world.PartyLocation |> Option.defaultValue true
 
     /// The shapes the next side quest may have: not those of the last `shapesKept`.
     let shapes (world: World) =
