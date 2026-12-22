@@ -86,7 +86,8 @@ let tests =
 
           test "only a clear SELL in both orders is a sale" {
               let odds sell pay unclear = Some(Map [ "SELL", sell; "PAY", pay; "UNCLEAR", unclear ])
-              Expect.isTrue (Sales.isSale [ odds 0.9 0.05 0.05; odds 0.8 0.1 0.1 ]) "clear in both"
+              Expect.isTrue (Sales.isSale [ odds 0.95 0.03 0.02; odds 0.92 0.04 0.04 ]) "clear in both"
+              Expect.isFalse (Sales.isSale [ odds 0.95 0.03 0.02; odds 0.8 0.1 0.1 ]) "not clear enough in one"
               Expect.isFalse (Sales.isSale [ odds 0.9 0.05 0.05; odds 0.5 0.4 0.1 ]) "one order in doubt"
               Expect.isFalse (Sales.isSale [ odds 0.1 0.8 0.1; odds 0.1 0.8 0.1 ]) "a payment"
               Expect.isFalse (Sales.isSale [ odds 0.1 0.1 0.8; odds 0.1 0.1 0.8 ]) "unclear"

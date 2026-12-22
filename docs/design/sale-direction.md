@@ -178,3 +178,17 @@ other, so it is left only because both orders must agree. The wording is frozen 
 
 **Proposed, not done:** SELL at 0.9 in both orders for this question, as a wrong turn costs more than a missed sale, with the wording as it is; then a third blind set by a new
 author, once, with the marks of section 8. That needs the coordinator's yes.
+
+## 12. The last round: SELL at 0.9 (22 Dec, committed before the set was read by any script)
+
+The coordinator's decision. SELL must hold 0.9 or more in both orders (`Sales.threshold`). The wording is frozen. **0.9 was chosen after seeing the blind run
+of section 11, which stays failed.** Raising the bar is the safe direction: wrongly turning an honest payment costs more than missing a sale.
+
+- **The set** (`sale-blind-2.json`): a new author who read no repository file writes 100 lines, with part exchange and tricky payments among them. A second reader, who sees
+  only the lines in a mixed order, labels each one selling, paying or neither. A line is kept only if both agree. Then the first lines
+  of each shape are taken, by script: sales 16 plain, 8 haggle, 6 for another member; payments 14 plain, 10 tricky, 6 part exchange; neither 8 refuse, 4 ask,
+  4 gift, 4 swap. If a shape falls short, the run waits and the shortfall is reported.
+- **Marks, one run of 3 repeats, scored as before:** 0 of 30 payments turned; at least 24 of 30 sales caught; at most 2 of 20 neither lines turned.
+- If a payment is turned, #274 is parked with its results. If it passes: the live replay (section 8, mark 3), then the full gate.
+- **A known limit:** a thing is matched by the last word of its name. That is why one sale of section 11 (b-s-17) was never asked about. Such a sale is left as
+  the Resolver wrote it.

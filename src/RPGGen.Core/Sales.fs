@@ -61,8 +61,12 @@ let asked (world: World) (input: string) (ops: Op list) : Sale list =
 /// TRADE (part exchange) and UNCLEAR leave the answer as written, as PAY does.
 let answers = [ "SELL"; "PAY"; "TRADE"; "UNCLEAR" ]
 
-/// SELL in every order, by the rulings' threshold. Missing odds are no answer.
-let isSale (odds: Map<string, float> option list) = Odds.allAtLeast Rulings.answerThreshold answers "SELL" odds
+/// Stricter than the rulings' 0.7: turning an honest payment costs more than missing a sale (chosen after the second
+/// blind set, docs/design/sale-direction.md section 12).
+let threshold = 0.9
+
+/// SELL in every order, by at least the threshold. Missing odds are no answer.
+let isSale (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "SELL" odds
 
 /// The sales to turn: those of a member whose every asked thing is sold. A member who also pays keeps their charges, for
 /// code cannot tell which sum is which.

@@ -1,4 +1,4 @@
-// #274, exploratory, no model: saved `sales` runs read again at other thresholds (play uses Rulings.answerThreshold). Counts only.
+// #274, exploratory, no model: saved `sales` runs read again at other thresholds (play uses Sales.threshold). Counts only.
 //   dotnet fsi spikes/seller-pays-274/thresholds.fsx <run folder> [<run folder>...]
 #load "../refs.fsx"
 
