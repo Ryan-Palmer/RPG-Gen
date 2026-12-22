@@ -936,7 +936,7 @@ round pages included:
 
  `docs/combat-rounds.md` §10; written 9 Dec, before ticket 5a)
 
-Nothing here has been run yet. The noise runs below come first; until then every fight number is descriptive.
+The noise pair was run on 21-22 Dec ("Noise" at the end of this section says which numbers can be marks).
 
 ### The fight orders set (labelled; combat Interpreter)
 
@@ -1110,14 +1110,107 @@ what the words carried that the orders lost: none missed anything the page neede
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
 after both, the scorer needs a change in its own commit.
 
-### Noise (to do, on the GPU)
+### Noise (#105; run 21-22 Dec)
 
-Before any fight change is judged:
-1. `labelled --set fight-orders --repeats 3` twice on the same build (once the run command exists).
-2. `run combat --seeds 3` twice on the same build (after 5a). A metric's noise is its spread over the 6 stories
-   per scenario.
-3. The dev story baseline twice, to check that splitting out round pages leaves the Phase 1 marks within their
-   known spread.
+**One pair of runs, so every spread here is one difference, not a range.** Build b81a7e8 (the scorecards say dirty), eval
+mode (24576 / 2), two runs side by side: orders `20261221-235050-105-orders-a` / `-b`, combat
+`20261221-235419-105-combat-a` / `-b` (`run combat --seeds 3`, 9 stories each). TurnFailures, TransportRetries and
+InvariantViolations 0 in both. A stray third process shared the model from 00:20:34 to 00:22:30, while both arms
+played greyhollow-goblins s2: no failed turn or retry, but it adds to those seconds. Eval-mode seconds are not
+latency evidence anyway.
+
+**Both arms roll the same dice.** The dice seed is the scenario's name and the seed number (`Rng.scenarioSeed`), and
+each combatant's stream is its own per page. So the pair measures the model's noise at fixed dice. Counts the dice
+settle agree by construction, and agreement there is not evidence of a steady rate. A change that alters who acts
+or whom they strike moves them freely.
+
+Orders set (`fight-orders`, 27 items x 3): every label right 80/81 against 81/81. The one miss is "Ysolde brings her mace
+down on the knife bandit" in one repeat (the order went to Fenn). ImpossibleAccepted 0/18 both, errors 0, MissingOrder 0.
+The blind set was not run.
+
+| Combat metric | a | b | Use as a mark? |
+|---|---|---|---|
+| TurnFailures, InvariantViolations | 0 | 0 | Yes, at 0 |
+| GameWords, UnknownNames (round pages) | 0/46 | 0/47 | Yes, at 0 |
+| StuckFights, HarmDropped, XpDropped, ProneOnStanding, FoeAttackAsHazard | 0 | 0 | Yes, at 0 |
+| AttackWithoutDice | 0/32 | 0/32 | Yes, as a guard (a heuristic: read any hit) |
+| DownedActing (narration; beat) | 0/16; 0/16 | 0/17; 0/17 | Yes, as a guard (few pages; read any hit) |
+| WordsMedian (round pages) | 152 | 148 | Not yet: one difference of 4, the same way in all three scenarios |
+| LengthOk (round pages) | 43/46 (93%) | 42/47 (89%) | Only against the 80% gate |
+| Defaulted | 18/92 | 18/94 | Yes for an orders change (steady; the script sets most of it) |
+| FoeFallbacks per foe turn | 4/89 | 4/90 | No: dice |
+| ProneDropped | 22 | 22 | Total only (bell 9 and 7, compass 4 and 6) |
+| AttackWithoutDiceBeat | 2/32 | 3/32 | No: too few |
+| **RoundOrderNarration** | **0.58** (44 pages) | **0.82** (45 pages) | **No** |
+| OpRejectionFirst (round pages) | 7/34 (21%) | 7/25 (28%) | No: 34 ops against 25 (bell 0/13 and 0/2); the 9 Dec pair had 39.6% and 20.0% |
+| OpRejectionFinal (round pages) | 0/32 | 3/25 | No |
+| PartyFell; FightsStarted | 5; 10 | 5; 11 | No: dice |
+| PcDowns; PcDeaths | 17; 3 | 15; 3 | No: dice |
+| RoundPages; RoundsPerFight median | 46; 4.5 | 47; 4 | No: dice |
+| XP gained | 200 | 150 | No |
+
+RoundOrderNarration rose in all three scenarios (bell 0.64 to 1.00, compass 0.46 to 0.65, greyhollow 0.69 to 0.88)
+on one build, so a change that raises it by 0.24 shows nothing. Most pages score 1.00 (24 of 44, 32 of 45). Arm a has
+four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It stays information only.
+
+To judge a fight change: the orders set for the Interpreter's half, the zero rows as guards, and reading pages for the
+rest. For how often a party falls, use many dice seeds offline (below), not 9 stories.
+
+Still open: the blind orders set, and a second pair to turn these differences into a range. The dev baseline pair
+(do round pages leave the Phase 1 marks alone?) was run on 9 Dec and did not pass: one of two runs had OpRejectionFirst
+20.0% against a band top of 18.8%, cause not found (`docs/PROGRESS.md`, "#99 combat 5a gate", item 2).
+
+### Why the party falls in the combat set (#105, 22 Dec; evidence only, nothing changed)
+
+**The 5 falls are the same 5 stories every time.** bell-bandits s1 and s3, compass-wolves s2 and greyhollow-goblins s2 and
+s3 end PartyFell in both arms and in all three #154 runs of 12 Dec (gentle, normal, hard; hard adds greyhollow s1). It is
+nine sets of dice seen five times, not a rate of one half.
+
+**The foes are not over the SRD's budget.** Two level-1 characters have Low 100, Moderate 150, High 200 XP (SRD 5.2.1,
+"Combat Encounter Difficulty"). The bandits are 50 XP, half of Low. The wolves and the goblins are 100, exactly Low. The SRD
+says a Low fight ends "with no casualties". The set's foes come from the scenario's setup, which no budget checks.
+
+**Difficulty is not the cause.** With no `--difficulty` a story takes Hard's budget tier but Normal's morale and
+the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories.
+
+**The rules alone, many seeds.** An offline script plays the same openings through `Combat.playRoundWith` and
+`Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. On page 1 it rolls exactly what
+both saved arms rolled, in all 18 stories. The dice are flat: a combatant's first d20 on each page over 2,000 seeds
+passes a chi-square test and does not follow the page before (Mira's three death saves of 5 in compass s2 are chance).
+The script is not in the repo: `fights.fsx` and `checks.fsx` in the coordinator's session notes folder,
+`fight-noise-105/`, run against the runs' own build. Share of fights where the party falls:
+
+| Party's play | bell-bandits | compass-wolves | greyhollow-goblins |
+|---|---|---|---|
+| The script's shape (one Dodges round 1, targets split, talk in round 4, tend in 5, flee in 6) | 56% | 19% | 28% |
+| Both attack every round, targets split | 43% | 11% | 18% |
+| Both attack every round, the weakest foe first | 39% | 10% | 16% |
+| The same, and the cleric and the wizard cast | **8%** | (no casters) | (no attack spells) |
+
+The script's shape is an approximation: on seeds 1 to 3 it ends 6 of 9 fights as arm a did, with 4 falls against 5. Over
+2,000 seeds it gives about 3 falls in 9, and 5 or more about one time in seven, so these nine dice sets are also somewhat unlucky. At Gentle the same
+rows fall 46%, 18% and 27%; at Hard 64%, 22% and 34%.
+
+**What costs the party most:**
+1. **The casters never cast.** No spell and no class feature was used in any of the five runs. Spells are offered only when
+   the player's words ask for magic (`Spellcasting.offeredCasters`), and no line of the scripts does. So on "We keep
+   fighting" a wizard with 7 HP goes in with a dagger, and "Ysolde tends to Fenn" is a Medicine check while Healing Word
+   and both spell slots stay unused.
+2. **The scripts spend turns.** Line 1 names one member, so code has the other Dodge in round 1 (all 9 stories). The talk, tend and
+   retreat lines give up attacks, and the retreat gives the foes a parting attack (it downed a member in 2 stories of arm a
+   and none of arm b). Lines for a member who is already down do nothing.
+3. **Two characters at level 1 have no slack.** Each has 7 to 12 HP, a hit takes 2 to 8, and a critical can down anyone. Once one is
+   down the other faces two foes. Even the best weapon play loses 10 to 39% of fights the SRD calls Low or less.
+
+**Deaths** (3 in each arm). Two in each arm are failed death saves during a fight (Mira in compass s2, Pip in greyhollow
+s3). The third is after one: in arm a Bram, at 9 of 12 HP, is taken to 0 by a "falling branch" the Resolver added after the
+fight was won; in arm b Mira, downed in the round the party fled, fails her saves on the pages after.
+
+Seen in passing, not a cause of the falls: that falling branch, and the Resolver putting Stunned or Frightened on
+party members (bell s2 and greyhollow s1, arm a).
+
+No rule was found broken in the pages read. A party that falls is made stable, not killed (D3), and the rest of its script is then
+refused, which is why the last pages of those stories are empty.
 
 ## 3. Images (Phase 3; definitions written 9 Dec, before any code that scores them)
 
