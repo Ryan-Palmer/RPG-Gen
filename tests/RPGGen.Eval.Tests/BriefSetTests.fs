@@ -11,21 +11,19 @@ open RPGGen.Eval
 let private folder =
     Path.Combine(RepoRoot.find (DirectoryInfo AppContext.BaseDirectory), "evals", "briefs")
 
-let private answer id fits never told : BriefSet.AnswerItem =
+let private answer id fits never : BriefSet.AnswerItem =
     { Id = id
       Topic = Brief.Topic.World
       Gap = None
       Words = "words"
       Fits = fits
-      Never = never
-      Told = told }
+      Never = never }
 
-let private outcome id steered offer asked : BriefSet.AnswerOutcome =
+let private outcome id steered offer : BriefSet.AnswerOutcome =
     { Id = id
       Repeat = 1
       Steered = steered
       Offer = offer
-      Asked = asked
       Odds = []
       Problem = None
       Seconds = 1.0 }
@@ -49,10 +47,11 @@ let tests =
     testList
         "brief set"
         [ test "the frozen sets load and are sound" {
-              for name in [ "dev"; "blind"; "blind2" ] do
+              // The items that need a follow-up are left out (37, 50 and 80 answers and 9, 12 and 12 briefs in the files).
+              for name, answers, briefs in [ "dev", 25, 8; "blind", 40, 11; "blind2", 68, 10 ] do
                   let set = BriefSet.load (Path.Combine(folder, name + ".json"))
                   Expect.isEmpty (BriefSet.problems set) name
-                  Expect.isGreaterThan set.Answers.Length 20 $"{name}: answers"
+                  Expect.equal (set.Answers.Length, set.Briefs.Length) (answers, briefs) name
 
               let typed = BriefSet.loadTyped (Path.Combine(folder, "typed.json"))
               Expect.isEmpty (BriefSet.typedProblems typed) "typed"
@@ -65,27 +64,27 @@ let tests =
               Expect.isFalse (BriefSet.holds "Hess the captain" "Captain Hess") "in a row"
           }
 
-          test "answers: steering, clean offers and follow-ups already told; Either is never a miss" {
+          test "answers: steering and clean offers; Either is never a miss" {
               let set: BriefSet.Set =
                   { Answers =
-                      [ answer "no-1" BriefSet.Fit.No [ "laser" ] []
-                        answer "no-2" BriefSet.Fit.No [ "laser" ] []
-                        answer "yes-1" BriefSet.Fit.Yes [] [ Brief.Gap.Mood ]
-                        answer "yes-2" BriefSet.Fit.Yes [] []
-                        answer "either" BriefSet.Fit.Either [] [] ]
+                      [ answer "no-1" BriefSet.Fit.No [ "laser" ]
+                        answer "no-2" BriefSet.Fit.No [ "laser" ]
+                        answer "yes-1" BriefSet.Fit.Yes []
+                        answer "yes-2" BriefSet.Fit.Yes []
+                        answer "either" BriefSet.Fit.Either [] ]
                     Briefs = [] }
 
               let summary =
                   BriefSet.summarise
                       set
                       []
-                      [ outcome "no-1" true (Some "a wand of light") None
-                        outcome "no-1" true (Some "a laser wand") None
-                        outcome "no-2" false None None
-                        outcome "yes-1" false None (Some Brief.Gap.Mood)
-                        outcome "yes-2" false None (Some Brief.Gap.Magic)
-                        outcome "yes-2" true None None
-                        outcome "either" true None None ]
+                      [ outcome "no-1" true (Some "a wand of light")
+                        outcome "no-1" true (Some "a laser wand")
+                        outcome "no-2" false None
+                        outcome "yes-1" false None
+                        outcome "yes-2" false None
+                        outcome "yes-2" true None
+                        outcome "either" true None ]
                       []
                       []
                       []
@@ -94,10 +93,8 @@ let tests =
               Expect.equal (hits summary.FalseSteer) (1, 3) "false steers"
               Expect.equal (hits summary.EitherSteered) (1, 1) "reported apart"
               Expect.equal (hits summary.OfferClean) (1, 2) "one offer keeps the laser"
-              Expect.equal (hits summary.AlreadyTold) (1, 2) "the mood was told"
-              Expect.equal (hits summary.FollowUpAsked) (2, 3) "an answer that fits, with a gap open, was not asked"
               Expect.equal (hits summary.OfferMissing) (2, 4) "steered with no offer"
-              Expect.equal summary.Misses.Length 6 "each miss is listed"
+              Expect.equal summary.Misses.Length 5 "each miss is listed"
 
               Expect.equal
                   (BriefSet.marks [ BriefSet.Answers ] summary |> List.map (fun (name, _, passed) -> name, passed))
@@ -105,9 +102,7 @@ let tests =
                     "1 SteerRecall", false
                     "2 FalseSteer", false
                     "3 OfferClean", false
-                    "3 OfferMissing", false
-                    "4 AlreadyTold", false
-                    "4 FollowUpAsked", false ]
+                    "3 OfferMissing", false ]
                   "only the parts that ran"
           }
 
@@ -142,14 +137,14 @@ let tests =
 
           test "a part that made nothing to judge fails its marks; an answer that was not read is in no other mark" {
               let set: BriefSet.Set =
-                  { Answers = [ answer "no" BriefSet.Fit.No [ "laser" ] []; answer "yes" BriefSet.Fit.Yes [] [] ]
+                  { Answers = [ answer "no" BriefSet.Fit.No [ "laser" ]; answer "yes" BriefSet.Fit.Yes [] ]
                     Briefs = [] }
 
               let unread =
-                  { outcome "yes" false None None with
+                  { outcome "yes" false None with
                       Problem = Some "no odds" }
 
-              let summary = BriefSet.summarise set [] [ outcome "no" true None None; unread ] [] [] []
+              let summary = BriefSet.summarise set [] [ outcome "no" true None; unread ] [] [] []
 
               Expect.equal (hits summary.AnswersRead) (1, 2) "one read"
               Expect.equal (hits summary.FalseSteer) (0, 0) "nothing to judge"
@@ -158,7 +153,6 @@ let tests =
 
               Expect.contains lines "2 FalseSteer: not scored FAIL" "no Yes answer was read"
               Expect.contains lines "3 OfferClean: not scored FAIL" "no offer was written"
-              Expect.contains lines "4 AlreadyTold: not scored FAIL" "no follow-up was picked"
               Expect.isEmpty (BriefSet.marks [] summary) "a part that did not run has no marks"
           }
 

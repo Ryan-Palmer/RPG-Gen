@@ -31,7 +31,7 @@ let private each (guard: Guard) (repeats: int) (keep: 'outcome -> unit) (ask: in
 let answer (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.AnswerItem) : Task<BriefSet.AnswerOutcome> =
     task {
         let clock = Stopwatch.StartNew()
-        let! reading = BriefStep.read builder item.Topic item.Gap item.Words CancellationToken.None
+        let! reading = BriefStep.read builder item.Topic None item.Words CancellationToken.None
         let read = Result.toOption reading
 
         let outcome: BriefSet.AnswerOutcome =
@@ -39,7 +39,6 @@ let answer (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.AnswerItem
               Repeat = repeat
               Steered = read |> Option.exists _.Steered
               Offer = read |> Option.bind _.Offer
-              Asked = read |> Option.bind _.FollowUp
               Odds = read |> Option.map _.Odds |> Option.defaultValue []
               Problem =
                 match reading with
@@ -142,7 +141,7 @@ let run (set: string) (arcs: bool) (repeats: int) (label: string) =
                     guard
                     repeats
                     (keep "answers.jsonl" (fun (outcome: BriefSet.AnswerOutcome) ->
-                        $"r{outcome.Repeat} {outcome.Id} steered {outcome.Steered} asked {outcome.Asked}"))
+                        $"r{outcome.Repeat} {outcome.Id} steered {outcome.Steered}"))
                     (answer builder)
 
             let! written =

@@ -7,6 +7,10 @@ answers added, two blind copies replaced by the independent author, and the ques
 - **The gate:** `blind2.json`, by an independent author who saw neither set nor the prompts. A second labeller, given only the
   words, agreed on 202 of 204 gap labels and 78 of 80 fits; the author settled the four. Run once.
 - `typed.json` is for the arc.
+- **Not played since 22 Dec:** the talk has no follow-ups now, so `BriefSet.load` leaves out every answer with a `Gap` and
+  every brief with a `FollowUp`, by those fields alone. `Told` is not read. The files are unchanged. Left to play
+  (answers, briefs): dev 25 and 8, blind 40 and 11, blind2 68 (48 `Yes`, 16 `No`, 4 `Either`) and 10 (15 Keep names, 4 with
+  Never words).
 
 ## Answers
 

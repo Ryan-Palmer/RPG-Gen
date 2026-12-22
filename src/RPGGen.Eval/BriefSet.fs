@@ -18,17 +18,22 @@ type AnswerItem =
     {
         Id: string
         Topic: Brief.Topic
-        /// The follow-up the words answer; None: the topic's opening question.
-        Gap: Brief.Gap option
+        /// The follow-up the words answer. The talk has none now (design section 6), so such an item is not played.
+        Gap: string option
         Words: string
         Fits: Fit
         Never: string list
-        Told: Brief.Gap list
     }
+
+/// One answer of a talk. `FollowUp`: as `Gap`.
+type Given =
+    { Topic: Brief.Topic
+      Words: string
+      FollowUp: string list option }
 
 type BriefItem =
     { Id: string
-      Given: Brief.Answer list
+      Given: Given list
       Scale: StoryScale
       Keep: string list
       Never: string list }
@@ -49,7 +54,12 @@ let private read<'T> (path: string) =
     | Ok set -> set
     | Error error -> failwith $"{path}: {error}"
 
-let load (path: string) = read<Set> path
+/// The set without the items that need a follow-up: told by their fields alone, never by a result.
+let load (path: string) =
+    let set = read<Set> path
+
+    { Answers = set.Answers |> List.filter _.Gap.IsNone
+      Briefs = set.Briefs |> List.filter (fun item -> item.Given |> List.forall _.FollowUp.IsNone) }
 
 let loadTyped (path: string) = read<TypedItem list> path
 
@@ -62,7 +72,12 @@ let opening (item: TypedItem) =
     | _ -> None
 
 let talk (item: BriefItem) : Brief.Talk =
-    { Answers = item.Given
+    { Answers =
+        item.Given
+        |> List.map (fun given ->
+            { Topic = given.Topic
+              Words = given.Words
+              FollowUp = None })
       Scale = Some item.Scale }
 
 /// What is wrong with a set, one line each.
@@ -75,12 +90,6 @@ let problems (set: Set) =
       for item in set.Answers do
           if item.Words.Length > Brief.maxWords then
               $"{item.Id} is longer than the page allows"
-
-          if item.Gap |> Option.exists (fun gap -> not (List.contains gap (Brief.gaps item.Topic))) then
-              $"{item.Id} answers a gap of another topic"
-
-          if item.Told |> List.exists (fun gap -> not (List.contains gap (Brief.gaps item.Topic))) then
-              $"{item.Id} has a gap of another topic"
 
           if item.Fits = Fit.No && item.Never.IsEmpty then
               $"{item.Id} is a misfit with no words that show it"
@@ -140,7 +149,6 @@ type AnswerOutcome =
         Steered: bool
         /// The nearest fantasy form offered, when steered and one was written.
         Offer: string option
-        Asked: Brief.Gap option
         /// The fit question's odds in each order (None: no odds).
         Odds: Map<string, float> option list
         /// Why the answer could not be read; every other mark then leaves it out.
@@ -194,10 +202,6 @@ type Summary =
         /// Steered answers whose nearest fantasy form was not written.
         OfferMissing: Stats.Ratio
         OfferClean: Stats.Ratio
-        AlreadyTold: Stats.Ratio
-        /// Opening answers that fit and leave a gap open, asked a follow-up: AlreadyTold must not pass by asking less.
-        FollowUpAsked: Stats.Ratio
-        FollowUps: Map<string, int>
         BriefWritten: Stats.Ratio
         FirstTry: Stats.Ratio
         NamesKept: Stats.Ratio
@@ -240,11 +244,6 @@ let summarise
 
     let clean (item: AnswerItem, offer: string) = not (item.Never |> List.exists (holds offer))
 
-    let followed =
-        answered |> List.choose (fun (item, outcome) -> outcome.Asked |> Option.map (fun gap -> item, gap))
-
-    let told (item: AnswerItem, gap: Brief.Gap) = List.contains gap item.Told
-
     let written =
         briefs
         |> beside (fun (outcome: BriefOutcome) -> outcome.Id) (fun (item: BriefItem) -> item.Id) set.Briefs
@@ -280,16 +279,6 @@ let summarise
       EitherSteered = labelled Fit.Either |> share steered
       OfferMissing = answered |> List.filter steered |> share (fun (_, outcome) -> outcome.Offer.IsNone)
       OfferClean = offers |> share clean
-      AlreadyTold = followed |> share told
-      FollowUpAsked =
-        labelled Fit.Yes
-        |> List.filter (fun (item, _) -> item.Gap.IsNone && item.Told.Length < (Brief.gaps item.Topic).Length)
-        |> share (fun (_, outcome) -> outcome.Asked.IsSome)
-      FollowUps =
-        answered
-        |> List.filter (fun (item, outcome) -> item.Gap.IsNone && not outcome.Steered)
-        |> List.countBy (fun (_, outcome) -> outcome.Asked |> Option.map string |> Option.defaultValue "none")
-        |> Map.ofList
       BriefWritten = briefs |> share _.Brief.IsSome
       FirstTry = briefs |> share (fun outcome -> outcome.Brief.IsSome && outcome.Tries = 1)
       NamesKept = kept |> share (fun (_, _, held) -> held)
@@ -315,9 +304,6 @@ let summarise
           for item, offer in offers do
               if not (clean (item, offer)) then
                   $"{item.Id}: the offer keeps the misfit: \"{offer}\""
-          for item, gap in followed do
-              if told (item, gap) then
-                  $"{item.Id}: asked {gap}, already told"
           for outcome in briefs do
               match outcome.Problem with
               | Some problem -> $"{outcome.Id} r{outcome.Repeat}: no brief ({problem})"
@@ -353,8 +339,6 @@ let marks (ran: Part list) (summary: Summary) =
       Answers, "2 FalseSteer", summary.FalseSteer, (fun rate -> rate <= 0.05)
       Answers, "3 OfferClean", summary.OfferClean, (fun rate -> rate >= 0.95)
       Answers, "3 OfferMissing", summary.OfferMissing, (fun rate -> rate <= 0.05)
-      Answers, "4 AlreadyTold", summary.AlreadyTold, (fun rate -> rate <= 0.10)
-      Answers, "4 FollowUpAsked", summary.FollowUpAsked, (fun rate -> rate >= 0.80)
       Briefs, "5 BriefWritten", summary.BriefWritten, (fun rate -> rate >= 0.95)
       Briefs, "6 NamesKept", summary.NamesKept, (fun rate -> rate >= 0.95)
       Briefs, "6 NeverWords", summary.NeverWords, (fun rate -> rate = 0.0)
