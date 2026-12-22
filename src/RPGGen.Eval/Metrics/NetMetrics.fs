@@ -75,6 +75,7 @@ let private timed =
       keys "sale" (Some "saleasked") (Some "salecheck") (Some "saleturned") (Some "saleturned")
       keys "payerGear" (Some "gearasked") (Some "gearcheck") (Some "geardropped") (Some "geardropped")
       keys "coinsTwice" None None (Some "coinsdropped") (Some "coinsdropped")
+      keys "careTwice" None None (Some "caredropped") (Some "caredropped")
       keys "partyMove" None (Some "movecheck") None (Some "movemade")
       keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
       keys "companion" (Some "companionasked") (Some "companioncheck") (Some "companionheld") (Some "companionstayed")

@@ -56,6 +56,8 @@ type Backend =
         /// A new world and party for the wizard's form from the world roller's prompt (#42: TablePrompts.rollWorldUser over the
         /// reader's line). Never stored; Core checks it like any written world.
         RollWorld: string -> CancellationToken -> Task<Result<Creation.WorldChoice, string>>
+        /// The quest builder's calls (#222: BriefStep, before a story begins). Never stored.
+        Builder: BriefStep.Builder
         /// The chronicler's answer (#29) to its prompt (TablePrompts.chronicleUser: what the players have read). The server
         /// asks after a stored page when an entry is due (Chronicles.record) and stores it (Store.appendChronicle).
         Chronicle: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>
@@ -94,6 +96,7 @@ let live () =
       Suggest = TableCalls.suggest engine
       Ask = TableCalls.ask engine
       RollWorld = TableCalls.rollWorld engine
+      Builder = BriefStep.builder engine
       Chronicle = TableCalls.chronicle engine },
     PlotStep.plotter engine,
     SideQuestions.voicedQuotes (SideQuestions.speakerOdds engine)

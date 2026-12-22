@@ -45,6 +45,11 @@ let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "ske
 
 let canTalk (person: Character) = not (person.StatBlock |> Option.exists speechless.Contains)
 
+/// The people here the party can deal with: seen, outside the party, able to act and to talk.
+let company (world: World) =
+    PlayersView.present world
+    |> List.filter (fun person -> not (List.contains person.Id world.Party) && Sheet.canAct person && canTalk person)
+
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =
     match kind with
@@ -61,7 +66,7 @@ let private swaysUnnamed (kind: ActionKind) =
     | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, None) -> true
     | _ -> false
 
-/// The people the reader may pick (section 2): here, seen, outside the party, able to act and talk, and with nothing
+/// The people the reader may pick (section 2): the party's company, with nothing
 /// aimed at them that the dice or the rules settle. When the player's words acted for someone (`SideQuestions.partyOnly`
 /// refused it), only them.
 let offered (world: World) (actions: PlannedAction list) =
@@ -73,13 +78,9 @@ let offered (world: World) (actions: PlannedAction list) =
     if party |> List.exists (fun action -> swaysUnnamed action.Kind) then
         []
     else
-        PlayersView.present world
+        company world
         |> List.filter (fun person ->
-            not (List.contains person.Id world.Party)
-            && Sheet.canAct person
-            && canTalk person
-            && not (List.contains person.Id aimed)
-            && (puppets.IsEmpty || List.contains person.Id puppets))
+            not (List.contains person.Id aimed) && (puppets.IsEmpty || List.contains person.Id puppets))
 
 /// Everything `person` holds, as they know it themselves.
 let carried (world: World) (person: CharacterId) =
@@ -194,7 +195,7 @@ let grants (answer: Answer option) (op: Op) =
     | _ -> false
 
 /// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
-/// the party gives for it was rejected (coin a member does not have, goods handed to the person), since the person
+/// the party gives for it was rejected (coin a member does not have, paid care, goods handed to the person), since the person
 /// agreed for a fair price and nobody paid it.
 let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
     answer
@@ -202,7 +203,6 @@ let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
         rejected
         |> List.exists (fun op ->
             match op with
-            | ChangeGold(who, cp) -> cp < 0 && List.contains who world.Party
             | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
-            | _ -> false)
+            | _ -> Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
         |> not)

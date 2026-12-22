@@ -1343,6 +1343,25 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
 }
 .surprise:disabled { opacity: 0.5; cursor: wait; }
+.talk > legend { display: flex; align-items: center; gap: 0.4em; }
+.talk-intro, .talk-status { text-align: center; }
+.talk-status { margin: 0.5em 0 0; }
+.talk-status:empty { display: none; }
+.talk-said { list-style: none; margin: 0 0 0.6em; padding: 0; font-size: 0.92em; line-height: 1.45; }
+.talk-said:empty { display: none; }
+.talk-asked { font-style: italic; color: var(--faded); }
+.talk-question { margin: 0.3em 0 0.4em; font-size: 1.15em; font-style: italic; }
+.talk-offer { margin: 0.4em 1.2em; padding-left: 0.8em; border-left: 2px solid var(--gilt); }
+.talk-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4em 1.2em; margin-top: 0.7em; }
+.talk .surprise { margin: 0 auto; }
+.talk-actions .surprise { margin: 0; }
+.talk-choice { border: 0; background: none; padding: 0.35em 0.2em; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
+.talk-choice:disabled { opacity: 0.5; cursor: wait; }
+.talk-scale { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8em; }
+.talk-brief { line-height: 1.45; }
+.talk-brief p { margin: 0.35em 0; }
+.talk-brief ul { margin: 0 0 0.4em; padding-left: 1.2em; }
+.talk-premise { font-size: 1.1em; font-style: italic; }
 .surprise-status { text-align: center; margin: 0.3em 0 0; }
 .surprise-status:empty { display: none; }
 .wizard-errors {

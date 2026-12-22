@@ -93,6 +93,11 @@ let commands =
           "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
       spec
+          [ "briefs" ]
+          []
+          [ set; "--arcs", Switch; repeats; label ]
+          "[--set blind|blind2 | --arcs] [--repeats N] [--label L]"
+      spec
           [ "sales" ]
           []
           [ set; "--check", Switch; repeats; label ]
@@ -122,7 +127,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []

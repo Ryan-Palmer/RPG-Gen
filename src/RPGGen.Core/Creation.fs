@@ -336,7 +336,8 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
               StartVisual = choice.PlaceLooks.Trim()
               Party = party
               Weather = if choice.Weather.Trim() = "" then "fair weather" else choice.Weather.Trim()
-              StartMinutes = choice.StartHour * 60 }
+              StartMinutes = choice.StartHour * 60
+              Brief = None }
 
         let! _ = Setup.opening spec
         return spec

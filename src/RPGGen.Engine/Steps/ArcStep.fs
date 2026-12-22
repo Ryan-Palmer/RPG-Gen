@@ -14,7 +14,8 @@ open RPGGen.Engine.Shared
 type ArcWriter =
     {
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
-        Detail: string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// The act's node beats (StoryArc.nodesOf).
+        Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
@@ -52,7 +53,7 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
 /// The arc writer's calls against the model.
 let writer (engine: Engine) : ArcWriter =
     { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
-      Detail = fun prompt ct -> run<ArcDraft.Detail> engine "detail" Schema.arcDetail prompt ct
+      Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
@@ -72,7 +73,7 @@ let writer (engine: Engine) : ArcWriter =
             span.Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let private twice
+let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
     (prompt: string)
@@ -231,7 +232,8 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
         | Some(arc, act) ->
             let detailPrompt = ArcPrompts.detailUser world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
-            let! first = twice calls.Detail detailCheck detailPrompt ct
+            let write = calls.Detail(StoryArc.nodesOf world)
+            let! first = twice write detailCheck detailPrompt ct
 
             let! detailed =
                 match first with
@@ -242,7 +244,7 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
                             checkedDraft
                                 calls
                                 (fst >> nodeParts)
-                                (fun note -> twice calls.Detail detailCheck (detailPrompt + note) ct)
+                                (fun note -> twice write detailCheck (detailPrompt + note) ct)
                                 made
                                 ct
 
@@ -315,7 +317,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Ok(ActDetailed(number, beats, added)) ->
                     // Extras the writer named that nothing uses are dropped (StoryArc.unused).
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
-                    let keep (entry: CastEntry) = not (unused.Contains entry.Key)
+                    let keep (entry: CastEntry) = not (unused.Contains entry.Key) || StoryArc.askedFor world entry
 
                     return
                         Ok(

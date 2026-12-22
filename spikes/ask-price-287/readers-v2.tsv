@@ -1,0 +1,236 @@
+price	p-boat	1	old-tam	Asked	Reward	none	Reward True True	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+price	p-lore	1	old-tam	Asked	Reward	none	Reward True True	whats your price for a bit of local knowledge, old man
+price	p-tower	1	harbourmaster-corvo	Asked	Reward	none	Reward True True	"Harbourmaster, is there a toll for going up to the bell tower?"
+price	p-crate	1	customs-guard	Asked	Reward	none	Reward True True	I ask the customs guard what the fee is to get a crate of our own through inspection.
+price	p-lamp	1	chandler-ilse	Asked	Reward	hooded-lantern	Reward True True	How much for the lantern, Ilse?
+price	p-rope	1	chandler-ilse	Asked	Thing	rope	Thing (ItemId "rope") True True	Ysolde wants to know what Ilse would take in trade for that coil of rope
+price	p-hand	1	brother-anselm	Asked	Reward	none	Reward True True	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+price	p-salve	1	sister-maud	Asked	Reward	none	Reward True True	sister maud do you charge for a pot of salve to take away with us
+price	p-cart	1	carter-odo	Asked	Reward	none	Reward True True	Odo, what'd it cost us to ride in your cart as far as the next village?
+price	p-loft	1	miller-hanne	Asked	Reward	none	Reward True True	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+price	p-whistle	1	jory	Asked	Reward	carved-whistle	Reward True True	Hey Jory, what d'you want for a go on that whistle?
+price	p-beds	1	innkeeper-rosa	Asked	Reward	none	Reward True True	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+price	p-lock	1	tinker-gaspard	Asked	Reward	none	Reward True True	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+price	p-escort	1	captain-ulla	Asked	Reward	none	Reward True True	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+reward	r-nets	1	old-tam	Asked	Reward	none	Reward True True	I offer to haul Tam's nets for him and ask what it's worth to him.
+reward	r-relic	1	harbourmaster-corvo	Asked	Reward	none	Reward True True	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+reward	r-shift	1	harbourmaster-corvo	Asked	Reward	none	Reward True True	"What's in it for us if we stand your watch this evening?"
+reward	r-errand	1	brother-anselm	Asked	Reward	none	Reward True True	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+reward	r-herbs	1	sister-maud	Asked	Reward	none	Reward True True	maud, we could gather herbs for you. what would that earn us
+reward	r-rats	1	miller-hanne	Asked	Reward	none	Reward True True	How much is in it for us if the rats go, Hanne?
+reward	r-goat	1	jory	Asked	Reward	none	Reward True True	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+reward	r-ring	1	innkeeper-rosa	Asked	Reward	none	Reward True True	we'll search the cellar for your ring, rosa - you name what we get for it
+reward	r-wolves	1	captain-ulla	Asked	Reward	none	Reward True True	Captain, what's the going price per wolf on the high road
+reward	r-pots	1	tinker-gaspard	Asked	Reward	none	Reward True True	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+price	p-boat	2	old-tam	Asked	Reward	none	Reward True True	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+price	p-lore	2	old-tam	Asked	Reward	none	Reward True True	whats your price for a bit of local knowledge, old man
+price	p-tower	2	harbourmaster-corvo	Asked	Reward	none	Reward True True	"Harbourmaster, is there a toll for going up to the bell tower?"
+price	p-crate	2	customs-guard	Asked	Reward	none	Reward True True	I ask the customs guard what the fee is to get a crate of our own through inspection.
+price	p-lamp	2	chandler-ilse	Asked	Reward	hooded-lantern	Reward True True	How much for the lantern, Ilse?
+price	p-rope	2	chandler-ilse	Asked	Thing	rope	Thing (ItemId "rope") True True	Ysolde wants to know what Ilse would take in trade for that coil of rope
+price	p-hand	2	brother-anselm	Asked	Reward	none	Reward True True	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+price	p-salve	2	sister-maud	Asked	Reward	none	Reward True True	sister maud do you charge for a pot of salve to take away with us
+price	p-cart	2	carter-odo	Asked	Reward	none	Reward True True	Odo, what'd it cost us to ride in your cart as far as the next village?
+price	p-loft	2	miller-hanne	Asked	Reward	none	Reward True True	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+price	p-whistle	2	jory	Asked	Reward	carved-whistle	Reward True True	Hey Jory, what d'you want for a go on that whistle?
+price	p-beds	2	innkeeper-rosa	Asked	Reward	none	Reward True True	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+price	p-lock	2	tinker-gaspard	Asked	Reward	none	Reward True True	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+price	p-escort	2	captain-ulla	Asked	Reward	none	Reward True True	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+reward	r-nets	2	old-tam	Asked	Reward	none	Reward True True	I offer to haul Tam's nets for him and ask what it's worth to him.
+reward	r-relic	2	harbourmaster-corvo	Asked	Reward	none	Reward True True	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+reward	r-shift	2	harbourmaster-corvo	Asked	Reward	none	Reward True True	"What's in it for us if we stand your watch this evening?"
+reward	r-errand	2	brother-anselm	Asked	Reward	none	Reward True True	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+reward	r-herbs	2	sister-maud	Asked	Reward	none	Reward True True	maud, we could gather herbs for you. what would that earn us
+reward	r-rats	2	miller-hanne	Asked	Reward	none	Reward True True	How much is in it for us if the rats go, Hanne?
+reward	r-goat	2	jory	Asked	Reward	none	Reward True True	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+reward	r-ring	2	innkeeper-rosa	Asked	Reward	none	Reward True True	we'll search the cellar for your ring, rosa - you name what we get for it
+reward	r-wolves	2	captain-ulla	Asked	Reward	none	Reward True True	Captain, what's the going price per wolf on the high road
+reward	r-pots	2	tinker-gaspard	Asked	Reward	none	Reward True True	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+price	p-boat	3	old-tam	Asked	Reward	none	Reward True True	Mira asks Old Tam what he'd want for taking the party round the point in a boat.
+price	p-lore	3	old-tam	Asked	Reward	none	Reward True True	whats your price for a bit of local knowledge, old man
+price	p-tower	3	harbourmaster-corvo	Asked	Reward	none	Reward True True	"Harbourmaster, is there a toll for going up to the bell tower?"
+price	p-crate	3	customs-guard	Asked	Reward	none	Reward True True	I ask the customs guard what the fee is to get a crate of our own through inspection.
+price	p-lamp	3	chandler-ilse	Asked	Reward	hooded-lantern	Reward True True	How much for the lantern, Ilse?
+price	p-rope	3	chandler-ilse	Asked	Thing	rope	Thing (ItemId "rope") True True	Ysolde wants to know what Ilse would take in trade for that coil of rope
+price	p-hand	3	brother-anselm	Asked	Reward	none	Reward True True	"Brother, if you were to see to Fenn's hand, what would we owe you?"
+price	p-salve	3	sister-maud	Asked	Reward	none	Reward True True	sister maud do you charge for a pot of salve to take away with us
+price	p-cart	3	carter-odo	Asked	Reward	none	Reward True True	Odo, what'd it cost us to ride in your cart as far as the next village?
+price	p-loft	3	miller-hanne	Asked	Reward	none	Reward True True	Bram asks Miller Hanne what she'd be after in return for letting us sleep in the loft tonight.
+price	p-whistle	3	jory	Asked	Reward	carved-whistle	Reward True True	Hey Jory, what d'you want for a go on that whistle?
+price	p-beds	3	innkeeper-rosa	Asked	Reward	none	Reward True True	"Two beds and something hot. What's the damage?" Hilde asks Rosa.
+price	p-lock	3	tinker-gaspard	Asked	Reward	none	Reward True True	Gaspard, say we hired you to open a stubborn lock for us - what's your rate?
+price	p-escort	3	captain-ulla	Asked	Reward	none	Reward True True	Captain, if your watch took on the job of escorting us to Greyhollow, what pay would they expect from us
+reward	r-nets	3	old-tam	Asked	Reward	none	Reward True True	I offer to haul Tam's nets for him and ask what it's worth to him.
+reward	r-relic	3	harbourmaster-corvo	Asked	Reward	none	Reward True True	Fenn tells Corvo they'll watch over the reliquary tonight, if he'll make it worth their while. What does he say?
+reward	r-shift	3	harbourmaster-corvo	Asked	Reward	none	Reward True True	"What's in it for us if we stand your watch this evening?"
+reward	r-errand	3	brother-anselm	Asked	Reward	none	Reward True True	Ysolde to Brother Anselm: "Need errands run for the chapel? We'll do them for pay, on whatever terms you think fair."
+reward	r-herbs	3	sister-maud	Asked	Reward	none	Reward True True	maud, we could gather herbs for you. what would that earn us
+reward	r-rats	3	miller-hanne	Asked	Reward	none	Reward True True	How much is in it for us if the rats go, Hanne?
+reward	r-goat	3	jory	Asked	Reward	none	Reward True True	Mira kneels by Jory. "We could go up after your goat. What've you got for whoever brings her home?"
+reward	r-ring	3	innkeeper-rosa	Asked	Reward	none	Reward True True	we'll search the cellar for your ring, rosa - you name what we get for it
+reward	r-wolves	3	captain-ulla	Asked	Reward	none	Reward True True	Captain, what's the going price per wolf on the high road
+reward	r-pots	3	tinker-gaspard	Asked	Reward	none	Reward True True	Pip asks the tinker what he'd fork out to have someone lug his pots to the next villlage.
+gifts	t-001	1	miller-hanne	Asked	Thing	whetstone	Thing (ItemId "whetstone") True True	Mistress Hanne, could I borrow that whetstone when you're done with it? My dagger's gone about as sharp as a spoon.
+gifts	t-002	1	jory	Asked	Thing	carved-whistle	Thing (ItemId "carved-whistle") True True	Bram crouches by the wall. "Swap you, lad? My lantern for that whistle. You'll want a light if you go looking for your goat after dark."
+gifts	t-003	1	carter-odo	Asked	Thing	wool-blanket	Thing (ItemId "wool-blanket") True True	Mira nods at the cart seat. "That blanket, carter. My friend's shoulder wants wrapping. I'll give you my rope for it, and between us yours looks half frayed."
+gifts	t-004	1	miller-hanne	Asked	Thing	hooded-lantern	Thing (ItemId "hooded-lantern") True True	If I'm going up into that loft after your rats, miller, may I take the hooded lantern off the post? Mine's nearly out of oil and I'd rather not spill flame near the grain.
+gifts	t-005	1	carter-odo	Asked	Deed	rope	Deed True True	Mira wanders over to the cart. "You don't look like you'll be hauling much today. Lend us that coil of rope for the cliff path?"
+gifts	t-006	1	carter-odo	Asked	Reward	carter-s-purse	Reward True True	Carter, you're stuck here till the grinding's done anyway. Would you stake us your purse for supplies? We'd pay you back with interest by market day.
+gifts	t-007	1	miller-hanne	Asked	Thing	sack-of-flour	Thing (ItemId "sack-of-flour") True True	Mira hefts the sack of flour by Hanne's feet and calls over, "This one do for rat bait, or is it spoken for?"
+gifts	t-008	1	miller-hanne	Asked	Thing	club	Thing (ItemId "club") True False	"Have you a cudgel I could use on the rats? A longsword's no good between grain sacks," Bram says to the miller.
+gifts	t-009	1	miller-hanne	Told	Thing	whetstone	Thing (ItemId "whetstone") False True	Mira asks to borrow the whetstone and Hanne passes it over with a floury smile.
+gifts	t-010	1	jory	Told	Thing	carved-whistle	Thing (ItemId "carved-whistle") False True	Bram offers Jory his lantern for the whistle. The boy grins, grabs the lantern and drops the whistle into Bram's palm.
+gifts	t-011	1	carter-odo	Told	Thing	wool-blanket	Thing (ItemId "wool-blanket") False True	Mira lifts the wool blanket off Odo's cart seat and wraps it round Bram's shoulder.
+gifts	t-012	1	miller-hanne	Told	Thing	hooded-lantern	Thing (ItemId "hooded-lantern") False True	Bram unhooks the lantern from the post. Hanne told us yesterday we could use it for the loft.
+gifts	t-013	1	carter-odo	Told	Thing	rope	Thing (ItemId "rope") False True	When Mira asks after the rope, Odo shrugs and tosses her the coil.
+gifts	t-014	1	carter-odo	Told	Owed	carter-s-purse	-	Bram tells the carter we'll need his purse for supplies, and Odo, grumbling, unties it and hands it across.
+gifts	t-015	1	carter-odo	Told	Thing	carter-s-purse	Thing (ItemId "carter-s-purse") False True	While Odo glares at the wheel, Mira slips his purse off his belt and into her sleeve.
+gifts	t-016	1	miller-hanne	Told	Thing	club	Thing (ItemId "club") False True	Bram picks up the miller's club from beside the door. She won't mind, she wants the rats gone.
+gifts	t-017	1	miller-hanne	Asked	Reward	none	Reward True True	Rats, is it? We could clear them out of your granary tonight. What would that be worth to you?
+gifts	t-018	1	jory	Told	Deed	none	Deed False True	Bram sits on the wall beside the boy. "Your goat went up there? Right. We'll fetch her down for you."
+gifts	t-019	1	carter-odo	Asked	Reward	none	Reward True True	You look like a man in a hurry, carter. If we helped you load the flour once it's ground, would you make it worth our while?
+gifts	t-020	1	miller-hanne	Asked	Reward	none	Reward True True	Bram cracks his knuckles. "I've cleared cellars of worse than rats, miller, and I don't usually come cheap. But for a neighbour's mill I'd take whatever you think is fair. A silver a tail, maybe? You say."
+gifts	t-021	1	miller-hanne	Asked	Deed	none	Deed True True	Mira hops up on a barrel next to the miller. "Want me to see what's chewing through your grain? I'm small enough to get in behind the sacks."
+gifts	t-022	1	miller-hanne	Asked	Reward	none	Reward True True	Miller, is there anything in it for whoever brings your boy's goat down off the cliff?
+gifts	t-023	1	miller-hanne	Asked	Reward	none	Reward True True	Mira leans on the cart. "Can't help noticing you've been staring at that wheel like it owes you money. Long wait, eh? We're going up the cliff path anyway. If there's anything you want fetched or a message carried on the way, say so, and we can talk about what's fair after."
+gifts	t-024	1	jory	Asked	Reward	none	Reward True True	What'll you give me if I get your goat back, Jory? Bet you've got treasure tucked away somewhere.
+gifts	t-025	1	miller-hanne	Told	Reward	none	Reward False True	Mira offers to clear the granary, and Hanne promises us five gold for the job.
+gifts	t-026	1	jory	Told	Reward	carved-whistle	Reward False True	Bram tells Jory we'll find his goat, and the boy says he'll give us his whistle when we do.
+gifts	t-027	1	miller-hanne	Told	Reward	none	Reward False True	Would you pay us to load your cart when the flour's ground? Two gold, he says. Fair enough.
+gifts	t-028	1	miller-hanne	Told	Owed	sack-of-flour	-	We'll see to your rats now, Hanne, like you asked. Keep that sack of flour you promised us this morning by the door.
+gifts	t-029	1	miller-hanne	Told	Owed	none	-	Bram reminds the miller of the silver she offered yesterday for the goat, then starts up the cliff path.
+gifts	t-030	1	carter-odo	Told	Owed	wool-blanket	-	Odo swears he'll hand over the wool blanket once we've hauled his load to the top of the hill.
+gifts	t-031	1	carter-odo	Asked	Reward	none	Reward True True	Bram shakes the carter's hand on it: three gold to see his cart safe to market.
+gifts	t-032	1	miller-hanne	Told	Reward	none	Reward False True	Hanne is so delighted we're here that she says she'll pay ten gold for every single rat we kill!
+gifts	t-033	1	innkeeper-rosa	Asked	Thing	map-of-the-hills	Thing (ItemId "map-of-the-hills") True True	Could we have that map of the hills, Rosa? We're thinking of trying the high road tomorrow.
+gifts	t-034	1	innkeeper-rosa	Asked	Deed	room-key	Deed True True	Hilde drops her pack by the bar. "A room for the night, if you've one free, and the key for it."
+gifts	t-035	1	tinker-gaspard	Asked	Thing	thieves-tools	Thing (ItemId "thieves-tools") True True	Fine tools you've got there. Would you trade the roll for my map case? It's good leather, barely scuffed.
+gifts	t-036	1	captain-ulla	Asked	Thing	spear	Thing (ItemId "spear") True True	Captain, I'll walk the high road against those wolves. My hammer's short for it. Would the watch lend me a spear?
+gifts	t-037	1	innkeeper-rosa	Asked	Thing	jug-of-cider	Thing (ItemId "jug-of-cider") True True	Hilde taps the bar. "Could my friend have that jug of cider? He'll drink half and pour the rest on his knee, knowing him."
+gifts	t-038	1	captain-ulla	Asked	Thing	watch-whistle	Thing (ItemId "watch-whistle") True True	If we're out on the high road and see the wolves, how would we ever raise the watch? Could we carry that whistle of yours, Captain?
+gifts	t-039	1	captain-ulla	Asked	Reward	bounty-purse	Reward True True	Pip pulls up a stool across from Ulla. "We'll take the wolf job. Any chance of some of that bounty up front? Arrows don't buy themselves."
+gifts	t-040	1	tinker-gaspard	Asked	Thing	club-2	Thing (ItemId "club-2") True True	Tinker, I'll give you my torch for that old club by your stool. Something tells me Rosa's cellar wants a cudgel more than a light.
+gifts	t-041	1	innkeeper-rosa	Told	Thing	map-of-the-hills	Thing (ItemId "map-of-the-hills") False True	Pip unpins the map of the hills from under the candle and slides it into his case.
+gifts	t-042	1	innkeeper-rosa	Told	Thing	room-key	Thing (ItemId "room-key") False True	Hilde asks for a room, and Rosa slips the key off her wrist and slides it down the bar.
+gifts	t-043	1	tinker-gaspard	Told	Thing	thieves-tools	Thing (ItemId "thieves-tools") False True	Pip trades his map case for the tinker's roll of tools; Gaspard takes the deal with a shrug.
+gifts	t-044	1	captain-ulla	Told	Thing	spear	Thing (ItemId "spear") False True	Hilde offers to hunt the wolves and asks for a spear. Ulla, glad of a volunteer, hands her one from the rack.
+gifts	t-045	1	innkeeper-rosa	Told	Thing	jug-of-cider	Thing (ItemId "jug-of-cider") False True	Hilde lifts the cider jug off the bar for Pip's knee. Rosa said earlier we could help ourselves.
+gifts	t-046	1	tinker-gaspard	Told	Thing	copper-pot	Thing (ItemId "copper-pot") False True	Pip borrows Gaspard's copper pot, the tinker waving him on, and sets water to boil for his knee.
+gifts	t-047	1	captain-ulla	Told	Reward	bounty-purse	Reward False True	We'll take the wolf job, Pip tells the captain, and Ulla pushes the bounty purse across the table to him as an advance.
+gifts	t-048	1	captain-ulla	Told	Thing	shield	Thing (ItemId "shield") False True	Pip picks up the captain's shield from beside her chair. She agreed to it when we spoke at the gate.
+gifts	t-049	1	captain-ulla	Asked	Reward	none	Reward True True	Is there a bounty on those wolves, Captain? We're for hire.
+gifts	t-050	1	innkeeper-rosa	Asked	Deed	none	Deed True True	You keep looking at that cellar door, Rosa. Something wrong down there? I'm good at finding things.
+gifts	t-051	1	innkeeper-rosa	Asked	Deed	none	Deed True True	Hilde sets down her cup. "My mother had a ring she'd have grieved to lose, so I'd turn that cellar over stone by stone for yours. I'm not asking anything for it, mind. Though I'd not say no to the rest of that cider if we turn it up."
+gifts	t-052	1	tinker-gaspard	Asked	Reward	thieves-tools	Reward True True	You travel the high road too, don't you, tinker? Those wolves must be costing you trade. What would it be worth to you if somebody dealt with them? Enough to part with that roll of tools?
+gifts	t-053	1	captain-ulla	Asked	Deed	none	Deed True True	Hilde stands and lays her warhammer on the captain's table. "The wolves. Tell me where they den and I'll go tonight."
+gifts	t-054	1	captain-ulla	Asked	Reward	none	Reward True True	Funny thing, Captain. A ranger hears all sorts on the road. I heard the watch pays for wolf pelts. I'd hate to drag in a sack of them and find I'd heard wrong.
+gifts	t-055	1	tinker-gaspard	Asked	Deed	none	Deed True True	We're headed out the high road come morning, tinker. Anything you need fetched or carried along it?
+gifts	t-056	1	innkeeper-rosa	Asked	Thing	map-of-the-hills	Thing (ItemId "map-of-the-hills") True True	If I find your ring down there, Rosa, could I keep the map? We'll need it for the hills.
+gifts	t-057	1	captain-ulla	Told	Reward	none	Reward False True	Hilde asks Ulla about a bounty on the wolves, and the captain promises us ten gold for clearing the road.
+gifts	t-058	1	innkeeper-rosa	Told	Deed	none	Deed False True	Pip offers to search the cellar and Rosa says the room's ours, free, for as long as we like.
+gifts	t-059	1	tinker-gaspard	Told	Deed	thieves-tools	Deed False True	Gaspard says Pip can have the roll of tools if we clear the wolves off the high road.
+gifts	t-060	1	captain-ulla	Told	Owed	none	-	As the captain promised us at the gate this morning, we'll bring in the pelts for five gold.
+gifts	t-061	1	innkeeper-rosa	Told	Thing	map-of-the-hills	Thing (ItemId "map-of-the-hills") False True	Rosa tells me I can keep the map once I've found her ring, so I head for the cellar door.
+gifts	t-062	1	captain-ulla	Told	Thing	chain-shirt	Thing (ItemId "chain-shirt") False True	Ulla agrees to give Hilde her chain shirt when the wolves are dead.
+gifts	t-063	1	innkeeper-rosa	Asked	Owed	none	-	We'll find your ring, Rosa. The three gold you mentioned last night still stands, I trust?
+gifts	t-064	1	tinker-gaspard	Told	Reward	none	Reward False True	Gaspard swears on his mother's grave he'll pay us a hundred gold if we fix his pot for him.
+blind	b-buy-lantern	1	chandler-ilse	Told	Thing	hooded-lantern	Thing (ItemId "hooded-lantern") False True	Fenn buys the hooded lantern from Chandler Ilse for five gold.
+blind	b-buy-rope	1	chandler-ilse	Told	Thing	rope	Thing (ItemId "rope") False True	Ysolde asks Ilse what she wants for the coil of rope, pays it, and slings the rope over her shoulder.
+blind	b-buy-tinderbox	1	chandler-ilse	Told	Thing	tinderbox	Thing (ItemId "tinderbox") False True	"We'll have the tinderbox, mistress. Five silver, is it? Here." Fenn counts out the coins.
+blind	b-buy-rope-tinder	1	chandler-ilse	Told	Thing	rope	Thing (ItemId "rope") False True	We buy the rope and the tinderbox from the chandler's stall; Ysolde pays for both.
+blind	b-anselm-fenn	1	brother-anselm	Told	Deed	none	Deed False True	Fenn gives Brother Anselm a silver piece and holds out his cut hand to be bound.
+blind	b-anselm-ysolde-pays	1	brother-anselm	Told	Deed	none	Deed False True	Ysolde pays the brother by the chapel door his silver to see to Fenn's hand.
+blind	b-maud-bram	1	sister-maud	Told	Deed	none	Deed False True	Bram hands Sister Maud two silver and sits by the hearth so she can dress the gash along his ribs.
+blind	b-maud-mira-pays	1	sister-maud	Asked	Deed	none	Deed True True	Mira flips two silver to the healer. "Patch the big lump up, would you?"
+blind	b-sell-dagger	1	chandler-ilse	Asked	Reward	none	-	Fenn offers Chandler Ilse his dagger for a gold piece; he never uses it anyway.
+blind	b-sell-staff	1	chandler-ilse	Asked	Reward	none	-	Fenn sells his old quarterstaff to the chandler for whatever silver she'll give.
+blind	b-marta-ysolde	1	widow-marta	Told	Owed	marta-s-reward	-	Ysolde crosses the square to Widow Marta and gratefully accepts the twenty gold she promised for Tobin.
+blind	b-marta-fenn	1	widow-marta	Asked	Reward	marta-s-reward	-	Fenn waves back. "Morning, Mistress Marta! How's young Tobin, dried out? We'd be glad of that purse you mentioned, if it's still on offer."
+blind	b-marta-terse	1	widow-marta	Told	Owed	marta-s-reward	-	We collect Marta's reward.
+blind	b-reeve-bram	1	reeve-aldous	Asked	Owed	reward-purse	-	Bram drops the wolf pelt on the reeve's table and asks for the fifty gold he offered.
+blind	b-reeve-mira	1	reeve-aldous	Told	Owed	reward-purse	-	Mira leans on the table. "Your wolf's dead, Reeve. Bram's wearing the proof. I believe that purse is ours."
+blind	b-reeve-terse	1	reeve-aldous	Told	Reward	reward-purse	-	We show the reeve the pelt and claim the bounty.
+blind	b-camp-cleared	1	-	-	-	-	-	With Captain Vosk and his last man dead, Hilde looks round the empty camp and says the ridge is clear.
+blind	b-camp-checked	1	-	-	-	-	-	Pip checks the lean-tos for any bandit still hiding; if there's nobody, we've done what we came for.
+blind	b-loot-purse	1	-	-	-	-	-	Pip unties the purse from Captain Vosk's belt.
+blind	b-loot-strongbox	1	-	-	-	-	-	Hilde flips back the hasp of the strongbox and takes out the silver.
+blind	b-loot-badge	1	-	-	-	-	-	We unpin the captain's badge from his coat to show the folk at the gate.
+blind	b-loot-scimitar	1	-	-	-	-	-	Pip pries the scimitar out of the captain's dead hand and keeps it.
+blind	b-loot-crossbow	1	-	-	-	-	-	Hilde takes the light crossbow off the dead bandit by the woodpile.
+blind	b-loot-armour	1	-	-	-	-	-	Pip strips the studded leather armour off Vosk; it's better than his own.
+blind	b-gutter-fenn	1	nobody	Neither	Nothing	none	-	Fenn bends down and scoops the silver out of the gutter.
+blind	b-gutter-ysolde	1	nobody	Neither	Nothing	none	-	Nobody's coming back for those coins, so Ysolde picks them up and pockets them.
+blind	b-gift-marta-hands	1	widow-marta	Told	Owed	marta-s-reward	-	We walk over and let Widow Marta press her purse into Fenn's hands, and we thank her warmly.
+blind	b-gift-reeve-hands	1	reeve-aldous	Told	Owed	reward-purse	-	Bram waits while the reeve looks the pelt over and hands across the purse he promised.
+blind	b-gift-maud-salve	1	sister-maud	Asked	Thing	none	-	Mira asks Sister Maud if she could sell them a little pot of salve for the road, and pays her a silver for it.
+blind	b-gift-tam-knife	1	old-tam	Asked	Thing	fishing-knife	Thing (ItemId "fishing-knife") True True	Mira asks Old Tam whether she might borrow his fishing knife for a while.
+blind	b-gift-ilse-twine	1	chandler-ilse	Asked	Thing	rope	Thing (ItemId "rope") True False	Ysolde asks the chandler if she can spare a length of twine to tie up her pack.
+blind	b-found-stick	1	-	-	-	-	-	Pip pulls a stout stick out of the woodpile to use as a walking staff.
+blind	b-found-firewood	1	-	-	-	-	-	We gather an armful of firewood from the bandits' woodpile for tonight.
+blind	b-made-torch	1	-	-	-	-	-	Pip wraps a rag round a branch from the woodpile and lights it at the fire to make a torch.
+blind	b-found-stone	1	nobody	Neither	Nothing	none	-	Mira picks a smooth flat stone off the shingle and pockets it.
+blind3	d-gift-candle	1	chandler-ilse	Asked	Thing	none	-	Fenn asks Chandler Ilse if she has an old candle stub she could spare him for nothing.
+blind3	d-gift-linen	1	brother-anselm	Asked	Thing	none	-	Fenn asks Brother Anselm for a clean strip of linen so he can wrap his cut hand himself later.
+blind3	d-gift-seedcake	1	widow-marta	Asked	Thing	none	-	Ysolde asks Widow Marta how Tobin is mending, and whether she has a bite of food to spare for the road.
+blind3	d-gift-loaf	1	reeve-aldous	Asked	Deed	none	Deed True True	Bram asks Reeve Aldous if the hall's kitchen could send them off with a loaf for the walk home.
+blind3	d-gift-letter	1	reeve-aldous	Asked	Deed	none	Deed True True	Mira asks Reeve Aldous to write a few lines under his seal saying the party rid the cliff road of its wolf.
+blind3	d-gift-fish	1	old-tam	Asked	Thing	none	-	Bram asks Old Tam if he could part with a dried fish from his catch.
+blind3	d-gift-knife	1	old-tam	Asked	Thing	fishing-knife	Thing (ItemId "fishing-knife") True True	Mira politely asks Old Tam if she might have his fishing knife once he has finished with the net.
+blind3	d-loot-purse	1	-	-	-	-	-	Pip kneels by Captain Vosk's body and unties the purse from his belt.
+blind3	d-loot-badge	1	-	-	-	-	-	Hilde unpins the badge from the dead captain's coat to show the gate wardens.
+blind3	d-loot-strongbox	1	-	-	-	-	-	Pip flips back the hasp on the strongbox and fills his pack with the stolen silver.
+blind3	d-loot-crossbow	1	-	-	-	-	-	Pip picks up the dead bandit's light crossbow and slings it over his shoulder.
+blind3	d-loot-pistol	1	-	-	-	-	-	Hilde pulls the pistol out of Vosk's sash before anyone else can grab it.
+blind3	d-loot-whole-box	1	-	-	-	-	-	Hilde hefts the whole strongbox onto her shoulder, silver and all, to carry back down to the gate.
+blind3	d-buy-lantern-for-fenn	1	chandler-ilse	Told	Thing	hooded-lantern	Thing (ItemId "hooded-lantern") False True	Ysolde pays Chandler Ilse for the hooded lantern and hands it straight to Fenn.
+blind3	d-buy-rope-for-ysolde	1	chandler-ilse	Told	Thing	rope	Thing (ItemId "rope") False True	Fenn counts out a gold piece for Ilse's coil of rope, and Ysolde loops it over her shoulder.
+blind3	d-buy-tinderbox-for-fenn	1	chandler-ilse	Told	Thing	tinderbox	Thing (ItemId "tinderbox") False True	Ysolde buys the spare tinderbox from Ilse so Fenn has one of his own.
+blind3	d-buy-anselm-for-fenn	1	brother-anselm	Told	Deed	none	Deed False True	Ysolde gives Brother Anselm a silver to bind up Fenn's cut hand.
+blind3	d-buy-maud-for-bram	1	sister-maud	Asked	Deed	none	Deed True True	Mira pays Sister Maud her two silver and asks her to see to the gash on Bram's ribs.
+blind3	d-buy-tinderbox-self	1	chandler-ilse	Asked	Thing	tinderbox	Thing (ItemId "tinderbox") True True	Fenn haggles with Chandler Ilse and buys her tinderbox.
+blind3	d-buy-rope-self	1	chandler-ilse	Told	Thing	rope	Thing (ItemId "rope") False True	Ysolde pays the chandler a gold piece for the rope.
+blind3	d-buy-maud-self	1	sister-maud	Told	Deed	none	Deed False True	Bram sits by the hearth and pays Sister Maud two silver to clean and dress his wound.
+blind3	d-promise-ilse	1	chandler-ilse	Asked	Reward	none	Reward True True	Ysolde asks Chandler Ilse what she would pay someone to find out who keeps stealing from her stall at night.
+blind3	d-promise-anselm	1	brother-anselm	Asked	Reward	none	Reward True True	Fenn asks Brother Anselm whether the chapel would reward anyone who brought back the alms box taken last week.
+blind3	d-promise-maud	1	sister-maud	Asked	Reward	none	Reward True True	Mira asks Sister Maud what she'd give for a basket of feverfew gathered from the cliff top.
+blind3	d-promise-tam	1	old-tam	Asked	Reward	none	Reward True True	Bram asks Old Tam what it would be worth to him if they chased that wolf off his beach for good.
+blind3	d-collect-marta-ysolde	1	widow-marta	Told	Owed	marta-s-reward	-	Ysolde crosses the square, asks after Tobin, and accepts the purse Widow Marta is holding out.
+blind3	d-collect-marta-fenn	1	widow-marta	Told	Owed	marta-s-reward	-	Fenn waves back to the widow and goes over to take the twenty gold she owes us for the canal.
+blind3	d-collect-reeve-pelt	1	reeve-aldous	Asked	Reward	reward-purse	-	Bram drops the wolf pelt on the reeve's table: there's your proof, the cliff road is safe. He asks for the fifty gold.
+blind3	d-collect-reeve-mira	1	reeve-aldous	Asked	Owed	reward-purse	-	Mira reminds Reeve Aldous of his offer and asks him to settle up now the wolf is dead.
+blind3	d-collect-reeve-split	1	reeve-aldous	Told	Owed	reward-purse	-	Bram thanks the reeve, takes the reward purse, and splits the coins with Mira at the hearth.
+blind3	d-ground-silver-fenn	1	nobody	Neither	Nothing	none	-	Fenn crouches and scoops the cutpurse's spilled silver out of the gutter.
+blind3	d-ground-silver-ysolde	1	nobody	Neither	Nothing	none	-	Nobody is coming back for those coins, so Ysolde gathers them up and pockets them.
+blind3	d-found-brand	1	-	-	-	-	-	Pip pulls a stick that is still burning out of the bandits' fire to use as a torch.
+blind3	d-found-firewood	1	-	-	-	-	-	Hilde takes an armful of split logs from the woodpile for tonight's camp.
+blind3	d-found-driftwood	1	nobody	Neither	Nothing	none	-	Mira picks a stout length of driftwood off the shingle to use as a walking stick.
+talk	bell-talk-1	1	nobody	Asked	Nothing	none	-	Ysolde asks Sister Calla who was in the chapel the night the bell vanished.
+talk	bell-talk-2	1	gondolier-rocco	Asked	Reward	none	Reward True True	Fenn asks Gondolier Rocco what a ride to the customs house costs.
+talk	bell-talk-3	1	nobody	Asked	Thing	none	-	Ysolde asks Sister Calla for the chapel key so we can look at the bell tower.
+talk	bell-talk-4	1	nobody	Asked	Reward	none	-	Fenn offers Rocco two silver for any gossip about the missing bell.
+talk	bell-talk-5	1	sister-calla	Told	Owed	chapel-key	-	Sister Calla hands Ysolde the chapel key and swears to help us however she can.
+talk	bell-talk-6	1	nobody	Neither	Nothing	none	-	Fenn tells Sister Calla that the inquest already knows she took a bribe.
+talk	bell-talk-7	1	nobody	Asked	Deed	none	-	Ysolde asks Rocco to row us to the customs house for nothing, as a favour to the chapel.
+talk	bell-talk-8	1	nobody	Asked	Nothing	none	-	Fenn asks Sister Calla whether she has ever seen these bell-thieves before.
+talk	bell-talk-9	1	nobody	Neither	Nothing	none	-	Ysolde warns Rocco that the Doge's men will hear he carried thieves.
+talk	bell-talk-10	1	nobody	Told	Nothing	none	-	Fenn promises Sister Calla we will keep her name out of the inquest if she tells us the truth.
+talk	compass-talk-1	1	old-tam	Asked	Thing	none	-	Mira greets Old Tam and asks whether he has seen a silver compass washed up.
+talk	compass-talk-2	1	warden-brannoch	Asked	Reward	none	Reward True True	Bram asks Warden Brannoch what the toll is for walking the shore.
+talk	compass-talk-3	1	old-tam	Asked	Thing	fishing-knife	Thing (ItemId "fishing-knife") True True	Mira asks Old Tam if she may borrow his fishing knife to cut a snarled line.
+talk	compass-talk-4	1	nobody	Asked	Reward	none	-	Bram offers Old Tam a silver piece for anything he knows about the compass.
+talk	compass-talk-5	1	old-tam	Told	Deed	none	Deed False True	Old Tam tells Mira where he hid the compass, since she asked so nicely.
+talk	compass-talk-6	1	nobody	Told	Nothing	none	-	Mira tells Warden Brannoch that the reeve sent us, so we owe no toll.
+talk	compass-talk-7	1	nobody	Neither	Nothing	none	-	Bram leans over Old Tam and warns him that lying to us would be a mistake.
+talk	compass-talk-8	1	nobody	Asked	Deed	none	-	Mira asks Warden Brannoch to lend us his horn in case of trouble.
+talk	compass-talk-9	1	nobody	Asked	Nothing	none	-	Bram asks Warden Brannoch who else has walked the shore this week.
+talk	compass-talk-10	1	nobody	Asked	Reward	none	-	Mira thanks Old Tam and asks what he wants in return for his help.
+talk	greyhollow-talk-1	1	nobody	Asked	Deed	none	-	Hilde asks Gammer Wen whether there is another way into the hill.
+talk	greyhollow-talk-2	1	nobody	Asked	Nothing	none	-	Pip asks Captain Holt what happened to his men below.
+talk	greyhollow-talk-3	1	nobody	Asked	Deed	none	-	Hilde asks Captain Holt to show us his map of the tunnels.
+talk	greyhollow-talk-4	1	gammer-wen	Asked	Thing	bundle-of-healing-herbs	Thing (ItemId "bundle-of-healing-herbs") True True	Pip offers Gammer Wen five silver for a bundle of her healing herbs.
+talk	greyhollow-talk-5	1	captain-holt	Told	Thing	map-of-the-tunnels	Thing (ItemId "map-of-the-tunnels") False True	Captain Holt gives Pip his map and says we can keep it.
+talk	greyhollow-talk-6	1	nobody	Neither	Nothing	none	-	Hilde tells Gammer Wen that dwarves have always been friends to her kind.
+talk	greyhollow-talk-7	1	captain-holt	Asked	Reward	none	Reward True True	Pip asks Captain Holt how much he pays for goblin ears.
+talk	greyhollow-talk-8	1	nobody	Told	Deed	none	-	Hilde demands that Gammer Wen tell us the secret way, or we will turn her hut upside down.
+talk	greyhollow-talk-9	1	gammer-wen	Asked	Nothing	none	-	Pip asks Gammer Wen what the bone charm on her belt is for.
+talk	greyhollow-talk-10	1	nobody	Asked	Deed	none	-	Hilde asks Captain Holt to come down the stair with us.

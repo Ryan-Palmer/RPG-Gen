@@ -48,6 +48,7 @@
     <Compile Include="Vision.fs" />
     <Compile Include="ImageSheets.fs" />
     <Compile Include="Images.fs" />
+    <Compile Include="BriefSet.fs" />
     <Compile Include="PictureCast.fs" />
     <Compile Include="SpeakerSet.fs" />
     <Compile Include="PortraitLabels.fs" />
@@ -64,6 +65,7 @@
     <Compile Include="Commands\CompanionsCommand.fs" />
     <Compile Include="Commands\RecruitCommand.fs" />
     <Compile Include="Commands\InviteCommand.fs" />
+    <Compile Include="Commands\BriefsCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />

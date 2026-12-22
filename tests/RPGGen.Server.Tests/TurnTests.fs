@@ -34,6 +34,7 @@ let private recording (inputs: ConcurrentQueue<string>) : Backend.Backend =
                 )
             )
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
+      Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
       Chronicle = fun _ _ -> Task.FromResult(Error "not used")
       Ask = fun _ _ _ -> Task.FromResult(Error "not used") }

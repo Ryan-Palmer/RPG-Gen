@@ -44,6 +44,7 @@
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
+    <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Legality.fs" />
@@ -69,6 +70,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
+    <Compile Include="Brief.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
