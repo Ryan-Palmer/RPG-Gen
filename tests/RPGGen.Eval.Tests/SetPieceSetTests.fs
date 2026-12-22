@@ -80,7 +80,7 @@ let tests =
           }
 
           test
-              "the played scenarios start at the choir with their gear, and a story's fate is read from its pages (#275)" {
+              "the played scenarios start at the chapel with their gear, and a story's fate is read from its pages (#275)" {
               let folder = System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "setpieces")
               let scenarios = Runner.loadScenarios folder
               Expect.equal (scenarios |> List.map _.Name) [ "bluff"; "blunder"; "crafty"; "plain"; "wandering" ] "five"
@@ -88,10 +88,10 @@ let tests =
               let starts =
                   scenarios
                   |> List.map (fun scenario ->
-                      Expect.equal scenario.SetPiece (Some "choir") scenario.Name
+                      Expect.equal scenario.SetPiece (Some "chapel") scenario.Name
 
                       Expect.wantOk
-                          (SetPieceSet.openingPage "choir" Samples.openings[scenario.Opening]
+                          (SetPieceSet.openingPage "chapel" Samples.openings[scenario.Opening]
                            |> Result.bind (Runner.withSetup scenario.Setup))
                           scenario.Name)
 
@@ -111,7 +111,7 @@ let tests =
                       [ start
                         turn 1 [ AlarmRaised(BeatKey "a1", 1) ]
                         turn 2 [ part "lamp" "fenn" ]
-                        turn 3 [ part "high" "fenn"; part "low" "ysolde"; SetPieceWon(BeatKey "a1", Solved, 3) ]
+                        turn 3 [ part "high" "fenn"; part "wheel" "ysolde"; SetPieceWon(BeatKey "a1", Solved, 3) ]
                         turn 4 [] ]
 
               Expect.equal fate.FacedOn [ 1; 2; 3 ] "until it opened"

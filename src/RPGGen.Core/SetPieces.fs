@@ -137,6 +137,26 @@ type Verdict =
         Tried: bool
     }
 
+/// The verdicts of a page's acts, in the page's order. `aimed`: the parts each act meets, or would have met had it come off;
+/// `tried`: whether it was a try. A member's last act aimed at a part decides it: who climbs to the bell and then misses it
+/// has not rung it.
+let verdicts (asked: (Attempt * PartKey list * bool) list) : Verdict list =
+    asked
+    |> List.indexed
+    |> List.map (fun (index, (attempt, aimed, tried)) ->
+        let later =
+            asked
+            |> List.skip (index + 1)
+            |> List.filter (fun (other, _, _) -> other.Action.Actor = attempt.Action.Actor)
+            |> List.collect (fun (_, parts, _) -> parts)
+
+        let parts = aimed |> List.except later
+
+        { By = attempt.Action.Actor
+          Meets = if attempt.CameOff then parts else []
+          Aims = if attempt.CameOff then [] else parts
+          Tried = tried })
+
 // ---------- Settling a page ----------
 
 /// What a page did to a set piece.
@@ -439,6 +459,9 @@ let private noun (text: string) =
     else
         Some joined
 
+/// The answer that no shape suits these beats: the act stays a plain one.
+let noShape = "none"
+
 /// The writer's choice as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
 let ofDraft
     (world: World)
@@ -452,61 +475,65 @@ let ofDraft
         |> Result.requireSome
             $"{gap} '{text}' is not a plain noun of one to {maxNoun} words and at most {maxNounLength} letters, with letters only"
 
-    validation {
-        let! _ =
-            sites cast beats
-            |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)
-            |> Result.requireTrue $"no obstacle can stand at {draft.Beat}"
+    if draft.Shape = noShape then
+        Ok(beats, [])
+    else
 
-        and! shape =
-            shapesFor world
-            |> List.tryFind (fun shape -> shape.Key = draft.Shape)
-            |> Result.requireSome $"there is no shape {draft.Shape} to choose"
+        validation {
+            let! _ =
+                sites cast beats
+                |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)
+                |> Result.requireTrue $"no obstacle can stand at {draft.Beat}"
 
-        and! _ =
-            guardBlocks world
-            |> List.contains draft.GuardBlock
-            |> Result.requireTrue $"no guard can have the stat block {draft.GuardBlock}"
+            and! shape =
+                shapesFor world
+                |> List.tryFind (fun shape -> shape.Key = draft.Shape)
+                |> Result.requireSome $"there is no shape {draft.Shape} to choose"
 
-        and! setting = named "Setting" draft.Setting
-        and! feature = named "Feature" draft.Feature
-        and! guard = named "Guard" draft.Guard
+            and! _ =
+                guardBlocks world
+                |> List.contains draft.GuardBlock
+                |> Result.requireTrue $"no guard can have the stat block {draft.GuardBlock}"
 
-        let nouns: Shapes.Nouns =
-            { Setting = setting
-              Feature = feature
-              Guard = guard }
+            and! setting = named "Setting" draft.Setting
+            and! feature = named "Feature" draft.Feature
+            and! guard = named "Guard" draft.Guard
 
-        do!
-            (List.distinct [ setting; feature; guard ]).Length = 3
-            |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
+            let nouns: Shapes.Nouns =
+                { Setting = setting
+                  Feature = feature
+                  Guard = guard }
 
-        let name, look = Shapes.guardOf shape nouns
+            do!
+                (List.distinct [ setting; feature; guard ]).Length = 3
+                |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
 
-        let entries, problems =
-            StoryArc.castOf
-                "k"
-                world
-                page
-                cast
-                [ { Name = name
-                    Kind = ArcDraft.Person
-                    Role = look
-                    Wants = ""
-                    Safety = ArcDraft.Dangerous } ]
+            let name, look = Shapes.guardOf shape nouns
 
-        do! problems |> Result.requireEmpty (String.concat "; " problems)
+            let entries, problems =
+                StoryArc.castOf
+                    "k"
+                    world
+                    page
+                    cast
+                    [ { Name = name
+                        Kind = ArcDraft.Person
+                        Role = look
+                        Wants = ""
+                        Safety = ArcDraft.Dangerous } ]
 
-        let! entry =
-            entries
-            |> List.tryFind (fun entry -> entry.Bound.IsNone)
-            |> Result.requireSome $"'{name}' is already in the story: this guard is somebody new"
+            do! problems |> Result.requireEmpty (String.concat "; " problems)
 
-        let piece = Shapes.dress shape nouns entry.Key draft.GuardBlock
+            let! entry =
+                entries
+                |> List.tryFind (fun entry -> entry.Bound.IsNone)
+                |> Result.requireSome $"'{name}' is already in the story: this guard is somebody new"
 
-        return
-            beats
-            |> List.map (fun beat ->
-                if StoryArc.beatKey beat.Key = draft.Beat then { beat with SetPiece = Some piece } else beat),
-            [ entry ]
-    }
+            let piece = Shapes.dress shape nouns entry.Key draft.GuardBlock
+
+            return
+                beats
+                |> List.map (fun beat ->
+                    if StoryArc.beatKey beat.Key = draft.Beat then { beat with SetPiece = Some piece } else beat),
+                [ entry ]
+        }

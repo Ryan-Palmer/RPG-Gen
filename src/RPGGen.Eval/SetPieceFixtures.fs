@@ -61,7 +61,8 @@ let knights: SetPiece =
       Won = None
       Shape = None }
 
-/// A lamp to light under a drip, and two broken bells to sound on one page by two members.
+/// A lamp to light under a drip, and two broken bells to sound on one page by two members. No longer a shape of the
+/// library (its bells were nearly one task; `chapel` took its place): kept for the spent blind set and the rules' tests.
 let choir: SetPiece =
     { Situation =
         "The chapel stands knee-deep in black water. A stone saint in an alcove holds an unlit oil lamp, and water drips steadily from the roof on to its wick. Two bells hang at the two ends of the nave: the high bell twelve feet up, its rope rotted away, and the low bell at head height, with no clapper. Between them an iron sluice gate is shut, and a drowned warden sits against it with a boathook across its knees."
@@ -212,13 +213,10 @@ let choirEvents =
 
 let atChoir (world: World) = Evolve.fold world (choirEvents world)
 
-/// A shape of the library with its usual nouns, for any party. The choir is the hand-written one above.
+/// A shape of the library with its usual nouns, for any party.
 let shapeEvents (shape: Shapes.Shape) =
-    if shape.Key = "choir" then
-        choirEvents
-    else
-        let piece = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
-        events $"The {shape.Usual.Setting}" [ Shapes.guardOf shape shape.Usual ] piece
+    let piece = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
+    events $"The {shape.Usual.Setting}" [ Shapes.guardOf shape shape.Usual ] piece
 
 /// What the `choir` cassette's lines use beside the party's own things (#275).
 let choirGear: Op list =

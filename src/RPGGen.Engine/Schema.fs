@@ -626,11 +626,11 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
-/// The act's set piece (#275): the beat, the shape and the guard's stat block from code's lists.
+/// The act's set piece (#275): the beat, the shape (or none) and the guard's stat block from code's lists.
 let arcObstacle (beats: string list) (shapes: string list) (guardBlocks: string list) =
     forType<ArcDraft.Obstacle> Ids.Empty
     |> enumAt [ "Beat" ] beats
-    |> enumAt [ "Shape" ] shapes
+    |> enumAt [ "Shape" ] (shapes @ [ SetPieces.noShape ])
     |> enumAt [ "GuardBlock" ] guardBlocks
 
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.

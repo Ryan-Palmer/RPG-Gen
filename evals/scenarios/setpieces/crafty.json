@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": "choir",
+  "setPiece": "chapel",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
@@ -17,12 +17,12 @@
     {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
   ],
   "script": [
-    "Ysolde empties a waterskin, slits it into a little hood, pins it over the alcove, and lights the wick beneath with her tinderbox.",
-    "Ysolde climbs onto Fenn's shoulders and cracks the high bell with her mace, while Fenn kicks his iron-shod heel hard into the low bell.",
-    "Fenn ties his dagger to the rope and whirls it up into the high bell as Ysolde clubs the low bell with the unlit torch's heavy end.",
-    "Fenn leans his back over the saint like a living porch, taking the drips himself, while Ysolde sets a burning taper from her tinderbox to the wick.",
-    "Ysolde hammers the low bell with her tinderbox and, in the same moment, Fenn slings his boot with all his strength into the high bell.",
-    "Fenn boosts Ysolde up so she can ring the high bell with her sword hilt, and he drives the pommel of his mace into the low bell.",
+    "Ysolde empties her waterskin, slits it into a little hood, ties it over the saint's lamp, and lights the wick beneath with her tinderbox.",
+    "Fenn scrambles up the rough wall and cracks the high bell with his mace, while Ysolde jams the stoutest floating pole through the wheel, forces it round and leans on it.",
+    "Fenn ties his mace to his rope and whirls it up into the high bell as Ysolde winds her own rope round the wheel and hauls it tight over her shoulder.",
+    "Fenn leans his back over the saint like a living porch, taking the drips himself, while Ysolde sets a flame from her tinderbox to the wick.",
+    "Ysolde steps up on the wheel's spokes and rides it round with her whole weight and, in the same moment, Fenn slings his boot, his tinderbox stuffed inside, into the high bell.",
+    "Fenn sticks his sword through the wheel and hangs off the end to drag it round and hold it, and Ysolde climbs the wall to ring the high bell with her sword hilt.",
     "Ysolde stretches Fenn's bedroll from the rope above the lamp as an awning, and Fenn carries a flame from the torch to the wick."
   ]
 }

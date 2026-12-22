@@ -102,18 +102,15 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
         | Some(beat, piece) ->
             let attempts = if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
 
-            // An act whose roll failed meets nothing by itself, and is no wrong idea: it is asked about only where another act
-            // may carry it.
-            let cameOff, failed = attempts |> List.partition _.CameOff
             let actorOf (attempt: SetPieces.Attempt) = world.Characters[attempt.Action.Actor].Name
 
-            /// The parts each attempt meets, of these.
-            let meeting (parts: Part list) (attempts: SetPieces.Attempt list) =
+            /// The parts each attempt meets, of those `parts` gives for it.
+            let meeting (parts: SetPieces.Attempt -> Part list) =
                 attempts
                 |> inOrder (fun attempt ->
                     task {
                         let! answers =
-                            parts
+                            parts attempt
                             |> inOrder (fun part ->
                                 task {
                                     let! met, calls =
@@ -121,7 +118,12 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                                             ask
                                             "partcheck"
                                             SetPiecePrompts.meetsRule
-                                            (SetPiecePrompts.meetsQuestion piece part input (actorOf attempt) attempt)
+                                            (SetPiecePrompts.meetsQuestion
+                                                piece
+                                                part
+                                                input
+                                                (actorOf attempt)
+                                                { attempt with CameOff = true })
                                             ct
 
                                     return (if met then Some part.Key else None), calls
@@ -130,47 +132,50 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                         return List.choose fst answers, List.collect snd answers
                     })
 
-            let! met = cameOff |> meeting (SetPieces.unmet piece)
+            let ofGood (parts: Part list) (attempt: SetPieces.Attempt) = if attempt.CameOff then parts else []
 
-            // The group check (section 13): what a failed act beside a good one aimed at, asked as if it had come off.
+            let! met = meeting (ofGood (SetPieces.unmet piece))
+            let none (answers: (PartKey list * Llm.CallRecord list) list) = answers |> List.forall (fst >> List.isEmpty)
+
+            // An act whose roll failed meets nothing and is no wrong idea. What it aimed at is asked, as if it had come off, where
+            // that matters: a part that another's good act may carry it in (the group check), or one that the member's own
+            // good act seems to meet.
             let carriable = met |> List.collect fst |> SetPieces.carriable piece
 
             let! aimed =
-                failed
-                |> List.map (fun attempt -> { attempt with CameOff = true })
-                |> meeting (piece.Parts |> List.filter (fun part -> List.contains part.Key carriable))
+                meeting (fun attempt ->
+                    let own =
+                        List.zip attempts met
+                        |> List.filter (fun (other, _) -> other.Action.Actor = attempt.Action.Actor)
+                        |> List.collect (snd >> fst)
 
-            let none (answers: (PartKey list * Llm.CallRecord list) list) = answers |> List.forall (fst >> List.isEmpty)
+                    if attempt.CameOff then
+                        []
+                    else
+                        piece.Parts |> List.filter (fun part -> List.contains part.Key (carriable @ own)))
 
             // Doing again what is already done is no wrong try either.
             let! again =
-                if none met then
-                    cameOff |> meeting (piece.Parts |> List.filter _.Met.IsSome)
-                else
-                    Task.FromResult []
+                if none met then meeting (ofGood (piece.Parts |> List.filter _.Met.IsSome)) else Task.FromResult []
 
             // Where any act met a part, those beside it are taken as help: no alarm, so no question.
             let! tried =
-                (if none met && none again then cameOff else [])
+                attempts
                 |> inOrder (fun attempt ->
-                    isYes
-                        ask
-                        "trycheck"
-                        SetPiecePrompts.triedRule
-                        (SetPiecePrompts.triedQuestion piece input (actorOf attempt) attempt)
-                        ct)
+                    if attempt.CameOff && none met && none again then
+                        isYes
+                            ask
+                            "trycheck"
+                            SetPiecePrompts.triedRule
+                            (SetPiecePrompts.triedQuestion piece input (actorOf attempt) attempt)
+                            ct
+                    else
+                        Task.FromResult(false, []))
 
-            let verdicts: SetPieces.Verdict list =
-                [ for index, (attempt, (meets, _)) in List.zip cameOff met |> List.indexed do
-                      { By = attempt.Action.Actor
-                        Meets = meets
-                        Aims = []
-                        Tried = tried |> List.tryItem index |> Option.exists fst }
-                  for attempt, (aims, _) in List.zip failed aimed do
-                      { By = attempt.Action.Actor
-                        Meets = []
-                        Aims = aims
-                        Tried = false } ]
+            let verdicts =
+                List.zip3 attempts (List.zip met aimed) tried
+                |> List.map (fun (attempt, ((meets, _), (aims, _)), (tried, _)) -> attempt, meets @ aims, tried)
+                |> SetPieces.verdicts
 
             match SetPieces.play world number verdicts with
             | None -> return nothing

@@ -186,6 +186,19 @@ let private turnTests =
               Expect.equal asked.Length 4 "her own act's questions only"
           }
 
+          test "a climb that came off and a blow that missed: the bell has not rung, and no alarm is raised" {
+              let lit = Evolve.fold chapel [ lampLit ]
+              let climb = acts mira "climbs up to the high bell", [ Unrolled mira ]
+              let says agent question = byName agent question || agent = "trycheck"
+
+              let outcome, asked =
+                  playRolls says lit [ climb; failed mira "strikes the high bell"; failed bram "strikes the low bell" ]
+
+              Expect.isEmpty outcome.Events "neither bell"
+              Expect.isFalse (outcome.Note.Contains(effect 1)) "nor for a moment"
+              Expect.isFalse (List.contains "trycheck" asked) "nothing asked"
+          }
+
           test "no answer (a failed call) meets nothing and raises nothing" {
 
               let ask _ _ _ _ = Task.FromResult(None, call)
@@ -226,7 +239,7 @@ let private plain =
 
 let private choice: ArcDraft.Obstacle =
     { Beat = "a1"
-      Shape = "choir"
+      Shape = "chapel"
       Setting = "chapel"
       Feature = "saint"
       Guard = "miller"
@@ -273,6 +286,18 @@ let private choiceTests =
                   Expect.stringStarts noted.Head "setPiece dropped" "noted"
           }
 
+          test "none is kept at once, and the act is a plain one" {
+              let beats, guards, prompts, noted =
+                  withChoices
+                      [ Ok
+                            { choice with
+                                Shape = SetPieces.noShape } ]
+                      plain
+
+              Expect.equal (beats, guards, prompts.Length) (plain.Beats, [], 1) "one call"
+              Expect.equal noted [ "setPiece none fits" ] "noted"
+          }
+
           test "at most one a story, and none without a place for it" {
               let _, _, prompts, _ = withChoices [ Ok choice ] chapel.Arc.Value
               Expect.isEmpty prompts "it has one"
@@ -293,9 +318,9 @@ let private choiceTests =
           }
 
           test "the schema's lists are code's, and an answer in its shape reads" {
-              let text = Schema.arcObstacle [ "a2" ] [ "choir"; "other" ] [ "guard"; "thug" ]
+              let text = Schema.arcObstacle [ "a2" ] [ "chapel"; "other" ] [ "guard"; "thug" ]
 
-              for word in [ "\"a2\""; "\"other\""; "\"thug\""; "\"Feature\"" ] do
+              for word in [ "\"a2\""; "\"other\""; "\"none\""; "\"thug\""; "\"Feature\"" ] do
                   Expect.stringContains text word word
 
               Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize choice)) (Ok choice) "round trip"

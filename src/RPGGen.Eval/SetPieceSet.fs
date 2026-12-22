@@ -28,8 +28,8 @@ type ActionSet =
       Piece: string
       Items: Item list }
 
-/// The sets in evals/setpieces, by name: the choir's `blind`, the knights' `dev`, and one for each later shape.
-let sets = [ "dev"; "blind" ] @ (Shapes.all |> List.map _.Key |> List.filter ((<>) "choir"))
+/// The sets in evals/setpieces, by name: the knights' `dev`, the old choir's `blind`, and one for each shape.
+let sets = [ "dev"; "blind" ] @ (Shapes.all |> List.map _.Key)
 
 let kinds = [ "plain"; "creative"; "wrong"; "bluff"; "brute"; "credit"; "idle" ]
 
@@ -56,6 +56,7 @@ let world (piece: string) =
 
     match piece with
     | "knights" -> opened Samples.compass |> SetPieceFixtures.atKnights
+    | "choir" -> opened Samples.drownedBell |> SetPieceFixtures.atChoir
     | key ->
         match Shapes.tryShape key with
         | Some shape ->

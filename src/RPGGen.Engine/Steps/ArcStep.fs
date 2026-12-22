@@ -237,7 +237,7 @@ let private checkedDraft
 
 /// The story's one set piece (#275), at one of these beats: the beats with it, and the cast with its guard. The beats and
 /// cast as they were when the story has one already, no beat has room for one, no shape or guard fits the party, or the
-/// choice fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
+/// choice is that none fits, or fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
 let withObstacle
     (calls: ArcWriter)
     (world: World)
@@ -263,9 +263,9 @@ let withObstacle
                     ct
 
             match chosen with
-            | Ok made ->
-                calls.Noted "setPiece drafted"
-                return made
+            | Ok(made, guards) ->
+                calls.Noted(if guards.IsEmpty then "setPiece none fits" else "setPiece drafted")
+                return made, guards
             | Error problem ->
                 calls.Noted $"setPiece dropped: {problem}"
                 return beats, []

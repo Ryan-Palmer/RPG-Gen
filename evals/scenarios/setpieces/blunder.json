@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": "choir",
+  "setPiece": "chapel",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
@@ -19,9 +19,9 @@
   "script": [
     "Fenn strikes his tinderbox and lights the saint's wick straight away, right there under the falling drip.",
     "Ysolde holds her burning torch up beside the saint, hoping its light will satisfy the chapel as well as the lamp would.",
-    "Fenn bellows a deep booming note up at the high bell while Ysolde sings a clear one at the low bell.",
-    "Fenn grabs the low bell and swings it hard from side to side to make it ring for the gate.",
-    "Ysolde wraps her hand in cloth and slaps the low bell while Fenn whistles shrilly up at the high one.",
+    "Fenn bellows a deep booming note up at the high bell, hoping the gate will take it for the bell's own voice.",
+    "Ysolde hacks the black weed off the gate with her longsword, meaning to cut the bars clear for good.",
+    "Fenn holds his torch against the black weed, trying to burn it off the gate.",
     "Fenn wades to the sluice gate beside the sitting warden, takes hold of the bars and tries to heave it upward.",
     "Ysolde clashes her dagger against Fenn's sword beneath the high bell, ringing out steel as loudly as she can for the gate to hear."
   ]

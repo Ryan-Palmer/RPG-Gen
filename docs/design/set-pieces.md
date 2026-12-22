@@ -635,3 +635,19 @@ and L (latency), whose lengths are to be worked out after P.
 
 **Marks for `chapel`:** A1 to A3 again, by a new reader, over all three shapes. Q: a blind set of its own, with section 10's ten marks. P1 to P5 of section 12 are read on it,
 with its scripts written again by an agent, as the old ones name the low bell. G1 to G3 are read on its bell and wheel.
+
+**The second blind read** (22 Dec, a new reader, over `chapel`, `thorns` and `draught`; no model run):
+
+| # | Result |
+|---|---|
+| A1 | 3 of 3 can be solved: passes. The reader's own plan, made from the players' side alone, works in all three |
+| A2 | 3 of 3 have different tasks: passes |
+| A3 | 3 of 3 do not give themselves away: passes. The wind on the statue's eyes again comes closest |
+
+The reader also named faults of wording. Two were put right before any run, in the scene's text only, so no label in a set changes: `draught` now shows that the gate's side is only a
+few paces deep, and `chapel` no longer says that the weed shrinks from an unlit lamp. Four are left as they are, and are to be looked for in run P:
+
+- One member who jams the wheel and at once rings the bell alone does not open the way (`DifferentMembers`), and only "at the far end" hints at it.
+- `chapel`'s note does not say that the lamp stays lit when a cover held by hand goes away. Code keeps it lit.
+- `draught`: a carried light and chimes held still by hand do nothing, with no clue beforehand.
+- Beating the guard opens the way in every shape, which the scene explains only in `draught`.

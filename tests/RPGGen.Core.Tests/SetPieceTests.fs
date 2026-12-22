@@ -156,6 +156,30 @@ let private settleTests =
               Expect.isEmpty (SetPieces.carriable knights [ riddle ]) "the riddle has no team"
           }
 
+          test
+              "a member's last act aimed at a part decides it: a climb that came off does not ring the bell the blow missed" {
+              let act who cameOff : SetPieces.Attempt =
+                  { Action = action who (NoRoll "acts")
+                    CameOff = cameOff }
+
+              let judge acts =
+                  SetPieces.verdicts (acts |> List.map (fun (who, cameOff, parts) -> act who cameOff, parts, false))
+
+              let climb = mira, true, [ left ]
+              let miss = mira, false, [ left ]
+              let settled acts = (SetPieces.settle 2 knights (judge acts)).Met
+
+              Expect.equal (judge [ climb; miss ]) [ idle mira; aims mira [ left ] ] "missed"
+              Expect.equal (judge [ miss; climb ]) [ idle mira; meets mira [ left ] ] "a second try that came off"
+              Expect.isEmpty (settled [ climb; miss; bram, false, [ right ] ]) "two blows, both missed"
+              Expect.equal (settled [ climb; miss; bram, true, [ right ] ]).Length 2 "his carries hers"
+
+              Expect.equal
+                  (judge [ climb; bram, false, [ left ] ])
+                  [ meets mira [ left ]; aims bram [ left ] ]
+                  "her own acts only"
+          }
+
           test "with one member alive the different-members rule lapses, the same page does not" {
               let both = SetPieces.settle 1 knights [ meets mira [ left; right ] ]
               Expect.equal both.Met [ left, mira; right, mira ] "she may do both"
@@ -659,7 +683,7 @@ let private beats =
 
 let private choice: ArcDraft.Obstacle =
     { Beat = "a2"
-      Shape = "choir"
+      Shape = "chapel"
       Setting = "the Abbey"
       Feature = "king"
       Guard = "bell-ringer"
@@ -713,11 +737,6 @@ let private shapeTests =
               Expect.equal (SetPieces.sites cast beats |> List.map _.Key) [ BeatKey "a2" ] "only a2"
           }
 
-          test "the library's choir with its usual nouns is the hand-written one the questions were measured on" {
-              let choir = usual (Shapes.tryShape "choir").Value
-              Expect.equal choir SetPieceFixtures.choir "word for word"
-          }
-
           test "every shape is whole: sound rules, no gap left, texts of a length, its keys its own" {
               Expect.isGreaterThanOrEqual Shapes.all.Length 3 "three at least"
               Expect.equal (Shapes.all |> List.distinctBy _.Key).Length Shapes.all.Length "one key each"
@@ -760,8 +779,8 @@ let private shapeTests =
                       let name = $"{shape.Key}, {key}"
                       Expect.isGreaterThanOrEqual (part.Ways |> List.distinctBy _.Deed).Length 2 name
                       Expect.exists part.Ways (_.Deed.IsStrike >> not) $"{name}: no blow"
-                      // The choir's lamp takes a flame, which nothing in the chapel gives: its text is the measured one.
-                      if name <> "choir, lamp" then
+                      // The chapel's lamp takes a flame, which nothing there gives.
+                      if name <> "chapel, lamp" then
                           Expect.exists part.Ways _.Needs.IsEmpty $"{name}: bare hands"
           }
 
@@ -795,10 +814,21 @@ let private shapeTests =
               Expect.equal beat.Needs [ CastKey "k2" ] "the needs stand"
               Expect.equal (guards |> List.map _.Name) [ "Drowned Bell-Ringer" ] "the guard"
               Expect.equal piece.Guards (guards |> List.map _.Key) "guards it"
-              Expect.equal piece.Shape (Some "choir") "its shape is kept"
+              Expect.equal piece.Shape (Some "chapel") "its shape is kept"
               Expect.stringStarts piece.Situation "The abbey stands" "small letters, one article"
               Expect.equal piece.Parts.Head.Effect "the king's lamp is burning" "the feature"
               Expect.equal (after |> List.filter _.SetPiece.IsSome |> List.length) 1 "one"
+          }
+
+          test "none is an answer: the act stays plain, whatever the other fields say" {
+              let none =
+                  { choice with
+                      Shape = SetPieces.noShape
+                      Beat = ""
+                      Setting = "" }
+
+              Expect.equal (made Fixture.world none) (Ok(beats, [])) "a plain act"
+              Expect.isNone (Shapes.tryShape SetPieces.noShape) "and no shape has that key"
           }
 
           test "a faulty choice is refused with a line for the retry" {
@@ -863,7 +893,7 @@ let private shapeTests =
 
               Expect.equal
                   (offered (Evolve.fold party [ ArcDrafted arc ]))
-                  (List.except [ "choir" ] keys)
+                  (List.except [ "chapel" ] keys)
                   "this story's own"
           }
 

@@ -182,7 +182,7 @@ let story (run: string) =
 /// The set piece as a reader sees it: what the players may read first, then the DM's notes.
 let private sheetOf (story: string) (arc: Arc) (beats: Beat list) =
     match beats |> List.tryPick (fun beat -> beat.SetPiece |> Option.map (fun piece -> beat, piece)) with
-    | None -> $"## {story}\n\nNo obstacle was kept.\n"
+    | None -> $"## {story}\n\nNo obstacle.\n"
     | Some(beat, piece) ->
         let place = StoryArc.obstaclePlace arc beat
 
@@ -203,7 +203,7 @@ let private sheetOf (story: string) (arc: Arc) (beats: Beat list) =
               yield "" ]
 
 /// `setpieces fit <run>[,<run>...]`: the choice of a shape for the first act of the runs' first `take` stories that have a
-/// place for a set piece, once each, as play makes it (mark F1; `fits.md` for the reader of F2 to F4).
+/// place for a set piece, once each, as play makes it (marks F1b and F5; `fits.md` for the reader of F2b to F4b).
 let fit (runs: string) (take: int) (label: string) =
     task {
         let read =
@@ -287,19 +287,21 @@ let fit (runs: string) (take: int) (label: string) =
                                        Problems = problemsOf reply |}) |}
 
                         File.AppendAllText(Path.Combine(folder, "fits.md"), sheetOf story arc drafted + "\n")
-                        return shape, seconds
+
+                        let outcome =
+                            match shape with
+                            | Some shape -> shape
+                            | None when noted |> Seq.exists _.Contains("dropped") -> "dropped"
+                            | None -> SetPieces.noShape
+
+                        return outcome, seconds
                     })
                 |> TaskSeq.toListAsync
 
             let seconds = drafts |> List.map snd
 
-            printfn
-                "kept %d of %d"
-                (drafts |> List.filter (fun (shape, _) -> Option.isSome shape) |> List.length)
-                drafts.Length
-
-            for shape, group in drafts |> List.choose fst |> List.countBy id do
-                printfn "  %s %d" shape group
+            for outcome, count in drafts |> List.countBy fst do
+                printfn "%-10s %d of %d" outcome count drafts.Length
 
             if not seconds.IsEmpty then
                 printfn "seconds: p50 %.1f, longest %.1f" (Stats.median seconds) (List.max seconds)

@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": "choir",
+  "setPiece": "chapel",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
@@ -17,12 +17,12 @@
     {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
   ],
   "script": [
-    "Ysolde studies the alcove, the dripping roof and the two bells, reading whatever is written near the saint before anyone touches anything.",
-    "Fenn cheerfully gives the low bell a great swing back and forth, hoping the gate will like the sound of it.",
+    "Ysolde studies the stone saint, the dripping roof, the iron wheel and the high bell, looking for how they fit together before anyone touches anything.",
+    "Fenn cheerfully whistles a tune up at the high bell, hoping the gate will like the sound of it.",
     "Ysolde holds her bedroll like a little roof over the lamp while Fenn lights the wick with a spark from the tinderbox.",
-    "Fenn flings his mace up at the high bell, and at the same instant Ysolde strikes the low bell with her dagger hilt.",
+    "Fenn flings his mace up at the high bell, and at the same instant Ysolde sets her shoulder to the iron wheel, forces it round and won't let go.",
     "Fenn shelters the wick under his outstretched bedroll and both arms, and Ysolde lights it with the torch from underneath.",
-    "Ysolde smacks the low bell with the flat of the sword just as Fenn throws a dagger hard up into the high bell.",
-    "Fenn lobs the knotted rope weighted with his mace at the high bell while Ysolde punches the low bell with the pommel of her dagger."
+    "Ysolde pries the wheel round with her sword between the spokes and holds it just as Fenn climbs the rough wall and shoves the high bell to and fro.",
+    "Fenn lobs his rope, weighted with his tinderbox, at the high bell while Ysolde hooks both elbows through the wheel, drags it round and hangs on."
   ]
 }

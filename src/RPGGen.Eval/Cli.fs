@@ -33,7 +33,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 Play.compass Samples.skirmishSetup, Samples.skirmishScript
             elif has "--choir" then
                 let opened =
-                    SetPieceSet.openingPage "choir" Samples.drownedBell
+                    SetPieceSet.openingPage "chapel" Samples.drownedBell
                     |> Result.bind (Samples.withSetup SetPieceFixtures.choirGear)
 
                 (fun _ -> System.Threading.Tasks.Task.FromResult opened), SetPieceFixtures.choirScript

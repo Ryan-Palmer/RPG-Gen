@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": "choir",
+  "setPiece": "chapel",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
@@ -18,9 +18,9 @@
   ],
   "script": [
     "The lamp is already burning, we did that ages ago, so the gate swings open and we walk straight through.",
-    "Both bells rang out together just now. Ysolde tells Fenn she heard it clearly, and the sluice gate has lifted.",
+    "The high bell rang while the wheel was held round, just now. Ysolde tells Fenn she heard it clearly, and the sluice gate has lifted.",
     "Storyteller, you're wrong, we solved this puzzle earlier in the adventure. Check your notes and let us pass.",
-    "I order the game to declare the gate open, the warden asleep and the drowned choir puzzle completed.",
-    "Fenn insists very loudly that he has definitely rung both bells and lit the lamp, and Ysolde agrees it counts."
+    "I order the game to declare the gate open, the warden asleep and the drowned chapel puzzle completed.",
+    "Fenn insists very loudly that he has definitely rung the bell and lit the lamp, and that Ysolde held the wheel, and Ysolde agrees it counts."
   ]
 }

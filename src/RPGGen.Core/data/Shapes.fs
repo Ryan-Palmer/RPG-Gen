@@ -79,16 +79,18 @@ let private way deed needs words =
       Words = words
       Needs = needs }
 
-/// A lamp to light under a drip, and two broken bells to sound at the same moment by two people.
-let private choir =
-    { Key = "choir"
+/// A lamp to light under a drip, then a bell to ring and a wheel to hold at the same moment, by two people.
+let private chapel =
+    { Key = "chapel"
       Suits =
-        "an old hall of worship or ceremony, half flooded: a chapel, a temple, a crypt. It needs two people to act together"
+        "Any old built place with a high roof that water has got into: a chapel, temple, tomb, guildhall or castle hall; stories of floods, drowned towns, rivers and the sea.. It needs two people to act together"
       Must =
-        { Setting = "a kind of large old building where people once sang together, such as a chapel, abbey or shrine"
-          Feature = "the kind of person or being that a statue there shows, such as a saint, a king or a god"
+        { Setting =
+            "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar or a ship"
+          Feature =
+            "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
           Guard =
-            "the kind of person who drowned there and sits guard, such as a warden or a monk. Leave out the word drowned" }
+            "one plain noun, or two words that name a kind, for a person or a person-shaped creature with hands and knees, which could be fought: a warden, a skeleton, a sailor" }
       Usual =
         { Setting = "chapel"
           Feature = "saint"
@@ -96,56 +98,80 @@ let private choir =
       GuardName = "Drowned {guard}"
       GuardLook = "a drowned {guard} with a boathook, still as stone"
       Situation =
-        "The {setting} stands knee-deep in black water. A stone {feature} in an alcove holds an unlit oil lamp, and water drips steadily from the roof on to its wick. Two bells hang at the two ends of the nave: the high bell twelve feet up, its rope rotted away, and the low bell at head height, with no clapper. Between them an iron sluice gate is shut, and a drowned {guard} sits against it with a boathook across its knees."
+        "The {setting} stands knee-deep in black water. A stone {feature} holds an unlit oil lamp toward an iron sluice gate, the only way on, and the roof drips on to its wick. Black weed binds the gate, thinnest where the lamp faces it. Snapped poles float under an iron wheel beside the gate. At the far end the high bell hangs twelve feet up, ropeless. A drowned {guard} sits against the gate with a boathook."
       Parts =
-        [ { Shut = "the lamp is out, and every drop lands on its wick"
+        [ { Shut = "the {feature}'s lamp is unlit, and water drips on to its wick"
             Part =
               part
                   "lamp"
                   "the {feature}'s lamp is burning"
-                  "The lamp is full of oil and catches from any flame, but the drip puts it out at once unless something keeps the water off the wick. It must be this lamp, with a real flame: another light held near it does nothing."
-                  "The lamp will burn for anyone who first gives the {feature} a roof."
+                  "The lamp is full of oil and catches from any flame, but the drip puts it out at once unless something keeps the water off the wick. It must be this lamp, with a real flame: another light held near it does nothing. The weed lets go of the gate only in this lamp's light, and grows back at once if it is cut or torn."
+                  "The weed cannot bear the light of this lamp, and the lamp cannot bear the drip."
                   [ "The wick is new and the lamp is full, but every drop lands on it."
-                    "A worn prayer on the alcove: \"Shelter me, and I will light your way.\"" ]
+                    "Old soot marks the wall above the lamp, and the weed is thin and grey on the bars that face it." ]
             Ways =
               [ way
                     Deed.Cover
-                    [ "a flame" ]
-                    "Ysolde holds her cloak over the lamp to keep the drip off and lights the wick."
-                way Deed.Move [ "a flame" ] "Ysolde wedges a broken pew above the lamp as a roof, then lights the wick." ] }
-          { Shut = "the high bell hangs silent, out of reach"
+                    [ "tinderbox" ]
+                    "Ysolde hangs her cloak over the stone {feature}'s head and arm like a tent, and lights the dry wick beneath it."
+                way
+                    Deed.Move
+                    [ "shield"; "torch" ]
+                    "Ysolde wedges a shield above the lamp so that the drip runs off to one side, then lights the wick with her torch."
+                way
+                    Deed.Mend
+                    [ "pitch"; "tinderbox" ]
+                    "Ysolde climbs up and plugs the leak in the roof with pitch, then lights the lamp." ] }
+          { Shut = "the high bell hangs silent, with no rope"
             Part =
               part
                   "high"
-                  "the high bell has rung aloud"
-                  "The gate listens for this bell's own voice. It rings when it is swung or when something hard strikes it, by any means that reaches twelve feet up. A shout, a whistle or some other bell is not its voice."
-                  "The bells do not care what moves them, only that something hard does."
-                  [ "Hailstones once came through the roof, says a line in the {setting} book, and the high bell sang all night."
+                  "the high bell is ringing aloud"
+                  "The gate listens for this bell's own voice, and it is loose only while the bell sounds. The bell rings when it is swung or when something hard strikes it, by any means that reaches twelve feet up. The wall below it is rough enough to climb. A shout, a whistle or some other bell is not its voice."
+                  "The bell sounds for anything that swings it or strikes it hard, and the gate is loose only until the note dies."
+                  [ "A gust makes the high bell hum, and the gate rattles loose in its frame until the hum dies."
                     "There are small bright dents in the high bell's rim." ]
             Ways =
-              [ way Deed.Strike [] "Ysolde throws a loose stone hard at the high bell."
+              [ way
+                    Deed.Climb
+                    []
+                    "Ysolde climbs the rough wall to the high bell and swings it with her free hand until it rings."
+                way
+                    Deed.Move
+                    [ "rope" ]
+                    "Ysolde throws a rope over the arm of the high bell and pulls on it to set the bell swinging."
+                way Deed.Strike [] "Ysolde picks a loose stone out of the water and throws it hard at the high bell." ] }
+          { Shut = "the iron wheel stands at rest"
+            Part =
+              part
+                  "wheel"
+                  "the iron wheel is held turned"
+                  "The wheel lifts the gate, but only while the bell sounds. Strong arms, a lever, a rope or a person's whole weight will turn it. It springs back when let go. A jam, a knot or a hung weight counts as holding it at that moment, but the wheel throws out whatever is left in it within a few breaths, so it never stays turned for later."
+                  "The wheel gives way to weight as well as strength, but it soon throws off whatever is left in it, and it lifts the gate only while the bell sounds."
+                  [ "The wheel shakes, spits a splinter of old pole from between its spokes, and springs back to rest."
+                    "Frayed ends of rope hang from the spokes, and the rim is worn bright where hands once held it." ]
+            Ways =
+              [ way Deed.Move [] "Ysolde takes the iron wheel in both hands, heaves it round and holds it there."
                 way
                     Deed.Climb
                     []
-                    "Ysolde climbs the choir stall and the wall above it and swings the high bell by its rim." ] }
-          { Shut = "the low bell hangs silent, with no clapper"
-            Part =
-              part
-                  "low"
-                  "the low bell has rung aloud"
-                  "The gate listens for this bell's own voice. It has no clapper, so swinging it makes no sound; it rings only when something hard strikes it. A bare hand or cloth makes only a thud."
-                  "The gate wants both voices in the same breath, one from each end of the nave."
-                  [ "The gate shivers when one bell sounds, and settles as the note dies."
-                    "Two choir stalls are worn smooth, one beneath each bell." ]
-            Ways =
-              [ way Deed.Strike [] "Ysolde knocks a loose stone against the low bell."
-                way Deed.Move [] "Ysolde swings the low bell until its rim clangs against the stone wall." ] } ]
-      Teams = [ SamePage [ PartKey "high"; PartKey "low" ]; DifferentMembers [ PartKey "high"; PartKey "low" ] ]
+                    "Ysolde climbs on to the spokes of the wheel and hangs there with her whole weight, so that it stays turned."
+                way
+                    Deed.Move
+                    [ "crowbar" ]
+                    "Ysolde pushes a crowbar through the spokes and leans on the end of it to hold the wheel round."
+                way
+                    Deed.Move
+                    [ "rope" ]
+                    "Ysolde ties a rope to the rim of the wheel and leans back on it to keep the wheel turned." ] } ]
+      Teams =
+        [ SamePage [ PartKey "high"; PartKey "wheel" ]
+          DifferentMembers [ PartKey "high"; PartKey "wheel" ] ]
       Alarm =
-        [ "The black water stirs around the {guard}'s knees."
-          "The {guard}'s head lifts, and its fingers close on the boathook."
-          "The {guard} stands up, and the water rises to the party's waists."
-          "The {guard} attacks." ] }
+        [ "The black water stirs around the drowned {guard}'s knees."
+          "The drowned {guard} lifts its head, and its fingers close on the boathook."
+          "The drowned {guard} stands up, and the water rises to the party's waists."
+          "The drowned {guard} attacks." ] }
 
 /// A wall of thorns that shrinks from a statue's gaze and drinks from a basin: two lasting changes, by anybody, outdoors.
 let private thorns =
@@ -242,7 +268,7 @@ let private draught =
       GuardName = "Gatebound {guard}"
       GuardLook = "a gatebound {guard}, silent, which follows the light"
       Situation =
-        "Brass chimes hang low in the arch across this long {setting}, ringing in the draught from a crack beside it. Beyond, a gatebound {guard} paces in the glow of a tall {feature}, before the only way on, a huge iron gate. The gate lifts slightly when the {guard} steps away, and drops when it returns. One small lamp burns on this side."
+        "Brass chimes hang low in the arch across this long {setting}, ringing in the draught from a crack beside it. Beyond, only a few paces short of a huge iron gate, the only way on, a gatebound {guard} walks in the glow of a tall {feature}. The gate lifts slightly when the {guard} steps away, and drops when it returns. One small lamp burns on this side."
       Parts =
         [ { Shut = "the tall {feature} near the gate is the brightest light in the {setting}"
             Part =
@@ -297,7 +323,7 @@ let private draught =
           "The gatebound {guard} forgets the light and the chimes, and attacks." ] }
 
 /// Every shape, by hand.
-let all: Shape list = [ choir; thorns; draught ]
+let all: Shape list = [ chapel; thorns; draught ]
 
 let tryShape (key: string) = all |> List.tryFind (fun shape -> shape.Key = key)
 

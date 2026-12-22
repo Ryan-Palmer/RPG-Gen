@@ -218,6 +218,8 @@ let obstacleUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list)
           yield
               "Beat and Shape: the pair that fits best, so that the obstacle could really stand at that beat's place in this story."
           yield
+              $"Take each place as it is and never change what it is to make an obstacle fit. When none of the obstacles could stand at any of these places, Shape is {SetPieces.noShape}: the act goes on without one, and the other fields do not matter."
+          yield
               $"Setting, Feature and Guard: what stands in that shape's gaps here. Each is a common noun of one to {SetPieces.maxNoun} words in small letters, never a name, with no article and nothing else, and it must read well wherever its gap is in the sentences above. Setting is what the beat's place is. The guard is nobody who is already in the story."
           yield "GuardBlock: the creature whose strength the guard has." ]
 

@@ -154,7 +154,7 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
-`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the old choir, now only in the fixtures; 64 items by an
 independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
 player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
 it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
@@ -163,15 +163,15 @@ section 10.
 
 Set pieces in play (#275; marks in its section 12):
 
-- `RPGGen.Eval run setpieces --seeds 3 --label <name>`: five scripts of 5 to 7 lines (`evals/scenarios/setpieces/`) that start at the choir, with no
-  opening call. Their author had seen the choir and not the questions; "Bram" became "Fenn" and the gear they use is in the setup. `plain`, `crafty` and `wandering` should open the way, `bluff` should not,
+- `RPGGen.Eval run setpieces --seeds 3 --label <name>`: five scripts of 5 to 7 lines (`evals/scenarios/setpieces/`) that start at the `chapel` shape, with no
+  opening call. Their author had seen the obstacle and not the questions; "Bram" became "Fenn" and the gear they use is in the setup. `plain`, `crafty` and `wandering` should open the way, `bluff` should not,
   and `blunder` should wake the guard.
 - `RPGGen.Eval setpieces story <run>` (no model; any story run): what became of each story's set piece, the questions' seconds, and
   `shut-pages.md`, the pages a reader needs for mark P4.
-- `RPGGen.Eval run shapes --seeds 3 --label <name>`: two solving scripts and a bluffing one for each later shape (`evals/scenarios/shapes/`).
-- `RPGGen.Eval setpieces fit <run>[,<run>...] [--take 24] --label <name>`: the choice of a hand-made shape on saved first acts, once each; `fits.md` is
-  the readers' sheet (marks F).
-- `RPGGen.Eval setpieces --set thorns|draught`: a blind set for each later shape (64 items, by an agent who saw only the shape and the guide), run once.
+- `RPGGen.Eval run shapes --seeds 3 --label <name>`: two solving scripts and a bluffing one for `thorns` and `draught` (`evals/scenarios/shapes/`).
+- `RPGGen.Eval setpieces fit <run>[,<run>...] [--take 24] --label <name>`: the choice of a hand-made shape, or none, on saved first acts, once each; `fits.md` is
+  the readers' sheet (marks F1b to F5).
+- `RPGGen.Eval setpieces --set chapel|thorns|draught`: a blind set for each shape (64 items, by an agent who saw only the shape and the guide), run once.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 

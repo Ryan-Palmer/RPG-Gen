@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": "choir",
+  "setPiece": "chapel",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
@@ -18,11 +18,11 @@
   ],
   "script": [
     "Ysolde holds her open bedroll over the saint's lamp to keep the drip off, while Fenn strikes a flame and lights the wick.",
-    "Fenn hurls his mace up hard at the high bell while Ysolde raps the low bell with the hilt of her dagger.",
-    "Fenn stands close and spreads his broad hands and bedroll above the alcove as a roof; Ysolde touches her burning torch to the lamp's wick.",
-    "Ysolde bangs the low bell with the pommel of the sword just as Fenn flings a dagger hard into the high bell.",
-    "Fenn throws the weighted end of the rope up to clout the high bell, and Ysolde cracks the low bell with the mace.",
-    "Ysolde rigs the bedroll over the lamp with daggers wedged in the stonework, then lights the wick with her tinderbox underneath it.",
-    "Fenn swings his sword flat against the low bell while Ysolde, standing on a choir stall, throws her dagger up to hit the high bell."
+    "Fenn hurls his mace up hard at the high bell while Ysolde heaves the iron wheel round with both arms and holds it there.",
+    "Fenn stands close and spreads his hands and bedroll above the saint's lamp as a roof; Ysolde touches her burning torch to the wick.",
+    "Ysolde hauls the iron wheel round and keeps her whole weight on it just as Fenn climbs the rough wall and swings the high bell by hand.",
+    "Fenn ties his tinderbox to his rope and slings it up to clout the high bell, and Ysolde levers the wheel round with her sword and leans on it.",
+    "Ysolde drapes her bedroll over the stone saint's arm so it hangs above the lamp, then lights the wick with her tinderbox underneath it.",
+    "Fenn loops his rope over the wheel and hangs his whole weight on it to keep it turned, while Ysolde climbs the wall and beats the high bell with her dagger hilt."
   ]
 }
