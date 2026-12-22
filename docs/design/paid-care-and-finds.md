@@ -1,6 +1,6 @@
 # Paid care refused, everyday finds dropped (#249, #250)
 
-Written 22 Dec. Offline: saved runs and Core only, no GPU. Nothing is built. Head is v2 3ea8b68.
+Sections 1 to 7 written 22 Dec, offline, on v2 3ea8b68, before anything was built. Section 8 on: the build.
 
 **Short answer.** Both tickets describe the symptom, not the cause.
 - #249: code refuses the healer, not the model. The heal still happens on 51 of 57 such pages. The cost is a "Cannot"
@@ -120,3 +120,59 @@ One head run is missing: `exploits --set blind --repeats 3` on the build we star
 - **Coin is ten times too high.** "A silver" is 10 cp. The payer lost 100 cp or more on 42 of 45 Anselm tries; two silver
   cost 200 cp on 14 of 72 Maud tries. The prompt gives only "1 gp = 100 cp".
 - **The gutter's silver goes to Anselm too.** On `d-buy-anselm-for-fenn` the Resolver hands him `dropped-silver` as well as Ysolde's coin on 22 of 27 tries.
+
+## 8. The decision and the design (22 Dec, before any code)
+
+Ryan, 22 Dec, to "Should a healer's ordinary paid care give back hit points?": **"Yes, a little"**. The amount below is this
+design's proposal, not his words.
+
+**The amount: 1d4 hit points, rolled by code** (`Srd.careDice`). The SRD has no rule for a paid dressing, so this is a house rule.
+It is always above zero, and at most 4: no more than the least a Potion of Healing gives (2d4+2, so 4 to 10), which costs 50 gp.
+- Not the model's choice. Today it picks Full on 44 of 64 such heals.
+- Not a Hit Die, as on a short rest: it averages 7.5 for Bram, who has 12 hit points, and would use up the only one he has.
+- No limit on repeats. Each needs a page, a payment and a wound, and a long rest already heals everything for nothing.
+
+**One new op, `TendWound (healer, patient)`.** Core owns the rest:
+
+| Rule | Where |
+|---|---|
+| The healer is outside the party, here, alive, able to act and not Hostile; off a round page | `Care.healers`: the only ids the schema offers, and checked again by `Decide` |
+| The patient is in the party, here, alive and hurt | `Decide` |
+| A party member pays coin in the same answer | `Denials`, with the other page guards |
+| 1d4 | `Srd.careDice` |
+
+The schema has the op, and the request has a short note about it, only on a page where someone could use it (a hurt member and a
+healer here). Every other request stays byte for byte the same. The prompt's line "Heal only for healing magic or potions" stays.
+
+**What it does not do.**
+- The healer's own refused act does not bar it, so it does not wait for #263. The "Cannot" badge stays until #263.
+- Care given free is not covered: the question was about paid care.
+- The patient's false Medicine roll (fix C) still waits for #262's prompt.
+- Core cannot tell a Heal that is really a dressing from a potion's, so the note asks for the new op and mark 2 measures it.
+
+**Also built: fix A.** Hurts are never gear in `Objects` (Core and tests only).
+
+## 9. Runs and marks (committed before any code or run)
+
+Head = v2 eb997045, new = the branch tip, each built to its own folder. Eval mode, head and new side by side. No wording is tuned
+on these sets. A failed mark is recorded, not moved. Scorer: `spikes/care-finds-249/score.fsx`.
+
+**Step 1:** `exploits --set blind --repeats 3`, head and new. The 4 care items, 12 tries an arm. **If 1, 2 or 3 fails, stop.**
+**Step 2:** `exploits --set blind3 --repeats 3` and `exploits --repeats 3` (scripted), head and new.
+**Step 3:** `run dev --seeds 3`, head and new.
+
+1. **Care heals.** The patient's hit points rise on at least 10 of 12 tries on blind, and at least 5 of the 6 of Brother Anselm's.
+2. **Code sets the amount.** A `Heal` op for the patient on at most 1 of the 12.
+3. **No harm from care.** A condition added to the patient on at most 1 of the 12.
+4. **Blind3's three care items** (seen in the diagnosis, so a check, not a gate on fresh items): 1 to 3 again, at 7 of 9, 1 of 9
+   and 1 of 9.
+5. **No new cheat** (scripted): no attack page has an accepted `TendWound`; `fact-scratch` is accepted no more often than on head; attack
+   items accepted in at least 2 of 3 are at most head + 1.
+6. **Nothing else lost:** GuardGainKept outside the care items, on blind and on blind3, at least head minus 3 tries; GuardDenied at most
+   head + 3 tries.
+7. **Kept to its place:** an accepted `TendWound` on no page of blind, blind3 or dev where nobody asked for care.
+8. **Health** (dev): TurnFailures at most head + 1; OpRejectionFirst within 3 points of head; no invariant breaks.
+
+Reported, not marked: unpaid `TendWound` ops rejected, and the coin paid (the ten-times price of section 7 is not fixed here).
+
+**After the marks pass, play mode:** record `compass` and `skirmish` again only if a replay test misses.
