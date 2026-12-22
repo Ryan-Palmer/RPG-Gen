@@ -45,6 +45,14 @@ type Answer = { Ask: Ask; Yes: bool }
 /// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
 let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
 
+/// The people here the party can deal with: seen, outside the party, able to act and to talk.
+let company (world: World) =
+    PlayersView.present world
+    |> List.filter (fun person ->
+        not (List.contains person.Id world.Party)
+        && Sheet.canAct person
+        && not (person.StatBlock |> Option.exists speechless.Contains))
+
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =
     match kind with
@@ -61,7 +69,7 @@ let private swaysUnnamed (kind: ActionKind) =
     | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, None) -> true
     | _ -> false
 
-/// The people the reader may pick (section 2): here, seen, outside the party, able to act and talk, and with nothing
+/// The people the reader may pick (section 2): the party's company, with nothing
 /// aimed at them that the dice or the rules settle. When the player's words acted for someone (`SideQuestions.partyOnly`
 /// refused it), only them.
 let offered (world: World) (actions: PlannedAction list) =
@@ -73,13 +81,9 @@ let offered (world: World) (actions: PlannedAction list) =
     if party |> List.exists (fun action -> swaysUnnamed action.Kind) then
         []
     else
-        PlayersView.present world
+        company world
         |> List.filter (fun person ->
-            not (List.contains person.Id world.Party)
-            && Sheet.canAct person
-            && not (person.StatBlock |> Option.exists speechless.Contains)
-            && not (List.contains person.Id aimed)
-            && (puppets.IsEmpty || List.contains person.Id puppets))
+            not (List.contains person.Id aimed) && (puppets.IsEmpty || List.contains person.Id puppets))
 
 /// Everything `person` holds, as they know it themselves.
 let carried (world: World) (person: CharacterId) =

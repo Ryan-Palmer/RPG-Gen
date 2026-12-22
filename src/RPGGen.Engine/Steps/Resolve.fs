@@ -199,6 +199,11 @@ let private requestFor
         | Some _ -> ""
         | None -> if engine.Notebook then NotebookPrompts.notebookNote before pages else ""
 
+    let care =
+        match fight with
+        | Some _ -> ""
+        | None -> Prompts.careNote mechanics.World
+
     let request =
         match told with
         | Some round ->
@@ -207,6 +212,7 @@ let private requestFor
 
     request
     + Prompts.questNote mechanics.World
+    + care
     + note
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer

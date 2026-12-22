@@ -327,6 +327,14 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             else
                 None
         )
+    // The price of care written twice (#250): the TendWound takes it, or takes nothing when the care is refused.
+    | ChangeGold(who, cp) when
+        denials.Ops
+        |> List.exists (function
+            | TendWound(_, _, payer, price) -> payer = who && price = -cp
+            | _ -> false)
+        ->
+        Some "the TendWound in this answer holds this payment: write the price there and nowhere else"
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who
@@ -369,6 +377,8 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
             | _ -> None
         | Asked.Favour.Deed, AddCondition(who, Charmed, _) when who = ask.Person ->
             refused "they are not charmed" "AddCondition"
+        | Asked.Favour.Deed, TendWound(healer, _, _, _) when Id.ofHealer healer = ask.Person ->
+            refused "they tend no wound" "TendWound"
         | _ -> None
     | _ -> None
 
