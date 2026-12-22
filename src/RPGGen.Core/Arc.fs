@@ -426,7 +426,9 @@ module StoryArc =
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
-                      MayJoin = false }
+                      // The people the arc's writer cast (#224); a villain is kept out by the act they own
+                      // (Companions.joinProblems).
+                      MayJoin = (kind = CastPerson) }
 
                 entries @ [ entry ], problems
 

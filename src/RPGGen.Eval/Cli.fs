@@ -69,6 +69,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "companions" ], [] ->
+        // Who joins the party or leaves it (#224).
+        let repeats = count "--repeats" 2
+        let label = text "--label" |> Option.defaultValue "companions"
+
+        CompanionSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (CompanionsCommand.run set repeats label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"

@@ -35,7 +35,8 @@ let tests =
                   // Play asks only about people the player's line or the beat names (section 6).
                   Expect.isEmpty
                       (items
-                       |> List.filter (fun item -> not (RPGGen.Core.PlayersView.named item.Who $"{item.Input} {item.Beat}"))
+                       |> List.filter (fun item ->
+                           not (RPGGen.Core.PlayersView.named item.Who $"{item.Input} {item.Beat}"))
                        |> List.map _.Id)
                       $"{name}: the page names the person"
           }

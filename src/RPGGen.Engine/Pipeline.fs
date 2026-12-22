@@ -463,6 +463,12 @@ let turn
         let! resolverStep =
             resolveWith play (Encounter.tierFor header.Difficulty) engine before mechanics pages said played rng emit ct
 
+        // Who joins the party or leaves it on this page (#224); never during a fight.
+        let! resolverStep =
+            match play with
+            | Some _ -> Threading.Tasks.Task.FromResult resolverStep
+            | None -> CompanionStep.settleCompanions engine mechanics.World said rng resolverStep ct
+
         let resolution, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).

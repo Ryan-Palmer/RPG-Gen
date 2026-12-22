@@ -514,6 +514,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
+/// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about),
+/// "companionjoined" and "companionparted".
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
@@ -595,6 +597,13 @@ let pageTimings
           resolved.SettleCalls
           |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
           |> List.sumBy _.Seconds
+          "companioncheck",
+          resolved.SettleCalls
+          |> List.filter (fun call -> call.Agent = "companioncheck")
+          |> List.sumBy _.Seconds
+          "companionasked", settled "companionasked"
+          "companionjoined", settled "companionjoined"
+          "companionparted", settled "companionparted"
           "movemade", (if resolved.MoveMade then 1.0 else 0.0)
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0

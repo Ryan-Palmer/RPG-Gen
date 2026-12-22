@@ -90,23 +90,36 @@ A focused question is better here:
 
 - The Resolver rarely uses a rare choice: the `"new"` place value was written 0 times in 504 answers (#137), and
   party movement was solved by a question after it (#182).
-- Its request stays byte-identical, so no cassette breaks and no Resolver A/B is needed.
+- Its request stays byte-identical, so no Resolver A/B is needed. Both cassettes replay unchanged (Engine tests,
+  22 Dec).
 - The question reads the page's beat only, never the player's line, so a claim ("Oriel joins us") is not evidence.
+  A beat can still echo a claim, so the rule says that only what the person does and says counts.
 
-The ops exist in Core (`JoinParty`, `LeaveParty`), `[<ModelHidden>]`, so code writes them, `Decide` checks them, and
-the page's log and the DM screen show them.
+The ops exist in Core (`JoinParty`, `LeaveParty`), `[<ModelHidden>]`: code writes them, `Decide` checks them, and the
+page and the DM screen show them.
 
 | Question | Asked when | Answers |
 |---|---|---|
-| Joined | An exploration page names someone who may join now (§3) | YES / NO, both orders, threshold 0.8 |
-| Class | Joined is YES and they have no class | One of the 12 keys, one call |
-| Parted | An exploration page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
-| How | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude` |
+| Joined | The page names someone who may join now (§3) | YES / NO, both orders, threshold 0.8 |
+| Class | Joined is YES and they have no class | One of the 12, one small JSON call |
+| Parted | The page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
+| Terms | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude`; unclear is Indifferent |
 
-Any failure, missing odds or a split changes nothing.
+- **When.** Once, after the Resolver's answer (or its repair) is kept, before the Narrator (`Steps/CompanionStep.fs`).
+  So the ops never count as rejected, never cause a repair and never reach its prompt, and the Narrator is told the
+  fact. Not on a round page, nor on one that starts a fight.
+- **Named** means in the player's line or the beat. A real page (r02) calls Captain Holt only "the mercenary captain".
+  Being named only means being asked about.
+- **A page that also moves the party.** Someone left where the party stood can still come along: code brings them after
+  it. A companion who parts stays where the party set out from, unless they turned on it.
+- Any failure, missing odds or a split changes nothing.
 
-**`MayJoin`** is set by code when the arc is drafted: every cast person may, and §3's front rule keeps the villains
-out. So the arc writer's request does not change either.
+**`MayJoin`** is set by code: true for every person the arc's writer casts, false for a place, a thing, and someone a
+revision only refers to. §3's front rule keeps the villains out. Stories begun before this have it false, so nothing
+is asked in them. If play shows too many people joining, the next step is to let the arc's writer choose who may.
+
+**Cost.** Two one-word calls for each such person a page names; two or three more calls when someone joins or leaves.
+Page timings: `companioncheck` (seconds), `companionasked`, `companionjoined`, `companionparted`.
 
 ## 7. Places that assumed a fixed party
 
@@ -137,6 +150,8 @@ before. Undo and fork need nothing: both events are on the page that made them.
 3. The frozen set of beats and the marks, committed before the questions are worded.
 4. The questions, and the eval command that scores them.
 
+All four are built (22 Dec). Not run yet: the marks of section 10, which need the GPU.
+
 ## 10. The set and the marks (22 Dec, before the questions were worded)
 
 **Sets.** `evals/labelled/companions.json` (44 items: 9 real pages of saved runs, 35 written by hand) is for wording the
@@ -161,7 +176,9 @@ their own choice, shown in the beat.
 
 A false join costs more than a missed one: it changes the party, and the player can always ask again.
 
-**Then in play.** One run of the arc stories with the questions on. Every joining and parting is read by hand: at most 1
+**Then in play.** `run dev --seeds 1`: its scripts recruit nobody, so it is the test for false ones. (Not `talk`: its
+people are added after the arc is drafted, so they are never of its cast.) And one arc story played in the app, asking
+one of the arc's people to come along and later to go, since their names are not known beforehand. Every joining and parting is read by hand: at most 1
 false one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
 
 **If it fails.** The wording may change twice, against the first set only. If the blind set still fails, the questions

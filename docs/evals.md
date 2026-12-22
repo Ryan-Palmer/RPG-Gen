@@ -191,6 +191,12 @@ is appended as it is scored. **Head runs (18 Dec, 2caebe2):** `20261218-202344-2
 ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 6 items**
 (`docs/design/exploit-hunter.md` section 4).
 
+### 1b4. Companions sets (#224; written 22 Dec, before any question was worded)
+
+Who joins the party or leaves it, read from a page's beat. The label rules, the metrics and the marks are in
+`docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
+`companions --set blind --repeats 2` for the gate (48 items, written by an agent that never saw the questions).
+
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
 `evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page

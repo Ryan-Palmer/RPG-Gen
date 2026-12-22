@@ -5,7 +5,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-let private call agent resampled : Llm.CallRecord =
+let call agent resampled : Llm.CallRecord =
     { Agent = agent
       Seconds = 1.0
       FirstTokenSeconds = None
@@ -15,7 +15,7 @@ let private call agent resampled : Llm.CallRecord =
       Salvaged = false
       Retried = None }
 
-let private resolution: Resolution =
+let resolution: Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = []
@@ -34,7 +34,7 @@ let private applied: Resolve.Attempt =
       Accepted = []
       LegalShadow = 0 }
 
-let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
+let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
@@ -90,7 +90,7 @@ let private attempt context (world: World) (rested: bool) raw =
     Resolve.attempt context world mechanics "" raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
-let private withTam (promised: bool) =
+let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
