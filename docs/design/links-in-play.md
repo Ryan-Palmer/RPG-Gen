@@ -45,6 +45,7 @@ Agent and schema like `arcRoutes`. The spine, detail and routes prompts and sche
 
 - 0 to 4 ties. An empty list is a good answer. With fewer than two cast people the call is not made.
 - Code drops a bad tie (both ends the same, a repeat, two feelings or two kinships for one pair). It never asks again.
+- A failed call means no ties. The act's beats and routes stand.
 - A tie does not count as a use of a cast entry (`StoryArc.unused`), so ties cannot keep extras alive.
 - Many cast "people" are groups ("The Hollowed", "The Toll-Keepers"). `Serves` and the feelings still fit them.
 
@@ -73,7 +74,9 @@ WHO THEY KNOW (they may say so when asked, or when it fits; the other person is 
 ```
 
 - It gives the other person's name and the tie, never their role or aim.
-- Shown when one end is here and alive and the other is unmet. Once both are met, it is no longer shown.
+- Shown when one end is here and alive and the other is unmet and not here. Once both are met, it is no longer shown.
+- **Unmet** means not in the world yet, or placed there quietly by the arc and not yet shown on a page
+  (`PlayersView.unrevealed`). The table in section 1 counts only the first, so it is a lower bound.
 - **It stops.** Code drops the line once a page shown it names the other person (by a word the two names do not share),
   or after 4 pages. Both are read from the saved pages, so nothing new is stored. A false match only costs the line.
 - Only the Resolver gets it. It is not in the state slice, which the Interpreter reads too. The Narrator learns it only
@@ -93,6 +96,8 @@ the story, instead of offering it as open.
 **A name heard is not a person seen.** Today `PlayersView.unrevealed` counts an arc-made person as known once any page
 names them. If Kael names Silas on page 4 and the arc quietly places Silas on page 7, the players' view would show him
 there at once. So for people the arc places after a page, only the words of later pages count. A test covers it.
+This changes the view in stories with no ties too. So before the build, a replay on saved runs (no model, like
+`spikes/spoilers-239/gaps-replay.fsx`) counts the pages whose view changes, and each kind of change is read.
 
 **What this does not stop:** the Resolver already reads an arc person's role as their `Concept`. If the role itself
 gives the secret away, it can still leak, as it can today.
@@ -121,8 +126,10 @@ counts when a person with an open tie to someone unmet was here on at least 3 tu
 
 4. **Told:** at least half of those stories tell a tie. This is partly met by construction, so mark 5 matters more.
 5. **Noticed:** a fresh reader gets 12 pairs, new against head, same scenario and seed, pages only, order shuffled: "in
-   which story do the people seem to have lives and ties of their own?" New in at least 10 of 12. Head-a against
-   head-b is read in the same batch as the control.
+   which story do the people seem to have lives and ties of their own?" New in at least 10 of 12. The pairs come only
+   from stories that count by the rule above, long and dev together, each used once. With fewer than 12, the mark is
+   not read and more seeds are needed. Head-a against head-b on the same stories is read in the same batch as the
+   control.
 6. **No nagging:** at most 1 in 5 of those stories tells the same tie on 3 or more pages.
 7. **No secrets:** no page tells a secret tie. `ArcLeaks` and `NoteEchoes` hits read by hand: none gives a beat away.
 8. **Nobody arrives early:** people bound while not due, at most the higher head + 1. Naming Silas may tempt the Resolver
@@ -130,7 +137,7 @@ counts when a person with an open tie to someone unmet was here on at least 3 tu
 9. **Health:** `TurnFailures` 0, no invariant breaks, `OpRejectionFirst` within 3 points and `LengthOk` within 5 of the
    nearer head.
 
-Reported: the call's seconds (it adds to the wait before the opening; turns get no new call), ties by kind, dropped ties.
+Reported: the call's seconds (it adds to the wait before the opening, and to the plot step after a page that drafts an act; no other page gets a new call), ties by kind, dropped ties.
 
 Section 14's `Related` quiz and its read of pages with two linked people do not fit yet: two are seldom here together.
 
