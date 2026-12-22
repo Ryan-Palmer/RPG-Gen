@@ -76,7 +76,7 @@ disagreements by the first reader; the counts below use the blind reader's.
    when not ("no op at all"). Saved pages cannot separate this cause from the first.
 3. **The schema: no.** It offers all 14 conditions.
 
-## 4. Proposed fix (not built; waits for a yes)
+## 4. The fix
 
 **A, the smallest: say when.** One line of the Resolver's prompt, in the form its neighbours have:
 
@@ -106,19 +106,22 @@ word of fear, so it would drop them all); a side question for each condition (mo
 **The risk is the other way:** the Resolver could stop giving conditions that are due, or make the hero pay for a failure
 with something else. Marks 2 to 5 look for that.
 
-### Marks (to be committed with the frozen sets, before any run)
+### Marks (committed with the frozen sets, before any run)
 
-Two new sets for `resolver-labelled`, written from fixtures and not copied from the sample: `conditions` (tune) and
-`conditions-blind`, 30 items each. 20 have a failed check and no cause, mostly the checks with the highest rates (Sleight
-of Hand, Intimidation, Stealth, Persuasion, Constitution, a night outside, cold water). 10 have a cause (foul water, a needle trap, bad
-air, a spider's bite; a ghost, a dragon's roar). New labels `no-condition:<who>` (neither Poisoned nor Frightened) and
-`condition:<who>:<name>`. Head and new, 3 repeats each.
+The coordinator said yes to A, then B only if A misses (22 Dec), and added mark 6.
 
-0. **The set shows the fault:** head gives Poisoned or Frightened on at least 12 of the 60 no-cause answers. If not, the
-   set measures nothing, and new items are written.
+Two sets for `resolver-labelled`: `--set conditions` (tune) and `--set conditions-blind`, 30 items each, frozen. Two agents
+wrote them from a brief that did not name the fault, the proposal or the prompt; at most 10 items a set use a scripted
+player line. In each, 20 items go wrong with nothing on the page to poison or frighten the hero (real cold and fights
+among them, `no-condition:<who>:Poisoned|Frightened`), and 5 poison and 5 terrify a hero truly
+(`condition:<who>:<name>`). Head and new, 3 repeats each. `spikes/no-cause-281/marks.fsx` scores a pair of runs.
+
+0. **The set can measure:** head gives Poisoned or Frightened on at least 12 of the 60 no-cause answers, and the right
+   condition on at least 15 of the 30 with a cause. If not, the set says nothing about that half ("inconclusive", not
+   failed), and its author, not the builder, writes new items.
 1. **Fewer with no cause:** new gives at most a third as many as head.
-2. **Real ones stay:** on the 30 answers with a cause, new gives the condition at most 3 fewer times than head.
-3. **Blind:** marks 0, 1 and 2 hold on `conditions-blind`, run once, for the one version chosen on the tune set.
+2. **Real ones stay:** on the 30 answers with a cause, new gives the condition at least 85% as often as head.
+3. **Blind:** marks 0, 1, 2 and 6 hold on `conditions-blind`, run once, for the one version that passed the tune set.
 4. **Nothing else moves:** on the main and `confirm` Resolver sets, no more labels are worse than head than between two
    head runs.
 5. **In stories** (`run dev --seeds 3`, head and new), after a hero's failed check:
@@ -131,11 +134,19 @@ air, a spider's bite; a ghost, a dragon's roar). New labels `no-condition:<who>`
 
    Also no invariant breaks, and no more turn failures than head.
 
-**Fights are not measured well.** The dev stories have almost no round pages (1 in the head pair), and the soak has about 14 conditions on 47.
-The new `skirmish` recording is read by hand for a lost condition; that is a look, not a mark.
+6. **A failure still costs something where the story calls for it.** The authors marked the no-cause items where a DM would
+   make the failure cost the hero (`"cost": true`). A blind reader gets those answers from both arms, mixed and unnamed
+   (the player's words, the beat and all the ops), and labels each: **state** (something is lastingly worse by an op), **told**
+   (the beat has a real consequence, but no op holds it), **none** (the try just does not work). Head's false Poisoned or
+   Frightened counts as a cost here. New may have at most 3 more **none** than head, scaled to 36 answers (a run with 45 allows 3.75, rounded
+   down). What the Resolver gives in place of the conditions is reported, op by op.
 
-If A misses on the tune set, B is built and gets the same marks. No other wording is tried, and nothing changes after the
-blind run.
+**Fights are measured a little:** the sets have items on a round of a fight, which `resolver-labelled` now plays as the app
+does. The dev stories have almost no round pages (1 in the head pair). The new `skirmish` recording is read by hand for a
+lost condition; that is a look, not a mark.
+
+A gets one wording and no tuning rounds. If it misses mark 1, 2 or 6 on the tune set it is deleted, and B is built and gets
+the same marks. Nothing changes after the blind run.
 
 ### Cost
 

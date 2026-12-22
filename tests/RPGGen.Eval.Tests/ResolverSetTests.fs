@@ -32,7 +32,12 @@ let private quest = Fixtures.world "tam-nets" |> _.Quests |> Map.toList |> List.
 /// Score a label with the same events as all events and as the ops' events, and no asked ops.
 let private scored (label: string) (events: Event list) = ResolverSet.score label events events []
 
-let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls" ]
+let private sets =
+    [ "resolver"
+      "resolver-confirm"
+      "resolver-falls"
+      "resolver-conditions"
+      "resolver-conditions-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
