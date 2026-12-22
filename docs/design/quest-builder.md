@@ -55,7 +55,10 @@ What the arc adds (secrets, fronts, turning points) is never shown.
   before the story begins.
 - **Looks:** a person asked for looks as the player said, in the brief's own words, whoever makes them (`Decide.newNpc`).
   Their look is written once and the look writer (#258) is not asked, so hair or clothes the player did not mention stay
-  unsaid. Places still start as their name until the look step (#243).
+  unsaid.
+- **Known gap, places:** what the player said of a place is in its cast entry, which only the DM's prompts read. The place
+  itself starts with its name as its look, until the look step (#243) writes one from the page's words, never from the
+  player's. Left as it is for now (coordinator, 22 Dec). The rule for people would do for places too.
 - **A sequel** (#223) keeps the length (`ScaleKept`) and nothing else of the brief.
 - **The spine's request** ends with what the players asked for, and asks for the main quest as the throughline. Code
   does not enforce the throughline; mark 9 measures it.
