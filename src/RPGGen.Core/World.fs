@@ -318,61 +318,6 @@ type Route =
         Via: CastKey option
     }
 
-/// A set piece (#254, docs/design/set-pieces.md): an obstacle whose conditions have parts, opened by teamwork and
-/// ingenuity. A module of its own, opened only by set-piece code: the arc's `Opening` and `Opened` already mean other things. Code owns
-/// every condition, count and trigger (SetPieces.fs).
-module Puzzle =
-    /// Given by code or the author ("riddle"), never by the model.
-    type PartKey = PartKey of string
-
-    type Meeting = { By: CharacterId; Page: int }
-
-    /// Becomes a notebook secret when the party is stuck: the clues, and the lesson they add up to (its truth), which is
-    /// told once two are found. So neither ever holds the part's answer.
-    type Hint = { Lesson: string; Clues: string list }
-
-    type Part =
-        {
-            Key: PartKey
-            /// The state of the world that meets the part, never a method: "the left knight is not watching the door".
-            Effect: string
-            /// For the judge only: how the thing works and what it reacts to.
-            Note: string
-            /// The right answer, for a part met by giving one (a riddle, a password). No such part is played: the question
-            /// cannot judge one (SetPieces.answerParts).
-            Answer: string option
-            Hint: Hint
-            Met: Meeting option
-        }
-
-    type Team =
-        /// All met on one page, or none of them holds.
-        | SamePage of parts: PartKey list
-        /// No member meets two of them.
-        | DifferentMembers of parts: PartKey list
-
-    type Way =
-        /// Every part was met.
-        | Solved
-        /// No guard is left standing.
-        | Forced
-
-    type SetPiece =
-        {
-            /// What the players can see.
-            Situation: string
-            Parts: Part list
-            Teams: Team list
-            /// What wrong tries bring on, one step a page; the last step is the guards waking.
-            Alarm: string list
-            /// Alarm steps so far.
-            Raised: int
-            /// Who fights once the alarm is full.
-            Guards: CastKey list
-            /// The page the way opened on, and how.
-            Won: (int * Way) option
-        }
-
 /// Something that happens or is learned. A situation, never a deed of the party.
 type Beat =
     {
@@ -396,8 +341,6 @@ type Beat =
         Reached: int option
         /// The page on which it became unreachable (it is replaced, never deleted).
         Lost: int option
-        /// Its obstacle, when the beat is a set piece (#254). None: any other beat, and logs from before it.
-        SetPiece: Puzzle.SetPiece option
     }
 
 type Front =

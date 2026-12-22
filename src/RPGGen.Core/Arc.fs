@@ -510,8 +510,7 @@ module StoryArc =
                       Opened = None
                       Pushed = None
                       Reached = None
-                      Lost = None
-                      SetPiece = None }
+                      Lost = None }
 
                 let act =
                     { Number = number
@@ -614,8 +613,7 @@ module StoryArc =
                   Opened = None
                   Pushed = None
                   Reached = None
-                  Lost = None
-                  SetPiece = None },
+                  Lost = None },
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
@@ -1464,8 +1462,7 @@ module StoryArc =
                                 Opened = None
                                 Pushed = None
                                 Reached = None
-                                Lost = None
-                                SetPiece = None }
+                                Lost = None }
 
                           Some([ AddBeat keyed ], snd needs)
                   for line in revision.Throughline ->

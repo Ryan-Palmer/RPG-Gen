@@ -65,8 +65,7 @@ let private beat key turn what (routes: Route list) : Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None
-      SetPiece = None }
+      Lost = None }
 
 let private arc: Arc =
     let route: Route =

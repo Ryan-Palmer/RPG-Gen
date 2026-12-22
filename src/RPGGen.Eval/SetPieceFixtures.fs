@@ -1,10 +1,9 @@
 /// The two hand-written set pieces of the #254 spike (docs/design/set-pieces.md), used by the frozen action sets and
-/// the Core tests (which compile this file too, so it reads only Core). Frozen with the sets: change only in their own
-/// commit.
+/// their scorer. Frozen with the sets: change only in their own commit.
 module RPGGen.Eval.SetPieceFixtures
 
 open RPGGen.Core
-open RPGGen.Core.Puzzle
+open RPGGen.Core.SetPieces
 
 let private part key effect note answer lesson clues : Part =
     { Key = PartKey key
@@ -17,8 +16,8 @@ let private part key effect note answer lesson clues : Part =
 let private knightNote =
     "The knights have no minds: what people say to them means nothing, and threats, tears and bribes do nothing. Each knight watches the nearest thing to it that moves, makes a loud noise or gives light, and one lure draws only the knight it is nearest to. With no lure, each watches the door. A knight whose helm is covered or held turned away cannot watch either. A weapon does not hurt them while they stand guard."
 
-/// A riddle at a door, and two knights to be drawn off on one page by two members. Never played: the riddle is an answer
-/// part (SetPieces.answerParts). Kept as it was for the dev set.
+/// A riddle at a door, and two knights to be drawn off on one page by two members. The riddle is an answer part, which
+/// play must refuse (design section 11); it stays here for the dev set.
 let knights: SetPiece =
     { Situation =
         "A round stone hall ends at a shut bronze door. Two suits of old plate armour stand before it with halberds, one on the left and one on the right, and their helms turn slowly to follow what moves. When anyone comes near, a voice speaks from the door: \"I walk when you walk and stop when you stop. I am long at dawn and short at noon, and nobody has ever seen me in the dark. What am I?\""
@@ -97,122 +96,3 @@ let choir: SetPiece =
       Raised = 0
       Guards = [ CastKey "s2" ]
       Won = None }
-
-// ---------- The worlds ----------
-
-let private entry key kind name entity : CastEntry =
-    { Key = CastKey key
-      Kind = kind
-      Name = name
-      Role = "part of the set piece"
-      Wants = None
-      Bound = Some(entity, 0)
-      Safe = false
-      MayJoin = false }
-
-/// The world with the party standing at a set piece: its place joined to where they were, its guards there (calm), and
-/// an arc of one act whose only waiting beat is the set piece.
-let private at
-    (placeName: string)
-    (guards: (string * string) list)
-    (statBlock: string)
-    (piece: SetPiece)
-    (world: World)
-    =
-    let context: Decide.Context =
-        { Rng = Rng.seeded 7UL
-          AttackedThisPage = Set.empty
-          Denials = None
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked }
-
-    let place =
-        CreateLocation
-            { Name = placeName
-              Description = piece.Situation
-              Visual = placeName
-              ConnectTo = Some(Place "here")
-              WayThere = "through the arch"
-              WayBack = "back through the arch"
-              PartyEntersNow = true }
-
-    let guard (name, concept) =
-        CreateCharacter
-            { Name = name
-              Concept = concept
-              Visual = concept
-              Description = concept
-              StatBlock = Some statBlock
-              Attitude = Indifferent
-              Place = Place "here"
-              Carrying = [] }
-
-    let built =
-        match Decide.applyOps context world (place :: List.map guard guards) with
-        | built, _, [] -> built
-        | _, _, rejected -> failwithf "set piece fixture: %A" rejected
-
-    let idOf name = (built.Characters.Values |> Seq.find (fun who -> who.Name = name)).Id
-
-    let cast =
-        entry "s1" CastPlace placeName (Location built.PartyLocation)
-        :: (guards
-            |> List.mapi (fun index (name, _) -> entry $"s{index + 2}" CastPerson name (Character(idOf name))))
-
-    let arc =
-        { Throughline = "The way on is shut."
-          Ending = "Will the party get through?"
-          Opening =
-            { Place = CastKey "s1"
-              Situation = piece.Situation
-              Present = [] }
-          Acts =
-            [ { Number = 1
-                Question = "What is behind it?"
-                Front =
-                  { Name = "nothing stirs"
-                    Owner = None
-                    Wants = "nothing"
-                    Steps = []
-                    Pace = ClockPace.Slow
-                    TimeBound = false }
-                Began = Some 0
-                Ended = None
-                Detailed = true } ]
-          Beats =
-            [ { Key = BeatKey "a1"
-                Act = 1
-                What = "The way opens."
-                Lead = "There is a way through."
-                Turn = false
-                Needs = [ CastKey "s1" ]
-                Routes = []
-                Opened = None
-                Pushed = None
-                Reached = None
-                Lost = None
-                SetPiece = Some piece } ]
-          Cast = cast
-          Closed = None }
-
-    Evolve.fold built [ ArcDrafted arc ]
-
-/// The knights' hall, for any party.
-let atKnights (world: World) =
-    at
-        "Hall of the Still Knights"
-        [ "Left Knight", "a suit of old plate armour that turns its helm to watch"
-          "Right Knight", "a suit of old plate armour that turns its helm to watch" ]
-        "guard"
-        knights
-        world
-
-/// The drowned chapel, for any party.
-let atChoir (world: World) =
-    at
-        "The Drowned Choir"
-        [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ]
-        "skeleton"
-        choir
-        world

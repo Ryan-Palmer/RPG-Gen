@@ -5,7 +5,7 @@
 module RPGGen.Engine.SetPiecePrompts
 
 open RPGGen.Core
-open RPGGen.Core.Puzzle
+open RPGGen.Core.SetPieces
 
 let private about (piece: SetPiece) (input: string) (actor: string) (attempt: SetPieces.Attempt) =
     let roll =

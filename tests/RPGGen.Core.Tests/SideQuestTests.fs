@@ -32,8 +32,7 @@ let private mainBeat key turn needs : Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None
-      SetPiece = None }
+      Lost = None }
 
 let private castEntry key kind name bound : CastEntry =
     { Key = CastKey key

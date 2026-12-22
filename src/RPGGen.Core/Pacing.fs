@@ -131,9 +131,6 @@ let substantive (event: Event) =
     | CastBound _
     | ArcEdited _
     | ArcRevised _
-    | PartMet _
-    | AlarmRaised _
-    | SetPieceWon _
     | HooksSeeded _
     | HookTaken _
     | SideQuestDrafted _
