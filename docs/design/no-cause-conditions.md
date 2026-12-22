@@ -288,13 +288,13 @@ No false one was given in a fight by head on either set, so C is not shown to he
 (seconds). The Resolver's prompt and schema are unchanged and neither cassette gives either condition, so nothing was
 re-recorded. The runs came before v2's #263 (the person asked answers first) was merged in.
 
-**Not run:** the main and `confirm` Resolver sets and the dev stories (marks 4 and 5 of section 4). Both need a GPU slot.
+**Not run:** the main and `confirm` Resolver sets and the dev stories. Section 7 has their marks.
 
 ### What a dropped condition leaves
 
 The page still tells the consequence: "none" did not rise. But 14 of 72 costly failures now hold it in words only, and 18 more
 no-cause answers of 120 have no op. By the blind-set reader's kinds, what is told and not stored is a guard made suspicious, a person offended, or cold.
-Code could store them as follows. None of it is built:
+Question for later, not to be built now: should code store them? Two ways:
 
 - **Caught or alarmed** (the question's own "alarm" answer about the hero): the person the check was against becomes less
   friendly by one step (`SetAttitude`), or a tag such as "alert" on them.
@@ -303,3 +303,53 @@ Code could store them as follows. None of it is built:
 
 The same fault shows in Prone and Restrained: among head's 36 costly blind answers the reader found about 4 Prone with no fall in the beat, and
 2 Restrained given for cold (the sheet shows each beat twice). C does not ask about them.
+
+## 7. Before merging: marks, and 90 minutes cut to about 25 (22 Dec, committed before any of these runs)
+
+C changes no prompt that comes before it on the page. So on a saved page or answer it can be asked exactly as play would ask it, and only what
+follows a dropped condition needs new stories. These marks replace marks 4 and 5 of section 4.
+
+**1. The Resolver sets, on saved head answers (under a minute).** With every Poisoned and Frightened dropped, which is the worst C
+could do (`stakes.fsx`, no model), the four newest saved runs of each set give:
+
+- `confirm`: no label of 66 can move, in any of the four. It needs no run.
+- main: 3 to 5 labels of 126 can move, 15 over the four runs, all `subdued` on two items (Bram calms the wolf, Hilde roars at the goblin). They are
+  right today because the Resolver made the foe Frightened.
+- **Mark:** `cause.fsx` on the four main runs (`182c-res-head`, `182c-res-new`, `188-res-c3`, `188-res-head`) loses at most 2 of those 15.
+
+**2. Saved dev stories (under a minute).** `cause-pages.fsx` asks about all 141 conditions on the 864 turn pages of
+`253-dev-head-a`, `-b` (head on 21 Dec) and `263-dev-new-s1`, `-s2`, `-s3` (#263, now in v2). A blind reader first labels each as caused or not, from the player's
+words and the beat, without seeing what C said.
+
+- **Mark, fewer:** a hero is given one on at most half as many of the pages with a failed check: at most 43, where it is 86 of 443 as saved.
+- **Mark, real ones stay:** C keeps at least 85% of those the reader calls caused.
+- **Mark, false ones go:** C drops at least two thirds of those the reader calls not caused.
+- Reported: failed-check pages with no op at all (24 of 443 as saved).
+
+**3. New dev stories: one seed, C only (about 21 minutes).** This is the only test of what happens after a drop. Head is the three saved
+`263-dev-new` seeds (20.7 to 22.0 minutes each), played by nearly the build that is now v2; later merges changed the arc, the chronicle and the object
+check, so small differences are not C's.
+
+- **Mark:** no invariant break, and no more turn failures than the worst of head's three seeds.
+- **Mark:** a hero is given Poisoned or Frightened on at most 10% of the pages with a failed check (head 29 of 144, 20%).
+- **Watched, no mark:** failures that cost only words. Every page where C drops one is read by hand with the two pages after it: does the
+  story remember the cost? Also the failed-check pages with no op, against head's 6 of 144.
+
+One seed is about 48 such pages, so the second mark allows 4 where head would have about 10. That is a coarse test, and part 2 carries the rate. Three seeds would take 63 minutes.
+Parts 1 and 2 run first; if either misses, part 3 is not run.
+
+## 8. With #277 in as well
+
+#277 (branch `claude/conditions-stuck-277`, waits for Ryan) limits how long a condition lasts: outside a fight, giving it again does not
+move its end, and Frightened lasts at most 1 minute. This change decides whether it is given at all.
+
+- **Order on a page:** the cause question first (`Settle`), then the length (`Clock.addCondition`). They share no code, and either can merge first.
+- **They help each other.** #277 lets a condition end, and the Resolver then gives it again more often (1,056 new gives in its replay,
+  against 281). Those are the gives this question filters.
+- **An illness that the story keeps telling still lasts.** If the beat still shows the poison after the first dose has ended, the answer is "poison" and a new
+  dose starts.
+- **One question is wasted:** when someone already has the condition with an end, outside a fight, the answer changes nothing under #277. It could be
+  skipped then. Not built; it is a small saving.
+- **#277's numbers were taken with the false gives in.** Its missed mark (24.3% against 25%) stays missed; this change does not settle it.
+- **No run yet has both.** Section 7's runs have #277 in neither arm. Once both are in v2, the next long-story run should show the joint effect: pages that
+  end with a hero Poisoned or Frightened (64.7% of soak pages today).

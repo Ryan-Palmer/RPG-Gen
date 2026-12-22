@@ -68,7 +68,19 @@ match args.Tail with
     let runFolder = Path.Combine(runs, RunsRoot.runId label)
     Directory.CreateDirectory runFolder |> ignore
 
-    for outcome in ResolverSet.rescore settled do
+    let after = ResolverSet.rescore settled
+
+    for outcome in after do
         Jsonl.append (Path.Combine(runFolder, "outcomes.jsonl")) outcome
+
+    let lost =
+        List.zip (ResolverSet.rescore head) after
+        |> List.collect (fun (before, now) ->
+            List.zip before.Results now.Results
+            |> List.filter (fun ((_, was), (_, isNow)) -> was && not isNow)
+            |> List.map (fun ((name, _), _) -> $"{name}: {now.Item.Input}"))
+
+    printfn "labels lost: %d" lost.Length
+    lost |> List.iter (printfn "   %s")
 
     printfn "written: %s" runFolder
