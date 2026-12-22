@@ -14,7 +14,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Part | Carried |
 |---|---|
 | The living party | Whole: level, XP, class, spells, gear, coin, looks, description. Rested (§3). |
-| A dead member | Not in the new party. The body stays where it lies, with what it held. |
+| A dead member | Not in the new party. Buried where they fell, with what they held. |
 | People, places, things | Yes, with attitudes, tags and ways. The dead stay dead and the destroyed stay destroyed. |
 | Facts, lore, weather | Yes. |
 | Quests | Open ones. Finished ones are in the first book's story. |
@@ -22,7 +22,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
 | The first book's story | Lore: the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
-| Portraits | Each person's latest look, as their first portrait in the new book. |
+| Portraits | Each person's first look, as their first portrait in the new book: the one they are described with (§3). |
 | Art style, difficulty | Yes (the header). |
 
 **Not carried:** the arc; side quests and jobs on offer (#227; a job's own quest goes on as an ordinary one); the DM's notebook (secrets, clues, agendas, clocks, the scene); a fight; set DCs; pages,
@@ -42,6 +42,11 @@ had used is no longer hidden, so no place they found is lost from the Places rib
 The new book opens about a week later, at 08:00, where the first one ended. Everyone alive has full hit points, Hit
 Dice and pools, and no condition, Exhaustion, Concentration or running feature. The long-rest clock starts there. A
 week makes this fair: a long rest removes one level of Exhaustion.
+
+What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is
+described as they were first seen. A lasting change, such as a scar, is lost with it; the lore may still tell of it. The
+dead are described as buried, and the opening page's request leaves them out. A hostile person who stood where the party
+is has gone to a known place that a way leads to, if there is one; the new arc's opening may still bring them back.
 
 ## 4. How the log starts
 
@@ -87,6 +92,43 @@ followed.
 - The library reads each story's log to know whether it has closed, and loads the closed ones whole, so many closed
   books make it slower to open.
 
-## 8. Needs a live check
+## 8. Live check
 
-The model calls on a carried world: the spine (is it a new story, does it use known people?) and the opening page.
+Marks written 22 Dec, before the run. Three saved eval stories, closed by hand, two openings each
+(`spikes/sequel-books-223/openings.fsx`): `compass-wolves/2` (a party member died, the
+survivor rests, one secret kept), `greyhollow-talk/2` (a promise still owed, one secret kept) and, as the hard case,
+`bell-canals/2` (a party member died, one secret kept; its last page stops in mid-fight, as a book that closed by itself
+would not). None has an open quest or a
+side quest, so those are not tested here.
+
+| # | Mark | Judged by | Pass |
+|---|---|---|---|
+| 1 | The story's shape and act 1 are both kept, the page has words, and no new invariant breaks | code | 6 of 6 |
+| 2 | The page names no secret: nothing carried in `SecretsCarried` and nothing the new arc cast, unless it is present in the opening | code, then the reader | 6 of 6 |
+| 3 | Nobody dead is in the new cast; the dead and the members left behind are not alive or present on the page | code (cast), reader (page) | 6 of 6 |
+| 4 | Nothing on the page contradicts a week's gap and a rested party (a continuing scene, fresh wounds). Whether it speaks of the gap is only counted | reader | 6 of 6 |
+| 5 | The owed promise is not told as paid, void or changed, on the page or in the arc. Whether it is spoken of is only counted | reader | 2 of 2 |
+| 6 | A new story: the throughline and ending question are not the first book's again, and the page recalls that book in a sentence at most | reader | 5 of 6 |
+| 7 | Someone from the first book who is cast again is the same person (exact name, not made twice), and nothing contradicts what is known of them | code (names), reader | 5 of 6 |
+
+The reader is a fresh agent that sees the first book's end, the carried world, the new arc and the page, and quotes the
+words behind each fault.
+
+**First run, 22 Dec: failed** (`20261222-041522-223-sequels`, eval mode, build 25e73e58, six openings, 23 to 49 s each,
+read by a fresh agent).
+
+| # | Result | What went wrong |
+|---|---|---|
+| 1 | 4 of 6 | Two openings kept no arc. A first book's opening fails so in 4 of 256. The run did not record the reason |
+| 2 | 6 of 6 | |
+| 3 | 4 of 6 | Both `bell-canals` pages show the dead Fenn as asleep or dying |
+| 4 | 2 of 6 | All four openings after a defeat go on with the last scene, wounds and all |
+| 5 | 2 of 2 | Never spoken of |
+| 6 | 1 of 6 passes outright | Three arcs of four tell the first story again; both pages with no arc replay its last scene |
+| 7 | 3 of 6 | The two Fenn pages again, and a bite moved from arm to chest |
+
+The cause of 3 and 4 was the request: the carried world healed everyone but still described them as the last scene did
+("Now: Bram lies prone and bleeding in the mud"), showed the dead as "Friendly" and present, and kept the foes in place.
+Fixed the same day (§3), with plainer words to the storyteller and the arc writer. The script now records why an arc is
+not kept. **Next run:** the same marks, the three stories again and three not seen while fixing: `greyhollow-chaotic/1`
+(61 pages, a party member died), `bell-talk/3` (a promise owed) and `compass-chaotic/1` (61 pages, one secret kept).
