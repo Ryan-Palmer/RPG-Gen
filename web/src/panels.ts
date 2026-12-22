@@ -14,6 +14,8 @@ export interface PanelActions {
   writeOwn: () => void;
   /** Fork the open story at a page and open the new story there. */
   fork: (page: number) => void;
+  /** Send a slash command, as if it was written in the quill. */
+  command: (typed: string) => void;
 }
 
 const title = (text: string, icon: string) =>
@@ -542,7 +544,28 @@ function pageLink(number: number, actions: PanelActions, text = number === 0 ? "
   return link;
 }
 
-function personCard(person: PersonView, storyId: string, actions: PanelActions): HTMLElement {
+/** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
+function askToJoin(person: PersonView, party: MemberView[], actions: PanelActions): HTMLElement | null {
+  if (!person.Ask) return null;
+  const barred = person.Ask.Barred;
+  const choice = (label: string, options: string[]) =>
+    el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+  const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
+  const by = choice(
+    "Who asks",
+    party.filter((member) => member.Life === "alive").map((member) => member.Name),
+  );
+  const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+  const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+  });
+  return form;
+}
+
+function personCard(person: PersonView, view: StoryView, actions: PanelActions): HTMLElement {
+  const storyId = view.Header.Id;
   const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
   const fate = fates[person.Fate] ?? person.Fate;
   const fatePage = person.FatePage;
@@ -584,6 +607,7 @@ function personCard(person: PersonView, storyId: string, actions: PanelActions):
           ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))),
         )
       : null,
+    view.Ended ? null : askToJoin(person, view.Party, actions),
   );
 }
 
@@ -592,7 +616,7 @@ function bestiary(view: StoryView, actions: PanelActions): HTMLElement[] {
     title("The Bestiary", icons.eye),
     el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
     view.People.length
-      ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+      ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view, actions)))
       : empty("The party has met no one yet."),
   ];
 }

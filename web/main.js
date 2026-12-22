@@ -794,6 +794,13 @@ function renderPanel() {
         newStory: (tale) => void beginStory({ Tale: tale }),
         writeOwn: () => void writeOwn(),
         fork: (page) => void forkHere(page),
+        command: (typed) => {
+            if (input.disabled)
+                return say("Wait for the page being written to finish.", true);
+            closePanel();
+            input.value = typed;
+            void quill.submit(typed, play);
+        },
     });
     const scroll = panelBody.scrollTop;
     panelBody.replaceChildren(...content);

@@ -42,8 +42,8 @@ let private willingness (engine: Engine) (world: World) (pages: Page list) (pers
             return Some Recruit.Unwilling, []
         else
             let known = AskPerson.view world pages person |> AskedPrompts.known world
-            let! odds, calls = CompanionStep.askWilling engine known ct
-            return Some(Recruit.tier odds), calls
+            let! answer = CompanionStep.askWilling engine known ct
+            return Some(Recruit.tier answer.Odds), answer.Calls
     }
 
 let private asks (engine: Engine) (world: World) (pages: Page list) (ask: Recruit.Ask) ct =

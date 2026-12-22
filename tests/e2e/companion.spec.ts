@@ -48,3 +48,53 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
   await ribbon("Bestiary").click();
   await expect(panel.locator(".person", { hasText: "Wren" })).toHaveCount(1);
 });
+
+test("someone here is asked to join from the Bestiary: and a no holds", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  const panel = page.locator("#panel");
+  const ribbon = (name: string) => page.getByRole("button", { name });
+  const written = async (number: number) => {
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still", { timeout: 20_000 });
+    await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  };
+
+  await turn(page, "Wren arrives on the shingle", 1);
+  await ribbon("Bestiary").click();
+  const wren = panel.locator(".person", { hasText: "Wren" });
+  await expect(wren.getByLabel("How to ask")).toHaveValue("Persuasion");
+  await wren.getByLabel("Who asks").selectOption("Bram");
+  await wren.getByLabel("How to ask").selectOption("Intimidation");
+  await wren.scrollIntoViewIfNeeded();
+  if (takeScreens) await page.screenshot({ path: path.join(screens, "bestiary-ask.png") });
+  await wren.getByRole("button", { name: "Ask to join" }).click();
+  await written(2);
+
+  // Her no holds for everyone: the button is greyed with the reason, and the typed command is refused with no page.
+  await ribbon("Bestiary").click();
+  await expect(wren.getByRole("button", { name: "Ask to join" })).toBeDisabled();
+  await expect(wren.locator(".person-barred")).toContainText("Wren has given their answer");
+  if (takeScreens) {
+    await page.waitForTimeout(600); // the panel slides in
+    await page.screenshot({ path: path.join(screens, "bestiary-ask-barred.png") });
+  }
+  await page.keyboard.press("Escape");
+  await page.locator("#input").fill("/recruit Wren");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#quill-note")).toContainText("Wren has given their answer");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+});
+
+test("the recruit command brings someone into the party", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await turn(page, "Wren arrives on the shingle", 1);
+  await turn(page, "/recruit Wren", 2);
+  await page.getByRole("button", { name: "Party" }).click();
+  await expect(page.locator("#panel .member", { hasText: "Wren" })).toHaveCount(1);
+});

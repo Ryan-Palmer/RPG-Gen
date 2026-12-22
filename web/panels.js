@@ -282,7 +282,24 @@ function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${numbe
     link.addEventListener("click", () => actions.goToPage(number));
     return link;
 }
-function personCard(person, storyId, actions) {
+/** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
+function askToJoin(person, party, actions) {
+    if (!person.Ask)
+        return null;
+    const barred = person.Ask.Barred;
+    const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+    const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
+    const by = choice("Who asks", party.filter((member) => member.Life === "alive").map((member) => member.Name));
+    const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+    const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+    });
+    return form;
+}
+function personCard(person, view, actions) {
+    const storyId = view.Header.Id;
     const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
     const fate = fates[person.Fate] ?? person.Fate;
     const fatePage = person.FatePage;
@@ -290,14 +307,14 @@ function personCard(person, storyId, actions) {
         ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
         : null, "."), person.Notes.length > 1
         ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
-        : null);
+        : null, view.Ended ? null : askToJoin(person, view.Party, actions));
 }
 function bestiary(view, actions) {
     return [
         title("The Bestiary", icons.eye),
         el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
         view.People.length
-            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view, actions)))
             : empty("The party has met no one yet."),
     ];
 }

@@ -426,6 +426,9 @@ orders, so turning the order round could not cancel its place. Cost: 4 short que
 tier and no opposites. Otherwise the first wording, which passed. Either way the blind set is opened once, and mark 3 must
 hold for the one chosen.
 
+**The two questions** (`20261222-120108-224-recruit-tune-two`): failed. 12 of 18; eager 2 of 6, since most eager people were a
+little held in one order. No opposites. So the first wording is the one built, and goes to the blind set.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 

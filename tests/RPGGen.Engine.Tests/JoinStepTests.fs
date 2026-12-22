@@ -18,8 +18,7 @@ let private tam = CharacterId "old-tam"
 
 /// The words that tell the join questions apart.
 let private invited = "to become one of the party"
-let private held = "hold you firmly"
-let private drawn = "draw you strongly"
+let private willing = "The party asks you to join them"
 
 /// A model that answers each odds question by the first of `answers` whose words it holds, else NO. The questions are
 /// kept.
@@ -38,7 +37,7 @@ type private Answers(answers: (string * string) list) =
             asked.Enqueue body
 
             let word =
-                answers @ [ "calls for a dice roll", "ROLL" ]
+                answers @ [ "calls for a dice roll", "ROLL"; "without magic", "YES" ]
                 |> List.tryFind (fun (words, _) -> body.Contains words)
                 |> Option.map snd
                 |> Option.defaultValue "NO"
@@ -149,8 +148,8 @@ let private pagesWith events =
 
 let private stranger = pagesWith [ AttitudeChanged(tam, Indifferent) ]
 
-let private eager = [ drawn, "YES" ]
-let private unwilling = [ held, "YES" ]
+let private eager = [ willing, "READY" ]
+let private unwilling = [ willing, "BOUND" ]
 
 [<Tests>]
 let tests =
@@ -171,9 +170,9 @@ let tests =
               let! (played: Played) =
                   play "Come with us, Tam, you long to." talk Asked.Want.Deed ((invited, "YES") :: unwilling) []
 
-              let questions = played.Asked |> List.filter (fun body -> body.Contains held || body.Contains drawn)
+              let questions = played.Asked |> List.filter (fun body -> body.Contains willing)
 
-              Expect.equal questions.Length 4 "two questions in both orders"
+              Expect.equal questions.Length 2 "both orders"
               Expect.isFalse (questions |> List.exists _.Contains("you long to")) "not the player's words"
 
               match played.Page.Actions with

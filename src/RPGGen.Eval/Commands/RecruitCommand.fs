@@ -27,16 +27,16 @@ let run (set: string) (repeats: int) (label: string) =
             |> TaskSeq.mapAsync (fun (repeat, item) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
-                    let! odds, _ = CompanionStep.askWilling engine item.Known CancellationToken.None
-                    let tier = Recruit.tier odds
+                    let! answer = CompanionStep.askWilling engine item.Known CancellationToken.None
+                    let tier = Recruit.tier answer.Odds
 
                     Jsonl.append
                         (Path.Combine(folder, "outcomes.jsonl"))
                         {| Item = item
                            Repeat = repeat
                            Tier = tier
-                           LeastMass = MoveSet.leastMass Recruit.words (odds.Held @ odds.Drawn)
-                           Odds = odds |}
+                           LeastMass = MoveSet.leastMass Recruit.words answer.Odds
+                           Odds = answer.Odds |}
 
                     return item, tier
                 })

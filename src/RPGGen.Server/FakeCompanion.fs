@@ -1,5 +1,6 @@
 /// The fake engine's companion (#224), for the Party tab and Playwright: a turn whose words say that Wren joins brings
-/// her into the party, and one that says that Wren parts sends her off. Every state change comes from Core
+/// her into the party, and one that says that Wren parts sends her off; one that says she arrives only brings her. The
+/// `/recruit` command is the real one with fixed dice: a 1 for Intimidation, which nobody here gives in to, else a 20. Every state change comes from Core
 /// (`Decide.newNpc`, `Companions.join`, `Companions.leave`), so the pages fold like real ones.
 module RPGGen.Server.FakeCompanion
 
@@ -11,31 +12,6 @@ let private wren = CharacterId "wren"
 let private says (word: string) (input: string) =
     input.Contains("wren", StringComparison.OrdinalIgnoreCase)
     && input.Contains(word, StringComparison.OrdinalIgnoreCase)
-
-/// Wren as the arc's cast: `Companions.join` takes only its people, and the fake engine's stories have no arc.
-let private casting (world: World) =
-    let entry: CastEntry =
-        { Key = CastKey "k1"
-          Kind = CastPerson
-          Name = "Wren"
-          Role = "a wrecker who lights false beacons"
-          Wants = None
-          Bound = Some(EntityRef.Character wren, 0)
-          Safe = false }
-
-    { world with
-        Arc =
-            Some
-                { Throughline = ""
-                  Ending = ""
-                  Opening =
-                    { Place = entry.Key
-                      Situation = ""
-                      Present = [] }
-                  Acts = []
-                  Beats = []
-                  Cast = [ entry ]
-                  Closed = None } }
 
 let private arrives (world: World) =
     if world.Characters.ContainsKey wren then
@@ -61,11 +37,30 @@ let events (world: World) (input: string) : Event list =
         |> Option.map (rule before >> Result.defaultValue [])
         |> Option.defaultValue []
 
-    if says "joins" input then
+    if says "arrives" input then
+        arrives world
+    elif says "joins" input then
         let arriving = arrives world
         let here = Evolve.fold world arriving
-        arriving @ change (casting here) (fun world person -> Companions.join world "ranger" person)
+        arriving @ change here (fun world person -> Companions.join world "ranger" person)
     elif says "parts" input then
         change world (fun world person -> Companions.leave world Indifferent person)
     else
         []
+
+/// The `/recruit` turn's page: its roll, and what comes of it.
+let recruited (world: World) (ask: Recruit.Ask) (page: Page) =
+    let action = Recruit.action world ask (Some Recruit.Persuadable)
+    let dice = List.replicate 2 (if ask.Skill = Intimidation then 1 else 20)
+    let mechanics = Mechanics.run (Rng.fixedRolls dice) world [ action ]
+    let person = world.Characters[ask.Who]
+
+    let settled =
+        match Recruit.reply action mechanics.Rolls with
+        | Recruit.Joins -> Companions.join world "ranger" person |> Result.defaultValue []
+        | _ -> [ Recruit.refused world person ]
+
+    { page with
+        Actions = [ action ]
+        Rolls = mechanics.Rolls
+        Events = page.Events @ settled }

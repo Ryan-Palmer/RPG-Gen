@@ -58,23 +58,24 @@ let askTerms (engine: Engine) (party: string list) (name: string) (beat: string)
         (CompanionPrompts.terms party name beat)
         ct
 
-/// How willing someone asked to join is: the odds of their two answers, and the calls. Their aims and an arc person's
-/// role are in the questions: the DM's secrets.
+/// How willing someone asked to join is, in both orders. Their aims and an arc person's role are in the question: the
+/// DM's secrets.
 let askWilling (engine: Engine) (known: AskedPrompts.Known) ct =
     task {
-        let put question =
-            QuestionPrompts.yesNoOrders
+        let! answers =
+            Recruit.orders
             |> inOrder (fun order ->
-                askSecretOdds engine "joincheck" CompanionPrompts.willingRule (question known order) Recruit.words ct)
+                askSecretOdds
+                    engine
+                    "joincheck"
+                    CompanionPrompts.willingRule
+                    (CompanionPrompts.willing known order)
+                    Recruit.words
+                    ct)
 
-        let! held = put CompanionPrompts.held
-        let! drawn = put CompanionPrompts.drawn
-
-        let odds: Recruit.Odds =
-            { Held = List.map fst held
-              Drawn = List.map fst drawn }
-
-        return odds, List.map snd (held @ drawn)
+        return
+            { Odds = List.map fst answers
+              Calls = List.map snd answers }
     }
 
 /// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.

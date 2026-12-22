@@ -40,23 +40,23 @@ let private withAct (ended: int option) (current: World) =
     { current with
         Arc = current.Arc |> Option.map (fun arc -> { arc with Acts = [ act ] }) }
 
-let private yes share = Some(Map [ "YES", share; "NO", 1.0 - share ])
-
-let private read held drawn = Recruit.tier { Held = held; Drawn = drawn }
+let private odds word share =
+    Recruit.words
+    |> List.map (fun other -> other, (if other = word then share else (1.0 - share) / 2.0))
+    |> Map.ofList
+    |> Some
 
 [<Tests>]
 let tests =
     testList
         "asking someone to join (#224)"
-        [ test "held or drawn, in both orders; both, neither and any doubt are the middle" {
-              let sure, never = [ yes 0.9; yes 0.9 ], [ yes 0.1; yes 0.1 ]
-              Expect.equal (read never sure) Recruit.Eager "drawn, not held"
-              Expect.equal (read sure never) Recruit.Unwilling "held, not drawn"
-              Expect.equal (read sure sure) Recruit.Persuadable "both"
-              Expect.equal (read never never) Recruit.Persuadable "neither"
-              Expect.equal (read never [ yes 0.9; yes 0.7 ]) Recruit.Persuadable "one order unsure"
-              Expect.equal (read never [ yes 0.9; None ]) Recruit.Persuadable "no odds"
-              Expect.equal (read [] []) Recruit.Persuadable "a failed call"
+        [ test "a tier needs both orders clear; any doubt is the middle one" {
+              let read = Recruit.tier
+              Expect.equal (read [ odds "READY" 0.9; odds "READY" 0.9 ]) Recruit.Eager "eager"
+              Expect.equal (read [ odds "BOUND" 0.9; odds "BOUND" 0.9 ]) Recruit.Unwilling "unwilling"
+              Expect.equal (read [ odds "READY" 0.9; odds "READY" 0.7 ]) Recruit.Persuadable "one order unsure"
+              Expect.equal (read [ odds "READY" 0.9; None ]) Recruit.Persuadable "no odds"
+              Expect.equal (read []) Recruit.Persuadable "a failed call"
           }
 
           test "only a friend who is eager comes without a roll, and someone hostile is always hardest" {

@@ -7,25 +7,19 @@ type Tier =
     | Persuadable
     | Unwilling
 
-/// The answers of the person asked, each in both orders: whether something holds them where they are, and whether
-/// something draws them to go.
-type Odds =
-    { Held: Map<string, float> option list
-      Drawn: Map<string, float> option list }
+/// The answer words, each one token to Gemma (Llm.parseOdds), in the order the question offers them first.
+let words = [ "READY"; "OPEN"; "BOUND" ]
 
-let words = [ "YES"; "NO" ]
+let orders = [ words; List.rev words ]
 
-/// An answer must hold this share in both orders.
+/// A tier must hold this share in both orders.
 let private threshold = 0.8
 
-/// Held or drawn, not both. Both, neither, and any doubt or missing odds are the middle tier: doubt never brings anyone in
-/// free, nor shuts them out.
-let tier (odds: Odds) =
-    let verdict = Odds.verdict threshold words
-
-    match verdict odds.Held, verdict odds.Drawn with
-    | Some "NO", Some "YES" -> Eager
-    | Some "YES", Some "NO" -> Unwilling
+/// Unclear or missing odds are the middle tier: doubt never brings anyone in free, nor shuts them out.
+let tier (odds: Map<string, float> option list) =
+    match Odds.verdict threshold words odds with
+    | Some "READY" -> Eager
+    | Some "BOUND" -> Unwilling
     | _ -> Persuadable
 
 /// The check that wins them; None when they come without one. Someone hostile is never better than unwilling.
