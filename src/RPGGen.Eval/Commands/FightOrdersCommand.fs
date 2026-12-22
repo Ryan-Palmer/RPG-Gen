@@ -51,6 +51,7 @@ let run (set: string) (repeats: int) (label: string) =
                                                 fight
                                                 view
                                                 item.Input
+                                                Map.empty
                                                 Threading.CancellationToken.None
 
                                         return

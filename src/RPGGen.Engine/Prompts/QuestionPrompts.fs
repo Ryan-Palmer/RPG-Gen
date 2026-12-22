@@ -75,6 +75,28 @@ let actQuestion (heroes: string list) (foes: string list) (input: string) (order
 
     $"Do these words give any hero something to do?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The hero question (#297), asked once for each hero who can act: the orders call writes an order for everyone, so this
+/// says whose order the player gave.
+let heroRule =
+    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give one hero something to do."
+
+/// The second order only when the first is not a clear YES.
+let heroOrders = [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
+
+let heroQuestion (name: string) (heroes: string list) (foes: string list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the words say what {name} does (attack, cast, guard, help, talk, hide, move, run, give up), alone or as one of a group, or tell {name} to repeat the last act"
+              "NO",
+              $"the words do not mention {name}, or only say how {name} feels or looks, or only that the fight goes on" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(" or ", order)
+
+    $"Do these words give {name} something to do this round?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
+
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
 let ownerRule =

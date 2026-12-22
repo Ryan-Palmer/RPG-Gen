@@ -161,6 +161,22 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "an order is kept or dropped by the hero question where it is clear, else by the names (#297)" {
+              let orders =
+                  [ mira; bram ]
+                  |> List.map (fun hero ->
+                      { Actor = hero
+                        Intent = "strikes"
+                        Kind = Attack(CharacterId "wolf", None) })
+
+              let kept input given = CombatOrders.keepGiven fight input (Map given) orders |> List.map _.Actor
+
+              Expect.equal (kept "Mira strikes" []) [ mira ] "no answer: the names decide"
+              Expect.equal (kept "Mira strikes, the other one too" [ bram, true ]) [ mira; bram ] "given, not named"
+              Expect.equal (kept "Mira strikes. Bram is worried" [ bram, false ]) [ mira ] "named, not given"
+              Expect.equal (kept "Mira strikes. Bram is worried" []) [ mira; bram ] "in doubt: named, so kept"
+          }
+
           test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
               let leftOut input =
                   CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)

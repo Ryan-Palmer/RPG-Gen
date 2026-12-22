@@ -493,7 +493,10 @@ let private timingsStage
         |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
-        // The act question (#297): its seconds, and whether the words gave nobody an act.
+        // The act and hero questions (#297): their seconds, and whether the words gave nobody an act.
+        |> Map.add
+            "herocheck"
+            (extraCalls |> List.filter (fun call -> call.Agent = "herocheck") |> List.sumBy _.Seconds)
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 
