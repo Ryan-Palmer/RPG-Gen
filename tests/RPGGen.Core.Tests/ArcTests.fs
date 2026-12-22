@@ -515,6 +515,18 @@ let private clueTests =
                        pageAt 3 [] ]
 
               Expect.isNone (StoryArc.forcedClue after) "one page since the find"
+
+              // A secret that enters on page 3 waits for pages 4 and 5, not the pages written before it.
+              let late =
+                  { opening with Plotted = None }
+                  :: [ pageAt 1 []
+                       pageAt 2 []
+                       { pageAt 3 [] with
+                           Plotted = Some notebook }
+                       pageAt 4 [] ]
+
+              Expect.isNone (StoryArc.forcedClue late) "one page with the secret held"
+              Expect.isSome (StoryArc.forcedClue (late @ [ pageAt 5 [] ])) "two"
           } ]
 
 let private safeTests =

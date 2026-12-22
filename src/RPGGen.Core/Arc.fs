@@ -1011,11 +1011,22 @@ module StoryArc =
             |> List.indexed
             |> List.tryFind (fun (_, secret) -> secret.Truth = beat.Lead)
             |> Option.bind (fun (secretIndex, secret) ->
+                // Only pages written with the secret already held count, so a new secret waits its own pages too.
+                let entered =
+                    pages
+                    |> List.scan (fun before page -> Evolve.fold before (Evolve.pageEvents page)) Evolve.empty
+                    |> List.tail
+                    |> List.zip pages
+                    |> List.tryFind (fun (_, after) ->
+                        after.Notebook.Secrets |> List.exists (fun held -> held.Truth = beat.Lead))
+                    |> Option.map (fun (page, _) -> page.Number)
+
                 let without =
                     pressing pages
                     |> List.rev
                     |> List.takeWhile (fun (page, _, _) ->
-                        secret.Clues |> List.forall (fun clue -> clue.FoundOn <> Some page.Number))
+                        entered |> Option.exists (fun first -> page.Number > first)
+                        && secret.Clues |> List.forall (fun clue -> clue.FoundOn <> Some page.Number))
                     |> List.filter (fun (_, _, side) -> not side)
                     |> List.length
 
