@@ -452,6 +452,11 @@ line** (`20261222-131755-224-invite-favours`: 1 of 24 read as an ask, none told 
 practically family. One.", was read as an ask at 0.96. The first of the two rewordings names a better price among the other things
 people want. **Mark 5 passes:** the class pick, 16 of 16 (`20261222-132139-224-class`).
 
+**First rewording:** `invite.json` passes again (`20261222-142554-224-invite-tune-w1`: 7 of 8, 0 of 12). **Mark 9b fails again** on the same
+line (`20261222-142948-224-invite-favours-w1`): read as an ask in one repeat, at 0.85, and in doubt in the other. The second and last
+rewording says that calling someone a friend or family to get a thing is not an ask to join. If it fails too, the blind set stays
+closed and the wording is not touched again.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
