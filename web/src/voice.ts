@@ -25,6 +25,9 @@ type PlayState = "idle" | "live" | "saved";
 
 const storageKey = "rpggen.voice";
 
+/** Sent on the document while the reader speaks (dictate.ts), with whether they are. */
+export const listeningEvent = "rpggen:listening";
+
 export class Voice {
   private context?: AudioContext;
   private gain?: GainNode;
@@ -40,6 +43,8 @@ export class Voice {
   private generation = 0;
   private muted = localStorage.getItem(storageKey) === "muted";
   private heard = 0;
+  /** The reader is speaking (#45): the storyteller is quiet meanwhile, so the microphone does not hear it. */
+  private listening = false;
 
   /** The server saved a page's audio: the page can now be read again. */
   onSaved?: (storyId: string, number: number, audio: string) => void;
@@ -56,6 +61,10 @@ export class Voice {
     document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("keydown", unlock, true);
     this.setMuted(this.muted);
+    document.addEventListener(listeningEvent, (event) => {
+      this.listening = (event as CustomEvent<boolean>).detail;
+      this.setVolume();
+    });
     this.setState("idle");
     this.connect();
   }
@@ -88,10 +97,15 @@ export class Voice {
     this.muted = muted;
     if (muted) localStorage.setItem(storageKey, "muted");
     else localStorage.removeItem(storageKey);
-    if (this.gain) this.gain.gain.value = muted ? 0 : 1;
+    this.setVolume();
     this.root.dataset.muted = String(muted);
     this.muteButton.setAttribute("aria-pressed", String(muted));
     this.muteButton.title = muted ? "The storyteller is muted" : "Mute the storyteller";
+  }
+
+  private setVolume(): void {
+    if (this.gain) this.gain.gain.value = this.muted || this.listening ? 0 : 1;
+    this.root.dataset.hushed = String(this.listening);
   }
 
   private setState(state: PlayState, page?: number): void {
@@ -105,7 +119,7 @@ export class Voice {
     if (!this.context || !this.gain) {
       this.context = new AudioContext();
       this.gain = this.context.createGain();
-      this.gain.gain.value = this.muted ? 0 : 1;
+      this.setVolume();
       this.gain.connect(this.context.destination);
     }
     void this.context.resume();
