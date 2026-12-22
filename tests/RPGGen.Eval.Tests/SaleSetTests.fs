@@ -19,10 +19,11 @@ let private outcome id kind repeat turned : SaleSet.Outcome =
 let tests =
     testList
         "sale sets (#274)"
-        [ test "both sets load, with known kinds and ids used once" {
+        [ test "the sets load, with known kinds and ids used once" {
               for name, sizes in
                   [ "sale-tuning", [ "neither", 6; "pays", 33; "sale", 36 ]
-                    "sale-blind", [ "neither", 20; "pays", 30; "sale", 30 ] ] do
+                    "sale-blind", [ "neither", 20; "pays", 30; "sale", 30 ]
+                    "sale-blind-2", [ "neither", 20; "pays", 30; "sale", 30 ] ] do
                   let items = SaleSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json"))
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (items |> List.distinctBy _.Id |> List.length) items.Length $"{name}: ids"
