@@ -207,7 +207,7 @@ questions' options follow the same rules.
 **Ordinary pages** (added 22 Dec, before any run). The sets above hold hard cases, so they do not give the rate on
 ordinary pages, and that is where the parting question is mostly asked: a page names a given member about three times
 in four, so a companion is asked about nearly all the time. `companions-play.json` is every exploration page of
-`20261221-202904-253-dev-head-b` (24 stories; `spikes/companions-224/harvest.fsx`), where nobody joins or parts: 420
+`20261221-202904-253-dev-head-b` (24 stories; made by `spikes/companions-224/harvest.fsx`, deleted since: it is in `7bfe4ba0`), where nobody joins or parts: 420
 `stay` items, a living member standing in for a companion, and 26 `no` items, the people of the arc's cast that play
 would ask about. So the join question is asked on 26 of 288 pages (9%).
 
@@ -400,6 +400,7 @@ wording may change twice, against the first set only.
 | 5. Class pick | `--set class` (§10) | 13 of 16 |
 | 6. Cost | The turns of 4, against the same command turns without the tier question | At most 1 s more at p50, in play mode |
 | 9. A typed ask is caught | Blind, 40 lines through the Interpreter, the reader and the question: 16 asks, 8 claims, 16 others | Asks read as asks: at least 13 of 16. Claims and others: at most 1 of 24 |
+| 9b. Ordinary favours are left alone (added 22 Dec, before any run of 9) | `invite-favours.json`, 24 lines: 8 told, 8 asked, 8 pressed | None read as an ask, and at most 2 told "has not joined" |
 | 10. No false promise | Full pages of the asks missed in 9 and of the 8 claims, read by hand | None shows the person joining |
 | 7. A no holds (no model) | Property test | No order of rests, moves, other members or skills gives a second roll |
 | 8. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |

@@ -76,6 +76,7 @@ let run (set: string) (repeats: int) (label: string) =
                Settings = ModelGuard.recorded mode
                Asks = Stats.format summary.Asks
                FalseAsks = Stats.format summary.FalseAsks
+               Doubted = Stats.format summary.Doubted
                Unread = summary.Unread
                Wrong = summary.Wrong |}
 

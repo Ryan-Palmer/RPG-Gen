@@ -43,10 +43,11 @@ let tests =
                         ask, InviteSet.Unread
                         claim, InviteSet.Outside
                         other, InviteSet.Asked
-                        other, InviteSet.Unread ]
+                        other, InviteSet.Outside ]
 
               Expect.equal (summary.Asks.Hits, summary.Asks.Of) (0, 1) "missed once"
               Expect.equal (summary.FalseAsks.Hits, summary.FalseAsks.Of) (1, 2) "once"
+              Expect.equal (summary.Doubted.Hits, summary.Doubted.Of) (1, 1) "the other line, once"
               Expect.equal summary.Unread [ ask.Id ] "its pages are read"
           }
 

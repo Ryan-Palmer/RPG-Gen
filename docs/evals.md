@@ -232,12 +232,12 @@ The label rules are in each set file; the marks and results are in `docs/design/
   unwilling). `--set blind` is the gate (36 people, opened once). `--set people` is 60 real people with no labels: how
   many are ever eager.
 - `RPGGen.Eval invite --repeats 2` for wording: does play read a typed line as an ask to join (20 lines). `--set blind`
-  is the gate (40 lines).
+  is the gate (40 lines). `--set favours` is 24 ordinary favours, told, asked or pressed: none asks anybody to join.
 - `invite --pages [--set blind]` plays a full page for each ask and claim. `invite --pages --people` plays 24 pages of real
   people asked by the command, half won and half lost by their dice. Both write `reading.md`, which does not
   say what came of the ask, for whoever reads the pages.
 
-Page timings: `joincheck` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
+Page timings: `joincheck` and `joinclass` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
 
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 

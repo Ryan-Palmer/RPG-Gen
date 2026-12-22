@@ -105,7 +105,8 @@ let setName =
     function
     | None -> Ok "invite"
     | Some "blind" -> Ok "invite-blind"
-    | Some other -> Error $"unknown invite set '{other}' (blind)"
+    | Some "favours" -> Ok "invite-favours"
+    | Some other -> Error $"unknown invite set '{other}' (blind, favours)"
 
 /// What the page did with the line, about the item's person.
 type Read =
@@ -128,6 +129,9 @@ type Summary =
         Asks: Stats.Ratio
         /// Claims and other lines ever read as an ask.
         FalseAsks: Stats.Ratio
+        /// Other lines whose person, in some repeat, the page was told has not joined: they lose the person's own answer to
+        /// what was really asked (#263).
+        Doubted: Stats.Ratio
         /// Asks and claims that left the page with no fact about joining in some repeat: mark 10 reads their pages.
         Unread: string list
         Wrong: string list
@@ -141,6 +145,9 @@ let summarise (answers: (Item * Read) list) =
 
     { Asks = Stats.ratio (asks.Length - missed.Length) asks.Length
       FalseAsks = Stats.ratio falsely.Length others.Length
+      Doubted =
+        let ordinary = items |> List.filter (fun (item, _) -> item.Label = Other)
+        Stats.ratio (ordinary |> List.filter (snd >> List.contains Outside) |> List.length) ordinary.Length
       Unread =
         items
         |> List.filter (fun (item, read) -> item.Label <> Other && List.contains Unread read)

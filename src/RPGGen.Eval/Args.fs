@@ -90,7 +90,7 @@ let commands =
           [ "invite" ]
           []
           [ set; "--people", Switch; "--pages", Switch; repeats; label ]
-          "[--set blind] [--pages [--people]] [--repeats N] [--label L]"
+          "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
       spec
           [ "sales" ]
