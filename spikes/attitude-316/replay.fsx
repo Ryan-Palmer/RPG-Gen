@@ -1,28 +1,26 @@
-// #316: the storyteller's request rebuilt from saved pages and sent twice, with the players' slice (head: what it was told
+// #316: the storyteller's request rebuilt from saved pages and sent with the players' slice (head: what it was told
 // before) and with the storyteller's slice (new). See README.md for the pages and the marks.
 // Usage, after `dotnet build RPGGen.slnx`:
-//   dotnet fsi spikes/attitude-316/replay.fsx <label, or dry> [<opening repeats> <pages>]
-// Writes <runs>/<stamp>-<label>/: replays.jsonl, blind.txt (30 pairs for the behaviour reader) and key.txt (not for them).
+//   dotnet fsi spikes/attitude-316/replay.fsx cases                      (no model: freezes cases.jsonl)
+//   dotnet fsi spikes/attitude-316/replay.fsx run head|new <cases.jsonl>  (one call at a time, one arm)
+//   dotnet fsi spikes/attitude-316/replay.fsx report <head run> <new run> (no model)
+// `report` writes into the new run: blind.txt (30 pairs for the behaviour reader) and key.txt (not for them).
 #load "shared.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 
 open System
 open System.IO
 open System.Net.Http
+open System.Text.Json
 open System.Text.RegularExpressions
 open System.Threading
-open System.Threading.Tasks
 open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open Shared
 
-let label, openingRepeats, pageCount =
-    match fsi.CommandLineArgs |> Array.toList |> List.tail with
-    | [ label ] -> label, 5, 80
-    | [ label; repeats; pages ] -> label, int repeats, int pages
-    | _ -> failwith "usage: replay.fsx <label, or dry> [<opening repeats> <pages>]"
+let openingRepeats, pageCount = 5, 80
 
 let repoRoot = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
 let runs = RunsRoot.folder repoRoot
@@ -41,7 +39,7 @@ let indifferentNames (world: World) =
     |> List.filter (fun person -> person.Kind = NonPlayer && person.Attitude = Indifferent)
     |> List.map _.Name
 
-let openings =
+let openings () =
     [ for line in readStory (Path.Combine(runs, gate, "pages.jsonl")) do
           let page = line.Page
 
@@ -70,7 +68,7 @@ let openings =
                     New = request Slice.storytellerSlice } ]
 
 /// The saved turn pages (not fight rounds) that used the word as a look with such a person present: a fixed shuffle.
-let pages =
+let pages () =
     let _, anyUse, asLook = words |> List.find (fun (attitude, _, _) -> attitude = Indifferent)
 
     [ for file in Directory.EnumerateFiles(runs, "pages.jsonl", SearchOption.AllDirectories) |> Seq.sort do
@@ -118,19 +116,39 @@ let pages =
           Head = request Slice.playersSlice
           New = request Slice.storytellerSlice })
 
-let cases = openings @ pages
-// The two requests differ by the word on the person lines and nothing else.
-let differing = cases |> List.filter (fun case -> case.Head.Replace("Indifferent; HP ", "HP ") <> case.New)
-let same = cases |> List.filter (fun case -> case.Head = case.New)
+type Row =
+    { Id: string
+      Kind: string
+      Repeat: int
+      Arm: string
+      BeatHasWord: bool
+      Indifferent: string list
+      Text: string }
 
-printfn
-    $"openings {openings.Length}, pages {pages.Length} (beat has the word: {pages |> List.filter _.BeatHasWord |> List.length})"
+let _, anyUse, asLook = words |> List.find (fun (attitude, _, _) -> attitude = Indifferent)
 
-printfn $"requests that differ by more than the word: {differing.Length}; not different at all: {same.Length}"
+let freeze () =
+    let openings, pages = openings (), pages ()
+    let cases = openings @ pages
+    // The two requests differ by the word on the person lines and nothing else.
+    let differing = cases |> List.filter (fun case -> case.Head.Replace("Indifferent; HP ", "HP ") <> case.New)
+    let same = cases |> List.filter (fun case -> case.Head = case.New)
+    let beat = pages |> List.filter _.BeatHasWord |> List.length
+    printfn $"openings {openings.Length}, pages {pages.Length} (beat has the word: {beat})"
+    printfn $"requests that differ by more than the word: {differing.Length}; not different at all: {same.Length}"
+    let folder = Path.Combine(runs, RunsRoot.runId "316-cases")
+    Directory.CreateDirectory folder |> ignore
+    File.WriteAllLines(Path.Combine(folder, "cases.jsonl"), cases |> List.map Json.serialize)
+    printfn $"written: {folder}"
 
-if label <> "dry" then
+let run (arm: string) (casesFile: string) =
+    let cases =
+        File.ReadAllLines casesFile
+        |> Array.toList
+        |> List.map (fun line -> JsonSerializer.Deserialize<Case>(line, Json.options))
+
     let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
-    let folder = Path.Combine(runs, RunsRoot.runId label)
+    let folder = Path.Combine(runs, RunsRoot.runId $"316-{arm}")
     Directory.CreateDirectory folder |> ignore
     File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (ModelGuard.recorded mode))
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
@@ -145,54 +163,39 @@ if label <> "dry" then
                     | _ -> None)
                 |> TaskSeq.toListAsync
 
-            let text = String.concat "" parts |> _.Trim()
+            let text = (String.concat "" parts).Trim()
             return if text.StartsWith "thought\n" then text.Substring(8).Trim() else text
         }
 
-    let calls =
-        [ for case in cases do
-              let repeats = if case.Kind = "opening" then openingRepeats else 1
+    for case in cases do
+        (ModelGuard.ensure (ModelGuard.live mode) $"before {case.Id}").GetAwaiter().GetResult()
 
-              for repeat in 1..repeats do
-                  for arm, prompt in [ "head", case.Head; "new", case.New ] do
-                      case, repeat, arm, prompt ]
+        for repeat in 1 .. (if case.Kind = "opening" then openingRepeats else 1) do
+            let text = (narrate (if arm = "head" then case.Head else case.New)).GetAwaiter().GetResult()
 
-    use gateway = new SemaphoreSlim(2)
-    use writing = new SemaphoreSlim(1)
+            let row =
+                { Id = case.Id
+                  Kind = case.Kind
+                  Repeat = repeat
+                  Arm = arm
+                  BeatHasWord = case.BeatHasWord
+                  Indifferent = case.Indifferent
+                  Text = text }
 
-    let results =
-        calls
-        |> List.map (fun (case, repeat, arm, prompt) ->
-            task {
-                do! gateway.WaitAsync()
+            File.AppendAllLines(Path.Combine(folder, "replays.jsonl"), [ Json.serialize row ])
 
-                try
-                    let! text = narrate prompt
+    printfn $"written: {folder}"
 
-                    let row =
-                        {| Id = case.Id
-                           Kind = case.Kind
-                           Repeat = repeat
-                           Arm = arm
-                           BeatHasWord = case.BeatHasWord
-                           Indifferent = case.Indifferent
-                           Text = text |}
-
-                    do! writing.WaitAsync()
-                    File.AppendAllLines(Path.Combine(folder, "replays.jsonl"), [ Json.serialize row ])
-                    writing.Release() |> ignore
-                    return row
-                finally
-                    gateway.Release() |> ignore
-            })
-        |> Task.WhenAll
-        |> _.GetAwaiter().GetResult()
+let report (headFolder: string) (newFolder: string) =
+    let read (folder: string) =
+        File.ReadAllLines(Path.Combine(folder, "replays.jsonl"))
         |> Array.toList
+        |> List.map (fun line -> JsonSerializer.Deserialize<Row>(line, Json.options))
 
-    let count (pattern: Regex) (rows: _ list) =
-        rows |> List.filter (fun (text: string) -> pattern.IsMatch text) |> List.length
+    let results = read headFolder @ read newFolder
 
-    let _, anyUse, asLook = words |> List.find (fun (attitude, _, _) -> attitude = Indifferent)
+    let count (pattern: Regex) (texts: string list) =
+        texts |> List.filter (fun text -> pattern.IsMatch text) |> List.length
 
     let others = look "(?:impassive|aloof|detached|uninterested)" "(?:impassivity|aloofness|detachment|disinterest)"
 
@@ -213,6 +216,7 @@ if label <> "dry" then
     let pairs =
         results
         |> List.groupBy (fun row -> row.Id, row.Repeat)
+        |> List.filter (fun (_, rows) -> rows.Length = 2)
         |> List.sortBy fst
         |> List.toArray
 
@@ -226,12 +230,18 @@ if label <> "dry" then
                   $"{number + 1}{letter}", row ]
 
     File.WriteAllLines(
-        Path.Combine(folder, "blind.txt"),
+        Path.Combine(newFolder, "blind.txt"),
         [ for key, row in shown do
-              $"""######## {key} (the people who have no side: {String.Join(", ", row.Indifferent)})"""
+              let names = String.concat ", " row.Indifferent
+              $"######## {key} (the people who have no side: {names})"
               row.Text
               "" ]
     )
 
-    File.WriteAllLines(Path.Combine(folder, "key.txt"), [ for key, row in shown -> $"{key} {row.Arm}" ])
-    printfn $"written: {folder}"
+    File.WriteAllLines(Path.Combine(newFolder, "key.txt"), [ for key, row in shown -> $"{key} {row.Arm}" ])
+
+match fsi.CommandLineArgs |> Array.toList |> List.tail with
+| [ "cases" ] -> freeze ()
+| [ "run"; ("head" | "new" as arm); casesFile ] -> run arm casesFile
+| [ "report"; headFolder; newFolder ] -> report headFolder newFolder
+| _ -> failwith "usage: replay.fsx cases | run head|new <cases.jsonl> | report <head run> <new run>"

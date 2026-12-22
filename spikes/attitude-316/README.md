@@ -36,6 +36,10 @@ one (new). Same pages, same facts, same beat. Gemma, eval mode, two calls at a t
 - Pages: 80 saved turn pages, not fight rounds, that used the word as a look with such a person present, a fixed shuffle.
   They are picked on the outcome, so only head against new means anything, not either against the baseline.
 
+The cases are frozen before the run (`replay.fsx cases`, no model): `20261222-190517-316-cases/cases.jsonl`,
+SHA-256 `1c84af768e3941f38fe1e038213c8f573fa57451c0203b6369e2f0c87c4e3985`. 1 of the 91 requests is the same in both
+arms (the Indifferent person is not one the players see). Each arm is its own command from a frozen copy of the build.
+
 ## Marks (committed before the run)
 
 1. The run counts only if head shows the look on 8 or more of its 135 pages.
