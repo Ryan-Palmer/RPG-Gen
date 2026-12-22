@@ -54,7 +54,14 @@ test.describe("the quest builder", () => {
     // Said another way: the words are still there to change.
     await press(page, "Say it another way");
     await expect(talk(page).locator("textarea")).toHaveValue("We live on a spaceship");
+    // A reader who meant it keeps the words; nothing is sent again.
     await press(page, "Answer");
+    await press(page, "Keep my words");
+    await expect(question(page)).toHaveText("What is the tale about?");
+    await expect(talk(page).locator(".talk-words")).toHaveText(["We live on a spaceship"]);
+    await press(page, "Never mind the talk");
+    await press(page, "Talk it over");
+    await say(page, "We live on a spaceship");
     await press(page, "Use it");
 
     await expect(question(page)).toHaveText("What is the tale about?");
@@ -71,7 +78,6 @@ test.describe("the quest builder", () => {
     await shot(page, "talk-scale");
 
     const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/brief");
-    const rolled = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/roll");
     await press(page, "A short tale");
     expect((await asked).postDataJSON()).toEqual({
       Answers: [
@@ -80,9 +86,12 @@ test.describe("the quest builder", () => {
       ],
       Scale: "Short",
     });
-    // The brief's premise is the line the world is rolled from, and the form is filled.
-    expect((await rolled).postDataJSON()).toEqual({ Line: "A city of canals whose bells have all fallen silent." });
+    // A world is rolled only when asked for: the brief's premise is its line, and the form is filled.
     await expect(talk(page).locator(".talk-brief")).toContainText("Oriel Vane");
+    await expect(page.locator("form.wizard [name=title]")).toHaveValue("");
+    const rolled = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/roll");
+    await press(page, "Roll a world from this");
+    expect((await rolled).postDataJSON()).toEqual({ Line: "A city of canals whose bells have all fallen silent." });
     await expect(page.locator("form.wizard [name=title]")).toHaveValue("The Canal Job");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await expect(page.locator(".wizard-errors")).toBeHidden();
@@ -112,6 +121,7 @@ test.describe("the quest builder", () => {
     await press(page, "That is enough");
     expect((await asked).postDataJSON()).toEqual({ Answers: [{ Topic: "World", Words: "a cold coast", FollowUp: ["Power", "a tide witch"] }] });
     await expect(talk(page).locator(".talk-brief")).toBeVisible();
+    await press(page, "Roll a world from this");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await press(page, "Leave it out");
     await expect(talk(page).locator(".talk-brief")).toHaveCount(0);
@@ -120,7 +130,15 @@ test.describe("the quest builder", () => {
 
   test("a failed call keeps the words, and the reader may try again or go on", async ({ page }) => {
     await openTalk(page);
-    await page.route("**/api/creation/brief/answer", (route) => route.abort(), { times: 1 });
+    await page.route("**/api/creation/brief/answer", (route) => route.abort(), { times: 2 });
+    await press(page, "Talk it over");
+    await say(page, "a cold coast");
+    await expect(talk(page).locator(".talk-status")).toContainText("Try again");
+    // Going on takes the old failure away.
+    await press(page, "You decide");
+    await expect(question(page)).toHaveText("What is the tale about?");
+    await expect(talk(page).locator(".talk-status")).toHaveText("");
+    await press(page, "Never mind the talk");
     await press(page, "Talk it over");
     await say(page, "a cold coast");
     await expect(talk(page).locator(".talk-status")).toContainText("Try again");
@@ -159,7 +177,7 @@ test.describe("the quest builder", () => {
     await expect(unfinished).toHaveCount(0);
   });
 
-  test("a brief that comes while a world is being rolled gets its own world after it", async ({ page }) => {
+  test("a brief leaves the form alone until its world is asked for, and the tale waits for a world being rolled", async ({ page }) => {
     await openTalk(page);
     const lines: string[] = [];
     let release = () => {};
@@ -175,14 +193,18 @@ test.describe("the quest builder", () => {
     await say(page, "a cold coast");
     await press(page, "That is enough");
     await expect(talk(page).locator(".talk-brief")).toBeVisible();
+    // Neither the tale nor the brief's own world goes over the one being rolled, and the reader is told.
+    await page.getByRole("button", { name: "Begin this tale" }).click();
+    await expect(page.locator(".wizard-errors li")).toHaveText(["the world being rolled: wait for it, then begin"]);
+    await press(page, "Roll a world from this");
+    await expect(page.locator(".surprise-status")).toContainText("ask again when it is here");
     expect(lines).toEqual(["a heist"]);
     release();
-    await expect.poll(() => lines).toEqual(["a heist", "A city of canals whose bells have all fallen silent."]);
-    await expect(page.locator(".surprise-status")).toContainText("Change anything");
-
-    // Another world asked for afterwards: the reader is told that the brief still goes with it.
-    await page.getByRole("button", { name: "Surprise me" }).click();
+    // The reader is told that the brief goes with a world that is not its own.
     await expect(page.locator(".surprise-status")).toContainText("leave it out if it no longer fits");
+    await press(page, "Roll a world from this");
+    await expect.poll(() => lines).toEqual(["a heist", "A city of canals whose bells have all fallen silent."]);
+    await expect(page.locator(".surprise-status")).toContainText("Change anything you like");
   });
 
   test("a brief's person cannot be one of the party", async ({ page }) => {
@@ -190,6 +212,7 @@ test.describe("the quest builder", () => {
     await press(page, "Talk it over");
     await say(page, "a cold coast");
     await press(page, "That is enough");
+    await press(page, "Roll a world from this");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await page.locator(".character-card").first().locator("[name=name]").fill("Oriel Vane");
     await page.getByRole("button", { name: "Begin this tale" }).click();

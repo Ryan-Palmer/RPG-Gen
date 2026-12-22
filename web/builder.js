@@ -12,7 +12,11 @@ export function createTalk(offer, actions) {
         made.addEventListener("click", act);
         return made;
     };
-    const show = (...parts) => now.replaceChildren(...parts.filter((part) => part !== null));
+    /** The talk's next view; what was said of the last one (a failure, perhaps) goes with it. */
+    const show = (...parts) => {
+        status.textContent = "";
+        now.replaceChildren(...parts);
+    };
     const speech = (text) => el("p", { class: "talk-question", text });
     const remember = (question, words) => said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
     /** Wait for a call with every button off, then take the step it gives; a failure is told, and the reader may try again or go on. */
@@ -22,7 +26,6 @@ export function createTalk(offer, actions) {
         status.textContent = what;
         try {
             const next = await work();
-            status.textContent = "";
             next();
         }
         catch (error) {
@@ -34,11 +37,10 @@ export function createTalk(offer, actions) {
         answers = [];
         scale = undefined;
         brief = undefined;
-        status.textContent = "";
         said.replaceChildren();
         show(el("p", {
             class: "wizard-hint talk-intro",
-            text: "The storyteller asks about the world, the quest, the people and the places. Answer what you like and leave the rest. At the end it fills the form below.",
+            text: "The storyteller asks about the world, the quest, the people and the places. Answer what you like and leave the rest. At the end you may roll a world from it, or write your own below.",
         }), button("Talk it over with the storyteller", () => ask(0), true));
     };
     /** Go back to before the talk, forgetting it. */
@@ -79,7 +81,7 @@ export function createTalk(offer, actions) {
             });
         };
         const offerInstead = (text, nearest, next) => {
-            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), next()), true), button("Say it another way", () => ask(index, followUp, text)), button("You decide", () => leave(next)), never()));
+            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), next()), true), button("Keep my words", () => (keep(text), next())), button("Say it another way", () => ask(index, followUp, text)), button("You decide", () => leave(next)), never()));
             now.querySelector("button")?.focus();
         };
         words.addEventListener("keydown", (event) => {
@@ -114,12 +116,11 @@ export function createTalk(offer, actions) {
         return () => {
             brief = made;
             showBrief(made);
-            actions.written(made);
         };
     });
     const showBrief = (made) => {
         const entry = (name, about) => el("li", {}, el("strong", { text: name }), ` ${about}`);
-        show(el("div", { class: "talk-brief" }, el("p", { class: "talk-premise", text: made.Premise }), el("p", {}, el("span", { class: "wizard-label", text: "The quest " }), made.MainQuest), el("p", { class: "wizard-label", text: "People" }), el("ul", {}, ...made.People.map((person) => entry(person.Name, person.Nature))), el("p", { class: "wizard-label", text: "Places" }), el("ul", {}, ...made.Places.map((place) => entry(place.Name, `${place.About}${place.Safe ? "" : " (dangerous)"}`))), el("p", { class: "wizard-hint", text: offer.Scales.find((choice) => choice.Key === made.Scale)?.Name })), el("div", { class: "talk-actions" }, button("Leave it out", start), button("Talk again", () => (start(), ask(0)))));
+        show(el("div", { class: "talk-brief" }, el("p", { class: "talk-premise", text: made.Premise }), el("p", {}, el("span", { class: "wizard-label", text: "The quest " }), made.MainQuest), el("p", { class: "wizard-label", text: "People" }), el("ul", {}, ...made.People.map((person) => entry(person.Name, person.Nature))), el("p", { class: "wizard-label", text: "Places" }), el("ul", {}, ...made.Places.map((place) => entry(place.Name, `${place.About}${place.Safe ? "" : " (dangerous)"}`))), el("p", { class: "wizard-hint", text: offer.Scales.find((choice) => choice.Key === made.Scale)?.Name })), el("div", { class: "talk-actions" }, button("Roll a world from this", () => actions.rollFrom(made), true), button("Leave it out", start), button("Talk again", () => (start(), ask(0)))));
     };
     start();
     const root = el("fieldset", { class: "wizard-section talk" }, el("legend", {}, svg(icons.quill, "begin-icon"), "The tale you want"), said, now, status);

@@ -10,8 +10,8 @@ export interface TalkActions {
   answer: (topic: string, words: string, gap?: string) => Promise<TopicReply>;
   /** The whole talk's brief. Throws with the reason. */
   write: (talk: BriefTalk) => Promise<QuestBrief>;
-  /** A brief has come: the wizard rolls its world. */
-  written: (brief: QuestBrief) => void;
+  /** Roll a world from the brief: it fills the wizard's form. */
+  rollFrom: (brief: QuestBrief) => void;
 }
 
 export interface Talk {
@@ -36,7 +36,11 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     made.addEventListener("click", act);
     return made;
   };
-  const show = (...parts: (HTMLElement | null)[]) => now.replaceChildren(...parts.filter((part) => part !== null));
+  /** The talk's next view; what was said of the last one (a failure, perhaps) goes with it. */
+  const show = (...parts: HTMLElement[]) => {
+    status.textContent = "";
+    now.replaceChildren(...parts);
+  };
   const speech = (text: string) => el("p", { class: "talk-question", text });
   const remember = (question: string, words: string) =>
     said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
@@ -48,7 +52,6 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     status.textContent = what;
     try {
       const next = await work();
-      status.textContent = "";
       next();
     } catch (error) {
       status.textContent = `${(error as Error).message} Try again, or go on without it.`;
@@ -60,12 +63,11 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     answers = [];
     scale = undefined;
     brief = undefined;
-    status.textContent = "";
     said.replaceChildren();
     show(
       el("p", {
         class: "wizard-hint talk-intro",
-        text: "The storyteller asks about the world, the quest, the people and the places. Answer what you like and leave the rest. At the end it fills the form below.",
+        text: "The storyteller asks about the world, the quest, the people and the places. Answer what you like and leave the rest. At the end you may roll a world from it, or write your own below.",
       }),
       button("Talk it over with the storyteller", () => ask(0), true),
     );
@@ -113,6 +115,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
           "div",
           { class: "talk-actions" },
           button("Use it", () => (keep(nearest), next()), true),
+          button("Keep my words", () => (keep(text), next())),
           button("Say it another way", () => ask(index, followUp, text)),
           button("You decide", () => leave(next)),
           never(),
@@ -166,7 +169,6 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return () => {
         brief = made;
         showBrief(made);
-        actions.written(made);
       };
     });
 
@@ -184,7 +186,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
         el("ul", {}, ...made.Places.map((place) => entry(place.Name, `${place.About}${place.Safe ? "" : " (dangerous)"}`))),
         el("p", { class: "wizard-hint", text: offer.Scales.find((choice) => choice.Key === made.Scale)?.Name }),
       ),
-      el("div", { class: "talk-actions" }, button("Leave it out", start), button("Talk again", () => (start(), ask(0)))),
+      el("div", { class: "talk-actions" }, button("Roll a world from this", () => actions.rollFrom(made), true), button("Leave it out", start), button("Talk again", () => (start(), ask(0)))),
     );
   };
 

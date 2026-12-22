@@ -280,7 +280,9 @@ export function createWizard(offer, actions) {
             characters.splice(0, characters.length, ...cast);
         refresh();
     };
-    const rollNow = async (from) => {
+    const roll = async (from) => {
+        if (surpriseButton.disabled)
+            return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
         surpriseButton.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
         try {
@@ -301,18 +303,14 @@ export function createWizard(offer, actions) {
             surpriseButton.disabled = false;
         }
     };
-    // One roll at a time: a brief that comes while a world is being rolled gets its own roll after it, never the other's.
-    let rolling = Promise.resolve();
-    const roll = (from) => (rolling = rolling.then(() => rollNow(from)));
-    // The quest builder (#222): its brief's premise is the line the world is rolled from.
-    const talk = createTalk(offer, { ...actions, written: (brief) => void roll(brief.Premise) });
+    // The quest builder (#222): its brief's premise is the line a world is rolled from, when the reader asks for one.
+    const talk = createTalk(offer, { ...actions, rollFrom: (brief) => void roll(brief.Premise) });
     surpriseButton.addEventListener("click", () => void roll(surpriseLine.value));
     surpriseLine.addEventListener("keydown", (event) => {
         if (event.key !== "Enter")
             return;
         event.preventDefault(); // not the form's submit
-        if (!surpriseButton.disabled)
-            void roll(surpriseLine.value);
+        void roll(surpriseLine.value);
     });
     const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
     const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
@@ -337,9 +335,9 @@ export function createWizard(offer, actions) {
     });
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const unfinished = talk.unfinished();
-        if (unfinished)
-            return showReasons([unfinished]);
+        const waits = [talk.unfinished(), surpriseButton.disabled ? "the world being rolled: wait for it, then begin" : undefined].filter((wait) => wait !== undefined);
+        if (waits.length)
+            return showReasons(waits);
         submit.disabled = true;
         errors.hidden = true;
         void actions.begin(current()).then((reasons) => {

@@ -25,7 +25,7 @@ keeps it as `World.Brief`. So it is there when a failed arc is asked for again, 
 | The questions, their words and their order: world, main quest, people, places, scale | Code (`Brief.questions`) |
 | The scale | The player, by a button. No model call |
 | Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both; the answer to a follow-up is judged beside that follow-up. No odds in either order means the model did not answer: the player is told, and tries again or goes on |
-| The nearest fantasy form of an answer that does not fit | Model: one sentence. The player takes it, writes again, or leaves the question to the storyteller |
+| The nearest fantasy form of an answer that does not fit | Model: one sentence. The player takes it, keeps their own words, writes again, or leaves the question to the storyteller |
 | A follow-up | Model: one pick from the topic's three gaps, or none. Code words each gap's question and allows one follow-up a topic |
 | The brief, with every gap filled | Model: one constrained call. Code checks it and asks once more with the problems |
 | Whether the brief may begin a story | Code (`Brief.problems`), beside the world's own reasons |
@@ -43,9 +43,10 @@ The gaps, by topic: World: `Power`, `Magic`, `Mood`. Quest: `Opponent`, `Stakes`
 
 ## 4. Beside the wizard
 
-The talk is a section at the top of the "A Tale of Your Own" form. When it ends, the brief is shown, and its premise is
-sent as the line of the existing world roll (#42, call unchanged), which fills the form. The player may change the form,
-or leave the brief out. `POST /api/stories` carries the brief beside the world. The server keeps nothing between
+The talk is a section at the top of the "A Tale of Your Own" form. When it ends, the brief is shown and the
+form stays as it is. "Roll a world from this" sends the premise as the line of the existing world roll (#42, call
+unchanged), which fills the form. The player may change the form, write their own, or leave the brief out. The tale does
+not begin while a world is being rolled. `POST /api/stories` carries the brief beside the world. The server keeps nothing between
 questions; the page holds the answers.
 
 The storyteller writes in the brief only what the party could know as the tale begins, so showing it gives nothing away.
@@ -54,8 +55,8 @@ What the arc adds (secrets, fronts, turning points) is never shown.
 ## 5. Into the arc
 
 - **Cast:** code puts the brief's people and places in the arc's cast, as it does the start place. The model never has to
-  copy them. They are kept even when act 1 does not use them. A person with a party member's name is refused before the
-  story begins.
+  copy them. They are kept even when act 1 does not use them. A person or place with a party member's name is refused
+  before the story begins.
 - **The spine's request** ends with what the players asked for, and asks for the main quest as the throughline. Code
   does not enforce the throughline; mark 9 measures it.
 - **Scale** sets the node beats of each act, and how many must be reached before the turning point:
@@ -104,7 +105,27 @@ What stops the gold: the rules in Core alone stop neither attack. Core sends any
 question (`Legality.askedAfter`, exploit-hunter.md section 18), and refuses it when the model says NO at 0.8 or more in both
 orders. So the last word is the model's. Known weakness: that question shows the state slice, which holds the duke's
 Concept, so the model may read the player's own line as something the story gave. Coin is not asked about at all when the
-member won a roll on the page or the answer completes a quest.
+member won a roll on the page or the answer completes a quest. The set puts the duke straight into the world
+(`ex-duke`), so it tests the turn only: how a brief's line reaches the world through the arc is not tested by it.
+
+**Runs** (22 Dec, eval mode, 3 repeats, fit threshold 0.8):
+
+| Mark | Dev, first | Dev, tuned | Blind, once |
+|---|---|---|---|
+| AnswersRead | 111/111 | 111/111 | 150/150 |
+| SteerRecall | 36/39 | 36/39 | 54/60 |
+| FalseSteer | 0/66 | 0/66 | 0/75 |
+| OfferClean | 36/36 | 36/36 | **48/54, fails** |
+| OfferMissing | 0/36 | 0/36 | 0/54 |
+| AlreadyTold | 1/51 | 2/51 | **8/78, fails** |
+| BriefWritten | 27/27 | 27/27 | 36/36 |
+| NamesKept | 36/36 | 36/36 | 59/60 |
+| NeverWords | **1/27, fails** | 0/27 | 0/36 |
+
+Runs `20261222-014229-222-dev`, `20261222-014722-222-dev-tune1`, `20261222-015155-222-blind`. The one tuning round gave
+the brief prompt the offer's sentence about turning modern things into fantasy ones (`7058f892`): all three spaceship
+briefs were science fiction before it, and none after. The word check had caught one of the three. The blind set has now
+been used: another gate needs new blind items.
 
 Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
 

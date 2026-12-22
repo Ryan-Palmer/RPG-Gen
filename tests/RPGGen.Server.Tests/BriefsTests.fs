@@ -121,6 +121,38 @@ let tests =
               Expect.equal nothing 400 "nothing asked for"
           }
 
+          testTask "nulls in a posted talk or brief are refused, never a crash" {
+              for body in
+                  [ "null"
+                    """{"Answers":null}"""
+                    """{"Answers":[null]}"""
+                    """{"Answers":[{"Topic":null,"Words":"a coast"}]}"""
+                    """{"Answers":[{"Topic":"World","Words":null}]}"""
+                    """{"Answers":[{"Topic":"World","Words":"a coast","FollowUp":["Power",null]}]}""" ] do
+                  let! status, text = post Briefs.write builder body
+                  Expect.equal status 400 $"{body}: {text}"
+
+              for body in [ "null"; """{"Topic":null,"Words":"a coast"}"""; """{"Topic":"World","Words":null}""" ] do
+                  let! status, text = post Briefs.answer builder body
+                  Expect.equal status 400 $"{body}: {text}"
+
+              let person = """{"Name":"Oriel Vane","Nature":"a fence"}"""
+              let place = """{"Name":"The Quay","About":"a wharf","Safe":true}"""
+
+              let posted premise people places =
+                  $"""{{"World":{Json.serialize FakeEngine.rolledWorld},"Brief":{{"Premise":{premise},"MainQuest":"Find it","People":{people},"Places":{places},"Scale":"Full"}}}}"""
+
+              Expect.isOk (Program.newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
+
+              for body in
+                  [ posted "null" $"[{person}]" $"[{place}]"
+                    posted "\"A coast\"" "null" $"[{place}]"
+                    posted "\"A coast\"" $"[{person},null]" $"[{place}]"
+                    posted "\"A coast\"" """[{"Name":null,"Nature":"a fence"}]""" $"[{place}]"
+                    posted "\"A coast\"" $"[{person}]" $"[{place},null]" ] do
+                  Expect.isError (Program.newStoryOf [] body) body
+          }
+
           test "a new story carries its brief; without one there is none; a brief's faults are reasons" {
               let request (brief: QuestBrief option) (world: Creation.WorldChoice) =
                   Json.serialize (

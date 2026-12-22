@@ -87,7 +87,7 @@ let tests =
                   "each fault"
           }
 
-          test "a person with a party member's name is refused, whatever the case" {
+          test "a person or place with a party member's name is refused, whatever the case" {
               Expect.isEmpty (Brief.partyProblems [ "Mira"; "Bram" ] brief) "nobody shared"
 
               let shared =
@@ -95,6 +95,15 @@ let tests =
                       People = [ { Name = "MIRA"; Nature = "a stranger" } ] }
 
               Expect.equal (Brief.partyProblems [ "Mira"; "Bram" ] shared).Length 1 "Mira is in the party"
+
+              let place =
+                  { brief with
+                      Places =
+                          [ { Name = "bram"
+                              About = "a village"
+                              Safe = true } ] }
+
+              Expect.equal (Brief.partyProblems [ "Mira"; "Bram" ] place).Length 1 "so is Bram"
           }
 
           test "a talk: nothing asked for, a question answered twice, an answer too long" {
