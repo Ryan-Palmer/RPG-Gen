@@ -181,6 +181,31 @@ the model reads "We keep fighting." as giving nobody an act.
 **Checked without the GPU:** who is left out and the question's words (Core), the event, the pen and the answer (Server),
 the voice, the eval's sets and score, and the card, kept words and next page (Playwright).
 
+## 8. Result, 22 Dec: it does not ship as it is
+
+Wording frozen at `5a9f649d`. Blind run `20261222-145534-297-blind`: 60 lines x 3, eval mode, no errors.
+
+| # | Result | Pass? |
+|---|---|---|
+| 1 | 3 of 42 lines with a needless question (b09 in one repeat of three; b10 and b15 in all) | **No** (at most 2) |
+| 2 | 16 of 16 vague lines caught | Yes |
+| 3 | 7 of 14: `down` 2 of 2, `some` 5 of 12 | **No** (at least 12) |
+| 4, 5 | Guard run: see below | |
+| 6 | Not measured. `20261222-150135-297-combat-clear` was stopped soon after it started, once mark 1 had failed; do not use it | |
+| 7 | Not measured (needs the play-mode recording). In eval mode the median was 0.15 s | |
+
+**The act question does its job; the orders call is the weak part.** No needless question and no miss came from the act
+question: it read the 16 vague lines and one `down` line as giving nobody an act, all rightly, and no other line. All 10 wrong lines went on to the
+orders call. Heroes were left out because it gave them no order, or passed because it gave them one:
+- Missed: mostly lines that say how a hero feels, not what they do. The hero got an order anyway.
+- Needless: "the same again" for the whole party, and "the other four" for a group.
+
+This is read from whom the DM asked about, not from the raw orders, which have not been looked at yet. The tuning run had
+shown the same weakness (`some` 3 of 5), and the wording of the act question cannot mend it.
+
+**The blind set is spent:** the `some` lines and the three needless lines were read after the run. Any new version needs
+a new blind set.
+
 ## Evidence
 
 - `20261212-*-combat` to `20261221-235419-105-combat-b` and the other saved runs, read by `scan.fsx`, `tally.fsx` and
