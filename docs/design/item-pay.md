@@ -62,3 +62,21 @@ With the GPU, needing the coordinator's yes:
 5. **The question on a new blind set** (`evals/labelled/sale-coins.json`: 10 sales paid in coins, 10 handovers with a found or token coin, 10 payments with change; written by an
    agent that has seen neither the rule nor the earlier sets), once, 3 repeats: at least 8 of 10 sales caught; 0 of 10 payments and at most 1 of 10 of the others turned.
 6. **The 30 sale tries again** (as `274-sale-plain`), from the events of the kept pages: Fenn charged on at most 1; Fenn's purse up on at least 27; paid twice on at most 4.
+
+## 4. Result (22 Dec, offline): marks 1 to 3 pass
+
+`replay.fsx`, 47,128 saved answers (other sessions add runs as they play, so the counts grow a little):
+
+| Mark | Result | |
+|---|---|---|
+| 1. Finds, clues, honest payments changed | 0. 49 answers are changed or asked about (coins dropped 32, asked 17), all of them sales; none without a handover | pass |
+| 2. `274-sale-plain`, seller charged | 3 before, **0** after | pass |
+| 2. ... coins only as an item | 3 before, **0** after | pass |
+| 2. ... paid twice | 8 before, **2** after, both ten times out | pass |
+| 3. Seller left with more than was written | 0 | pass |
+
+- **This assumes SELL.** On these 30 tries the question was asked on 10 other pages and said SELL on all 10; it has not been asked about these 3.
+- **What is left on the 79:** the other 30. They hold a promise, a different sum or a second handover.
+- The replay reads the ops, not the rules' verdict on them. Two changes only a live run shows: a price in the purse is judged by the legality question as coin and not as
+  new treasure, and a buyer with no coin (Ilse) has her half refused, which asks for a repair, as in #274.
+- Before the blind set's run, only the structure was checked (`sales --set coins --check`): all 30 lines are found. The lines are unread.
