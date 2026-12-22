@@ -369,6 +369,10 @@ let ofDraft
     (draft: ArcDraft.Obstacle)
     : Result<Beat list * CastEntry list, string list> =
     let words text = StoryArc.unkey world cast (squash text)
+    let plain (text: string) = (words text).TrimEnd('.')
+
+    let same (one: string) (other: string) =
+        System.String.Equals(plain one, plain other, System.StringComparison.OrdinalIgnoreCase)
 
     let guards, castProblems =
         StoryArc.castOf
@@ -390,9 +394,9 @@ let ofDraft
         |> List.mapi (fun index part ->
             { Key = PartKey $"p{index + 1}"
               // Read inside the question ("is this true: ...?").
-              Effect = (words part.Effect).TrimEnd('.')
+              Effect = plain part.Open
               Note = words part.Note
-              Answer = if part.MetBy.IsAnswer then Some(words part.Note) else None
+              Answer = None
               Hint =
                 { Lesson = words part.Lesson
                   Clues = part.Clues |> List.map words |> List.filter ((<>) "") |> List.truncate Notebook.maxClues }
@@ -431,8 +435,18 @@ let ofDraft
               $"no obstacle can stand at {draft.Beat}"
           if parts.Length < draftParts then
               $"it has {parts.Length} parts; it needs {draftParts}"
-          if guards.Length < draft.Guards.Length || guards |> List.exists _.Bound.IsSome then
-              "every guard needs a new name of their own, not one from the cast, the party or the story so far"
+          for guard in draft.Guards do
+              if
+                  not (
+                      guards |> List.exists (fun entry -> entry.Bound.IsNone && StoryArc.sameName entry.Name guard.Name)
+                  )
+              then
+                  $"'{guard.Name}' is already in the story: this guard is somebody new, with another name"
+          for index, part in List.indexed draft.Parts do
+              if same part.Now part.Open then
+                  $"p{index + 1} is the same while the way is shut and once it is open"
+          if (parts |> List.distinctBy _.Effect.ToLowerInvariant()).Length < parts.Length then
+              "both parts say the same thing: they need two different things"
           match strength with
           | None -> $"there is no stat block {draft.GuardBlock}"
           | Some xp when xp > Encounter.budget Moderate world ->

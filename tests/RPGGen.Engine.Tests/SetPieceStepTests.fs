@@ -195,8 +195,8 @@ let private plain =
 
 let private draft: ArcDraft.Obstacle =
     let part effect : ArcDraft.ObstaclePart =
-        { MetBy = ArcDraft.MetBy.Deed
-          Effect = effect
+        { Now = $"{effect}, not yet"
+          Open = effect
           Note = $"how {effect} works"
           Lesson = $"the lesson of {effect}"
           Clues = [ "one clue"; "another clue" ] }
@@ -211,7 +211,7 @@ let private draft: ArcDraft.Obstacle =
             Who = "a man grey with salt" } ]
       GuardBlock = (SetPieces.guardBlocks world).Head }
 
-let private withDrafts (drafts: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
+let private withOdds odds (drafts: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
     let count = ref 0
     let noted = ConcurrentQueue<string>()
 
@@ -222,11 +222,14 @@ let private withDrafts (drafts: Result<ArcDraft.Obstacle, string> list) (arc: Ar
                     let index = min count.Value (drafts.Length - 1)
                     count.Value <- count.Value + 1
                     Task.FromResult drafts[index]
+            Odds = fun _ _ _ _ -> Task.FromResult odds
             Noted = noted.Enqueue }
 
     let beats, guards = (ArcStep.withObstacle writer world [] 0 arc arc.Beats CancellationToken.None).Result
 
     beats, guards, count.Value, List.ofSeq noted
+
+let private withDrafts = withOdds []
 
 let private draftTests =
     testList
@@ -247,6 +250,36 @@ let private draftTests =
                   Expect.stringStarts noted.Head "setPiece dropped" "noted"
           }
 
+          test "a part that says its shut state twice, and two parts that say the same, are refused by code" {
+              let parts edit = { draft with Parts = edit draft.Parts }
+
+              let still =
+                  parts (
+                      List.map (fun part ->
+                          { part with
+                              Now = part.Open.ToUpper() + "." })
+                  )
+
+              let twins = parts (fun parts -> [ parts[0]; { parts[1] with Open = parts[0].Open } ])
+
+              for bad, problem in [ still, "p1 is the same while"; twins, "both parts say the same" ] do
+                  let _, _, _, noted = withDrafts [ Ok bad ] plain
+                  Expect.stringContains noted.Head problem problem
+          }
+
+          test "a part sure to be still shut sends the draft back; an unsure answer or none keeps it" {
+              let odds yes = [ Some(Map [ "YES", yes; "NO", 1.0 - yes ]); Some(Map [ "YES", yes; "NO", 1.0 - yes ]) ]
+              let beatsFor answer = withOdds answer [ Ok draft ] plain
+              let beats, _, calls, noted = beatsFor (odds 0.95)
+              Expect.equal (beats, calls) (plain.Beats, 2) "asked again, then dropped"
+              Expect.stringContains noted.Head "p2: Open says that the thing is still as it was" "why"
+
+              for answer in [ odds 0.6; odds 0.0; [ None; None ] ] do
+                  let beats, _, calls, _ = beatsFor answer
+                  Expect.isSome beats.Head.SetPiece "kept"
+                  Expect.equal calls 1 "one call"
+          }
+
           test "at most one a story, and none without a place for it" {
               let _, _, calls, _ = withDrafts [ Ok draft ] chapel.Arc.Value
               Expect.equal calls 0 "it has one"
@@ -258,7 +291,7 @@ let private draftTests =
           test "the schema's lists are code's, and an answer in its shape reads" {
               let text = Schema.arcObstacle [ "a2" ] [ "guard"; "thug" ]
 
-              for word in [ "\"a2\""; "\"thug\""; "\"Deed\""; "\"Answer\""; "\"AtOnce\"" ] do
+              for word in [ "\"a2\""; "\"thug\""; "\"Now\""; "\"Open\""; "\"AtOnce\"" ] do
                   Expect.stringContains text word word
 
               Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize draft)) (Ok draft) "round trip"

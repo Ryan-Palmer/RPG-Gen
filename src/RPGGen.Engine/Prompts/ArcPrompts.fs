@@ -208,13 +208,31 @@ let obstacleUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list)
           yield
               "- Situation: one to three sentences, at most 60 words: everything about the obstacle that the party can see, its guards included. It never says how to open it."
           yield
-              "- Parts: two conditions, which together open the way. Effect: the state of the world that must be true, as a plain statement without a full stop, never what somebody does. Note: how that thing works, what it reacts to and what does nothing to it, in at most 60 words, so that a judge can tell whether an unexpected idea would work. MetBy: Deed when something done in the world makes it true, by whoever does it and in more than one way; Answer when it takes a right word, name, password or reply. Write two things that are met by a deed; a riddle or a password is not one. Lesson: one sentence on how the thing behaves, which helps the party and does not say what to do. Clues: two or three things to see or hear at that place that point to the lesson."
+              "- Parts: two different things there, which together open the way. Each is changed by something done to it, by whoever does it and in more than one way, never by a right word, a password or the answer to a riddle. Now: how that thing is while the way is shut, as a plain statement without a full stop. Open: how the same thing is once the party has changed it, as a plain statement without a full stop, with no condition in it and never what somebody does. Note: how that thing works, what it reacts to and what does nothing to it, in at most 60 words, so that a judge can tell whether an unexpected idea would work. Lesson: one sentence on how the thing behaves, which helps the party and does not say what to do. Clues: two or three things to see or hear at that place that point to the lesson."
           yield
               "- Teamwork: AtOnce when both conditions must be true at the same moment, by two people; otherwise Apart."
           yield
               "- Alarm: three or four steps, one sentence each: what the obstacle and its guards do after each failed attempt, growing worse. In the last one the guards attack."
           yield
               "- Guards: one or two who stand there, calm until the last step. Name: a new name or title of their own that nobody in the story has. Who: one line. GuardBlock: the creature whose strength they have." ]
+
+let unchangedRule =
+    "You check an obstacle for a D&D storybook game before it is played. You read how one thing is while the way is shut and how it is said to be afterwards, and say whether anything about it has changed."
+
+/// Is a drafted part's `Open` still the shut state? Code cannot tell it from the words.
+let unchangedQuestion (part: ArcDraft.ObstaclePart) (order: string list) =
+    let options =
+        Map
+            [ "YES", "it is as it was: still shut, stuck, locked, blocking or unmoved"
+              "NO", "something about it has changed" ]
+
+    String.concat
+        "\n"
+        [ yield $"While the way is shut: {part.Now}"
+          yield $"Afterwards: {part.Open}"
+          yield "Is the thing afterwards still as it was?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with

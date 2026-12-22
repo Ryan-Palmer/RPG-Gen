@@ -600,8 +600,8 @@ let private beats =
       beatAt "a4" false [] ]
 
 let private draftPart effect : ArcDraft.ObstaclePart =
-    { MetBy = ArcDraft.MetBy.Deed
-      Effect = $"{effect}."
+    { Now = $"{effect}, not yet"
+      Open = $"{effect}."
       Note = $"how {effect} works"
       Lesson = $"the lesson of {effect}"
       Clues = [ "one clue"; "another clue" ] }
@@ -662,26 +662,17 @@ let private draftTests =
                   { draft with
                       Parts = [ draft.Parts.Head ] }
 
-              refused
-                  "a password"
-                  "met by giving an answer"
-                  { draft with
-                      Parts =
-                          [ { draft.Parts.Head with
-                                MetBy = ArcDraft.MetBy.Answer }
-                            draft.Parts[1] ] }
-
               refused "nobody on guard" "nobody guards it" { draft with Guards = [] }
 
               refused
                   "somebody elsewhere"
-                  "a new name"
+                  "is already in the story"
                   { draft with
                       Guards = [ { Name = "Old Tam"; Who = "him" } ] }
 
               refused
                   "a party member"
-                  "a new name"
+                  "is already in the story"
                   { draft with
                       Guards = [ { Name = "Mira"; Who = "her" } ] }
 

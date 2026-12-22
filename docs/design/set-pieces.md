@@ -436,5 +436,19 @@ command does not save a dropped draft; they are in the run's folder.
 - **Many parts state the wrong thing.** In 7 of the 24 last replies, by this session's own reading (not the blind reader's), a part's effect is the way staying
   shut ("the grate remains locked"). Such a part can be met by doing nothing, or never. Three more have two parts that say the same. D2 would be at risk.
 
-Proposed, not built: take `MetBy` out; have each part give two fields, how the thing is now and how it is once the way is open, so that the effect cannot be
-the shut state; save dropped drafts. Then the same marks on 24 other saved first acts, since these are now seen.
+### The drafting change (22 Dec, before its run)
+
+1. **The `MetBy` label is gone.** The request still says that a part is changed by a deed and never by a right word. Mark D4 counts what slips through.
+2. **Each part gives two states of one thing:** `Now` (while the way is shut) and `Open` (once the party has changed it). `Open` is the part's effect; `Now` is
+   not kept. Code refuses a part whose two states are the same words, and two parts with the same `Open`.
+3. **One yes/no question a part**, only on a draft that code finds no fault in: is the thing afterwards still as it was? A YES at 0.8 in both orders sends the
+   draft back; anything less keeps it, since a wrong refusal costs the draft. It does not ask whether the way is nearer to open: a lamp that burns does not say so
+   by itself, and good indirect parts would be refused.
+4. **The retry names the guard** whose name is already in the story.
+5. `setpieces draft` saves every reply, its problems and the question's answers in `drafts.jsonl`.
+
+**The rerun:** marks D1 to D4 as they stand, on the first 24 stories with a place for one from `20261221-192146-253-dev-new` and then
+`20261221-202904-253-dev-head-b`, none of which was used before. If it fails, drafting this way stops: the next proposal is a small library of hand-made shapes that
+the model only dresses with words from the story (coordinator, 22 Dec).
+
+Bell blows refused as attacks on nobody: ticket #314.

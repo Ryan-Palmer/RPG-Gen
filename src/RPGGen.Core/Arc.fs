@@ -88,13 +88,6 @@ module ArcDraft =
 
     type BeatRoutes = { Beat: string; Routes: Route list }
 
-    /// How a part of an obstacle is met. The question cannot judge an answer (docs/design/set-pieces.md section 11), so
-    /// Core refuses `Answer`; the writer has to say which it wrote.
-    [<RequireQualifiedAccess>]
-    type MetBy =
-        | Deed
-        | Answer
-
     [<RequireQualifiedAccess>]
     type Teamwork =
         | Apart
@@ -102,9 +95,10 @@ module ArcDraft =
 
     type ObstaclePart =
         {
-            MetBy: MetBy
-            /// The state of the world that meets it.
-            Effect: string
+            /// How the thing is while the way is shut. Asked for so that `Open` is written against it; not kept.
+            Now: string
+            /// How the same thing is once the way is open: the part's effect.
+            Open: string
             Note: string
             Lesson: string
             Clues: string list

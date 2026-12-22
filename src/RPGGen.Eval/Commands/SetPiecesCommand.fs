@@ -1,6 +1,7 @@
 /// The `setpieces` command: the set-piece action sets (#254, docs/design/set-pieces.md sections 8 and 10).
 module RPGGen.Eval.SetPiecesCommand
 
+open System.Collections.Concurrent
 open System.IO
 open System.Text.Json
 open System.Threading
@@ -234,9 +235,41 @@ let draft (runs: string) (take: int) (label: string) =
                         do! ModelGuard.ensure (ModelGuard.live mode) $"before {story}"
                         let clock = System.Diagnostics.Stopwatch.StartNew()
 
+                        let play = ArcStep.writer engine
+                        // Every reply and why it was refused, a dropped draft's too (22 Dec: they had to be read from
+                        // LM Studio's log).
+                        let replies = ConcurrentQueue<Result<ArcDraft.Obstacle, string>>()
+                        let checks = ConcurrentQueue<string * Map<string, float> option list>()
+                        let noted = ConcurrentQueue<string>()
+
                         let writer =
-                            { ArcStep.writer engine with
-                                Noted = printfn "%s: %s" story }
+                            { play with
+                                Obstacle =
+                                    fun beats blocks prompt ct ->
+                                        task {
+                                            let! reply = play.Obstacle beats blocks prompt ct
+                                            replies.Enqueue reply
+                                            return reply
+                                        }
+                                Odds =
+                                    fun agent rule question ct ->
+                                        task {
+                                            let! odds = play.Odds agent rule question ct
+                                            checks.Enqueue(question [ "YES"; "NO" ], odds)
+                                            return odds
+                                        }
+                                Noted =
+                                    fun line ->
+                                        printfn "%s: %s" story line
+                                        noted.Enqueue line }
+
+                        let problemsOf reply =
+                            match reply with
+                            | Error error -> [ error ]
+                            | Ok draft ->
+                                match SetPieces.ofDraft world 0 arc.Cast beats draft with
+                                | Ok _ -> []
+                                | Error problems -> problems
 
                         let! drafted, _ = ArcStep.withObstacle writer world [] 0 arc beats CancellationToken.None
                         let seconds = clock.Elapsed.TotalSeconds
@@ -247,7 +280,15 @@ let draft (runs: string) (take: int) (label: string) =
                             {| Story = story
                                Kept = kept
                                Seconds = seconds
-                               SetPiece = drafted |> List.tryPick _.SetPiece |}
+                               SetPiece = drafted |> List.tryPick _.SetPiece
+                               Noted = List.ofSeq noted
+                               Checks = List.ofSeq checks
+                               Replies =
+                                replies
+                                |> List.ofSeq
+                                |> List.map (fun reply ->
+                                    {| Draft = Result.toOption reply
+                                       Problems = problemsOf reply |}) |}
 
                         File.AppendAllText(Path.Combine(folder, "drafts.md"), sheetOf story drafted + "\n")
                         return kept, seconds
