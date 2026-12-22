@@ -107,10 +107,42 @@ let loadedModel (http: HttpClient) =
     }
 
 /// A story's pages so far, its failed turns and its transport retries.
-type private Progress =
+type Progress =
     { Pages: Page list
       Failures: int
       Retries: int }
+
+/// Play up to `turns` turns from `start`, one at a time, in order (each sees the pages before it). As on the Server,
+/// a story takes no more turns once its whole party is dead (#126, #279) or its book is closed (#211 §6): it ends
+/// early, with no failure and no call for the turns left, and `log` says how and after which page.
+let playTurns
+    (turn: Progress -> int -> Threading.Tasks.Task<Progress>)
+    (turns: int)
+    (log: string -> unit)
+    (start: Progress)
+    =
+    task {
+        let! story =
+            TaskSeq.ofList [ 0 .. turns - 1 ]
+            |> TaskSeq.foldAsync
+                (fun (progress: Progress) index ->
+                    if (Metrics.endOf progress.Pages).IsSome then
+                        Threading.Tasks.Task.FromResult progress
+                    else
+                        turn progress index)
+                start
+
+        Metrics.endOf story.Pages
+        |> Option.iter (fun ending ->
+            let why =
+                match ending.Cause with
+                | Metrics.PartyDead -> "the whole party is dead"
+                | Metrics.BookClosed -> "the book is closed"
+
+            log $"p{ending.Page} ENDED: {why}")
+
+        return story
+    }
 
 /// Run `work` (an opening or a turn); a thrown exception is a transport error ("transport: ..."), retried once
 /// (LM Studio's occasional "predict request failed"). Returns the outcome and whether it retried.
@@ -346,48 +378,46 @@ let playOne
             // The DM's first plan, written after the opening (#30).
             let! opened = plotted [ first ]
 
-            // One input at a time, in order: each turn sees the pages before it.
-            let! story =
-                TaskSeq.ofList [ 0 .. scenario.Player.Turns - 1 ]
-                |> TaskSeq.foldAsync
-                    (fun (progress: Progress) index ->
-                        task {
-                            // A closed book takes no more turns (#211 §6): the story ends early, with no failure.
-                            if StoryArc.closed (Evolve.ofPages progress.Pages) then
-                                return progress
+            // One input, then the page it makes: the pages so far with that page, or one more failed turn.
+            let takeTurn (progress: Progress) (index: int) =
+                task {
+                    match! inputFor progress.Pages index with
+                    | Error error ->
+                        log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
+
+                        return
+                            { progress with
+                                Failures = progress.Failures + 1 }
+                    | Ok input ->
+                        let! outcome, retried = turn progress.Pages input
+
+                        let progress =
+                            if retried then
+                                { progress with
+                                    Retries = progress.Retries + 1 }
                             else
+                                progress
 
-                                match! inputFor progress.Pages index with
-                                | Error error ->
-                                    log $"  {scenario.Name} s{seed} PLAYER-BOT FAILED: {error.Split('\n')[0]}"
+                        match outcome with
+                        | Ok page ->
+                            let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
+                            log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
+                            let! pages = chronicled (progress.Pages @ [ page ])
+                            let! pages = plotted pages
+                            return { progress with Pages = pages }
+                        | Error error ->
+                            log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
 
-                                    return
-                                        { progress with
-                                            Failures = progress.Failures + 1 }
-                                | Ok input ->
-                                    let! outcome, retried = turn progress.Pages input
+                            return
+                                { progress with
+                                    Failures = progress.Failures + 1 }
+                }
 
-                                    let progress =
-                                        if retried then
-                                            { progress with
-                                                Retries = progress.Retries + 1 }
-                                        else
-                                            progress
-
-                                    match outcome with
-                                    | Ok page ->
-                                        let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
-                                        log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-                                        let! pages = chronicled (progress.Pages @ [ page ])
-                                        let! pages = plotted pages
-                                        return { progress with Pages = pages }
-                                    | Error error ->
-                                        log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
-
-                                        return
-                                            { progress with
-                                                Failures = progress.Failures + 1 }
-                        })
+            let! story =
+                playTurns
+                    takeTurn
+                    scenario.Player.Turns
+                    (fun line -> log $"  {scenario.Name} s{seed} {line}")
                     { Pages = opened
                       Failures = 0
                       Retries = if openingRetried then 1 else 0 }
