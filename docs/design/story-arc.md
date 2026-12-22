@@ -887,6 +887,8 @@ can set it (§15.8).
 
 ### 15.8 Not built yet (each lands apart, with its own frozen set or spike)
 
+Parts 1 and 2 are planned in `side-quests-in-play.md`, with marks and costs (22 Dec).
+
 1. **Hooks in play:** the seeding call, the note's lines, the taken question. Frozen set of pages for the question.
 2. **The draft in play:** the call, its schema (which leaves out the last 3 shapes: Core does not check that again), the
    note's lines, due cast, the beat question for side beats. The draft comes last in the plot step, after the main push
