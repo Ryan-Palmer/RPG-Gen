@@ -154,7 +154,12 @@ characters and clips of at most 20 s.
    `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 300 one-token calls (50 quotes a repeat are on pages with
    someone to ask about, in two orders). Marks: §3, in
    every repeat.
-2. **The confirmation (not run):** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
+2. **The confirmation (written before any label or run):** `--set talk --repeats 3`, once, on every distinct quoting page of
+   #263's three talk runs (`20261222-035041-263-talk-new-s1`, `-041818-263-talk-new-s2`, `-044621-263-talk-new-s3`; its new
+   build, not head; `spikes/npc-voices-46/talk.fsx`): 13 pages, 19 quotations. Two fresh readers label it, neither seeing the
+   other's labels, the question or its results; a third settles what they differ on, and three answers make `either`. Marks
+   as in §3, in every repeat: WrongVoice at most 2% of the judged quotes, which at this size means none; RightVoice at least
+   80% of the people's quotes. No rewording if it fails. The set is small: a pass says little about rare faults.
 3. **The voices (not run)** (the sidecar with this branch's `voice/`; no Gemma needed):
    `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
