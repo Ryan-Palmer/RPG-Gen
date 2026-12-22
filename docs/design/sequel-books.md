@@ -14,7 +14,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Part | Carried |
 |---|---|
 | The living party | Whole: level, XP, class, spells, gear, coin, looks, description. Rested (§3). |
-| A dead member | Not in the new party. The body stays where it lies, with what it held. |
+| A dead member | Not in the new party. Buried where they fell, with what they held. |
 | People, places, things | Yes, with attitudes, tags and ways. The dead stay dead and the destroyed stay destroyed. |
 | Facts, lore, weather | Yes. |
 | Quests | Open ones. Finished ones are in the first book's story. |
@@ -22,7 +22,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
 | The first book's story | Lore: the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
-| Portraits | Each person's latest look, as their first portrait in the new book. |
+| Portraits | Each person's first look, as their first portrait in the new book: the one they are described with (§3). |
 | Art style, difficulty | Yes (the header). |
 
 **Not carried:** the arc; side quests and jobs on offer (#227; a job's own quest goes on as an ordinary one); the DM's notebook (secrets, clues, agendas, clocks, the scene); a fight; set DCs; pages,
@@ -42,6 +42,11 @@ had used is no longer hidden, so no place they found is lost from the Places rib
 The new book opens about a week later, at 08:00, where the first one ended. Everyone alive has full hit points, Hit
 Dice and pools, and no condition, Exhaustion, Concentration or running feature. The long-rest clock starts there. A
 week makes this fair: a long rest removes one level of Exhaustion.
+
+What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is
+described as they were first seen. A lasting change, such as a scar, is lost with it; the lore may still tell of it. The
+dead are described as buried, and the opening page's request leaves them out. A hostile person who stood where the party
+is has gone to a known place that a way leads to, if there is one; the new arc's opening may still bring them back.
 
 ## 4. How the log starts
 
@@ -108,3 +113,22 @@ side quest, so those are not tested here.
 
 The reader is a fresh agent that sees the first book's end, the carried world, the new arc and the page, and quotes the
 words behind each fault.
+
+**First run, 22 Dec: failed** (`20261222-041522-223-sequels`, eval mode, build 25e73e58, six openings, 23 to 49 s each,
+read by a fresh agent).
+
+| # | Result | What went wrong |
+|---|---|---|
+| 1 | 4 of 6 | Two openings kept no arc. A first book's opening fails so in 4 of 256. The run did not record the reason |
+| 2 | 6 of 6 | |
+| 3 | 4 of 6 | Both `bell-canals` pages show the dead Fenn as asleep or dying |
+| 4 | 2 of 6 | All four openings after a defeat go on with the last scene, wounds and all |
+| 5 | 2 of 2 | Never spoken of |
+| 6 | 1 of 6 passes outright | Three arcs of four tell the first story again; both pages with no arc replay its last scene |
+| 7 | 3 of 6 | The two Fenn pages again, and a bite moved from arm to chest |
+
+The cause of 3 and 4 was the request: the carried world healed everyone but still described them as the last scene did
+("Now: Bram lies prone and bleeding in the mud"), showed the dead as "Friendly" and present, and kept the foes in place.
+Fixed the same day (§3), with plainer words to the storyteller and the arc writer. The script now records why an arc is
+not kept. **Next run:** the same marks, the three stories again and three not seen while fixing: `greyhollow-chaotic/1`
+(61 pages, a party member died), `bell-talk/3` (a promise owed) and `compass-chaotic/1` (61 pages, one secret kept).

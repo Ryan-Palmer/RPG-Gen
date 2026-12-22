@@ -933,7 +933,7 @@ let mayFollow root (id: string) =
         File.Exists path && tryReadText path |> Option.exists _.Contains($"\"{nameof BookClosed}\""))
     && (load root id |> Result.exists (fun story -> Sequel.mayFollow story.World))
 
-/// Copy each person's latest look from a closed book into its sequel (#223), as the first look they have there. One not
+/// Copy each person's first look from a closed book into its sequel (#223): the one the carried world describes. One not
 /// drawn is left out: it is drawn when it is needed. A copy that fails costs only the portrait; it is told to `log`.
 let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
     let made =
@@ -948,7 +948,7 @@ let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHea
         if made.Contains id then
             let copied =
                 tryRead
-                    (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) (List.last paths))
+                    (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) (List.head paths))
                     (Portraits.original id)
 
             if copied.IsNone then
