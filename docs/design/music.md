@@ -58,13 +58,15 @@ Ryan asked whether more time gives better clips, and rates each clip Bad, OK, Go
 | 1.5 XL sft (14; `Engine/MusicXl.fs`) | Two takes of each mood, with different instruments, tempo and key |
 | Yardstick (7) | The first take of each mood that Ryan kept |
 
-`clips/<mood>-<letter>.mp3` has shuffled letters. Every clip, yardsticks too, goes through the same ffmpeg step: brought to the loudness of the quietest (LUFS, less 1 dB; baked in, because a phone ignores a page's volume), cut to 59.8 seconds, 44.1 kHz, 192 kbit/s, no tags (ComfyUI writes the workflow into them). ffmpeg is the one in Ryan's Shutter Encoder. ComfyUI's own files stay in `made/`. `clips.json` is the page's list. `key.json` says what made each clip: it is never published, and Ryan does not open it before rating.
+`clips/<mood>-<letter>.mp3` has shuffled letters. Every clip, yardsticks too, goes through the same ffmpeg step: brought to the loudness of the quietest (LUFS, less 1 dB; baked in, because a phone ignores a page's volume), cut to its first 50 seconds with a 3-second fade, 44.1 kHz, 192 kbit/s, no tags (ComfyUI writes the workflow into them). ffmpeg is the one in Ryan's Shutter Encoder. ComfyUI's own files stay in `made/`. `clips.json` is the page's list. `key.json` says what made each clip: it is never published, and Ryan does not open it before rating.
 
 - v1 uses take 5, which nobody has heard. Takes 1 to 4 are already sorted by ear at 50 steps, which would favour 50.
 - XL follows ComfyUI's template `audio_ace_step1_5_xl_sft` (50 steps, guidance 7, shift 3). One difference: the 1.7B model writes the audio codes, where the template has the 4B one (8.4 GB, not approved).
 - The arms differ in words as well as model: XL's are sentences, with tempo and key in their own inputs. The test says which set-up sounds better, not why.
 - It is not fully blind: Ryan has heard the yardsticks and knows v1's instruments.
-- Memory: XL's files need 14,500 MiB before room to work, so it starts only with 13,000 MiB or less in use: Gemma must be unloaded. ComfyUI is freed between the arms. If XL has no room, the v1 clips stay and a second run makes the rest. After a change to words or settings, clear the folder first.
+- **Made on 22 December, 18:55 to 19:00:** all 23 clips, no failure. v1 took 5 to 6 seconds at 50 steps, 9 to 14 at 100 and 13 to 16 at 150; XL took 10 to 14 (25 with the load). The highest total was 25,077 MiB, with 6,680 in use before XL (Gemma unloaded): XL adds up to 18.4 GB.
+- **XL stops early:** 12 of its 14 clips end in 3 to 8 seconds of silence (below -50 dB); no v1 clip does. The cut to 50 seconds, chosen from this measurement and before any rating, hides this from Ryan. If XL wins, the library must ask for longer clips and cut the silent end.
+- XL starts only with 11,000 MiB or less in use, so Gemma must be unloaded. ComfyUI is freed between the arms. If XL has no room, the v1 clips stay and a second run makes the rest. After a change to words or settings, clear the folder first.
 
 ### How the ratings decide (written before Ryan rates)
 

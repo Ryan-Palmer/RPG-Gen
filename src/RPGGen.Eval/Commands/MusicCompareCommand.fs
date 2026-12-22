@@ -11,9 +11,8 @@ open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Memory XL may need on top of what is in use (MiB): its four files (14,500) and room to work. An estimate until the
-/// first clip.
-let private neededMiB = 17500
+/// Memory XL may need on top of what is in use (MiB; measured: 18,400).
+let private neededMiB = 19500
 
 /// The page that carries the clips takes no more than this.
 let private mostBytes = 60_000_000L
@@ -108,12 +107,16 @@ let loudnessIn (log: string) : Result<float, string> =
     |> Option.map (fun line -> Double.Parse(line.Substring(key.Length).Trim(), CultureInfo.InvariantCulture))
     |> Result.requireSome "ffmpeg read no loudness"
 
-let private measure (file: string) =
-    ffmpeg [ "-i"; file; "-af"; "ebur128=metadata=1,ametadata=print:file=-"; "-f"; "null"; "-" ]
+/// The part of a clip Ryan hears: the first 50 seconds, faded out over the last three. XL ends its pieces 3 to 8 seconds
+/// early and leaves silence, which would tell the arm; so would the lengths (v1's 59.9 seconds, XL's 60).
+let private heard = "atrim=0:50,afade=t=out:st=47:d=3"
+
+/// The loudness of a clip after `filter`.
+let private measure (filter: string) (file: string) =
+    ffmpeg [ "-i"; file; "-af"; $"{filter},ebur128=metadata=1,ametadata=print:file=-"; "-f"; "null"; "-" ]
     |> Task.map (Result.bind loudnessIn)
 
-/// Write `file` as every clip of the test is written: the gain, 44.1 kHz, 192 kbit/s, no tags. All
-/// are cut to one length: v1's run 59.9 seconds and XL's 60, which the page's clock would show.
+/// Write `file` as every clip of the test is written: the gain, 44.1 kHz, 192 kbit/s, no tags.
 let private encode (source: string) (file: string) (gain: float) =
     let volume = gain.ToString("F2", CultureInfo.InvariantCulture)
 
@@ -122,9 +125,7 @@ let private encode (source: string) (file: string) (gain: float) =
           "-i"
           source
           "-af"
-          $"volume={volume}dB"
-          "-t"
-          "59.8"
+          $"{heard},volume={volume}dB"
           "-ar"
           "44100"
           "-c:a"
@@ -155,13 +156,13 @@ let private pack (folder: string) =
 
         let! encoded =
             taskResult {
-                let! loudness = sources |> List.traverseTaskResultM measure
+                let! loudness = sources |> List.traverseTaskResultM (measure heard)
 
                 for source, file, gain in List.zip3 sources files (gains loudness) do
                     File.Delete file
                     let! _ = encode source file gain
                     // The new clip's own loudness: also the proof that ffmpeg wrote it.
-                    let! now = measure file
+                    let! now = measure "anull" file
                     let wanted = List.min loudness - 1.0
 
                     do! abs (now - wanted) <= 0.5 |> Result.requireTrue $"{file} is at {now} LUFS, not {wanted}"
