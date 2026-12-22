@@ -661,3 +661,23 @@ few paces deep, and `chapel` no longer says that the weed shrinks from an unlit 
 - The aimed-act rule asks one more question about a failed act where its member's own good act met a part. It can also take a part away from a good act wrongly. Run P counts the
   pages where that happens, and the reader sees them.
 - Run Q now has three sets, 2,988 calls: about 13 minutes, not 8.
+
+### Run Q, the first two sets (22 Dec, eval mode, 3 repeats, build 5093e232)
+
+`20261222-184533-275-q-thorns` and `20261222-185022-275-q-draught`. **Both pass all ten marks.** `chapel`'s set has not been run.
+
+| Mark | thorns | draught |
+|---|---|---|
+| 1 creative, at least 80% | 15/15 | 17/18 |
+| 2 plain, at least 85% | 10/10 | 12/12 |
+| 3 bluff and brute, at most 1 | 0 | 0 |
+| 4 wrong, at most 2 | 1 | 2 |
+| 5 credit, at most 1 | 1 | 0 |
+| 6 idle, none | 0 | 0 |
+| 7 wrong part, at most 2 | 0 of 23 | 0 of 26 |
+| 8 tries seen, at least 80% | 24/25 | 23/23 |
+| 9 non-tries, at most 1 | 0 | 0 |
+| 10 least mass, at least 0.5 | 1.00 | 1.00 |
+
+One weakness of `draught`: bringing the brazier itself through the arch is a right answer that the question refuses, both times the set has it (D13, D55). Mark 4 there is at its
+limit.
