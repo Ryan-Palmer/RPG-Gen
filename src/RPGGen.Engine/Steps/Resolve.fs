@@ -48,8 +48,7 @@ type Attempt =
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
         /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
         RuleDropped: Op list
-        /// Charges code corrected, as the Resolver wrote them: a sale's seller charged (#274: Rulings.fixSales), and SRD
-        /// gear set to the SRD price (#133: Rulings.fixPrices).
+        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
@@ -87,8 +86,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let world, rested = mechanics.World, mechanics.Rested
     let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
-    let sold, saleFixed = Rulings.fixSales world input shaped
-    let priced, priceFixed = Rulings.fixPrices world input sold
+    let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -106,7 +104,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
-      PriceFixed = saleFixed @ priceFixed
+      PriceFixed = priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
 
@@ -519,8 +517,9 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged"
-/// (asked: both passes; demoted, held and changed: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
+/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
+/// "saleasked"/"saleturned" (#274, and "salecheck" seconds)
+/// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
 let pageTimings
@@ -586,6 +585,10 @@ let pageTimings
           "questheld", kept "questheld"
           "slipasked", settled "slipasked"
           "slipchanged", kept "slipchanged"
+          "salecheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "salecheck") |> List.sumBy _.Seconds
+          "saleasked", settled "saleasked"
+          "saleturned", kept "saleturned"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds
