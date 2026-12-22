@@ -348,6 +348,7 @@ let plotLines (world: World) (pages: Page list) =
     match world.Arc, StoryArc.tension world with
     | Some arc, Some tension ->
         let act = StoryArc.tryAct tension.Act arc
+        let cast = StoryArc.serving world |> Option.map _.Cast |> Option.defaultValue []
 
         let place = if tension.Safe then "a safe place" else "a place of danger"
 
@@ -369,7 +370,7 @@ let plotLines (world: World) (pages: Page list) =
               // party to a needed place).
               if beat.Opened.IsSome then
                   for key in beat.Needs do
-                      match StoryArc.tryCast key arc with
+                      match cast |> List.tryFind (fun entry -> entry.Key = key) with
                       | Some entry when
                           entry.Kind = CastPlace && entry.Bound.IsSome && not (StoryArc.present world entry)
                           ->
