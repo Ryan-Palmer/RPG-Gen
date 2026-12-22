@@ -382,10 +382,10 @@ let tests =
               let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
               let leaves = MoveCharacter(tam, Place "ledge-cave")
               let odds, _ = legalOdds 0.0
-              let first, repairContext, _, _ = judge odds scene context (answer [ pay; tend; leaves ])
+              let first, repairContext, _, _ = judge odds scene context (answer (Care.once [ pay; tend; leaves ]))
               Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
 
-              for name, ops in [ "drops both", [ leaves ]; "the same again", [ pay; tend; leaves ] ] do
+              for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
                   let repair = attempt repairContext scene false (answer ops)
                   Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
           }

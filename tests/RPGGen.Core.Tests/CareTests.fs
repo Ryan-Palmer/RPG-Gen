@@ -160,30 +160,24 @@ let tests =
               Expect.isNonEmpty (healed events) "healed"
           }
 
-          test "the price written again as a ChangeGold is refused, care given or not; any other charge stands" {
+          test "the price written again as a ChangeGold is dropped, care given or not; any other charge stays" {
               let again = ChangeGold(miraId, -20)
+              let lore = AddLore "The cave floods at dusk."
 
-              for ops in [ [ again; tend ]; [ tend; again ] ] do
-                  let _, events, rejected = hurtBram |> page 2 ops
-                  Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "once"
-                  Expect.equal (rejected |> List.map fst) [ again ] "the second"
-
-                  let _, events, _ = hurtBram |> afterNo ops
+              for ops in [ [ again; tend; lore ]; [ tend; again; lore ]; [ again; tend; again; lore ] ] do
+                  let once = Care.once ops
+                  Expect.equal once [ tend; lore ] "only the charge goes"
+                  let _, events, rejected = hurtBram |> page 2 once
+                  Expect.isEmpty rejected "nothing for a repair"
+                  Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "paid once"
+                  let _, events, _ = hurtBram |> afterNo once
                   Expect.isEmpty (coin events) "refused care charges nothing"
 
-              for other in [ ChangeGold(miraId, -5); ChangeGold(bramId, -20); ChangeGold(tamId, 20) ] do
-                  let _, _, rejected = hurtBram |> page 2 [ tend; other ]
-                  Expect.isEmpty rejected $"%A{other}"
-          }
+              for other in
+                  [ ChangeGold(miraId, -5); ChangeGold(bramId, -20); ChangeGold(tamId, 20); ChangeGold(miraId, 20) ] do
+                  Expect.equal (Care.once [ tend; other ]) [ tend; other ] $"%A{other}"
 
-          test "a won roll does not let the price be paid twice" {
-              let won (denials: Denials.Denials) =
-                  { denials with
-                      Won = true
-                      WonBy = set [ miraId ] }
-
-              let _, events, _ = hurtBram |> pageWith won 2 [] [ tend; ChangeGold(miraId, -20) ]
-              Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "once"
+              Expect.equal (Care.once [ again; lore ]) [ again; lore ] "no care, no change"
           }
 
           test "goods a paid healer hands over are not questioned, and a question is told of the payment (#245)" {

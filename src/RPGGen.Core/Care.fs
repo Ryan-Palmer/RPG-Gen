@@ -17,3 +17,14 @@ let healers (world: World) =
         []
     else
         Asked.company world |> List.filter (fun person -> person.Attitude <> Hostile)
+
+/// The answer without a charge that writes the care's price a second time: the op's own payer and exactly its sum. The
+/// op takes the coin, or takes nothing when the care is refused.
+let once (ops: Op list) : Op list =
+    let prices =
+        ops
+        |> List.choose (function
+            | TendWound(_, _, payer, price) -> Some(ChangeGold(payer, -price))
+            | _ -> None)
+
+    ops |> List.filter (fun op -> not (List.contains op prices))

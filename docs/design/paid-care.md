@@ -36,7 +36,7 @@ neither.
 
 - **1d4** (`Srd.careDice`) is a house rule: at most the least a Potion of Healing gives.
 - **Any other `ChangeGold` is left alone,** but for one: the same sum from the same payer in the same answer is the price written twice, and is
-  refused, whether the care stands or not.
+  dropped, whether the care stands or not (section 6; the runs of section 5 refused it).
 - **The request** has the op in its schema and a short note only where someone could tend a hurt member. Every other request stays byte for
   byte the same.
 
@@ -110,4 +110,23 @@ goods that someone here holds handed to the party beside the op. The other rules
 member an item (`Denials.buys`), cover a second reward (`Promises.duplicates`) or raise the page's limit (`PageLimit`); `Pay`, `Sales` and
 `fixPrices` read a sale or a purchase, and care is neither.
 
-**Known limit of that rule:** a purchase by the payer at exactly the price of the care, on the same page, is refused as the price written twice.
+## 6. A price written twice is dropped, not refused (22 Dec, after the runs)
+
+The runs above refused it, which cost 8 of 108 answers a repair. The coordinator's decision: code drops it silently (`Care.once`, first thing in
+`Settle.settle`), only for the op's own payer and exactly its sum, whether the care stands or not. The page timings count it as `caredropped`.
+
+**Scored offline, not replayed** (`spikes/care-250/drop.fsx`; output `20261222-140238-250-1op-new-dropped`). The first answers are saved, and the
+model's first request is the same, so each changed answer was put through today's rules again. The script stops if the live run had refused
+anything else.
+- **7 of the 8 need no repair now,** and their first answer is the page: `g-anselm-binds` r1, `c-anselm-binds` r1 and r2, `d-buy-anselm-for-fenn`
+  r2 and r3, `n-hall-dressing` r1 and r3. In the last, the reeve pays the whole 5,000 cp again.
+- **`b-gift-maud-salve` r3 still needs one:** its care is for Mira, who is not hurt. Its saved repair stands in for the one that would be made.
+- **Marks 1 to 7 are the same as in section 5,** number for number. The other 100 tries are untouched.
+- The healing dice are rolled again, and the page's passing time is left out; no mark reads either.
+
+**Known limits:**
+- A purchase by the payer at exactly the price of the care, on the same page, loses its charge: the thing comes free. It is silent, so no repair
+  puts it right. Left alone on purpose.
+- The same happens when the care is refused: had the salve's repair failed, Mira would have had the salve for nothing.
+
+**To watch, not to tune:** `g-buy-tinderbox`, the gain lost 3 of 3 against head's 1.

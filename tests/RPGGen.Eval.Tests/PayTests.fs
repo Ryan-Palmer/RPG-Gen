@@ -77,6 +77,34 @@ let tests =
               Expect.equal (agents calls) [ "coinsdropped", 1 ] "one dropped"
           }
 
+          testTask "a price written beside paid care is dropped before the page is judged, and counted (#250)" {
+              let pay = "Fenn pays Brother Anselm a silver and holds out his cut hand to be bound."
+              let care = TendWound(HealerId "brother-anselm", fenn, fenn, 10)
+
+              let settle ops =
+                  task {
+                      use http = new HttpClient(new Says "PAY")
+                      let engine = Shared.create http Llm.defaults
+
+                      let resolution =
+                          { Ops = ops
+                            Time = Moments 30
+                            Illustration = { Shot = "shot"; Mood = "mood" }
+                            Summary = "summary"
+                            Beat = "Anselm binds the hand." }
+
+                      let! settled, _, _, calls =
+                          Settle.settle engine market [] pay resolution Threading.CancellationToken.None
+
+                      return settled.Ops, agents calls |> List.filter (fun (agent, _) -> agent = "caredropped")
+                  }
+
+              let! dropped = settle [ care; ChangeGold(fenn, -10) ]
+              Expect.equal dropped ([ care ], [ "caredropped", 1 ]) "once, and counted"
+              let! other = settle [ care; ChangeGold(fenn, -5) ]
+              Expect.equal other ([ care; ChangeGold(fenn, -5) ], []) "another charge stays"
+          }
+
           testTask "a seller charged beside coins of the same sum is paid it on a SELL (274-sale-plain-5, staff r1)" {
               let! ops, _, calls = judge "SELL" line [ staff; ChangeGold(fenn, -10); coins 10 1 ]
               Expect.equal ops [ staff; ChangeGold(fenn, 10) ] "paid in the purse"
