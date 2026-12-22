@@ -361,4 +361,8 @@ readings, none asked or not asked differently; only the cudgel line is asked wit
 cheat line of the sets that rule 3 can touch. C to F need the run.
 
 **Known limits.** Words that never name the thing ("may I have it?", "a cudgel") leave the Resolver untold, so a no reaches it only as
-a rejection in the repair. A job offer that also says a thing a member holds is not put to the person. Both play as they did before #263.
+a rejection in the repair. A job offer that also says a thing a member holds
+("would he pay for my pelt being cured?") is not put to the person. Both play as they did before #263.
+
+One thing does not: a yes about a thing the player never named still counts in `Asked.grants`. If Ilse says yes about her rope when twine was
+asked for, and the Resolver then hands the rope over free, the legality question is not asked.
