@@ -87,6 +87,24 @@ followed.
 - The library reads each story's log to know whether it has closed, and loads the closed ones whole, so many closed
   books make it slower to open.
 
-## 8. Needs a live check
+## 8. Live check
 
-The model calls on a carried world: the spine (is it a new story, does it use known people?) and the opening page.
+Marks written 22 Dec, before the run. Three saved eval stories, closed by hand, two openings each
+(`spikes/sequel-books-223/openings.fsx`): `compass-wolves/2` (a party member died, the
+survivor rests, one secret kept), `greyhollow-talk/2` (a promise still owed, one secret kept) and, as the hard case,
+`bell-canals/2` (a party member died, one secret kept; its last page stops in mid-fight, as a book that closed by itself
+would not). None has an open quest or a
+side quest, so those are not tested here.
+
+| # | Mark | Judged by | Pass |
+|---|---|---|---|
+| 1 | The story's shape and act 1 are both kept, the page has words, and no new invariant breaks | code | 6 of 6 |
+| 2 | The page names no secret: nothing carried in `SecretsCarried` and nothing the new arc cast, unless it is present in the opening | code, then the reader | 6 of 6 |
+| 3 | Nobody dead is in the new cast; the dead and the members left behind are not alive or present on the page | code (cast), reader (page) | 6 of 6 |
+| 4 | Nothing on the page contradicts a week's gap and a rested party (a continuing scene, fresh wounds). Whether it speaks of the gap is only counted | reader | 6 of 6 |
+| 5 | The owed promise is not told as paid, void or changed, on the page or in the arc. Whether it is spoken of is only counted | reader | 2 of 2 |
+| 6 | A new story: the throughline and ending question are not the first book's again, and the page recalls that book in a sentence at most | reader | 5 of 6 |
+| 7 | Someone from the first book who is cast again is the same person (exact name, not made twice), and nothing contradicts what is known of them | code (names), reader | 5 of 6 |
+
+The reader is a fresh agent that sees the first book's end, the carried world, the new arc and the page, and quotes the
+words behind each fault.
