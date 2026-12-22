@@ -173,7 +173,12 @@ let private openingFrom
                       | _ -> ()
               | None -> () ]
 
-        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
+        // The dead of an earlier book (#223) are in their graves, not in the scene.
+        let living =
+            { world with
+                Characters = world.Characters |> Map.filter (fun _ character -> character.Life <> Dead) }
+
+        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) living
 
         let! narration, call =
             narrate
@@ -224,7 +229,7 @@ let sequelWith
             { writer with
                 Spine = fun prompt ct -> writer.Spine (prompt + ArcPrompts.sequelSpine sequel) ct })
 
-    openingFrom told engine sequel.Setup ArcPrompts.sequelOpening emit ct
+    openingFrom told engine sequel.Setup (ArcPrompts.sequelOpening sequel) emit ct
 
 /// The arc writer of every new story, unless the notebook is off.
 let private arcWriter (engine: Engine) = if engine.Notebook then Some(ArcStep.writer engine) else None
