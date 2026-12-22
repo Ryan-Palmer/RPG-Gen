@@ -192,3 +192,14 @@ of section 11, which stays failed.** Raising the bar is the safe direction: wron
 - If a payment is turned, #274 is parked with its results. If it passes: the live replay (section 8, mark 3), then the full gate.
 - **A known limit:** a thing is matched by the last word of its name. That is why one sale of section 11 (b-s-17) was never asked about. Such a sale is left as
   the Resolver wrote it.
+
+**Result** (`20261222-075311-274-sale-blind-2`, once): **every mark met.** Both readers agreed on all 100 lines, and the first 80 by the rule were taken.
+
+| Mark | Result |
+|---|---|
+| Payments turned, 0 of 30 | **0** (part exchange 0 of 6, tricky 0 of 10) |
+| Sales caught, at least 24 of 30 | **28** (plain 16 of 16, haggle 6 of 8, for another member 6 of 6) |
+| Neither turned, at most 2 of 20 | **0** |
+
+The two missed sales (c-s-23, c-s-24) are haggling lines on which one order leans to TRADE: the cost of that choice, 2 of 30. The closest payment had SELL at 0.43 in its weaker order.
+TRADE leads in at least one order on every part exchange, so it works on lines it was not made for.
