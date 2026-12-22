@@ -1,7 +1,7 @@
 # Links in play: the first use of the relationship graph (#266)
 
 Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, on
-`claude/relationship-graph-226-bb10e6`).
+`claude/relationship-graph-226-bb10e6`, read at its reviewed tip 7d30ecb7).
 
 **The first use: someone the party meets knows someone the party has not met yet, and can say so.** Old Man Kael works
 for Silas the Pale. The party meets Kael on page 4, asks who he answers to, and hears the name three pages before Silas
@@ -56,6 +56,9 @@ Agent and schema like `arcRoutes`. The spine, detail and routes prompts and sche
 - When both ends are bound, code asks for `Request.Make`: an open tie is known to both ends, a secret one to `From`
   only. Code names those people in `openly`, because Core gives a kinship no knower of its own. The party is never told
   by this.
+- **A tie with an end in the party is neither made nor shown** in this ticket; #224 decides what a companion says. `Make`
+  tells everyone in `openly`, and a party member shares with the whole party (`Links.sharing`), so naming a companion
+  there would tell the players at once, a secret kinship too. Core also refuses a feeling to or from a member.
 - `ReplaceCast` is refused for an unmet person with an open tie to someone already met. A page may have named them.
   Any other replaced entry loses its ties.
 - A tie or a link made by the arc is not news (`Pacing.substantive` is false).
@@ -135,7 +138,9 @@ Section 14's `Related` quiz and its read of pages with two linked people do not 
 
 ## 8. Left for later
 
-- The party learning a tie (`Tell`, `FindOut`), and with it the party's links in the slice. Until then code only guesses from the page's
+- The party learning a tie (`Tell`, `FindOut`), and with it the party's links in the slice. That slice cannot show
+  `believedBy world.Party` as it is: it holds what a companion has not told the others, names `PlayersView` hides, and
+  `Secret` keys. Until then code only guesses from the page's
   words that a tie was told.
 - Lies, false beliefs, and what one person thinks another knows.
 - #263's question reading the person's own links, secret ones included.
@@ -143,5 +148,5 @@ Section 14's `Related` quiz and its read of pages with two linked people do not 
 - People the story makes outside the arc, and ties to the party.
 - The reviser choosing a dead owner's successor from their links; the web drawn on the DM screen.
 
-**For #224 (companions):** #226 allows `Knower.Npc` only for someone outside the party. When a companion joins, what
-they know must move to `Knower.Party`, or `Invariants.check` fails. Whichever lands second has to handle it.
+**For #223 (sequels):** ties are keyed by this book's cast, so a new book must start with none (`World.Ties`), as with
+`Secret` links. A link already made between two people carries over.
