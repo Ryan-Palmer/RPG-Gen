@@ -246,7 +246,7 @@ let tests =
                   Expect.isEmpty (played no ops |> snd) name
           }
 
-          test "no to a thing: a copy of it is not promised either (#289)" {
+          test "no to a thing: a copy of it is not promised or given, a second one he had is (#289)" {
               let copied =
                   apply
                       beach
@@ -268,6 +268,10 @@ let tests =
 
               let known = { no with Known = no.Known.Add copy }
               Expect.isNone (Denials.contradiction known copied promise) "a second lantern he had before"
+
+              let give = TransferItem(copy, Destination "mira")
+              Expect.isSome (Denials.contradiction no copied give) "nor handed over"
+              Expect.isNone (Denials.contradiction known copied give) "the second lantern is his to give"
           }
 
           test "a no is narrow: everything not asked for still passes" {
