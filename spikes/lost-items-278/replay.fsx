@@ -85,7 +85,10 @@ match fsi.CommandLineArgs |> Array.tryItem 1 with
         |> Array.map (fun line -> let cut = line.LastIndexOf '\t' in line[.. cut - 1], line[cut + 1 ..])
         |> Map.ofArray
 
-    let lifted, other = rows |> List.partition meets
+    // Runs saved after the baseline have no answer from the build before the fix.
+    let known, later = rows |> List.partition (fun row -> before.ContainsKey(key row))
+    printfn $"{later.Length} refusals from runs saved after the baseline, met by a held thing and still refused: {later |> List.filter (fun row -> meets row && row.Now.IsSome) |> List.length}"
+    let lifted, other = known |> List.partition meets
     let left = lifted |> List.filter _.Now.IsSome
     let moved = other |> List.filter (fun row -> before[key row] <> answer row)
     let was = lifted |> List.filter (fun row -> before[key row] <> "")
