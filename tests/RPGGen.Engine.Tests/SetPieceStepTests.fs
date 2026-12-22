@@ -225,7 +225,7 @@ let private place key name bound : CastEntry =
       Wants = None
       Bound = bound
       Safe = false
-      MayJoin = false }
+      Hub = None }
 
 let private plain =
     let arc = chapel.Arc.Value
@@ -258,7 +258,8 @@ let private withChoices (choices: Result<ArcDraft.Obstacle, string> list) (arc: 
                     Task.FromResult choices[index]
             Noted = noted.Enqueue }
 
-    let beats, guards = (ArcStep.withObstacle writer world [] 0 arc arc.Beats CancellationToken.None).Result
+    let beats, guards =
+        (ArcStep.withObstacle None writer world [] 0 arc arc.Beats CancellationToken.None).Result
 
     beats, guards, List.ofSeq prompts, List.ofSeq noted
 
@@ -387,11 +388,11 @@ let private plotTests =
 
           test "a beat behind a shut way is never the note's next turn; its place is told with what bars it" {
               let opened = Evolve.fold (Evolve.ofPages [ opening ]) [ BeatOpened(BeatKey "a1", 0) ]
-              let note = ArcPrompts.noteLines opened |> String.concat "\n"
+              let note = ArcPrompts.noteLines opened 1 |> String.concat "\n"
               Expect.stringContains note $"in plain sight: {drawn.Situation}" "what bars the way"
               Expect.isFalse (note.Contains "NEXT TURN") "not the next turn"
 
-              let pushed = ArcPrompts.noteLines (Evolve.fold opened [ BeatPushed(BeatKey "a1", 0) ])
+              let pushed = ArcPrompts.noteLines (Evolve.fold opened [ BeatPushed(BeatKey "a1", 0) ]) 1
               Expect.stringContains (String.concat "\n" pushed) "brings them to Salt Mill" "led there"
 
               for part in drawn.Parts do
@@ -409,7 +410,7 @@ let private plotTests =
               let other = Evolve.ofPages [ page 0 (setupEvents @ [ ArcDrafted shared; BeatOpened(BeatKey "a0", 0) ]) ]
 
               Expect.equal (StoryArc.aim other |> Option.map _.Key) (Some(BeatKey "a0")) "the other beat"
-              Expect.stringContains (ArcPrompts.noteLines other |> String.concat "\n") drawn.Situation "told"
+              Expect.stringContains (ArcPrompts.noteLines other 1 |> String.concat "\n") drawn.Situation "told"
           } ]
 
 [<Tests>]

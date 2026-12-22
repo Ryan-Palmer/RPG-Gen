@@ -11,6 +11,7 @@
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
+    <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
     <Compile Include="Prompts\BriefPrompts.fs" />
@@ -32,6 +33,8 @@
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
     <Compile Include="Steps\Resolve.fs" />
+    <Compile Include="Steps\CompanionStep.fs" />
+    <Compile Include="Steps\JoinStep.fs" />
     <Compile Include="Steps\TableCalls.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\SetPieceStep.fs" />

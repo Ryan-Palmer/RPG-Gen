@@ -29,6 +29,8 @@ let sideQuestions =
       "targets"
       "askedcheck"
       "personcheck"
+      "joincheck"
+      "joinclass"
       "movecheck"
       "partcheck"
       "trycheck" ]

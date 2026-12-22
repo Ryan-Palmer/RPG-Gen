@@ -11,6 +11,7 @@ module SideDraft =
             Goal: string
             /// The id of the party's place or of a person there (SideQuests.holders).
             Holder: string
+            Pay: JobPay
         }
 
     type Hooks = { Hooks: Hook list }
@@ -48,13 +49,8 @@ module SideDraft =
 /// Side quests in motion (#227, #272, docs/design/side-quests-in-play.md). Pure and with no dice: code decides what is on offer,
 /// what is due and how a side quest ends; the model writes words and answers narrow questions.
 module SideQuests =
-    /// Hooks one seeding may leave with the party's place, and with people there.
-    let placeHooks = 2
-
-    let personHooks = 1
-
-    /// Hooks on offer in one page's note, so at most this many questions after it.
-    let maxOffered = placeHooks + personHooks
+    /// Hooks one seeding may leave in a hub, and so in one page's note.
+    let maxOffered = 3
 
     /// Pages on which the draft of a job taken is asked for; then it stays an ordinary quest.
     let draftTries = 3
@@ -114,14 +110,14 @@ module SideQuests =
             |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
             |> List.truncate maxOffered
 
-    /// Hooks are wanted here now: the party stands in a safe place, no job is open or being drafted,
+    /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.
     let toSeed (world: World) (page: int) =
         let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
 
         StoryArc.inPlay world
         && world.Combat.IsNone
-        && StoryArc.isSafe world
+        && world.Hubs.TryFind world.PartyLocation = Some true
         && (openSides world).IsEmpty
         && (undrafted world page).IsNone
         && (offered world (page + 1)).IsEmpty
@@ -135,7 +131,7 @@ module SideQuests =
     // ---------- Drafts ----------
 
     /// The hooks a seeding call wrote, those code can use: a title and a line, a holder who can hold
-    /// one, at most `placeHooks` for the place and `personHooks` for people. The rest are dropped.
+    /// one, at most `maxOffered`, and one a person. The rest are dropped.
     let ofHooks (world: World) (draft: SideDraft.Hooks) : Hook list =
         let able = holders world
 
@@ -152,41 +148,45 @@ module SideQuests =
                 able
                 |> List.tryFind (fun entity -> reference entity = hook.Holder)
                 |> Option.filter (fun _ -> Slug.ofName title <> "" && goal <> "")
-                |> Option.map (fun holder -> title, goal, holder))
-            |> List.distinctBy (fun (title, _, _) -> StoryArc.nameWords title)
+                |> Option.map (fun holder ->
+                    { Key = HookKey ""
+                      Title = title
+                      Goal = goal
+                      Holder = holder
+                      Pay = hook.Pay
+                      Taken = None }))
+            |> List.distinctBy (_.Title >> StoryArc.nameWords)
 
-        let ofPlace, ofPeople = usable |> List.partition (fun (_, _, holder) -> holder.IsContactPlace)
+        let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
 
-        List.truncate placeHooks ofPlace @ List.truncate personHooks ofPeople
-        |> List.mapi (fun index (title, goal, holder) ->
-            { Key = HookKey $"h{world.Hooks.Length + index + 1}"
-              Title = title
-              Goal = goal
-              Holder = holder
-              Taken = None })
+        ofPlace @ List.distinctBy _.Holder ofPeople
+        |> List.truncate maxOffered
+        |> List.mapi (fun index hook ->
+            { hook with
+                Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// The party took this job on `page`: its quest is the one the page started, if it started exactly one,
-    /// else one made from the hook. `world`: after the page.
+    /// An answer's ops without a StartQuest for a job nobody has taken, and those dropped: only the taken question starts
+    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17).
+    let dropStarts (world: World) (ops: Op list) : Op list * Op list =
+        let ofJob title =
+            world.Hooks |> List.exists (fun hook -> hook.Taken.IsNone && StoryArc.sameName title hook.Title)
+
+        ops
+        |> List.partition (function
+            | StartQuest(title, _) -> not (ofJob title)
+            | _ -> true)
+
+    /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.
     let take (world: World) (page: Page) (hook: Hook) : Event list =
-        let started =
-            page.Events
-            |> List.choose (fun event ->
-                match event with
-                | QuestStarted quest -> Some quest.Id
-                | _ -> None)
+        let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
 
-        match started with
-        | [ quest ] -> [ HookTaken(hook.Key, quest, page.Number) ]
-        | _ ->
-            let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
-
-            [ QuestStarted
-                  { Id = id
-                    Title = hook.Title
-                    Goal = hook.Goal
-                    Notes = []
-                    Status = Active }
-              HookTaken(hook.Key, id, page.Number) ]
+        [ QuestStarted
+              { Id = id
+                Title = hook.Title
+                Goal = hook.Goal
+                Notes = []
+                Status = Active }
+          HookTaken(hook.Key, id, page.Number) ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =
@@ -197,7 +197,7 @@ module SideQuests =
               Wants = None
               Bound = Some(entity, page)
               Safe = false
-              MayJoin = false }
+              Hub = None }
 
         match hook.Holder with
         | ContactPerson id ->

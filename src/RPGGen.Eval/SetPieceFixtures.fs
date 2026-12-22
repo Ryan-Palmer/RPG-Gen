@@ -113,7 +113,7 @@ let private entry key kind name entity : CastEntry =
       Wants = None
       Bound = Some(entity, 0)
       Safe = false
-      MayJoin = false }
+      Hub = None }
 
 /// The events that bring the party of `world` to a set piece: its place joined to where they were, its guards there
 /// (calm), and an arc of one act whose only waiting beat is the set piece.

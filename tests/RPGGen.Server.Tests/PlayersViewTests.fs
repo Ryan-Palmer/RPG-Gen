@@ -90,7 +90,7 @@ let private arc: Arc =
             Wants = None
             Bound = None
             Safe = false
-            MayJoin = false } ]
+            Hub = None } ]
       Closed = None }
 
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
@@ -175,7 +175,31 @@ let private stored () =
 let tests =
     testList
         "players' view"
-        [ test "the story view's JSON holds nothing hidden and no seed" {
+        [ test "which questions a page asked, and how many ops were refused, are not the players' (#224)" {
+              let page =
+                  { List.last story.Pages with
+                      Timings = Map [ "resolve", 2.0; "companionasked", 1.0 ] }
+
+              let view =
+                  StoryView.ofStory
+                      { story with
+                          Pages =
+                              story.Pages
+                              @ [ { page with
+                                      Number = story.Pages.Length } ] }
+
+              for sent in
+                  [ RPGGen.Engine.Json.serialize view
+                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ] do
+                  Expect.isFalse (sent.Contains "companionasked") "no timing of a question"
+
+              Expect.equal
+                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2, None)))
+                  (Shared.Resolved("", "summary", 0, None))
+                  "no beat and no count"
+          }
+
+          test "the story view's JSON holds nothing hidden and no seed" {
               let view = StoryView.ofStory story
               Expect.equal (leaks (RPGGen.Engine.Json.serialize view)) [] "nothing hidden in the JSON"
               // The secrets did reach the world: the test would pass vacuously otherwise.
@@ -876,9 +900,11 @@ let tests =
                           )
 
                           Task.FromResult(
-                              Ok
-                                  { page with
-                                      Number = story.Pages.Length }
+                              Ok(
+                                  Shared.Written
+                                      { page with
+                                          Number = story.Pages.Length }
+                              )
                           )
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
                     Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)

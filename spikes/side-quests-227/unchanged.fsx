@@ -4,7 +4,9 @@
 // the plotter's lines. Then the whole plot step after the page (`PlotStep.plotStep`, so `ArcStep.before`, the side
 // questions, `Notebook.needs`, `Notebook.merge` and the revision too), with the page's own saved step taken off, against
 // a fake model: every prompt and question it is sent, in order, and what the step records. Twice: a model that says yes
-// to everything, and one whose yes or no depends on the question's words. Run it in a checkout of each build and compare the two outputs (no difference: unchanged).
+// to everything, and one whose yes or no depends on the question's words. A run or a story this build cannot read is
+// skipped, and its line says so (a story line that differs between two builds is then a difference too). The arc
+// writer's requests are compared without the words on hubs that slice 2 of #272 added to them. Run it in a checkout of each build and compare the two outputs (no difference: unchanged).
 //
 // Usage, after `dotnet build src/RPGGen.Eval`: dotnet fsi spikes/side-quests-227/unchanged.fsx <run folder>...
 #load "../refs.fsx"
@@ -31,6 +33,18 @@ let stories (run: string) =
     |> List.groupBy fst
     |> List.map (fun (key, pages) -> key, pages |> List.map snd)
 
+/// The arc writer never offers jobs here (`ArcWriter.Hooks`, #272, is left as the build makes it: none).
+let writer =
+    ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults)
+
+let withoutHubs (prompt: string) =
+    prompt
+        .Replace(
+            " Hub: Hub for a place where strangers come and go and could hear of paid work (a village, an inn, a market), else NotHub.",
+            ""
+        )
+        .Replace("Safety, Hub as before", "Safety as before")
+
 let hash (text: string) =
     System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes text)
 
@@ -46,7 +60,7 @@ let step (yes: string -> bool) (pages: Page list) =
 
     // The arc writer's own words are not needed: a failed call is recorded and the step goes on.
     let written (name: string) (prompt: string) =
-        sent.Enqueue $"{name}|{prompt}"
+        sent.Enqueue $"{name}|{withoutHubs prompt}"
         Task.FromResult(Error "no model")
 
     let scene: Plot.Scene =
@@ -84,12 +98,13 @@ let step (yes: string -> bool) (pages: Page list) =
                 Task.FromResult(Ok({ Scene = scene }: Plot.NextScene))
           Arc =
             Some
-                { Spine = fun prompt _ -> written "spine" prompt
-                  Detail = fun prompt _ -> written "detail" prompt
-                  Routes = fun _ _ prompt _ -> written "routes" prompt
-                  Revise = fun ids prompt _ -> written $"revise %A{ids}" prompt
-                  Odds = odds
-                  Noted = ignore }
+                { writer with
+                    Spine = fun prompt _ -> written "spine" prompt
+                    Detail = fun prompt _ -> written "detail" prompt
+                    Routes = fun _ _ prompt _ -> written "routes" prompt
+                    Revise = fun ids prompt _ -> written $"revise %A{ids}" prompt
+                    Odds = odds
+                    Noted = ignore }
           Looks = None }
 
     let before =
@@ -103,28 +118,39 @@ let step (yes: string -> bool) (pages: Page list) =
     let result = (PlotStep.plotStep plotter before CancellationToken.None).GetAwaiter().GetResult()
     sent.Count, String.concat "\n" sent + Json.serialize (result.Arc, result.Notebook, result.Problem)
 
+let lines (run: string) (key: string, story: Page list) =
+    [| for count in 1 .. story.Length do
+           let pages = List.truncate count story
+           let world = Evolve.ofPages pages
+
+           let read =
+               StoryArc.drift pages,
+               StoryArc.trigger pages,
+               StoryArc.comesHome pages |> Option.map _.Key,
+               Json.serialize (ArcStep.after pages world.Notebook),
+               Json.serialize (Notebook.advance pages Notebook.noAnswers),
+               NotebookPrompts.notebookNote world pages,
+               ArcPrompts.plotLines world pages
+
+           let calls, all = step (fun _ -> true) pages
+           let calls', mixed = step (fun asked -> (hash asked)[0] < 128uy) pages
+           let hex (text: string) = System.Convert.ToHexString(hash text)
+           let read = $"%A{read}"
+           $"{Path.GetFileName run} {key} p{count - 1} drift {StoryArc.drift pages} arc {world.Arc.IsSome} calls {calls} {calls'} {hex read} {hex all} {hex mixed}" |]
+
+let firstLine (error: exn) = error.Message.Split('\n') |> Array.head |> _.Trim()
+
 for run in fsi.CommandLineArgs |> Array.skip 1 do
-    let lines =
+    let name = Path.GetFileName run
+
+    try
         stories run
         |> List.toArray
         |> Array.Parallel.collect (fun (key, story) ->
-            [| for count in 1 .. story.Length do
-                   let pages = List.truncate count story
-                   let world = Evolve.ofPages pages
-
-                   let read =
-                       StoryArc.drift pages,
-                       StoryArc.trigger pages,
-                       StoryArc.comesHome pages |> Option.map _.Key,
-                       Json.serialize (ArcStep.after pages world.Notebook),
-                       Json.serialize (Notebook.advance pages Notebook.noAnswers),
-                       NotebookPrompts.notebookNote world pages,
-                       ArcPrompts.plotLines world pages
-
-                   let calls, all = step (fun _ -> true) pages
-                   let calls', mixed = step (fun asked -> (hash asked)[0] < 128uy) pages
-                   let hex (text: string) = System.Convert.ToHexString(hash text)
-                   let read = $"%A{read}"
-                   $"{Path.GetFileName run} {key} p{count - 1} drift {StoryArc.drift pages} arc {world.Arc.IsSome} calls {calls} {calls'} {hex read} {hex all} {hex mixed}" |])
-
-    lines |> Array.iter (printfn "%s")
+            try
+                lines run (key, story)
+            with error ->
+                [| $"SKIPPED {name} {key}: {firstLine error}" |])
+        |> Array.iter (printfn "%s")
+    with error ->
+        printfn "SKIPPED %s: %s" name (firstLine error)

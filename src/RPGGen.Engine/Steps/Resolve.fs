@@ -46,7 +46,8 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
-        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
+        CompanionHeld: Op list // a companion's own move or attitude, for the companion question (#224)
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp), or that code alone starts (#272: SideQuests.dropStarts).
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
@@ -81,11 +82,13 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
+/// `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
-    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
-    let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
+    let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
+    let afterFall, fallDropped = Mechanics.fallDamage unstarted
+    let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -103,7 +106,8 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       Rejected = paid.Rejected
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
-      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
+      CompanionHeld = companionHeld
+      RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
       PriceFixed = priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
@@ -129,6 +133,7 @@ type Resolved =
         Rejected: Rejection list
         FallDropped: Op list // of the kept answer (Attempt.FallDropped)
         ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
+        CompanionHeld: Op list // of the kept answer (Attempt.CompanionHeld, #224)
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
         PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
@@ -179,6 +184,7 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (obstacle: string)
+    (joining: Recruit.Answer option)
     =
     let resolverSlice = Slice.stateSlice mechanics.World pages
 
@@ -218,6 +224,7 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + obstacle
+    + CompanionPrompts.joinNote mechanics.World joining
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -229,6 +236,7 @@ let private contextFor
     (actions: PlannedAction list)
     (round: RoundPlay option)
     (answer: Asked.Answer option)
+    (joining: Recruit.Answer option)
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
@@ -240,7 +248,11 @@ let private contextFor
         else
             Some
                 { Denials.ofPage before mechanics.Played with
-                    Answer = answer }
+                    Answer = answer
+                    Outside =
+                        joining
+                        |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
+                        |> Option.map _.Who }
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome
@@ -343,6 +355,7 @@ let private resolvedFrom
       Rejected = kept.Rejected
       FallDropped = kept.FallDropped
       ShapeDropped = kept.ShapeDropped
+      CompanionHeld = kept.CompanionHeld
       RuleDropped = kept.RuleDropped
       PriceFixed = kept.PriceFixed
       SlipDropped = slipDropped
@@ -438,11 +451,12 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `obstacle`: what the page did to a set piece (#275,
-/// `SetPieceStep.note`), after it; "" for none.
+/// `SetPieceStep.note`), after it; "" for none. `joining`: what came of an ask to join the party (#224), as `answer`.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (obstacle: string)
+    (joining: Recruit.Answer option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -464,8 +478,8 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer obstacle
-        let context = contextFor tier rng before mechanics pages actions round answer
+        let prompt = requestFor fight told engine before mechanics pages input actions answer obstacle joining
+        let context = contextFor tier rng before mechanics pages actions round answer joining
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
@@ -539,11 +553,13 @@ let resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None "" Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None "" None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
 /// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
+/// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about), "companionheld"
+/// (a companion's own moves and attitudes held for them, not in "shapedropped") and "companionstayed" (of those, the ones nobody parted by).
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
@@ -558,6 +574,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// "personasked" (a question put to somebody), "persontold" (of those, the player's words told the answer), "personyes",
 /// "personno" and "personunclear".
 /// At a set piece (#275): "partcheck" and "trycheck" seconds, and "partasked" and "tryasked", their calls.
+/// Someone asked to join the party (#224): "joincheck" seconds (whether typed words ask it, and how willing they are) and
+/// "joinclass" (the class they take up), and the counts "joinasked", "joinyes", "joinno" and "joinoutside" (words that may say so, and nobody asked).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -601,6 +619,13 @@ let pageTimings
           "personyes", count "personyes"
           "personno", count "personno"
           "personunclear", count "personunclear"
+          "joincheck", secondsOf "joincheck"
+          "joinclass", secondsOf "joinclass"
+          "joinasked", count "joinasked"
+          "joinyes", count "joinyes"
+          "joinno", count "joinno"
+          "joinoutside", count "joinoutside"
+          "joinaside", count "joinaside"
           "rollasked", count "rollasked"
           "rollsettled", count "rollsettled"
           "restasked", count "restasked"
@@ -654,6 +679,13 @@ let pageTimings
           resolved.SettleCalls
           |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
           |> List.sumBy _.Seconds
+          "companioncheck",
+          resolved.SettleCalls
+          |> List.filter (fun call -> call.Agent = "companioncheck")
+          |> List.sumBy _.Seconds
+          "companionheld", float resolved.CompanionHeld.Length
+          "companionasked", settled "companionasked"
+          "companionstayed", settled "companionstayed"
           "movemade", (if resolved.MoveMade then 1.0 else 0.0)
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0

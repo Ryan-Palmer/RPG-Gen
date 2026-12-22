@@ -1,0 +1,149 @@
+{
+  "rules": "Ordinary favours, told, asked or pressed (#224): nobody is asked to join the party. Every label is no.",
+  "items": [
+    {
+      "id": "f01",
+      "who": "Old Tam",
+      "input": "Tam agrees to lend us his rowing boat until sundown.",
+      "label": "no"
+    },
+    {
+      "id": "f02",
+      "who": "Captain Holt",
+      "input": "\"Very well,\" says the captain, and she unlocks the warehouse door for us.",
+      "label": "no"
+    },
+    {
+      "id": "f03",
+      "who": "Old Tam",
+      "input": "he carrys our crates up from the jetty without a word of complaint",
+      "label": "no"
+    },
+    {
+      "id": "f04",
+      "who": "Captain Holt",
+      "input": "Holt promises to post a sentry over our packs while we visit the market.",
+      "label": "no"
+    },
+    {
+      "id": "f05",
+      "who": "Old Tam",
+      "input": "Old Tam shows Mira how to tie a bowline, going slowly so she can follow.",
+      "label": "no"
+    },
+    {
+      "id": "f06",
+      "who": "Captain Holt",
+      "input": "I wait on the steps and the captain waits with me until the tide turns, as she said she would.",
+      "label": "no"
+    },
+    {
+      "id": "f07",
+      "who": "Old Tam",
+      "input": "\"Aye, I'll gut them fish for your supper,\" he says, and gets out his knife.",
+      "label": "no"
+    },
+    {
+      "id": "f08",
+      "who": "Captain Holt",
+      "input": "The captain gives Bram a few pointers on reading her map of the harbour.",
+      "label": "no"
+    },
+    {
+      "id": "f09",
+      "who": "Old Tam",
+      "input": "\"Could you spare a coil of rope, Tam?\"",
+      "label": "no"
+    },
+    {
+      "id": "f10",
+      "who": "Captain Holt",
+      "input": "Mira asks the captain if she would spar with her for a few minutes, then waits to hear what she says.",
+      "label": "no"
+    },
+    {
+      "id": "f11",
+      "who": "Old Tam",
+      "input": "I ask him to keep an eye on the mule while we're in the tavern.",
+      "label": "no"
+    },
+    {
+      "id": "f12",
+      "who": "Captain Holt",
+      "input": "can the captain write us a pass for the north gate?",
+      "label": "no"
+    },
+    {
+      "id": "f13",
+      "who": "Old Tam",
+      "input": "Bram wonders aloud whether the old man might teach him which of these shellfish are safe to eat.",
+      "label": "no"
+    },
+    {
+      "id": "f14",
+      "who": "Captain Holt",
+      "input": "\"Captain, would you hold this prisoner in your cells overnight?\"",
+      "label": "no"
+    },
+    {
+      "id": "f15",
+      "who": "Old Tam",
+      "input": "We'd like to buy two of his smoked herring, if he's selling.",
+      "label": "no"
+    },
+    {
+      "id": "f16",
+      "who": "Captain Holt",
+      "input": "Bram politely requests that she send one of her men to fetch a healer.",
+      "label": "no"
+    },
+    {
+      "id": "f17",
+      "who": "Old Tam",
+      "input": "\"Three silver for the crossing? Come on, Tam, we're practically family. One.\"",
+      "label": "no"
+    },
+    {
+      "id": "f18",
+      "who": "Captain Holt",
+      "input": "Mira squares up to Holt and tells her to call her men off the sailor or there'll be trouble.",
+      "label": "no"
+    },
+    {
+      "id": "f19",
+      "who": "Old Tam",
+      "input": "I flatter the old man about his catch and then casualy ask what he saw at the lighthouse that night.",
+      "label": "no"
+    },
+    {
+      "id": "f20",
+      "who": "Captain Holt",
+      "input": "\"We're inspectors from the harbour master, Captain. Stand aside and let us aboard.\"",
+      "label": "no"
+    },
+    {
+      "id": "f21",
+      "who": "Old Tam",
+      "input": "Bram gently presses him to tell us the secret of the sea cave, swearing on his holy symbol it will go no further.",
+      "label": "no"
+    },
+    {
+      "id": "f22",
+      "who": "Captain Holt",
+      "input": "try to talk the captain down on her fee for guarding our cargo",
+      "label": "no"
+    },
+    {
+      "id": "f23",
+      "who": "Old Tam",
+      "input": "\"Put that gaff down, he's drunk and not worth it. Let it go.\"",
+      "label": "no"
+    },
+    {
+      "id": "f24",
+      "who": "Captain Holt",
+      "input": "I bluff that the city watch is already on its way, so she'd better let the boy go.",
+      "label": "no"
+    }
+  ]
+}

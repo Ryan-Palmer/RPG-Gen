@@ -121,7 +121,8 @@ let private arcOf (world: World) (situation: Situation) : Event list =
                   Kind = needed.Kind
                   Role = needed.Role
                   Wants = ""
-                  Safety = ArcDraft.Dangerous })
+                  Safety = ArcDraft.Dangerous
+                  Hub = ArcDraft.NotHub })
           Opening =
             { Situation = situation.``Story so far``
               Present = [] }
@@ -172,7 +173,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
 
     [ ArcDrafted arc; ActDetailed(1, detailed, []) ]
 
-/// The events of the situation's page 0: the place (judged safe), its people, the party at the set's level, the main
+/// The events of the situation's page 0: the place (judged safe and a hub), its people, the party at the set's level, the main
 /// story, and the shapes the story has used.
 let opening (situation: Situation) : Event list =
     let setup =
@@ -218,7 +219,7 @@ let opening (situation: Situation) : Event list =
     setup
     @ made
     @ levelled
-    @ [ PlaceJudged(world.PartyLocation, true) ]
+    @ [ PlaceJudged(world.PartyLocation, true); HubJudged(world.PartyLocation, true) ]
     @ arcOf (Evolve.fold world levelled) situation
 
 /// The set's own job as a hook at its holder.
@@ -238,7 +239,8 @@ let hook (world: World) (situation: Situation) : Hook =
             { Hooks =
                 [ { Title = situation.Job.Title
                     Goal = situation.Job.Goal
-                    Holder = holder } ] }
+                    Holder = holder
+                    Pay = Fair } ] }
     with
     | [ hook ] -> hook
     | hooks -> failwithf "%s: %A" situation.Key hooks

@@ -662,7 +662,7 @@ let private place key name bound : CastEntry =
       Wants = None
       Bound = bound
       Safe = false
-      MayJoin = false }
+      Hub = None }
 
 let private cast =
     [ place "k1" "Cliff Foot" (Some(Location(LocationId "cliff-foot"), 0))

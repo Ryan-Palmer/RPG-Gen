@@ -29,7 +29,9 @@ let empty: World =
       Dcs = []
       Arc = None
       Judged = Map.empty
+      Hubs = Map.empty
       Promises = []
+      Refusals = Map.empty
       Brief = None
       Scale = None
       Hooks = []
@@ -198,6 +200,29 @@ let evolve (world: World) (event: Event) : World =
                 Exits = location.Exits @ [ exit ] })
     | CharacterMoved(who, toward) ->
         world |> updateCharacter who (fun character -> { character with Location = toward })
+    | CompanionJoined character ->
+        { world with
+            Characters = world.Characters.Add(character.Id, character)
+            Party = world.Party @ [ character.Id ] }
+    | CompanionLeft(who, attitude, attacks) ->
+        { world with
+            Party = world.Party |> List.filter ((<>) who)
+            Refusals =
+                world.Refusals.Add(
+                    who,
+                    { Attitude = attitude
+                      ActsEnded = World.turnsOfStory world }
+                ) }
+        |> updateCharacter who (fun character ->
+            { character with
+                Kind = NonPlayer
+                Joined = None
+                Brought = None
+                Attitude = attitude
+                Attacks = attacks })
+    | JoinRefused(who, refusal) ->
+        { world with
+            Refusals = world.Refusals.Add(who, refusal) }
     | PartyMoved(toward, members) ->
         let moved =
             members
@@ -476,6 +501,9 @@ let evolve (world: World) (event: Event) : World =
     | PlaceJudged(place, safe) ->
         { world with
             Judged = world.Judged.Add(place, safe) }
+    | HubJudged(place, hub) ->
+        { world with
+            Hubs = world.Hubs.Add(place, hub) }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
@@ -500,7 +528,8 @@ let evolve (world: World) (event: Event) : World =
     | ScaleKept scale -> { world with Scale = Some scale }
     | ShapesCarried shapes -> { world with Shapes = shapes }
     | ArcRevised _
-    | SecretsCarried _ -> world
+    | SecretsCarried _
+    | SequelBegan _ -> world
     | PartMet(key, part, by, page) ->
         world
         |> updateSetPiece key (fun piece ->

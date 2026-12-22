@@ -62,6 +62,9 @@ let substantive (event: Event) =
     | LocationCreated _
     | ExitAdded _
     | CharacterMoved _
+    | CompanionJoined _
+    | CompanionLeft _
+    | JoinRefused _
     | PartyMoved _
     | ItemTransferred _
     | ItemDestroyed _
@@ -123,6 +126,7 @@ let substantive (event: Event) =
     | ActBegan _
     | ActEnded _
     | PlaceJudged _
+    | HubJudged _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
@@ -138,6 +142,7 @@ let substantive (event: Event) =
     | PartMet _
     | AlarmRaised _
     | SetPieceWon _
+    | SequelBegan _
     | HooksSeeded _
     | HookTaken _
     | SideQuestDrafted _

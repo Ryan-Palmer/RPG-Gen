@@ -70,6 +70,18 @@ type View =
         Latest: string option
     }
 
+/// The view in words, as the person is told it.
+type Known =
+    { Name: string
+      Concept: string
+      Description: string
+      Attitude: string
+      Holds: string list
+      Wants: string list
+      Owes: string list
+      Seen: string list
+      Latest: string option }
+
 let private wanted (world: World) (favour: Asked.Favour) =
     match favour with
     | Asked.Favour.Thing item ->
@@ -86,42 +98,51 @@ let private promised (world: World) (promise: Promise) =
 
     $"""You promised the party {String.Join(" and ", coin @ item)} for {promise.For}, and have not paid it yet."""
 
-let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Favour) (order: string list) =
-    let person = view.Person
+let known (world: World) (view: View) : Known =
+    { Name = view.Person.Name
+      Concept = view.Person.Concept
+      Description = view.Person.Description
+      Attitude = string view.Person.Attitude
+      Holds = view.Holds |> List.map _.Name
+      Wants = view.Wants
+      Owes = view.Owes |> List.map (promised world)
+      Seen = view.Seen
+      Latest = view.Latest }
 
+/// Who they are and what they know: the start of every question put to a person.
+let knownLines (known: Known) =
     let about =
-        [ person.Concept; person.Description ]
+        [ known.Concept; known.Description ]
         |> List.map _.Trim().TrimEnd('.')
-        |> List.filter (fun text -> text <> "" && text <> person.Name)
+        |> List.filter (fun text -> text <> "" && text <> known.Name)
         |> List.map (fun text -> text + ".")
 
-    let holds =
-        if view.Holds.IsEmpty then
-            "nothing of note"
-        else
-            view.Holds |> List.map _.Name |> String.concat ", "
+    let holds = if known.Holds.IsEmpty then "nothing of note" else String.Join(", ", known.Holds)
 
+    [ yield $"""You are {String.Join(" ", (known.Name + ".") :: about)}"""
+      yield $"Your attitude toward the party: {known.Attitude}."
+      yield $"You have with you: {holds}."
+      if not known.Wants.IsEmpty then
+          yield $"""What you want: {String.Join("; ", known.Wants)}"""
+      yield! known.Owes
+      if not known.Seen.IsEmpty then
+          yield ""
+          yield "What you saw before:"
+          yield! known.Seen |> List.map (fun line -> "- " + line)
+      match known.Latest with
+      | Some narration ->
+          yield ""
+          yield "What you saw last:"
+          yield narration
+      | None -> ()
+      yield "" ]
+
+let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Favour) (order: string list) =
     let options = Map [ "YES", "you agree, for a fair price if you want one"; "NO", "you refuse" ]
 
     String.Join(
         "\n",
-        [ yield $"""You are {String.Join(" ", (person.Name + ".") :: about)}"""
-          yield $"Your attitude toward the party: {person.Attitude}."
-          yield $"You have with you: {holds}."
-          if not view.Wants.IsEmpty then
-              yield $"""What you want: {String.Join("; ", view.Wants)}"""
-          yield! view.Owes |> List.map (promised world)
-          if not view.Seen.IsEmpty then
-              yield ""
-              yield "What you saw before:"
-              yield! view.Seen |> List.map (fun line -> "- " + line)
-          match view.Latest with
-          | Some narration ->
-              yield ""
-              yield "What you saw last:"
-              yield narration
-          | None -> ()
-          yield ""
+        [ yield! knownLines (known world view)
           yield $"The players now write (their side only): {input}"
           yield wanted world favour
           yield "Do you agree?"

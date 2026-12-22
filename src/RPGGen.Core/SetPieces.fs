@@ -520,7 +520,8 @@ let ofDraft
                         Kind = ArcDraft.Person
                         Role = look
                         Wants = ""
-                        Safety = ArcDraft.Dangerous } ]
+                        Safety = ArcDraft.Dangerous
+                        Hub = ArcDraft.NotHub } ]
 
             do! problems |> Result.requireEmpty (String.concat "; " problems)
 

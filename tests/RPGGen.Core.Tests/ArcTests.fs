@@ -46,7 +46,8 @@ let private cast name kind role : ArcDraft.Cast =
       Kind = kind
       Role = role
       Wants = ""
-      Safety = ArcDraft.Dangerous }
+      Safety = ArcDraft.Dangerous
+      Hub = ArcDraft.NotHub }
 
 let private act question front owner what needs : ArcDraft.Act =
     { Question = question
@@ -69,7 +70,8 @@ let private spine: ArcDraft.Spine =
               Wants = "to sell the bell" }
           cast "Tallow Foundry" ArcDraft.Place "where the bell is broken up"
           { cast "The Gull Inn" ArcDraft.Place "a quiet inn on the quay" with
-              Safety = ArcDraft.Safe }
+              Safety = ArcDraft.Safe
+              Hub = ArcDraft.NotHub }
           cast "Old Tam" ArcDraft.Person "the ferryman who saw the bell go" ]
       Opening =
         { Situation = "The bell is gone from the cliff shrine at dawn."
@@ -307,6 +309,19 @@ let private spineTests =
               Expect.equal (added |> List.map _.Name) [ "Customs Ledger" ] "new cast"
               Expect.equal added.Head.Key (CastKey $"k{arc.Cast.Length + 1}") "next key"
               Expect.isFalse (beats |> List.exists _.Turn) "nodes"
+          }
+
+          test "an act that names a companion again keeps the entry they have (#224)" {
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
+
+              let joined, _ = apply { world with Arc = Some arc } [ JoinParty(tam, "ranger") ]
+
+              let again =
+                  { detail with
+                      Cast = detail.Cast @ [ cast "Old Tam" ArcDraft.Person "the ferryman" ] }
+
+              let _, added = Expect.wantOk (StoryArc.ofDetail joined 3 1 arc again) "passes"
+              Expect.equal (added |> List.map _.Name) [ "Customs Ledger" ] "he is cast already"
           }
 
           test "the detail fails with two beats or an unknown need" {
@@ -636,6 +651,16 @@ let private editTests =
               Expect.isTrue (refused (AddBeat(beat "a3" bound)) (Drift 8)) "AddBeat mid-act"
               Expect.isFalse (refused (RewordBeat(BeatKey "a3", "The ledger burns.")) (Drift 8)) "a waiting beat"
               Expect.isFalse (refused (MoveBeat(BeatKey "a3", 2)) (Drift 8)) "to a later act"
+              Expect.isFalse (refused (NewFrontOwner(1, Some oriel)) (Drift 8)) "a person may take a front on"
+
+              let joined =
+                  { bound with
+                      Party = bound.Party @ [ tam ] }
+
+              Expect.isTrue
+                  (StoryArc.refusal joined (Drift 8) (NewFrontOwner(1, Some oriel)) |> Option.isSome)
+                  "but not a companion, whatever the arc calls them (#224)"
+
               let ended = Evolve.fold bound [ ActEnded(1, 9); ActBegan(2, 9) ]
 
               Expect.isTrue

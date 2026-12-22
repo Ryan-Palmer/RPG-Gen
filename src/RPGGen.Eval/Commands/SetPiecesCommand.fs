@@ -268,7 +268,7 @@ let fit (runs: string) (take: int) (label: string) =
                                 | Ok _ -> []
                                 | Error problems -> problems
 
-                        let! drafted, _ = ArcStep.withObstacle writer world [] 0 arc beats CancellationToken.None
+                        let! drafted, _ = ArcStep.withObstacle None writer world [] 0 arc beats CancellationToken.None
                         let seconds = clock.Elapsed.TotalSeconds
                         let shape = drafted |> List.tryPick (_.SetPiece >> Option.bind _.Shape)
 

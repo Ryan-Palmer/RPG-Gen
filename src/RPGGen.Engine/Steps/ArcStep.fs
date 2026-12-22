@@ -6,6 +6,7 @@ module RPGGen.Engine.ArcStep
 open System
 open System.Threading
 open System.Threading.Tasks
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
@@ -13,6 +14,8 @@ open RPGGen.Engine.Shared
 /// request text.
 type ArcWriter =
     {
+        /// Where a sequel may start (#223).
+        Places: string -> CancellationToken -> Task<Result<ArcDraft.NewPlaces, string>>
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
         /// The act's node beats (StoryArc.nodesOf).
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
@@ -27,6 +30,9 @@ type ArcWriter =
                 -> CancellationToken
                 -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+        /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
+        /// no job is written (#272: play has none until slice 4, when this is no longer an option).
+        Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -58,9 +64,10 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
         return result |> Result.mapError firstLine
     }
 
-/// The arc writer's calls against the model.
+/// The arc writer's calls against the model, without the jobs' (`hookWriter`).
 let writer (engine: Engine) : ArcWriter =
-    { Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
+    { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
+      Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
@@ -68,6 +75,7 @@ let writer (engine: Engine) : ArcWriter =
         fun beats shapes blocks prompt ct ->
             run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle beats shapes blocks) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
+      Hooks = None
       Odds =
         fun agent rule question ct ->
             task {
@@ -82,6 +90,10 @@ let writer (engine: Engine) : ArcWriter =
             // A point span: ended at once, so later spans do not nest under it.
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
+
+/// `ArcWriter.Hooks` against the model.
+let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
+    run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twice
@@ -238,7 +250,9 @@ let private checkedDraft
 /// The story's one set piece (#275), at one of these beats: the beats with it, and the cast with its guard. The beats and
 /// cast as they were when the story has one already, no beat has room for one, no shape or guard fits the party, or the
 /// choice is that none fits, or fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
+/// `about` as for `detailWith`.
 let withObstacle
+    (about: string option)
     (calls: ArcWriter)
     (world: World)
     (pages: Page list)
@@ -259,7 +273,7 @@ let withObstacle
                 twice
                     (calls.Obstacle (sites |> List.map (_.Key >> StoryArc.beatKey)) (shapes |> List.map _.Key) blocks)
                     (SetPieces.ofDraft world page arc.Cast beats)
-                    (ArcPrompts.obstacleUser world pages arc sites shapes)
+                    (ArcPrompts.obstacleUser about world pages arc sites shapes)
                     ct
 
             match chosen with
@@ -271,13 +285,22 @@ let withObstacle
                 return beats, []
     }
 
-/// An act's node beats and routes (calls 2 and 3) and the story's set piece, as one `ActDetailed`.
-let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int) (page: int) (ct: CancellationToken) =
+/// An act's node beats and routes (calls 2 and 3) and the story's set piece, as one `ActDetailed`. `about`: what a sequel's opening tells the
+/// writer in place of the world's state (ArcPrompts.sequelAbout).
+let private detailWith
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (number: int)
+    (page: int)
+    (ct: CancellationToken)
+    =
     task {
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            let detailPrompt = ArcPrompts.detailUser world pages arc act
+            let detailPrompt = ArcPrompts.detailUser about world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
             let write = calls.Detail(StoryArc.nodesOf world)
             let! first = twice write detailCheck detailPrompt ct
@@ -315,20 +338,31 @@ let detailAct (calls: ArcWriter) (world: World) (pages: Page list) (number: int)
                     twice
                         (calls.Routes keys sites)
                         (StoryArc.withRoutes cast beats)
-                        (ArcPrompts.routesUser world pages shown beats)
+                        (ArcPrompts.routesUser about world pages shown beats)
                         ct
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
                 | Ok beats ->
-                    let! beats, guards = withObstacle calls world pages page shown beats ct
+                    let! beats, guards = withObstacle about calls world pages page shown beats ct
                     return Ok(ActDetailed(number, beats, added @ guards))
     }
+
+let detailAct (calls: ArcWriter) = detailWith None calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail. A failed spine is an error (the story goes on without an arc, and it is asked
 /// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
-let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationId) (page: int) (ct: CancellationToken) =
+/// `about` as for `detailWith`.
+let draftWith
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (start: LocationId)
+    (page: int)
+    (ct: CancellationToken)
+    =
     task {
         // The opening's arc is written outside the plot step: its calls are the DM's too (#238).
         use _draft = Telemetry.spoilerSpan "arcdraft"
@@ -336,7 +370,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
-            let spinePrompt = ArcPrompts.spineUser world pages place
+            let spinePrompt = ArcPrompts.spineUser about world pages place
             let spineCheck = StoryArc.ofSpine world start page
             let! first = twice calls.Spine spineCheck spinePrompt ct
 
@@ -360,7 +394,7 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
-                let! detail = detailAct calls drafted pages 1 page ct
+                let! detail = detailWith about calls drafted pages 1 page ct
 
                 match detail with
                 | Ok(ActDetailed(number, beats, added)) ->
@@ -379,6 +413,61 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
                 | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
                 | Error error -> return Ok([ ArcDrafted arc ], Some error)
     }
+
+let draft (calls: ArcWriter) = draftWith None calls
+
+/// The finished book's kinds of threat (#223): each that gets a YES in either order, since a kind too many costs nothing.
+/// A question with no answer is a NO.
+let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken) =
+    task {
+        let! asked =
+            Sequel.threats
+            |> inOrder (fun threat ->
+                task {
+                    let! odds =
+                        calls.Odds "threatcheck" ArcPrompts.threatRule (ArcPrompts.threatQuestion finished threat) ct
+
+                    let yes (order: Map<string, float> option) = Odds.allAtLeast 0.5 [ "YES"; "NO" ] "YES" [ order ]
+
+                    return if List.exists yes odds then Some threat else None
+                })
+
+        return List.choose id asked
+    }
+
+/// A sequel ready for its opening (#223, docs/design/sequel-books.md §9): what code picks for the story by `seed`, and the
+/// party at the new place it starts at (Sequel.wayside when no place offered would do).
+let beginSequel (calls: ArcWriter) (seed: uint64) (sequel: Sequel.Sequel) (ct: CancellationToken) =
+    task {
+        // The questions hold the finished arc and the picks are the DM's: a spoiler on the DM screen (#238).
+        use span = Telemetry.spoilerSpan "sequelpicks"
+        let! old = oldThreats calls sequel.Finished ct
+        let picks = Sequel.pick seed old sequel
+
+        let! place =
+            twice
+                calls.Places
+                (fun offered -> Sequel.choosePlace seed sequel offered.Places)
+                (ArcPrompts.newPlacesUser sequel.World)
+                ct
+
+        span.Tag("rpggen.old_threats", String.concat "; " picks.Earlier)
+        span.Tag("rpggen.picks", $"{picks.Threat}; {picks.Stake}")
+        place |> Result.mapError (fun problem -> span.Tag("rpggen.place_problem", problem)) |> ignore
+        return picks, Sequel.startingAt (place |> Result.defaultWith (fun _ -> Sequel.wayside sequel)) sequel
+    }
+
+/// `calls` with every draft held to a sequel's picks (Sequel.heldSpine, heldDetail).
+let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : ArcWriter =
+    let held hold (drafted: Task<Result<'draft, string>>) =
+        task {
+            let! draft = drafted
+            return Result.map hold draft
+        }
+
+    { calls with
+        Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+        Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
@@ -500,7 +589,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         |> List.collect (fun (entry, entity) ->
             CastBound(entry.Key, entity, page)
             :: (match entity with
-                | Location place when not (world.Judged.ContainsKey place) -> [ PlaceJudged(place, entry.Safe) ]
+                | Location place -> StoryArc.choices world entry place
                 | _ -> []))
 
     let afterMade = Evolve.fold world created
@@ -547,6 +636,41 @@ type Calls =
     { Ask: string -> string -> (string list -> string) -> Task<bool>
       Writer: ArcWriter }
 
+/// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
+let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
+    let holders =
+        SideQuests.holders world
+        |> List.map (fun holder ->
+            match holder with
+            | ContactPlace id -> Id.location id
+            | ContactPerson id -> Id.character id)
+
+    let check draft =
+        match SideQuests.ofHooks world draft with
+        | [] -> Error [ "no job has a title, a goal and a holder" ]
+        | made -> Ok made
+
+    twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
+
+/// The job the party took on `page`, asked of each that was in its note (`shown`: the world before the page), in order:
+/// the first YES takes it. `world`: after the page.
+let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (world: World) (page: Page) =
+    task {
+        let! agreed =
+            SideQuests.offered shown page.Number
+            |> TaskSeq.ofList
+            |> TaskSeq.tryFindAsync (fun hook ->
+                let holder =
+                    match hook.Holder with
+                    | ContactPerson id -> shown.Characters[id].Name
+                    | ContactPlace id -> shown.Locations[id].Name
+
+                let question = ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
+                ask "takencheck" ArcPrompts.takenRule question)
+
+        return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
+    }
+
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
@@ -578,7 +702,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world bound
 
             let! judged =
-                StoryArc.unjudged world last.Events
+                StoryArc.unjudged world.Judged world last.Events
                 |> inOrder (fun place ->
                     task {
                         let location = world.Locations[place]
@@ -586,6 +710,20 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                         return PlaceJudged(place, safe)
                     })
 
+            let! hubs =
+                match calls.Writer.Hooks with
+                | None -> Task.FromResult []
+                | Some _ ->
+                    StoryArc.unjudged world.Hubs world last.Events
+                    |> inOrder (fun place ->
+                        task {
+                            let location = world.Locations[place]
+                            let question = ArcPrompts.hubQuestion location.Name location.Description
+                            let! hub = calls.Ask "hubcheck" ArcPrompts.hubRule question
+                            return HubJudged(place, hub)
+                        })
+
+            let judged = judged @ hubs
             let world = Evolve.fold world judged
 
             // A set piece solved on this page: the Resolver was given its beat as a fact, so nothing is asked (#275).
@@ -640,7 +778,22 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
-            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled
+            let world = Evolve.fold world settled
+            let! taken = if turnPage last then taking calls.Ask shown world last else Task.FromResult []
+            let world = Evolve.fold world taken
+
+            let! seeded, seedProblems =
+                match calls.Writer.Hooks with
+                | Some hooks when SideQuests.toSeed world last.Number ->
+                    task {
+                        // A failed call leaves the hub unseeded: it is asked for again after the next page.
+                        match! seed hooks world pages ct with
+                        | Ok made -> return [ HooksSeeded(world.PartyLocation, last.Number, made) ], []
+                        | Error error -> return [], [ $"the jobs: {error}" ]
+                    }
+                | _ -> Task.FromResult([], [])
+
+            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 
             let served =
                 if turnPage last && not world.Sides.IsEmpty then
@@ -663,7 +816,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 else
                     []
 
-            return events @ served, draftProblems @ detailProblems
+            return events @ served, draftProblems @ detailProblems @ seedProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push

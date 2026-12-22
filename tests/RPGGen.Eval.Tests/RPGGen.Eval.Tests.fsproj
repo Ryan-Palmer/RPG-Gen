@@ -40,6 +40,9 @@
     <Compile Include="FeatureScoreTests.fs" />
     <Compile Include="LatencyTests.fs" />
     <Compile Include="MoveSetTests.fs" />
+    <Compile Include="CompanionSetTests.fs" />
+    <Compile Include="RecruitSetTests.fs" />
+    <Compile Include="InviteSetTests.fs" />
     <Compile Include="PictureCastTests.fs" />
     <Compile Include="SpeakerSetTests.fs" />
     <Compile Include="RulingsSetTests.fs" />
@@ -76,6 +79,7 @@
     <Compile Include="MusicCommandTests.fs" />
     <Compile Include="HarvestTests.fs" />
     <Compile Include="SideQuestPlayTests.fs" />
+    <Compile Include="JobSetsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

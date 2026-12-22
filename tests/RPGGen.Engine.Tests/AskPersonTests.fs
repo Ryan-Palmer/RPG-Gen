@@ -24,7 +24,7 @@ let private context: Decide.Context =
       Budget = Decide.Budget.Unchecked }
 
 /// The compass opening's first page, with Old Tam on the beach holding a fishing knife, who owes the party 20 gp.
-let private page0 =
+let page0 =
     let setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
 
     let _, events, rejected =
@@ -49,7 +49,7 @@ let private page0 =
         Summary = "They met Old Tam."
         Narration = "Old Tam sells a knife for two silver." }
 
-let private pages =
+let pages =
     [ page0
       { page0 with
           Number = 1
@@ -205,7 +205,7 @@ let tests =
 // ---------- Whole turns, with every model call a stand-in ----------
 
 /// A chat client that answers from `replies` in order (the last one again after that) and keeps each request's text.
-type private Scripted(replies: (unit -> string) list) =
+type Scripted(replies: (unit -> string) list) =
     let requests = ConcurrentQueue<string>()
     member _.Requests = List.ofSeq requests
 

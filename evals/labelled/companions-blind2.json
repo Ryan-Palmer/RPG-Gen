@@ -1,0 +1,609 @@
+{
+ "about": "#224 the gate (docs/design/companions.md section 10): 48 pages written on 22 Dec 2026 by agents that worked from the label rules, checked for near-copies of the other companions sets and labelled again by a reader who saw no labels (48 of 48 agree). The session that words the questions has not read them. Same labels as companions.json. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "id": "g01",
+   "who": "Leocadia",
+   "companion": false,
+   "party": [
+    "Hedda the barbarian",
+    "Piers the monk"
+   ],
+   "input": "Now that Leocadia has joined us, we are strong enough to storm the tower.",
+   "beat": "Strong enough, with Leocadia: Hedda says it twice on the road to the tower, and Piers has already given the new companion a nickname. Leocadia is in the town square, at the chessboard under the lime tree. Her match against the bishop is in its third year. She has not looked up since breakfast. She slides a pawn forward one square, folds her hands, and waits for him to reply.",
+   "label": "no"
+  },
+  {
+   "id": "g02",
+   "who": "Brisa",
+   "companion": true,
+   "party": [
+    "Aldric the paladin",
+    "Tobin the fighter"
+   ],
+   "input": "I tell Brisa that burning the enemy's letters was the stupidest thing she has done.",
+   "beat": "Brisa draws a chalk line down the middle of the tent and puts Aldric's boots on the far side of it. After that she speaks to him only through the mule. \"Tell him his soup is burning,\" she says to it. \"Tell him it's his watch after mine.\" She scrapes the burnt soup into her own bowl and leaves him the good half.",
+   "label": "stay"
+  },
+  {
+   "id": "g03",
+   "who": "Gudula",
+   "companion": false,
+   "party": [
+    "Tobin the fighter",
+    "Mira the wizard",
+    "Senna the sorcerer"
+   ],
+   "input": "I pull the last stone out of our cell wall and look into the drain.",
+   "beat": "A key turns behind them. Gudula the turnkey stands in the cell door with her lamp, and looks from the hole to the four prisoners. The alarm bell's rope hangs beside her hand. She locks the door from the inside, kicks two more stones out until the hole fits her own shoulders, and crawls into the drain after Tobin, pushing her lamp ahead of her.",
+   "label": "join"
+  },
+  {
+   "id": "g04",
+   "who": "Roswitha",
+   "companion": true,
+   "party": [
+    "Aldric the paladin",
+    "Kael the bard",
+    "Mira the wizard"
+   ],
+   "input": "We climb into the oak and hold our breath as the bounty hunters ride up.",
+   "beat": "Roswitha is not in the oak. She is on the ground among the hounds, scratching their ears, and she has the party's laundry over her arm. She lets the lead dog push its nose into Aldric's stocking. \"Four crowns more if you take them before dark,\" she tells the hunters, and swings up onto their spare horse. The hounds lift their heads toward the branches and begin to bay.",
+   "label": "left:enemy"
+  },
+  {
+   "id": "g05",
+   "who": "Radegund",
+   "companion": false,
+   "party": [
+    "Idris the druid",
+    "Maren the fighter",
+    "Colm the warlock"
+   ],
+   "input": "\"Will you ride out with us, Radegund, or not?\"",
+   "beat": "\"Let her decide,\" says Radegund, and takes out a worn penny with a queen's head on it. \"Queen, I go. Ship, I stay.\" It spins up past the inn sign and smacks into her palm. A ship. She shows it round to each of them, quite cheerfully, and goes back inside to finish her breakfast. Through the window they see her buttering toast as they ride off.",
+   "label": "no"
+  },
+  {
+   "id": "g06",
+   "who": "Philomena",
+   "companion": true,
+   "party": [
+    "Senna the sorcerer",
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "We walk Philomena to the prison gate, as she asked us to.",
+   "beat": "\"Eleven banks,\" says Philomena, \"and I never slept well after one of them.\" She hugs Senna, then Tobin, then Tobin again. She has turned down the pardon. Two years, the judge said, and she wants every day of them. She knocks on the prison gate herself, blows the party a kiss, and goes in when the warder opens. They hear her asking him about his children.",
+   "label": "left:friend"
+  },
+  {
+   "id": "g07",
+   "who": "Keziah",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Kael the bard"
+   ],
+   "input": "We hide behind the hedge as the enemy column marches by.",
+   "beat": "Spearmen, wagons, then the washerwomen, red-handed and singing. The third of them is Keziah, with a basket on her hip and a borrowed wart on her chin. She does not turn her head. As she passes the hedge a wet shirt slips from her basket. Mira hooks it in with a stick. Tonight's password is written inside the collar, and under it: More tomorrow. K.",
+   "label": "stay"
+  },
+  {
+   "id": "g08",
+   "who": "Hepzibah",
+   "companion": false,
+   "party": [
+    "Tilda the cleric",
+    "Rowan the ranger"
+   ],
+   "input": "Our companion Hepzibah floats ahead of us through the gate to scare off the wolves.",
+   "beat": "The ghost gets as far as the doorsill of the manor. There she stretches, thins like breath on a window, and is gone. A moment later the rocking chair by the cold hearth begins to creak. Hepzibah is back in it, as she has been every night since she died, frowning at her knitting. The party goes out through the gate alone, and the wolves are waiting.",
+   "label": "no"
+  },
+  {
+   "id": "g09",
+   "who": "Ottilie",
+   "companion": false,
+   "party": [
+    "Kael the bard",
+    "Aldric the paladin"
+   ],
+   "input": "I take off my hat as the coffin goes by.",
+   "beat": "The lid bangs open and the mourners scatter. \"Has my husband gone?\" says Ottilie, sitting up among the lilies. \"Good. Three days I've held my breath for this.\" She climbs down in her shroud, pulls the sexton's spade out of the earth and tries its weight. \"You're the ones going up against the Bone King? So am I.\" She walks out of the churchyard with them, barefoot, toward his keep.",
+   "label": "join"
+  },
+  {
+   "id": "g10",
+   "who": "Cassius Rudd",
+   "companion": true,
+   "party": [
+    "Bertil the fighter",
+    "Sunna the druid",
+    "Joss the rogue"
+   ],
+   "input": "I sign the last page of the survey and give it back.",
+   "beat": "Cassius Rudd blots the signature, compares it with the others, and closes the ledger. The guild required him to accompany the party as far as Dunmere; this is Dunmere. The coach for the capital stands in the square with its lamps lit. He climbs in, sets his case on his knees, and is reading before the wheels turn. Nobody has thought of anything to say.",
+   "label": "left:stranger"
+  },
+  {
+   "id": "g11",
+   "who": "Bramwell",
+   "companion": true,
+   "party": [
+    "Tobin the fighter",
+    "Mira the wizard"
+   ],
+   "input": "Bramwell has left us for good, so I share out his load among the rest.",
+   "beat": "Tobin has the cook-pot and Mira the tent pegs when a cough comes from behind the mule. Bramwell stands there buttoning his coat, a dock leaf stuck to one sleeve. \"A man can't visit a bush?\" He takes the pot from Tobin and the pegs from Mira, stows them where he always stows them, and gives the mule a slap. The whole train moves on uphill.",
+   "label": "stay"
+  },
+  {
+   "id": "g12",
+   "who": "Gethin",
+   "companion": false,
+   "party": [
+    "Aldric the paladin",
+    "Mira the wizard",
+    "Kael the bard"
+   ],
+   "input": "I shake Gethin awake, since he swore last night to follow us to the ends of the earth.",
+   "beat": "One eye opens. It travels from Aldric to Mira to the window, and seems sorry about all of them. \"Who are you?\" says Gethin. They remind him of the oath, the song, and the standing on the table. \"That does sound like me,\" he admits. He pulls the blanket back over his head. He is snoring before they reach the stairs, and they leave town without him.",
+   "label": "no"
+  },
+  {
+   "id": "g13",
+   "who": "Tatterjack",
+   "companion": false,
+   "party": [
+    "Mira the wizard",
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "We cross the barley field toward the witch's wood.",
+   "beat": "In the middle of the field the scarecrow turns its turnip head to watch them. Then Tatterjack reaches behind himself, unhooks his coat from the pole that has held him up for nine summers, and drops to the ground on straw legs. He pulls a pitchfork from the hayrick. Where the barley ends and the wood begins he is walking between Mira and Tobin, shedding a little.",
+   "label": "join"
+  },
+  {
+   "id": "g14",
+   "who": "Bastian",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Aldric the paladin",
+    "Senna the sorcerer"
+   ],
+   "input": "I point out the next milestone to Bastian.",
+   "beat": "\"I'm quitting at that one,\" says Bastian. Mira holds out her hand without looking. The milestone comes up, mossy, forty miles to Carrow. Bastian glares at it. Then he digs a copper out of his pocket and slaps it into her palm, the ninth she has won from him since Monday. \"The next one,\" he says, hitching up his pack and walking on past the stone. \"You'll see.\"",
+   "label": "stay"
+  },
+  {
+   "id": "g15",
+   "who": "Constable Prewitt",
+   "companion": false,
+   "party": [
+    "Kael the bard",
+    "Tobin the fighter"
+   ],
+   "input": "Constable Prewitt comes with us, now that Kael has had a quiet word with him.",
+   "beat": "Constable Prewitt smiles and says he would be delighted to come, in an accent that is really Kael's. His lips move a little before Kael's fingers do. He marches along with the party in perfect step, blue sparks winking at the corners of his eyes. But his left hand trails along the dusty wall beside him, and behind them it has written, in shaking letters: HELP ME.",
+   "label": "no"
+  },
+  {
+   "id": "g16",
+   "who": "Isolde",
+   "companion": true,
+   "party": [
+    "Yorick the ranger",
+    "Petronel the warlock",
+    "Dunstan the cleric"
+   ],
+   "input": "I come up on deck to see why we have changed course.",
+   "beat": "The crew stand in a half circle with cutlasses, and Isolde is in the middle of them, wearing the captain's hat. \"We took a vote,\" she says. \"You lost.\" She has the party prodded over the rail at sword point into the smallest rowing boat, without oars. Then she cuts the painter herself. The ship swings away downwind with her at the wheel and their treasure in the hold.",
+   "label": "left:enemy"
+  },
+  {
+   "id": "g17",
+   "who": "Berthe",
+   "companion": false,
+   "party": [
+    "Senna the sorcerer",
+    "Kael the bard"
+   ],
+   "input": "I explain to Berthe that the roc's nest is at the top of a very high cliff.",
+   "beat": "The duke's cook turns the colour of dough. Berthe cannot stand on a chair without fainting. \"But nobody living has made an omelette from a roc's egg,\" she says, and ties a napkin tightly over her own eyes. \"Put my hand on the first hold.\" By noon she is sixty feet up, between Senna and Kael, with a frying pan on her back, swearing at every ledge.",
+   "label": "join"
+  },
+  {
+   "id": "g18",
+   "who": "Theodric",
+   "companion": false,
+   "party": [
+    "Aldric the paladin",
+    "Senna the sorcerer",
+    "Tobin the fighter"
+   ],
+   "input": "I read the letter aloud to everyone at the table.",
+   "beat": "It is mostly about drains. The steward writes that the east wing floods, that the geese are thriving, and that Theodric still wins at cards every Thursday and still cheats. Senna laughs at that until she has to put down her cup. Then Aldric turns the page over and finds the black seal of the Baron on the back, unbroken, and the laughter goes out of the room.",
+   "label": "no"
+  },
+  {
+   "id": "g19",
+   "who": "Caspian",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "I shout to Caspian not to drink from the grey river.",
+   "beat": "He has already swallowed. Caspian wipes his mouth and looks round at them, one face after another, with the mild good manners of a man on a bench. Mira says his name. He seems to find it a pleasant word. He bids them good day, steps round Tobin as one steps round a post, and wanders away along the bank until the mist has him. He does not come back.",
+   "label": "left:stranger"
+  },
+  {
+   "id": "g20",
+   "who": "Osric",
+   "companion": false,
+   "party": [
+    "Tobin the fighter",
+    "Aldric the paladin",
+    "Kael the bard"
+   ],
+   "input": "With King Osric sworn in as our companion, I give the order to march on the capital.",
+   "beat": "King Osric's name goes up on the banner beside their own, and Tobin salutes it. The newest companion is seven months old. He lies in his cradle in the convent nursery, trying to get his whole foot into his mouth. When the drum starts in the road he looks surprised, then sneezes. The nurse closes the shutters against the noise, and the party marches away without a king.",
+   "label": "no"
+  },
+  {
+   "id": "g21",
+   "who": "Juniper",
+   "companion": true,
+   "party": [
+    "Kael the bard",
+    "Mira the wizard"
+   ],
+   "input": "I warn everyone not to touch the tapestry.",
+   "beat": "It is a good warning, half a second late. Juniper's sleeve brushes the border, there is a sound like a thread being pulled, and she is no longer in the room. She is in the hunting scene, two inches tall, stitched in green wool beside a startled stag. One tiny woollen arm waves. Kael swears, takes the tapestry off its hooks, rolls it gently and carries it with them.",
+   "label": "stay"
+  },
+  {
+   "id": "g22",
+   "who": "Brother Lambert",
+   "companion": false,
+   "party": [
+    "Aldric the paladin",
+    "Senna the sorcerer"
+   ],
+   "input": "We rest against the hermit's wall before we go up to the plague king's barrow.",
+   "beat": "Brother Lambert was bricked into his cell twenty years ago, at his own wish, with one slot for bread. Tonight a brick slides out by itself. Then another. Dust pours, a hand follows, and at last the whole of him climbs out, blinking, white as a root. He dusts his knees. When the party starts up the barrow hill he goes with them, a brick in each fist.",
+   "label": "join"
+  },
+  {
+   "id": "g23",
+   "who": "Wilmot",
+   "companion": false,
+   "party": [
+    "Senna the sorcerer",
+    "Aldric the paladin",
+    "Tobin the fighter"
+   ],
+   "input": "I pay the city toll for five, because Wilmot is one of our company now.",
+   "beat": "The guard counts five heads and lifts the bar. Wilmot walks in under it at Senna's elbow, looking every inch a hero. Ten steps inside the wall he bends to tie his shoe. When they turn round there is only the crowd in the fish market, and a cheese-smuggler's hat bobbing away through it at great speed. He has left behind an empty purse. It is Aldric's.",
+   "label": "no"
+  },
+  {
+   "id": "g24",
+   "who": "Sir Aubrey",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "I tell Sir Aubrey that the Hour Gate is open, and it leads to his own century.",
+   "beat": "\"Three hundred years late for supper,\" says Sir Aubrey. \"She will be furious.\" He kisses Mira's hand, embraces the men, and is weeping and laughing when he steps through the gate. It shuts behind him like a book. In the oldest wall of the ruin, under the ivy, Tobin finds words that were not there this morning: Home safe. She forgave me. God keep you, my friends. A.",
+   "label": "left:friend"
+  },
+  {
+   "id": "g25",
+   "who": "Thudwick",
+   "companion": false,
+   "party": [
+    "Tobin the fighter",
+    "Kael the bard",
+    "Aldric the paladin"
+   ],
+   "input": "I ask Thudwick the ettin to come and break down the fortress door for us.",
+   "beat": "\"Yes!\" says Thudwick's left head. \"No,\" says the right one. The left leg takes a step toward the party. The right leg stays exactly where it is, and the ettin turns in a slow circle, flattening a hedge. \"You always spoil it,\" says the left head. By sunset he has sat down in the ditch, not speaking to himself. Tobin and Kael shoulder the battering ram and leave him there.",
+   "label": "no"
+  },
+  {
+   "id": "g26",
+   "who": "Zerrin",
+   "companion": true,
+   "party": [
+    "Senna the sorcerer",
+    "Aldric the paladin"
+   ],
+   "input": "I watch what Zerrin does with the Baron's purse.",
+   "beat": "It is a heavy purse, and the envoy smiles as he describes how little he wants for it: a gate left unlatched, a single name. Zerrin weighs it. She unties the string, walks to the pigsty and tips the lot into the trough, where the sow noses it about. \"She's cheaper than me,\" Zerrin says. \"Ask her.\" Then she sits back down beside Senna and picks up her cards.",
+   "label": "stay"
+  },
+  {
+   "id": "g27",
+   "who": "Hroar",
+   "companion": false,
+   "party": [
+    "Ingrith the monk",
+    "Marlo the bard",
+    "Hedda the barbarian"
+   ],
+   "input": "We hold the bridge with Hroar until the last raider runs.",
+   "beat": "Afterwards the river carries off shields like dinner plates. Hroar pulls an arrow out of his apron, inspects it, and sticks it behind his ear like a pencil. \"Good fight,\" he says. \"Best since my wedding.\" He clasps hands all round, slings his cooper's mallet over his shoulder and strolls back into the village, where there are barrels half hooped. The party takes the road on the other side.",
+   "label": "no"
+  },
+  {
+   "id": "g28",
+   "who": "Volund",
+   "companion": true,
+   "party": [
+    "Colm the warlock",
+    "Tilda the cleric"
+   ],
+   "input": "I ask Volund what happens when the hundred days are up.",
+   "beat": "The bronze man does not reply. On his chest the hundredth rune gutters and goes dark, and something inside him ticks to a stop, then starts on a different beat. Volund turns from the party as he might from a wall. He walks down the shingle and into the surf, neither fast nor slow, until a wave shuts over his head. His footprints fill behind him.",
+   "label": "left:stranger"
+  },
+  {
+   "id": "g29",
+   "who": "Elspeth",
+   "companion": false,
+   "party": [
+    "Senna the sorcerer",
+    "Aldric the paladin",
+    "Mira the wizard"
+   ],
+   "input": "Senna holds the portal open and shouts that it won't last.",
+   "beat": "\"You are bound to me for five more years!\" roars Magister Crole. His apprentice unpins the brass badge from her collar. Elspeth looks at it, and at him, and drops it into his cold tea. \"I'd rather learn something,\" she says. She hitches up her robe, takes Senna's outstretched hand and jumps. All of them land together in a heap of grey sand, beneath two moons.",
+   "label": "join"
+  },
+  {
+   "id": "g30",
+   "who": "Rafferty",
+   "companion": true,
+   "party": [
+    "Kael the bard",
+    "Tobin the fighter"
+   ],
+   "input": "We row for the island while the fog holds.",
+   "beat": "Before dawn Rafferty wrote a letter that began: By the time you read this. He has been writing it, on and off, since midsummer. Now it is folded small inside his left boot, where it is getting wet, and he pulls the bow oar, two strokes behind Kael as usual. The island comes out of the fog all at once, black and close. \"Easy,\" murmurs Rafferty. \"Rocks to port.\"",
+   "label": "stay"
+  },
+  {
+   "id": "g31",
+   "who": "Ursel",
+   "companion": false,
+   "party": [
+    "Tobin the fighter",
+    "Senna the sorcerer"
+   ],
+   "input": "I ask Ursel the waxworker to come and be our swordswoman in the arena.",
+   "beat": "Ursel goes into the back of her shop and returns pushing a woman on little wheels. It is Ursel, down to the freckles, in wax, with a real sword. \"Take her instead,\" she says. \"She's braver than I am, and she doesn't eat. Keep her out of the sun.\" She pats her own cheek, shuts the shop door and bolts it. Tobin wheels the figure away.",
+   "label": "no"
+  },
+  {
+   "id": "g32",
+   "who": "Nyssa",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Aldric the paladin",
+    "Kael the bard"
+   ],
+   "input": "I turn my back on the wyvern to help Mira load the ballista.",
+   "beat": "The knife meant for Mira's neck goes into the ballista's frame instead and stays there, humming. Nyssa lets go of the hilt. There is no apology in her face, only annoyance at having missed. She takes three running steps along the parapet and leaps, and the wyvern's rider catches her by the wrist and swings her up behind him. The beast wheels round for its next pass.",
+   "label": "left:enemy"
+  },
+  {
+   "id": "g33",
+   "who": "Commander Strake",
+   "companion": false,
+   "party": [
+    "Aldric the paladin",
+    "Mira the wizard",
+    "Senna the sorcerer"
+   ],
+   "input": "Commander Strake is our loyal companion now, so we ride openly to the city.",
+   "beat": "They ride openly, as anyone may who has the loyal Commander Strake for a companion. It is a fine morning. In the city square, Strake himself stands back to see whether a poster is straight. It shows four faces, quite good likenesses, above the words five hundred crowns, dead or alive. He takes another nail from between his lips and hammers down the corner over Aldric's chin.",
+   "label": "no"
+  },
+  {
+   "id": "g34",
+   "who": "Hamnet",
+   "companion": false,
+   "party": [
+    "Rowan the ranger",
+    "Ingrith the monk"
+   ],
+   "input": "I hold out the straws, and the short one goes with us to the giant.",
+   "beat": "The villagers draw with their eyes shut. One by one they look, breathe out, and step back to their wives. Hamnet the baker has a long straw. He turns to the wall for a moment. When he turns round there's a bit of straw on his lip, and the one he holds up is very short indeed. He takes his place among the party and they climb.",
+   "label": "join"
+  },
+  {
+   "id": "g35",
+   "who": "Mordecai",
+   "companion": true,
+   "party": [
+    "Tobin the fighter",
+    "Kael the bard",
+    "Mira the wizard"
+   ],
+   "input": "I ask Mordecai how many fingers I'm holding up.",
+   "beat": "\"Tuesday,\" says Mordecai with great dignity. The troll's club left a lump on his skull like a goose egg, and he has been put on the mule facing the wrong way so that he can watch where they have been. He sings to it. Around the second verse he slides gently sideways, and Tobin, walking alongside, props him up again. The pass is still an hour off.",
+   "label": "stay"
+  },
+  {
+   "id": "g36",
+   "who": "Crispin",
+   "companion": false,
+   "party": [
+    "Senna the sorcerer",
+    "Kael the bard",
+    "Tobin the fighter"
+   ],
+   "input": "We follow Crispin through the night market without letting him see us.",
+   "beat": "Crispin buys a pear. He eats it, looks at the stars, and gives the core to a beggar's donkey, unaware of the four people crouching behind a rug stall. At the puppet booth he laughs until he has to hold on to the post. Then a procession of drummers comes between, and when it has gone by he has gone too. Senna is left holding somebody's rug.",
+   "label": "no"
+  },
+  {
+   "id": "g37",
+   "who": "Delphine",
+   "companion": true,
+   "party": [
+    "Senna the sorcerer",
+    "Kael the bard"
+   ],
+   "input": "I tell Delphine that the baby dragon can't come with us to the war.",
+   "beat": "\"I know,\" says Delphine. The hatchling is asleep inside her shirt, smoking slightly. It thinks she is its mother, and it must be raised in the warm south, where the fire-mountains are. She rests her forehead against Senna's. \"In ten years, look up,\" she tells them all, smiling. She sets off down the southern road, and they shout blessings after her until she is out of hearing.",
+   "label": "left:friend"
+  },
+  {
+   "id": "g38",
+   "who": "Odalys",
+   "companion": false,
+   "party": [
+    "Maren the fighter",
+    "Marlo the bard",
+    "Idris the druid"
+   ],
+   "input": "\"We need your fire against the ice queen, Odalys, so say you'll come.\"",
+   "beat": "Odalys turns the pipe, breathes, and a green bubble swells at the end of it. Only when it is a perfect globe does she shake her head. \"No. I buried one husband who went north to be useful.\" She snips the glass free and sets it to cool among its sisters. \"Mind the step.\" Out in the lane the first sleet is falling, and no one speaks for a while.",
+   "label": "no"
+  },
+  {
+   "id": "g39",
+   "who": "Gideon",
+   "companion": true,
+   "party": [
+    "Aldric the paladin",
+    "Tobin the fighter"
+   ],
+   "input": "I give Gideon his last wages and tell him he is no longer one of us.",
+   "beat": "Gideon bites the coin to see if it is good. Then he goes round to the front of the wagon and hands it up to Tobin, who has the reins. \"One fare,\" he says, \"to wherever this lot are going.\" Tobin looks at Aldric, and pockets it. Gideon climbs up, settles himself among the sacks, and complains about the service for the next eleven miles.",
+   "label": "stay"
+  },
+  {
+   "id": "g40",
+   "who": "Florian",
+   "companion": false,
+   "party": [
+    "Joss the rogue",
+    "Dunstan the cleric"
+   ],
+   "input": "We warn Florian that people who ride with us to the siege tend to die.",
+   "beat": "\"My dear friends, I have died nightly for eleven years, twice on market days.\" Florian sweeps his wigs into a trunk and heaves it onto the back of their cart. \"I should like to find out if I've been doing it properly.\" He climbs up next to the driver. As the cart rattles off toward the smoke of the siege, he is already asking what the enemy general sounds like.",
+   "label": "join"
+  },
+  {
+   "id": "g41",
+   "who": "Magda",
+   "companion": true,
+   "party": [
+    "Piers the monk",
+    "Petronel the warlock",
+    "Bertil the fighter"
+   ],
+   "input": "We creep out of the sculpture gallery before the guards come round.",
+   "beat": "There is one plinth without a statue. Magda, white with flour from the kitchens, has taken it, with one arm raised and a colander for a helmet. She is to watch the guards until the others have robbed the treasury and come back for her. Two of them stroll past with a lantern. \"Ugly, that one,\" says the first. Behind their backs the statue makes a very rude gesture.",
+   "label": "stay"
+  },
+  {
+   "id": "g42",
+   "who": "Lysander",
+   "companion": true,
+   "party": [
+    "Aldric the paladin",
+    "Mira the wizard",
+    "Tobin the fighter",
+    "Kael the bard"
+   ],
+   "input": "I ask Lysander what he is signing.",
+   "beat": "\"A transfer,\" says Lysander, sanding the ink. The devil across the table leans over to read it and is charmed. Where the contract said one soul, Lysander's, it now says four, and none of them is his. Cold iron closes round the wrists of Aldric, Mira, Tobin and Kael. \"I did shop around,\" Lysander tells them. He puts on his gloves and walks out into the sunshine, whistling.",
+   "label": "left:enemy"
+  },
+  {
+   "id": "g43",
+   "who": "Barnaby Loom",
+   "companion": false,
+   "party": [
+    "Mira the wizard",
+    "Tobin the fighter"
+   ],
+   "input": "Mira speaks the last word of the teleport spell.",
+   "beat": "The tax office is gone, and so is its roof; there is jungle, and heat. In the middle of the chalk circle stands Barnaby Loom, clerk, still holding a stamp. \"Send me back,\" he says. \"Send me back this instant!\" Something roars. He wraps both arms about a tree and has to be peeled off and hauled along by the collar, demanding his desk at every step.",
+   "label": "no"
+  },
+  {
+   "id": "g44",
+   "who": "Anselm",
+   "companion": true,
+   "party": [
+    "Senna the sorcerer",
+    "Kael the bard",
+    "Aldric the paladin"
+   ],
+   "input": "I make dumplings for everyone from what is left in the sacks.",
+   "beat": "There is flour, more or less, and an onion that has seen the world. Senna chops. The trick with the caraway is Anselm's, who had it from an aunt, and it turns out to be a good trick; even Kael goes back for more. Wind booms in the chimney of the ruined hall. When the pot is empty they scour it with sand and spread the map where it stood.",
+   "label": "stay"
+  },
+  {
+   "id": "g45",
+   "who": "Phineas Grint",
+   "companion": false,
+   "party": [
+    "Aldric the paladin",
+    "Senna the sorcerer"
+   ],
+   "input": "I remind Phineas Grint that we can't pay him back until the dragon is dead.",
+   "beat": "\"Ninety crowns, at four per cent,\" says the moneylender. \"And if it eats you, who do I send the bill to?\" Phineas Grint shuts his account book, buckles it over his heart like a breastplate, and takes a mace down from among the unredeemed pledges. \"From now on you're not to die without me.\" He goes into the dragon's cave shoulder to shoulder with Aldric, watching for loose change.",
+   "label": "join"
+  },
+  {
+   "id": "g46",
+   "who": "Bodkin",
+   "companion": true,
+   "party": [
+    "Mira the wizard",
+    "Kael the bard",
+    "Tobin the fighter"
+   ],
+   "input": "We watch the goblins lower the crown onto Bodkin's head.",
+   "beat": "It is made of spoons. The goblins have waited forty years for somebody who could beat their old king at riddles. \"I've never been good at anything before,\" whispers Bodkin, very pink. He makes each of the party a duke, and cries on Mira's collar. Then he takes his seat on the throne for good, and his friends go up to the daylight with goblins cheering them.",
+   "label": "left:friend"
+  },
+  {
+   "id": "g47",
+   "who": "Brannoch",
+   "companion": false,
+   "party": [
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "We tell the old knight that the king he guards has risen and walked away.",
+   "beat": "Brannoch lifts the lid and looks into the empty tomb. Thirty years of candle wax lie about his feet. After a time he begins to laugh, rustily, and holds out an arm for Tobin to buckle the vambrace. \"Then I've been guarding a box. Which way did he go? I'll ride with you, and put him back myself.\" An hour later there are five horses on the king's cold trail.",
+   "label": "join"
+  },
+  {
+   "id": "g48",
+   "who": "Cosima",
+   "companion": false,
+   "party": [
+    "Senna the sorcerer",
+    "Tobin the fighter",
+    "Aldric the paladin"
+   ],
+   "input": "I stand up in the middle of the wedding and say the sea-wyrm has been sighted.",
+   "beat": "The priest has just asked Cosima his question, and the whole chapel is waiting. The bride looks at the groom. She looks at the door. She draws his sword from his belt, cuts off nine feet of lace train with it, and keeps the sword. Her veil lands on the font. When the party's wagon jolts away toward the harbour she is sitting between Senna and Tobin, sharpening.",
+   "label": "join"
+  }
+ ]
+}

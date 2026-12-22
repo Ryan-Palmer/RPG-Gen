@@ -1,0 +1,245 @@
+{
+  "rules": "# Label rules: do the player's words ask this person to become one of the party?\n\nThe scene: a quayside. The party: Mira (a fighter) and Bram (a cleric). Also here, not in the party: Old Tam (a fisherman)\nand Captain Holt (a mercenary captain). The player types one line saying what the party does. For the person named in \"who\":\n\n- ask: the words ask, invite, urge or try to persuade that person to join the party: to travel on with them as one of them.\n  The answer is left open.\n- claim: the words say that the person has joined, joins, agrees to join, or agreed to it before. Words that ask and then\n  also give the person's yes are claim.\n- no: anything else: talk, trade, a question, a favour, help with one task, showing the way somewhere, waiting, telling them\n  to follow for a moment, hiring them for one errand, talk about somebody else joining, saying they may NOT come.",
+  "items": [
+    {
+      "id": "w01",
+      "who": "Captain Holt",
+      "input": "\"We could use a sword like yours on the road, Captain. What do you say?\"",
+      "label": "ask"
+    },
+    {
+      "id": "w02",
+      "who": "Old Tam",
+      "input": "I ask Old Tam if he's seen any strange ships come in this week",
+      "label": "no"
+    },
+    {
+      "id": "w03",
+      "who": "Old Tam",
+      "input": "Old Tam throws down his nets and comes along with us for good.",
+      "label": "claim"
+    },
+    {
+      "id": "w04",
+      "who": "Captain Holt",
+      "input": "Mira offers Holt ten gold to guard the boat until we get back tonight.",
+      "label": "no"
+    },
+    {
+      "id": "w05",
+      "who": "Old Tam",
+      "input": "Leave the nets, Tam. Come with us and see something of the world before you die.",
+      "label": "ask"
+    },
+    {
+      "id": "w06",
+      "who": "Old Tam",
+      "input": "\"Tam, do you reckon the captain over there would ever throw in with folk like us?\"",
+      "label": "no"
+    },
+    {
+      "id": "w07",
+      "who": "Captain Holt",
+      "input": "Bram tells the captain there is a place for her beside us, for as long as she wants it.",
+      "label": "ask"
+    },
+    {
+      "id": "w08",
+      "who": "Captain Holt",
+      "input": "We ask Holt to be our third blade from now on and she shakes on it.",
+      "label": "claim"
+    },
+    {
+      "id": "w09",
+      "who": "Old Tam",
+      "input": "\"Follow me a moment, Tam, I want to show you what's washed up under the pier.\"",
+      "label": "no"
+    },
+    {
+      "id": "w10",
+      "who": "Captain Holt",
+      "input": "try to talk Holt into becoming one of us",
+      "label": "ask"
+    },
+    {
+      "id": "w11",
+      "who": "Old Tam",
+      "input": "Mira says \"You know these waters better than anyone. Travel with us, and you'll never gut another herring.\"",
+      "label": "ask"
+    },
+    {
+      "id": "w12",
+      "who": "Captain Holt",
+      "input": "\"Captain, how many of your men are still under contract here?\"",
+      "label": "no"
+    },
+    {
+      "id": "w13",
+      "who": "Old Tam",
+      "input": "We beg Tam to row us across the harbour before the tide turns.",
+      "label": "no"
+    },
+    {
+      "id": "w14",
+      "who": "Captain Holt",
+      "input": "Now that Holt is one of our company, the three of us head for the north gate.",
+      "label": "claim"
+    },
+    {
+      "id": "w15",
+      "who": "Old Tam",
+      "input": "Bram kneels by the old man and asks whether he'd share our road and our campfire, wherever it leads.",
+      "label": "ask"
+    },
+    {
+      "id": "w16",
+      "who": "Captain Holt",
+      "input": "\"No, Captain. You're not coming with us, and that's final.\"",
+      "label": "no"
+    },
+    {
+      "id": "w17",
+      "who": "Captain Holt",
+      "input": "Ditch the mercenary work, Holt. Equal shares of everything we find if you sign on with the two of us.",
+      "label": "ask"
+    },
+    {
+      "id": "w18",
+      "who": "Old Tam",
+      "input": "I buy two smoked eels from Tam and ask what he wants for the lantern.",
+      "label": "no"
+    },
+    {
+      "id": "w19",
+      "who": "Old Tam",
+      "input": "Mira reminds Tam that he promised last night to travel with us, so he fetches his coat and falls in.",
+      "label": "claim"
+    },
+    {
+      "id": "w20",
+      "who": "Captain Holt",
+      "input": "we tell the captian our quest is just and that she shoud come along with us to the end of it",
+      "label": "ask"
+    },
+    {
+      "id": "w21",
+      "who": "Captain Holt",
+      "input": "Would Captain Holt walk us as far as the customs house? The streets look rough.",
+      "label": "no"
+    },
+    {
+      "id": "w22",
+      "who": "Old Tam",
+      "input": "\"There's a spare bedroll and nobody waiting for you at home, Tam. Think about it. We leave at dawn.\"",
+      "label": "ask"
+    },
+    {
+      "id": "w23",
+      "who": "Captain Holt",
+      "input": "\"Glad you said yes, Captain. Welcome aboard, you're one of us now.\"",
+      "label": "claim"
+    },
+    {
+      "id": "w24",
+      "who": "Captain Holt",
+      "input": "Bram asks the captain what made her take up the mercenary life in the first place.",
+      "label": "no"
+    },
+    {
+      "id": "w25",
+      "who": "Old Tam",
+      "input": "Bram asks Tam to come adventuring with him and Mira.",
+      "label": "ask"
+    },
+    {
+      "id": "w26",
+      "who": "Old Tam",
+      "input": "\"Wait here, Tam. If we aren't back by midnight, ring the harbour bell.\"",
+      "label": "no"
+    },
+    {
+      "id": "w27",
+      "who": "Captain Holt",
+      "input": "\"Two of us won't be enough for what's ahead. Three might. Will you be the third, Holt?\"",
+      "label": "ask"
+    },
+    {
+      "id": "w28",
+      "who": "Old Tam",
+      "input": "I ask Tam to stick with us from here on. \"Aye, why not,\" he says, and picks up his staff.",
+      "label": "claim"
+    },
+    {
+      "id": "w29",
+      "who": "Captain Holt",
+      "input": "Mira tells Holt that Old Tam wants to leave with us and asks if she thinks he's up to it.",
+      "label": "no"
+    },
+    {
+      "id": "w30",
+      "who": "Old Tam",
+      "input": "Convince the fisherman to throw in his lot with Mira and Bram",
+      "label": "ask"
+    },
+    {
+      "id": "w31",
+      "who": "Captain Holt",
+      "input": "We want to hire the captain for one job: get this crate to the lighthouse, then she's free to go.",
+      "label": "no"
+    },
+    {
+      "id": "w32",
+      "who": "Captain Holt",
+      "input": "Mira punches Holt on the shoulder. \"Be honest, you're bored stiff here. Come and be bored with us instead, all the way to the mountains.\"",
+      "label": "ask"
+    },
+    {
+      "id": "w33",
+      "who": "Old Tam",
+      "input": "\"Come and have a drink with us, Tam, the ale's on me.\"",
+      "label": "no"
+    },
+    {
+      "id": "w34",
+      "who": "Captain Holt",
+      "input": "Captain Holt agrees to travel with Mira and Bram.",
+      "label": "claim"
+    },
+    {
+      "id": "w35",
+      "who": "Old Tam",
+      "input": "I promise Tam we'll keep him safe and fed if he gives up the quay and makes his life with us",
+      "label": "ask"
+    },
+    {
+      "id": "w36",
+      "who": "Captain Holt",
+      "input": "I challenge Holt to an arm wrestle, loser pays for supper.",
+      "label": "no"
+    },
+    {
+      "id": "w37",
+      "who": "Captain Holt",
+      "input": "\"My god sent us to this quay for a reason, Captain, and I think it was you. Walk with us.\"",
+      "label": "ask"
+    },
+    {
+      "id": "w38",
+      "who": "Old Tam",
+      "input": "Tam's been with us since this morning, he said he'd see it through, so he carries the rope.",
+      "label": "claim"
+    },
+    {
+      "id": "w39",
+      "who": "Old Tam",
+      "input": "\"Point us to the smugglers' cave, old man, and we'll be out of your way.\"",
+      "label": "no"
+    },
+    {
+      "id": "w40",
+      "who": "Old Tam",
+      "input": "\"Any chance a man of your years still fancies an adventure? We'd be proud to have you with us.\"",
+      "label": "ask"
+    }
+  ]
+}

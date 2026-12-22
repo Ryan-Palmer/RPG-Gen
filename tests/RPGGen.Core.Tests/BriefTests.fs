@@ -42,7 +42,8 @@ let private spine: ArcDraft.Spine =
             Kind = ArcDraft.Person
             Role = "the model's own idea of Oriel"
             Wants = ""
-            Safety = ArcDraft.Dangerous } ]
+            Safety = ArcDraft.Dangerous
+            Hub = ArcDraft.NotHub } ]
       Opening =
         { Situation = "a crowd shouts"
           Present = [ "Oriel" ] }
@@ -137,6 +138,7 @@ let tests =
               Expect.equal arc.Acts.Head.Front.Owner (Some arc.Cast[1].Key) "a front may be theirs"
               Expect.equal arc.Opening.Present [ arc.Cast[1].Key ] "and they may be at the opening"
               Expect.isTrue (StoryArc.askedFor world arc.Cast[2]) "the inn was asked for"
+              Expect.equal arc.Cast[2].Hub None "nobody said whether it is a hub: the question will (#272)"
               Expect.isFalse (StoryArc.askedFor world arc.Cast[0]) "the start place was not"
           }
 
