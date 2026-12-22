@@ -85,6 +85,8 @@ let documented =
       "fight-orders-rescore 20261209-run --out out.json"
       "labelled-rescore 20261209-run"
       "resolver-rescore 20261209-run"
+      "harvest 20261209-run"
+      "harvest stories/tale --write tale:3 --uncertain 0.6 --out here"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"

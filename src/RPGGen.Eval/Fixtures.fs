@@ -2,6 +2,7 @@
 /// change only in their own commit.
 module RPGGen.Eval.Fixtures
 
+open System.IO
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -485,19 +486,27 @@ let private viewHarbour =
          [ viewPage 0 (setup @ first) "Mara Vale and a customs guard bar the harbour steps, blades out." []
            viewPage 1 [] "Dagny Holt shoulders through the crowd on the quay, a hook in her fist." arced ])
 
-/// The pages behind a fixture: the view set's (#247), so what the arc made and what the pages named count; none for
-/// every other fixture, whose world is all it needs.
-let pages =
+let private playFolder =
+    PlayItems.folder (RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory())))
+
+/// The pages behind a fixture: the view set's (#247), so what the arc made and what the pages named count, and a play
+/// item's (#229, in `playItems`); none for every other fixture, whose world is all it needs.
+let pagesIn (playItems: string) =
     function
+    | name when PlayItems.isPlay name -> PlayItems.pages playItems name
     | "view-shore" -> viewShore.Value
     | "view-harbour" -> viewHarbour.Value
     | _ -> []
 
+let pages = pagesIn playFolder
+
 /// The fight fixtures' names (for the set checks).
 let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight" ]
 
-let world =
+/// A fixture's world, a play item's being read from `playItems`.
+let worldIn (playItems: string) =
     function
+    | name when PlayItems.isPlay name -> Evolve.ofPages (PlayItems.pages playItems name)
     | "compass-beach" -> compassBeach.Value
     | "tam-nets" -> tamNets.Value
     | "bell-steps" -> bellSteps.Value
@@ -515,3 +524,5 @@ let world =
     | "view-shore" -> Evolve.ofPages viewShore.Value
     | "view-harbour" -> Evolve.ofPages viewHarbour.Value
     | other -> failwith $"no fixture '{other}'"
+
+let world = worldIn playFolder
