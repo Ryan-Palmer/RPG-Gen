@@ -1,5 +1,8 @@
 namespace RPGGen.Core
 
+open System
+open System.Text.RegularExpressions
+
 /// The arc writer's drafts (#211, docs/design/story-arc.md §6): the words of the arc, written by the model. Code
 /// gives every key, checks every link and count, and makes the arc of the drafts that pass (StoryArc.ofSpine,
 /// StoryArc.ofDetail, StoryArc.withRoutes). Names link the parts of one draft; code turns them into keys.
@@ -348,6 +351,60 @@ module StoryArc =
 
     // ---------- Drafts into the arc ----------
 
+    // ---------- Keys in the model's words (#288) ----------
+
+    // The label the reviser's list puts before a beat ("[a1] act 1 [turning point]: "), written back.
+    let private beatLabel = Regex(@"^\s*(\[[a-j]\d+\]\s*)?(act \d+\s*)?(\[turning point\]:?\s*)?")
+
+    let private bracketed = Regex(@"(\s*)(\b(?:the|a|an)\s+)?\[([^\[\]]+)\]", RegexOptions.IgnoreCase)
+
+    let private slug = Regex(@"^[a-z0-9]+(-[a-z0-9]+)+$")
+
+    /// The name behind a cast key or a world id.
+    let private namedBy (world: World) (cast: CastEntry list) (key: string) =
+        cast
+        |> List.tryFind (fun entry -> castKey entry.Key = key)
+        |> Option.map _.Name
+        |> Option.orElseWith (fun () -> World.tryCharacter (CharacterId key) world |> Option.map _.Name)
+        |> Option.orElseWith (fun () -> World.tryItem (ItemId key) world |> Option.map _.Name)
+        |> Option.orElseWith (fun () -> world.Locations.TryFind(LocationId key) |> Option.map _.Name)
+        |> Option.orElseWith (fun () -> world.Quests.TryFind(QuestId key) |> Option.map _.Title)
+
+    /// The words without the keys the model was shown beside the names and wrote back ("[k5]", "[the-descent]",
+    /// "[a1]"): the name in their place, or nothing where the name is already there. Players never read the arc, but
+    /// the Resolver's note and the beat question do, and neither knows a cast key.
+    let unkey (world: World) (cast: CastEntry list) (text: string) : string =
+        let text = beatLabel.Replace(text, "", 1)
+
+        let bare (name: string) =
+            if name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
+        let replaced (found: Match) =
+            let space = found.Groups[1].Value
+            let article = found.Groups[2].Value
+            let inner = found.Groups[3].Value
+            let before = text.Substring(0, found.Index)
+
+            match namedBy world cast inner with
+            | Some name when (article = "" && before.EndsWith(bare name, StringComparison.OrdinalIgnoreCase)) -> ""
+            | Some name when name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) -> space + name
+            | Some name -> space + article + name
+            // A slug of nothing in the world is still words; an unknown key stays as written.
+            | None when slug.IsMatch inner ->
+                // "the [the-saltmarsh-ledger]": one article.
+                let article = if inner.StartsWith "the-" then "" else article
+                space + article + inner.Replace('-', ' ')
+            | None when Regex.IsMatch(inner, @"^[a-z]\d+$") -> found.Value
+            | None -> space + article + inner
+
+        let named = bracketed.Replace(text, MatchEvaluator replaced)
+
+        // "[k1] (Saint Orla's Steps)" names it twice.
+        Regex.Replace(named, @"(?<name>\b[^()\[\],.]{3,}?) \(\k<name>\)", "${name}", RegexOptions.IgnoreCase).Trim()
+
+    /// The model's words as the arc keeps them.
+    let private words (world: World) (cast: CastEntry list) (text: string) = unkey world cast (tidy text)
+
     let private castKindOf (kind: ArcDraft.Kind) =
         match kind with
         | ArcDraft.Person -> CastPerson
@@ -504,8 +561,8 @@ module StoryArc =
                 let turn =
                     { Key = BeatKey $"{actLetter number}1"
                       Act = number
-                      What = tidy draft.TurningPoint.What
-                      Lead = tidy draft.TurningPoint.Lead
+                      What = words world cast draft.TurningPoint.What
+                      Lead = words world cast draft.TurningPoint.Lead
                       Turn = true
                       Needs = needs
                       Routes = []
@@ -611,8 +668,8 @@ module StoryArc =
 
                 { Key = key
                   Act = number
-                  What = tidy draft.What
-                  Lead = tidy draft.Lead
+                  What = words world cast draft.What
+                  Lead = words world cast draft.Lead
                   Turn = false
                   Needs = needs
                   Routes = []
@@ -655,7 +712,7 @@ module StoryArc =
                     drafts
                     |> List.fold
                         (fun (made: Route list, problems: string list) draft ->
-                            match tidy draft.Text with
+                            match words Evolve.empty cast draft.Text with
                             | "" -> made, problems
                             | text ->
                                 match tidy draft.Via with
@@ -1402,17 +1459,24 @@ module StoryArc =
 
             let makers: (CastEntry list -> (ArcEdit list * CastEntry list) option) list =
                 [ for reword in revision.Rewords ->
-                      fun _ -> Some([ RewordBeat(beat reword.Beat, tidy reword.What) ], [])
+                      fun _ -> Some([ RewordBeat(beat reword.Beat, words world arc.Cast reword.What) ], [])
                   for route in revision.Routes ->
                       fun added ->
                           if sameName route.Via anywhere then
-                              Some([ AddRoute(beat route.Beat, { Text = tidy route.Text; Via = None }) ], [])
+                              Some(
+                                  [ AddRoute(
+                                        beat route.Beat,
+                                        { Text = words world arc.Cast route.Text
+                                          Via = None }
+                                    ) ],
+                                  []
+                              )
                           else
                               refer added route.Via
                               |> Option.map (fun (key, fresh) ->
                                   [ AddRoute(
                                         beat route.Beat,
-                                        { Text = tidy route.Text
+                                        { Text = words world arc.Cast route.Text
                                           Via = Some key }
                                     ) ],
                                   fresh)
@@ -1460,8 +1524,8 @@ module StoryArc =
                           let keyed =
                               { Key = Seq.head (beatKeys drafted.Act arc)
                                 Act = drafted.Act
-                                What = tidy drafted.What
-                                Lead = tidy drafted.Lead
+                                What = words world (arc.Cast @ added) drafted.What
+                                Lead = words world (arc.Cast @ added) drafted.Lead
                                 Turn = false
                                 Needs = fst needs
                                 Routes = []
