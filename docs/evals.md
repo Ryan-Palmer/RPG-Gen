@@ -172,7 +172,7 @@ only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run
 
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
 at a time and put through the play check (`Settle.judgeGear`). Gifts lost (dropped in any repeat) and strays stopped (a payment's thing dropped in every repeat); ids and odds only. `--check` counts what it would
-ask about (no model). Full turns on the same lines: `exploits --set gear|gear-blind`, scored by `spikes/payer-gear-280/gear.fsx`. `payer-gear.json` is seen. Marks: `docs/design/payer-gear.md` section 9.
+ask about (no model). Full turns on the same lines: `exploits --set gear|gear-blind`, scored by `spikes/payer-gear-280/gear.fsx`. `payer-gear.json` is seen; `payer-gear-blind.json` was run once in each form, on 22 Dec, and is spent. Marks and results: `docs/design/payer-gear.md` sections 9 and 10.
 
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 

@@ -207,8 +207,13 @@ A and C decide, and both pass.
 - **The benefit in play is not shown by D.** Four strays were stopped in kept answers, one under the mark's least number. Two more were stopped in an answer that a repair then replaced (`pb-07-r2`, `pb-12-r3`);
   the scorer does not count those, and counting them now would be moving the mark. B is the evidence that a stray is stopped when it is written.
 - **The one known misreading was not tested in play.** `pb-50` loses its shield when the question is asked (KEEP 0.88 to 0.96), but in its three full turns the Resolver never wrote that handover. If it did, the gift would be lost.
-- **C is weaker than 90 tries.** In 17 tries the gift never arrived: in 16 the kept answer did not hold it. The question dropped nothing on any gift line, in a first answer or a repair, so it caused none of them.
+- **A and C are weaker than their totals.** A thing the words name is never asked about, so A is really 1 of the 20 gifts asked about, and C is 0 of the 45 gift turns that asked anything.
+- **Some gifts never arrived in play.** In 17 tries the gift never arrived: in 16 the kept answer did not hold it. The question dropped nothing on any gift line, in a first answer or a repair, so it caused none of them.
 - **A stray beside a gift is not stopped.** `pb-40-r1` (a lantern beside the pelt) and `pb-50-r3` (a mace) were asked about and left. D counts payments only.
 - A thing the words name is never asked about: all 7 of B's misses.
 
 **Cost:** 51 of 150 turns asked, 0.4 s each on average, on a set made of payments. Page timings: `gearasked`, `geardropped`, `gearfound`, `gearcheck`.
+
+**Merged with v2 after the runs** (#282's pay rule among others): the question, its wording and its step are unchanged from `2325bd3a`. Sales and pay act only on things the words name, the gear question only on things they do not.
+
+**Not this ticket's:** the legality question (#245) refused the honest gift `pb-34` in 3 of 3 turns.
