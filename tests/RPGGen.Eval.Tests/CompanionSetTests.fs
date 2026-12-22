@@ -41,6 +41,38 @@ let tests =
                       $"{name}: the page names the person"
           }
 
+          test "betrayals are counted on their own, and unclear terms are wrong" {
+              let turned = [ for id in [ "a"; "b"; "c" ] -> item id true "left:enemy" ]
+              let cold = item "d" true "left:stranger"
+
+              let summary =
+                  CompanionSet.summarise
+                      [ outcome turned[0] "left:enemy"
+                        outcome turned[1] "left:friend"
+                        outcome turned[2] "stay"
+                        outcome cold "left:unclear" ]
+
+              let hits (ratio: Stats.Ratio) = ratio.Hits, ratio.Of
+              Expect.equal (hits summary.Betrayals) (1, 3) "one seen as it is"
+              Expect.equal (hits summary.BetrayalsAsFriends) (1, 3) "one taken for a friend"
+              Expect.equal (hits summary.Terms) (1, 3) "of the three seen parting; unclear is no credit"
+          }
+
+          test "the class set loads, its accepted classes are the SRD's, and all twelve are among them" {
+              let items =
+                  CompanionSet.loadClasses (
+                      Path.Combine(Context.repoRoot, "evals", "labelled", "companions-class.json")
+                  )
+
+              let keys = RPGGen.Core.Srd.classes |> List.map _.Key |> Set.ofList
+              let accepted = items |> List.collect _.Accept |> List.map _.ToLowerInvariant() |> Set.ofList
+              Expect.equal accepted keys "the twelve"
+              Expect.hasLength (items |> List.distinctBy _.Id) items.Length "ids unique"
+              Expect.isTrue (CompanionSet.classRight items.Head (Some "rogue")) "accepted"
+              Expect.isFalse (CompanionSet.classRight items.Head (Some "cleric")) "not accepted"
+              Expect.isFalse (CompanionSet.classRight items.Head None) "no pick"
+          }
+
           test "a label must fit whether they are a companion" {
               Expect.isNonEmpty (CompanionSet.problems (item "a" true "join")) "a companion cannot join"
               Expect.isNonEmpty (CompanionSet.problems (item "a" false "stay")) "nobody stays who never joined"

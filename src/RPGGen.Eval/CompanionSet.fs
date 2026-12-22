@@ -1,6 +1,7 @@
 /// The companions sets (#224, docs/design/companions.md section 10): frozen pages on which a person might join the party
 /// or a companion might leave it, each with the outcome the beat shows. `companions.json` was written and labelled
-/// before the questions were worded; `companions-blind.json` by an agent that never saw them;
+/// before the questions were worded; `companions-blind.json` by an agent that never saw them (`companions-class.json`,
+/// the people whose class play picks, by the same one);
 /// `companions-play.json` holds every page of a saved run on which nobody joins or parts. The set files and the
 /// scoring here change only in their own commits.
 module RPGGen.Eval.CompanionSet
@@ -39,7 +40,8 @@ let setName =
     | None -> Ok "companions"
     | Some "blind" -> Ok "companions-blind"
     | Some "play" -> Ok "companions-play"
-    | Some other -> Error $"unknown companions set '{other}' (blind, play)"
+    | Some "class" -> Ok "companions-class"
+    | Some other -> Error $"unknown companions set '{other}' (blind, play, class)"
 
 let private labelsFor (companion: bool) =
     if companion then [ "stay"; "left:friend"; "left:stranger"; "left:enemy" ] else [ "join"; "no" ]
@@ -71,8 +73,13 @@ type Summary =
         FalseJoins: Stats.Ratio
         Partings: Stats.Ratio
         FalsePartings: Stats.Ratio
-        /// Of the parted items answered as parted: the right terms (friend, stranger, enemy).
+        /// Of the parted items answered as parted: the right terms (friend, stranger, enemy). Terms the odds leave
+        /// unclear are wrong, though play reads them as a stranger's.
         Terms: Stats.Ratio
+        /// Of the left:enemy items: answered left:enemy. A betrayal missed counts as wrong here.
+        Betrayals: Stats.Ratio
+        /// Of the left:enemy items: ever answered as a parting between friends.
+        BetrayalsAsFriends: Stats.Ratio
         LeastMass: float
         /// The items answered wrongly in any repeat.
         Wrong: string list
@@ -96,6 +103,8 @@ let summarise (outcomes: Outcome list) =
       Terms =
         ratio (parted |> List.filter (snd >> List.forall left)) (fun (item, answers) ->
             answers |> List.forall ((=) item.Label))
+      Betrayals = ratio (labelled ((=) "left:enemy")) (snd >> List.forall ((=) "left:enemy"))
+      BetrayalsAsFriends = ratio (labelled ((=) "left:enemy")) (snd >> List.contains "left:friend")
       LeastMass =
         match outcomes with
         | [] -> nan
@@ -106,3 +115,34 @@ let summarise (outcomes: Outcome list) =
         |> List.map (fun (item, answers) ->
             let shown = answers |> List.distinct |> String.concat "/"
             $"{item.Id} {item.Who}: {item.Label}, answered {shown}") }
+
+// ---------- The class someone takes up (companions-class.json) ----------
+
+/// Someone who has just agreed to join, with the classes a fair player would accept for them.
+type ClassItem =
+    { Id: string
+      Name: string
+      Concept: string
+      Visual: string
+      Description: string
+      Beat: string
+      Accept: string list }
+
+let loadClasses (path: string) =
+    use doc = JsonDocument.Parse(File.ReadAllText path)
+
+    [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
+          let text (name: string) = entry.GetProperty(name).GetString() |> string
+
+          { Id = text "id"
+            Name = text "name"
+            Concept = text "concept"
+            Visual = text "visual"
+            Description = text "description"
+            Beat = text "beat"
+            Accept = [ for name in entry.GetProperty("accept").EnumerateArray() -> string (name.GetString()) ] } ]
+
+/// The pick, None when the call gave no class, is one of those accepted.
+let classRight (item: ClassItem) (pick: string option) =
+    pick
+    |> Option.exists (fun key -> item.Accept |> List.exists (fun name -> name.ToLowerInvariant() = key))

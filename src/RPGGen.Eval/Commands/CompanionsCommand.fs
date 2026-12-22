@@ -27,17 +27,76 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
             else
                 let! terms = CompanionStep.askTerms engine item.Who item.Beat ct
 
+                // Play reads unclear terms as a stranger's; here they earn no credit.
                 let text =
-                    match CompanionCheck.partingAttitude terms.Odds with
-                    | Friendly -> "left:friend"
-                    | Indifferent -> "left:stranger"
-                    | Hostile -> "left:enemy"
+                    CompanionCheck.partingTerms terms.Odds
+                    |> Option.map _.ToLowerInvariant()
+                    |> Option.defaultValue "unclear"
+                    |> fun terms -> $"left:{terms}"
 
                 return text, min mass (MoveSet.leastMass CompanionCheck.terms terms.Odds)
     }
 
-/// `companions [--set blind] [--repeats N] --label L`. `set`: the set file's name (CompanionSet.setName).
-let run (set: string) (repeats: int) (label: string) =
+/// `companions --set class`: the class play picks for each person who joins, against the classes a fair player accepts.
+let private runClasses (repeats: int) (label: string) =
+    task {
+        let items =
+            CompanionSet.loadClasses (Path.Combine(Context.repoRoot, "evals", "labelled", "companions-class.json"))
+
+        use http = Cassette.httpClient Cassette.Live
+        let engine = Shared.create http Llm.defaults
+        let! mode = ModelGuard.detect "before the run"
+        let! model = Runner.loadedModel http
+        let runId = RunsRoot.runId label
+        let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
+        Directory.CreateDirectory folder |> ignore
+        printfn "companions run %s: set class, %d items x %d repeats; model %A" runId items.Length repeats model
+
+        let! picks =
+            [ for repeat in 1..repeats do
+                  for item in items -> repeat, item ]
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun (repeat, item) ->
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
+
+                    let! pick, _ =
+                        CompanionStep.calling
+                            engine
+                            (CompanionPrompts.callingUser item.Name item.Concept item.Visual item.Description item.Beat)
+                            CancellationToken.None
+
+                    let right = CompanionSet.classRight item pick
+                    let accept = String.concat "/" item.Accept
+                    let answer = pick |> Option.defaultValue "none"
+                    printfn "  r%d %s %s -> %s %s" repeat item.Id accept answer (if right then "ok" else "WRONG")
+
+                    Jsonl.append
+                        (Path.Combine(folder, "outcomes.jsonl"))
+                        {| Item = item
+                           Repeat = repeat
+                           Pick = pick |}
+
+                    return item, right
+                })
+            |> TaskSeq.toListAsync
+
+        // An item counts once, by its worst repeat, as in the other sets.
+        let byItem = picks |> List.groupBy fst |> List.map (snd >> List.forall snd)
+
+        let report =
+            {| RunId = runId
+               Set = "companions-class"
+               Repeats = repeats
+               Settings = ModelGuard.recorded mode
+               Accepted = Stats.format (Stats.ratio (byItem |> List.filter id |> List.length) byItem.Length) |}
+
+        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
+        printfn "\naccepted: %s\nwritten: %s" report.Accepted folder
+        return 0
+    }
+
+let private runPages (set: string) (repeats: int) (label: string) =
     task {
         let items = CompanionSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
 
@@ -102,6 +161,8 @@ let run (set: string) (repeats: int) (label: string) =
                        Partings = Stats.format summary.Partings
                        FalsePartings = Stats.format summary.FalsePartings
                        Terms = Stats.format summary.Terms
+                       Betrayals = Stats.format summary.Betrayals
+                       BetrayalsAsFriends = Stats.format summary.BetrayalsAsFriends
                        LeastMass = summary.LeastMass
                        Wrong = summary.Wrong
                        SecondsP50 = Stats.median seconds
@@ -116,3 +177,7 @@ let run (set: string) (repeats: int) (label: string) =
             printfn "written: %s" folder
             return 0
     }
+
+/// `companions [--set blind|play|class] [--repeats N] --label L`. `set`: the set file's name (CompanionSet.setName).
+let run (set: string) (repeats: int) (label: string) =
+    if set = "companions-class" then runClasses repeats label else runPages set repeats label

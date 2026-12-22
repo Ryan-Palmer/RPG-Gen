@@ -60,17 +60,12 @@ let askTerms (engine: Engine) (name: string) (beat: string) ct =
         (CompanionPrompts.terms name beat)
         ct
 
-/// The class for someone who has none yet; None when the call fails.
-let calling (engine: Engine) (person: Character) (beat: string) ct =
+/// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.
+let calling (engine: Engine) (request: string) ct =
     task {
         try
             let! result, _, call =
-                Llm.runJson<CompanionCheck.Choice>
-                    engine.Resolver
-                    "companionclass"
-                    Schema.companionClass
-                    (CompanionPrompts.callingUser person beat)
-                    ct
+                Llm.runJson<CompanionCheck.Choice> engine.Resolver "companionclass" Schema.companionClass request ct
 
             return
                 result |> Result.toOption |> Option.map (_.Class >> CompanionCheck.classKey),
@@ -91,7 +86,11 @@ let private joining (engine: Engine) (after: World) (beat: string) ct (person: C
             let! classKey, calls =
                 match person.Class with
                 | Some known -> Tasks.Task.FromResult(Some known, [])
-                | None -> calling engine person beat ct
+                | None ->
+                    calling
+                        engine
+                        (CompanionPrompts.callingUser person.Name person.Concept person.Visual person.Description beat)
+                        ct
 
             return
                 classKey

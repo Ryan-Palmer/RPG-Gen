@@ -48,10 +48,10 @@ let terms (name: string) (beat: string) =
               "ENEMY", "by turning against it" ])
 
 /// The class someone takes up as they join.
-let callingUser (person: Character) (beat: string) =
+let callingUser (name: string) (concept: string) (visual: string) (description: string) (beat: string) =
     String.Join(
         "\n",
-        [ $"THE PERSON: {person.Name}. {person.Concept}. {person.Visual}. {person.Description}"
+        [ $"THE PERSON: {name}. {concept}. {visual}. {description}"
           $"WHAT HAPPENED:\n{beat}"
-          $"{person.Name} joins the party. Give the Class that fits who they are and what they can do best." ]
+          $"{name} joins the party. Give the Class that fits who they are and what they can do best." ]
     )
