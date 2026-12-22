@@ -748,6 +748,8 @@ type World =
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.
         Seeded: Map<LocationId, int>
+        /// The last page the taken question was answered for (#272, `TakenAsked`); 0 for none.
+        TakenAsked: int
         /// Side quests (#227), oldest first, over or not.
         Sides: SideQuest list
         /// The side quest the last turn page served; None for the main arc.

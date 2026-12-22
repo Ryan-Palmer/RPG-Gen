@@ -1,6 +1,6 @@
 # Side quests in play (plan, 22 Dec 2026; #272, follows #227)
 
-**Status: a plan. Nothing here is built, and nothing has been run on a model.** It follows Ryan's sketch of 17 Dec
+**Status (22 Dec): slices 1 and 2 are built and their marks pass (§8). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
 (`story-arc.md` §15). Ryan, 22 Dec, on the three departures in the first plan: "Keep my sketch". On pay: yes.
 
 This replaces the plan of `6aaad105`. Its marks were never run. They are replaced because the design changed: §8 has the
@@ -90,7 +90,20 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 - **The note** lists the hub's hooks for when the party asks about work, and a person's hook while they are present.
 - **Taken** when a yes/no question after the page says the party agreed to the job. Code then makes its quest. This is the
   first plan's question. It replaced the sketch's title match, which took 1 of 3 and then 2 of 6 of our own agreeing lines.
-- **Only the question starts a job.** Code drops a page's own StartQuest with the title of a job nobody has taken.
+- **Only the question starts a job.** Code drops a page's own StartQuest with the title of a job in that page's note. The
+  note, this drop and the question read one list (`SideQuests.offered`).
+- **An agreement is not lost** (review of slice 2). If the step after a page is lost, the next step asks about that page
+  too, with its own words (up to 3 pages back). Away from the job, such a StartQuest is an ordinary quest; the job takes
+  that quest over if the question says yes later. One gap stays: if the question misses a yes on the page where the party
+  leaves, the job is only still on offer when they come back.
+- **A job is offered once.** A draft with the title of any earlier job or quest, over or not, is refused.
+- **The giver must still stand:** not dead and not hostile after the page. They need not be with the party, who may set off
+  on the page they agree.
+- **The job writer reads only what the players know,** because a job's title and goal are shown word for word. It gets
+  nothing of the arc.
+- **A failed call for jobs counts as that act's.** It has had one retry, and is not asked for again after every page.
+- **A quest under another title** beside a job taken: 0 of the 69 saved pages that took a job. So nothing is built for it;
+  slice 4 reports the count.
 - **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Hooks`) that the server does not
   pass. Without it no place is asked, and no job is written, offered or taken. Slice 4 makes it a plain field. Only the
   arc writer's hub choice for its own places is in play from slice 2.
@@ -251,9 +264,9 @@ Each run is asked for first.
 | Sketch (§15) | Where |
 |---|---|
 | Five beats, same types, three routes, drafted when taken, one call | Slices 1 and 3 |
-| Hubs: enum, question, 2 or 3 hooks, new ones at an act break | Slice 2 |
+| Hubs: enum, question, up to 3 hooks, new ones at an act break | Slice 2 |
 | People hold hooks | Slice 2. Following a link (§14) waits: links in play are parked (#266) |
-| Taken by title match | Slice 2 |
+| Taken by title match | Replaced in slice 2: a yes/no question after the page (§5) |
 | Giver and hand-in; no push on the way back | Slices 1 and 4 |
 | Shapes, stakes | Slice 3 |
 | Which quest a page serves | Rule in slice 1, question in slice 4 |

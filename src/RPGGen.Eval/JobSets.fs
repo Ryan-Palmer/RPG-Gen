@@ -231,13 +231,17 @@ let hookMark (outcomes: HookOutcome list) =
 /// The world of a situation's page 0, with its place a hub or not as the caller's events say.
 let world (situation: SideQuestSet.Situation) = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
 
-let runHooks (seed: World -> Task<Result<Hook list, string>>) (repeats: int) (situations: SideQuestSet.Situation list) =
+let runHooks
+    (seed: SideQuestSet.Situation -> Task<Result<Hook list, string>>)
+    (repeats: int)
+    (situations: SideQuestSet.Situation list)
+    =
     [ for repeat in 1..repeats do
           for situation in situations -> repeat, situation ]
     |> Shared.inOrder (fun (repeat, situation) ->
         task {
             let clock = Diagnostics.Stopwatch.StartNew()
-            let! seeded = seed (world situation)
+            let! seeded = seed situation
 
             return
                 { Situation = situation.Key
@@ -287,11 +291,15 @@ let hookSheet (situations: SideQuestSet.Situation list) (outcomes: HookOutcome l
 
 // ---------- H4, H5: taking a job ----------
 
+/// The story up to the situation's place, before anyone there has asked for anything.
+let arrived (situation: SideQuestSet.Situation) =
+    $"{situation.``Story so far``} They are at {situation.Place.Name} now. {situation.Place.Description}"
+
 /// The page on which the job was offered. The wording is the same for every situation and never says the job's title, which
 /// the page must get from the note.
 let offered (situation: SideQuestSet.Situation) =
     let place = situation.Place
-    let start = $"{situation.``Story so far``} They are at {place.Name} now. {place.Description}"
+    let start = arrived situation
 
     if situation.Job.Holder = place.Name then
         $"{start} A notice there asks for help, and they have just read it: \"{situation.Job.Goal}\""

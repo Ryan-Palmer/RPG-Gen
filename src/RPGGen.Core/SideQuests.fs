@@ -55,6 +55,9 @@ module SideQuests =
     /// Pages on which the draft of a job taken is asked for; then it stays an ordinary quest.
     let draftTries = 3
 
+    /// The newest pages the taken question may be asked about: this one, and those just before it whose step was lost.
+    let askedBack = 3
+
     /// The last shapes the next side quest may not have.
     let shapesKept = 3
 
@@ -94,8 +97,12 @@ module SideQuests =
                     && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
                 | None -> false)
 
-    /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
-    /// party's place or someone with them. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
+    /// The quest with a job's title, whatever made it: a job's own once taken, or one a page started.
+    let private questOf (world: World) (hook: Hook) : Quest option =
+        world.Quests.Values |> Seq.tryFind (fun quest -> StoryArc.sameName quest.Title hook.Title)
+
+    /// The hooks in the note of page `page` (`world`: before it), and so the ones asked about after it: held by the
+    /// party's place or someone with them, and not done already under the same name. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
     /// fight, or when the book is closing.
     let offered (world: World) (page: int) : Hook list =
         if
@@ -107,7 +114,10 @@ module SideQuests =
             []
         else
             world.Hooks
-            |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
+            |> List.filter (fun hook ->
+                hook.Taken.IsNone
+                && List.contains hook.Holder (holders world)
+                && questOf world hook |> Option.forall (fun quest -> quest.Status = Active))
             |> List.truncate maxOffered
 
     /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
@@ -131,7 +141,8 @@ module SideQuests =
     // ---------- Drafts ----------
 
     /// The hooks a seeding call wrote, those code can use: a title and a line, a holder who can hold
-    /// one, at most `maxOffered`, and one a person. The rest are dropped.
+    /// one, at most `maxOffered`, and one a person; and no job the story has had, as a job or as a quest, over or not. The
+    /// rest are dropped.
     let ofHooks (world: World) (draft: SideDraft.Hooks) : Hook list =
         let able = holders world
 
@@ -140,6 +151,8 @@ module SideQuests =
             | ContactPerson id -> Id.character id
             | ContactPlace id -> Id.location id
 
+        let had = (world.Hooks |> List.map _.Title) @ (world.Quests.Values |> Seq.map _.Title |> Seq.toList)
+
         let usable =
             draft.Hooks
             |> List.choose (fun hook ->
@@ -147,7 +160,8 @@ module SideQuests =
 
                 able
                 |> List.tryFind (fun entity -> reference entity = hook.Holder)
-                |> Option.filter (fun _ -> Slug.ofName title <> "" && goal <> "")
+                |> Option.filter (fun _ ->
+                    Slug.ofName title <> "" && goal <> "" && not (had |> List.exists (StoryArc.sameName title)))
                 |> Option.map (fun holder ->
                     { Key = HookKey ""
                       Title = title
@@ -165,28 +179,39 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// An answer's ops without a StartQuest for a job nobody has taken, and those dropped: only the taken question starts
-    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17).
-    let dropStarts (world: World) (ops: Op list) : Op list * Op list =
-        let ofJob title =
-            world.Hooks |> List.exists (fun hook -> hook.Taken.IsNone && StoryArc.sameName title hook.Title)
-
+    /// An answer's ops without a StartQuest for a job that was in the page's note (`jobs`: `offered`), as only the taken
+    /// question starts one (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17). Away
+    /// from the job it is an ordinary quest: no question is asked there, and the party must not agree and get nothing.
+    let dropStarts (jobs: Hook list) (ops: Op list) : Op list =
         ops
-        |> List.partition (function
-            | StartQuest(title, _) -> not (ofJob title)
+        |> List.filter (function
+            | StartQuest(title, _) -> not (jobs |> List.exists (fun hook -> StoryArc.sameName title hook.Title))
             | _ -> true)
 
-    /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.
-    let take (world: World) (page: Page) (hook: Hook) : Event list =
-        let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
+    /// Whoever or whatever has the job can still give it: not dead and not Hostile. They need not be with the party, who
+    /// may have set off on the page they agreed.
+    let stands (world: World) (hook: Hook) =
+        match hook.Holder with
+        | ContactPerson id ->
+            World.tryCharacter id world
+            |> Option.exists (fun who -> who.Life = Alive && who.Attitude <> Hostile)
+        | ContactPlace id -> world.Locations.ContainsKey id
 
-        [ QuestStarted
-              { Id = id
-                Title = hook.Title
-                Goal = hook.Goal
-                Notes = []
-                Status = Active }
-          HookTaken(hook.Key, id, page.Number) ]
+    /// The party agreed to this job (the taken question said so), as recorded after page `page`: it is the running quest of
+    /// the same name when a page started one, else a new one. `world`: after the page.
+    let take (world: World) (page: int) (hook: Hook) : Event list =
+        match questOf world hook with
+        | Some quest when quest.Status = Active -> [ HookTaken(hook.Key, quest.Id, page) ]
+        | _ ->
+            let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
+
+            [ QuestStarted
+                  { Id = id
+                    Title = hook.Title
+                    Goal = hook.Goal
+                    Notes = []
+                    Status = Active }
+              HookTaken(hook.Key, id, page) ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

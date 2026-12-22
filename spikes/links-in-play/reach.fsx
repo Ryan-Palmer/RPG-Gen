@@ -142,7 +142,7 @@ for run in runs do
                                   && entry.Bound.IsNone
                                   && PlayersView.named entry.Name page.Narration)
 
-                          let offered = String.concat "\n" (RPGGen.Engine.ArcPrompts.noteLines world)
+                          let offered = String.concat "\n" (RPGGen.Engine.ArcPrompts.noteLines world page.Number)
                           let own = unmet |> List.filter (fun entry -> not (PlayersView.named entry.Name offered))
                           yield $"{name}/{seed}", page.Number, unmet, own
                       | _ -> () ]

@@ -135,10 +135,23 @@ let hooksRun (repeats: int) (label: string) =
     task {
         let! engine, folder, mode = start label
 
-        let seed (world: World) =
+        let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+
+        // The page tells the story so far and the place: what the players know, and no job.
+        let seed (situation: SideQuestSet.Situation) =
             task {
                 do! ModelGuard.ensure (ModelGuard.live mode) "before a hook call"
-                return! ArcStep.seed (ArcStep.hookWriter engine) world [] CancellationToken.None
+
+                let opening =
+                    { JobSets.openingPage template situation [] with
+                        Narration = JobSets.arrived situation }
+
+                return!
+                    ArcStep.seed
+                        (ArcStep.hookWriter engine)
+                        (JobSets.world situation)
+                        [ opening ]
+                        CancellationToken.None
             }
 
         let! outcomes = JobSets.runHooks seed repeats (situations ())
@@ -192,8 +205,7 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
                     | Error error -> System.Threading.Tasks.Task.FromResult(Error error)
                     | Ok page ->
                         task {
-                            let! taken =
-                                ArcStep.taking ask (Evolve.ofPages [ opening ]) (Evolve.ofPages [ opening; page ]) page
+                            let! taken = ArcStep.taking ask (Evolve.ofPages [ opening; page ]) [ opening; page ]
 
                             return Ok { page with Arced = Some taken }
                         }

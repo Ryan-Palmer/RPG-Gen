@@ -186,44 +186,49 @@ let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
+/// Who and what may hold a job here as the players know it: a person of the arc's whom no page has named is left out.
+let jobHolders (seen: PlayersView.Seen) (world: World) : Contact list =
+    SideQuests.holders world
+    |> List.filter (fun holder ->
+        match holder with
+        | ContactPerson id -> PlayersView.showsCharacter seen id
+        | ContactPlace _ -> true)
+
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
-/// takes one.
-let hooksUser (world: World) (pages: Page list) =
+/// takes one. A job's title and goal are shown to the players word for word, so the writer reads only what they know
+/// (`PlayersView.seen`): nothing of the arc, and no role the arc gave someone.
+let hooksUser (seen: PlayersView.Seen) (world: World) (pages: Page list) =
     let place = world.Locations[world.PartyLocation]
 
     let people =
-        SideQuests.holders world
+        jobHolders seen world
         |> List.choose (fun holder ->
             match holder with
             | ContactPerson id -> World.tryCharacter id world
             | ContactPlace _ -> None)
 
+    let about (person: Character) = if seen.ArcMade.Contains(Character person.Id) then person.Visual else person.Concept
+
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+        [ yield (Slice.playersSlice seen pages).TrimEnd()
           yield ""
           yield "THE PARTY (never the ones who offer a job):"
           yield! partyLines world
-          match world.Arc with
-          | Some arc ->
-              yield ""
-              yield "THE MAIN STORY:"
-              yield arcText arc
-          | None -> ()
           if not world.Hooks.IsEmpty then
               yield ""
               yield "JOBS OFFERED ALREADY (write other ones):"
               yield! world.Hooks |> List.map (fun hook -> $"- {hook.Title}: {hook.Goal}")
           yield ""
           yield
-              $"WRITE NOW: two or three jobs that a stranger could hear of at {place.Name}. Each is a small adventure of its own near here, about local people and their trouble. None is the main story or a part of it: a job never needs its people, things or questions, and could be done if the main story did not exist. Make the jobs different kinds of trouble from each other."
+              $"WRITE NOW: two or three jobs that a stranger could hear of at {place.Name}. Each is a small adventure of its own near here, about local people and their trouble. None is part of the story so far or of a quest above: a job never needs its people, things or questions, and could be done if that story did not exist. Make the jobs different kinds of trouble from each other."
           yield "- Title: the job's name, two to five words."
           yield
               "- Goal: one sentence saying what is asked and what counts as done. Name whoever or whatever it is about, by name and never by id. Never say how to do it."
           yield
               $"- Holder: who has the job. {Id.location place.Id} for one that is common talk or on a notice here; or the id of a person here for a trouble of their own, at most one job each."
           for person in people do
-              yield $"  - {Id.character person.Id}: {person.Name}, {person.Concept}"
+              yield $"  - {Id.character person.Id}: {person.Name}, {about person}"
           yield
               "- Pay: Unpaid (thanks or a favour), Small (an errand with little danger), Fair (some danger) or Rich (great danger, from someone who can pay it)." ]
 

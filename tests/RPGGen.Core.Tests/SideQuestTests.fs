@@ -300,25 +300,57 @@ let private hookTests =
               refused [ TagSet(Character tam, "hidden") ]
           }
 
-          test "taking a job makes its quest, under an id of its own" {
-              let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
-              Expect.equal (SideQuests.take onOffer (page 2 []) hook) taking "made from the job"
-              let known = Evolve.fold onOffer [ started "The Salt Mill" ]
+          test "a job the story has had is not kept again, whether taken, on offer or over (review of slice 2)" {
+              let again =
+                  { Hooks = [ hookDraft "the salt mill!" "cliff-foot"; hookDraft "New Work" "cliff-foot" ] }
+                  : SideDraft.Hooks
 
-              Expect.contains
-                  (SideQuests.take known (page 2 []) hook)
-                  (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2))
-                  "never another quest's id"
+              let kept events = SideQuests.ofHooks (Evolve.fold opened events) again |> List.map _.Title
+              let offered = [ HooksSeeded(here, 1, hooks) ]
+              Expect.equal (kept offered) [ "New Work" ] "on offer"
+              Expect.equal (kept (offered @ taking)) [ "New Work" ] "taken"
+
+              let over = QuestEnded(QuestId "the-salt-mill", Completed "done")
+              Expect.equal (kept (offered @ taking @ [ over ])) [ "New Work" ] "done"
+              Expect.equal (kept [ started "The Salt Mill"; over ]) [ "New Work" ] "a quest of a page's own"
           }
 
-          test "a page cannot start a job on offer itself (272-agree, agree-17)" {
+          test "taking a job makes its quest, or takes the running one of its name" {
+              let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
+              Expect.equal (SideQuests.take onOffer 2 hook) taking "made from the job"
+              let running = Evolve.fold onOffer [ started "The Salt Mill" ]
+
+              Expect.equal
+                  (SideQuests.take running 3 hook)
+                  [ HookTaken(hook.Key, QuestId "the-salt-mill", 3) ]
+                  "never two quests for one job"
+
+              let over = Evolve.fold running [ QuestEnded(QuestId "the-salt-mill", Completed "done") ]
+
+              Expect.equal (SideQuests.offered running 3) hooks "still on offer while its quest runs"
+              Expect.isEmpty (SideQuests.offered over 3) "not once it is done"
+          }
+
+          test "a page cannot start a job in its note; away from the job it is an ordinary quest" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
               let job = StartQuest("the salt mill!", "Any goal")
               let other = StartQuest("Find Pell", "Find him")
-              Expect.equal (SideQuests.dropStarts onOffer [ job; other ]) ([ other ], [ job ]) "only the job's"
-              Expect.equal (SideQuests.dropStarts opened [ job ]) ([ job ], []) "no such job"
-              let taken = Evolve.fold onOffer taking
-              Expect.equal (SideQuests.dropStarts taken [ job ]) ([ job ], []) "taken: the rules decide"
+              let kept world = SideQuests.dropStarts (SideQuests.offered world 2) [ job; other ]
+              Expect.equal (kept onOffer) [ other ] "only the job's (272-agree, agree-17)"
+              Expect.equal (kept opened) [ job; other ] "no such job"
+
+              Expect.equal
+                  (kept (Evolve.fold onOffer [ CharacterMoved(tam, cave) ]))
+                  [ job; other ]
+                  "nobody asks about it there, so the party must not agree and get nothing"
+          }
+
+          test "a job stands while its holder lives and is not hostile, with the party or not" {
+              let stands events = SideQuests.stands (Evolve.fold opened events) hook
+              Expect.isTrue (stands []) "here"
+              Expect.isTrue (stands [ CharacterMoved(tam, cave) ]) "the party set off"
+              Expect.isFalse (stands [ LifeChanged(tam, Dead) ]) "dead"
+              Expect.isFalse (stands [ AttitudeChanged(tam, Hostile) ]) "hostile"
           }
 
           test "the arc writer's own place is judged by its choices when it is made, and never twice" {

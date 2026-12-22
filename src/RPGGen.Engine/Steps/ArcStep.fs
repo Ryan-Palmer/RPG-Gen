@@ -474,8 +474,10 @@ type Calls =
 
 /// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
 let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
+    let seen = PlayersView.seen pages "" world
+
     let holders =
-        SideQuests.holders world
+        ArcPrompts.jobHolders seen world
         |> List.map (fun holder ->
             match holder with
             | ContactPlace id -> Id.location id
@@ -486,28 +488,52 @@ let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<
         | [] -> Error [ "no job has a title, a goal and a holder" ]
         | made -> Ok made
 
-    twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
-
-/// The job the party took on `page`, asked of each that was in its note (`shown`: the world before the page), in order:
-/// the first YES takes it. `world`: after the page.
-let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (world: World) (page: Page) =
-    task {
-        let! agreed =
-            SideQuests.offered shown page.Number
-            |> TaskSeq.ofList
-            |> TaskSeq.tryFindAsync (fun hook ->
-                let holder =
-                    match hook.Holder with
-                    | ContactPerson id -> shown.Characters[id].Name
-                    | ContactPlace id -> shown.Locations[id].Name
-
-                let question = ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
-                ask "takencheck" ArcPrompts.takenRule question)
-
-        return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
-    }
+    twice (hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
+
+/// Did the party agree to this job on `page`? `shown`: the world before the page.
+let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
+    let holder =
+        match hook.Holder with
+        | ContactPerson id -> shown.Characters[id].Name
+        | ContactPlace id -> shown.Locations[id].Name
+
+    ask "takencheck" ArcPrompts.takenRule (ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat)
+
+/// The job the party took on the last of `pages`, asked of each that was in its note, in order: the first YES takes it.
+/// Turn pages just before it whose step was lost are asked about first, each with its own words, so an agreement is not
+/// lost with the step. `world`: after the pages and this step's events so far.
+let taking ask (world: World) (pages: Page list) =
+    task {
+        let offers =
+            [ if world.Hooks |> List.exists _.Taken.IsNone then
+                  for index, page in List.indexed pages do
+                      if
+                          turnPage page
+                          && page.Number > world.TakenAsked
+                          && index >= pages.Length - SideQuests.askedBack
+                      then
+                          let shown = Evolve.ofPages (List.truncate index pages)
+
+                          for hook in SideQuests.offered shown page.Number do
+                              shown, page, hook ]
+
+        let! agreed =
+            offers
+            |> List.filter (fun (_, _, hook) -> SideQuests.stands world hook)
+            |> TaskSeq.ofList
+            |> TaskSeq.tryFindAsync (fun (shown, page, hook) -> takes ask shown page hook)
+
+        let last = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
+
+        return
+            [ if not offers.IsEmpty then
+                  TakenAsked last
+              match agreed with
+              | Some(_, _, hook) -> yield! SideQuests.take world last hook
+              | None -> () ]
+    }
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
 /// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
@@ -605,17 +631,21 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let! taken = if turnPage last then taking calls.Ask shown world last else Task.FromResult []
+            let! taken = if turnPage last then taking calls.Ask world pages else Task.FromResult []
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =
                 match calls.Writer.Hooks with
                 | Some hooks when SideQuests.toSeed world last.Number ->
                     task {
-                        // A failed call leaves the hub unseeded: it is asked for again after the next page.
-                        match! seed hooks world pages ct with
-                        | Ok made -> return [ HooksSeeded(world.PartyLocation, last.Number, made) ], []
-                        | Error error -> return [], [ $"the jobs: {error}" ]
+                        // A failed call, tried twice, counts as this act's: it is not asked for after every page.
+                        let! made = seed hooks world pages ct
+
+                        return
+                            [ HooksSeeded(world.PartyLocation, last.Number, made |> Result.defaultValue []) ],
+                            (match made with
+                             | Ok _ -> []
+                             | Error error -> [ $"the jobs: {error}" ])
                     }
                 | _ -> Task.FromResult([], [])
 

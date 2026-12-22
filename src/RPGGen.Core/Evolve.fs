@@ -35,6 +35,7 @@ let empty: World =
       Scale = None
       Hooks = []
       Seeded = Map.empty
+      TakenAsked = 0
       Serving = None
       Sides = []
       Factions = Map.empty
@@ -499,6 +500,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Hooks = world.Hooks @ hooks
             Seeded = world.Seeded.Add(place, page) }
+    | TakenAsked page -> { world with TakenAsked = page }
     | HookTaken(key, quest, page) ->
         { world with
             Hooks =

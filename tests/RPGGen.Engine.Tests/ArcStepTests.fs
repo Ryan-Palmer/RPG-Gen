@@ -535,6 +535,7 @@ let tests =
                     HooksSeeded(place, 1, [])
                     HooksSeeded(place, 1, [ hook (ContactPlace place); hook (ContactPerson person) ])
                     HookTaken(HookKey "h1", QuestId "q", 2)
+                    TakenAsked 2
                     SideQuestDrafted(side None SideRunning)
                     SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
                     SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
@@ -630,9 +631,109 @@ let tests =
 
               let failing = fake (Error "no model")
               let failed = step (plotter (fun agent -> agent = "hubcheck") failing) [ openingPage () ]
-              Expect.isEmpty (failed.Arc |> List.filter _.IsHooksSeeded) "asked for again after the next page"
+
+              Expect.contains
+                  failed.Arc
+                  (HooksSeeded(world.PartyLocation, 0, []))
+                  "this act's, so not asked for every page"
+
               Expect.stringContains (Expect.wantSome failed.Problem "said") "the jobs" "the reason"
               Expect.isSome failed.Notebook "the step goes on"
+          }
+
+          test "an agreement is not lost with its page's step, and a refusal is asked about once (#272)" {
+              let hook: Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Lost Net"
+                    Goal = "Find the net"
+                    Holder = ContactPlace world.PartyLocation
+                    Pay = Fair
+                    Taken = None }
+
+              let start =
+                  [ { openingPage () with
+                        Arced = Some [ HooksSeeded(world.PartyLocation, 0, [ hook ]) ] } ]
+
+              let agreed = { blank 1 with Input = "we-agree" }
+              let away = LocationId "elsewhere"
+
+              let left =
+                  { blank 2 with
+                      Input = "we-walk"
+                      Events =
+                          [ LocationCreated
+                                { world.Locations[world.PartyLocation] with
+                                    Id = away
+                                    Name = "Elsewhere" }
+                            PartyMoved(away, world.Party) ] }
+
+              let pages = start @ [ agreed; left ]
+              let questions = ConcurrentQueue<string>()
+
+              let ask yes _ _ (question: string list -> string) =
+                  questions.Enqueue(question [ "YES"; "NO" ])
+                  Task.FromResult yes
+
+              let after yes pages = run (ArcStep.taking (ask yes) (Evolve.ofPages pages) pages)
+
+              Expect.equal
+                  (after true pages |> List.filter _.IsHookTaken)
+                  [ HookTaken(hook.Key, QuestId "the-lost-net", 2) ]
+                  "page 1's step was lost: its own words are asked about"
+
+              Expect.stringContains (Seq.head questions) "we-agree" "page 1's words"
+              Expect.equal questions.Count 1 "the first yes is enough"
+              questions.Clear()
+
+              let refused = after false (start @ [ agreed ])
+              Expect.equal refused [ TakenAsked 1 ] "asked, and no"
+              let later = start @ [ { agreed with Arced = Some refused }; left ]
+              questions.Clear()
+              after false later |> ignore
+              Expect.equal questions.Count 1 "page 1 is not asked about again"
+              Expect.stringContains (Seq.head questions) "we-walk" "only page 2, whose note still had the job"
+
+              let known = Evolve.ofPages start
+              let giver = World.present known |> List.find (fun person -> person.Kind = NonPlayer)
+
+              let theirs events =
+                  let offer =
+                      { hook with
+                          Holder = ContactPerson giver.Id }
+
+                  after
+                      true
+                      [ { start.Head with
+                            Arced = Some [ HooksSeeded(world.PartyLocation, 0, [ offer ]) ] }
+                        { agreed with Events = events } ]
+
+              Expect.isTrue (theirs [] |> List.exists _.IsHookTaken) "a person's job"
+
+              Expect.equal
+                  (theirs [ AttitudeChanged(giver.Id, Hostile) ])
+                  [ TakenAsked 1 ]
+                  "not from someone the page made an enemy"
+          }
+
+          test "the jobs' writer reads only what the players know (#272)" {
+              let arced = openingPage ()
+              let known = Evolve.ofPages [ arced ]
+              let prompt = ArcPrompts.hooksUser (PlayersView.seen [ arced ] "" known) known [ arced ]
+              let arc = known.Arc.Value
+
+              for secret in
+                  [ yield arc.Throughline
+                    yield arc.Ending
+                    yield! arc.Beats |> List.map _.What
+                    yield! arc.Cast |> List.filter _.Kind.IsCastPerson |> List.map _.Role ] do
+                  Expect.isFalse (prompt.Contains secret) $"not told: {secret}"
+
+              for holder in ArcPrompts.jobHolders (PlayersView.seen [ arced ] "" known) known do
+                  match holder with
+                  | ContactPerson id ->
+                      let unnamed = PlayersView.unrevealed [ arced ] "" known
+                      Expect.isFalse (unnamed.Contains(Character id)) "nobody whom no page has named"
+                  | ContactPlace _ -> ()
           }
 
           test "the jobs' schema offers two or three, held by the ids given" {

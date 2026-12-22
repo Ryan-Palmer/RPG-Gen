@@ -46,7 +46,7 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
-        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp), or that code alone starts (#272: SideQuests.dropStarts).
+        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
@@ -81,12 +81,10 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
-/// `before`: the world before the page's mechanics.
+/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
-    let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
-    let afterFall, fallDropped = Mechanics.fallDamage unstarted
+    let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
@@ -105,7 +103,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       Rejected = paid.Rejected
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
-      RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
+      RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
       PriceFixed = priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
@@ -247,6 +245,12 @@ let private contextFor
       // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
+
+/// The answer without a StartQuest for a job in this page's note (#272, `SideQuests.dropStarts`), before anything reads
+/// its ops. The note and the question after the page read the same list (`SideQuests.offered`).
+let private dropJobs (before: World) (pages: Page list) (resolution: Resolution) =
+    { resolution with
+        Ops = SideQuests.dropStarts (SideQuests.offered before pages.Length) resolution.Ops }
 
 /// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
 let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
@@ -391,7 +395,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropFight fight mechanics repair
+                let undropped, drops = repair |> dropJobs before pages |> dropFight fight mechanics
 
                 settle engine mechanics.World actions input undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
@@ -469,7 +473,7 @@ let resolveWith
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
-        let undropped, firstDrops = dropFight fight mechanics unsettled
+        let undropped, firstDrops = unsettled |> dropJobs before pages |> dropFight fight mechanics
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
             settle engine mechanics.World actions input undropped ct

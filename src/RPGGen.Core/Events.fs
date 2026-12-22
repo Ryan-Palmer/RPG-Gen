@@ -128,6 +128,9 @@ type Event =
     | HooksSeeded of place: LocationId * page: int * hooks: Hook list
     /// The party took a job on: the quest it is.
     | HookTaken of hook: HookKey * quest: QuestId * page: int
+    /// The taken question was answered for every page up to `page` (#272): a page after it, with a job in its note, had its
+    /// step lost and is asked about later. Recorded only after a page with a job in its note.
+    | TakenAsked of page: int
     | SideQuestDrafted of SideQuest
     /// The story this page served, when it is another than the page before's: a side quest, or None for the main arc.
     /// A side quest's beats and cast move by the arc's own events (BeatOpened, CastBound and the like).

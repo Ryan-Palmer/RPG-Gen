@@ -159,6 +159,7 @@ let words (world: World) (event: Event) : string =
     | ArcEdited _ -> "the DM's arc changes"
     // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
     | HooksSeeded _
+    | TakenAsked _
     | HookTaken _
     | SideQuestDrafted _
     | QuestServed _
