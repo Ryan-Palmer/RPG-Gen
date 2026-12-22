@@ -395,7 +395,7 @@ module StoryArc =
         let next = 1 + highest prefix (taken |> List.map (_.Key >> castKey))
         Seq.initInfinite (fun index -> CastKey $"{prefix}{next + index}")
 
-    /// New cast entries from drafts: tidy, named, not a party member, not twice, not already in `known` (a name
+    /// New cast entries from drafts: tidy, named, a party member dropped, not twice, not already in `known` (a name
     /// already there is the same entry). Each problem is a line.
     let castOf
         (prefix: string)
@@ -411,7 +411,9 @@ module StoryArc =
             if name = "" then
                 entries, problems @ [ "a cast entry has no name" ]
             elif partyMember world name then
-                entries, problems @ [ $"{name} is a party member, and party members are never cast" ]
+                // Dropped, not refused: the retry often cast them again, and a sequel lost its whole arc for it (#223). A need
+                // or front that names them is then nobody's, and the party is always there.
+                entries, problems
             elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
                 entries, problems
             elif tidy draft.Role = "" then

@@ -133,5 +133,11 @@ read by a fresh agent).
 The cause of 3 and 4 was the request: the carried world healed everyone but still described them as the last scene did
 ("Now: Bram lies prone and bleeding in the mud"), showed the dead as "Friendly" and present, and kept the foes in place.
 Fixed the same day (§3), with plainer words to the storyteller and the arc writer. The script now records why an arc is
-not kept. **Next run:** the same marks, the three stories again and three not seen while fixing: `greyhollow-chaotic/1`
-(61 pages, a party member died), `bell-talk/3` (a promise owed) and `compass-chaotic/1` (61 pages, one secret kept).
+not kept. 
+**Why arcs went missing** (`20261222-050250-223-why`, three openings on the fixed build: one kept no arc). The arc writer
+put Bram, the only member left, in the cast. Code refused the whole draft for it, and the retry did it again. Such an
+entry is now dropped, as other cast slips are (story-arc.md §6). One draft also had an empty line, which is still refused.
+
+**Second run, set before it:** the same marks, two openings each, scored apart. *Seen:* the three stories above. *New,*
+not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise
+owed, one secret kept) and `compass-chaotic/1` (61 pages, one secret kept). For each group mark 5 has one story.
