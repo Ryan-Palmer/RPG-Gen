@@ -99,7 +99,7 @@ let private parting (engine: Engine) (before: World) (after: World) (beat: strin
     }
 
 /// The answer with the ops Core accepted, last, as the Resolver's own accepted ops are.
-let applied (rng: Rng) (resolved: Resolved) (ops: Op list) =
+let private applied (rng: Rng) (resolved: Resolved) (ops: Op list) =
     let context: Decide.Context =
         { Rng = rng
           AttackedThisPage = Set.empty

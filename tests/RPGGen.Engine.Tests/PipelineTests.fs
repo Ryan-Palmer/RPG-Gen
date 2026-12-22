@@ -63,7 +63,17 @@ let playAll () : Threading.Tasks.Task<Page list * Shared.TurnEvent list> =
 let tests =
     testList
         "pipeline (cassette)"
-        [ testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
+        [ testTask "no companion question is asked on the recording (#224)" {
+              // A miss reads as "no odds" and changes nothing, so an asked question would go unseen here.
+              let! (pages: Page list), _ = playAll ()
+
+              Expect.equal
+                  (pages |> List.sumBy (fun page -> page.Timings.TryFind "companionasked" |> Option.defaultValue 0.0))
+                  0.0
+                  "re-record compass once one is asked"
+          }
+
+          testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
               // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
               let! (pages: Page list), _ = playAll ()
 

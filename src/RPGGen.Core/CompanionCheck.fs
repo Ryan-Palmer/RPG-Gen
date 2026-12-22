@@ -8,7 +8,7 @@ let yesNo = [ "YES"; "NO" ]
 /// How a companion who has parted stands to the party. No two share a two-letter prefix (Llm.parseOdds).
 let terms = [ "FRIEND"; "STRANGER"; "ENEMY" ]
 
-let threshold = 0.8
+let private threshold = 0.8
 
 /// YES in every order, by at least the threshold. Any missing odds, or a split, is no.
 let isYes (odds: Map<string, float> option list) = Odds.allAtLeast threshold yesNo "YES" odds

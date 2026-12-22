@@ -90,8 +90,8 @@ A focused question is better here:
 
 - The Resolver rarely uses a rare choice: the `"new"` place value was written 0 times in 504 answers (#137), and
   party movement was solved by a question after it (#182).
-- Its request stays byte-identical, so no Resolver A/B is needed. Both cassettes replay unchanged (Engine tests,
-  22 Dec).
+- Its request stays byte-identical, so no Resolver A/B is needed. No companion question is asked on either
+  cassette, so neither needs a new recording (a test holds that; the step itself is tested against a fake model).
 - The question reads the page's beat only, never the player's line, so a claim ("Oriel joins us") is not evidence.
   A beat can still echo a claim, so the rule says that only what the person does and says counts.
 
