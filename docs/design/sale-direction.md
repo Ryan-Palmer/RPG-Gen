@@ -134,3 +134,13 @@ payment or a neither line is wrong if turned in *any* repeat.
 - **Tuning, round 1** (`20261222-050139-274-sale-tuning-1`): sales caught 36 of 36, neither lines turned 0 of 6, **payments turned 2 of 33**
   (p-09, p-29; p-02 and p-17 close). All four are part exchange: the thing goes towards something the party buys, with coin added. The
   PAY choice did not say so. Round 2 says it: a thing handed over towards the price of something bought is paying.
+- **Tuning, round 2** (`20261222-054609-274-sale-tuning-2`): sales caught 36 of 36, neither 0 of 6, **payments turned 2 of 33**, the same two (p-02 is now
+  clear). SELL is still 0.97 and 1.00 on p-29, so no threshold mends it either. **Mark 1 fails and both rounds are used, so the blind set was not run**
+  and stays unread. The live replay (mark 3) was not run either.
+- **What it means.** The question reads sales, haggling, sales for another member, refusals, gifts and plain payments right. It misreads
+  part exchange: the thing is in a sense sold, so SELL is a fair answer to the words. On such a page the bought goods normally come in the same answer, and
+  then nothing is asked (`Sales.buysToo`). No saved answer shows the case.
+- **Cassettes** replay unchanged (Engine tests).
+
+**Proposed, not built:** a fourth choice, TRADE (the thing goes towards something the party buys), which leaves the answer as written. It needs one more
+tuning round, so the coordinator's yes; the blind set and marks 2 and 3 stay as they are.
