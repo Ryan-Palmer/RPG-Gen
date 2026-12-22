@@ -218,6 +218,29 @@ let private spineTests =
               Expect.isNone arc.Acts.Head.Front.Owner "nobody's"
           }
 
+          test "a front that wants nothing is kept; one with no name is refused (#223)" {
+              let withFront change =
+                  { spine with
+                      Acts =
+                          { spine.Acts.Head with
+                              Front = change spine.Acts.Head.Front }
+                          :: spine.Acts.Tail }
+
+              let arc =
+                  Expect.wantOk
+                      (StoryArc.ofSpine world here 0 (withFront (fun front -> { front with Wants = " " })))
+                      "kept"
+
+              Expect.equal arc.Acts.Head.Front.Wants "" "nothing wanted"
+
+              let problems =
+                  Expect.wantError
+                      (StoryArc.ofSpine world here 0 (withFront (fun front -> { front with Name = "" })))
+                      "fails"
+
+              Expect.exists problems _.Contains("front name") "a front needs its name"
+          }
+
           test "the spine's problems are lines for the retry" {
               let bad =
                   { spine with

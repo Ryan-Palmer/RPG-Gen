@@ -136,7 +136,8 @@ Fixed the same day (§3), with plainer words to the storyteller and the arc writ
 not kept. 
 **Why arcs went missing** (`20261222-050250-223-why`, three openings on the fixed build: one kept no arc). The arc writer
 put Bram, the only member left, in the cast. Code refused the whole draft for it, and the retry did it again. Such an
-entry is now dropped, as other cast slips are (story-arc.md §6). One draft also had an empty line, which is still refused.
+entry is now dropped, as other cast slips are (story-arc.md §6). That draft also left one act's front wanting
+nothing, which is now allowed; an empty question, name, event or lead still refuses the draft.
 
 **Second run, set before it:** the same marks, two openings each, scored apart. *Seen:* the three stories above. *New,*
 not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise

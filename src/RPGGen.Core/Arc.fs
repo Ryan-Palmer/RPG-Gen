@@ -531,7 +531,11 @@ module StoryArc =
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question
                     @ lineProblems $"act {number}'s front name" maxLine front.Name
-                    @ lineProblems $"act {number}'s front's wants" maxLine front.Wants
+                    // May be empty (#223): only its owner's agenda uses it, and leaves an empty one out.
+                    @ (if tidy front.Wants = "" then
+                           []
+                       else
+                           lineProblems $"act {number}'s front's wants" maxLine front.Wants)
                     @ (if steps.Length < minSteps then
                            [ $"act {number}'s front has {steps.Length} steps; it needs {minSteps} to {maxSteps}" ]
                        else
