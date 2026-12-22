@@ -41,6 +41,7 @@
     <Compile Include="MoveSetTests.fs" />
     <Compile Include="PictureCastTests.fs" />
     <Compile Include="RulingsSetTests.fs" />
+    <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="SaleTests.fs" />
