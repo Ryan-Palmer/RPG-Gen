@@ -23,8 +23,23 @@ let private holderOf (world: World) (target: string) =
     Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
 
 /// Ops that move coin or goods, or promise to.
-let private exchanges (op: Op) =
+let exchanges (op: Op) =
     op.IsTransferItem || op.IsCreateItem || op.IsChangeGold || op.IsPromiseReward || op.IsPayPromise
+
+/// The handover as a sale: a member's own thing, named by the words, to someone outside the party.
+let handedOver (world: World) (input: string) (op: Op) : Sale option =
+    let inParty (character: Character) = world.Party |> List.contains character.Id
+
+    match op with
+    | TransferItem(id, Destination target) ->
+        match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
+        | Some item, Some seller, Some buyer when inParty seller && not (inParty buyer) && names input item ->
+            Some
+                { Item = item
+                  Seller = seller
+                  Buyer = buyer }
+        | _ -> None
+    | _ -> None
 
 /// The sale to ask about: the answer hands one thing the words name from the member who holds it to someone outside the
 /// party, charges that member, gives the buyer the same sum, and moves nothing else. With any other coin, goods, payment
@@ -32,23 +47,12 @@ let private exchanges (op: Op) =
 let asked (world: World) (input: string) (ops: Op list) : Sale option =
     let goods, others = ops |> List.filter exchanges |> List.partition _.IsTransferItem
 
-    let inParty (character: Character) = world.Party |> List.contains character.Id
-
     match goods, others with
-    | [ TransferItem(id, Destination target) ], [ ChangeGold(one, oneCp); ChangeGold(other, otherCp) ] when
-        oneCp = -otherCp && oneCp <> 0
-        ->
+    | [ handover ], [ ChangeGold(one, oneCp); ChangeGold(other, otherCp) ] when oneCp = -otherCp && oneCp <> 0 ->
         let payer, payee = if oneCp < 0 then one, other else other, one
 
-        match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
-        | Some item, Some seller, Some buyer when
-            seller.Id = payer && buyer.Id = payee && inParty seller && not (inParty buyer) && names input item
-            ->
-            Some
-                { Item = item
-                  Seller = seller
-                  Buyer = buyer }
-        | _ -> None
+        handedOver world input handover
+        |> Option.filter (fun sale -> sale.Seller.Id = payer && sale.Buyer.Id = payee)
     | _ -> None
 
 /// TRADE (part exchange) and UNCLEAR leave the answer as written, as PAY does.
