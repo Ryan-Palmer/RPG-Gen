@@ -130,21 +130,28 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
             let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
             let reading = Result.toOption reply
 
-            let ask =
+            let read =
                 reading
                 |> Option.bind (fun reading ->
                     people
                     |> List.tryFind (fun person -> Id.character person.Id = reading.Person)
-                    |> Option.bind (fun person ->
-                        let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+                    |> Option.map (fun person -> person.Id, reading))
 
-                        Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
+            let ask =
+                read
+                |> Option.bind (fun (person, reading) ->
+                    let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+                    Asked.ofReading world (Promises.opened world) input person reading.Way reading.Want thing)
 
             match ask with
             | None ->
                 return
                     { nothing with
                         Reading = reading
+                        Answer =
+                            read
+                            |> Option.filter (fun (_, reading) -> reading.Want = Asked.Want.Price)
+                            |> Option.map (fst >> Asked.priced)
                         Calls = [ readCall ] }
             | Some ask ->
                 let! answered = put asker world pages input ask ct

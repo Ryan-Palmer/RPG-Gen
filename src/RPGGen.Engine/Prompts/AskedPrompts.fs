@@ -27,7 +27,8 @@ Way:
 Want:
 - Thing: to have, borrow, buy or trade for something of that person's.
 - Deed: that person does something for the party, or allows it.
-- Reward: what that person would pay for a job, or an offer to do a job for pay.
+- Reward: what that person would pay the party for a job, or an offer to do a job for pay.
+- Price: only to know what that person charges, or wants in return.
 - Owed: that person pays what they promised before.
 - Nothing: none of these.
 Thing: the id of the listed thing the party wants from that person, or none if it is not in the list."""
@@ -78,6 +79,7 @@ let private wanted (world: World) (favour: Asked.Favour) =
         $"They want this from you: {name}."
     | Asked.Favour.Deed -> "They want you to do something for them, or to allow it."
     | Asked.Favour.Reward -> "They want you to promise them a reward for a job."
+    | Asked.Favour.Price -> "They want to know what you charge."
 
 let private promised (world: World) (promise: Promise) =
     let coin = if promise.Cp > 0 then [ Legality.money promise.Cp ] else []
@@ -131,12 +133,13 @@ let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Fa
 
 // ---------- The Resolver's note (section 6) ----------
 
-/// The answer as a fact at the end of the Resolver's request; empty when there is none, or when the player never named
-/// the thing (`Asked.Ask.Named`), so the request is as before.
+/// The answer as a fact at the end of the Resolver's request; empty when there is none, when the player never named the
+/// thing (`Asked.Ask.Named`), or when the party only asks a price (#287), so the request is as before.
 let resolverNote (world: World) (answer: Asked.Answer option) =
     match answer with
     | None
-    | Some { Ask = { Named = false } } -> ""
+    | Some { Ask = { Named = false } }
+    | Some { Ask = { Favour = Asked.Favour.Price } } -> ""
     | Some answer ->
         let name = Slice.name world answer.Ask.Person
 
@@ -153,5 +156,6 @@ let resolverNote (world: World) (answer: Asked.Answer option) =
             | false, Asked.Favour.Thing item -> $"{name} refuses. The {thing item} stays with them."
             | false, Asked.Favour.Deed -> $"{name} refuses to do what the party asks."
             | false, Asked.Favour.Reward -> $"{name} refuses to offer a reward."
+            | _, Asked.Favour.Price -> ""
 
         $"\n\nTHE PERSON ASKED HAS ANSWERED (a fact; the beat follows it):\n{fact}"

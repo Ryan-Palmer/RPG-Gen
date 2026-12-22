@@ -21,6 +21,8 @@ type Want =
     | Thing
     | Deed
     | Reward
+    /// Only what they charge, or want in return.
+    | Price
     | Owed
     | Nothing
 
@@ -29,6 +31,8 @@ type Favour =
     | Thing of ItemId
     | Deed
     | Reward
+    /// What they charge (#287): never put to them. The party would be the one to pay, so they promise it nothing (`priced`).
+    | Price
 
 /// One question to put to `Person`. `Open`: the party asked and left the answer to them (`Way.Asked`), so a yes counts;
 /// false when the player's words told the answer, and then only a no does. `Named`: false when the words never name the
@@ -136,6 +140,7 @@ let ofReading
             |> Option.map (fun held -> Thing held.Id, names input held)
         | Want.Deed -> Some(Deed, true)
         | Want.Reward -> if debts.IsEmpty && not (selling ()) then Some(Reward, true) else None
+        | Want.Price
         | Want.Owed
         | Want.Nothing -> None
 
@@ -148,6 +153,16 @@ let ofReading
               Favour = favour
               Open = (way = Way.Asked)
               Named = named }
+
+/// The party only asks what this person charges (#287): the page is held to no promise from them, and the Resolver is told
+/// nothing. The Resolver writes a price as a reward they owe, with or without the reader.
+let priced (person: CharacterId) =
+    { Ask =
+        { Person = person
+          Favour = Price
+          Open = true
+          Named = true }
+      Yes = false }
 
 /// The answer words, in the order the question offers them first.
 let words = [ "YES"; "NO" ]

@@ -347,6 +347,30 @@ let turns =
               Expect.isFalse (requests.Head.Contains "THE PERSON ASKED HAS ANSWERED") "no note"
           }
 
+          testTask "a price question (#287): nobody is asked, the Resolver is not told, and the promise goes" {
+              let price = Json.serialize (reading Asked.Way.Neither Asked.Want.Price AskedPrompts.noThing)
+              let promise = PromiseReward(tamId, 50, None, "a trip in his boat")
+
+              let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
+                  turnSaying
+                      "What would you charge for a trip in your boat?"
+                      (fun () -> price)
+                      "YES"
+                      [ [ promise ]; [] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal page.Timings["personasked"] 0.0 "not asked"
+              Expect.isFalse (asked |> List.exists _.Contains("Do you agree?")) "no question"
+              Expect.isFalse (requests.Head.Contains "THE PERSON ASKED HAS ANSWERED") "no note"
+
+              Expect.exists
+                  (page.FirstRejected |> Option.defaultValue [] |> List.collect _.Errors)
+                  _.Contains("only asked what Old Tam charges")
+                  "the promise was rejected as a price (he owes a reward already, which rejects it too)"
+
+              Expect.isFalse (page.Events |> List.exists _.IsPromiseMade) "and none is made"
+          }
+
           testTask "a reader that throws leaves the turn as it was before #263" {
               let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
                   turn (fun () -> raise (HttpRequestException "LM Studio went away")) "NO" [ [] ]

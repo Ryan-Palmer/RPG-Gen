@@ -332,6 +332,9 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
             refused (stays item) "PromiseReward"
         | Asked.Favour.Reward, PromiseReward(who, _, _, _) when who = ask.Person ->
             refused "they offer no reward" "PromiseReward"
+        | Asked.Favour.Price, PromiseReward(who, _, _, _) when who = ask.Person ->
+            Some
+                $"the party only asked what {nameOf world who} charges, and {nameOf world who} owes them nothing for it; leave the PromiseReward out"
         | Asked.Favour.Deed, SetAttitude(who, attitude) when who = ask.Person ->
             match world.Characters.TryFind who with
             | Some person when attitude > person.Attitude -> refused "their attitude does not warm" "SetAttitude"
