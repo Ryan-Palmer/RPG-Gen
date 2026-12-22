@@ -24,7 +24,9 @@ let things row =
     lost row
     |> List.map (fun line ->
         match line.Split " did not get " with
-        | [| _; what |] -> what.TrimEnd '.'
+        | [| _; what |] ->
+            let what = what.TrimEnd '.'
+            (if Text.RegularExpressions.Regex.IsMatch(what, @"^\d+ [gsc]p$") then "coin: " else "item: ") + what
         | _ -> "a promise: " + line.Replace(" did not promise the party ", " will give the party ").TrimEnd '.')
     |> List.distinct
     |> String.concat "; "
@@ -66,7 +68,7 @@ match part with
         [ for name, entries in files do
               let one, two, three = answers $"{name}.A.tsv", answers $"{name}.B.tsv", answers $"{name}.C.tsv"
               // Pages and summaries carry two answers (got, notice); a changed beat one.
-              let questions = if name = "changed" then [ 0, "changed" ] else [ 0, "got"; 1, "notice" ]
+              let questions = if name = "changed" then [ (0, "changed") ] else [ 0, "got"; 1, "notice" ]
 
               let settled =
                   [ for id, case, arm, what, words in entries do
