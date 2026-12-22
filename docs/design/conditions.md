@@ -95,7 +95,7 @@ itself ("when you roll a 1 on the d20").
 Wired as proposed so they can be measured; each is one line to change.
 
 1. **The backstop for Grappled and Restrained is 1 minute.** A captive tied up with no minutes is free after a
-   minute unless the Resolver gives minutes or adds the condition again. The other choices: 10 minutes, 1 hour,
+   minute unless the Resolver gives minutes or, once it is over, adds it again (#277). The other choices: 10 minutes, 1 hour,
    or no clock at all (then a forgotten one never ends, as today).
 2. **Poisoned with no minutes lasts 1 hour**, the SRD's usual figure. It is Disadvantage on attacks and ability
    checks for most of a 12-page story. A shorter default (10 minutes) would be a storybook cut.
@@ -210,6 +210,14 @@ rule above, the choice is Ryan's; the branch is built so they can say yes or no,
   minutes stay 10). Afterwards no re-add moves it. When the foes surrender or the party flees, the fight is over before the
   ops, so the 1-minute limit applies.
 - A Frightened that a spell gives keeps the spell's time.
+- **Wider than what was scored.** The marks count only heroes' Poisoned and Frightened. The code also drops the other
+  124 later ends above: a hero Restrained for 1 minute and then given 480 is free after the first minute, unless given it
+  again.
+- **A real second dose adds nothing** while the first lasts. Mark 3 looks only at new poisons, so it does not cover this.
+
+Checked against the code that ships: `Clock.addCondition` gives the same end as the replay's rule C on all 270 gives in
+the soak (3,754 of 3,754 in all runs). No new page-backed Poisoned gets less than its own time (0 of 34). A condition
+that was on in a fight is behind 49 of C's 661 soak pages, so the fight path is a small part.
 
 **Not shown:** that stories move on. C also makes the Resolver's repeats matter more: in all runs, 1,056 new gives go to
 a hero who had it before, against 281 today. Conditions with no cause on the page are #281.
