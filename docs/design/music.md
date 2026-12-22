@@ -14,7 +14,7 @@ Status, 22 December 2026: player, mood choice and generator built and tested wit
 
 ## 2. A page's mood
 
-1. **What happened decides first:** the whole party is dead: Sorrow. A fight is on as the page ends: Battle, whoever falls in it. A party member died: Sorrow. A fight is won or a quest completed: Triumph. A long rest ends: Calm.
+1. **What happened decides first:** the whole party is dead: Sorrow. A fight is on as the page ends: Battle, whoever falls in it. A party member died on the page, or in the fight that ends on it: Sorrow. A fight is won or a quest completed: Triumph. A long rest ends: Calm.
 2. **Otherwise the Resolver's mood words for the illustrator** (`Shot.Mood`): the first word that names a mood. "Tense" and "claustrophobic" count only when no other word names one, because 58% of saved pages with a shot say "tense" (18,919 of 32,666 in `evals/runs`).
 3. **Words change the music only on a new scene** (the party moved, or the last mood came from rule 1) or when two pages running agree. A page that names no mood keeps the last one.
 
@@ -38,13 +38,15 @@ So the music changes about every four or five pages. Tension and Calm need the m
 - **Under the narrator:** the music drops to 30% while the storyteller speaks, unless the storyteller is muted.
 - **Loudness:** each clip is brought to the same average level, so Battle is not louder than Calm.
 - **Memory:** only the playing mood's clips stay decoded (some 20 MB a minute of sound).
+- **Hidden tab:** the music pauses, unless the storyteller is still reading there.
+- **A take that cannot be read** is skipped; the mood plays its others.
 - **Without a library** the page stays silent. The fake engine serves a short tone for each mood.
 
 ## 4. Making the library
 
 `comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words; `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
 
-`RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over. The 9.5 GB is an estimate from the checkpoint's size until the first clip measures it.
+`RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. The 9.5 GB is an estimate from the checkpoint's size until the first clip measures it.
 
 ## 5. Licence
 

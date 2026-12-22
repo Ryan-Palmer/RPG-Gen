@@ -3,8 +3,9 @@
 // settings; nothing is fetched until then.
 //
 // A clip has no clean loop point, so each one fades in over the end of the one before; a mood with several clips plays
-// them in turn. The player's state is on #music for tests: data-state (off, silent: nothing to play, or playing),
-// data-mood (the mood playing), data-clips (clips begun since it began) and data-ducked.
+// them in turn. In a hidden tab it pauses, unless the storyteller is still reading there. The player's state is on
+// #music for tests: data-state (off, silent: nothing to play, or playing), data-mood (the mood playing), data-clips
+// (clips begun since it began), data-ducked and data-paused.
 import { el } from "./dom.js";
 import { changedEvent } from "./settings.js";
 
@@ -112,9 +113,10 @@ export class Music {
     this.setState("off");
     document.addEventListener(changedEvent, () => this.follow());
     // Browsers start sound only after a gesture: every click or key lets the context run.
-    const unlock = () => void (this.track && this.context?.resume());
+    const unlock = () => this.run();
     document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("keydown", unlock, true);
+    document.addEventListener("visibilitychange", () => this.run());
     new MutationObserver(() => this.listen()).observe(voice, { attributeFilter: ["data-state", "data-muted"] });
     this.listen();
   }
@@ -135,11 +137,23 @@ export class Music {
     if (state !== "playing") delete this.root.dataset.mood;
   }
 
-  private listen(): void {
+  private get speaking(): boolean {
     const { state, muted } = this.voice.dataset;
-    const speaking = (state === "live" || state === "saved") && muted !== "true";
+    return (state === "live" || state === "saved") && muted !== "true";
+  }
+
+  /** Let the audio clock run, or stop it in a hidden tab where the storyteller is silent too. */
+  private run(): void {
+    const paused = document.hidden && !this.speaking;
+    this.root.dataset.paused = String(paused);
+    void (paused ? this.context?.suspend() : this.context?.resume());
+  }
+
+  private listen(): void {
+    const { speaking } = this;
     this.root.dataset.ducked = String(speaking);
     if (this.context) this.duck?.gain.setTargetAtTime(speaking ? duckedTo : 1, this.context.currentTime, 0.4);
+    this.run();
   }
 
   private stop(state: "off" | "silent"): void {
@@ -158,7 +172,7 @@ export class Music {
       this.duck.connect(this.volume);
       this.listen();
     }
-    void this.context.resume();
+    this.run();
     return { context: this.context, duck: this.duck, volume: this.volume };
   }
 
@@ -169,6 +183,7 @@ export class Music {
       .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(`${url}: ${response.status}`))))
       .then((bytes) => context.decodeAudioData(bytes));
     this.decoded.set(url, buffer);
+    buffer.catch(() => this.decoded.delete(url)); // asked for again the next time the mood plays
     return buffer;
   }
 
@@ -191,7 +206,9 @@ export class Music {
         response.ok ? (response.json() as Promise<Clip[]>) : Promise.reject(new Error(`music: ${response.status}`)),
       );
       const urls = (await this.library).filter((clip) => clip.Mood === mood).map((clip) => clip.Url);
-      const buffers = await Promise.all(urls.map((url) => this.decode(context, url)));
+      // A take that cannot be read is left out; the mood plays the others.
+      const read = await Promise.allSettled(urls.map((url) => this.decode(context, url)));
+      const buffers = read.flatMap((take) => (take.status === "fulfilled" ? [take.value] : []));
       // Turned off, or another mood on view, while the clips were read.
       if (this.level === undefined || this.mood !== mood || this.root.dataset.mood === mood) return;
       this.stop("silent");

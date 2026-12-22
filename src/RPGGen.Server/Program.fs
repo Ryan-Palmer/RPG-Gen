@@ -711,7 +711,7 @@ let main args =
     let music =
         match settings.Fake with
         | Some _ -> Music.FakeTones
-        | None -> Music.Library(Path.Combine(repoRoot, "music"))
+        | None -> Music.Library(RPGGen.Engine.Music.libraryFolder repoRoot)
 
     app.UseRouting().UseGiraffe(endpoints services @ Music.endpoints music) |> ignore
     app.Run(settings.Urls)

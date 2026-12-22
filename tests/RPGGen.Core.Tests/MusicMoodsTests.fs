@@ -91,7 +91,10 @@ let tests =
                   (moods
                       [ None, Fixture.openingEvents
                         None, [ FightBegan fight; died ]
-                        None, [ FightEnded FightEnd.Won; died ] ])
-                  [ Calm; Battle; Sorrow ]
+                        None, [ RoundBegan 2 ]
+                        None, [ FightEnded FightEnd.Won ]
+                        None, [ FightBegan fight ]
+                        None, [ FightEnded FightEnd.Won ] ])
+                  [ Calm; Battle; Battle; Sorrow; Battle; Triumph ]
                   "moods"
           } ]

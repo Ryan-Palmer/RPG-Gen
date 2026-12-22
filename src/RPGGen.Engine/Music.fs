@@ -80,32 +80,45 @@ type Made =
       Seconds: float
       PeakMiB: int }
 
-/// The highest GPU memory read (MiB) until `running` has finished, two readings a second. A reading over `limit` calls
-/// `stop`.
+/// Where the library lives: `music/` of the main checkout, also from a worktree, so what `music draw` makes outlives the
+/// session and is what the app plays.
+let libraryFolder (repoRoot: string) = Path.Combine(RepoRoot.checkout repoRoot, "music")
+
+/// One reading of the card's memory (MiB), if it is at or under `limit`. No reading is an Error too: a clip never runs
+/// unwatched.
+let private withinLimit (gpuUsed: CancellationToken -> Task<Result<int, string>>) (limit: int) (ct: CancellationToken) =
+    task {
+        let! reading = gpuUsed ct
+
+        return
+            match reading with
+            | Ok used when used > limit -> Error $"dropped at {used} MiB, over {limit}"
+            | Ok used -> Ok used
+            | Error error -> Error $"dropped: no GPU memory reading ({error})"
+    }
+
+/// The highest reading until `running` has finished, two a second and a last one after it. The first bad reading calls
+/// `stop` and is the answer.
 let rec private peakWhile
-    (gpuUsed: CancellationToken -> Task<Result<int, string>>)
-    (limit: int)
+    (read: unit -> Task<Result<int, string>>)
     (stop: unit -> unit)
     (running: Task)
     (peak: int)
-    (ct: CancellationToken)
-    : Task<int> =
+    : Task<Result<int, string>> =
     task {
-        let! reading = gpuUsed ct
-        let peak = reading |> Result.map (max peak) |> Result.defaultValue peak
+        let! _ = Task.WhenAny(running, Task.Delay 500)
+        let finished = running.IsCompleted
 
-        if peak > limit then
+        match! read () with
+        | Error error ->
             stop ()
-
-        if running.IsCompleted then
-            return peak
-        else
-            let! _ = Task.WhenAny(running, Task.Delay 500)
-            return! peakWhile gpuUsed limit stop running peak ct
+            return Error error
+        | Ok used when finished -> return Ok(max peak used)
+        | Ok used -> return! peakWhile read stop running (max peak used)
     }
 
-/// Make one clip into `folder`, reading the GPU's memory twice a second meanwhile. A reading over `limit` MiB drops the
-/// clip at once (ComfyUI is told to interrupt it), and the answer is an Error.
+/// Make one clip into `folder`, watching the GPU's memory. A reading over `limit` MiB, or none, drops the clip at once
+/// (ComfyUI is told to interrupt it), saves nothing and is an Error, also when the clip had just finished.
 let make
     (client: Client)
     (gpuUsed: CancellationToken -> Task<Result<int, string>>)
@@ -115,19 +128,25 @@ let make
     (ct: CancellationToken)
     =
     task {
-        use within = CancellationTokenSource.CreateLinkedTokenSource ct
-        let running = Comfy.run client (graph clip) within.Token
+        let read () = withinLimit gpuUsed limit ct
 
-        let! peak = peakWhile gpuUsed limit within.Cancel running 0 ct
-        let! made = running
+        // Read before queueing: a cancel while the prompt is being queued would not reach ComfyUI.
+        match! read () with
+        | Error error -> return Error error
+        | Ok before ->
+            use within = CancellationTokenSource.CreateLinkedTokenSource ct
+            let running = Comfy.run client (graph clip) within.Token
+            let! watched = peakWhile read within.Cancel running before
+            let! made = running
 
-        return
-            made
-            |> Result.mapError (fun error -> if peak > limit then $"dropped at {peak} MiB, over {limit}" else error)
-            |> Result.map (fun made ->
-                Store.writeWhole (Path.Combine(folder, fileName clip)) made.Bytes
+            return
+                watched
+                |> Result.bind (fun peak ->
+                    made
+                    |> Result.map (fun made ->
+                        Store.writeWhole (Path.Combine(folder, fileName clip)) made.Bytes
 
-                { Clip = clip
-                  Seconds = made.Seconds
-                  PeakMiB = peak })
+                        { Clip = clip
+                          Seconds = made.Seconds
+                          PeakMiB = peak }))
     }

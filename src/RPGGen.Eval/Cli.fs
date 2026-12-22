@@ -225,8 +225,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
     | [ "music"; "draw" ], [] ->
         // The main checkout's library, also from a worktree: the app plays it, and it outlives the session.
-        let folder =
-            text "--out" |> Option.defaultValue (Path.Combine(RunsRoot.checkout Context.repoRoot, "music"))
+        let folder = text "--out" |> Option.defaultValue (Music.libraryFolder Context.repoRoot)
 
         let takes, seconds = count "--takes" 3, count "--seconds" 60
 

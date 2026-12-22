@@ -88,14 +88,17 @@ let ofWords (words: string) : MusicMood option =
         |> List.tryPick (fun (mood, starts) -> if startsWithAny starts word then Some mood else None))
     |> Option.orElse (if words |> List.exists (startsWithAny commonStarts) then Some Tension else None)
 
-/// The mood what happened on the page decides, given the world as the page ends.
-let private ofFacts (after: World) (page: Page) : MusicMood option =
-    let happened (pick: Event -> bool) = page.Events |> List.exists pick
+/// Whether a party member died on the page.
+let private memberDied (after: World) (page: Page) =
+    page.Events
+    |> List.exists (function
+        | LifeChanged(who, Dead) -> List.contains who after.Party
+        | _ -> false)
 
-    let memberDied =
-        happened (function
-            | LifeChanged(who, Dead) -> List.contains who after.Party
-            | _ -> false)
+/// The mood what happened on the page decides, given the world as the page ends and whether a party member has died on it
+/// or earlier in the fight it is part of.
+let private ofFacts (after: World) (mourning: bool) (page: Page) : MusicMood option =
+    let happened (pick: Event -> bool) = page.Events |> List.exists pick
 
     let won =
         happened (function
@@ -106,16 +109,20 @@ let private ofFacts (after: World) (page: Page) : MusicMood option =
     // A fight keeps its music until it ends, whoever falls in it.
     if World.partyDead after then Some Sorrow
     elif after.Combat.IsSome then Some Battle
-    elif memberDied then Some Sorrow
+    elif mourning then Some Sorrow
     elif won then Some Triumph
     elif happened _.IsLongRestEnded then Some Calm
     else None
 
 /// How the music stands after a page: its mood, whether a page's facts set it, and what the page's words named.
 type private Standing =
-    { Mood: MusicMood
-      FromFacts: bool
-      Named: MusicMood option }
+    {
+        Mood: MusicMood
+        FromFacts: bool
+        Named: MusicMood option
+        /// A party member has died in the fight still going on.
+        Mourning: bool
+    }
 
 /// Each page's mood, in page order. Facts change the music at once. Words change it only when the scene has changed (the
 /// party moved, or the last page's mood came from facts) or two pages running name the same mood, so it does not
@@ -125,16 +132,21 @@ let ofPages (pages: Page list) : MusicMood list =
         let after = Evolve.fold before (Evolve.pageEvents page)
         let named = page.Shot |> Option.bind (fun shot -> ofWords shot.Mood)
 
+        let mourning = memberDied after page || last |> Option.exists _.Mourning
+        let stillFighting = mourning && after.Combat.IsSome
+
         let standing =
-            match ofFacts after page, last with
+            match ofFacts after mourning page, last with
             | Some mood, _ ->
                 { Mood = mood
                   FromFacts = true
-                  Named = named }
+                  Named = named
+                  Mourning = stillFighting }
             | None, None ->
                 { Mood = named |> Option.defaultValue Calm
                   FromFacts = false
-                  Named = named }
+                  Named = named
+                  Mourning = false }
             | None, Some last ->
                 let changes = last.FromFacts || last.Named = named || page.Events |> List.exists _.IsPartyMoved
 
@@ -142,8 +154,12 @@ let ofPages (pages: Page list) : MusicMood list =
                 | Some mood when changes ->
                     { Mood = mood
                       FromFacts = false
-                      Named = named }
-                | _ -> { last with Named = named }
+                      Named = named
+                      Mourning = false }
+                | _ ->
+                    { last with
+                        Named = named
+                        Mourning = false }
 
         standing.Mood, (after, Some standing)
 

@@ -25,6 +25,11 @@ let tests =
               Expect.equal (clips |> List.map _.Take) [ 1; 1; 2; 2 ] "takes"
           }
 
+          testTask "with no clip to make, draw touches neither the GPU nor ComfyUI" {
+              let! code = MusicCommand.draw "no-such-folder" []
+              Expect.equal code 0 "done"
+          }
+
           test "the command lines parse, and a bad mood stops them" {
               Expect.isOk (Cli.plan [ "music"; "draw"; "--moods"; "calm"; "--takes"; "1" ]) "draw"
               Expect.isOk (Cli.plan [ "music"; "graph" ]) "graph"

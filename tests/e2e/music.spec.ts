@@ -82,6 +82,45 @@ test("the music is turned down while the storyteller speaks, unless muted", asyn
   await expect(music).toHaveAttribute("data-ducked", "false");
 });
 
+test("music pauses in a hidden tab, unless the storyteller is still reading", async ({ page, request }) => {
+  const id = await begin(request);
+  await page.goto(`/#/${id}`);
+  await choose(page, "Soft");
+  const music = page.locator("#music");
+  await expect(music).toHaveAttribute("data-state", "playing");
+  const hide = (hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+
+  await hide(true);
+  await expect(music).toHaveAttribute("data-paused", "true");
+  const begun = await music.getAttribute("data-clips");
+  await page.waitForTimeout(5_000); // longer than a placeholder clip
+  expect(await music.getAttribute("data-clips")).toBe(begun);
+  await hide(false);
+  await expect(music).toHaveAttribute("data-paused", "false");
+
+  await page.getByRole("button", { name: "Read again" }).click();
+  await hide(true);
+  await expect(music).toHaveAttribute("data-paused", "false");
+  await expect(music).toHaveAttribute("data-paused", "true"); // the reading ended
+});
+
+test("a take that cannot be read is skipped, and the mood still plays", async ({ page, request }) => {
+  const id = await begin(request);
+  const [opening] = await moods(request, id);
+  const good = `/api/music/${opening}-1.mp3`;
+  await page.route("**/api/music", (route) =>
+    route.fulfill({ json: [{ Mood: opening, Url: "/broken.mp3" }, { Mood: opening, Url: good }] }),
+  );
+  await page.route("**/broken.mp3", (route) => route.fulfill({ body: "not sound" }));
+  await page.goto(`/#/${id}`);
+  await choose(page, "Soft");
+  await expect(page.locator("#music")).toHaveAttribute("data-mood", opening!);
+});
+
 test("only the library's own clips are served", async ({ request }) => {
   expect((await request.get("/api/music/calm-1.mp3")).headers()["content-type"]).toBe("audio/wav");
   expect((await request.get("/api/music/calm-9.mp3")).status()).toBe(404);

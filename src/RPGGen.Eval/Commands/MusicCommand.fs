@@ -6,6 +6,7 @@ open System
 open System.IO
 open System.Net.Http
 open System.Threading
+open System.Threading.Tasks
 open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
@@ -39,7 +40,8 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
                     let known = MusicMoods.all |> List.map MusicMoods.key |> String.concat ", "
                     Error $"no mood '{word}' (moods: {known})")
 
-/// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. It does not start when the
+/// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. With none to make it
+/// touches nothing, so models the app has loaded stay. It does not start when the
 /// card has too little room, and stops at a clip that fails or goes over the target.
 let draw (folder: string) (clips: Music.Clip list) =
     task {
@@ -48,7 +50,10 @@ let draw (folder: string) (clips: Music.Clip list) =
         let missing =
             clips |> List.filter (fun clip -> not (File.Exists(Path.Combine(folder, Music.fileName clip))))
 
-        match! Gpu.used ct with
+        match! (if missing.IsEmpty then Task.FromResult(Ok 0) else Gpu.used ct) with
+        | Ok _ when missing.IsEmpty ->
+            printfn "every clip is already in %s" folder
+            return 0
         | Error error ->
             eprintfn "ERROR: %s" error
             return 1

@@ -1,6 +1,7 @@
 /// The music library's clips and workflow (#47), without ComfyUI.
 module RPGGen.Engine.Tests.MusicTests
 
+open System.Collections.Concurrent
 open System.IO
 open System.Text
 open System.Threading
@@ -19,6 +20,26 @@ let private clip: Music.Clip =
 let private finished (id: string) =
     """{"ID":{"outputs":{"10":{"audio":[{"filename":"rpggen-music_00001_.mp3","subfolder":"","type":"output"}]}},"status":{"status_str":"success","completed":true,"messages":[]}}}"""
         .Replace("ID", id)
+
+let private finishes (request: Seen) (_: Seen list) =
+    match request.Path with
+    | "/prompt" -> 200, Encoding.UTF8.GetBytes """{"prompt_id":"p"}"""
+    | "/view" -> 200, [| 1uy; 2uy |]
+    | path -> 200, Encoding.UTF8.GetBytes(finished (path.Substring "/history/".Length))
+
+let private neverFinishes (request: Seen) (_: Seen list) =
+    match request.Path with
+    | "/prompt" -> 200, Encoding.UTF8.GetBytes """{"prompt_id":"p"}"""
+    | _ -> 200, Encoding.UTF8.GetBytes "{}"
+
+/// The card's memory: `first` before the clip is queued, `later` on every reading after.
+let private readings (first: Result<int, string>) (later: Result<int, string>) =
+    let waiting = ConcurrentQueue [ first ]
+
+    fun (_: CancellationToken) ->
+        match waiting.TryDequeue() with
+        | true, reading -> Task.FromResult reading
+        | _ -> Task.FromResult later
 
 [<Tests>]
 let tests =
@@ -49,12 +70,7 @@ let tests =
           testTask "a clip is fetched from its audio output, saved, and its peak memory kept" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
 
-              let fake =
-                  new FakeComfy(fun (request: Seen) _ ->
-                      match request.Path with
-                      | "/prompt" -> 200, Encoding.UTF8.GetBytes """{"prompt_id":"p"}"""
-                      | "/view" -> 200, [| 1uy; 2uy |]
-                      | path -> 200, Encoding.UTF8.GetBytes(finished (path.Substring "/history/".Length)))
+              let fake = new FakeComfy(finishes)
 
               try
                   let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
@@ -70,23 +86,35 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
-          testTask "a clip that takes the card over the limit is interrupted, and nothing is saved" {
+          testTask "a bad reading while a clip is made interrupts it, and nothing is saved" {
+              let cases =
+                  [ Ok 31000, "dropped at 31000 MiB, over 30500"
+                    Error "the driver hung", "dropped: no GPU memory reading (the driver hung)" ]
+
+              for bad, expected in cases do
+                  let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+                  let fake = new FakeComfy(neverFinishes)
+                  let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
+                  let! made = Music.make client (readings (Ok 21000) bad) 30500 folder clip CancellationToken.None
+                  Expect.equal made (Error expected) "dropped"
+                  Expect.isFalse (Directory.Exists folder) "nothing saved"
+                  let paths = fake.Seen |> List.map _.Path
+                  Expect.contains paths "/prompt" "queued"
+                  Expect.contains paths "/interrupt" "interrupted"
+          }
+
+          testTask "a clip that finishes over the limit is an error too" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-
-              let fake =
-                  new FakeComfy(fun (request: Seen) _ ->
-                      match request.Path with
-                      | "/prompt" -> 200, Encoding.UTF8.GetBytes """{"prompt_id":"p"}"""
-                      | _ -> 200, Encoding.UTF8.GetBytes "{}") // never finishes
-
-              let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
-
-              let! made =
-                  Music.make client (fun _ -> Task.FromResult(Ok 31000)) 30500 folder clip CancellationToken.None
-
+              let client = Comfy.client (new HttpClient(new FakeComfy(finishes))) Comfy.defaults
+              let! made = Music.make client (readings (Ok 21000) (Ok 31000)) 30500 folder clip CancellationToken.None
               Expect.equal made (Error "dropped at 31000 MiB, over 30500") "dropped"
               Expect.isFalse (Directory.Exists folder) "nothing saved"
+          }
 
-              if fake.Seen |> List.exists (fun seen -> seen.Path = "/prompt") then
-                  Expect.isTrue (fake.Seen |> List.exists (fun seen -> seen.Path = "/interrupt")) "interrupted"
+          testTask "nothing is queued when the first reading is bad" {
+              let fake = new FakeComfy(finishes)
+              let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
+              let! made = Music.make client (readings (Ok 31000) (Ok 0)) 30500 "unused" clip CancellationToken.None
+              Expect.isError made "refused"
+              Expect.isEmpty fake.Seen "no request"
           } ]
