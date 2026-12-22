@@ -117,3 +117,5 @@ type Event =
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.
     | LinkChanged of record: LinkRecord * cause: LinkCause
+    /// The arc writer's ties between its cast people (#266), checked by Ties.ofDraft.
+    | TiesDrafted of Tie list

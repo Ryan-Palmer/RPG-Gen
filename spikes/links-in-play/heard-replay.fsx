@@ -1,6 +1,6 @@
 // #266 stage 1, offline: which saved turn pages the "a name heard is not a person seen" rule changes. No model.
-// A person the arc places after page n (`Arced`) is hidden until a later page names them; before the rule a name on any
-// page showed them. For each turn page, as the Narrator's request sees it (the pages before, the page's own words): the
+// A person the arc places after page n (`Arced`) is hidden until that page or a later one names them; before the rule a name
+// on any page showed them. For each turn page, as the Narrator's request sees it (the pages before, the page's own words): the
 // people hidden now that were not before, with where they are and the page's words that named them earlier.
 // `--control` first writes each placed person's name into the page before they were placed, so every one of them should
 // change: it proves the replay can see a change.
@@ -23,11 +23,11 @@ let placed (pages: Page list) =
               | CharacterCreated person -> page.Number, person.Name
               | _ -> () ]
 
-/// The story with each placed person's name spoken on the page they were placed after.
+/// The story with each placed person's name spoken on the page before the one they were placed after.
 let spoken (pages: Page list) =
     pages
     |> List.map (fun page ->
-        let names = placed [ page ] |> List.map snd
+        let names = placed pages |> List.filter (fun (number, _) -> number = page.Number + 1) |> List.map snd
 
         if names.IsEmpty then
             page

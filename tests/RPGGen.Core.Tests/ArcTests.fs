@@ -152,6 +152,46 @@ let private spineTests =
               Expect.isTrue inn.Safe "the writer's safe place"
           }
 
+          test "ties: checked against the cast, the first of two that clash kept, each drop explained (#266)" {
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
+              let key name = (arc.Cast |> List.find (fun entry -> entry.Name = name)).Key
+
+              let draft from kind toward telling : ArcDraft.Tie =
+                  { From = from
+                    Kind = kind
+                    To = toward
+                    Telling = telling }
+
+              let ties, dropped =
+                  Ties.ofDraft
+                      arc
+                      { Ties =
+                          [ draft "Old Tam" LinkKind.FriendlyTo "Oriel" ArcDraft.Open
+                            draft "Old Tam" LinkKind.HostileTo "Oriel" ArcDraft.Open
+                            draft "Oriel" LinkKind.HostileTo "Old Tam" ArcDraft.Secret
+                            draft "Oriel" LinkKind.SiblingOf "Old Tam" ArcDraft.Open
+                            draft "Old Tam" LinkKind.SiblingOf "Oriel" ArcDraft.Open
+                            draft "Oriel" LinkKind.Serves "Oriel" ArcDraft.Open
+                            draft "Oriel" LinkKind.Serves "Mira" ArcDraft.Open
+                            draft "Oriel" LinkKind.Leads "Old Tam" ArcDraft.Open ] }
+
+              let tie from kind toward isOpen =
+                  { From = key from
+                    Kind = kind
+                    To = key toward
+                    Open = isOpen }
+
+              Expect.equal
+                  ties
+                  [ tie "Old Tam" LinkKind.FriendlyTo "Oriel" true
+                    tie "Oriel" LinkKind.HostileTo "Old Tam" false
+                    tie "Oriel" LinkKind.SiblingOf "Old Tam" true ]
+                  "one feeling each way and one kinship"
+
+              Expect.equal dropped.Length 5 "the rest are dropped"
+              Expect.equal (Evolve.fold world [ TiesDrafted ties ]).Ties ties "kept in the world"
+          }
+
           test "names not in the cast are dropped: an unknown need, an unknown person present, an unknown owner" {
               let unknown =
                   { spine with

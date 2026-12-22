@@ -134,6 +134,8 @@ let substantive (event: Event) =
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _
+    // Drafted, not told on any page (#266).
+    | TiesDrafted _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).

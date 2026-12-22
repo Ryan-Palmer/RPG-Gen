@@ -133,6 +133,34 @@ let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
+let private kindWords (kind: LinkKind) =
+    match kind with
+    | LinkKind.FriendlyTo -> "From likes To"
+    | LinkKind.HostileTo -> "From hates or fears To"
+    | LinkKind.ParentOf -> "From is To's mother or father"
+    | LinkKind.SiblingOf -> "they are brothers or sisters"
+    | LinkKind.SpouseOf -> "they are married"
+    | LinkKind.RelativeOf -> "they are other family"
+    | LinkKind.Serves -> "From works for To or takes To's orders"
+    | LinkKind.MemberOf
+    | LinkKind.Leads
+    | LinkKind.BasedAt
+    | LinkKind.Concerns -> "" // never offered (Ties.kinds)
+
+/// The ties call (#266, docs/design/links-in-play.md): who in the cast already knows whom, picked from lists.
+let tiesUser (arc: Arc) =
+    String.concat
+        "\n"
+        [ yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield ""
+          yield
+              $"WRITE NOW: who already knows whom, before the party meets any of them. Ties: at most {Ties.most}, between two different people of this cast. Give only ties that both people's roles and aims allow; an empty list is a good answer."
+          yield "Kind, read from From to To:"
+          yield! Ties.kinds |> List.map (fun kind -> $"- {kind}: {kindWords kind}")
+          yield
+              "Telling: Open if either of them would say it to a stranger who asks, and hearing it early gives away none of the beats and turning points above. Otherwise Secret." ]
+
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
     | BeatLost key ->

@@ -156,6 +156,7 @@ let words (world: World) (event: Event) : string =
     | LookWritten _
     | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
+    | TiesDrafted _ -> "the DM's web of links changes"
     | ArcRevised _ -> "the DM looks over the arc"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _

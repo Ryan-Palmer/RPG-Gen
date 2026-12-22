@@ -364,8 +364,7 @@ let tests =
               Expect.isFalse (after.Items[ledger.Id].Tags.Contains "hidden") "never in the world itself"
           }
 
-          test
-              "a person the arc places after a page is seen only once a later page names them: a name heard is not enough (#266)" {
+          test "a person the arc places after a page is not seen because an earlier page spoke of them (#266)" {
               let fake = fakeWriter [ spine ]
               let opening = openingPage ()
               let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
@@ -385,14 +384,17 @@ let tests =
                       Id = ItemId "iron-crate"
                       Name = "Iron Crate" }
 
-              // Netta speaks of both on page 1; the arc places both after it.
+              // Netta speaks of both on page 1; the arc places both after page 2.
               let heard =
                   { blank 1 with
-                      Narration = "\"I work for Silas the Pale,\" says Netta Crane. \"Ask him about the Iron Crate.\""
-                      Arced = Some [ CharacterCreated silas; ItemCreated crate ] }
+                      Narration = "\"I work for Silas the Pale,\" says Netta Crane. \"Ask him about the Iron Crate.\"" }
 
               let hidden narration writing =
-                  let pages = pages @ [ heard; { blank 2 with Narration = narration } ]
+                  let placing =
+                      { blank 2 with
+                          Arced = Some [ CharacterCreated silas; ItemCreated crate ] }
+
+                  let pages = pages @ [ heard; placing; { blank 3 with Narration = narration } ]
                   PlayersView.unrevealed pages writing (Evolve.ofPages pages)
 
               let person = EntityRef.Character silas.Id
@@ -404,6 +406,63 @@ let tests =
 
               Expect.isFalse ((hidden "Silas the Pale steps in." "").Contains person) "a later page names him"
               Expect.isFalse ((hidden "The rain goes on." "Silas steps in.").Contains person) "the page being written"
+          }
+
+          test
+              "a secret tie changes no request about a story whose person is here (#266): the note, the slices, the plot step" {
+              // Netta stands with the party; Oriel is unmet: the case an open tie is for.
+              let opening = openingPage ()
+              let arc = (Evolve.ofPages [ opening ]).Arc.Value
+              let key name = (arc.Cast |> List.find (fun entry -> entry.Name = name)).Key
+
+              let tie from toward =
+                  { From = key from
+                    Kind = LinkKind.Serves
+                    To = key toward
+                    Open = false }
+
+              let secret =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ TiesDrafted [ tie "Netta Crane" "Oriel Vane"; tie "Oriel Vane" "Netta Crane" ] ] }
+
+              let asked (opening: Page) =
+                  let fake = fakeWriter [ spine ]
+                  let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+
+                  let pages =
+                      pages
+                      @ [ { blank 1 with
+                              Narration = "Netta Crane waits." } ]
+
+                  step (plotter (fun _ -> false) fake) pages |> ignore
+                  let world = Evolve.ofPages pages
+                  let seen = PlayersView.seen pages "" world
+
+                  [ yield! fake.Asked |> Seq.map snd
+                    yield NotebookPrompts.notebookNote world pages
+                    yield Slice.stateSlice world pages
+                    yield Slice.playersSlice seen pages
+                    yield ArcPrompts.openingBrief world
+                    yield! ArcPrompts.plotLines world pages
+                    yield ArcPrompts.reviseUser world pages world.Arc.Value (Drift 8) ]
+
+              Expect.equal (Evolve.ofPages [ secret ]).Ties.Length 2 "the secrets are kept"
+              Expect.stringContains (String.concat "\n" (asked secret)) "Netta Crane" "she is in what is asked"
+              Expect.equal (asked secret) (asked opening) "not one word differs"
+          }
+
+          test
+              "the ties call: asked of the cast's people only, from lists; one person or a failed call gives none (#266)" {
+              let arc = (Evolve.ofPages [ openingPage () ]).Arc.Value
+              let schema = Schema.arcTies (Ties.people arc |> List.map _.Name)
+
+              for word in [ "Netta Crane"; "Oriel Vane"; "Serves"; "SiblingOf"; "Open"; "Secret" ] do
+                  Expect.stringContains schema $"\"{word}\"" $"{word} is offered"
+
+              for word in [ "Salt Ledger"; "BasedAt"; "MemberOf"; "Leads"; "Concerns" ] do
+                  Expect.isFalse (schema.Contains $"\"{word}\"") $"{word} is not"
           }
 
           test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {

@@ -71,6 +71,19 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
+/// The ties between an arc's cast people (#266), with what code dropped. Not asked with fewer than two people, and never
+/// asked twice: a failed call is an arc with no ties. Nothing in play calls this yet.
+let ties (engine: Engine) (arc: Arc) (ct: CancellationToken) =
+    task {
+        match Ties.people arc with
+        | []
+        | [ _ ] -> return Ok([], [])
+        | people ->
+            let schema = Schema.arcTies (people |> List.map _.Name)
+            let! drafted = run<ArcDraft.Ties> engine "ties" schema (ArcPrompts.tiesUser arc) ct
+            return drafted |> Result.map (Ties.ofDraft arc)
+    }
+
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let private twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)

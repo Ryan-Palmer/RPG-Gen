@@ -95,14 +95,19 @@ the story, instead of offering it as open.
 
 **A name heard is not a person seen.** Today `PlayersView.unrevealed` counts an arc-made person as known once any page
 names them. If Kael names Silas on page 4 and the arc quietly places Silas on page 7, the players' view would show him
-there at once. So for people the arc places after a page, only the words of later pages count. A test covers it.
+there at once. So for people the arc places after a page, the words of earlier pages do not count. A test covers it.
 This changes the view in stories with no ties too. So before the build, a replay on saved runs (no model, like
 `spikes/spoilers-239/gaps-replay.fsx`) counts the pages whose view changes, and each kind of change is read.
 
 *Built and replayed, 22 Dec* (`spikes/links-in-play/heard-replay.fsx`, every saved run with an arc but the crashed one):
 34 runs, 5,847 turn pages, 65 people placed after a page, **0 pages changed**. Today nobody is heard of before the arc
-places them. A control that writes each name into the page before shows that the replay can see it: 75, 24 and 36 pages
-change on three of the runs. Things and places keep the old rule.
+places them. A control that writes each name into the page before the placing page shows that the replay can see a
+change: 56, 9 and 0 pages change on three of the runs. Things and places keep the old rule.
+
+*Corrected the same day.* The first version (bb79f585) also ignored the words of the placing page itself. It broke five
+tests, and it hid Wenna in the frozen view set's fixture `view-shore` (#247), which would have changed that set's
+requests. The numbers above are for the narrower rule. **Known gap:** a person first spoken of on the very page after
+which the arc places them is shown at once, as today. Step 2 should count it.
 
 **What this does not stop:** the Resolver already reads an arc person's role as their `Concept`. If the role itself
 gives the secret away, it can still leak, as it can today.
@@ -157,7 +162,9 @@ Reported: the call's seconds (it adds to the wait before the opening, and to the
 
 Section 14's `Related` quiz and its read of pages with two linked people do not fit yet: two are seldom here together.
 
-`compass` holds no arc-writer request, so the cassettes should not need recording again. Confirm at the build.
+`compass` holds a whole arc (an earlier line here said it did not). The call is built (`ArcStep.ties`) but not wired into
+play, so nothing needs recording now. Wiring it in for step 2 adds a request, so `compass` must be recorded again, and
+`skirmish` checked.
 
 ## 8. Left for later
 

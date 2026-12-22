@@ -24,6 +24,19 @@ type CountingHandler(inner: HttpMessageHandler) =
         Interlocked.Increment(&requests) |> ignore
         base.SendAsync(request, ct)
 
+/// Keeps the body of every request that passes through to `inner`, in order (a test's own sink).
+type RecordingHandler(inner: HttpMessageHandler) =
+    inherit DelegatingHandler(inner)
+    let bodies = ResizeArray<string>()
+    member _.Bodies = List.ofSeq bodies
+
+    override this.SendAsync(request, ct) =
+        match request.Content with
+        | null -> ()
+        | content -> bodies.Add(content.ReadAsStringAsync(ct).Result)
+
+        base.SendAsync(request, ct)
+
 let header: StoryHeader =
     { LogVersion = Store.currentLogVersion
       Id = "replay"
@@ -172,4 +185,51 @@ let tests =
                   "no interpreting"
 
               http.Dispose()
+          }
+
+          testTask "a secret tie is in no play request: the whole recorded story asks exactly the same (#266)" {
+              /// Every request of the recorded turns, with `extra` events on the opening page.
+              let requests (extra: Arc -> Event list) =
+                  task {
+                      use recording = new RecordingHandler(new Cassette.Handler(Cassette.Replay cassette))
+                      use http = new HttpClient(recording)
+                      let engine = Shared.create http Llm.defaults
+                      let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
+                      let first = Expect.wantOk opening "the opening replays"
+                      let arc = Expect.wantSome (Evolve.ofPages [ first ]).Arc "the recorded story has an arc"
+
+                      let first =
+                          { first with
+                              Events = first.Events @ extra arc }
+
+                      let! pages =
+                          TaskSeq.ofList Samples.smokeScript
+                          |> TaskSeq.foldAsync
+                              (fun (pages: Page list) input ->
+                                  task {
+                                      let! turn = Pipeline.turn engine header pages input ignore CancellationToken.None
+                                      return pages @ [ Expect.wantOk turn $"the turn '{input}' replays" ]
+                                  })
+                              [ first ]
+
+                      return recording.Bodies, Evolve.ofPages pages
+                  }
+
+              let secrets (arc: Arc) =
+                  let people = Ties.people arc |> List.map _.Key
+
+                  [ TiesDrafted
+                        [ for from in people do
+                              for toward in people do
+                                  if from <> toward then
+                                      { From = from
+                                        Kind = LinkKind.Serves
+                                        To = toward
+                                        Open = false } ] ]
+
+              let! (plain: string list), _ = requests (fun _ -> [])
+              let! (withSecrets: string list), (world: World) = requests secrets
+              Expect.isGreaterThan world.Ties.Length 1 "the arc has people to tie"
+              Expect.isGreaterThan plain.Length 20 "the story asks the model"
+              Expect.equal withSecrets plain "every request is the same"
           } ]

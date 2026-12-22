@@ -585,6 +585,17 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// A tie the arc writer picked between two of its cast people (#266, docs/design/links-in-play.md): kept by cast key,
+/// since most are not in the world yet, and made a `Link` once both are.
+type Tie =
+    {
+        From: CastKey
+        Kind: LinkKind
+        To: CastKey
+        /// They would say it if asked. A tie that is not open is secret: it goes in no play prompt.
+        Open: bool
+    }
+
 type World =
     {
         Bible: WorldBible
@@ -618,6 +629,8 @@ type World =
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
+        /// The arc's ties between its cast people (#266), oldest first.
+        Ties: Tie list
     }
 
 module World =

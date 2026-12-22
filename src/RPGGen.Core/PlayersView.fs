@@ -45,7 +45,7 @@ let private arcMadeOn (page: Page) =
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
 /// The pages whose words can show what the arc made on page `made`. A person the arc places after a page (`Arced`) was
-/// only spoken of until then, if at all: a name heard is not a person seen (#266), so only later pages count.
+/// only spoken of on the pages before, if at all: a name heard is not a person seen (#266), so those do not count.
 let private showing (pages: Page list) (made: Page) (entity: EntityRef) =
     let placedAfter =
         made.Arced
@@ -53,7 +53,7 @@ let private showing (pages: Page list) (made: Page) (entity: EntityRef) =
         |> List.exists (fun event -> created event |> Option.exists (fst >> (=) entity))
 
     if entity.IsCharacter && placedAfter then
-        pages |> List.filter (fun page -> page.Number > made.Number)
+        pages |> List.filter (fun page -> page.Number >= made.Number)
     else
         pages
 

@@ -86,6 +86,21 @@ module ArcDraft =
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
     type Routes = { Beats: BeatRoutes list }
 
+    /// Whether they would say it (#266).
+    type Telling =
+        | Open
+        | Secret
+
+    /// From, Kind, To read as a sentence. Every field is an enum: From and To are the cast's people, by name.
+    type Tie =
+        { From: string
+          Kind: LinkKind
+          To: string
+          Telling: Telling }
+
+    /// The ties call: who in the cast already knows whom.
+    type Ties = { Ties: Tie list }
+
     // The reviser (§8): one list per kind of edit. Every key field is an enum that code builds (waiting beats of the
     // current and later acts, cast keys, ids of what is in the world, "anywhere" or "nobody"), so most illegal edits
     // cannot be written; Core refuses the rest (StoryArc.kept).

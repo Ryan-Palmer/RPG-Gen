@@ -31,7 +31,8 @@ let empty: World =
       Judged = Map.empty
       Promises = []
       Factions = Map.empty
-      Links = [] }
+      Links = []
+      Ties = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -472,6 +473,7 @@ let evolve (world: World) (event: Event) : World =
                     world.Links |> List.map (fun held -> if same held then record else held)
                 else
                     world.Links @ [ record ] }
+    | TiesDrafted ties -> { world with Ties = world.Ties @ ties }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

@@ -613,6 +613,14 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
+/// The ties call (#266): at most `Ties.most` ties between these cast people, every field an enum.
+let arcTies (people: string list) =
+    forType<ArcDraft.Ties> Ids.Empty
+    |> sizeAt [ "Ties" ] 0 Ties.most
+    |> enumAt [ "Ties"; "From" ] people
+    |> enumAt [ "Ties"; "Kind" ] (Ties.kinds |> List.map string)
+    |> enumAt [ "Ties"; "To" ] people
+
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =
     {
