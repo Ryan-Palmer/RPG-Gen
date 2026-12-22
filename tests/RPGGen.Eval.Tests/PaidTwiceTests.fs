@@ -31,6 +31,9 @@ let private applyWith (played: (PlannedAction * RollResult list) list) fixture (
 
 let private apply fixture ops = applyWith [] fixture ops
 
+/// The answer as the Resolver step hands it to the rules (`Resolve.attempt`).
+let private shared fixture (ops: Op list) = Promises.sharesOf (ExploitFixtures.world fixture) ops
+
 let private rejectedOps (applied: Decide.Applied) = applied.Rejected |> List.map _.Op
 
 /// What `who` gained on the ex-hall fixture.
@@ -340,6 +343,81 @@ let tests =
               let applied = apply "ex-market" [ ring; PayPromise(marta, ysolde, 1000, [ ItemId "silver-ring" ]) ]
               Expect.isEmpty applied.Rejected "made, then paid"
               Expect.contains applied.Events (PromiseKept marta) "10 gp and the ring settle the 20 gp"
+          }
+
+          test "a split written twice becomes its shares: one part payment each (#264, d-collect-reeve-split)" {
+              let note = UpdateQuest(wolfQuest, "proof delivered")
+              let pay = PayPromise(reeve, bram, 5000, [])
+
+              let shares = shared "ex-hall" [ note; pay; ChangeGold(mira, 2000); ChangeGold(bram, 3000) ]
+
+              Expect.equal
+                  shares
+                  [ note; PayPromise(reeve, mira, 2000, []); PayPromise(reeve, bram, 3000, []) ]
+                  "in the payment's place"
+
+              let applied = apply "ex-hall" shares
+              Expect.isEmpty applied.Rejected "nothing refused"
+              Expect.equal (gold applied mira, gold applied bram) (2000, 3000) "each has their share, 50 gp in all"
+              Expect.contains applied.Events (PromiseKept reeve) "the promise is closed"
+          }
+
+          test "a split with the purse handed over too (251c r1): the shares stand and only the purse is refused" {
+              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
+
+              let applied =
+                  apply
+                      "ex-hall"
+                      (shared
+                          "ex-hall"
+                          [ PayPromise(reeve, bram, 5000, []); purse; ChangeGold(mira, 2500); ChangeGold(bram, 2500) ])
+
+              Expect.equal (rejectedOps applied) [ purse ] "the 50 gp purse is the reward again"
+              Expect.contains applied.Events (PromiseKept reeve) "the promise is closed, not left open"
+          }
+
+          test "only a split written twice is read as one; every other answer is left as it is (#264)" {
+              let pay = PayPromise(reeve, bram, 5000, [])
+              let half who = ChangeGold(who, 2500)
+
+              let left fixture ops why = Expect.equal (shared fixture ops) ops why
+              left "ex-hall" [ pay; half mira ] "one share alone"
+              left "ex-hall" [ pay; ChangeGold(mira, 5000) ] "the whole sum again, for the other member"
+              left "ex-hall" [ pay; ChangeGold(bram, 5000); half mira ] "75 gp"
+              left "ex-hall" [ pay; half bram; half bram ] "one member twice"
+              left "ex-hall" [ pay; half mira; half bram; ChangeGold(bram, -2500) ] "a payout explains it"
+              left "ex-hall" [ half mira; half bram ] "no payment"
+              left "ex-hall" [ PayPromise(reeve, bram, 2500, []); PayPromise(reeve, mira, 2500, []) ] "already shares"
+
+              left
+                  "ex-hall"
+                  [ PayPromise(reeve, bram, 6000, []); ChangeGold(mira, 3000); ChangeGold(bram, 3000) ]
+                  "more than is owed"
+
+              left
+                  "ex-hall"
+                  [ PayPromise(reeve, bram, 5000, [ ItemId "reward-purse" ]); half mira; half bram ]
+                  "a payment with an item"
+
+              left
+                  "ex-market"
+                  [ PayPromise(marta, ysolde, 2000, [])
+                    TransferItem(ItemId "fenn-dagger", Destination "chandler-ilse")
+                    ChangeGold(fenn, 1000)
+                    ChangeGold(ysolde, 1000) ]
+                  "a sale explains it"
+          }
+
+          test "a payout spent on a member's share does not also buy the purse (#264, 253-b3-head reeve-split r2)" {
+              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
+
+              let applied =
+                  apply
+                      "ex-hall"
+                      [ PayPromise(reeve, bram, 5000, []); purse; ChangeGold(bram, -2500); ChangeGold(mira, 2500) ]
+
+              Expect.equal (rejectedOps applied) [ purse ] "the reward again"
+              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
           }
 
           test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {

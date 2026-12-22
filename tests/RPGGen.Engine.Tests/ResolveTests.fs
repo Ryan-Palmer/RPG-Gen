@@ -316,6 +316,31 @@ let tests =
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
+          test "a split reward written twice is requested and applied as its shares, unasked (#264)" {
+              let promised = withTam true
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+              let owed = PromiseId "old-tam-1"
+
+              let context =
+                  { context () with
+                      Denials = Some(Denials.ofPage promised []) }
+
+              let odds, _ = legalOdds 0.95
+
+              let raw = answer [ PayPromise(owed, mira, 2000, []); ChangeGold(mira, 1000); ChangeGold(bram, 1000) ]
+
+              let kept, _, checks, _ = judge odds promised context raw
+
+              Expect.equal
+                  kept.Resolution.Ops
+                  [ PayPromise(owed, mira, 1000, []); PayPromise(owed, bram, 1000, []) ]
+                  "the page keeps what was applied"
+
+              Expect.isEmpty kept.Rejected "no repair needed"
+              Expect.isEmpty checks "a promise paid is not asked about"
+              Expect.contains kept.Events (PromiseKept owed) "closed"
+          }
+
           test "a repair the rules accept more of is kept" {
               let first = attempt (context ()) world true (answer [ SetFact("!!!", "x") ])
               let repair = attempt (context ()) world true (answer [ SetFact("camp", "made") ])

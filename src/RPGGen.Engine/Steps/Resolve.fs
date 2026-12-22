@@ -81,7 +81,8 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. `before`: the world before the page's mechanics.
+/// without a fight pay their XP after the ops. A split reward written twice becomes its shares (#264,
+/// `Promises.sharesOf`). `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
     let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
@@ -89,6 +90,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let priced, priceFixed = Rulings.fixPrices world input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
+    let ops = Promises.sharesOf world ops
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
     let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
