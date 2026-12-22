@@ -40,6 +40,7 @@ let answer (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.AnswerItem
               Offer = reading.Offer
               Asked = reading.FollowUp
               Odds = reading.Odds
+              Problem = None
               Seconds = clock.Elapsed.TotalSeconds }
 
         return outcome
@@ -74,19 +75,11 @@ let brief (builder: BriefStep.Builder) (repeat: int) (item: BriefSet.BriefItem) 
         return outcome
     }
 
-/// One typed brief's arc, drafted as a new story drafts it (Pipeline.openingWith).
-let private arc (writer: ArcStep.ArcWriter) (repeat: int) (item: BriefSet.TypedItem) : Task<BriefSet.ArcOutcome> =
+/// One world's arc, drafted as a new story drafts it (Pipeline.openingWith). `id`: the typed brief's, or for a control
+/// (no brief) the opening's.
+let private arc (writer: ArcStep.ArcWriter) (repeat: int) (id: string, world: World) : Task<BriefSet.ArcOutcome> =
     task {
         let clock = Stopwatch.StartNew()
-
-        let spec =
-            { (BriefSet.opening item).Value with
-                Brief = Some item.Brief }
-
-        let world =
-            match Setup.opening spec with
-            | Ok events -> Evolve.fold Evolve.empty events
-            | Error problems -> failwith $"{item.Id}: {problems}"
 
         let! drafted = ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None
 
@@ -98,7 +91,7 @@ let private arc (writer: ArcStep.ArcWriter) (repeat: int) (item: BriefSet.TypedI
         let asked, used = BriefSet.used arced
 
         let outcome: BriefSet.ArcOutcome =
-            { Id = item.Id
+            { Id = id
               Repeat = repeat
               Arc = arced.Arc
               Asked = asked
@@ -110,7 +103,7 @@ let private arc (writer: ArcStep.ArcWriter) (repeat: int) (item: BriefSet.TypedI
     }
 
 /// `briefs [--set blind] [--arcs] [--repeats N] [--label L]`: the set's answers and briefs, or with `--arcs` the typed
-/// briefs' arcs.
+/// briefs' arcs and, as the control, the arcs of their worlds with no brief.
 let run (set: string) (arcs: bool) (repeats: int) (label: string) =
     task {
         let file name = Path.Combine(Context.repoRoot, "evals", "briefs", name + ".json")
@@ -157,16 +150,31 @@ let run (set: string) (arcs: bool) (repeats: int) (label: string) =
                         $"r{outcome.Repeat} {outcome.Id} brief {outcome.Brief.IsSome} tries {outcome.Tries}"))
                     (brief builder)
 
-            let! drafted =
-                (if arcs then typed else [])
+            let draft (file: string) (worlds: (string * World) list) =
+                worlds
                 |> each
                     guard
                     repeats
-                    (keep "arcs.jsonl" (fun (outcome: BriefSet.ArcOutcome) ->
+                    (keep file (fun (outcome: BriefSet.ArcOutcome) ->
                         $"r{outcome.Repeat} {outcome.Id} arc {outcome.Arc.IsSome} used {outcome.Used}/{outcome.Asked} {outcome.Problem}"))
                     (arc (ArcStep.writer engine))
 
-            let summary = BriefSet.summarise items typed answered written drafted
+            let asked = if arcs then typed else []
+
+            let! drafted =
+                asked
+                |> List.choose (fun item -> BriefSet.startOf true item |> Option.map (fun world -> item.Id, world))
+                |> draft "arcs.jsonl"
+
+            let! controls =
+                asked
+                |> List.distinctBy _.Opening
+                |> List.choose (fun item ->
+                    BriefSet.startOf false item |> Option.map (fun world -> item.Opening, world))
+                |> draft "controls.jsonl"
+
+            let summary = BriefSet.summarise items typed answered written drafted controls
+            let ran = if arcs then [ BriefSet.Arcs ] else [ BriefSet.Answers; BriefSet.Briefs ]
 
             let seconds (outcomes: float list) =
                 if outcomes.IsEmpty then
@@ -182,10 +190,7 @@ let run (set: string) (arcs: bool) (repeats: int) (label: string) =
                    Repeats = repeats
                    Settings = ModelGuard.recorded mode
                    Summary = summary
-                   Marks =
-                    BriefSet.marks summary
-                    |> List.map (fun (mark, ratio, passed) ->
-                        $"""{mark}: {Stats.format ratio} {if passed then "pass" else "FAIL"}""")
+                   Marks = BriefSet.marks ran summary |> List.map BriefSet.markLine
                    Seconds =
                     {| Answers = seconds (answered |> List.map _.Seconds)
                        Briefs = seconds (written |> List.map _.Seconds)

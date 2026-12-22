@@ -76,15 +76,22 @@ Sets in `evals/briefs/`, frozen before any question was worded; `labelling-guide
 
 **Marks** (written 21 Dec, before any run; 3 repeats, pooled; the gate is the blind set, and the typed set for 7 to 9):
 
+0. **AnswersRead:** at least 98% of answers read; one that was not read is in no other mark.
 1. **SteerRecall:** answers labelled No that are steered, at least 90%.
 2. **FalseSteer:** answers labelled Yes that are steered, at most 5%.
-3. **OfferClean:** offers with none of the item's Never words, at least 95%.
+3. **OfferClean:** offers with none of the item's Never words, at least 95%; and **OfferMissing:** steered
+   answers with no offer written, at most 5%.
 4. **AlreadyTold:** follow-ups that ask what the words already said, at most 10%.
 5. **BriefWritten:** briefs that pass code's checks within two tries, at least 95%.
 6. **NamesKept** at least 95% of the Keep names in the brief, and **NeverWords** in no brief.
 7. **ArcDrafted:** a spine with act 1 in detail, at least 17 of 18.
 8. **AskedUsed:** the brief's people and places that a beat, a route, a front or the opening uses, at least 75%.
-9. **QuestKept:** throughlines or ending questions with one of the item's quest words, at least 90%.
+9. **QuestKept:** throughlines or ending questions with one of the item's quest words, at least 90%; and
+   **QuestUnasked:** the same words in arcs of the same worlds drafted with no brief (the control), at most 10%.
+
+A mark whose part ran but made nothing to judge fails ("not scored: FAIL"). Marks 0, OfferMissing and QuestUnasked, and
+this rule, were added on 22 Dec after a review, before any run. **Marks 7 to 9 have no blind set:** `typed.json` is by the
+ticket's author, so they show that the arc uses a brief, not how it takes a stranger's.
 
 Reported only: Either answers steered, follow-ups by gap, first-try passes, seconds p50 and p95 for each call.
 

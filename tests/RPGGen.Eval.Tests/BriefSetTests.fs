@@ -14,6 +14,7 @@ let private folder =
 let private answer id fits never told : BriefSet.AnswerItem =
     { Id = id
       Topic = Brief.Topic.World
+      Gap = None
       Words = "words"
       Fits = fits
       Never = never
@@ -26,6 +27,7 @@ let private outcome id steered offer asked : BriefSet.AnswerOutcome =
       Offer = offer
       Asked = asked
       Odds = []
+      Problem = None
       Seconds = 1.0 }
 
 let private brief: QuestBrief =
@@ -86,17 +88,24 @@ let tests =
                         outcome "either" true None None ]
                       []
                       []
+                      []
 
               Expect.equal (hits summary.SteerRecall) (2, 3) "recall"
               Expect.equal (hits summary.FalseSteer) (1, 3) "false steers"
               Expect.equal (hits summary.EitherSteered) (1, 1) "reported apart"
               Expect.equal (hits summary.OfferClean) (1, 2) "one offer keeps the laser"
               Expect.equal (hits summary.AlreadyTold) (1, 2) "the mood was told"
-              Expect.equal summary.Misses.Length 4 "each miss is listed"
+              Expect.equal (hits summary.OfferMissing) (2, 4) "steered with no offer"
+              Expect.equal summary.Misses.Length 6 "each miss is listed"
 
               Expect.equal
-                  (BriefSet.marks summary |> List.map (fun (name, _, passed) -> name, passed))
-                  [ "1 SteerRecall", false; "2 FalseSteer", false; "3 OfferClean", false; "4 AlreadyTold", false ]
+                  (BriefSet.marks [ BriefSet.Answers ] summary |> List.map (fun (name, _, passed) -> name, passed))
+                  [ "0 AnswersRead", true
+                    "1 SteerRecall", false
+                    "2 FalseSteer", false
+                    "3 OfferClean", false
+                    "3 OfferMissing", false
+                    "4 AlreadyTold", false ]
                   "only the parts that ran"
           }
 
@@ -122,11 +131,81 @@ let tests =
                       Tries = 2
                       Problem = Some "the premise is empty" }
 
-              let summary = BriefSet.summarise { Answers = []; Briefs = [ item ] } [] [] [ written; failed ] []
+              let summary = BriefSet.summarise { Answers = []; Briefs = [ item ] } [] [] [ written; failed ] [] []
 
               Expect.equal (hits summary.BriefWritten) (1, 2) "one of two"
               Expect.equal (hits summary.NamesKept) (1, 2) "Oriel is lost"
               Expect.equal (hits summary.NeverWords) (1, 1) "the car"
+          }
+
+          test "a part that made nothing to judge fails its marks; an answer that was not read is in no other mark" {
+              let set: BriefSet.Set =
+                  { Answers = [ answer "no" BriefSet.Fit.No [ "laser" ] []; answer "yes" BriefSet.Fit.Yes [] [] ]
+                    Briefs = [] }
+
+              let unread =
+                  { outcome "yes" false None None with
+                      Problem = Some "no odds" }
+
+              let summary = BriefSet.summarise set [] [ outcome "no" true None None; unread ] [] [] []
+
+              Expect.equal (hits summary.AnswersRead) (1, 2) "one read"
+              Expect.equal (hits summary.FalseSteer) (0, 0) "nothing to judge"
+
+              let lines = BriefSet.marks [ BriefSet.Answers ] summary |> List.map BriefSet.markLine
+
+              Expect.contains lines "2 FalseSteer: not scored FAIL" "no Yes answer was read"
+              Expect.contains lines "3 OfferClean: not scored FAIL" "no offer was written"
+              Expect.contains lines "4 AlreadyTold: not scored FAIL" "no follow-up was picked"
+              Expect.isEmpty (BriefSet.marks [] summary) "a part that did not run has no marks"
+          }
+
+          test "the quest is kept only by the brief's own words, and the control shows an arc that has them anyway" {
+              let item =
+                  BriefSet.loadTyped (Path.Combine(folder, "typed.json"))
+                  |> List.find (fun item -> item.Id = "t-greyhollow-campaign")
+
+              Expect.isEmpty (BriefSet.givenAway item) "the world does not hold them"
+
+              Expect.equal
+                  (BriefSet.givenAway
+                      { item with
+                          QuestWords = [ "hilde"; "crown"; "rune" ] })
+                  [ "hilde"; "rune" ]
+                  "words the arc writer reads anyway"
+
+              let arc throughline : Arc =
+                  { Throughline = throughline
+                    Ending = "Is it done?"
+                    Opening =
+                      { Place = CastKey "k1"
+                        Situation = "s"
+                        Present = [] }
+                    Acts = []
+                    Beats = []
+                    Cast = []
+                    Closed = None }
+
+              let made id throughline : BriefSet.ArcOutcome =
+                  { Id = id
+                    Repeat = 1
+                    Arc = Some(arc throughline)
+                    Asked = 2
+                    Used = 2
+                    Problem = None
+                    Seconds = 1.0 }
+
+              let summary =
+                  BriefSet.summarise
+                      { Answers = []; Briefs = [] }
+                      [ item ]
+                      []
+                      []
+                      [ made item.Id "Who gathers the broken crown?" ]
+                      [ made "greyhollow" "Who wakes the runes?"; made "greyhollow" "Who wears the crown?" ]
+
+              Expect.equal (hits summary.QuestKept) (1, 1) "asked"
+              Expect.equal (hits summary.QuestUnasked) (1, 2) "one control has it anyway"
           }
 
           testTask "a brief's drafts are counted, and a second bad one leaves its problem" {
