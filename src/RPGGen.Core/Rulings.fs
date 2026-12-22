@@ -411,6 +411,112 @@ let fixPrices (world: World) (input: string) (ops: Op list) =
         let changed = ops |> List.choose (fun op -> fixedOp op |> Option.map (fun _ -> op))
         ops |> List.map (fun op -> fixedOp op |> Option.defaultValue op), changed
 
+// ---------- a member's own goods sold (#274, docs/design/sale-direction.md) ----------
+
+let private words (pattern: string) =
+    System.Text.RegularExpressions.Regex(pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+
+let private sellWords =
+    words
+        @"\b(?:sell|sells|selling|sold|pawn\w*|hawk(?:s|ing)?|flog(?:s|ging)?|fences|buyers?|off (?:my|his|her|their|our) hands)\b|\b(?:how much|what)\b[^.?!]*\b(?:give|pay|offer)\b[^.?!]*\bfor\b"
+
+let private offerWords =
+    words @"\b(?:offer\w*|trad(?:e|es|ing)|swap\w*|exchang\w*|part(?:s|ing)? with|let\w* go|hands? over|gives?)\b"
+
+/// A sum of money, a loose one too ("a couple of gold", "some coin").
+let private anySum =
+    $@"(?:{namedSum}|\b(?:a couple of|a few|some|a bit of)\s+(?:copper|silver|gold|coins?)\b)"
+
+/// A sum asked for the goods: "for a gold piece", "for about ten silver".
+let private forSum =
+    words $@"\b(?:for|at)\s+(?:about\s+|around\s+|only\s+|just\s+|at\s+least\s+)?{anySum}"
+
+/// The member pays: they pay or buy, or a sum goes along with the thing.
+let private payWords = words @"\b(?:pays|paying|buys|buying|(?:i|we|i'll|we'll|and|to) (?:pay|buy))\b"
+
+let private sumAlong = words $@"\b(?:and|plus|with|adds?|adding|slips?|tips?|leaves?)\s+{anySum}"
+
+/// Work done on the thing, or a thing held for its owner: a sum named beside it is a fee.
+let private serviceWords =
+    words
+        @"\b(?:mend\w*|repair\w*|sharpen\w*|fix\w*|hon(?:e|es|ed|ing)|polish\w*|clean\w*|patch\w*|engrav\w*|enchant\w*|apprais\w*|stor(?:e|es|ing)|deposit|pledge|collateral|security)\b"
+
+/// The player's words sell the member's own goods, and nothing in them says the member pays.
+let private sells (input: string) =
+    not (payWords.IsMatch input)
+    && (not (sumAlong.IsMatch input) || forSum.IsMatch input)
+    && (sellWords.IsMatch input
+        || (offerWords.IsMatch input && forSum.IsMatch input && not (serviceWords.IsMatch input)))
+
+/// The words name the thing, by its name's last word ("his old quarterstaff", "the pelt").
+let private names (input: string) (item: Item) =
+    item.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+    |> Array.tryLast
+    |> Option.exists (fun noun ->
+        (words $@"\b{System.Text.RegularExpressions.Regex.Escape noun}(?:s|es)?\b").IsMatch input)
+
+/// A member who sells their own goods is not charged for them (#274): the Resolver often writes the sale backwards
+/// (the seller's `ChangeGold` below 0, the buyer's above). When the player's words sell a thing the member holds, the
+/// ops hand it to someone outside the party and bring the member no goods, the member's charge becomes the same sum
+/// gained; or goes, if the ops already pay them (coin up, or treasure made in their hands). The buyer's coin up goes
+/// with it. Returns the ops and the charges it changed (as the Resolver wrote them).
+let fixSales (world: World) (input: string) (ops: Op list) =
+    let holder = Denials.holderOf world Set.empty
+    let member' (who: CharacterId) = world.Party |> List.contains who
+
+    let sales =
+        if sells input then
+            ops
+            |> List.choose (function
+                | TransferItem(id, Destination target) ->
+                    match holder (Id.item id), holder target, world.Items.TryFind id with
+                    | Some seller, Some buyer, Some item when member' seller && not (member' buyer) && names input item ->
+                        Some(seller, buyer)
+                    | _ -> None
+                | _ -> None)
+        else
+            []
+
+    let reaches (who: CharacterId) (Destination target) = holder target = Some who
+
+    let buysToo (who: CharacterId) =
+        ops
+        |> List.exists (function
+            | CreateItem spec -> spec.Category <> ItemCategory.Treasure && reaches who spec.Destination
+            | TransferItem(id, target) -> reaches who target && holder (Id.item id) <> Some who
+            | _ -> false)
+
+    let paidAlready (who: CharacterId) =
+        ops
+        |> List.exists (function
+            | ChangeGold(gainer, cp) -> gainer = who && cp > 0
+            | CreateItem spec -> spec.Category = ItemCategory.Treasure && reaches who spec.Destination
+            | _ -> false)
+
+    let turned (op: Op) =
+        match op with
+        | ChangeGold(who, cp) -> cp < 0 && List.exists (fst >> (=) who) sales && not (buysToo who)
+        | _ -> false
+
+    match ops |> List.filter turned with
+    | [] -> ops, []
+    | charges ->
+        let sellers =
+            charges
+            |> List.choose (function
+                | ChangeGold(who, _) -> Some who
+                | _ -> None)
+
+        let buyers = sales |> List.filter (fun (seller, _) -> List.contains seller sellers) |> List.map snd
+
+        ops
+        |> List.choose (fun op ->
+            match op with
+            | ChangeGold(who, cp) when turned op -> if paidAlready who then None else Some(ChangeGold(who, -cp))
+            | ChangeGold(who, cp) when cp > 0 && List.contains who buyers -> None
+            | _ -> Some op),
+        charges
+
 // ---------- foes overcome without a fight ----------
 
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party

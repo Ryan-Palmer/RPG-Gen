@@ -48,7 +48,8 @@ type Attempt =
         ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
         /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp).
         RuleDropped: Op list
-        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
+        /// Charges code corrected, as the Resolver wrote them: a sale's seller charged (#274: Rulings.fixSales), and SRD
+        /// gear set to the SRD price (#133: Rulings.fixPrices).
         PriceFixed: Op list
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
@@ -86,7 +87,8 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let world, rested = mechanics.World, mechanics.Rested
     let afterFall, fallDropped = Mechanics.fallDamage raw.Ops
     let shaped, shapeDropped = Mechanics.shapeMoves world afterFall
-    let priced, priceFixed = Rulings.fixPrices world input shaped
+    let sold, saleFixed = Rulings.fixSales world input shaped
+    let priced, priceFixed = Rulings.fixPrices world input sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -104,7 +106,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       FallDropped = fallDropped |> List.map _.Op
       ShapeDropped = shapeDropped |> List.map _.Op
       RuleDropped = appliedDropped @ xpDropped |> List.map _.Op
-      PriceFixed = priceFixed
+      PriceFixed = saleFixed @ priceFixed
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
 
