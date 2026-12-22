@@ -172,7 +172,8 @@ let private elapsed (stopwatch: Diagnostics.Stopwatch) = Math.Round(stopwatch.El
 
 /// The pages with the chronicle entry written after the last of them, when one is due (#29; as the server does,
 /// Chronicles.recorder). A page the chronicler was asked after carries its seconds as "chronicle", whether the entry
-/// was written or not; a failed entry is logged and is due again after the next page. No entry due: the pages as they
+/// was written or not; an answer not kept is logged (code writes the entry, #269), and a call that fails outright
+/// leaves the entry due again after the next page. No entry due: the pages as they
 /// were, with no timing.
 let chronicleStep
     (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
@@ -194,7 +195,9 @@ let chronicleStep
         let seconds = elapsed stopwatch
 
         match entry, List.rev pages with
-        | Some(Ok written), last :: earlier ->
+        | Some(Ok(written, refused)), last :: earlier ->
+            refused |> Option.iter (fun reason -> log last.Number $"CHRONICLE FOLDED: {reason.Split('\n')[0]}")
+
             return List.rev ({ last with Chronicle = Some written } :: earlier) |> withTiming "chronicle" seconds
         | Some(Error error), last :: _ ->
             log last.Number $"NO CHRONICLE: {error.Split('\n')[0]}"
