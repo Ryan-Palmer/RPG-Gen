@@ -252,20 +252,33 @@ let tests =
               Expect.equal (marks fight 1) [ "Bram", "kept on guard" ] "no last attack to repeat"
               Expect.equal (marks fight 2) [] "Mira was named, Bram went down"
 
+              // Round 2 as Core plays it with no orders at all, after `lastRound`.
               let before = fight.Pages |> List.truncate 2
 
-              let repeated =
-                  match FakeFight.next (Evolve.ofPages before) 2 "Strike it down!" with
-                  | Some(Ok page) -> page
-                  | other -> failwith $"no round 2: {other}"
+              let coreRound (lastRound: PlannedAction list) =
+                  let play =
+                      Combat.playRoundWith None 3UL 2 (Evolve.ofPages before) [] lastRound []
+                      |> Option.defaultWith (fun () -> failwith "no fight to play")
+
+                  let round =
+                      { page 1 with
+                          Number = 2
+                          Actions = play.Orders
+                          Rolls = play.Outcome.Rolls
+                          Defaulted = Some play.Defaulted
+                          Events = play.Outcome.Events }
+
+                  marks
+                      { fight with
+                          Pages = before @ [ round ] }
+                      2
 
               Expect.equal
-                  (marks
-                      { fight with
-                          Pages = before @ [ repeated ] }
-                      2)
-                  [ "Mira", "pressed the attack" ]
-                  "her last attack's foe still stood"
+                  (coreRound (page 1).Actions)
+                  [ "Mira", "pressed the attack"; "Bram", "kept on guard" ]
+                  "Mira's last foe still stands; Bram had no attack to repeat"
+
+              Expect.equal (coreRound []) [ "Mira", "kept on guard"; "Bram", "kept on guard" ] "nothing to repeat"
 
               let lost =
                   { page 1 with
