@@ -31,14 +31,14 @@ let joined (party: string list) (name: string) (beat: string) =
     ask
         party
         beat
-        $"{name} was not in the party. By the end of this, is {name} going on with the party by their own choice?"
+        $"{name} was not in the party. At the end of this, does {name} go on with the party by their own choice?"
         (Map
             [ "YES",
-              $"what {name} does or says here shows that they are going on with the party now, even if they never say so"
-              "TOLD",
+              $"{name} sets out with the party, follows after it, or takes a place in it, and what they do or say here shows that they mean to; nobody need say that they have joined"
+              "CLAIM",
               $"someone else says, thinks or takes it that {name} is with the party, but nothing {name} does or says here shows it"
               "NO",
-              $"anything else: {name} stays, refuses, is unsure, wants something first, will come later, only helps or shows the way, or is forced" ])
+              $"{name} stays behind, turns back, refuses, is unsure, wants something first, will come later, only helps or shows the way and stops there, or is forced" ])
 
 /// A companion: have they left the party on this page?
 let parted (party: string list) (name: string) (beat: string) =
@@ -57,11 +57,12 @@ let terms (party: string list) (name: string) (beat: string) =
     ask
         party
         beat
-        $"{name} has left the party. How did {name} part from it?"
+        $"{name} has left the party. Judge by what {name} did to the party, not by how politely: how do they stand to it now?"
         (Map
-            [ "FRIEND", "on good terms, wishing the party well"
-              "STRANGER", "coldly or without a word, but doing the party no harm"
-              "ENEMY", "by betraying the party, helping its foes or threatening it, however calmly" ])
+            [ "FRIEND", "a friend: parted on good terms, having done the party no harm"
+              "STRANGER", "neither: went coldly or without a word, but did the party no harm"
+              "ENEMY",
+              "a foe: betrayed the party, went over to its foes, trapped it or threatened it, however kindly it was said" ])
 
 /// The class someone takes up as they join.
 let callingUser (name: string) (concept: string) (visual: string) (description: string) (beat: string) =

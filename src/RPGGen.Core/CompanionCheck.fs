@@ -5,9 +5,10 @@ module RPGGen.Core.CompanionCheck
 
 let yesNo = [ "YES"; "NO" ]
 
-/// The joining question's answers. TOLD gives a claim somewhere to go: others count them in, but nothing they do shows
-/// it. Only YES brings anyone in.
-let joinWords = [ "YES"; "TOLD"; "NO" ]
+/// The joining question's answers. CLAIM gives a claim somewhere to go: others count them in, but nothing they do shows
+/// it. Only YES brings anyone in. Each is one token to Gemma: a word split after its first letter ("T", "OLD") would lose
+/// its odds (Llm.parseOdds), and YES would look the stronger for it.
+let joinWords = [ "YES"; "CLAIM"; "NO" ]
 
 /// How a companion who has parted stands to the party. No two share a two-letter prefix (Llm.parseOdds).
 let terms = [ "FRIEND"; "STRANGER"; "ENEMY" ]

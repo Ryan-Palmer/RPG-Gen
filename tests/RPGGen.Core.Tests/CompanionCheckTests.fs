@@ -113,7 +113,7 @@ let tests =
               Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo []) "not asked"
 
               // A claim takes its share from YES.
-              let told = odds [ "YES", 0.6; "TOLD", 0.4; "NO", 0.0 ]
+              let told = odds [ "YES", 0.6; "CLAIM", 0.4; "NO", 0.0 ]
               Expect.isFalse (CompanionCheck.isYes CompanionCheck.joinWords [ told; told ]) "others only say so"
           }
 

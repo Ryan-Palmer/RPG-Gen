@@ -105,7 +105,7 @@ page and the DM screen show them.
 
 | Question | Asked when | Answers |
 |---|---|---|
-| Joined | The page names someone who may join now (§3) | YES / TOLD / NO, both orders, YES at least 0.8 |
+| Joined | The page names someone who may join now (§3) | YES / CLAIM / NO, both orders, YES at least 0.8 |
 | Class | Joined is YES and they have no class | One of the 12, one small JSON call |
 | Parted | The page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
 | Terms | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude`; unclear is Indifferent |
@@ -259,9 +259,12 @@ two, betrayals 1 of 2 (one parting read as cold); partings 7 of 7, false parting
 scored above a real joining (0.96 against 0.81), so no wording of the same YES and NO could meet both marks.
 
 **The redesign, the last attempt** (agreed with the coordinating session before any run): the three questions are told the
-party; the joining question has a third answer, TOLD (others count them in, but nothing they do shows it), which joins
+party; the joining question has a third answer, CLAIM (others count them in, but nothing they do shows it), which joins
 nobody; a parting must be for good again, and an enemy is known by the harm done, however calm. It may be tried on the ten
-scratch pages (`companions-scratch.json`, by an agent that has not seen the sets; never a gate) at most twice. Then one
+scratch pages (`companions-scratch.json`, by an agent that has not seen the sets; never a gate) at most twice. The first
+try (`20261222-031335-224-scratch1`) read 8 of 10 right: a polite betrayal was a friend, and a joining shown by deeds only
+was a clear NO, so both are worded by what is done. It also showed the third answer, then the word TOLD, with no odds at
+all: the model splits that word after its first letter, which the odds reader ignores. CLAIM is one token. Then one
 scored run on the first set, frozen. If joining misses again it is taken out of the story's hands, and the player gets a
 plain choice instead; partings stand on their own if they meet their marks.
 
