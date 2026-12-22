@@ -35,13 +35,17 @@ let analyse (pages: Page list) =
             after, (page, world, after) :: steps)
         |> snd
         |> List.rev
-        |> List.filter (fun (page, _, _) -> page.Number > 0)
+        |> List.filter (fun (page, before, _) ->
+            // Pages written after the whole party died are no play (the runner goes on, the app does not).
+            page.Number > 0
+            && before.Party |> List.exists (fun id -> World.tryCharacter id before |> Option.exists (fun hero -> hero.Life <> Dead)))
 
     let failed (page: Page) id =
         page.Rolls |> List.exists (function Checked(actor, _, _, _, false) -> actor = id | _ -> false)
 
     let held condition (world: World) id =
-        World.tryCharacter id world |> Option.exists _.Conditions.ContainsKey(condition)
+        World.tryCharacter id world
+        |> Option.exists (fun hero -> hero.Life <> Dead && hero.Conditions.ContainsKey condition)
 
     // How the condition on `id` ended after page `number`: the first later page whose events remove it.
     let ending condition id number =
