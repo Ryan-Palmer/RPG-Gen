@@ -26,7 +26,7 @@ let tests =
     testList
         "unclear lines"
         [ test "every set loads, its heroes can act in its fixtures, and no id is used twice" {
-              for set in [ "unclear-tuning"; "unclear-blind"; "orders" ] do
+              for set in [ "unclear-tuning"; "unclear-blind"; "unclear-blind2"; "orders" ] do
                   let items = UnclearSet.items (Path.Combine(Context.repoRoot, "evals", "labelled")) set
                   Expect.isNonEmpty items set
                   Expect.isEmpty (items |> List.collect UnclearSet.problems) set
@@ -37,7 +37,7 @@ let tests =
               Expect.equal (UnclearSet.able "wolves-down") [ "bram" ] "Mira is down"
           }
 
-          test "one needless question in any repeat counts; a hero left out is caught in most repeats" {
+          test "one needless question in any repeat counts; a line that gives nobody an act is caught in most repeats" {
               let clear = item "clear" [] [ "mira"; "bram" ]
               let half = item "half" [ "bram" ] [ "mira" ]
               let vague = item "vague" [ "mira"; "bram" ] []
@@ -47,8 +47,8 @@ let tests =
                       [ outcome clear 1 []
                         outcome clear 2 []
                         outcome clear 3 [ "bram" ]
-                        outcome half 1 [ "bram" ]
-                        outcome half 2 [ "bram" ]
+                        outcome half 1 []
+                        outcome half 2 []
                         outcome half 3 []
                         outcome vague 1 [ "mira"; "bram" ]
                         { outcome vague 2 [ "mira" ] with
@@ -60,7 +60,12 @@ let tests =
 
               Expect.equal (summary.Needless.Hits, summary.Needless.Of) (1, 2) "needless"
               Expect.equal summary.NeedlessIds [ "clear" ] "which"
-              Expect.equal (summary.Caught.Hits, summary.Caught.Of) (1, 2) "caught"
+
+              Expect.equal
+                  (summary.Caught.Hits, summary.Caught.Of)
+                  (0, 1)
+                  "caught: the half-covered line does not count"
+
               Expect.equal summary.MissedIds [ "vague" ] "asked about both in one repeat of three"
               Expect.equal summary.NobodyIds [ "vague" ] "read as giving nobody an act, once"
               Expect.equal summary.Errors 1 "errors apart"

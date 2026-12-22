@@ -77,8 +77,9 @@ let setName =
     | None
     | Some "tuning" -> Ok "unclear-tuning"
     | Some "blind" -> Ok "unclear-blind"
+    | Some "blind2" -> Ok "unclear-blind2"
     | Some "orders" -> Ok "orders"
-    | Some other -> Error $"unknown unclear set '{other}' (tuning, blind, orders)"
+    | Some other -> Error $"unknown unclear set '{other}' (tuning, blind, blind2, orders)"
 
 /// The set's items; `orders` is the four fight orders sets, which only guard.
 let items (labelled: string) (set: string) =
@@ -120,6 +121,10 @@ type Outcome =
 /// Asked about a hero the line gave something to do.
 let needless (outcome: Outcome) = outcome.Asked |> List.exists (fun hero -> List.contains hero outcome.Item.Given)
 
+/// The line gives nobody who can act anything to do: the DM must ask. A line that gives some hero an act is not asked about,
+/// though it leaves others out (docs/design/unclear-action.md section 10).
+let vague (item: Item) = item.Given.IsEmpty && not item.Asks.IsEmpty
+
 /// Not asked about a hero the line left out.
 let missed (outcome: Outcome) = outcome.Item.Asks |> List.exists (fun hero -> not (List.contains hero outcome.Asked))
 
@@ -127,7 +132,7 @@ type Summary =
     {
         /// Lines that give some hero something to do, with a needless question in any repeat.
         Needless: Stats.Ratio
-        /// Lines that leave a hero out, with every one of them asked about in most repeats.
+        /// Lines that give nobody anything to do (`vague`), with everyone asked about in most repeats.
         Caught: Stats.Ratio
         CaughtByShape: (string * Stats.Ratio) list
         NeedlessIds: string list
@@ -143,7 +148,7 @@ let summarise (outcomes: Outcome list) =
     let lines = outcomes |> List.filter _.Error.IsNone |> List.groupBy _.Item.Id |> List.map snd
 
     let giving = lines |> List.filter (fun line -> not line.Head.Item.Given.IsEmpty)
-    let leaving = lines |> List.filter (fun line -> not line.Head.Item.Asks.IsEmpty)
+    let leaving = lines |> List.filter (fun line -> vague line.Head.Item)
     let caught line = 2 * (line |> List.filter missed |> List.length) < List.length line
 
     let ratio hit (chosen: Outcome list list) = Stats.ratio (chosen |> List.filter hit |> List.length) chosen.Length

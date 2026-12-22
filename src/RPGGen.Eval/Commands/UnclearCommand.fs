@@ -12,14 +12,14 @@ let check (set: string) =
     let items = items set
 
     for shape, lines in items |> List.groupBy _.Shape do
-        let leaving = lines |> List.filter (fun item -> not item.Asks.IsEmpty)
-        printfn "%s: %d lines, %d leave a hero out" shape lines.Length leaving.Length
+        let vague = lines |> List.filter UnclearSet.vague
+        printfn "%s: %d lines, %d give nobody anything to do" shape lines.Length vague.Length
 
     let problems = items |> List.collect UnclearSet.problems
     problems |> List.iter (printfn "PROBLEM %s")
     if problems.IsEmpty then 0 else 1
 
-/// `unclear [--set blind|orders] [--repeats N] --label L`: each line read as play reads it.
+/// `unclear [--set blind|blind2|orders] [--repeats N] --label L`: each line read as play reads it.
 let run (set: string) (repeats: int) (label: string) =
     task {
         let items = items set
