@@ -155,7 +155,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
             1
             arc
             { Cast = []
-              Beats = List.replicate StoryArc.nodes beat }
+              Beats = List.replicate (StoryArc.nodesOf world) beat }
         |> Result.map (fst >> List.truncate 1)
         |> Result.bind (fun beats ->
             StoryArc.withRoutes
@@ -184,7 +184,8 @@ let opening (situation: Situation) : Event list =
               StartVisual = situation.Place.Description
               Party = situation.Party |> List.map hero
               Weather = "clear"
-              StartMinutes = 10 * 60 }
+              StartMinutes = 10 * 60
+              Brief = None }
         |> Result.defaultWith (fun errors -> failwithf "%s: %A" situation.Key errors)
 
     let context: Decide.Context =

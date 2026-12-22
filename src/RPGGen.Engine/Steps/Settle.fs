@@ -155,21 +155,33 @@ let private askSale (engine: Engine) (input: string) (sale: Sales.Sale) ct =
             ct)
 
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
-/// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. Anything
+/// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. The same
+/// question settles pay made as an item (Core/Pay.fs, #282), once coins that repeat the seller's gain are dropped. Anything
 /// else, or any failure, leaves the answer as written. Returns the ops, the odds in each order when asked, and the
 /// calls. Public for the sale sets (Eval SaleSet), so they measure this code.
 let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     task {
-        match Sales.asked world input ops with
-        | None -> return ops, None, []
-        | Some sale ->
+        let written = ops
+        let ops = Pay.once world input written
+
+        // Counted in the page timings (#282).
+        let repeated = markers "coinsdropped" (written.Length - ops.Length)
+
+        let found =
+            Sales.asked world input ops
+            |> Option.map (fun sale -> sale, Sales.turn ops)
+            |> Option.orElse (Pay.asked world input ops)
+
+        match found with
+        | None -> return ops, None, repeated
+        | Some(sale, settled) ->
             let! answers = askSale engine input sale ct
             let odds = answers |> List.map fst
             let sold = Sales.isSale odds
 
             // Counted in the page timings: asked, and turned.
             return
-                (if sold then Sales.turn ops else ops),
+                (if sold then settled else ops),
                 Some odds,
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
@@ -177,6 +189,56 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
 let private settleSale (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
     task {
         let! ops, _, calls = judgeSale engine world input resolution.Ops ct
+        return { resolution with Ops = ops }, calls
+    }
+
+/// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
+/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
+/// handover. Anything else, or any failure, leaves it. Returns the ops kept, each question's thing and odds, and the
+/// calls. Public for the gear sets (Eval GearCommand), so they measure this code.
+let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+    task {
+        let! settled =
+            ops
+            |> inOrder (fun op ->
+                task {
+                    match PayerGear.asked world input ops op with
+                    | None -> return Some op, None, []
+                    | Some handover ->
+                        let holds = World.itemsHeldBy handover.Giver.Id world |> List.map _.Name
+
+                        let! answers =
+                            QuestionPrompts.gearOrders
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "gearcheck"
+                                    QuestionPrompts.gearRule
+                                    (QuestionPrompts.gearQuestion handover holds input order)
+                                    PayerGear.answers
+                                    ct)
+
+                        let odds = answers |> List.map fst
+                        let kept = PayerGear.isKept odds
+
+                        // Counted in the page timings: asked, and dropped.
+                        return
+                            (if kept then None else Some op),
+                            Some(handover.Item.Id, odds),
+                            (answers |> List.map snd)
+                            @ [ marker "gearasked" ]
+                            @ markers "geardropped" (if kept then 1 else 0)
+                })
+
+        return
+            settled |> List.choose (fun (op, _, _) -> op),
+            settled |> List.choose (fun (_, asked, _) -> asked),
+            settled |> List.collect (fun (_, _, calls) -> calls)
+    }
+
+let private settleGear (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let! ops, _, calls = judgeGear engine world input resolution.Ops ct
         return { resolution with Ops = ops }, calls
     }
 
@@ -294,17 +356,32 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
                 calls @ placeCalls
     }
 
-/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, the sale
-/// check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// The side questions on a Resolver answer, in order, once a price written twice beside paid care is dropped (`Care.once`,
+/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
+/// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
+        let written = resolution.Ops
+
+        let resolution =
+            { resolution with
+                Ops = Care.once written }
+
+        let repeated = markers "caredropped" (written.Length - resolution.Ops.Length)
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        let! afterSales, saleCalls = settleSale engine world input afterSlips ct
+        // Before the sale check: a stray beside a plain sale would hide its shape.
+        let! afterGear, gearCalls = settleGear engine world input afterSlips ct
+        let! afterSales, saleCalls = settleSale engine world input afterGear ct
         let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSales ct
-        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ saleCalls @ moveCalls
+
+        return
+            afterMove,
+            slipDropped,
+            moveCheck,
+            repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.

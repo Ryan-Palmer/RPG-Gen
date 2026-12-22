@@ -23,12 +23,12 @@ let path (person: Character) =
 
 /// What a person's voice is designed from: their look, after "A man" or "A woman" when the page says which
 /// (Speakers.sounds). Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
-/// it is their secret role). None while they have no look, or still wear the plain one (#243): the narrator speaks for
-/// them until it is written, since a frozen voice made from it would fit nobody.
+/// it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
+/// (an arc's creature, #258): the narrator speaks for them, since a frozen voice made from it would fit nobody.
 let description (sounds: string option) (person: Character) : string option =
     let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
 
-    if look = "" || look = PlayersView.publicLook then
+    if look = "" || look = PlayersView.publicLook || person.Visual = person.Name then
         None
     else
         match sounds with

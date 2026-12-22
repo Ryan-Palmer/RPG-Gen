@@ -275,6 +275,39 @@ type ClockPace =
     | Steady
     | Slow
 
+// ---------- The quest builder's brief (#222, docs/design/quest-builder.md) ----------
+
+/// How long a tale the player asked for: it sets the node beats of each act (StoryArc.nodesOf).
+[<RequireQualifiedAccess>]
+type StoryScale =
+    | Short
+    | Full
+    | Campaign
+
+type BriefPerson =
+    {
+        Name: string
+        /// One line: who they are and what they are like.
+        Nature: string
+    }
+
+type BriefPlace =
+    {
+        Name: string
+        /// One line: what it is.
+        About: string
+        /// The party can rest, talk and trade there without danger.
+        Safe: bool
+    }
+
+/// What the player asked for before the story began. The arc is written from it.
+type QuestBrief =
+    { Premise: string
+      MainQuest: string
+      People: BriefPerson list
+      Places: BriefPlace list
+      Scale: StoryScale }
+
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -287,7 +320,10 @@ type CastKey = CastKey of string
 
 /// Not Person and Thing: Obstacle has those cases.
 type CastKind =
+    /// One of the world's peoples, or several of them under one name.
     | CastPerson
+    /// A being that acts and is no person (#258): a character in the world like a person, whose look is its name.
+    | CastCreature
     | CastPlace
     | CastThing
 
@@ -300,7 +336,7 @@ type CastEntry =
         Name: string
         /// One line: who or what they are to the story.
         Role: string
-        /// A person's aim.
+        /// A person's or a creature's aim.
         Wants: string option
         /// The world id and the page it was bound on.
         Bound: (EntityRef * int) option
@@ -704,6 +740,10 @@ type World =
         Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// What the player asked for in the quest builder (#222). None: the story was begun without it.
+        Brief: QuestBrief option
+        /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
+        Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.

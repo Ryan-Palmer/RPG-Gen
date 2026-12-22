@@ -67,7 +67,8 @@ let tests =
                           { Tale = Some "bell"
                             World = None
                             Style = None
-                            Difficulty = None }))
+                            Difficulty = None
+                            Brief = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
           }
@@ -80,7 +81,8 @@ let tests =
                           { Tale = None
                             World = Some world
                             Style = None
-                            Difficulty = difficulty })
+                            Difficulty = difficulty
+                            Brief = None })
                   |> Result.map (fun (_, _, difficulty) -> difficulty)
 
               Expect.equal (ask (Some StoryDifficulty.Gentle)) (Ok(Some StoryDifficulty.Gentle)) "gentle"
@@ -104,7 +106,8 @@ let tests =
                               { Tale = Some "nowhere"
                                 World = None
                                 Style = None
-                                Difficulty = None }))
+                                Difficulty = None
+                                Brief = None }))
                       "unknown key"
                    |> String.concat "; ")
                   "no tale"
@@ -125,7 +128,8 @@ let tests =
                           { Tale = None
                             World = Some world
                             Style = None
-                            Difficulty = None })
+                            Difficulty = None
+                            Brief = None })
               with
               | Ok(title, Written(spec, style)) ->
                   Expect.equal title "Mill Ford" "the world's title"
@@ -147,7 +151,8 @@ let tests =
                           { Tale = None
                             World = Some world
                             Style = Some "watercolour"
-                            Difficulty = None })
+                            Difficulty = None
+                            Brief = None })
               with
               | Ok(_, (Written(spec, style) as beginning)) ->
                   Expect.equal style (Some "watercolour") "the key"
@@ -163,7 +168,8 @@ let tests =
                           { Tale = None
                             World = Some { world with ArtStyle = "" }
                             Style = Some "gouache"
-                            Difficulty = None }))
+                            Difficulty = None
+                            Brief = None }))
                   "an empty written style with a preset"
 
               Expect.equal (Backend.styleOf (FromTale "compass")) None "a tale draws in its bible's style"
@@ -178,7 +184,8 @@ let tests =
                               { Tale = None
                                 World = Some { world with Title = "" }
                                 Style = Some "crayon"
-                                Difficulty = None }))
+                                Difficulty = None
+                                Brief = None }))
                       "refused"
 
               let error = String.concat "; " reasons
@@ -200,7 +207,8 @@ let tests =
                               { Tale = None
                                 World = Some bad
                                 Style = None
-                                Difficulty = None }))
+                                Difficulty = None
+                                Brief = None }))
                       "refused"
 
               Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
@@ -215,7 +223,8 @@ let tests =
                       { Tale = None
                         World = Some world
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Brief = None }
 
               for broken in
                   [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")

@@ -661,6 +661,7 @@ let tests =
                       fun prompt _ ->
                           prompts.Enqueue prompt
                           Task.FromResult(Ok FakeEngine.suggestions)
+                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
                     Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
@@ -700,6 +701,7 @@ let tests =
                     Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
                     Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
+                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
                     Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask =
@@ -840,6 +842,7 @@ let tests =
                                 Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
                                 Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used"))
                                 Suggest = (fun _ _ -> Task.FromResult(Error "not used"))
+                                Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
                                 RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
                                 Chronicle = (fun _ _ -> Task.FromResult(Error "not used"))
                                 Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
@@ -878,6 +881,7 @@ let tests =
                                       Number = story.Pages.Length }
                           )
                     Suggest = fun _ _ -> Task.FromResult(Error "not used")
+                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
                     RollWorld = fun _ _ -> Task.FromResult(Error "not used")
                     Chronicle = fun _ _ -> Task.FromResult(Error "not used")
                     Ask = fun _ _ _ -> Task.FromResult(Error "not used") }

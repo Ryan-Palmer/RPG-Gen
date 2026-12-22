@@ -195,6 +195,45 @@ let private spineTests =
               Expect.isNone arc.Acts[1].Front.Owner "nobody's"
           }
 
+          test "a creature is at the opening, wants something, owns a front and is bound, as a person is (#258)" {
+              let withCreature =
+                  { spine with
+                      Cast =
+                          spine.Cast
+                          @ [ { cast "Rustwarden" ArcDraft.Creature "an empty armour that walks" with
+                                  Wants = "to keep the stair" } ]
+                      Opening =
+                          { spine.Opening with
+                              Present = [ "Old Tam"; "Rustwarden" ] }
+                      Acts =
+                          { spine.Acts.Head with
+                              Front =
+                                  { spine.Acts.Head.Front with
+                                      Owner = "Rustwarden" } }
+                          :: spine.Acts.Tail }
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 withCreature) "passes"
+              let entry = arc.Cast |> List.find (fun entry -> entry.Name = "Rustwarden")
+              Expect.equal (entry.Kind, entry.Wants) (CastCreature, Some "to keep the stair") "kept"
+              Expect.contains arc.Opening.Present entry.Key "there"
+              Expect.equal arc.Acts.Head.Front.Owner (Some entry.Key) "its front"
+
+              // A character already in the world by its name is it.
+              let tamCreature =
+                  { spine with
+                      Cast =
+                          spine.Cast
+                          |> List.map (fun entry ->
+                              if entry.Name = "Old Tam" then { entry with Kind = ArcDraft.Creature } else entry) }
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 tamCreature) "passes"
+
+              Expect.equal
+                  (arc.Cast |> List.find (fun entry -> entry.Name = "Old Tam")).Bound
+                  (Some(Character tam, 0))
+                  "bound"
+          }
+
           test "a party member in the cast is dropped, with every need, front and presence that names them (#223)" {
               let withMira =
                   { spine with
@@ -366,7 +405,7 @@ let private playTests =
               // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
               Expect.equal secret.Clues.Length 2 "bound or anywhere only"
               let twoReached = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
-              Expect.isTrue (StoryArc.turnInReach 1 (arcOf twoReached)) "in reach"
+              Expect.isTrue (StoryArc.turnInReach twoReached 1 (arcOf twoReached)) "in reach"
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
           }
 

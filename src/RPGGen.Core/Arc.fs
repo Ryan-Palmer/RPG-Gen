@@ -10,6 +10,7 @@ open System.Text.RegularExpressions
 module ArcDraft =
     type Kind =
         | Person
+        | Creature
         | Place
         | Thing
 
@@ -23,16 +24,17 @@ module ArcDraft =
         | Hub
         | NotHub
 
+    /// Role before Kind: the choice follows what was just written (#258).
     type Cast =
         {
             Name: string
-            Kind: Kind
             Role: string
-            /// A person's aim; "" for none.
+            Kind: Kind
+            /// A person's or a creature's aim; "" for none.
             Wants: string
-            /// Places only; ignored for people and things.
+            /// Places only; ignored for the rest.
             Safety: Safety
-            /// Places only; ignored for people and things.
+            /// Places only; ignored for the rest.
             Hub: Hub
         }
 
@@ -156,14 +158,19 @@ module StoryArc =
     /// Acts in a story.
     let actCount = 3
 
-    /// Node beats in a detailed act.
-    let nodes = 3
+    /// Node beats in a detailed act, by the scale the player asked for (#222). None asked for: as `Full`.
+    let nodesOf (world: World) =
+        match world.Scale with
+        | Some StoryScale.Short -> 2
+        | None
+        | Some StoryScale.Full -> 3
+        | Some StoryScale.Campaign -> 5
 
     /// Routes each beat needs.
     let routes = 3
 
-    /// Node beats reached before the turning point is in reach.
-    let nodesForTurn = 2
+    /// Node beats reached before the turning point is in reach: all but one, so any one may be missed.
+    let nodesForTurn (world: World) = nodesOf world - 1
 
     /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
     /// revision is due; twice this and the aim comes to the party (§7, the push).
@@ -250,8 +257,8 @@ module StoryArc =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
     /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
-    let turnInReach (number: int) (arc: Arc) =
-        reachedNodes number arc >= nodesForTurn || turnOf number arc |> Option.exists _.Opened.IsSome
+    let turnInReach (world: World) (number: int) (arc: Arc) =
+        reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
 
     /// The party stands in a place judged safe.
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
@@ -273,7 +280,7 @@ module StoryArc =
         |> Option.bind (fun arc ->
             current arc
             |> Option.bind (fun act ->
-                if turnInReach act.Number arc then
+                if turnInReach world act.Number arc then
                     turnOf act.Number arc |> Option.filter waiting
                 else
                     beatsOf act.Number arc
@@ -482,15 +489,25 @@ module StoryArc =
     /// The model's words as the arc keeps them.
     let private words (world: World) (cast: CastEntry list) (text: string) = unkey world cast (tidy text)
 
+    /// Is a cast entry of this kind someone who acts: a character in the world, who can want something and own a front?
+    let canAct (kind: CastKind) =
+        match kind with
+        | CastPerson
+        | CastCreature -> true
+        | CastPlace
+        | CastThing -> false
+
     let private castKindOf (kind: ArcDraft.Kind) =
         match kind with
         | ArcDraft.Person -> CastPerson
+        | ArcDraft.Creature -> CastCreature
         | ArcDraft.Place -> CastPlace
         | ArcDraft.Thing -> CastThing
 
     let private kindMatches (kind: CastKind) (entity: EntityRef) =
         match kind, entity with
         | CastPerson, Character _
+        | CastCreature, Character _
         | CastPlace, Location _
         | CastThing, Item _ -> true
         | _ -> false
@@ -498,7 +515,8 @@ module StoryArc =
     /// A non-player, place or thing already in the world with this name and kind: the entry is bound at once (§6).
     let private inWorld (world: World) (kind: CastKind) (name: string) =
         match kind with
-        | CastPerson ->
+        | CastPerson
+        | CastCreature ->
             world.Characters.Values
             |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameName character.Name name)
             |> Option.map (fun character -> Character character.Id)
@@ -561,8 +579,8 @@ module StoryArc =
                       Name = name
                       Role = tidy draft.Role
                       Wants =
-                        match kind, tidy draft.Wants with
-                        | CastPerson, wants when wants <> "" -> Some wants
+                        match tidy draft.Wants with
+                        | wants when canAct kind && wants <> "" -> Some wants
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
@@ -572,6 +590,39 @@ module StoryArc =
                 entries @ [ entry ], problems
 
         drafts |> List.fold folder ([], [])
+
+    /// The brief's people and places (#222) as cast drafts, so the model never has to copy them.
+    let private askedCast (world: World) : ArcDraft.Cast list =
+        match world.Brief with
+        | None -> []
+        | Some brief ->
+            (brief.People
+             |> List.filter (fun person -> not (partyMember world person.Name))
+             |> List.map (fun person ->
+                 { Name = person.Name
+                   Kind = ArcDraft.Person
+                   Role = person.Nature
+                   Wants = ""
+                   Safety = ArcDraft.Dangerous
+                   Hub = ArcDraft.NotHub }))
+            @ (brief.Places
+               |> List.map (fun place ->
+                   { Name = place.Name
+                     Kind = ArcDraft.Place
+                     Role = place.About
+                     Wants = ""
+                     Safety = if place.Safe then ArcDraft.Safe else ArcDraft.Dangerous
+                     Hub = ArcDraft.NotHub }))
+
+    /// The player asked for this cast entry (#222): it stays in the cast even while nothing uses it.
+    let askedFor (world: World) (entry: CastEntry) =
+        askedCast world |> List.exists (fun draft -> sameName draft.Name entry.Name)
+
+    /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
+    let askedLook (world: World) (name: string) : string option =
+        world.Brief
+        |> Option.bind (fun brief -> brief.People |> List.tryFind (fun person -> sameName person.Name name))
+        |> Option.map _.Nature.TrimEnd('.')
 
     let keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
@@ -611,7 +662,12 @@ module StoryArc =
                   MayJoin = false })
             |> Option.toList
 
-        let drafted, castProblems = castOf "k" world page startEntry spine.Cast
+        let named, castProblems = castOf "k" world page startEntry (askedCast world @ spine.Cast)
+
+        // The brief does not say whether its places are hubs (#272), so the hub question is asked about them.
+        let drafted =
+            named |> List.map (fun entry -> if askedFor world entry then { entry with Hub = None } else entry)
+
         let cast = startEntry @ drafted
 
         let acts, actProblems =
@@ -628,7 +684,7 @@ module StoryArc =
                     | owner when owner = "" || sameName owner nobody -> None, []
                     | owner ->
                         match cast |> List.tryFind (fun entry -> sameName entry.Name owner) with
-                        | Some entry when entry.Kind = CastPerson -> Some entry.Key, []
+                        | Some entry when canAct entry.Kind -> Some entry.Key, []
                         // A place or thing as owner (a curse, a relic): a danger that is no one's plan (step 1 spike,
                         // 17 Dec: 4 of 9 spines did this).
                         | Some _ -> None, []
@@ -685,12 +741,12 @@ module StoryArc =
                 (act, turn), problems)
             |> List.unzip
 
-        // Only people are present; a place or thing named there (the start place, often) is dropped (step 1 spike).
+        // Only those who act are present; a place or thing named there (the start place, often) is dropped (step 1 spike).
         let named, presentProblems = needsOf cast "the opening" spine.Opening.Present
 
         let present =
             named
-            |> List.filter (fun key -> cast |> List.exists (fun entry -> entry.Key = key && entry.Kind = CastPerson))
+            |> List.filter (fun key -> cast |> List.exists (fun entry -> entry.Key = key && canAct entry.Kind))
 
         let problems =
             castProblems
@@ -736,6 +792,7 @@ module StoryArc =
         : Result<Beat list * CastEntry list, string list> =
         let added, castProblems = castOf "k" world page arc.Cast detail.Cast
         let cast = arc.Cast @ added
+        let nodes = nodesOf world
         let drafts = detail.Beats |> List.truncate nodes
 
         let beats, beatProblems =
@@ -1422,7 +1479,8 @@ module StoryArc =
                         usable key
                         |> Option.orElse (
                             match tryCast key arc with
-                            | Some entry when entry.Kind <> CastPerson -> Some $"{entry.Name} is not a person"
+                            | Some entry when not (canAct entry.Kind) ->
+                                Some $"{entry.Name} is not a person or a creature"
                             | _ -> None
                         ))
             | AddRoute(beat, route) ->

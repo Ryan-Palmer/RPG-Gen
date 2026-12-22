@@ -335,6 +335,8 @@ party, gear and powers carried over, is its own ticket (§13).
 
 ### 6.1 The quest builder (its own later ticket)
 
+Built as #222: see `quest-builder.md`.
+
 Ryan (17 Dec): a new story begins with a question-and-answer session about the world, the main quest, the major
 people and what they are like, and places to visit. It fills gaps without saying so, steers the player away from
 what will not work, and fleshes out what was left open. The player may ask questions too. Its output is the input to
