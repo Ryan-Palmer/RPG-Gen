@@ -253,3 +253,21 @@ detail (handovers |> List.filter (fun one -> not one.Named && one.Charged))
 if fsi.CommandLineArgs |> Array.contains "--gifts" then
     printfn "\nNot named, giver not charged (what a refusal would also stop):"
     detail (handovers |> List.filter (fun one -> not one.Named && not one.Charged))
+
+// The rule as built (Core/PayerGear.fs), on the kept answers: what it drops, and the strays it leaves for a word that may hand
+// something over.
+let dropped =
+    all
+    |> List.choose (fun saved ->
+        saved.Page
+        |> Option.map (fun page -> saved, PayerGear.dropStrays saved.Before saved.Input page.Beat page.Requested |> snd))
+    |> List.filter (fun (_, strays) -> not strays.IsEmpty)
+
+let isStray (saved: Saved) id =
+    strayKept |> List.exists (fun one -> one.Saved.Run = saved.Run && one.Saved.Key = saved.Key && one.Item.Id = id)
+
+let ids = dropped |> List.collect (fun (saved, ops) -> ops |> List.choose (function TransferItem(id, _) -> Some(saved, id) | _ -> None))
+printfn "\nthe rule as built, on kept answers: drops %d handovers; of the %d strays counted above it drops %d" ids.Length strayKept.Length (ids |> List.filter (fun (saved, id) -> isStray saved id) |> List.length)
+
+for saved, id in ids |> List.filter (fun (saved, id) -> not (isStray saved id)) do
+    printfn "  not counted as a stray above: %s | %s | %s" saved.Input saved.Before.Items[id].Name saved.Page.Value.Beat

@@ -299,12 +299,20 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
-        let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
+        // The payer's own gear beside a payment (#280): dropped before anything is asked, counted in the page timings.
+        let kept, strays = PayerGear.dropStrays world input resolution.Beat resolution.Ops
+        let gearDropped = markers "geardropped" strays.Length
+        let! afterHostile, hostileCalls = settleHostile engine actions { resolution with Ops = kept } ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
         let! afterSales, saleCalls = settleSale engine world input afterSlips ct
         let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSales ct
-        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ saleCalls @ moveCalls
+
+        return
+            afterMove,
+            slipDropped,
+            moveCheck,
+            gearDropped @ hostileCalls @ questCalls @ slipCalls @ saleCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.
