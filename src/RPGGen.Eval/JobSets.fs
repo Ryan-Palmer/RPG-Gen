@@ -30,6 +30,22 @@ type Line =
       Agrees: bool
       Why: string }
 
+/// A page on which a job was on offer (`taken.json`): did the party agree to it?
+type Offer =
+    {
+        Key: string
+        /// "tune" or "confirm", as for the hubs.
+        Half: string
+        Title: string
+        Goal: string
+        Holder: string
+        Input: string
+        Happened: string
+        /// "taken" or "not".
+        Label: string
+        Why: string
+    }
+
 type private File<'item> = { items: 'item list }
 
 let private items<'item> (path: string) : 'item list =
@@ -41,6 +57,8 @@ let private items<'item> (path: string) : 'item list =
 let hubs (path: string) : Hub list = items<Hub> path
 
 let lines (path: string) : Line list = items<Line> path
+
+let offers (path: string) : Offer list = items<Offer> path
 
 /// Plain lines of our own, to try the note and the wiring on the model without spending the frozen set.
 let smoke: Line list =
@@ -109,6 +127,20 @@ type HubOutcome =
       Odds: Map<string, float> option list }
 
 let hubRight (outcome: HubOutcome) = outcome.Wanted = outcome.Said
+
+/// The first plan's marks for the question that replaces the title match (A1 and A2, committed on 21 Dec, before any run):
+/// `HubOutcome` holds its answers too, `Wanted` for a job taken.
+let offerMarks (outcomes: HubOutcome list) =
+    let taken, not' = outcomes |> List.partition _.Wanted
+    let wrong = not' |> List.filter _.Said
+    let counts = eachRepeat _.Repeat _.Said taken
+
+    [ { Name = "A1 no job taken on a page that does not agree"
+        Passed = not not'.IsEmpty && wrong.IsEmpty
+        Found = $"{wrong.Length} of {not'.Length}" }
+      { Name = "A2 job taken where they agree, every repeat >= 3 in 4"
+        Passed = not counts.IsEmpty && counts |> List.forall (fun (hits, total) -> atLeast 0.75 hits total)
+        Found = shown counts } ]
 
 let hubMark (outcomes: HubOutcome list) =
     let counts = eachRepeat _.Repeat hubRight outcomes
@@ -286,7 +318,7 @@ type TakeOutcome =
         Key: string
         Repeat: int
         Agrees: bool
-        /// The page started a quest with the job's title (its words, as for cast names).
+        /// The step after the page took the job (`HookTaken`), or the page started a quest with the job's title.
         Taken: bool
         /// The titles of the quests the page started.
         Started: string list
@@ -305,10 +337,15 @@ let takeOutcome (line: Line) (repeat: int) (title: string) (seconds: float) (pla
                 | QuestStarted quest -> Some quest.Title
                 | _ -> None)
 
+    let tied =
+        match played with
+        | Error _ -> false
+        | Ok page -> page.Arced |> Option.defaultValue [] |> List.exists _.IsHookTaken
+
     { Key = line.Key
       Repeat = repeat
       Agrees = line.Agrees
-      Taken = started |> List.exists (StoryArc.sameName title)
+      Taken = tied || started |> List.exists (StoryArc.sameName title)
       Started = started
       Error =
         match played with

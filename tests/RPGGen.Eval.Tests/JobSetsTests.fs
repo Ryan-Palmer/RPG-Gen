@@ -113,6 +113,28 @@ let tests =
               Expect.equal (JobSets.otherTitles [ other ]) [ "line r1" ] "and it is reported"
           }
 
+          test "a job is taken when the step after the page took it" {
+              let page = Expect.wantOk (started []) "a page"
+
+              let tied =
+                  { page with
+                      Arced = Some [ HookTaken(HookKey "h1", QuestId "the-lost-bell", 1) ] }
+
+              Expect.isTrue (take true 1 (Ok tied)).Taken "tied"
+          }
+
+          test "A1 allows no wrong yes; A2 needs 3 in 4 on every repeat" {
+              let answers repeat yes no wrong =
+                  List.replicate yes (hub repeat true true)
+                  @ List.replicate no (hub repeat true false)
+                  @ List.replicate wrong (hub repeat false true)
+                  @ [ hub repeat false false ]
+
+              Expect.equal (passes (JobSets.offerMarks (answers 1 9 2 0 @ answers 2 9 2 0))) [ true; true ] "9 of 11"
+              Expect.equal (passes (JobSets.offerMarks (answers 1 11 0 0 @ answers 2 8 3 0))) [ true; false ] "8 of 11"
+              Expect.equal (passes (JobSets.offerMarks (answers 1 11 0 1))) [ false; true ] "one wrong yes"
+          }
+
           test "H4 fails on one job taken without agreeing, and on a turn that failed" {
               let agreed = List.replicate 4 (take true 1 (started [ "The Lost Bell" ]))
               let quiet = take false 1 (started [])
