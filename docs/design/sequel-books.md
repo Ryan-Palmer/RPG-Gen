@@ -142,3 +142,23 @@ nothing, which is now allowed; an empty question, name, event or lead still refu
 **Second run, set before it:** the same marks, two openings each, scored apart. *Seen:* the three stories above. *New,*
 not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise
 owed, one secret kept) and `compass-chaotic/1` (61 pages, one secret kept). For each group mark 5 has one story.
+
+**Second run, 22 Dec: failed on mark 6** (`20261222-054758-223-sequels-2`, eval mode, build dc8c8ce3, 12 openings, 13 to
+30 s each, read by a fresh agent that was not told the earlier results or the groups). Borderlines are counted the way
+the reader called them.
+
+| # | Seen | New | What went wrong |
+|---|---|---|---|
+| 1 | 6 of 6 | 6 of 6 | |
+| 2 | **5 of 6** | 6 of 6 | `greyhollow-talk` 1 speaks of "the vestibule" (a carried secret) and "the Silt-Sifters" (new cast); its arc's opening situation names both. The code check missed it |
+| 3 | 6 of 6 | 6 of 6 | |
+| 4 | 6 of 6 | **4 of 6** | Both `greyhollow-goblins`: "her shoulder still ached", and the last page's cliffhanger going on |
+| 5 | 2 of 2 | 2 of 2 | Never spoken of, on the page or in the arc |
+| 6 | **2 of 6** | **1 of 6** | The first story again under other words; one ending question is the first book's word for word |
+| 7 | 6 of 6 | 5 of 6 | Pip buried "far from these ruins", and he lies here |
+
+Mark 6 has two parts. The story itself is new in 3 of 6 and 2 of 6. The page's recall was read strictly (two sentences
+fail), and our own request asks for both the week and the grave; with that part left out mark 6 still fails, 3 of 6 and
+2 of 6. All 12 pages speak of the gap. Also seen: the "a week since" sentence recalls things that never happened (a
+chase, a fight at the customs house), and 4 of 12 arcs have a front that wants nothing, which refused a draft before.
+
