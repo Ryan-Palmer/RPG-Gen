@@ -193,10 +193,57 @@ let private spineTests =
               Expect.isNone arc.Acts[1].Front.Owner "nobody's"
           }
 
+          test "a party member in the cast is dropped, with every need, front and presence that names them (#223)" {
+              let withMira =
+                  { spine with
+                      Cast = spine.Cast @ [ cast "Mira" ArcDraft.Person "the rogue" ]
+                      Opening =
+                          { spine.Opening with
+                              Present = [ "Old Tam"; "Mira" ] }
+                      Acts =
+                          { spine.Acts.Head with
+                              Front =
+                                  { spine.Acts.Head.Front with
+                                      Owner = "Mira" }
+                              TurningPoint =
+                                  { spine.Acts.Head.TurningPoint with
+                                      Needs = spine.Acts.Head.TurningPoint.Needs @ [ "Mira" ] } }
+                          :: spine.Acts.Tail }
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world here 0 withMira) "passes"
+              let without = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
+              Expect.equal arc.Cast without.Cast "the cast without her"
+              Expect.equal arc.Beats without.Beats "nor needed"
+              Expect.equal arc.Opening.Present.Length 1 "only Tam"
+              Expect.isNone arc.Acts.Head.Front.Owner "nobody's"
+          }
+
+          test "a front that wants nothing is kept; one with no name is refused (#223)" {
+              let withFront change =
+                  { spine with
+                      Acts =
+                          { spine.Acts.Head with
+                              Front = change spine.Acts.Head.Front }
+                          :: spine.Acts.Tail }
+
+              let arc =
+                  Expect.wantOk
+                      (StoryArc.ofSpine world here 0 (withFront (fun front -> { front with Wants = " " })))
+                      "kept"
+
+              Expect.equal arc.Acts.Head.Front.Wants "" "nothing wanted"
+
+              let problems =
+                  Expect.wantError
+                      (StoryArc.ofSpine world here 0 (withFront (fun front -> { front with Name = "" })))
+                      "fails"
+
+              Expect.exists problems _.Contains("front name") "a front needs its name"
+          }
+
           test "the spine's problems are lines for the retry" {
               let bad =
                   { spine with
-                      Cast = spine.Cast @ [ cast "Mira" ArcDraft.Person "the rogue" ]
                       Acts =
                           [ { spine.Acts.Head with
                                 Front =
@@ -209,7 +256,6 @@ let private spineTests =
 
               let problems = Expect.wantError (StoryArc.ofSpine world here 0 bad) "fails"
               let has (part: string) = problems |> List.exists (fun line -> line.Contains part)
-              Expect.isTrue (has "party member") "no party member in the cast"
               Expect.isTrue (has "1 acts") "three acts"
               Expect.isTrue (has "steps") "steps"
               Expect.isTrue (has "page-sized") "length"
