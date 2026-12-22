@@ -15,15 +15,15 @@ let mira, bram = "mira", "bram"
 
 /// The wanted answer, the player's words, then each step: who, what, and its kind.
 let lines =
-    [ "EASIER",
+    [ "HELPED",
       "Bram sings to calm the wolf so that Mira can creep past it.",
       (bram, "sings to calm the wolf", check AnimalHandling),
       (mira, "creeps past the wolf", check Stealth)
-      "EASIER",
+      "HELPED",
       "Mira studies the knots, then unties them.",
       (mira, "studies the knots", check Investigation),
       (mira, "unties the knots", check SleightOfHand)
-      "EASIER",
+      "HELPED",
       "Bram holds the rope steady and Mira climbs it.",
       (bram, "holds the rope steady", check Athletics),
       (mira, "climbs the rope", check Athletics)

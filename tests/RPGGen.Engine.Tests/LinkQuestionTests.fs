@@ -59,9 +59,9 @@ let private ask (replies: (string * float) list) actions =
 let tests =
     testList
         "the link question (#262)"
-        [ testTask "EASIER and REQUIRES, clear in both orders, make their links" {
+        [ testTask "HELPED and REQUIRES, clear in both orders, make their links" {
               let! (settled: PlannedAction list), (links: LinkedStep list) =
-                  ask [ "EASIER", 0.9; "EASIER", 0.8 ] [ bump; pick ]
+                  ask [ "HELPED", 0.9; "HELPED", 0.8 ] [ bump; pick ]
 
               Expect.equal
                   links
@@ -85,7 +85,7 @@ let tests =
 
           testTask "an answer unclear in one order makes no link, and one step asks nothing" {
               let! (_: PlannedAction list), (links: LinkedStep list) =
-                  ask [ "EASIER", 0.9; "EASIER", 0.6 ] [ bump; pick ]
+                  ask [ "HELPED", 0.9; "HELPED", 0.6 ] [ bump; pick ]
 
               Expect.isEmpty links "0.6 is under the threshold"
               let! (_: PlannedAction list), (links: LinkedStep list) = ask [] [ bump ]

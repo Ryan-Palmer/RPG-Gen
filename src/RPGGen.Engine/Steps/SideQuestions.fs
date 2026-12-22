@@ -279,7 +279,7 @@ let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
             asked
             |> List.choose (fun (link, answer, _) ->
                 match answer with
-                | Some "EASIER" -> Some { link with Link = StepLink.Helps }
+                | Some "HELPED" -> Some { link with Link = StepLink.Helps }
                 | Some("REQUIRES" | "THING") -> Some link
                 | _ -> None)
 

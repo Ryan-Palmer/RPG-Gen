@@ -109,7 +109,7 @@ let linkOptions (strike: bool) =
         [ "THING", "it is a blow or shot at the object that the first step threw, dropped or moved"
           "APART", "it is a blow or shot at anyone or anything else" ]
     else
-        [ "EASIER", "it can be tried either way, but the first step is meant to make it easier"
+        [ "HELPED", "it can be tried either way, but the first step is meant to make it easier"
           "REQUIRES", "it cannot be tried at all unless the first step works"
           "APART", "the first step makes no difference to it" ]
 

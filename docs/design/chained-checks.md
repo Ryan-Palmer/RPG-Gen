@@ -30,7 +30,7 @@ model never writes a step number: code keeps each link by the two steps' places 
 
 | Answer word | Meaning | Offered when the later step is | Stored as |
 |---|---|---|---|
-| `EASIER` | The first step makes this one easier. It can still be tried if the first fails. | a check or a contest | `Helps` |
+| `HELPED` | The first step makes this one easier. It can still be tried if the first fails. | a check or a contest | `Helps` |
 | `REQUIRES` | This step can only be tried if the first one works. | a check or a contest | `Needs` |
 | `THING` | This strike is at the thing the first step threw, dropped or moved. | an attack | `Needs` |
 | `APART` | Two separate acts. | always | no link |
@@ -57,7 +57,7 @@ model never writes a step number: code keeps each link by the two steps' places 
   Disadvantage. A contest has no field for the actor's Advantage, and the odds are the same.
 - On Gentle, the check to hit a thing gets the usual easier DC. Kept, for simplicity.
 
-Example 1 worked: Bram bumps Mira into the merchant (Athletics, DC 10, rolls 14: worked). `EASIER`, so the merchant's
+Example 1 worked: Bram bumps Mira into the merchant (Athletics, DC 10, rolls 14: worked). `HELPED`, so the merchant's
 Perception is rolled at Disadvantage against Mira's Sleight of Hand. Had the bump failed by 5 or more, he would roll at
 Advantage.
 
@@ -130,3 +130,10 @@ Also reported, with no mark: `FalseLink` on the three existing sets (each one re
 
 If mark 1 fails, the wording may change once, on `chains` only. If mark 2 fails, that is the result: the blind set
 is not run again. A failed mark is recorded and not moved.
+
+## 9. Results
+
+**Run 0, the probe (22 Dec, 01:23).** The first wording's answer word `EASIER` could not be read: Gemma answered it with
+0.99, but its first token is the single letter `E`, which `Llm.firstWordOdds` does not count. So the word is now `HELPED`
+(first token `HELP`). Nothing else in the question changed. Probed again: the answer words hold all of the first token on
+every line; 8 of 10 lines right, and the 2 others (both `APART`) are unclear between the two orders, so they make no link.
