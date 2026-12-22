@@ -352,8 +352,10 @@ under plain ids; the reader was not told there were two arms, though the two sty
 | 5 Odd cases | 9 fail, all "person" where the page gives the sex | 16 fail | **Fails**. The one band is told as a band; no creature or unlisted people came up, so `Kind` is untested live |
 | 6 Places and things | pinned by a test | | Met |
 
-Doubtful reads do not change a mark's verdict except in mark 2: two of the nine "person" looks are a Ferryman whose sex only
-his title gives, and without them it would be 33 of 40. The count stands as read.
+**Marks 1 and 2 are near misses that hang on doubtful reads.** Mark 1: "flushed, weathered skin" (2 looks) and "deep lines
+of weariness" (1) could be read as lasting, which would give 8 of 48, inside the mark. Mark 2: two of the nine "person"
+looks are a Ferryman whose sex only his title gives; without them it is 33 of 40 (83%), inside the mark. The reader's count
+stands, since the rule was fixed before it. Marks 3 and 5 fail on any reading.
 
 **Where the faults are.** All 11 momentary looks have the moment in `Mark` ("Eyes that dart wildly", "Trembling hands",
 "Nervous, darting eyes"); no other field held one. The thin looks are "none" for hair or clothes. The nine
