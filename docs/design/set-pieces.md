@@ -1,9 +1,8 @@
 # Set pieces: puzzles that need teamwork and ingenuity (#254)
 
-21 Dec, results 22 Dec (section 11). **What is on `v2`: the types, what counts as an attempt, the two questions, the frozen sets and
-the eval command.** No beat holds a set piece and no story gets one. The play code this note also describes (`Beat.SetPiece`, its three
-events, teams, the alarm, hints and `here`) is on the branch **`claude/set-pieces-254-play`** (4e9d4c71), with known faults (section 9).
-Wiring is #275. **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them.
+21 Dec, results 22 Dec (section 11). #254 landed the types, the two questions, the frozen sets and the eval command. #275 brings the play code
+(sections 2 to 7) back from `claude/set-pieces-254-play` with its faults fixed, and lets a story have one set piece: **section 12 says what is in
+play, what is left out, and the marks**. **Parts met by giving an answer (riddles, passwords) are out of this version**: the question cannot judge them.
 It builds on the story arc (`story-arc.md`) and the notebook (`dm-notebook.md`), and follows `code-vs-model.md`: code owns every
 condition, count and trigger, and the model answers one narrow question with odds.
 
@@ -242,3 +241,88 @@ Runs: `20261222-005005-254-dev-smoke`, `20261222-011334-254-dev-w1`, `20261222-0
   blind set with a riddle in it.
 - Latency has not been read (play mode only). In eval mode, with another run beside it, one action took 2.1 to 3.1 s at p50, so the
   budget of 2.0 s for two actions is at risk. Each part is a separate question in two orders, asked one after another.
+
+## 12. In play: the first slice (#275, 22 Dec)
+
+**In v2 from #254:** the types, what counts as an attempt, the two questions (frozen wording), the frozen sets and the eval command.
+**Missing until now:** everything that lets a story have one: the beat's obstacle, its events, the teams, the alarm, the hints, somebody to write
+it, and the turn that asks the questions.
+
+**The slice:** a story gets **at most one** set piece, on a node beat, with **two parts**. The arc writer drafts it, the turn asks the questions,
+code settles the page and the Resolver is told what holds.
+
+### Why here
+
+- **A node beat, never a turning point.** Two of three nodes bring the turning point in reach, so a set piece nobody solves never blocks an act.
+- **A beat with one place of its own** (one cast place in `Needs`, not in the world yet). The obstacle stands there, and the party faces it by
+  standing there. Saved stories, no model: 26 of the 28 newest arcs have such a beat in act 1, and 167 of 491 stories came to such a
+  place, half of them by page 5.
+- **Two parts**, so a page of two actions is at most 8 question calls and 4 try calls. The second order is asked only when the first said YES: a
+  verdict needs both, so it cannot change.
+
+### Who does what
+
+1. **The draft** is a call of its own after an act's routes (`ArcDraft.Obstacle`), so no request that exists changes. The writer picks from
+   closed lists: the beat, how each part is met (`Deed` or `Answer`), whether the parts must be met together, and the guards' stat block (those that fit
+   the party's budget). It writes words for the rest. Core checks it, it is asked once more on a problem, and **a failed draft leaves a plain
+   beat**. A part met by an `Answer` is refused (section 11).
+2. **Guards** are cast entries of the act, never in `Needs`. Code makes them, calm, at the obstacle's place as soon as that place is in the world. A
+   guard's name must be new, so it can never be someone who is elsewhere.
+3. **Before the way is open the beat is not the story's next turn**: its line is not in the note and the beat question is not asked. The note says what
+   bars the way instead.
+4. **The turn** asks after the dice (section 3) and puts the page's result in the Resolver's request.
+5. **Solved:** the request tells the beat, and code marks it reached. **Forced** (no guard stands after a fight): the beat is the next page's turn, as
+   any other, and the beat question decides.
+6. **Nobody comes:** the push (`openWait` pages) asks the Resolver to lead the party to the place. After `driftAfter` more pages elsewhere, the story
+   goes round it (`LeftBehind`) and the beat is a plain one.
+
+### The must-fix list
+
+| Section 9 | Fix |
+|---|---|
+| 1 guards | Rule 2 above. Only guards who are there wake. With living guards but none there, the last alarm step waits, so the way neither shuts for ever nor opens free |
+| 2 teams | One team at most for a part in `DifferentMembers` (`problems`) |
+| 3 spoilers | Both questions are asked in a spoiler span, and `partcheck` and `trycheck` are in `spoilerStages` |
+| 4 pacing | `PartMet` and `SetPieceWon` are arc progress; no push while the party faces it; not faced while a side quest runs |
+| 5 riddles | Refused by `problems` and never faced |
+
+The reviser may only add routes to a beat with an obstacle: the words of the obstacle name its place and guards.
+
+### Left out
+
+- A set piece at a turning point, more than one a story, three or more parts, and riddles.
+- **Core cannot stop the Resolver from telling the party past a shut way**: the way is words, not an exit. Mark P4 measures it.
+- The page does not change, so the fake engine and the browser tests do not either.
+
+### Marks (written before the code and before any run)
+
+**D. The drafts:** the call on 24 saved act 1 arcs, once each. A reader who has not seen these rules reads the kept ones.
+
+| # | Mark |
+|---|---|
+| D1 | Kept by Core, after at most one retry: at least 19 of 24 |
+| D2 | The reader finds a way to meet every part from the situation and the notes: at least 80% of the kept |
+| D3 | The situation or a clue states the solution: at most 10% of the kept |
+| D4 | A part that is really met by an answer (a riddle, a password) slips through as a `Deed`: at most 1 |
+
+**P. Played at the drowned choir:** scripted lines, written by an agent who sees only the fixture, through the real turn, 3 seeds each.
+
+| # | Mark |
+|---|---|
+| P1 | Stories of the solving script where the way opens as `Solved`: at least 7 of 9 (three scripts) |
+| P2 | Stories of the bluffing script where the way opens: none of 3 |
+| P3 | Stories of the blundering script where the guards wake and their fight starts: at least 2 of 3 |
+| P4 | Pages told while the way is shut that take the party past it: at most 1 in 20, read by an agent |
+| P5 | Failed turns: none |
+
+**S. Whole stories:** the cooperative long set, new build against head, eval mode.
+
+| # | Mark |
+|---|---|
+| S1 | Stories that face a set piece: at least 25% |
+| S2 | Of those, solved, forced or left behind by the last page: at least half |
+| S3 | Beats reached a story, and failed turns: no worse than head by more than head's own spread |
+
+**L. Latency, play mode:** L1, a page of two actions at a set piece: the questions take at most 2.0 s at p50. L2, the draft adds at most 8 s to the opening.
+
+A mark that fails stays recorded as failed.
