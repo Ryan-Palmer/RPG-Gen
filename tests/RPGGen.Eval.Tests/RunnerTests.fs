@@ -110,14 +110,14 @@ let tests =
                     Failures = 0
                     Retries = 0 }
 
-              let! story = Runner.playTurns turn 10 logged.Add start
+              let! (story: Runner.Progress) = Runner.playTurns turn 10 logged.Add start
               Expect.equal (story.Pages |> List.map _.Number) [ 0; 1; 2; 3; 4 ] "the page of the last death is the last"
               Expect.equal (List.ofSeq asked) [ 0; 1; 2; 3 ] "no input and no call for the turns left"
               Expect.equal story.Failures 0 "the turns left are not failed turns"
               Expect.equal (List.ofSeq logged) [ "p4 ENDED: the whole party is dead" ] "the log says how and where"
 
               logged.Clear()
-              let! short = Runner.playTurns turn 3 logged.Add start
+              let! (short: Runner.Progress) = Runner.playTurns turn 3 logged.Add start
               Expect.equal short.Pages.Length 4 "with a hero left, every turn is played"
               Expect.isEmpty logged "and nothing ended"
           }
