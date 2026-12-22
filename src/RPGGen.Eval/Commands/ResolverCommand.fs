@@ -8,7 +8,11 @@ open RPGGen.Engine
 
 let run (set: string) (repeats: int) (label: string) =
     task {
-        let items = ResolverSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
+        let items =
+            ResolverSet.playItems (PlayItems.folder Context.repoRoot) set
+            |> Option.defaultWith (fun () ->
+                ResolverSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json")))
+
         use http = Cassette.httpClient Cassette.Live
         let engine = Shared.create http Llm.defaults
         let runId = RunsRoot.runId label
