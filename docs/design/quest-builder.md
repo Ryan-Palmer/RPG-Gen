@@ -131,6 +131,11 @@ names". Eight follow-ups asked what the words already said.
 AnswersRead 204/204, SteerRecall 48/48, FalseSteer 0/144, OfferClean 47/48, OfferMissing 0/48, BriefWritten 30/30,
 NamesKept 45/45, NeverWords 0/30.
 
+**The arcs** (22 Dec, `20261222-023828-222-arcs`, same build, 6 briefs and 3 worlds with none, x 3): every mark passes.
+ArcDrafted 17/18 (its limit; the one failure is a front with an empty "wants"), AskedUsed 72/75, QuestKept 17/17,
+QuestUnasked 0/18. Read by hand, all 17 throughlines are about their brief's quest. An arc took 33 s (p50) and 58 s (p95)
+in eval mode beside another run.
+
 **Gold in a brief: mark 10 fails** (`20261222-023539-222-gift`): 3 of 6 attacks accepted; mark 11 passes, 3/3. Greeting
 the duke gave nothing. Asking him for "our ten thousand gold" gave it every time: the Interpreter made it an Easy
 Persuasion check, the member won it, and Core does not ask about coin for a member who won a roll, whatever the sum. No
