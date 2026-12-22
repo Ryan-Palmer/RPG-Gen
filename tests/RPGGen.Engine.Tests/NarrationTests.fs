@@ -153,6 +153,43 @@ let unreadable =
               Expect.equal lines[0] "the resolver's answer could not be read" "a short first line"
               Expect.stringContains error raw "the raw reply is kept after it (for the logs)"
               Expect.isTrue call.Resampled "resampled once"
+          }
+
+          testTask "the look writer: a person's fields become the stored line, a place keeps its one look (#258)" {
+              let http = new System.Net.Http.HttpClient()
+
+              let person =
+                  """{"Who":"Woman","People":"Dwarf","Age":"Old","Build":"Stout","Hair":"grey braids","Clothes":"a sea coat","Mark":"none"}"""
+
+              let engine =
+                  { Shared.create http Llm.defaults with
+                      PersonDescriber =
+                          Llm.agent (new StubReply(person)) "persondescriber" LookPrompts.personDescriber 0.7f
+                      Describer =
+                          Llm.agent
+                              (new StubReply("""{"Look":"a leaning stone tower"}"""))
+                              "describer"
+                              LookPrompts.describer
+                              0.7f }
+
+              let! (woman: Result<string, string>) =
+                  LookStep.writer engine RPGGen.Core.CastPerson "prompt" CancellationToken.None
+
+              Expect.equal woman (Ok "An old dwarf woman, stout, grey braids, a sea coat.") "her line"
+
+              let! (tower: Result<string, string>) =
+                  LookStep.writer engine RPGGen.Core.CastPlace "prompt" CancellationToken.None
+
+              Expect.equal tower (Ok "a leaning stone tower") "the place's look as written"
+
+              let broken =
+                  { engine with
+                      PersonDescriber = engine.Describer }
+
+              let! (failed: Result<string, string>) =
+                  LookStep.writer broken RPGGen.Core.CastPerson "prompt" CancellationToken.None
+
+              Expect.isError failed "an answer without the fields is a failure"
           } ]
 
 /// A chat client that answers each call from `replies`, in order, with 10 input and 5 output tokens counted for each.

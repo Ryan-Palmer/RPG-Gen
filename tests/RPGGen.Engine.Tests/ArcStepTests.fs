@@ -766,6 +766,14 @@ let lookTests =
                   Schema.look
                   """{"type":"object","properties":{"Look":{"type":"string"}},"required":["Look"],"additionalProperties":false}"""
                   "and its schema"
+
+              Expect.equal
+                  (System.Security.Cryptography.SHA256.HashData(
+                      System.Text.Encoding.UTF8.GetBytes LookPrompts.describer
+                   )
+                   |> System.Convert.ToHexString)
+                  "61A582941BE71674D217F2CEC388AE63234F978C73C1BE49E1DD0622B0DAA46F"
+                  "and its instructions (a hash: changing them needs a new measurement)"
           }
 
           test "looks alone are no notebook change: a step that only wrote looks leaves Notebook None (#243)" {
