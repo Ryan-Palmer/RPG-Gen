@@ -193,7 +193,8 @@ ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 
 
 ### 1b4. Companions sets (#224; written 22 Dec, before any question was worded)
 
-Who joins the party or leaves it, read from a page's beat. The label rules, the metrics and the marks are in
+Who leaves the party, read from a page's beat. (The sets also hold joinings. That question failed and is deleted, so
+the command skips those items; section 10 has the results.) The label rules, the metrics and the marks are in
 `docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
 `companions --set blind2 --repeats 2` for the gate (48 items the wording session has not read; `--set blind`, read by it,
 is a seen set, reported only), `--set scratch` for trying a wording (10 pages, never a gate),

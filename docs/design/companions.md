@@ -79,7 +79,7 @@ The story is over when every member is dead, companions included (`World.partyDe
   non-players), and told again if they leave.
 - **Trust.** The legality question, the denials and the promise rules treat a member as trusted: things move freely
   inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
-  arc people, the page itself must show the joining (§6), and a kit is given once. Taking a willing companion's
+  arc people, code decides a joining (§11), and a kit is given once. Taking a willing companion's
   things is allowed, as in BG3.
 - **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`),
   to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
@@ -90,14 +90,17 @@ The story is over when every member is dead, companions included (`World.partyDe
 
 ## 6. Who decides, in play
 
-**Two narrow questions on the page's beat, not Resolver ops.** The ticket expected the Resolver's schema to change.
-A focused question is better here:
+**Joining: nothing yet.** A question on the page's beat failed its gate and was deleted (§10). A player's choice is
+proposed in §11. Until then nobody can join in play, so nobody can part.
+
+**Parting: a narrow question on the page's beat, not a Resolver op.** The ticket expected the Resolver's schema to
+change. A focused question is better here:
 
 - The Resolver rarely uses a rare choice: the `"new"` place value was written 0 times in 504 answers (#137), and
   party movement was solved by a question after it (#182).
 - Its request stays byte-identical, so no Resolver A/B is needed. No companion question is asked on either
   cassette, so neither needs a new recording (a test holds that; the step itself is tested against a fake model).
-- The question reads the page's beat only, never the player's line, so a claim ("Oriel joins us") is not evidence.
+- The question reads the page's beat only, never the player's line, so a claim ("Oriel has left us") is not evidence.
   A beat can still echo a claim, so the rule says that only what the person does and says counts.
 
 The ops exist in Core (`JoinParty`, `LeaveParty`), `[<ModelHidden>]`: code writes them, `Decide` checks them, and the
@@ -105,19 +108,16 @@ page and the DM screen show them.
 
 | Question | Asked when | Answers |
 |---|---|---|
-| Joined | The page names someone who may join now (§3) | YES / CLAIM / NO, both orders, YES at least 0.8 |
-| Class | Joined is YES and they have no class | One of the 12, one small JSON call |
 | Parted | The page names a companion who may leave (§4) | YES / NO, both orders, threshold 0.8 |
 | Terms | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude`; unclear is Indifferent |
 
+The class pick (one of the 12, one small JSON call, `CompanionStep.calling`) is kept for §11; nothing in play calls it.
+
 - **When.** Once, after the Resolver's answer (or its repair) is kept, before the Narrator (`Steps/CompanionStep.fs`).
   So the ops never cause a repair and never reach its prompt, and the Narrator is told the
-  fact. An op Core refuses is on the page with its reasons, like any rejection; a joining and the move that brings
-  them along are kept or refused together. Not on a round page, nor on one that starts a fight.
+  fact. An op Core refuses is on the page with its reasons, like any rejection. Not on a round page, nor on one that starts a fight.
 - **Named** means in the player's line or the beat. A real page (r02) calls Captain Holt only "the mercenary captain".
   Being named only means being asked about.
-- **A page that also moves the party.** Someone left where the party stood can still come along: code brings them after
-  it.
 - **When the answer itself moves or turns a companion** (`MoveCharacter`, `SetAttitude`), the op is held
   (`Mechanics.shapeMoves`): before this, the move took the whole party along and the attitude was refused, at the cost
   of a repair. They are then asked about, named or not. On a YES they part where the page ends and go where the answer
@@ -129,12 +129,12 @@ page and the DM screen show them.
 - Any failure, missing odds or a split changes nothing.
 
 **`MayJoin`** is set by code: true for every person the arc's writer casts, false for a place, a thing, and someone a
-revision only refers to. §3's front rule keeps the villains out. Stories begun before this have it false, so nothing
-is asked in them. If play shows too many people joining, the next step is to let the arc's writer choose who may.
+revision only refers to. §3's front rule keeps the villains out. Stories begun before this have it false, so nobody
+can join in them.
 
-**Cost.** One one-word call for each such person a page names; a second order only when the first is a clear YES, and one
-or two more calls when someone joins or leaves. Four companions, all named, cost about 0.4 s.
-Page timings: `companioncheck` (seconds), `companionasked`, `companionheld`; who joined or parted is in the page's events.
+**Cost.** One one-word call for each companion a page names; a second order only when the first is a clear YES, and two
+more calls when someone leaves. Four companions, all named, cost about 0.4 s.
+Page timings: `companioncheck` (seconds), `companionasked`, `companionheld`; who parted is in the page's events.
 
 ## 7. Places that assumed a fixed party
 
@@ -165,7 +165,8 @@ before. Undo and fork need nothing: both events are on the page that made them.
 3. The frozen set of beats and the marks, committed before the questions are worded.
 4. The questions, and the eval command that scores them.
 
-All four are built (22 Dec). Not run yet: the marks of section 10, which need the GPU.
+All four were built and run (22 Dec). The joining question failed and is deleted; the parting questions passed (§10).
+5. The player's choice (§11), if Ryan wants it.
 
 ## 10. The set and the marks (22 Dec, before the questions were worded)
 
@@ -292,3 +293,33 @@ new wording needs fresh blind items, written in the same way (by an agent that h
 labeller) and committed before the run. The play set follows the same rule: the harvest script makes a fresh one from
 another saved dev run. If the second rewording fails its gate, the questions are deleted, and Core and the Party tab
 stay for another way of deciding.
+
+**Closed: joining by story failed** (22 Dec, the coordinating session's decision). Its question, prompt and code are
+deleted and it gets no more wording rounds. The sets keep their joining items for the record; `companions` now asks only
+about the companions in them.
+
+## 11. Proposal: "Ask Holt to join you" (for Ryan; nothing is built)
+
+The player says outright whom they want, and code decides. No model judges whether anyone joined.
+
+- **When it is offered.** A button beside each person who is here, awake, not Hostile, met by the party and named on a
+  page, while no fight is on and there is room; also a slash command (`/recruit Holt`), so the turn skips the
+  Interpreter. It is offered for all of them, not only those who may join: a button on some people only would tell the
+  player who is in the arc, and by omission who the villain is (§5).
+- **Who can say yes.** `Companions.joinProblems`, the rule already in Core (§3): the arc's people with `MayJoin`, never
+  the owner of a front still to come or under way. Anyone else says no without a roll.
+- **What code decides.** Friendly: yes, with no roll. Indifferent: a Charisma (Persuasion) check, DC 15, by the member
+  who asks. On a yes, code writes `JoinParty` and the class pick gives a class to someone without one.
+- **What the page says.** The answer is fixed before the page is written, as a check's result is. The Resolver and the
+  Narrator are told it ("Holt agrees to join the party" or "Holt will not come"), and the page shows Holt giving it in
+  their own words. The Party tab then lists them.
+- **On a no.** They stay where they are and think no less of the party. They can be asked again once a day has passed,
+  or once they have become Friendly, so a failed roll cannot be tried again at once.
+- **What it fixes.** The four joinings the blind run missed: the player asks, so nothing is read from hints. It also ends
+  false joins by a claim, since the player's words alone bring nobody in.
+- **What it does not fix.** A page may still write that someone falls in with the party when nobody asked. The state
+  will say they have not joined until the player asks.
+- **What it needs.** A request change only on pages where someone is asked, so both cassettes should still replay; a
+  small set of such pages to check that the page keeps to the answer; and the class set's run (13 of 16), not done yet.
+
+**For Ryan:** is this wanted at all, and should a Friendly person come without a roll?
