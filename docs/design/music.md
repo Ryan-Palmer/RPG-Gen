@@ -58,7 +58,7 @@ Ryan asked whether more time gives better clips, and rates each clip Bad, OK, Go
 | 1.5 XL sft (14; `Engine/MusicXl.fs`) | Two takes of each mood, with different instruments, tempo and key |
 | Yardstick (7) | The first take of each mood that Ryan kept |
 
-`clips/<mood>-<letter>.mp3` has shuffled letters and no tags (ComfyUI writes the workflow into them). `clips.json` is the page's list, with a volume for each clip that brings all to the loudness of the quietest (LUFS, `scripts/music-loudness.mjs`). `key.json` says what made each clip: it is never published, and Ryan does not open it before rating.
+`clips/<mood>-<letter>.mp3` has shuffled letters. Every clip, yardsticks too, goes through the same ffmpeg step: brought to the loudness of the quietest (LUFS, less 1 dB; baked in, because a phone ignores a page's volume), cut to 59.8 seconds, 44.1 kHz, 192 kbit/s, no tags (ComfyUI writes the workflow into them). ffmpeg is the one in Ryan's Shutter Encoder. ComfyUI's own files stay in `made/`. `clips.json` is the page's list. `key.json` says what made each clip: it is never published, and Ryan does not open it before rating.
 
 - v1 uses take 5, which nobody has heard. Takes 1 to 4 are already sorted by ear at 50 steps, which would favour 50.
 - XL follows ComfyUI's template `audio_ace_step1_5_xl_sft` (50 steps, guidance 7, shift 3). One difference: the 1.7B model writes the audio codes, where the template has the 4B one (8.4 GB, not approved).
@@ -80,7 +80,7 @@ Bad 0, OK 1, Good 2, Great 3.
 
 The yardsticks are picked clips and XL's are not, so rule 2 leans towards v1. Three moods is little evidence for steps: a pass there is a reason to use more steps, not proof. Favourites and notes help choose clips and words, and do not decide. Whatever wins, any new clip rated OK or better may join the library.
 
-If XL loses, delete `MusicXl.fs`, `music compare`, `scripts/music-loudness.mjs` and the four files. If it wins, it replaces v1 in `Music.graph`, and the rejected takes (v1's seeds) go.
+If XL loses, delete `MusicXl.fs`, `music compare` and the four files. If it wins, it replaces v1 in `Music.graph`, and the rejected takes (v1's seeds) go.
 
 ## 6. Licence
 

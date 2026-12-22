@@ -56,16 +56,14 @@ let tests =
               Expect.hasLength firsts 2 "the letter does not follow the arm"
           }
 
-          test "an MP3 loses its tags and nothing else" {
-              let sound = [| 0xFFuy; 0xFBuy; 1uy; 2uy |]
-              let tag = Array.concat [ "ID3"B; [| 4uy; 0uy; 0uy; 0uy; 0uy; 1uy; 2uy |]; Array.create 130 7uy ]
-              let old = Array.append "TAG"B (Array.create 125 0uy)
-              Expect.equal (MusicCompareCommand.untagged (Array.concat [ tag; sound; old ])) sound "both tags"
-              Expect.equal (MusicCompareCommand.untagged sound) sound "none"
+          test "every clip is brought to the quietest, a little lower" {
+              Expect.equal (MusicCompareCommand.gains [ -14.0; -20.0; -17.5 ]) [ -7.0; -1.0; -3.5 ] "gains"
           }
 
-          test "every clip is turned down to the quietest" {
-              Expect.equal (MusicCompareCommand.volumes [ -14.0; -20.0; -17.0 ]) [ 0.501; 1.0; 0.708 ] "volumes"
+          test "the loudness is the last reading in ffmpeg's log" {
+              let log = "frame:0\nlavfi.r128.I=-70.000\nframe:1\r\nlavfi.r128.I=-14.520\r\nlavfi.r128.LRA=3.1\r\n"
+              Expect.equal (MusicCompareCommand.loudnessIn log) (Ok -14.52) "last"
+              Expect.isError (MusicCompareCommand.loudnessIn "") "none"
           }
 
           testTask "with no clip to make, draw touches neither the GPU nor ComfyUI" {

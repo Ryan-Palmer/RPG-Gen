@@ -7,7 +7,7 @@ open System.Diagnostics
 open System.Globalization
 open System.IO
 open System.Threading
-open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -83,81 +83,103 @@ let entries: Entry list =
 
 let private fileOf (entry: Entry) = entry.Id + ".mp3"
 
-/// An MP3 without its ID3 tags: ComfyUI writes the whole workflow into one at the start (ID3v2); an old one (ID3v1) is
-/// the last 128 bytes.
-let untagged (bytes: byte array) : byte array =
-    let starts (at: int) (word: string) =
-        at >= 0
-        && bytes.Length >= at + word.Length
-        && bytes[at .. at + word.Length - 1] = Text.Encoding.ASCII.GetBytes word
+/// The gain (dB) that brings each clip to the quietest one, from their loudness in LUFS. One dB lower still, because some
+/// clips peak a little over full scale.
+let gains (loudness: float list) =
+    let target = List.min loudness - 1.0
+    loudness |> List.map (fun level -> target - level)
 
-    // Ten bytes of header, the last four the tag's size in sevens of bits.
-    let first =
-        if bytes.Length >= 10 && starts 0 "ID3" then
-            10 + (bytes[6..9] |> Array.fold (fun size next -> size * 128 + int next) 0)
-        else
-            0
+/// The ffmpeg that Ryan's Shutter Encoder brought (ComfyUI's MP3 node has no 192 kbit/s).
+let private ffmpeg (arguments: string list) =
+    let start =
+        ProcessStartInfo(
+            @"I:\Program Files\Shutter Encoder\Library\ffmpeg.exe",
+            "-nostdin" :: "-v" :: "error" :: arguments
+        )
 
-    let last = if starts (bytes.Length - 128) "TAG" then bytes.Length - 128 else bytes.Length
-    bytes[first .. last - 1]
+    Gpu.outputWithin (TimeSpan.FromMinutes 1.0) start CancellationToken.None
 
-/// The volume (0 to 1) that brings each clip down to the quietest one, from their loudness in LUFS.
-let volumes (loudness: float list) =
-    let quietest = List.min loudness
-    loudness |> List.map (fun level -> Math.Round(10.0 ** ((quietest - level) / 20.0), 3))
+/// The integrated loudness in ffmpeg's ebur128 log: its last reading.
+let loudnessIn (log: string) : Result<float, string> =
+    let key = "lavfi.r128.I="
 
-/// Each file's loudness, in order, measured by Playwright's Chromium.
-let private measure (files: string list) : Task<Result<float list, string>> =
-    task {
-        let start = ProcessStartInfo("node", Path.Combine("scripts", "music-loudness.mjs") :: files)
-        start.WorkingDirectory <- Context.repoRoot
+    log.Split '\n'
+    |> Array.tryFindBack _.StartsWith(key)
+    |> Option.map (fun line -> Double.Parse(line.Substring(key.Length).Trim(), CultureInfo.InvariantCulture))
+    |> Result.requireSome "ffmpeg read no loudness"
 
-        if isNull (Environment.GetEnvironmentVariable "PLAYWRIGHT_BROWSERS_PATH") then
-            start.Environment["PLAYWRIGHT_BROWSERS_PATH"] <- @"I:\.cache\ms-playwright"
+let private measure (file: string) =
+    ffmpeg [ "-i"; file; "-af"; "ebur128=metadata=1,ametadata=print:file=-"; "-f"; "null"; "-" ]
+    |> Task.map (Result.bind loudnessIn)
 
-        let! output = Gpu.outputWithin (TimeSpan.FromMinutes 2.0) start CancellationToken.None
+/// Write `file` as every clip of the test is written: the gain, 44.1 kHz, 192 kbit/s, no tags. All
+/// are cut to one length: v1's run 59.9 seconds and XL's 60, which the page's clock would show.
+let private encode (source: string) (file: string) (gain: float) =
+    let volume = gain.ToString("F2", CultureInfo.InvariantCulture)
 
-        return
-            output
-            |> Result.bind (fun text ->
-                let levels =
-                    text.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-                    |> List.ofArray
-                    |> List.map (fun line -> Double.Parse(line, CultureInfo.InvariantCulture))
+    ffmpeg
+        [ "-y"
+          "-i"
+          source
+          "-af"
+          $"volume={volume}dB"
+          "-t"
+          "59.8"
+          "-ar"
+          "44100"
+          "-c:a"
+          "libmp3lame"
+          "-b:a"
+          "192k"
+          "-map_metadata"
+          "-1"
+          "-id3v2_version"
+          "0"
+          file ]
 
-                if levels.Length = files.Length then
-                    Ok levels
-                else
-                    Error $"loudness of {levels.Length} clips, not {files.Length}")
-    }
-
-/// The page's list (clips.json) and what made each clip (key.json, which stays here).
+/// The page's clips, all levelled and encoded in the same way, its list (clips.json) and what made each clip (key.json,
+/// which stays here).
 let private pack (folder: string) =
     task {
         let clips = Path.Combine(folder, "clips")
+        Directory.CreateDirectory clips |> ignore
         let files = entries |> List.map (fun entry -> Path.Combine(clips, fileOf entry))
 
-        for entry, file in List.zip entries files do
-            match entry.Source with
-            | Yardstick kept -> File.Copy(Path.Combine(Music.libraryFolder Context.repoRoot, kept), file, true)
-            | V1 _
-            | Xl _ -> ()
+        let sources =
+            entries
+            |> List.map (fun entry ->
+                match entry.Source with
+                | Yardstick kept -> Path.Combine(Music.libraryFolder Context.repoRoot, kept)
+                | V1 _
+                | Xl _ -> Path.Combine(folder, "made", fileOf entry))
 
-            Store.writeWhole file (untagged (File.ReadAllBytes file))
+        let! encoded =
+            taskResult {
+                let! loudness = sources |> List.traverseTaskResultM measure
 
-        match! measure files with
+                for source, file, gain in List.zip3 sources files (gains loudness) do
+                    File.Delete file
+                    let! _ = encode source file gain
+                    // The new clip's own loudness: also the proof that ffmpeg wrote it.
+                    let! now = measure file
+                    let wanted = List.min loudness - 1.0
+
+                    do! abs (now - wanted) <= 0.5 |> Result.requireTrue $"{file} is at {now} LUFS, not {wanted}"
+            }
+
+        match encoded with
         | Error error ->
             eprintfn "ERROR: %s" error
             return 1
-        | Ok loudness ->
+        | Ok() ->
             let list =
-                List.zip entries (volumes loudness)
-                |> List.map (fun (entry, volume) ->
+                entries
+                |> List.map (fun entry ->
                     {| id = entry.Id
                        mood = string entry.Mood
                        name = $"{entry.Mood} {Char.ToUpper entry.Id[entry.Id.Length - 1]}"
                        file = $"clips/{fileOf entry}"
-                       volume = volume |})
+                       volume = 1 |})
 
             // "calm-a<tab>8.2" for each clip made, in every run so far.
             let took =
@@ -208,7 +230,7 @@ let compare (folder: string) =
                 |> Option.map (fun graph ->
                     { MusicCommand.File = fileOf entry
                       MusicCommand.Graph = graph }))
-            |> MusicCommand.drawJobs needed made (Path.Combine(folder, "clips"))
+            |> MusicCommand.drawJobs needed made (Path.Combine(folder, "made"))
 
         Directory.CreateDirectory folder |> ignore
         File.AppendAllText(Path.Combine(folder, "seconds.txt"), "")
