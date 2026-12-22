@@ -4,7 +4,8 @@ Frozen. Do not change an item or a label after a run has used it. Revised 22 Dec
 answers added, two blind copies replaced by the independent author, and the quest words chosen so that no world holds them.
 
 - **Seen:** `dev.json`, and `blind.json` since 22 Dec (its one run failed two marks, and its misses were then read).
-- **The gate:** `blind2.json`, by an independent author who saw neither set nor the prompts. Run once.
+- **The gate:** `blind2.json`, by an independent author who saw neither set nor the prompts. A second labeller, given only the
+  words, agreed on 202 of 204 gap labels and 78 of 80 fits; the author settled the four. Run once.
 - `typed.json` is for the arc.
 
 ## Answers
