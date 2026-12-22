@@ -41,7 +41,7 @@ The three records are stored in logs, so the field is an option there. A model i
 | `Objects.cued`, "whose thing" | any his, her, their or its is the actor's own | only a possessive the actor's pronouns allow. "Their" may always be theirs: it can be the party's | as today |
 | `Objects.otherOwnerNamed` | asks the owner question whenever anyone else is named before the possessive | asks only when the word fits the actor and also someone else named | as today |
 | `Objects.weaponMatch` | "never behind an its" | never behind a possessive that is not the attacker's | as today |
-| `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she", "he" or "it" fits that hero and nobody named | as today |
+| `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she", "he" or "it" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6) | as today |
 | `Cues.group` ("they", "them") | always the whole party | not when a named hero is "they": then it is them | as today |
 | `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
 | The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here, and one line that says what the brackets mean | left out |
@@ -70,7 +70,9 @@ Offline, no model:
 2. Saved Interpreter runs rescored (`labelled-rescore`): the only items whose answer changes are ones with a possessive or a
    subject pronoun that is not the actor's, and none changes from right to wrong.
 3. Every saved story in the main checkout that loads on head loads on this build, and folds to the same world.
-4. The frozen picture set (`evals/images/dev.jsonl`) gives the same prompts as head once its characters have the field.
+4. The frozen picture set (`evals/images/dev.jsonl`) gives the same prompts as head once its characters have the field. One
+   exception, found before the check was run: Fenn's look ("slender elf") never said he is a man, so his lead becomes "a man, an
+   elf".
 
 Live, head against this build:
 
@@ -87,3 +89,21 @@ Live, head against this build:
     and no other word of the look says another.
 
 How a "they" voice sounds is for Ryan's ear and has no mark.
+
+## 6. Result, offline (22 Dec)
+
+Head is d9b3a589. No model was called.
+
+1. **Pass.** `tests/RPGGen.Core.Tests/PronounsTests.fs`, with the same lines in a log without the field.
+2. **Pass, but it shows little.** 16,062 saved Interpreter answers of 109 runs: no score differs from head. The rescore skips the
+   object check on every line with a possessive, so it cannot show the change. A second check does: each possessive in the 303
+   different lines of those runs was put to the object check, on both builds.
+   - 25 refusals are gone, all false ones ("Mira haggles with Old Tam to buy his boat", "Mira unlocks the iron chest with its key",
+     "Shen lays his hands on Korga" for Korga). No new refusal, and no new owner question.
+   - The first version of the order rule failed here. It kept Fenn's order on "Ysolde watches the harbourmaster's face to judge
+     whether he is lying", and two lines like it. So the pronoun must now open a clause of its own, and a named person whose
+     pronouns are not known blocks it. After that no line keeps an order that head drops.
+3. **Pass.** All 733 saved stories give the same world on both builds. 206 of them load on neither, with the same error on both.
+4. **Pass.** 133 prompts: the same text, but for Fenn's lead.
+
+An old story's new pictures lose the "a woman" that was read from the look. The look itself still says it.

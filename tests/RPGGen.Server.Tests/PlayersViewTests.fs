@@ -83,6 +83,7 @@ let private arc: Arc =
             Lost = None } ]
       Cast =
         [ { Key = CastKey "k1"
+            Pronouns = None
             Kind = CastPerson
             Name = "arc-cast-name-hidden"
             Role = "arc-role-hidden"
@@ -224,6 +225,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -283,6 +285,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a corrupt customs official"
                               Visual = PlayersView.publicLook
                               Description = PlayersView.publicLook
@@ -338,6 +341,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -478,6 +482,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"

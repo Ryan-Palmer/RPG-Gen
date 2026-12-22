@@ -41,6 +41,7 @@ let private role = "a goblin spy posing as a halfling pedlar, who smuggled salt 
 let private person name concept =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = concept
           Visual = PlayersView.publicLook
           Description = PlayersView.publicLook

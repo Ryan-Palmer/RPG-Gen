@@ -64,6 +64,7 @@ let private keeper =
     { (Fixture.story.World.Characters.Values |> Seq.head) with
         Id = CharacterId "chapel-keeper"
         Name = "Chapel Keeper"
+        Pronouns = Some Pronouns.He
         Visual = "stooped, grey robe" }
 
 /// Every quote is this person's.
@@ -372,7 +373,7 @@ let tests =
 
                               Expect.equal
                                   (List.ofSeq order)
-                                  [ "design: stooped, grey robe"
+                                  [ "design: A man, stooped, grey robe"
                                     "say first: The Keeper looks up."
                                     "tried"
                                     "say: \"The bell is gone.\""

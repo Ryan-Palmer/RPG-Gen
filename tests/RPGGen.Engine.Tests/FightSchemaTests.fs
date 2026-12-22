@@ -22,6 +22,7 @@ let private compassWorld =
 let private npc name statBlock : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = name
           Visual = name
           Description = name

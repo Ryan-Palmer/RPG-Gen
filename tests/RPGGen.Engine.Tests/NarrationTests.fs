@@ -159,7 +159,7 @@ let unreadable =
               let http = new System.Net.Http.HttpClient()
 
               let person =
-                  """{"Who":"Woman","People":"Dwarf","Kind":"none","Age":"Old","Build":"Stout","Hair":"grey braids","Clothes":"a sea coat","Mark":"NoMark"}"""
+                  """{"Who":"Adult","People":"Dwarf","Kind":"none","Age":"Old","Build":"Stout","Hair":"grey braids","Clothes":"a sea coat","Mark":"NoMark"}"""
 
               let engine =
                   { Shared.create http Llm.defaults with
@@ -172,13 +172,19 @@ let unreadable =
                               LookPrompts.describer
                               0.7f }
 
+              let ask kind : RPGGen.Core.PlayersView.LookAsk =
+                  { Kind = kind
+                    Name = "Someone"
+                    Pronouns = Some RPGGen.Core.Pronouns.She
+                    Words = [] }
+
               let! (woman: Result<string, string>) =
-                  LookStep.writer engine RPGGen.Core.CastPerson "prompt" CancellationToken.None
+                  LookStep.writer engine (ask RPGGen.Core.CastPerson) "prompt" CancellationToken.None
 
               Expect.equal woman (Ok "An old dwarf woman, stout, grey braids, a sea coat.") "her line"
 
               let! (tower: Result<string, string>) =
-                  LookStep.writer engine RPGGen.Core.CastPlace "prompt" CancellationToken.None
+                  LookStep.writer engine (ask RPGGen.Core.CastPlace) "prompt" CancellationToken.None
 
               Expect.equal tower (Ok "a leaning stone tower") "the place's look as written"
 
@@ -187,7 +193,7 @@ let unreadable =
                       PersonDescriber = engine.Describer }
 
               let! (failed: Result<string, string>) =
-                  LookStep.writer broken RPGGen.Core.CastPerson "prompt" CancellationToken.None
+                  LookStep.writer broken (ask RPGGen.Core.CastPerson) "prompt" CancellationToken.None
 
               Expect.isError failed "an answer without the fields is a failure"
           } ]

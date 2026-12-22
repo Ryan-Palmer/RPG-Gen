@@ -634,7 +634,8 @@ let heldSpine (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : ArcDraft
               Role = "someone the party knows from an earlier book"
               Wants = ""
               Safety = ArcDraft.Dangerous
-              Hub = ArcDraft.NotHub }
+              Hub = ArcDraft.NotHub
+              Pronouns = None } // they are in the world: castOf reads theirs
             : ArcDraft.Cast)
         |> Option.toList
 

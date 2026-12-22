@@ -30,6 +30,7 @@ let private spine: ArcDraft.Spine =
       Ending = "ending?"
       Cast =
         [ { Name = "Oriel"
+            Pronouns = None
             Kind = ArcDraft.Person
             Role = "a fence"
             Wants = "coin"
@@ -49,6 +50,7 @@ let private brief: QuestBrief =
       MainQuest = "Find the Tide Witch."
       People =
         [ { Name = "Quill"
+            Pronouns = None
             Nature = "a frightened harbourmaster" } ]
       Places =
         [ { Name = "Hollow Reef"
@@ -138,6 +140,7 @@ let tests =
                                       { brief with
                                           People =
                                               [ { Name = "Netta Crane"
+                                                  Pronouns = None
                                                   Nature = words + "." } ]
                                           Scale = StoryScale.Full } } // the fake writer details three beats
 

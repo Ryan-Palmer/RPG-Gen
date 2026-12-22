@@ -75,7 +75,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield "- Throughline: one sentence saying what the story is about."
           yield "- Ending: one yes-or-no question that the whole story answers."
           yield
-              "- Cast: the people, creatures, places and things the opening and the three acts need. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous. Hub: Hub for a place where strangers come and go and could hear of paid work (a village, an inn, a market), else NotHub."
+              "- Cast: the people, creatures, places and things the opening and the three acts need. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous. Hub: Hub for a place where strangers come and go and could hear of paid work (a village, an inn, a market), else NotHub. Pronouns: a person's or creature's, She, He, They or It (They for a band; It for an animal or a thing); It for a place or a thing."
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
@@ -163,9 +163,12 @@ let private castLines (arc: Arc) =
             | CastPlace -> "place"
             | CastThing -> "thing"
 
+        let pronouns =
+            entry.Pronouns |> Option.map (fun known -> $", {Pronouns.written known}") |> Option.defaultValue ""
+
         let met = if entry.Bound.IsSome then ", met" else ""
         let wants = entry.Wants |> Option.map (fun wants -> $" Wants: {wants}") |> Option.defaultValue ""
-        $"- {entry.Name} ({kind}{met}): {entry.Role}{wants}")
+        $"- {entry.Name} ({kind}{pronouns}{met}): {entry.Role}{wants}")
 
 let private actLine (arc: Arc) (act: Act) =
     let turn =
@@ -227,7 +230,7 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
-              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub as before); an empty list if none." ]
+              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =

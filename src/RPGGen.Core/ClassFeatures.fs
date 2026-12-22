@@ -185,8 +185,16 @@ let private reported =
     wordsMatching
         @"\b(?:fears?|feared|says?|said|thinks?|thought|worr(?:y|ies|ied)|knows?|knew|believes?|believed|hopes?|hoped|sees?|saw|watch(?:es|ed)?|wonders?|wondered|dreams?|dreamt|imagines?|imagined|claims?|claimed)\b"
 
-/// Pronouns for someone other than a party member the words name ("as they turn undead").
-let private otherPronoun = wordsMatching @"\b(?:it|they|them|someone|somebody|everyone)\b"
+/// A word for someone other than the member who would be the user ("as they turn undead"): never one of the user's own
+/// (#311). The user's not known (None): only the words that are seldom a member's.
+let private otherPronoun (user: Character) (clause: string) =
+    let others =
+        match user.Pronouns with
+        | None -> [ "it"; "they"; "them" ]
+        | Some Pronouns.They -> [ "it"; "she"; "he" ]
+        | Some known -> [ "they"; "them"; "it"; "she"; "he" ] |> List.except [ Pronouns.subject known ]
+
+    (Cues.wholeWords ([ "someone"; "somebody"; "everyone" ] @ others)).IsMatch clause
 
 /// The one named first in `text`, of `people`.
 let private firstNamed (people: Character list) (text: string) =
@@ -254,12 +262,14 @@ let lacking (world: World) (input: string) (actors: CharacterId list) =
                 || others |> List.exists (fun character -> character.Attitude <> Hostile && named sentence character)
                 || request.IsMatch clause
                 || nounPhrase.IsMatch(ownDeterminer.Replace(clause, ""))
-                || otherPronoun.IsMatch clause
                 || reported.IsMatch before
 
-            if someoneElse then None
-            elif Cues.firstPerson.IsMatch clause then soleActor |> Option.filter (not << named sentence)
-            else firstNamed party clause |> Option.orElse (firstNamed party before) |> Option.orElse soleActor
+            let user =
+                if someoneElse then None
+                elif Cues.firstPerson.IsMatch clause then soleActor |> Option.filter (not << named sentence)
+                else firstNamed party clause |> Option.orElse (firstNamed party before) |> Option.orElse soleActor
+
+            user |> Option.filter (fun user -> not (otherPronoun user clause))
 
         let holders = party |> List.filter (named sentence)
 

@@ -33,13 +33,29 @@ let tests =
                       name
           }
 
-          test "a voice is made from the look alone, and not from the plain look" {
+          test "a voice is made from the pronouns and the look (#311), and not from the plain look" {
               let keeper = person "Chapel Keeper" "stooped (very), grey robe"
-              Expect.equal (Clips.description (Some "A man") keeper) (Some "A man, stooped very, grey robe") "a man"
-              Expect.equal (Clips.description None keeper) (Some "stooped very, grey robe") "the look alone"
-              Expect.isNone (Clips.description None (person "Stranger" PlayersView.publicLook)) "the plain look"
-              Expect.isNone (Clips.description None (person "Rustwarden" "Rustwarden")) "a creature's name (#258)"
-              Expect.isNone (Clips.description (Some "A man") (person "Stranger" " ")) "no look"
+              let voiced pronouns = Clips.description { keeper with Pronouns = pronouns }
+              Expect.equal (voiced (Some Pronouns.She)) (Some "A woman, stooped very, grey robe") "she"
+              Expect.equal (voiced (Some Pronouns.He)) (Some "A man, stooped very, grey robe") "he"
+
+              Expect.equal
+                  (voiced (Some Pronouns.They))
+                  (Some "A person with an androgynous voice, stooped very, grey robe")
+                  "they: said outright, never left to a guess"
+
+              Expect.equal (voiced (Some Pronouns.It)) (Some "stooped very, grey robe") "it: the look says what it is"
+              Expect.equal (voiced None) (Some "stooped very, grey robe") "a log before #311: the look alone"
+
+              for person, why in
+                  [ person "Stranger" PlayersView.publicLook, "the plain look"
+                    person "Rustwarden" "Rustwarden", "a creature's name (#258)"
+                    person "Stranger" " ", "no look" ] do
+                  Expect.isNone
+                      (Clips.description
+                          { person with
+                              Pronouns = Some Pronouns.He })
+                      why
           }
 
           test "a fork or a tear-out keeps no clip of someone who has no look yet" {

@@ -208,13 +208,9 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
-/// A word that says what someone is, not one about something else (#112): not someone's ("the dead man's cloak"), not
-/// part of a compound ("goblin-hide").
-let private sexWords =
-    Regex(
-        @"\b(woman|man|girl|boy|female|male|lady)\b(?!['’-])",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+/// A look that says it is a child's: not someone's ("a dead child's cloak"), not part of a compound.
+let private childWords =
+    Regex(@"\b(girl|boy|child)\b(?!['’-])", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
 /// FLUX draws anyway. "dwarven" and "elven" count only before a person: "a dwarven warhammer" says nothing of who
@@ -252,9 +248,9 @@ let private firstIn (visualWords: Regex) (conceptWords: Regex) (character: Chara
         let found = words.Match text
         if found.Success then Some(found.Value.ToLowerInvariant()) else None)
 
-/// Who a character is before what they wear (#112): their sex, then their people, read from their own words ("a
-/// woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the features
-/// outweighed the one word "woman" in the middle. None when the text names neither, and the prompt is as before.
+/// Who a character is before what they wear (#112): a woman, a man or a person by their pronouns (#311; nothing for an
+/// "it" or in a log before #311), then their people, read from their own words ("a woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the features
+/// outweighed the one word "woman" in the middle. None when neither is known, and the prompt is the look alone.
 let lead (character: Character) =
     let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
 
@@ -265,18 +261,15 @@ let lead (character: Character) =
             | "elven" -> "elf"
             | word -> word)
 
-    let sex =
-        firstIn sexWords sexWords character
-        |> Option.map (function
-            | "female"
-            | "lady" -> "woman"
-            | "male" -> "man"
-            | word -> word)
+    let noun =
+        character.Pronouns
+        |> Option.filter (fun pronouns -> not pronouns.IsIt)
+        |> Option.map (fun known -> PersonLook.noun (Some known) (childWords.IsMatch(frozen character)))
 
-    match sex, kind with
+    match noun, kind with
     | _ when nameAlone character -> None
-    | Some sex, Some kind -> Some $"{article sex}, {article kind}"
-    | Some sex, None -> Some(article sex)
+    | Some noun, Some kind -> Some $"{article noun}, {article kind}"
+    | Some noun, None -> Some(article noun)
     | None, Some kind -> Some(article kind)
     | None, None -> None
 

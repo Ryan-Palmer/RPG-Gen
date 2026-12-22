@@ -43,20 +43,18 @@ let introductions (text: string) = introduction.Matches text |> Seq.map _.Groups
 
 /// Words that speak for the whole party rather than one member.
 let group =
-    wholeWords
-        [ "we"
-          "us"
-          "our"
-          "they"
-          "them"
-          "everyone"
-          "everybody"
-          "all"
-          "together"
-          "party"
-          "both"
-          "others"
-          "rest" ]
+    wholeWords [ "we"; "us"; "our"; "everyone"; "everybody"; "all"; "together"; "party"; "both"; "others"; "rest" ]
+
+/// Words for the whole party, or for one member whose pronouns they are (#311, Mechanics).
+let they = wholeWords [ "they"; "them" ]
+
+/// This pronoun does something of its own ("and she shoots it", "while he holds the rope"), rather than being talked about
+/// ("whether he is lying", "unless she steps aside").
+let doer (subject: string) =
+    Regex(
+        $@"(?:^|[.;,]|\b(?:and|then|but|while))\s*\b{subject}\b(?!['’])",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 /// Words that could mean a rest (the rest check).
 let rest =

@@ -40,6 +40,8 @@ type MemberView =
         Concept: string
         Description: string
         Visual: string
+        /// "they/them" (#311); None in a story older than that.
+        Pronouns: string option
         ClassName: string option // "Rogue"
         Level: int
         Xp: int
@@ -296,6 +298,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Concept = character.Concept
       Description = character.Description
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       ClassName = character.Class |> Option.bind Srd.tryClass |> Option.map _.Name
       Level = character.Level
       Xp = character.Xp
@@ -808,6 +811,9 @@ type DifficultyView =
       Name: string
       About: string }
 
+/// Pronouns as the wizard offers them (#311).
+type PronounsView = { Key: Pronouns; Name: string }
+
 /// A question of the quest builder (#222).
 type QuestionView =
     { Topic: Brief.Topic; Question: string }
@@ -821,6 +827,8 @@ type ScaleView =
 type CreationView =
     {
         Classes: ClassView list
+        /// A hero's pronouns (#311): the player always chooses, so there is no default.
+        Pronouns: PronounsView list
         Abilities: AbilityChoice list
         StandardArray: int list
         /// The art style presets (#10), the default first; the new-story request names one by its key.
@@ -865,6 +873,11 @@ let classes: ClassView list =
 /// The wizard's offer.
 let creation: CreationView =
     { Classes = classes
+      Pronouns =
+        [ Pronouns.She; Pronouns.He; Pronouns.They; Pronouns.It ]
+        |> List.map (fun pronouns ->
+            { Key = pronouns
+              Name = Pronouns.written pronouns })
       Abilities =
         [ Strength, "Str"
           Dexterity, "Dex"

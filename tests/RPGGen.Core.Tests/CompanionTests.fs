@@ -124,6 +124,7 @@ let tests =
                     Expect.equal (after.Hp.Max - after.Hp.Current) (before.Hp.Max - 1) "the same wounds"
                     Expect.equal (after.Conditions, after.Exhaustion) (before.Conditions, 2) "conditions"
                     Expect.equal (after.Name, after.Visual) (before.Name, before.Visual) "the same person"
+                    Expect.equal after.Pronouns before.Pronouns "their pronouns (#311)"
                 }
 
                 test "what they held stays theirs, and what they promised the party is still owed" {

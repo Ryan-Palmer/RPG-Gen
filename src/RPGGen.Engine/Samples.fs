@@ -18,6 +18,7 @@ let compass: Setup.OpeningSpec =
       StartVisual = "grey shingle beach under a towering black cliff, cave mouth high up, pine woods, cold sea"
       Party =
         [ { Name = "Mira"
+            Pronouns = Some Pronouns.She
             Concept = "a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh"
             Visual =
               "small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt"
@@ -50,6 +51,7 @@ let compass: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 8 }
           { Name = "Bram"
+            Pronouns = Some Pronouns.He
             Concept = "a steady old soldier, a human fighter who left the king's wars to find his lost brother"
             Visual =
               "tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield"
@@ -97,6 +99,7 @@ let drownedBell: Setup.OpeningSpec =
       StartVisual = "marble steps into a misty canal, shuttered chapel, moored gondolas, customs house across the water"
       Party =
         [ { Name = "Ysolde"
+            Pronouns = Some Pronouns.She
             Concept = "a human cleric of the drowned saints, sent to recover a stolen chapel bell"
             Visual =
               "tall woman with close-cropped black hair, sea-grey robes over a chain shirt, a silver anchor pendant, a mace at her hip"
@@ -126,6 +129,7 @@ let drownedBell: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 7 }
           { Name = "Fenn"
+            Pronouns = Some Pronouns.He
             Concept = "an elf wizard expelled from the Academy for unlicensed research, owes money to everyone"
             Visual =
               "slender elf with long silver-blond hair in a messy braid, ink-stained fingers, patched blue coat, a leather satchel of books"
@@ -171,6 +175,7 @@ let greyhollow: Setup.OpeningSpec =
         "colossal carved stone gate half collapsed into a mountainside, stair descending into darkness, rubble and old bones"
       Party =
         [ { Name = "Hilde"
+            Pronouns = Some Pronouns.She
             Concept = "a dwarf paladin returning to reclaim her grandmother's hold"
             Visual =
               "stocky dwarf woman with long auburn hair in two thick braids, battered plate-and-mail, a warhammer, a round shield bearing an anvil"
@@ -200,6 +205,7 @@ let greyhollow: Setup.OpeningSpec =
                   Equip = false } ]
             GoldGp = 9 }
           { Name = "Pip"
+            Pronouns = Some Pronouns.He
             Concept = "a cheerful human ranger who maps every tunnel and trusts nothing that grins"
             Visual =
               "wiry young man with a shock of brown hair, green hooded jerkin, longbow across his back, a short sword, a map case"
@@ -248,6 +254,7 @@ let skirmishSetup: Op list =
     let wolf (name: string) (concept: string) (visual: string) =
         CreateCharacter
             { Name = name
+              Pronouns = Some Pronouns.It
               Concept = concept
               Visual = visual
               Description = ""

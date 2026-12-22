@@ -79,6 +79,7 @@ export interface MemberView {
   Concept: string;
   Description: string;
   Visual: string;
+  Pronouns?: string; // "they/them" (#311); absent in an older story
   ClassName?: string;
   Level: number;
   Xp: number;
@@ -248,6 +249,7 @@ export interface PersonView {
   Id: string;
   Name: string;
   Visual: string;
+  Pronouns?: string; // "they/them" (#311); absent for someone made before that
   Description: string;
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
@@ -605,7 +607,7 @@ export interface BriefTalk {
 export interface QuestBrief {
   Premise: string;
   MainQuest: string;
-  People: { Name: string; Nature: string }[];
+  People: { Name: string; Nature: string; Pronouns?: Pronouns }[];
   Places: { Name: string; About: string; Safe: boolean }[];
   Scale: StoryScale;
 }
@@ -615,6 +617,7 @@ export interface CreationView {
   Scales: ScaleView[];
   MaxAnswer: number;
   Classes: ClassView[];
+  Pronouns: { Key: Pronouns; Name: string }[]; // no default: the player chooses (#311)
   Abilities: AbilityChoice[];
   StandardArray: number[];
   Styles: StyleView[]; // the default first
@@ -626,8 +629,11 @@ export interface CreationView {
   MaxLine: number;
 }
 
+export type Pronouns = "She" | "He" | "They" | "It";
+
 export interface PcChoice {
   Name: string;
+  Pronouns?: Pronouns; // absent until chosen, which Core refuses
   Concept: string;
   Looks: string;
   Class: string;

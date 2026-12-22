@@ -1,12 +1,13 @@
 WORLD: The Silver Compass. Genre: low fantasy on a cold northern coast. Tone: warm and wry, with real danger. Magic: rare, old and feared; folk charms work, spells are whispered about. Never: no gods walk the earth; no flying ships; the dead stay dead.
 TIME: day 1, 17:40. WEATHER: cold rain off the sea.
 
+Use the pronouns after a name for them, always; a hero who is they/them is one person.
 PARTY:
-- Mira [mira]: a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh; Rogue 1; HP 9/9; AC 14; conditions: none
+- Mira [mira] (she/her): a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh; Rogue 1; HP 9/9; AC 14; conditions: none
   Str 8 Dex 16 Con 12 Int 13 Wis 12 Cha 14; skilled: Acrobatics +5, Athletics +1, Perception +5, Stealth +7; 8 gp
   Looks: small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Now: soaked to the skin and grumbling about it
   Carrying: Dagger [mira-dagger] (weapon: dagger); Leather Armor [mira-leather-armor] (armour: leather-armor) equipped; Rope [mira-rope]; Shortsword [mira-shortsword] (weapon: shortsword) equipped; Thieves' Tools [mira-thieves-tools]
-- Bram [bram]: a steady old soldier, a human fighter who left the king's wars to find his lost brother; Fighter 1; HP 12/12; AC 17; conditions: none
+- Bram [bram] (he/him): a steady old soldier, a human fighter who left the king's wars to find his lost brother; Fighter 1; HP 12/12; AC 17; conditions: none
   Str 16 Dex 12 Con 14 Int 10 Wis 11 Cha 10; skilled: Athletics +5, Perception +2; 12 gp
   Looks: tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield. Now: patient, watching the treeline
   Carrying: Breastplate [bram-breastplate] (armour: breastplate) equipped; Lantern [bram-lantern]; Longsword [bram-longsword] (weapon: longsword) equipped; Shield [bram-shield] (armour: shield) equipped
@@ -34,4 +35,4 @@ CAST:
 
 WRITE NOW: act 1 in detail. Its question: question 1? Its turning point: turn 1
 - Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing).
-- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub as before); an empty list if none.
+- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none.

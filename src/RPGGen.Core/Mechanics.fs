@@ -510,6 +510,13 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
             Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage, against) }
     | _ -> action
 
+/// The player's own words (not a character's quoted line) speak for the group: "we", "everyone", or "they" unless a
+/// member of `named` is "they" (#311): then it is them.
+let private forTheGroup (named: Character list) (voice: string) =
+    Cues.group.IsMatch voice
+    || (Cues.they.IsMatch voice
+        && not (named |> List.exists (fun character -> character.Pronouns = Some Pronouns.They)))
+
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
@@ -517,9 +524,12 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
 /// A text in the first person ("I climb while Bram holds the rope") also speaks for one member it does not name:
 /// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
 /// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
+/// "She", "he" or "it" doing something also speaks for an unnamed member it fits, unless it may be someone the text names
+/// (#311): "Bram swings at the wolf and she shoots it" asks Mira too, "Bram asks Netta if she shoots" does not.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
-    // Group words in a quoted line ("Everyone, down!") are a character speaking, not the player's party.
-    let group = Cues.group.IsMatch(Cues.outsideQuotes input)
+    // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker, and "Everyone,
+    // down!" is not the player's party.
+    let voice = Cues.outsideQuotes input
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =
@@ -531,13 +541,17 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     // the potion"): the actor is the unnamed one, so naming them asks for nothing to be dropped.
     let namedActs = actions |> List.exists (fun action -> namedParty.Contains action.Actor)
 
-    if group || not namedActs then
+    let everyoneNamed =
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = world.PartyLocation && names character input)
+        |> List.ofSeq
+
+    let namedMembers = everyoneNamed |> List.filter (fun character -> namedParty.Contains character.Id)
+
+    if forTheGroup namedMembers voice || not namedActs then
         actions
     else
         let inParty (action: PlannedAction) = List.contains action.Actor world.Party
-
-        // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker.
-        let voice = Cues.outsideQuotes input
 
         // "I, Bram, hold the rope" or "I'm Bram": the speaker is named, so no unnamed member speaks.
         let speakerNamed =
@@ -555,10 +569,20 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
             else
                 None
 
+        let meant (id: CharacterId) =
+            world.Characters.TryFind id
+            |> Option.bind _.Pronouns
+            |> Option.exists (fun pronouns ->
+                (Cues.doer (Pronouns.subject pronouns)).IsMatch voice
+                && everyoneNamed |> List.exists (_.Pronouns >> Option.forall ((=) pronouns)) |> not)
+
         // Drop only unnamed party members other than the speaker; anyone else is left for the party-only rule.
         actions
         |> List.filter (fun action ->
-            not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
+            not (inParty action)
+            || namedParty.Contains action.Actor
+            || Some action.Actor = speaker
+            || meant action.Actor)
 
 /// In a fight (#116): when the player's words name party members and none of them can act ("Fenn throws his dagger"
 /// while Fenn is down), nobody else was asked for anything, so every order is dropped and code's defaults play the
@@ -590,7 +614,7 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
         named.IsEmpty
         || named |> List.exists Sheet.canAct
         || not (named |> List.exists opensWith)
-        || Cues.group.IsMatch voice
+        || forTheGroup named voice
         || Cues.firstPerson.IsMatch voice
     then
         actions

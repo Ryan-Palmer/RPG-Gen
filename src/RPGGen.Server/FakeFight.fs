@@ -35,6 +35,7 @@ let private wolf (world: World) (id: CharacterId) (name: string) (look: string) 
     Decide.newNpc
         world
         { Name = name
+          Pronouns = Some Pronouns.It
           Concept = "a hungry wolf of the pack"
           Visual = look
           Description = $"A {look} wolf, lips drawn back from yellow teeth."

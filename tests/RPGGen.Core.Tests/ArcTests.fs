@@ -43,6 +43,7 @@ let private blank: Page =
 
 let private cast name kind role : ArcDraft.Cast =
     { Name = name
+      Pronouns = None
       Kind = kind
       Role = role
       Wants = ""

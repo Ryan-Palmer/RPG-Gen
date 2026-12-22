@@ -48,7 +48,28 @@ let private secret =
 let tests =
     testList
         "narrator's view (#239)"
-        [ test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
+        [ test "a hero who is they is (they/them) on every slice, and a world before #311 says nothing (#311)" {
+              let miraAs pronouns (world: World) =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun id who ->
+                              { who with
+                                  Pronouns = (if id = CharacterId "mira" then pronouns else None) }) }
+
+              let slices world =
+                  [ Slice.stateSlice world pages; Slice.playersSlice (PlayersView.seen pages "" world) pages ]
+
+              for slice in slices (miraAs (Some Pronouns.They) hidden) do
+                  Expect.stringContains slice "- Mira [mira] (they/them): " "after the name"
+                  Expect.stringContains slice "a hero who is they/them is one person." "and what it means"
+
+              for slice in slices (miraAs None hidden) do
+                  Expect.stringContains slice "- Mira [mira]: " "nothing after the name"
+                  Expect.isFalse (slice.Contains "pronouns after a name") "no line about them"
+          }
+
+          test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
               let full = Slice.stateSlice hidden pages
 
               for words in secret do

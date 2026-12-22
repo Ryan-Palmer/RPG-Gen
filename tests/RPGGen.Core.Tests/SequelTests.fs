@@ -514,6 +514,7 @@ let tests =
 
               let entry name kind : ArcDraft.Cast =
                   { Name = name
+                    Pronouns = None
                     Kind = kind
                     Role = "somebody"
                     Wants = ""

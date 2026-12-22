@@ -87,6 +87,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
+- (Since #311 the "A man" or "A woman" comes from the person's own pronouns, and "they" has words of its own; `docs/design/pronouns.md`.)
 - **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice

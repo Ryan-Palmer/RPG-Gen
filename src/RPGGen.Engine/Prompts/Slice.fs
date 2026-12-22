@@ -24,6 +24,12 @@ let private conditions (character: Character) =
         | [] -> "none"
         | parts -> String.Join(", ", parts)
 
+/// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311.
+let private pronouns (character: Character) =
+    character.Pronouns
+    |> Option.map (fun known -> $" ({Pronouns.written known})")
+    |> Option.defaultValue ""
+
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// `shows`: which things a line may name (every thing, or the players' view's, #239).
@@ -77,7 +83,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         | Alive
         | Down -> conditions character, character.Description
 
-    $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
+    $"""- {character.Name} [{Id.character character.Id}]{pronouns character}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
   Looks: {character.Visual}. Now: {now}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
@@ -93,7 +99,7 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    $"- {character.Name} [{Id.character character.Id}]{pronouns character}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -186,6 +192,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
     [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}.{worldLine}"
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
+      if world.Party |> List.exists (fun id -> world.Characters[id].Pronouns.IsSome) then
+          yield "Use the pronouns after a name for them, always; a hero who is they/them is one person."
       yield "PARTY:"
       for id in world.Party -> sheet showsItem world world.Characters[id]
       yield ""

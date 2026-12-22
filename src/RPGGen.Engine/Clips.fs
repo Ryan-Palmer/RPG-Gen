@@ -21,25 +21,32 @@ let path (person: Character) =
 
     $"{folder}/{name}.wav"
 
-/// What a person's voice is designed from: their look, after "A man" or "A woman" when the page says which
-/// (Speakers.sounds). Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
+/// Who a voice belongs to, said before the look, which rarely says it and never for "they" (#311). Nothing for an "it" (the
+/// look says what it is) or in a log before #311.
+let private speaker (person: Character) =
+    match person.Pronouns with
+    | Some Pronouns.She -> Some "A woman"
+    | Some Pronouns.He -> Some "A man"
+    | Some Pronouns.They -> Some "A person with an androgynous voice"
+    | Some Pronouns.It
+    | None -> None
+
+/// What a person's voice is designed from: who speaks (`speaker`), then their look. Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
 /// it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
 /// (an arc's creature, #258): the narrator speaks for them, since a frozen voice made from it would fit nobody.
-let description (sounds: string option) (person: Character) : string option =
+let description (person: Character) : string option =
     let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
 
     if look = "" || look = PlayersView.publicLook || person.Visual = person.Name then
         None
     else
-        match sounds with
-        | Some who -> Some $"{who}, {look}"
-        | None -> Some look
+        speaker person |> Option.toList |> (fun who -> who @ [ look ]) |> String.concat ", " |> Some
 
 /// Every clip the people of these pages may have, made or not: what a fork copies and a tear-out keeps. None for someone
 /// with no look to make one from (`description`): any clip of theirs came from a look on a page these do not have.
 let allPaths (pages: Page list) : Set<string> =
     (Evolve.ofPages pages).Characters.Values
-    |> Seq.filter (description None >> Option.isSome)
+    |> Seq.filter (description >> Option.isSome)
     |> Seq.map path
     |> Set.ofSeq
 
@@ -49,7 +56,7 @@ let private looksOf (events: Event list) : Map<string, Set<string>> =
     events
     |> List.scan (fun world event -> Evolve.fold world [ event ]) Evolve.empty
     |> List.collect (fun world -> List.ofSeq world.Characters.Values)
-    |> List.choose (fun person -> description None person |> Option.map (fun look -> path person, look))
+    |> List.choose (fun person -> description person |> Option.map (fun look -> path person, look))
     |> List.groupBy fst
     |> List.map (fun (path, found) -> path, found |> List.map snd |> Set.ofList)
     |> Map.ofList

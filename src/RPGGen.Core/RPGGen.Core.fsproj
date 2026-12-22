@@ -5,6 +5,7 @@
     <Compile Include="Ids.fs" />
     <Compile Include="Dice.fs" />
     <Compile Include="Rules.fs" />
+    <Compile Include="Pronouns.fs" />
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="Names.fs" />

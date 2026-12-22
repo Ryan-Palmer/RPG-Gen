@@ -9,6 +9,7 @@ open RPGGen.Engine
 let private npc name statBlock attitude : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None // the frozen sets are older than #311
           Concept = name
           Visual = name
           Description = ""
@@ -92,6 +93,7 @@ let private tamNets =
 let private hostile name concept statBlock : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = concept
           Visual = name
           Description = ""
@@ -191,8 +193,9 @@ let private banditsFight =
 // ---------- A level 3 party for the class feature sets (#27; docs/design/class-features.md section 5) ----------
 // The sample parties are level 1 and have no barbarian, bard or monk, so their sets cannot ask for most features.
 
-let private member' name concept classKey (str, dex, con, int, wis, cha) skills gear : Setup.PcSpec =
+let private member' name pronouns concept classKey (str, dex, con, int, wis, cha) skills gear : Setup.PcSpec =
     { Name = name
+      Pronouns = Some pronouns
       Concept = concept
       Visual = concept
       Description = "road-worn"
@@ -228,6 +231,7 @@ let private lanternOpening: Setup.OpeningSpec =
       Party =
         [ member'
               "Korga"
+              Pronouns.She
               "a blunt hill barbarian"
               "barbarian"
               (16, 13, 15, 8, 12, 10)
@@ -235,6 +239,7 @@ let private lanternOpening: Setup.OpeningSpec =
               [ "Greataxe", Weapon "greataxe", true; "Handaxe", Weapon "handaxe", false ]
           member'
               "Lysa"
+              Pronouns.She
               "a travelling bard with a quick tongue"
               "bard"
               (8, 14, 12, 13, 10, 16)
@@ -244,6 +249,7 @@ let private lanternOpening: Setup.OpeningSpec =
                 "Lute", Gear, false ]
           member'
               "Odo"
+              Pronouns.He
               "a stout road-priest"
               "cleric"
               (13, 10, 14, 8, 16, 12)
@@ -254,6 +260,7 @@ let private lanternOpening: Setup.OpeningSpec =
                 "Holy Symbol", Gear, false ]
           member'
               "Shen"
+              Pronouns.He
               "a quiet monk of the river shrine"
               "monk"
               (10, 16, 13, 8, 15, 12)
@@ -261,6 +268,7 @@ let private lanternOpening: Setup.OpeningSpec =
               [ "Quarterstaff", Weapon "quarterstaff", true ]
           member'
               "Tamsin"
+              Pronouns.She
               "a sworn paladin of the road"
               "paladin"
               (16, 10, 13, 8, 12, 15)
@@ -270,6 +278,7 @@ let private lanternOpening: Setup.OpeningSpec =
                 "Kite Shield", Armor "shield", true ]
           member'
               "Garrick"
+              Pronouns.He
               "a hired sword, a steady fighter"
               "fighter"
               (16, 12, 15, 10, 13, 8)
@@ -420,6 +429,7 @@ let private decided (world: World) (ops: Op list) =
 let private arcPerson name concept statBlock attitude : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = concept
           Visual = "an ordinary-looking person in everyday clothes"
           Description = ""

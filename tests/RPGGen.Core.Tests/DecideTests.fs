@@ -854,6 +854,7 @@ let tests =
               let pip: Op =
                   CreateCharacter
                       { Name = "Pip"
+                        Pronouns = None
                         Concept = "Pip"
                         Visual = "Pip"
                         Description = ""
@@ -879,6 +880,7 @@ let tests =
               let carrying name things : Op =
                   CreateCharacter
                       { Name = name
+                        Pronouns = None
                         Concept = name
                         Visual = name
                         Description = ""

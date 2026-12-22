@@ -96,6 +96,7 @@ let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
+              Pronouns = None
               Concept = "an old fisherman"
               Visual = "old fisherman"
               Description = ""
