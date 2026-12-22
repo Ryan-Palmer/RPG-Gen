@@ -156,7 +156,19 @@ let words (world: World) (event: Event) : string =
     | LookWritten _
     | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
+    // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
+    | HooksSeeded _
+    | HookTaken _
+    | SideQuestDrafted _
+    | SideCastBound _
+    | SideBeatReached _
+    | SideQuestReturning _
+    | SideQuestEnded _ -> "the DM's side quests change"
     | ArcRevised _ -> "the DM looks over the arc"
+    | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
+    // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
+    | FactionFounded _
+    | LinkChanged _ -> "the DM's web of links changes"
     | FightBegan combat ->
         let order =
             combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")
@@ -278,11 +290,13 @@ let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
         |> List.map (call spoilers)
 
 /// Page `page` on the screen, after the world `before` it, with its calls. What the page makes for the DM's arc (the
-/// opening's people, #238) reads as the arc's neutral line unless `spoilers`.
+/// opening's people, #238), and what a sequel's page 0 says of anyone or anything the players do not know (#223), reads
+/// as the arc's neutral line unless `spoilers`.
 let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : PageScreen =
     let after = Evolve.fold before page.Events
 
     let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+    let unknown = if spoilers then [] else PlayersView.carriedNames page after
 
     let dice =
         (Slice.rolls after page.Rolls).Split('\n')
@@ -311,10 +325,12 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       Events =
         page.Events
         |> List.map (fun event ->
-            if not spoilers && PlayersView.makesForArc page event then
+            let told = words after event
+
+            if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
                 "the DM's arc changes"
             else
-                words after event)
+                told)
       Asides =
         page.Asides
         |> Option.defaultValue []

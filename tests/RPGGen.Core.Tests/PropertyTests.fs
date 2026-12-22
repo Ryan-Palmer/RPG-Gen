@@ -168,7 +168,7 @@ let tests =
     testList
         "properties"
         [ test "the generator exercises both accepted and rejected ops" {
-              let samples = Gen.sample 200 genOps
+              let samples = sampled 200 genOps
 
               let accepted, total =
                   samples

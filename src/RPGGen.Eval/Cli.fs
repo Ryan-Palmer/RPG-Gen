@@ -77,6 +77,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "sales" ], [] ->
+        // The sale sets (#274): `--check` what the play code would ask about (no model).
+        SaleSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> SalesCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "sales"
+                fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"
@@ -88,6 +97,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "cast"
         | "confirm" as set -> Ok(fun () -> Context.wait (CastCommand.run label set ask repeats))
         | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
+    | [ "speakers" ], [] ->
+        // Who speaks each quote (#46): `--check` the set's labels alone (no model).
+        let set = text "--set" |> Option.defaultValue "dev"
+        let label = text "--label" |> Option.defaultValue "speakers"
+        let check = has "--check"
+        Ok(fun () -> Context.wait (SpeakersCommand.run label set check (count "--repeats" 3)))
     | [ "rulings" ], [] ->
         // The rulings set (#181): `--words` the words alone (no model).
         let setFile =
@@ -99,6 +114,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    | [ "setpieces" ], [] ->
+        // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
+        let label = text "--label" |> Option.defaultValue "setpieces"
+
+        match text "--set" |> Option.defaultValue "dev", has "--check" with
+        | "dev" | "blind" as set, true when (Args.number "--repeats" parsed).IsNone && (text "--label").IsNone ->
+            Ok(fun () -> SetPiecesCommand.check set)
+        | ("dev" | "blind"), true -> Error "--check asks nothing: no --repeats or --label"
+        | "dev" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -113,7 +139,8 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind" -> Ok "guards-blind.json"
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
-            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2 or blind3)"
+            | Some "split" -> Ok "guards-split.json"
+            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3 or split)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -222,6 +249,23 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (VoiceEval.run Context.repoRoot storyFolder voice out))
     | [ "dump" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.dump folder)
     | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
+    // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
+    | [ "music"; "draw" ], [] ->
+        // The main checkout's library, also from a worktree: the app plays it, and it outlives the session.
+        let folder = text "--out" |> Option.defaultValue (Music.libraryFolder Context.repoRoot)
+
+        let takes, seconds = count "--takes" 3, count "--seconds" 60
+
+        MusicCommand.moodsOf (text "--moods")
+        |> Result.map (fun moods ->
+            fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "graph" ], [] ->
+        let file =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(Context.repoRoot, "comfy", "workflows", "ace-step-v1-music.json"))
+
+        Ok(fun () -> MusicCommand.graph file)
+    | [ "music"; "moods" ], [ run ] -> Ok(fun () -> MusicCommand.moods (RunsRoot.resolve Context.repoRoot run))
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | [ "illustrate" ], [ folder ] ->
         let pages = text "--pages"

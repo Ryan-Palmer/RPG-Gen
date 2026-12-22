@@ -1,4 +1,4 @@
-/// One page: Interpret (model) -> Mechanics (code) -> Resolve (model, one repair pass) -> Decide (code)
+/// One page: Interpret (model) -> the person asked answers (model, #263) -> Mechanics (code) -> Resolve (model, one repair pass) -> Decide (code)
 /// -> commit -> Narrate (model, streamed). Stage events go to `emit` as they happen (the server relays them
 /// over SSE). The caller stores the returned page.
 module RPGGen.Engine.Pipeline
@@ -74,22 +74,25 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
 
 let private seconds (stopwatch: Stopwatch) = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
 
-/// The opening page: setup events from the spec, then the story arc drafted by `writer` (#211 §6: before the opening,
+/// The opening page: the setup's events, then the story arc drafted by `writer` (#211 §6: before the opening,
 /// which is written from the arc's opening; its people are made where the story starts), then the storyteller sets
 /// the scene. A spine that fails twice leaves the story with no arc: it is asked for after the next turn page.
-let openingWith
+/// `brief` ends the storyteller's request ("" for none).
+let private openingFrom
     (writer: ArcStep.ArcWriter option)
     (engine: Engine)
-    (spec: Setup.OpeningSpec)
+    (setup: Event list)
+    (brief: string)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
     taskResult {
         let total = Stopwatch.StartNew()
         use span = Telemetry.span "opening"
-        span.Tag("rpggen.title", spec.Bible.Title)
-        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
         let setupWorld = Evolve.fold Evolve.empty setup
+        span.Tag("rpggen.title", setupWorld.Bible.Title)
+        let start = setupWorld.Locations[setupWorld.PartyLocation].Name
+        let party = setupWorld.Party |> List.map (fun id -> setupWorld.Characters[id].Name)
         let arcClock = Stopwatch.StartNew()
 
         let! arcEvents =
@@ -146,8 +149,7 @@ let openingWith
               FirstRejected = None
               Events = events
               Beat = ""
-              Summary =
-                $"""The story began at {spec.StartName} with {String.Join(" and ", spec.Party |> List.map _.Name)}."""
+              Summary = $"""The story began at {start} with {String.Join(" and ", party)}."""
               Narration = ""
               Shot = None
               ImagePrompt = None
@@ -158,16 +160,32 @@ let openingWith
         // The storyteller sees the opening as the players will (#239): the opening's people are here and shown (named
         // as the words that will name them), never their arc role; nothing else the arc made.
         let shownPeople =
-            people
-            |> List.choose (fun event ->
-                match event with
-                | CharacterCreated character -> Some character.Name
-                | _ -> None)
+            [ for event in people do
+                  match event with
+                  | CharacterCreated character -> character.Name
+                  | _ -> ()
+              // Those of a sequel's opening who were in the world already (#223).
+              match world.Arc with
+              | Some arc ->
+                  for key in arc.Opening.Present do
+                      match StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf with
+                      | Some(EntityRef.Character id) -> world.Characters[id].Name
+                      | _ -> ()
+              | None -> () ]
 
-        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
+        // The dead of an earlier book (#223) are in their graves, not in the scene.
+        let living =
+            { world with
+                Characters = world.Characters |> Map.filter (fun _ character -> character.Life <> Dead) }
+
+        let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) living
 
         let! narration, call =
-            narrate engine (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world) emit ct
+            narrate
+                engine
+                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world + brief)
+                emit
+                ct
 
         let page =
             { draft with
@@ -184,10 +202,46 @@ let openingWith
         return page
     }
 
+/// The opening page of a new world and party.
+let openingWith
+    (writer: ArcStep.ArcWriter option)
+    (engine: Engine)
+    (spec: Setup.OpeningSpec)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
+        return! openingFrom writer engine setup "" emit ct
+    }
+
+/// The opening page of a closed book's sequel (#223): the carried world, and a new arc told what the first book settled.
+let sequelWith
+    (writer: ArcStep.ArcWriter option)
+    (engine: Engine)
+    (sequel: Sequel.Sequel)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    let told =
+        writer
+        |> Option.map (fun writer ->
+            { writer with
+                Spine = fun prompt ct -> writer.Spine (prompt + ArcPrompts.sequelSpine sequel) ct })
+
+    openingFrom told engine sequel.Setup (ArcPrompts.sequelOpening sequel) emit ct
+
+/// The arc writer of every new story, unless the notebook is off.
+let private arcWriter (engine: Engine) = if engine.Notebook then Some(ArcStep.writer engine) else None
+
 /// The opening page with the story arc drafted by the model first (#211): every new story's. The arc moves in the
 /// DM's plot step, so with the notebook off (`RPGGen.Eval run --no-notebook`) there is none.
 let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
-    openingWith (if engine.Notebook then Some(ArcStep.writer engine) else None) engine spec emit ct
+    openingWith (arcWriter engine) engine spec emit ct
+
+/// A sequel's opening page (`sequelWith`), its arc drafted by the model.
+let sequel (engine: Engine) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    sequelWith (arcWriter engine) engine sequel emit ct
 
 
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
@@ -440,8 +494,19 @@ let turn
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
-        emit (Interpreted actions)
         let play = playStage header number before pages answers actions
+
+        // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
+        // command's or a round's.
+        let! asked =
+            if play.IsSome || (Commands.ofInput players input).IsSome then
+                Threading.Tasks.Task.FromResult AskPerson.nothing
+            else
+                AskPerson.ask engine before pages input actions ct
+
+        let actions = Asked.settle asked.Answer actions
+        let extraCalls = extraCalls @ asked.Calls
+        emit (Interpreted actions)
 
         // 2. Mechanics
         emit (Stage "rolling")
@@ -461,16 +526,38 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
-            resolveWith play (Encounter.tierFor header.Difficulty) engine before mechanics pages said played rng emit ct
+            resolveWith
+                play
+                asked.Answer
+                (Encounter.tierFor header.Difficulty)
+                engine
+                before
+                mechanics
+                pages
+                said
+                played
+                rng
+                emit
+                ct
 
-        let resolution, resolved, rejected, repaired =
+        let answered, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
         let after = Evolve.fold resolved closing
+
+        // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
+        // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
+        let died = Deaths.between before after
+
+        let resolution =
+            { answered with
+                Beat = Deaths.toldAfter died answered.Beat
+                Summary = Deaths.toldAfter died answered.Summary }
+
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")

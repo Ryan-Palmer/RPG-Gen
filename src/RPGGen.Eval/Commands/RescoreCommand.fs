@@ -9,7 +9,7 @@ open RPGGen.Engine
 open RPGGen.Eval.Scorecard
 
 /// A run's pages, one per line of its pages.jsonl.
-let private savedPages (folder: string) =
+let savedPages (folder: string) =
     File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
     |> Array.toList
     |> List.mapi (fun index line ->
@@ -230,6 +230,9 @@ let private printSummary (runId: string) (output: string) (runs: StoryRun list) 
         overall.StallsOutsideSafe
         overall.LongestStuckRunOutsideSafe
         output
+
+    for ending in overall.Ended do
+        printfn "  ended: %s s%d after page %d (%A)" ending.Scenario ending.Seed ending.Page ending.Cause
 
     printXp metrics
 

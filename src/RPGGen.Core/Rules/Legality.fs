@@ -126,7 +126,9 @@ let askedAfter
         not (party world who)
         && world.Characters.TryFind who |> Option.exists (fun holding -> holding.Life <> Dead)
 
-    if completesQuest denials ops then
+    // The person asked for exactly this agreed to it (#263): their own answer settles it, unless what the party gives
+    // for it was rejected (`Asked.paidFor`, which the caller applies).
+    if completesQuest denials ops || Asked.grants denials.Answer op then
         None
     else
         match op with

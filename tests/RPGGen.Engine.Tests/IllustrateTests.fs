@@ -290,13 +290,36 @@ let tests =
                   (Some "a girl, a half-elf")
                   "from the concept"
 
-              Expect.equal (leadOf "a human woman, dwarven mail" "") (Some "a woman, a dwarf") "the first people word"
               Expect.equal (leadOf "A lean wolf with matted grey fur." "wolf") None "a beast"
 
+              // Words about things and other people (10 Dec review).
               Expect.equal
-                  (leadOf "a hooded shape with a dead woman's ring" "")
+                  (leadOf "tall woman with a dwarven warhammer" "a human sellsword")
                   (Some "a woman")
-                  "a known limit: any sex word counts"
+                  "a dwarven thing is not a dwarf"
+
+              Expect.equal (leadOf "lean man in an elven cloak" "") (Some "a man") "nor an elven one"
+              Expect.equal (leadOf "a dwarven woman in mail" "") (Some "a woman, a dwarf") "a dwarven woman is"
+              Expect.equal (leadOf "stocky, with braids" "a dwarven cleric") (Some "a dwarf") "a concept says who"
+              Expect.equal (leadOf "lean, in green" "elven ranger") (Some "an elf") "without an article"
+              Expect.equal (leadOf "lean, in green" "a grim elven ranger") (Some "an elf") "after one more word"
+              Expect.equal (leadOf "soot-stained" "a smith with a dwarven hammer") None "not about the smith"
+              Expect.equal (leadOf "a hooded shape with a dead woman's ring" "") None "someone else's ring"
+              Expect.equal (leadOf "a goblin-hide cloak and an orc’s tusk" "") None "made of one, or one's"
+
+              Expect.equal
+                  (leadOf "a shape beside the man who fell" "")
+                  (Some "a man")
+                  "a known limit: another person named outright still counts"
+
+              let cloaked =
+                  Portraits.drawn
+                      { Page = 3
+                        Text =
+                          "stocky, braided auburn hair. Now: the man at the gate's cloak is over her, a man no more." }
+                      { tam with Concept = "a dwarf woman" }
+
+              Expect.equal (lead cloaked) (Some "a woman, a dwarf") "nothing is read from the update"
 
               Expect.equal (leadOf "a human shape, a manticore tail" "") None "whole words only"
               Expect.equal (leadOf "a female dwarf with a braided beard" "") (Some "a woman, a dwarf") "female"
@@ -839,7 +862,8 @@ let tests =
                     Created = DateTimeOffset.UnixEpoch
                     Parent = None
                     Style = None
-                    Difficulty = None }
+                    Difficulty = None
+                    Follows = None }
 
               let story: Store.Story =
                   { Header = header
@@ -932,7 +956,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf
@@ -1039,7 +1064,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf 1 [] climb
@@ -1149,7 +1175,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Every /history read fails twice (a 500, then a refused connection) before the prompt is done.
@@ -1198,7 +1225,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let failing (request: Seen) _ =
@@ -1232,7 +1260,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               // Queued, then never finished.
@@ -1274,7 +1303,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = None
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages = [ pageOf 0 openingEvents None ] }
 
               let comfy (request: Seen) _ =
@@ -1330,7 +1360,8 @@ let tests =
                         Created = DateTimeOffset.UnixEpoch
                         Parent = None
                         Style = style
-                        Difficulty = None }
+                        Difficulty = None
+                        Follows = None }
                     Pages =
                       [ pageOf 0 openingEvents None
                         pageOf

@@ -18,6 +18,7 @@ let private created (event: Event) =
 /// What the DM's arc made, with names: everything its events created (a page's `Arced`: `ArcStep.siteRoutes`), and the
 /// opening's people (`ArcStep.openingPeople`): page 0's own events after `ArcDrafted` that the arc binds on page 0. A
 /// scenario's setup ops also land after it (`Samples.withSetup`), but nothing binds them, so they stay the players'.
+/// On a sequel's page 0 also what the earlier book's arc made and no page named (#223, `SecretsCarried`).
 let private arcMadeOn (page: Page) =
     let opening =
         if page.Number <> 0 then
@@ -38,7 +39,16 @@ let private arcMadeOn (page: Page) =
                     | _ -> None)
                 |> Set.ofList
 
-            afterDraft |> List.choose created |> List.filter (fun (entity, _) -> bound.Contains entity)
+            let carried =
+                page.Events
+                |> List.collect (fun event ->
+                    match event with
+                    | SecretsCarried entities -> entities
+                    | _ -> [])
+                |> Set.ofList
+
+            (page.Events |> List.choose created |> List.filter (fst >> carried.Contains))
+            @ (afterDraft |> List.choose created |> List.filter (fun (entity, _) -> bound.Contains entity))
 
     opening @ (page.Arced |> Option.defaultValue [] |> List.choose created)
 
@@ -155,6 +165,29 @@ let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
         && ways |> List.forall (fun exit -> exit.Tags.Contains "hidden"))
     |> Seq.map _.Id
     |> Set.ofSeq
+
+/// The names on a sequel's page 0 (#223) that the players do not know: the secrets carried from the earlier book, whoever
+/// and whatever is tagged hidden, and the places not found. [] for any other page. `world`: after the page's events.
+let carriedNames (page: Page) (world: World) : string list =
+    let sequel =
+        page.Events
+        |> List.exists (fun event ->
+            match event with
+            | SecretsCarried _ -> true
+            | _ -> false)
+
+    if not sequel then
+        []
+    else
+        [ yield! arcMadeOn page |> List.map snd
+          for character in world.Characters.Values do
+              if character.Tags.Contains "hidden" && not (List.contains character.Id world.Party) then
+                  character.Name
+          for item in world.Items.Values do
+              if item.Tags.Contains "hidden" then
+                  item.Name
+          for place in unfound world (Evolve.visited page.Events) do
+              world.Locations[place].Name ]
 
 /// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
 /// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
