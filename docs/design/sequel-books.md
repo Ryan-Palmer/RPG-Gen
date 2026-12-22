@@ -44,7 +44,7 @@ Dice and pools, and no condition, Exhaustion, Concentration or running feature. 
 week makes this fair: a long rest removes one level of Exhaustion.
 
 What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is
-described as they were first seen. A lasting change, such as a scar, is lost with it; the lore may still tell of it. The
+described as they were first seen, or by the look written for them since (#243, `LookWritten`), which lasts. The
 dead are described as buried, and the opening page's request leaves them out. A hostile person who stood where the party
 is has gone to a known place that a way leads to, if there is one; the new arc's opening may still bring them back.
 
@@ -89,6 +89,9 @@ followed.
 ## 7. Known limits, left as they are
 
 - Two tabs that press "Begin the next book" at the same time make two sequels. Neither changes the first book.
+- A lasting change that only a page's description tells, such as a scar or a lost hand, is not carried: the log records it
+  exactly as it records "soaked and shivering" (`DescriptionUpdated`), so code cannot tell them apart. The lore may still
+  tell of it. The portrait goes back to the first one with it; the frozen look (`Visual`) is the same in both books.
 - The library reads each story's log to know whether it has closed, and loads the closed ones whole, so many closed
   books make it slower to open.
 
@@ -130,5 +133,12 @@ read by a fresh agent).
 The cause of 3 and 4 was the request: the carried world healed everyone but still described them as the last scene did
 ("Now: Bram lies prone and bleeding in the mud"), showed the dead as "Friendly" and present, and kept the foes in place.
 Fixed the same day (§3), with plainer words to the storyteller and the arc writer. The script now records why an arc is
-not kept. **Next run:** the same marks, the three stories again and three not seen while fixing: `greyhollow-chaotic/1`
-(61 pages, a party member died), `bell-talk/3` (a promise owed) and `compass-chaotic/1` (61 pages, one secret kept).
+not kept. 
+**Why arcs went missing** (`20261222-050250-223-why`, three openings on the fixed build: one kept no arc). The arc writer
+put Bram, the only member left, in the cast. Code refused the whole draft for it, and the retry did it again. Such an
+entry is now dropped, as other cast slips are (story-arc.md §6). That draft also left one act's front wanting
+nothing, which is now allowed; an empty question, name, event or lead still refuses the draft.
+
+**Second run, set before it:** the same marks, two openings each, scored apart. *Seen:* the three stories above. *New,*
+not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise
+owed, one secret kept) and `compass-chaotic/1` (61 pages, one secret kept). For each group mark 5 has one story.
