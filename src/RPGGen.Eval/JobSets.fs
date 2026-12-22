@@ -49,7 +49,13 @@ let smoke: Line list =
       "sit-03", true, "Count us in, I say, and we get our packs ready."
       "sit-04", false, "I ask how long ago the trouble started and who else has tried."
       "sit-07", true, "We take the work and ask which way to start."
-      "sit-08", false, "Not today, I say. We have business of our own." ]
+      "sit-08", false, "Not today, I say. We have business of our own."
+      "sit-05", true, "Leave it to us, I tell them."
+      "sit-06", false, "That pays too little, I say. What else can you offer?"
+      "sit-09", true, "We set off at once to deal with it."
+      "sit-10", false, "I say we will sleep on it and give an answer tomorrow."
+      "sit-04", true, "Of course we will help you."
+      "sit-01", false, "I look through the stalls for a good rope." ]
     |> List.mapi (fun index (situation, agrees, input) ->
         { Key = $"smoke-{index + 1}"
           Situation = situation

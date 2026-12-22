@@ -115,7 +115,7 @@ let commands =
       spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "[--set smoke] [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
-      spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names or unique suffixes)"
+      spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "exploits" ]
           []

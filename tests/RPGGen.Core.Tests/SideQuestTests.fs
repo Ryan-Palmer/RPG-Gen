@@ -267,7 +267,7 @@ let private hookTests =
               Expect.isTrue (SideQuests.toSeed nextAct 9) "a new act"
           }
 
-          test "code keeps usable drafts: a title, a line, an able holder, two for the place and one for people" {
+          test "code keeps usable drafts: a title, a line, an able holder, one a person, three in all" {
               let drafts =
                   [ hookDraft "One" "cliff-foot"
                     hookDraft "ONE!" "cliff-foot"
@@ -282,8 +282,10 @@ let private hookTests =
                         Goal = " " } ]
 
               let made = SideQuests.ofHooks opened { Hooks = drafts }
-              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Four" ] "kept"
+              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Three" ] "kept"
               Expect.equal (made |> List.map _.Key) [ HookKey "h1"; HookKey "h2"; HookKey "h3" ] "code's keys"
+              let people = SideQuests.ofHooks opened { Hooks = List.skip 3 drafts }
+              Expect.equal (people |> List.map _.Title) [ "Three"; "Four" ] "one of Tam's"
           }
 
           test "a hostile, dead or hidden person offers nothing" {

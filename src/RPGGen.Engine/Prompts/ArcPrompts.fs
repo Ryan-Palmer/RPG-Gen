@@ -189,9 +189,9 @@ let hooksUser (world: World) (pages: Page list) =
               $"WRITE NOW: two or three jobs that a stranger could hear of at {place.Name}. Each is a small adventure of its own near here, about local people and their trouble. None is the main story or a part of it: a job never needs its people, things or questions, and could be done if the main story did not exist. Make the jobs different kinds of trouble from each other."
           yield "- Title: the job's name, two to five words."
           yield
-              "- Goal: one sentence saying what is asked and what counts as done. Name whoever or whatever it is about. Never say how to do it."
+              "- Goal: one sentence saying what is asked and what counts as done. Name whoever or whatever it is about, by name and never by id. Never say how to do it."
           yield
-              $"- Holder: who has the job. {Id.location place.Id} for one that is common talk or on a notice here; or the id of a person here for a trouble of their own, at most one job for all of them together."
+              $"- Holder: who has the job. {Id.location place.Id} for one that is common talk or on a notice here; or the id of a person here for a trouble of their own, at most one job each."
           for person in people do
               yield $"  - {Id.character person.Id}: {person.Name}, {person.Concept}"
           yield
@@ -388,7 +388,7 @@ let private jobLines (world: World) (page: int) =
 
               yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}"
           yield
-              "When, and only when, the party agrees on this page to do one of these, StartQuest with its exact Title and its Goal. Asking about it, bargaining, putting it off or refusing is not agreeing: then no StartQuest for it." ]
+              "If the party says yes to one of these on this page, in any words, or sets out to do it, your ops must have its StartQuest: Title exactly as quoted here, and its Goal. A yes to the job they were just told of is a yes to that job, never to a quest you make up. If they only ask about it, bargain, put it off or refuse, no StartQuest for it." ]
 
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts

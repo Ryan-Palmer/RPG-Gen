@@ -49,13 +49,8 @@ module SideDraft =
 /// Side quests in motion (#227, #272, docs/design/side-quests-in-play.md). Pure and with no dice: code decides what is on offer,
 /// what is due and how a side quest ends; the model writes words and answers narrow questions.
 module SideQuests =
-    /// Hooks one seeding may leave with the party's place, and with people there.
-    let placeHooks = 2
-
-    let personHooks = 1
-
-    /// Hooks on offer in one page's note.
-    let maxOffered = placeHooks + personHooks
+    /// Hooks one seeding may leave in a hub, and so in one page's note.
+    let maxOffered = 3
 
     /// Pages on which the draft of a job taken is asked for; then it stays an ordinary quest.
     let draftTries = 3
@@ -136,7 +131,7 @@ module SideQuests =
     // ---------- Drafts ----------
 
     /// The hooks a seeding call wrote, those code can use: a title and a line, a holder who can hold
-    /// one, at most `placeHooks` for the place and `personHooks` for people. The rest are dropped.
+    /// one, at most `maxOffered`, and one a person. The rest are dropped.
     let ofHooks (world: World) (draft: SideDraft.Hooks) : Hook list =
         let able = holders world
 
@@ -164,7 +159,8 @@ module SideQuests =
 
         let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
 
-        List.truncate placeHooks ofPlace @ List.truncate personHooks ofPeople
+        ofPlace @ List.distinctBy _.Holder ofPeople
+        |> List.truncate maxOffered
         |> List.mapi (fun index hook ->
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
