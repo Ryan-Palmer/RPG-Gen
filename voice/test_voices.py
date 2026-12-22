@@ -96,18 +96,6 @@ def wav(seconds: float = 1.0, channels: int = 1) -> bytes:
     return out.getvalue()
 
 
-def line(*parts: float) -> np.ndarray:
-    """Sound and silence in turn, in seconds, starting with sound."""
-    return np.concatenate([np.full(round(seconds * RATE), 0.0 if i % 2 else 0.5, np.float32)
-                           for i, seconds in enumerate(parts)])
-
-
-def spoken(sound: np.ndarray, size: int) -> np.ndarray:
-    """What is passed on of a line made `size` samples at a time."""
-    tail = engine.StrayTail(RATE)
-    return np.concatenate([tail.feed(sound[at:at + size]) for at in range(0, len(sound), size)])
-
-
 def voice(data: bytes) -> dict:
     return {"wav": base64.b64encode(data).decode(), "text": "keeper"}
 
@@ -179,34 +167,6 @@ class Voices(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.post("/speak", {"text": "Go.", "voice": bad})[0], 400)
         self.assertEqual(self.narrator.tts.encoded, ["narrator"])
-
-    # ---- a stray sound after the last word (#291)
-    def test_only_a_short_sound_after_a_long_pause_at_the_end_is_dropped(self):
-        for name, parts, kept in (
-                ("a stray", (2.0, 1.4, 0.4), 3.4),
-                ("a stray, then silence", (2.0, 1.4, 0.4, 0.2), 3.4),
-                ("the longest stray after the shortest pause", (2.0, 1.0, 0.5), 3.0),
-                ("two strays' worth of words between pauses", (2.0, 1.4, 0.3, 1.4, 0.4), 5.1),
-                ("a last word after a short pause", (2.0, 0.9, 0.4), None),
-                ("a longer sound after a long pause", (2.0, 1.4, 0.6), None),
-                ("a short word inside the line", (2.0, 1.4, 0.3, 0.3, 1.0), None),
-                ("a word said late", (0.0, 1.5, 0.4), None),
-                ("a pause and no more", (2.0, 1.4), None),
-                ("silence", (0.0, 3.0), None)):
-            sound = line(*parts)
-            for size in (len(sound), RATE, 7_680, 4_801):
-                with self.subTest(name, size=size):
-                    expected = sound if kept is None else sound[:round(kept * RATE)]
-                    np.testing.assert_array_equal(spoken(sound, size), expected)
-
-    def test_a_spoken_line_and_a_designed_clip_lose_their_stray(self):
-        stray = line(2.0, 1.4, 0.4)
-        self.narrator.tts._generate_with_prompt_cache = lambda **_: (
-            (torch.from_numpy(stray[at:at + 7_680])[None], None, None) for at in range(0, len(stray), 7_680))
-        self.assertEqual(len(self.post("/speak", {"text": "Go."})[1]) // 2, round(3.4 * RATE))
-        self.narrator.model.generate_streaming = lambda **_: (piece for piece in [stray])
-        with wave.open(io.BytesIO(self.design()[1])) as clip:
-            self.assertEqual(clip.getnframes(), round(3.4 * RATE))
 
     # ---- any web page can reach the port
     def test_only_application_json_starts_work(self):

@@ -26,9 +26,6 @@ DATA_DIR = Path(__file__).parent / "data"
 CACHE_TOKENS = 2048
 SILENCE_LEVEL = 0.01  # -40 dBFS
 LEAD_IN_S = 0.02
-# A sound this short, this long after the last one, at the end of a line is no word of it (#291: 1.4 s, then 0.4 s).
-PAUSE_S = 1.0
-STRAY_S = 0.5
 MAX_VOICES = 16  # encoded clips kept besides the narrator's; far more than one page's speakers
 # The longest a person's clip may be (its words take about 8 s): a design that runs past it is rambling, and is refused.
 MAX_CLIP_S = 20.0
@@ -39,38 +36,6 @@ _DONE = object()
 
 class Stopped(Exception):
     """Whoever asked for the work is gone."""
-
-
-class StrayTail:
-    """Holds back what may be a stray sound at the end of a line (#291): VoxCPM2 can pause and then add a sound that is no
-    word of the text. `feed` gives what can be passed on; what it still holds when the line ends is the stray, and is
-    never sent. Any other sound after a long pause is passed on as soon as it has run too long to be one."""
-
-    def __init__(self, sample_rate: int):
-        self.pause, self.longest = int(PAUSE_S * sample_rate), int(STRAY_S * sample_rate)
-        self.quiet: int | None = None  # silent samples since the last sound; None until the first
-        self.held: np.ndarray | None = None  # from the first sound after a long pause
-
-    def feed(self, chunk: np.ndarray) -> np.ndarray:
-        out = chunk[:0]
-        loud = np.flatnonzero(np.abs(chunk) > SILENCE_LEVEL)
-        if loud.size:
-            # The first sound of the line has no pause before it, however late it starts.
-            before = loud[0] - 1 if self.quiet is None else -1 - self.quiet
-            after_pause = loud[np.diff(loud, prepend=before) > self.pause]
-            self.quiet = len(chunk) - 1 - loud[-1]
-            if after_pause.size:  # a new possible stray, so whatever was held is not at the end: pass it on
-                start = after_pause[-1]
-                out = chunk[:start] if self.held is None else np.concatenate([self.held, chunk[:start]])
-                self.held, chunk = chunk[:0], chunk[start:]
-        elif self.quiet is not None:
-            self.quiet += len(chunk)
-        if self.held is None:
-            return chunk
-        self.held = np.concatenate([self.held, chunk])
-        if np.flatnonzero(np.abs(self.held) > SILENCE_LEVEL)[-1] >= self.longest:  # too long for a stray: words
-            out, self.held = np.concatenate([out, self.held]), None
-        return out
 
 
 def _quiet_progress_bars() -> None:
@@ -218,7 +183,6 @@ class Narrator:
             finally:
                 pieces.close()
         wav = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
-        wav = StrayTail(self.sample_rate).feed(wav)  # the clip is kept and cloned from, so its stray would be too
         loud = np.flatnonzero(np.abs(wav) > SILENCE_LEVEL)
         if not loud.size:
             raise ValueError("the designed clip is silent")
@@ -234,12 +198,9 @@ class Narrator:
         result = self.tts._generate_with_prompt_cache(
             target_text=text, prompt_cache=prompt, max_len=max(room, 16),
             inference_timesteps=self.timesteps, streaming=True)
-        tail = StrayTail(self.sample_rate)
         try:
             for wav, _, _ in result:
-                sound = tail.feed(wav.squeeze(0).cpu().numpy())
-                if sound.size:
-                    yield sound
+                yield wav.squeeze(0).cpu().numpy()
         finally:
             result.close()
 
