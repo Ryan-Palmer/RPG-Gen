@@ -259,3 +259,19 @@ The same 30 tries (5 runs of the two sale lines, 3 repeats each, eval mode) on t
    the question was asked and what stood beside the sale.
 
 One run, no added tries. If mark 1 or 2 fails, it is reported as failed, with the reason for each miss; the rule is not widened on these two lines.
+
+## 16. The plain shape's replay: both marks pass (22 Dec)
+
+Runs `274-sale-plain-1` to `-5` (v2 at `59876b75`, eval mode, played by #263's session), scored by `live.fsx`.
+
+| Of 30 tries | Head | Mark | Result |
+|---|---|---|---|
+| Fenn charged | 14 | at most 6 | **3: passed** |
+| Fenn better off | 16 | at least 24 | **28: passed** |
+| With a `PromiseReward` | 0 (the wider rule's replay: 26) | not marked | 0 |
+
+- **The question was asked on 10 pages and turned the sale on all 10.** The script prints "turned 0" because `saleturned` counts the kept answer only. Here the turned first answer had Ilse pay, she holds no coin, Core
+  rejected her charge, and the repair wrote the sale the right way round itself.
+- **The 3 charged tries were never asked about.** Each also makes coins or a gold piece for Fenn, which the plain shape leaves alone on purpose. One of them still leaves him better off.
+- **Two changes were played together:** this rule and #294's fix. The run does not separate them. The 10 turned answers are this rule's; the promises gone are #294's.
+- These are two sale lines, both seen since the start. The unseen evidence is the blind set of section 12.
