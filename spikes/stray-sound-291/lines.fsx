@@ -8,6 +8,7 @@
 #r "../../src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll"
 
 open System
+open System.Diagnostics
 open System.IO
 open System.Net.Http
 open System.Threading
@@ -37,7 +38,13 @@ let texts =
       "I will not help you. Ever."
       "Leave it, friend. Please."
       "It was never silver... tin."
-      "Listen to me very carefully; stop." ]
+      "Listen to me very carefully; stop."
+      "Wait. No."
+      "Stop. Wait."
+      "If you ask me, no."
+      "You know what he wants, gold."
+      "There was one name on the list — Tom."
+      "I looked inside the chest; empty." ]
     |> List.collect Speech.sentences
 
 match fsi.CommandLineArgs |> Array.tail |> List.ofArray with
@@ -62,18 +69,40 @@ match fsi.CommandLineArgs |> Array.tail |> List.ofArray with
 
     Directory.CreateDirectory folder |> ignore
 
-    for name, text, clip in calls (int people) voices @ calls (int narrator) [| "narrator", None |] do
-        let pcm =
-            task {
-                match! speaker.Speak text clip false CancellationToken.None with
-                | Error error -> return failwith $"{name}: {error}"
-                | Ok speech ->
-                    let! chunks = TaskSeq.toListAsync speech.Pcm
-                    return Array.concat chunks
-            }
+    /// All the GPU memory in use, by everything on it (MiB); 0 with the fake speaker.
+    let memory () =
+        if rest = [ "fake" ] then
+            0
+        else
+            let ask = ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits")
+            ask.RedirectStandardOutput <- true
+            use asked = Process.Start ask |> Option.ofObj |> Option.get
+            asked.StandardOutput.ReadToEnd().Trim() |> int
 
-        let pcm = pcm.GetAwaiter().GetResult()
-        File.WriteAllBytes(Path.Combine(folder, $"{name}.wav"), Array.append (Speech.wavHeader Speech.defaultRate pcm.Length) pcm)
-        File.WriteAllText(Path.Combine(folder, $"{name}.txt"), text)
-        printfn "%s: %s" name text
+    let all = calls (int people) voices @ calls (int narrator) [| "narrator", None |]
+
+    // A line already saved is not made again, so a stopped run goes on where it was.
+    for index, (name, text, clip) in List.indexed all do
+        let wav = Path.Combine(folder, $"{name}.wav")
+
+        if index % 20 = 0 then
+            let used = memory ()
+            printfn "%d of %d; %d MiB of GPU memory in use" index all.Length used
+
+            if used > 31_200 then // 30.5 GB
+                failwith "over 30.5 GB of GPU memory: stopped"
+
+        if not (File.Exists wav) then
+            let pcm =
+                task {
+                    match! speaker.Speak text clip false CancellationToken.None with
+                    | Error error -> return failwith $"{name}: {error}"
+                    | Ok speech ->
+                        let! chunks = TaskSeq.toListAsync speech.Pcm
+                        return Array.concat chunks
+                }
+
+            let pcm = pcm.GetAwaiter().GetResult()
+            File.WriteAllText(Path.Combine(folder, $"{name}.txt"), text)
+            File.WriteAllBytes(wav, Array.append (Speech.wavHeader Speech.defaultRate pcm.Length) pcm)
 | _ -> failwith "use: lines.fsx <output folder> <clips folder> <calls by people> <calls by the narrator> [fake]"
