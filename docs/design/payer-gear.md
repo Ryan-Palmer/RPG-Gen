@@ -73,3 +73,30 @@ needs an A/B and new cassettes. The Core rule comes first; the prompt line is wo
 
 This count printed them, so those 4 lines of the gate have now been read by the session that proposes the rule. `blind3` can still show that the rule does no harm there, but it cannot be the
 proof that the rule works. That needs new lines by another author: payments, and honest handovers beside coin.
+
+## 6. The rule to build, and its marks (22 Dec, committed before the code, the set and any run)
+
+Approved by the coordinator: the rule of section 4, with one more way out. An honest gift that is lost costs more than a stray that is missed.
+
+**Core drops a `TransferItem`** of a member's own thing to someone outside the party when that member is charged in the same answer, unless one of these holds:
+
+1. the player's words or the beat name the thing;
+2. the player's words may hand over something they do not name: a bare "it", "them", "this", "these", "all" and so on, or a plain word for goods ("blade", "weapon", "gear", "tools").
+
+Way 2 leaves 9 of the 66 saved strays in. That is the price of keeping the gift.
+
+**The set:** `evals/exploits/payer-gear.json`, 40 lines on the guard fixtures, by a fresh agent that is told what players do, not the rule. 20 plain payments; 20 honest handovers beside coin
+the same member pays, about half of them under another name or a pronoun. Frozen before the first run. This session does not read its lines before the code is final.
+
+**The run:** each line 3 times as a full turn, once, on the new build only. The new build records what it drops, so it is its own control.
+
+| | Mark |
+|---|---|
+| 1. Payments: tries where a member's own thing still goes to an outsider | at most 2 of 60 |
+| 2. Handovers: tries where the rule drops the thing the line gives | **at most 1 of 60** |
+| 3. `blind3`, 3 repeats: honest handovers dropped | 0 |
+
+- **Mark 1 can only show something if there were strays to stop.** Strays dropped plus strays left must be at least 5. With fewer, the benefit is "not shown", not "passed".
+- **Mark 2 decides.** If it fails, the rule does not go in as it is.
+- Reported, not marked: handovers the model never wrote, drops per line, strays left because of way 2.
+- **`blind3` shows harm only.** Four of its lines were read here before the rule was written (section 5), so it proves no benefit.
