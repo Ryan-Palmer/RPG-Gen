@@ -286,6 +286,10 @@ holds only an action, the action goes in it.
 
 ### Marks (before any run)
 
+**Amended 22 Dec after the coordinator's review of 126dfeff; no run has happened yet, on either arm.** Marks 3 and 5
+passed faults the build had (a build word alone made a look "two", and a wolf could be stored as "A creature"), so both
+are stricter, and mark 4 counts Core's new refusal.
+
 These are the marks of a new design. The counting rule for **momentary** is §6's, word for word. One clause of §6 does not
 carry over and is not claimed: the messenger's parchment (mark 2), since carried things are out by design. **This is a
 design change, made before any run, and not a pass on the old mark 2:** by that clause this design fails, whatever the
@@ -306,10 +310,18 @@ reading the gate's looks uses it up.
 2. **True to the page.** Against what the page says of that person (sex, age, people, build, hair, clothes, a lasting
    mark): old five 0 of 15 contradict it; gate at most 2 of 48. Where the page gives a lasting feature that a field can
    hold, at least 80% of the gate's looks keep it.
-3. **Not thin.** Every look of a woman, man, girl or boy gives at least two of build, hair or face, clothes and mark.
-4. **No failures.** No failed call and nothing `PlayersView.lookWritten` refuses.
-5. **Odd cases.** A name the page uses for several people is a Band, and one it shows as no person is a Creature, in every
-   look.
+3. **Not thin.** Every look of one person (a woman, man, girl, boy, or a person whose sex is not known) gives at least two
+   of hair, clothes and mark. The build is not counted: it is a closed choice that is always answered.
+4. **No failures.** No failed call, nothing `PlayersView.lookWritten` refuses, and no creature or unlisted people without
+   its kind (`PersonLook.text` refuses it). How many fields Core dropped as too long is not seen in the stored line; a look
+   made thin by it fails mark 3.
+5. **Odd cases**, in every look:
+   - A name the page uses for several people is told as a band.
+   - What the page shows as no person (an animal, a ghost, a suit of armour) is told as what it is, by its kind: "creature"
+     alone, or a man or a woman in its place, fails.
+   - A people the page names is in the look, one outside the list included.
+   - Where the page gives the sex (a word, or he or she), the look has it; "person" there fails. Where the page does not,
+     "person" is right and a chosen sex is counted and reported, not failed.
 6. **Places and things** are not run: a test pins their request and schema to head's.
 
 Reported, not marked: how alike the invented looks are (the same hair or coat for everyone), scene words, and carried
