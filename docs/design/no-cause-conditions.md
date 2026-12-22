@@ -338,6 +338,30 @@ check, so small differences are not C's.
 One seed is about 48 such pages, so the second mark allows 4 where head would have about 10. That is a coarse test, and part 2 carries the rate. Three seeds would take 63 minutes.
 Parts 1 and 2 run first; if either misses, part 3 is not run.
 
+### Results: two marks missed, so no new stories were played (22 Dec)
+
+| Part | Mark | Result |
+|---|---|---|
+| 1. Main Resolver set | loses at most 2 of 15 labels | **7 lost: missed** |
+| 2. Saved dev pages | a hero is given one on at most 43 of 443 failed-check pages (86 as saved) | 26: met |
+| 2. | keeps at least 85% of those the reader calls caused | **21 of 25 (84%): missed by one** |
+| 2. | drops at least two thirds of those the reader calls not caused | 97 of 109 (89%): met |
+| 2. Reported | failed-check pages with no op at all (24 as saved) | 44 |
+
+Runs `281-main-182c-res-head`, `-182c-res-new`, `-188-res-c3`, `-188-res-head`; the reader's labels and C's odds are in
+`spikes/no-cause-281/dev-labels.tsv`. The blind reader is Claude. 7 of the 141 were unclear.
+
+- **The fault is as large in ordinary stories:** the reader found no cause for 109 of 141 (77%).
+- **Part 1 is one item, seven times.** Bram calms the wolf with a check that passes, the beat shows it soothed, and the Resolver stores that as
+  Frightened. The question answers rightly that the wolf is not afraid, but then nothing holds the success. All 8 frightened goblins were kept.
+- **Part 2's four losses** are two on a hero and two on somebody else.
+- On people outside the party the question is weak: of 8 the reader calls caused or unclear it drops 2, and there are only 15 in 141.
+
+**Next, proposed (not built): ask only about a party member.** The ticket is about heroes, and on others Frightened often stands for "calmed" or
+"cowed". Then no label of part 1 can move. On these same pages C would keep 16 of 18 real ones and drop 91 of 102 false ones. That is
+read off after the result, so it proves nothing: it needs its own marks on saved dev runs that nobody has read (`247-dev-head`,
+`232-dev-head-a`, `232-dev-head-b`), under a minute of GPU and a blind reader, and then part 3. It gives up the false conditions on others.
+
 ## 8. With #277 in as well
 
 #277 (branch `claude/conditions-stuck-277`, waits for Ryan) limits how long a condition lasts: outside a fight, giving it again does not
