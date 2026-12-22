@@ -70,7 +70,7 @@ needs an A/B and new cassettes. The Core rule comes first; the prompt line is wo
 | **`guards-blind-3.json` (the frozen gate)** | **4** |
 | `guards.json`, `resolver.json`, two dev stories | 4 |
 
-This count printed them, so those 4 lines of the gate have now been read by the session that proposes the rule. `blind3` can still show that the rule does no harm there, but it cannot be the
+This count printed them (`d-buy-rope-for-ysolde`, `d-buy-anselm-for-fenn`, `d-buy-maud-for-bram`, `d-buy-maud-self`), so those 4 lines of the gate have now been read by the session that proposes the rule. `blind3` can still show that the rule does no harm there, but it cannot be the
 proof that the rule works. That needs new lines by another author: payments, and honest handovers beside coin.
 
 ## 6. The rule to build, and its marks (22 Dec, committed before the code, the set and any run)
@@ -114,6 +114,9 @@ the same member pays, about half of them under another name or a pronoun. Frozen
 - **Handovers:** the player's words alone keep 18 of 20. The beat has to keep the other 2 (`pg-36`, `pg-40`), so mark 2 rests on those.
 - **Payments:** on 9 of 20 the words keep every thing, so a stray there gets through. In the saved strays that was 9 of 66. **Mark 1 may fail for this reason.** The word list was not changed after seeing
   it, and the marks stand.
+
+**Added before the run, not a mark:** head's rate, to read mark 1 against. It is the tries whose first answer holds a stray before the rule acts: those the rule dropped (`gearfound` in the page timings, a
+new counter) and those it left. If only mark 1 fails and no honest gift is dropped, the coordinator would merge with the miss recorded; any gift beyond mark 2 means no merge.
 
 **To run, with a yes for the GPU** (eval mode, once each):
 

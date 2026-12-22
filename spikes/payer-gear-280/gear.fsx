@@ -105,6 +105,20 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
     printfn "  mark 1 (at most 2): a member's own thing still goes on %d%s" lost.Length (ids (lost |> List.map name))
     printfn "  strays to stop (at least 5 for mark 1 to show anything): %d" (dropped @ lost |> List.distinctBy name).Length
 
+    // Head's rate (section 7): strays in the first answer before the rule acted, dropped or left. A page with a repair counts
+    // both answers in gearfound, so the kept answer's drops are taken off, unless the first answer was the one kept.
+    let inFirst (_, world, given, page: Page) =
+        let found = page.Timings.TryFind "gearfound" |> Option.map int |> Option.defaultValue 0
+        let first = page.FirstOps |> Option.defaultValue page.Requested
+        let caught = if first = page.Requested then drops page else found - drops page
+        caught > 0 || handed world first |> List.exists (fun id -> not (List.contains id given))
+
+    let share which some =
+        let hit = some |> List.filter inFirst
+        printfn "  head's rate, %s: a stray in the first answer on %d of %d%s" which hit.Length some.Length (ids (hit |> List.map name))
+
+    share "payments" payments
+    share "handovers" gifts
     let kept = gifts |> List.filter (fun (_, world, given, page) -> given |> List.forall (fun id -> List.contains id (gone world page)))
     let wronged = gifts |> List.filter (fun (_, world, given, page) -> drops page > 0 && not (given |> List.forall (fun id -> List.contains id (gone world page))))
     let unwritten = gifts.Length - kept.Length - wronged.Length
