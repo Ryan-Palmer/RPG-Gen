@@ -153,3 +153,18 @@ About 2 hours 15 minutes in three parts. A failed part stops the rest. B needs a
 
 **Added after a fresh review of the code (22 Dec, before any GPU run).** A strike comes only on the page right after the one whose answer was judged: if that step was lost, or a fight
 came between, nothing strikes. A foe tagged hidden threatens no one. A foe that a page warned of is known to the players, whatever the page called it.
+
+## 9. Part A: the questions (22 Dec)
+
+Gate `20261222-152355-286-gate`, 100 blind items, 3 repeats, run once with the wording frozen in `11bf7437`.
+
+| Question | Wrong yes (at most 1) | Right yes (at least 12 in 15) | |
+|---|---|---|---|
+| Is it a threat? | 0 of 15 | 13 of 15 | passes |
+| Was it left unanswered? | 0 of 15 | 15 of 15 | passes |
+| Does the clock bring a foe? | 0 of 25 | **7 of 15** | **fails** |
+
+**The clock question.** As a plain yes or no over the whole clock, Gemma said yes to 26 of 55 clocks that bring no one (`20261222-134422-286-tune-1`). Ten wordings were tried on the 93
+tuning clocks (`spikes/dangers-286/clockwords.fsx`). The frozen one asks about the last two steps only: 1 of 55 wrong, 28 of 38 right in the app (`20261222-152152-286-tune-2`).
+It asks whether someone has arrived. Six of the gate's eight misses have not: they have learned where the party is, or have just set out ("They set out for the Third Lock").
+No wording on the tuning set reached both marks. The clock gate is now spent: another try needs a new blind set.
