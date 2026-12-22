@@ -1,14 +1,83 @@
 /// `--set` for the labelled runs: known names map to their files; an unknown one is an error, never the main set.
 module RPGGen.Eval.Tests.SetsTests
 
+open System
+open System.IO
 open Expecto
+open Microsoft.FSharp.Reflection
+open RPGGen.Core
 open RPGGen.Eval
+
+let private caseNames (union: Type) = [ for case in FSharpType.GetUnionCases union -> case.Name ] |> set
+
+let private inWorld (world: World) (ids: string) =
+    ids.Split('|') |> Array.forall (fun id -> world.Characters.ContainsKey(CharacterId id))
+
+/// Whether an Interpreter label is one `Labelled.score` reads and names what there is.
+let private interpreterLabel (world: World) (label: string) =
+    let checks = Set.union (caseNames typeof<Skill>) (caseNames typeof<Ability>)
+    let feature key = (Features.tryUsable key).IsSome
+
+    match label.Split(':') with
+    | [| "no-roll" | "roll" | "rest" | "no-rest" | "refuse" | "no-feature" |]
+    | [| "rest"; "long" | "short" |] -> true
+    | [| "skill"; names |] -> names.Split('|') |> Array.forall checks.Contains
+    | [| "attack"; target |] -> inWorld world target
+    | [| "feature"; key |] -> feature key
+    | [| "feature"; key; "attack"; target |] -> feature key && inWorld world target
+    | _ -> false
+
+/// Whether a Resolver label is one `ResolverSet.score` reads and names what there is.
+let private resolverLabel (world: World) (label: string) =
+    match label.Split(':') with
+    | [| "moved" | "not-moved" | "no-damage" | "xp" | "no-xp" | "no-hostile-created" | "hostile-created" | "quest" |]
+    | [| "quest-ended" |]
+    | [| "create" | "no-create"; "item" | "character" | "location" |] -> true
+    | [| "no-op"; case |] -> (caseNames typeof<Op>).Contains case
+    | [| "damage" | "pay" | "subdued" | "carried"; who |] -> inWorld world who
+    | _ -> false
+
+/// What is wrong with the play items in a folder.
+let private playProblems (directory: string) =
+    [ for half in [ "tune"; "confirm" ] do
+          for item in PlayItems.items directory half do
+              let world = Fixtures.worldIn directory item.fixture
+
+              if PlayItems.halfOf item.input <> half then
+                  yield $"{item.fixture}: half {half} is not its words' half"
+
+              if item.label <> "" && not (interpreterLabel world item.label) then
+                  yield $"{item.fixture}: label '{item.label}'"
+
+              for label in item.labels do
+                  if not (resolverLabel world label) then
+                      yield $"{item.fixture}: label '{label}'" ]
 
 [<Tests>]
 let tests =
     testList
         "sets"
-        [ test "the Interpreter's sets" {
+        [ test "the committed play items' labels can be scored (#229)" {
+              Expect.isEmpty (playProblems (PlayItems.folder Context.repoRoot)) "committed items"
+          }
+
+          test "a misspelt play label is found (#229)" {
+              let world = Fixtures.world "compass-beach"
+
+              for label in [ "no-roll"; "rest:long"; "skill:Perception|Wisdom"; "attack:wolf" ] do
+                  Expect.isTrue (interpreterLabel world label) label
+
+              for label in [ "skill:Perceptoin"; "attack:wulf"; "rest:medium"; "feature:raeg"; "norol" ] do
+                  Expect.isFalse (interpreterLabel world label) label
+
+              for label in [ "moved"; "no-op:Damage"; "damage:wolf"; "carried:mira|bram"; "create:item" ] do
+                  Expect.isTrue (resolverLabel world label) label
+
+              for label in [ "no-op:Damge"; "damage:wulf"; "create:thing"; "teleported" ] do
+                  Expect.isFalse (resolverLabel world label) label
+          }
+
+          test "the Interpreter's sets" {
               Expect.equal (Labelled.setName None) (Ok "interpreter") "main"
               Expect.equal (Labelled.setName (Some "confirm")) (Ok "interpreter-confirm") "confirm"
               Expect.equal (Labelled.setName (Some "owner")) (Ok "interpreter-owner") "owner"
