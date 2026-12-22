@@ -32,7 +32,7 @@ type ItemFile =
     { items: ItemLine list
       pages: Page list }
 
-let prefix = "play-"
+let private prefix = "play-"
 
 let isPlay (fixture: string) = fixture.StartsWith(prefix, StringComparison.Ordinal)
 
@@ -54,7 +54,7 @@ let idOf (before: Page list) (input: string) =
 /// Where committed items live.
 let folder (repoRoot: string) = Path.Combine(repoRoot, "evals", "labelled", "play")
 
-let read (path: string) =
+let private read (path: string) =
     match Json.deserialize<ItemFile>(File.ReadAllText path) with
     | Ok file -> file
     | Error error -> failwith $"{path}: {error}"

@@ -1793,8 +1793,9 @@ written over. Fight round pages are listed but not written (their items are the 
 up to that page. Whether a page from a person's own story is committed is that person's call. Read the file, write `label` (Interpreter set) or
 `labels` (Resolver set), copy it to `evals/labelled/play/`, and commit it on its own. It is frozen from then.
 `actions` and `dice` (the d20 faces) are filled only when rolling the page's actions again with them gives the page's
-own rolls. A page saves no damage dice, so some do not: the write line says "Interpreter only", both are empty and the
-Resolver sets leave the item out. The pages before the item include the DM's notebook and arc, which the players never
+own rolls. A page saves no damage dice, so some do not. Then, and for a page with no actions, the write line says
+"Interpreter only", both are empty and the Resolver sets leave the item out. A page that rolled no d20 gets the one die
+1, so a draw the Resolver's answer asks for does not stop the item. The pages before the item include the DM's notebook and arc, which the players never
 saw.
 
 **Tune and confirm.** Each item has `half`, `tune` or `confirm`, fixed when it is written. It comes from a hash of the

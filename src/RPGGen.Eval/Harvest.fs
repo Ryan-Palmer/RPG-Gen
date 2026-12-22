@@ -197,33 +197,39 @@ let private d20s (page: Page) =
         | Attacked(_, _, _, roll, _, _, _, _) -> roll.Faces
         | _ -> [])
 
-/// The page's d20 faces, when rolling its actions again with them gives the page's own rolls: the Resolver set rolls
-/// them that way. None when it does not (a page saves no damage dice).
-let replayDice (before: World) (page: Page) =
+/// The Resolver set's inputs for a page: its actions and the dice to roll them with, or why the page cannot be a
+/// Resolver item. The dice are the page's d20 faces, which must give the page's own rolls again (a page saves no damage
+/// dice). A page that rolled no d20 gets a 1, a face of every die, so a draw the answer asks for does not throw.
+let private resolverInputs (before: World) (page: Page) =
     let dice = d20s page
 
-    try
-        let mechanics = Mechanics.run (Rng.fixedRolls dice) before page.Actions
-        if mechanics.Rolls = page.Rolls then Some dice else None
-    with _ ->
-        None
+    let replays () =
+        try
+            (Mechanics.run (Rng.fixedRolls dice) before page.Actions).Rolls = page.Rolls
+        with _ ->
+            false
+
+    if page.Actions.IsEmpty then Error "it has no actions"
+    elif not (replays ()) then Error "its rolls do not replay"
+    else Ok(page.Actions, (if dice.IsEmpty then [ 1 ] else dice))
 
 let private indented =
     JsonSerializerOptions(WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping)
 
 /// The candidate file's text: the item (labels blank), what happened on the page, and the pages before it.
-let fileText (candidate: Candidate) =
+let private fileText (candidate: Candidate) =
     let page = candidate.Page
     let before = Evolve.ofPages candidate.Before
-    let replayed = replayDice before page
+
+    let actions, dice = resolverInputs before page |> Result.defaultValue ([], [])
 
     let item: PlayItems.ItemLine =
         { fixture = PlayItems.idOf candidate.Before page.Input
           half = PlayItems.halfOf page.Input
           input = page.Input
           label = ""
-          actions = if replayed.IsSome then page.Actions else []
-          dice = defaultArg replayed []
+          actions = actions
+          dice = dice
           labels = [] }
 
     let file =
@@ -281,14 +287,14 @@ let write (out: string) (committed: string) (chosen: Candidate list) =
             File.WriteAllText(path, fileText candidate)
 
             let sets =
-                match replayDice (Evolve.ofPages candidate.Before) candidate.Page with
-                | Some _ -> ""
-                | None -> ", Interpreter only: its rolls do not replay"
+                match resolverInputs (Evolve.ofPages candidate.Before) candidate.Page with
+                | Ok _ -> ""
+                | Error why -> $", Interpreter only: {why}"
 
             $"{where}: written ({PlayItems.halfOf candidate.Page.Input}{sets}): {path}")
 
 /// The listing: one line per candidate, then the counts by reason.
-let listing (sources: Source list) (found: Candidate list) =
+let private listing (sources: Source list) (found: Candidate list) =
     let turns =
         sources
         |> List.sumBy (fun source -> source.Pages |> List.filter (fun page -> page.Number > 0) |> List.length)

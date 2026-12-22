@@ -144,6 +144,32 @@ let private found (folder: string) =
     | Ok sources -> sources, sources |> List.collect (Harvest.candidates Harvest.defaultUncertain)
     | Error error -> failwith error
 
+/// The pages before a harvested page, with each thing a world is folded from: events, an aside, the arc and the notebook.
+let private worldPages =
+    let start = (Evolve.ofPages [ opening ]).PartyLocation
+
+    let first =
+        { refusedPage 1 with
+            Events = [ FactSet("tide", "out") ]
+            Asides =
+                Some
+                    [ { Question = "Is the ferry here?"
+                        Answer = "No."
+                        Requested = []
+                        Rejected = []
+                        Events = [ LoreAdded "The ferry left at dawn." ] } ]
+            Arced = Some [ PlaceJudged(start, true) ]
+            Plotted =
+                Some
+                    { DmNotebook.Empty with
+                        Agendas = Map [ mira, "find the bell" ] } }
+
+    let second =
+        { refusedPage 2 with
+            Events = [ LoreAdded "Only after the harvested page." ] }
+
+    [ opening; first; second ]
+
 [<Tests>]
 let tests =
     testList
@@ -169,6 +195,31 @@ let tests =
               Expect.equal (listed story |> List.map fst) [ 1; 2 ] "the opening and page 3 are not listed"
           }
 
+          test "an item's world is the world before its page: events, asides, arc and notebook" {
+              let sources: Harvest.Source list =
+                  [ { Story = "tale-s1"
+                      Pages = worldPages
+                      Calls = [] } ]
+
+              let candidates = sources |> List.collect (Harvest.candidates 0.75)
+              let out = Capture.tempFolder "harvest-world"
+
+              match Harvest.choose sources candidates "2" with
+              | Ok chosen -> Harvest.write out (Path.Combine(out, "none")) chosen |> ignore
+              | Error error -> failwith error
+
+              let fixture = string (Path.GetFileNameWithoutExtension(Directory.GetFiles out |> Array.exactlyOne))
+              let world = Fixtures.worldIn out fixture
+              let before = Evolve.ofPages (List.take 2 worldPages)
+
+              Expect.equal world before "the world before page 2"
+              Expect.equal world.Lore [ "The ferry left at dawn." ] "the aside, and nothing of page 2"
+              Expect.equal world.Facts["tide"] "out" "events"
+              Expect.equal world.Notebook.Agendas[mira] "find the bell" "notebook"
+              Expect.equal (Map.toList world.Judged |> List.map snd) [ true ] "arc"
+              Expect.equal (Fixtures.pagesIn out fixture) (List.take 2 worldPages) "the pages the view reads"
+          }
+
           test "a written item keeps the world before the page, and joins a set only once labelled and committed" {
               let story, _ = saved ()
               let sources, candidates = found story
@@ -183,11 +234,6 @@ let tests =
               let path = Directory.GetFiles out |> Array.exactlyOne
               let fixture = string (Path.GetFileNameWithoutExtension path)
               let half = PlayItems.halfOf "We look around."
-
-              Expect.equal
-                  (Evolve.ofPages (PlayItems.pages out fixture))
-                  (Evolve.ofPages (List.take 2 pages))
-                  "the world before page 2"
 
               let set = if half = "tune" then "interpreter-play" else "interpreter-play-confirm"
               let other = if half = "tune" then "interpreter-play-confirm" else "interpreter-play"
@@ -245,6 +291,26 @@ let tests =
               Expect.equal item.Dice [ 7 ] "d20 faces"
               Expect.isEmpty item.Labels "blank"
               Expect.isFalse (said.Contains "Interpreter only") said
+
+              // No d20 on the page: one die that every draw can take.
+              let greet =
+                  [ { Actor = mira
+                      Intent = "greet"
+                      Kind = NoRoll "talk" } ]
+
+              let said, item =
+                  written
+                      { blank 1 "Mira greets the ferryman." [] with
+                          Actions = greet
+                          Rolls = (Mechanics.run (Rng.fixedRolls []) (Evolve.ofPages [ opening ]) greet).Rolls }
+
+              Expect.equal item.Dice [ 1 ] "a die"
+              Expect.isFalse (said.Contains "Interpreter only") said
+
+              // No actions: the Resolver sets leave it out, and the write line says so.
+              let said, item = written (blank 1 "We wait." [])
+              Expect.isEmpty item.Actions "no actions"
+              Expect.stringContains said "Interpreter only: it has no actions" "said"
 
               // A refused action beside a roll it cannot have made: rolling again does not give the page's rolls.
               let said, item = written (refusedPage 1)
