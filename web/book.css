@@ -768,6 +768,7 @@ button { font: inherit; color: inherit; }
 .likeness .portrait { width: 2.6em; height: 3.3em; outline-offset: 2px; }
 .member-name { margin: 0; font-size: 1.45em; font-weight: 400; font-variant: small-caps; letter-spacing: 0.06em; line-height: 1.1; }
 .member-class { margin: 0.1em 0 0.3em; color: var(--vermilion); font-variant: small-caps; letter-spacing: 0.08em; }
+.member-joined { margin: 0 0 0.3em; color: var(--faded); font-size: 0.85em; }
 .member-concept { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 0.92em; line-height: 1.35; }
 .member-description { margin: 0.25em 0 0; color: var(--faded); font-size: 0.85em; }
 .armor-class { position: relative; width: 3em; height: 3.4em; color: var(--woad); text-align: center; }
@@ -969,6 +970,12 @@ button { font: inherit; color: inherit; }
 .person-notes { list-style: none; margin: 0.2em 0 0; padding: 0; font-size: 0.9em; }
 .person-notes li { display: grid; grid-template-columns: 3.4em 1fr; gap: 0.5em; padding: 0.2em 0; border-bottom: 1px dotted rgba(43, 29, 20, 0.25); }
 .person-note { color: var(--ink-soft); }
+.person-ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; margin: 0.7em 0 0; font-size: 0.9em; color: var(--ink-soft); }
+.person-ask select, .person-ask button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--faded); border-radius: 3px; padding: 0.25em 0.5em; }
+.person-ask button { cursor: pointer; }
+.person-ask button:hover:enabled { background: rgba(156, 44, 28, 0.14); }
+.person-ask :disabled { opacity: 0.5; cursor: not-allowed; }
+.person-barred { flex-basis: 100%; margin: 0; font-style: italic; }
 .page-link {
   padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-variant: small-caps; letter-spacing: 0.06em; color: var(--vermilion);
@@ -1070,6 +1077,7 @@ button { font: inherit; color: inherit; }
   font: inherit; color: var(--ink);
 }
 .shelf > li { display: flex; flex-direction: column; }
+.volume-next { margin: 0.5em auto 0; font-size: 0.85em; }
 li:nth-child(3n + 2) > .volume { --hide: #2f4b5e; --hide-dark: #182a36; }
 li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 .tome {
@@ -1336,6 +1344,25 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
 }
 .surprise:disabled { opacity: 0.5; cursor: wait; }
+.talk > legend { display: flex; align-items: center; gap: 0.4em; }
+.talk-intro, .talk-status { text-align: center; }
+.talk-status { margin: 0.5em 0 0; }
+.talk-status:empty { display: none; }
+.talk-said { list-style: none; margin: 0 0 0.6em; padding: 0; font-size: 0.92em; line-height: 1.45; }
+.talk-said:empty { display: none; }
+.talk-asked { font-style: italic; color: var(--faded); }
+.talk-question { margin: 0.3em 0 0.4em; font-size: 1.15em; font-style: italic; }
+.talk-offer { margin: 0.4em 1.2em; padding-left: 0.8em; border-left: 2px solid var(--gilt); }
+.talk-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4em 1.2em; margin-top: 0.7em; }
+.talk .surprise { margin: 0 auto; }
+.talk-actions .surprise { margin: 0; }
+.talk-choice { border: 0; background: none; padding: 0.35em 0.2em; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
+.talk-choice:disabled { opacity: 0.5; cursor: wait; }
+.talk-scale { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8em; }
+.talk-brief { line-height: 1.45; }
+.talk-brief p { margin: 0.35em 0; }
+.talk-brief ul { margin: 0 0 0.4em; padding-left: 1.2em; }
+.talk-premise { font-size: 1.1em; font-style: italic; }
 .surprise-status { text-align: center; margin: 0.3em 0 0; }
 .surprise-status:empty { display: none; }
 .wizard-errors {
@@ -1503,6 +1530,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-item[data-source="rules"] .table-talk-answer::before { content: "From your sheet: "; color: var(--faded); }
 .table-talk-item.pending .table-talk-answer { color: var(--faded); }
 .table-talk-check { margin-top: 0.35rem; }
+.table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   .table-talk { position: static; width: auto; max-height: none; margin: 0.8rem 0 0; transform: none; }

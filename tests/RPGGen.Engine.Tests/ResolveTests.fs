@@ -5,7 +5,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-let private call agent resampled : Llm.CallRecord =
+let call agent resampled : Llm.CallRecord =
     { Agent = agent
       Seconds = 1.0
       FirstTokenSeconds = None
@@ -15,7 +15,7 @@ let private call agent resampled : Llm.CallRecord =
       Salvaged = false
       Retried = None }
 
-let private resolution: Resolution =
+let resolution: Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = []
@@ -29,18 +29,20 @@ let private applied: Resolve.Attempt =
       Rejected = []
       FallDropped = []
       ShapeDropped = []
+      CompanionHeld = []
       RuleDropped = []
       PriceFixed = []
       Accepted = []
       LegalShadow = 0 }
 
-let private resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
+let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
       Rejected = []
       FallDropped = []
       ShapeDropped = []
+      CompanionHeld = []
       RuleDropped = []
       PriceFixed = []
       SlipDropped = []
@@ -67,7 +69,7 @@ let private world =
     | Ok events -> Evolve.fold Evolve.empty events
     | Error errors -> failwithf "%A" errors
 
-let private context () : Decide.Context =
+let context () : Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
       Denials = None
@@ -78,7 +80,7 @@ let private context () : Decide.Context =
 let private answer ops = { resolution with Ops = ops }
 
 /// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
-let private attempt context (world: World) (rested: bool) raw =
+let attempt context (world: World) (rested: bool) raw =
     let mechanics: Mechanics.Outcome =
         { World = world
           Rolls = []
@@ -90,7 +92,7 @@ let private attempt context (world: World) (rested: bool) raw =
     Resolve.attempt context world mechanics "" raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
-let private withTam (promised: bool) =
+let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
@@ -201,6 +203,23 @@ let tests =
                       1.0
 
               Expect.equal timings["falldropped"] 1.0 "the count marker"
+          }
+
+          test "a StartQuest for a job on offer is dropped: only the taken question starts it (#272)" {
+              let hook: Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Lost Net"
+                    Goal = "Find the net"
+                    Holder = ContactPlace world.PartyLocation
+                    Pay = Fair
+                    Taken = None }
+
+              let offered = { world with Hooks = [ hook ] }
+              let job = StartQuest("The Lost Net", "Find the net")
+              let first = attempt (context ()) offered false (answer [ job; SetFact("tide", "out") ])
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
+              Expect.equal first.RuleDropped [ job ] "dropped by code"
+              Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
@@ -314,6 +333,80 @@ let tests =
               Expect.isEmpty checks "the rules reject the second 20 gp before the question (design section 28)"
               Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
+          }
+
+          test "paid care is offered only with a hurt member and someone here to tend them (#250)" {
+              let schemaOf scene = Schema.forType<Resolution>(Schema.Ids.ofWorld scene)
+
+              let hurtMember (scene: World) =
+                  let mira = scene.Characters[CharacterId "mira"]
+
+                  { scene with
+                      Characters =
+                          scene.Characters.Add(
+                              mira.Id,
+                              { mira with
+                                  Hp =
+                                      { mira.Hp with
+                                          Current = mira.Hp.Max - 2 } }
+                          ) }
+
+              for name, scene in [ "nobody hurt", withTam false; "nobody to tend them", hurtMember world ] do
+                  Expect.isFalse ((schemaOf scene).Contains "TendWound") $"{name}: not in the schema"
+                  Expect.equal (Prompts.careNote scene) "" $"{name}: no note"
+
+              let scene = hurtMember (withTam false)
+
+              Expect.stringContains
+                  (schemaOf scene)
+                  """"healer":{"type":"string","enum":["old-tam"]}"""
+                  "only Old Tam may be the healer"
+
+              Expect.stringContains (Prompts.careNote scene) "Old Tam [old-tam]" "the note names him"
+          }
+
+          test "care refused costs nothing: neither the first answer nor its repair charges, though he walks off (#250)" {
+              let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Gold
+
+              let scene =
+                  let here = withTam false
+                  let bram = here.Characters[CharacterId "bram"]
+
+                  { here with
+                      Characters =
+                          here.Characters.Add(
+                              bram.Id,
+                              { bram with
+                                  Hp = { bram.Hp with Current = 3 } }
+                          ) }
+
+              let no: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Deed
+                        Open = true
+                        Named = true }
+                    Yes = false }
+
+              let context =
+                  { context () with
+                      Denials =
+                          Some
+                              { Denials.ofPage scene [] with
+                                  Answer = Some no } }
+
+              let pay = ChangeGold(mira, -20)
+              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
+              let leaves = MoveCharacter(tam, Place "ledge-cave")
+              let odds, _ = legalOdds 0.0
+              let first, repairContext, _, _ = judge odds scene context (answer (Care.once [ pay; tend; leaves ]))
+              Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
+
+              for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
+                  let repair = attempt repairContext scene false (answer ops)
+                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
           }
 
           test "a yes to a purchase whose payment was rejected is asked about like any gift (#263)" {

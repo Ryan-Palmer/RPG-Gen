@@ -1,6 +1,7 @@
 # An unclear action in a fight: the DM asks (design for #297)
 
-Status: built on `claude/unclear-action-297-fead02`, 22 Dec 2026. Not measured yet: the marks in section 7 need the GPU.
+Status, 22 Dec 2026: the smaller version is built on `claude/unclear-action-297-fead02` (section 10 says what ships). The
+first full version failed its blind run (section 8); a second was tried on seen lines (section 9).
 
 Ryan's decision (22 Dec): "I think if we aren't clear on what action we take, the DM should ask for clarification. I
 don't like the idea of them suggesting or picking them for us."
@@ -12,8 +13,9 @@ His answers to the design's three questions (22 Dec):
 
 ## In short
 
-- While a fight runs, every hero who can act needs something to do. If the player's line leaves some out, the DM asks
-  about them by name: "What does Bram do?". No page, no dice, no turn used.
+- In a fight, when the player's line gives nobody anything to do, the DM asks: "What do Mira and Bram do?". After a typed
+  command that leaves a hero out, the DM asks about that hero: "What does Bram do?". No page, no dice, no turn used.
+- A normal line that leaves out only some heroes is **not** asked about yet; code's default plays them (#318).
 - The player's words stay in the quill. They add to them, by typing or by push-to-talk, and send again: "Bram too" is enough.
 - The DM asks once for a page. After that the page is written with what the player gave. A hero still left out
   repeats their last attack if that foe still stands, or else keeps on guard, as before.
@@ -48,6 +50,8 @@ the DM answers on the "The DM says" card beside the book, with no page and no ti
 
 ## 2. What counts as clear
 
+**This is Ryan's full rule, kept for #318.** What ships asks only on the rows for "We keep fighting" and for commands.
+
 **The rule: a line is clear when every hero who can act has something to do.** That is anything a hero does: strike,
 cast, use a feature, guard, talk, help, hide, move, flee, give up. It need not say with what weapon or at whom.
 
@@ -67,6 +71,9 @@ cast, use a feature, guard, talk, help, hide, move, flee, give up. It need not s
 come from scripts and the player-bot, so Ryan's own rate may differ.
 
 ## 3. How the game decides
+
+**What ships:** the act question below, and code's check on a command's orders (`CombatOrders.leftOutByCommand`). The rest of
+this section is the first full version, which let the orders call show who was left out. That part failed (section 8).
 
 **Code decides who is left out.** The orders call already gives one order per hero the line names. In the saved fight
 orders runs a hero the line leaves out got no order in 191 of 198 cases, and a hero it names got one in 946 of 966. So
@@ -98,15 +105,15 @@ him something to do. Code's default plays his action, as before.
 **The line that starts a fight** is not asked about: it goes through the reader used outside fights, and heroes with no
 order follow the default in round 1. Both this and the feature rule stay as they are (coordinator, 22 Dec).
 
-**Known gaps:**
+**Known gaps** (the full version's):
 - In "Mira attacks and Bram keeps fighting" the model gives Bram an attack, and nobody asks.
 - In "Bram swings at the grey wolf and she shoots it" an older check (`Mechanics.dropUnasked`) drops Mira's order, since
   the line does not name her. The DM then asks about Mira. An answer with her name settles it.
 
 ## 4. What the player sees
 
-1. The player sends "Mira shoots the grey wolf."
-2. The card beside the book ("The DM says", as for `/ask`) shows their line and **"What does Bram do?"**, read aloud
+1. The player sends "We keep fighting."
+2. The card beside the book ("The DM says", as for `/ask`) shows their line and **"What do Mira and Bram do?"**, read aloud
    in the narrator's voice. The book goes back to the last page at once.
 3. The quill still holds their words, with the caret at the end. Push-to-talk adds to them too.
 4. The next thing they send is the answer, and its page is written. The question then leaves the card.
@@ -119,9 +126,10 @@ next turn for it. The server keeps nothing. A reload forgets it, so the DM may t
 **Nothing in the story changes.** The page number stays the same, so the dice are the same as if nothing had been asked.
 The orders call runs again on the answer. The DM screen lists the question's calls under the next page's number.
 
-**In code:** `Pipeline.turnOrAsk` gives `Written page` or `DmAsks question`, sent to the page as the event
-`Questioned`. A question is not an error. `Pipeline.turn` is the same turn by a player who adds nothing (`Answering` is
-true): the evals, tests and exploit runs use it, so they always get a page.
+**In code, shared with #224** (asking someone to join the party): `Pipeline.turnOrAsk` gives `Written page` or
+`DmAsks(question, invites)`, sent to the page as the event `Questioned`. `invites` is the person #224 asks about, and its card
+has two buttons; for a fight question it is empty, and the card has none. A question is not an error. `Pipeline.turn` sends
+the same words again as the answer when the DM asks: the evals, tests and exploit runs use it, so they always get a page.
 
 **Seen in passing:** a left-out hero whom code had attack is marked "on guard" (#301).
 

@@ -383,7 +383,7 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                     })
         }
 
-/// Say one line of the DM's (#297) in the narrator's voice, whatever page is on view. Live only, never saved; a
+/// Say one line of the DM's (#224) in the narrator's voice, whatever page is on view. Live only, never saved; a
 /// failure is logged and costs only the sound.
 let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
     match voice.Reader with

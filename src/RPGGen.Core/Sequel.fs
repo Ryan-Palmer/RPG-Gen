@@ -5,19 +5,69 @@ module RPGGen.Core.Sequel
 open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
+/// The events that make `world` from nothing. `secrets`: what the players do not know.
+let private making (secrets: Set<EntityRef>) (world: World) : Event list =
+    let party, others =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.partition (fun character -> character.Kind = PlayerCharacter)
+
+    [ yield StoryBegan(world.Bible, world.PartyLocation)
+      yield SecretsCarried(Set.toList secrets)
+      yield! world.Scale |> Option.map ScaleKept |> Option.toList
+      yield! world.Locations.Values |> Seq.map LocationCreated
+      // In sheet order: each one made joins the end of the party.
+      yield!
+          party
+          |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
+          |> List.map CharacterCreated
+      yield! others |> List.map CharacterCreated
+      yield! world.Items.Values |> Seq.map ItemCreated
+      yield! world.Quests.Values |> Seq.map QuestStarted
+      yield! world.Facts |> Map.toList |> List.map FactSet
+      yield! world.Lore |> List.map LoreAdded
+      yield! world.Promises |> List.map PromiseMade
+      yield! world.Judged |> Map.toList |> List.map PlaceJudged
+      yield! world.Hubs |> Map.toList |> List.map HubJudged
+      yield! world.Factions.Values |> Seq.map FactionFounded
+      yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
+      yield TimeAdvanced(World.minutes world.Clock)
+      yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
+      yield WeatherSet world.Weather ]
+
+/// Another book begun after the same one, by its page 0.
+type Begun =
+    {
+        /// The kind of threat code picked for it. None if it was begun before that was kept.
+        Threat: string option
+        /// Where it starts.
+        Place: string
+    }
+
 /// What a new book begins from.
 type Sequel =
     {
+        /// The finished book's title.
+        Title: string
         /// The world as the new book finds it.
         World: World
-        /// Page 0's events that make it: `Evolve.fold Evolve.empty Setup` is `World`.
-        Setup: Event list
-        /// The finished book's throughline and ending question, for the arc writer only.
-        Throughline: string
-        Ending: string
-        /// The names of the party members who died in it.
-        Fallen: string list
+        /// What of it the players do not know.
+        Secrets: Set<EntityRef>
+        /// The finished book's arc: for the question that names its kinds of threat, and nothing else.
+        Finished: Arc
+        /// The party members who died in it: each one's name, and that of the place they lie.
+        Fallen: (string * string) list
+        /// The finished book in short, a line of lore each. Page 0 adds them after its words are written, so the later
+        /// pages know them and nothing that shapes the new story does (§9).
+        Tale: string list
+        /// The kinds of threat code knows the books so far had, newest first: the finished one's own, then those before it.
+        Known: string list
+        /// The other books already begun after this one: the new one is told apart from them too.
+        Others: Begun list
     }
+
+    /// Page 0's events that make the world: `Evolve.fold Evolve.empty Setup` is `World`.
+    member sequel.Setup = making sequel.Secrets sequel.World
 
 /// Whether another book may follow: this one has closed, and someone in the party is alive.
 let mayFollow (world: World) = StoryArc.closed world && not (World.partyDead world) && not world.Party.IsEmpty
@@ -95,6 +145,15 @@ let private firstLooks (pages: Page list) =
     |> _.Characters
     |> Map.map (fun _ character -> character.Description)
 
+/// The longest look that says how somebody looks. A longer one tells what they did on a page ("hunches over a bloodied,
+/// empty crate near the ferry landing"), and the new book's first page would have them at it still.
+let private longestLook = 100
+
+/// How somebody outside the party is described in the new book: by their look alone. Their description says where they
+/// stood and what they were about in the last one.
+let private described (character: Character) =
+    if character.Visual.Trim().Length <= longestLook then character.Visual else ""
+
 /// Rested between the books: whole, with every pool full and nothing in effect. The dead are in their graves.
 let private rested (character: Character) =
     if character.Life = Dead then
@@ -121,10 +180,15 @@ let private rested (character: Character) =
 /// About a week later, at 08:00.
 let private nextMorning (clock: GameTime) = GameTime((World.minutes clock / 1440 + 7) * 1440 + 8 * 60)
 
-/// The world the next book finds after `pages`, the pages of the book `title`; and of it, what the finished arc made and
-/// no page named, kept because something known needs it.
-let private carried (title: string) (pages: Page list) : World * Set<EntityRef> =
+/// How each line of a finished book's tale begins.
+let private taleOf = "In the earlier book \""
+
+/// The world the next book finds after `pages`, the pages of the book `title`; of it, what the finished arc made and no
+/// page named, kept because something known needs it; and the book's tale, in lines of lore.
+let private carried (title: string) (pages: Page list) : World * Set<EntityRef> * string list =
     let world = Evolve.ofPages pages
+    // What the world was written with. The facts, the lore and the places' tags that pages added were that story's (§9).
+    let written = Evolve.ofPages (List.truncate 1 pages)
     let seen = PlayersView.seen pages "" world
     let unnamed = PlayersView.unrevealed pages "" world
 
@@ -155,37 +219,28 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let looks = firstLooks pages
 
-    // Nobody still stands over the party after a week: a hostile one is at the first known place a way leads to.
-    let elsewhere =
-        world.Locations[world.PartyLocation].Exits
-        |> List.filter (fun way -> kept.Contains(Location way.To) && not (unmet.Contains(Location way.To)))
-        |> List.map _.To
-        |> List.tryHead
-        |> Option.defaultValue world.PartyLocation
-
     let person (character: Character) =
         let character =
             rested
                 { character with
-                    Description = looks[character.Id] }
-
-        let threatens =
-            character.Life = Alive
-            && character.Attitude = Hostile
-            && character.Location = world.PartyLocation
-            && not (List.contains character.Id world.Party)
+                    Description = if character.Kind = PlayerCharacter then looks[character.Id] else described character }
 
         { character with
-            Location = if threatens then elsewhere else character.Location
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
             Concept =
-                if unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
+                // A companion's says only their class: joining took the secret role out (#224).
+                if character.Joined.IsSome then character.Concept
+                elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
                 elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""
                 else character.Concept }
 
     let place (location: Location) =
         { location with
+            Tags =
+                World.tryLocation location.Id written
+                |> Option.map (fun before -> Set.intersect before.Tags location.Tags)
+                |> Option.defaultValue Set.empty
             Exits =
                 location.Exits
                 |> List.filter (fun way -> kept.Contains(Location way.To))
@@ -197,6 +252,9 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                         way) }
 
     let clock = nextMorning world.Clock
+
+    // The tales of the books before this one began their lore as this one's will the next's.
+    let earlier, lore = written.Lore |> List.partition _.StartsWith(taleOf)
 
     let next =
         { Evolve.empty with
@@ -220,21 +278,23 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 world.Party
                 |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
             PartyLocation = world.PartyLocation
-            Facts = world.Facts |> Map.filter (fun key value -> tells $"{key} {value}")
-            Lore =
-                world.Lore @ (tale pages |> List.map (fun line -> $"In the earlier book \"{title}\": {line}"))
-                |> List.filter tells
+            Facts =
+                world.Facts
+                |> Map.filter (fun key value -> written.Facts.TryFind key = Some value && tells $"{key} {value}")
+            Lore = lore |> List.filter tells
             Clock = clock
             LastLongRest = Some clock
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->
                     not (unmet.Contains(Character promise.From))
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
-            Factions = world.Factions }
+            Factions = world.Factions
+            Scale = world.Scale }
 
     // Without the finished arc's secrets, and what was left out: a link with an end missing from the new world.
     let links =
@@ -259,35 +319,16 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                         ArmorClass = Sheet.armorClass next character }
                 else
                     character) },
-    Set.intersect unmet kept
+    Set.intersect unmet kept,
+    earlier @ (tale pages |> List.map (fun line -> $"{taleOf}{title}\": {line}")) |> List.filter tells
 
-/// The events that make `world` from nothing. `secrets`: what the players do not know.
-let private making (secrets: Set<EntityRef>) (world: World) : Event list =
-    let party, others =
-        world.Characters.Values
-        |> Seq.toList
-        |> List.partition (fun character -> character.Kind = PlayerCharacter)
-
-    [ yield StoryBegan(world.Bible, world.PartyLocation)
-      yield SecretsCarried(Set.toList secrets)
-      yield! world.Locations.Values |> Seq.map LocationCreated
-      // In sheet order: each one made joins the end of the party.
-      yield!
-          party
-          |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
-          |> List.map CharacterCreated
-      yield! others |> List.map CharacterCreated
-      yield! world.Items.Values |> Seq.map ItemCreated
-      yield! world.Quests.Values |> Seq.map QuestStarted
-      yield! world.Facts |> Map.toList |> List.map FactSet
-      yield! world.Lore |> List.map LoreAdded
-      yield! world.Promises |> List.map PromiseMade
-      yield! world.Judged |> Map.toList |> List.map PlaceJudged
-      yield! world.Factions.Values |> Seq.map FactionFounded
-      yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
-      yield TimeAdvanced(World.minutes world.Clock)
-      yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
-      yield WeatherSet world.Weather ]
+/// What page 0 of a sequel says was picked for it: its kind of threat, and the kinds the books before it had.
+let private pickedOn (opening: Page) =
+    opening.Events
+    |> List.tryPick (fun event ->
+        match event with
+        | SequelBegan(threat, earlier, _) -> Some(threat, earlier)
+        | _ -> None)
 
 /// The next book after the closed book `title`, or why there is none.
 let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
@@ -298,15 +339,362 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
 
         let! arc = finished.Arc |> Result.requireSome "the book has no arc"
 
-        let world, secrets = carried title pages
+        let world, secrets, tale = carried title pages
 
         return
-            { World = world
-              Setup = making secrets world
+            { Title = title
+              World = world
+              Secrets = secrets
+              Finished = arc
               Fallen =
                 finished.Party
                 |> List.filter (fun id -> not (List.contains id world.Party))
-                |> List.map (fun id -> finished.Characters[id].Name)
-              Throughline = arc.Throughline
-              Ending = arc.Ending }
+                |> List.map (fun id ->
+                    let who = finished.Characters[id]
+                    who.Name, finished.Locations[who.Location].Name)
+              Tale = tale
+              Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
+              Others = [] }
     }
+
+/// The heroes' own lines (Concept) as the player reworded them for the new book (Ryan, 22 Dec: a line the first book
+/// settled goes stale). A blank one, or one for somebody not in the party, changes nothing.
+let withLines (lines: (CharacterId * string) list) (sequel: Sequel) : Sequel =
+    let reword (world: World) (id: CharacterId, line: string) =
+        match World.tryCharacter id world with
+        | Some hero when List.contains id world.Party && line.Trim() <> "" ->
+            { world with
+                Characters = world.Characters.Add(id, { hero with Concept = line.Trim() }) }
+        | _ -> world
+
+    { sequel with
+        World = lines |> List.fold reword sequel.World }
+
+// ---------- What code picks before the model writes (§9) ----------
+
+/// The sequel, told apart from the books `openings` are page 0 of: those already begun after the same book. A player may
+/// begin another when one feels like the last book again (Ryan, 22 Dec).
+let besides (openings: Page list) (sequel: Sequel) : Sequel =
+    let begun (opening: Page) =
+        let world = Evolve.ofPages [ opening ]
+
+        { Threat = pickedOn opening |> Option.map fst
+          Place = World.tryLocation world.PartyLocation world |> Option.map _.Name |> Option.defaultValue "" }
+
+    { sequel with
+        Others = openings |> List.map begun }
+
+/// The kinds of threat a story may have.
+let threats =
+    [ "a theft or a smuggling scheme"
+      "a debt or a bargain come due"
+      "a curse or the restless dead"
+      "a forbidden rite"
+      "a dangerous beast"
+      "a sickness"
+      "a feud between two families or guilds"
+      "a disappearance"
+      "a disputed claim to a title, land or an inheritance"
+      "raiders or an invading force"
+      "a natural disaster on its way"
+      "an impostor" ]
+
+let stakes =
+    [ "one person's life"
+      "a place people live in"
+      "a thing that many want"
+      "a bond between two people"
+      "someone's good name" ]
+
+/// The one thing of the earlier books that comes back.
+type Thread =
+    /// Someone the party knows, and what of them.
+    | Person of CharacterId * known: string
+    | Errand of Quest
+
+type Picks =
+    {
+        Threat: string
+        Stake: string
+        Thread: Thread option
+        /// The kinds of threat the books before had, newest first, for the books after this one.
+        Earlier: string list
+    }
+
+/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first.
+let private threadOf (sequel: Sequel) : Thread option =
+    let world = sequel.World
+
+    let promised () =
+        world.Promises
+        |> List.tryPick (fun promise ->
+            World.tryCharacter promise.From world
+            |> Option.map (fun who ->
+                let owed =
+                    promise.Item
+                    |> Option.bind (fun item -> World.tryItem item world)
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Legality.money promise.Cp)
+
+                Person(who.Id, $"who still owes the party {owed}")))
+
+    let known () =
+        world.Characters.Values
+        |> Seq.filter (fun who ->
+            who.Life = Alive
+            && who.Attitude <> Hostile
+            && not (List.contains who.Id world.Party)
+            && not (who.Tags.Contains "hidden")
+            && not (sequel.Secrets.Contains(Character who.Id)))
+        |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
+        |> Seq.tryHead
+        |> Option.map (fun who -> Person(who.Id, "whom the party has met"))
+
+    promised ()
+    |> Option.orElseWith (fun () -> world.Quests.Values |> Seq.tryHead |> Option.map Errand)
+    |> Option.orElseWith known
+
+/// Kinds that make much the same story: after a curse, a rite to raise the dead is no new one.
+let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
+
+/// `kinds`, and those alike to one of them.
+let private withAlike (kinds: string list) =
+    kinds
+    @ (alike |> List.filter (fun group -> kinds |> List.exists group.Contains) |> List.collect Set.toList)
+
+/// The new story's picks, by its seed. `old`: the finished book's kinds of threat, as the questions found them. None of them
+/// is picked again, nor one alike, nor that of a book before it or of another begun after the same one. When no kind is
+/// left, the books before the finished one count no more, then the others.
+let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
+    // The first of the known is the finished book's own.
+    let old = old @ List.truncate 1 sequel.Known
+    let others = sequel.Others |> List.choose _.Threat
+
+    let kinds =
+        [ withAlike (old @ sequel.Known) @ others; withAlike old @ others; withAlike old; others ]
+        |> List.map (fun ruledOut -> List.except ruledOut threats)
+        |> List.tryFind (List.isEmpty >> not)
+        |> Option.defaultValue threats
+
+    let count = uint64 kinds.Length
+
+    { Threat = kinds[int (seed % count)]
+      Stake = stakes[int (seed / count % uint64 stakes.Length)]
+      Thread = threadOf sequel
+      Earlier = List.distinct (List.truncate 1 sequel.Known @ old @ sequel.Known) }
+
+/// Names the model gives a place in every world (step 1: 8 of 24 stories began in an "Oakhaven").
+let private stockWords = set [ "oakhaven" ]
+
+/// The words of a name that can make two names sound alike.
+let private tellingWords (name: string) =
+    StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
+
+/// Whether a place's name shares no word with anybody or any place of the earlier books, nor with a place another book
+/// after the same one starts at, and is no stock one.
+let private unheard (sequel: Sequel) : ArcDraft.NewPlace -> bool =
+    let heard =
+        [ yield! sequel.World.Locations.Values |> Seq.map _.Name
+          yield! sequel.World.Characters.Values |> Seq.map _.Name
+          yield! sequel.Others |> List.map _.Place ]
+        |> List.map tellingWords
+        |> Set.unionMany
+        |> Set.union stockWords
+
+    fun place -> (Set.intersect heard (tellingWords place.Name)).IsEmpty
+
+/// Where the new story starts, of the places offered: one with words and a name of its own (`unheard`). Which one, by the
+/// seed.
+let choosePlace
+    (seed: uint64)
+    (sequel: Sequel)
+    (offered: ArcDraft.NewPlace list)
+    : Result<ArcDraft.NewPlace, string list> =
+    let isNew = unheard sequel
+
+    let fits (place: ArcDraft.NewPlace) =
+        Slug.ofName place.Name <> ""
+        && place.Description.Trim() <> ""
+        && place.Visual.Trim() <> ""
+        && isNew place
+
+    match offered |> List.filter fits with
+    | [] -> Error [ "every place needs a name of its own, unlike the others in this world, a description and a look" ]
+    | places -> Ok places[int (seed % uint64 places.Length)]
+
+let private inns: ArcDraft.NewPlace list =
+    [ "The Wayside Inn"; "The Halfway House"; "The Milestone Inn"; "The Waggoner's Rest" ]
+    |> List.map (fun name ->
+        { Name = name
+          Description = "An old inn where two roads cross, full of travellers and their news."
+          Visual = "a long low timber inn at a crossroads, lamplight in its windows, carts in the yard" })
+
+/// Where it starts when no offered place would do: the first inn whose name no book has had yet.
+let wayside (sequel: Sequel) : ArcDraft.NewPlace =
+    inns |> List.tryFind (unheard sequel) |> Option.defaultValue inns.Head
+
+/// The weather a new book may open in: it is a week later and somewhere else. Each fits any place, under the ground too.
+let private weathers =
+    [ "dry and still"; "a light wind"; "cool, with a high thin cloud"; "mild and grey" ]
+
+/// The party at `place`, about a week's travel from where the earlier book ended, with a road back.
+let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
+    let world = sequel.World
+    let id = LocationId(Slug.unique (World.idTaken world) (Slug.ofName place.Name))
+    let last = world.Locations[world.PartyLocation]
+
+    let way toward label =
+        { To = toward
+          Label = label
+          Tags = Set.empty }
+
+    let start: Location =
+        { Id = id
+          Name = place.Name.Trim()
+          Description = place.Description.Trim()
+          Visual = place.Visual.Trim()
+          Exits = [ way last.Id $"the long road back to {last.Name}" ]
+          Tags = Set.empty }
+
+    let last =
+        { last with
+            Exits = last.Exits @ [ way id $"the long road to {start.Name}" ] }
+
+    { sequel with
+        World =
+            { world with
+                PartyLocation = id
+                Weather = weathers[(World.minutes world.Clock / 1440 + place.Name.Length) % weathers.Length]
+                Locations = world.Locations.Add(id, start).Add(last.Id, last)
+                Characters =
+                    world.Characters
+                    |> Map.map (fun who character ->
+                        if List.contains who world.Party then { character with Location = id } else character) } }
+
+// ---------- The arc writer's drafts, held to the picks (§9) ----------
+
+/// A name's words without its articles: the writer adds or drops a "The".
+let private bareWords (name: string) = StoryArc.nameWords name |> List.except [ "the"; "a"; "an" ]
+
+let private sameBareName (first: string) (second: string) =
+    let words = bareWords first
+    not words.IsEmpty && words = bareWords second
+
+/// Whether `given` is the person `name`, perhaps in short ("Rocco" for "Gondolier Rocco").
+let private isShortFor (name: string) (given: string) =
+    let given = Set.ofList (bareWords given)
+    not given.IsEmpty && Set.isSubset given (Set.ofList (bareWords name))
+
+/// The one who comes back, by the exact name.
+let private returning (picks: Picks) (sequel: Sequel) =
+    match picks.Thread with
+    | Some(Person(id, _)) -> World.tryCharacter id sequel.World |> Option.map _.Name
+    | _ -> None
+
+let private exactName (back: string option) (given: string) =
+    back |> Option.filter (fun name -> isShortFor name given) |> Option.defaultValue given
+
+/// The cast without anybody or anything of the earlier books but the one who comes back, who has the exact name.
+let private newCast (back: string option) (sequel: Sequel) (cast: ArcDraft.Cast list) : ArcDraft.Cast list =
+    let world = sequel.World
+
+    let old =
+        [ yield! world.Characters.Values |> Seq.filter (fun who -> who.Kind = NonPlayer) |> Seq.map _.Name
+          yield! world.Items.Values |> Seq.map _.Name
+          yield!
+              world.Locations.Values
+              |> Seq.filter (fun place -> place.Id <> world.PartyLocation)
+              |> Seq.map _.Name ]
+
+    cast
+    |> List.map (fun entry ->
+        if entry.Kind = ArcDraft.Person then
+            { entry with
+                Name = exactName back entry.Name }
+        else
+            entry)
+    |> List.filter (fun entry ->
+        back |> Option.exists (StoryArc.sameName entry.Name)
+        || not (old |> List.exists (sameBareName entry.Name)))
+
+/// The story's shape held to the picks: the one who comes back is in the cast once, by the exact name, and there as the
+/// book opens; nobody else of the earlier books is; and act 1's front is not theirs.
+let heldSpine (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : ArcDraft.Spine =
+    let back = returning picks sequel
+    let exact = exactName back
+    let isBack given = back |> Option.exists (StoryArc.sameName (exact given))
+    let cast = newCast back sequel spine.Cast
+
+    let missing: ArcDraft.Cast list =
+        back
+        |> Option.filter (fun name -> not (cast |> List.exists (fun entry -> StoryArc.sameName entry.Name name)))
+        |> Option.map (fun name ->
+            { Name = name
+              Kind = ArcDraft.Person
+              Role = "someone the party knows from an earlier book"
+              Wants = ""
+              Safety = ArcDraft.Dangerous
+              Hub = ArcDraft.NotHub }
+            : ArcDraft.Cast)
+        |> Option.toList
+
+    { spine with
+        Cast = missing @ cast
+        Opening =
+            { spine.Opening with
+                Present = Option.toList back @ (spine.Opening.Present |> List.filter (isBack >> not)) }
+        Acts =
+            spine.Acts
+            |> List.mapi (fun index act ->
+                { act with
+                    Front =
+                        { act.Front with
+                            Owner =
+                                if index = 0 && isBack act.Front.Owner then StoryArc.nobody else exact act.Front.Owner }
+                    TurningPoint =
+                        { act.TurningPoint with
+                            Needs = act.TurningPoint.Needs |> List.map exact } }) }
+
+/// An act's beats held to the picks, as `heldSpine`.
+let heldDetail (picks: Picks) (sequel: Sequel) (detail: ArcDraft.Detail) : ArcDraft.Detail =
+    let back = returning picks sequel
+
+    { Cast = newCast back sequel detail.Cast
+      Beats =
+        detail.Beats
+        |> List.map (fun beat ->
+            { beat with
+                Needs = beat.Needs |> List.map (exactName back) }) }
+
+// ---------- The first page (§9) ----------
+
+/// The words code writes at the top of the first page: that a week has passed, and who died and where they lie.
+let recall (sequel: Sequel) : string =
+    String.concat
+        " "
+        [ yield $"A week had gone by since the events of \"{sequel.Title}\"."
+          for name, place in sequel.Fallen do
+              yield $"{name} had not lived to see them end, and lay buried at {place}." ]
+
+/// What the storyteller of the first page is shown of `world`: the place, those who are there, and the errand if one
+/// comes back. Not the places, people, promises and quests of the earlier books.
+let scene (picks: Picks) (world: World) : World =
+    let here = world.Locations[world.PartyLocation]
+
+    { world with
+        Locations = Map [ here.Id, { here with Exits = [] } ]
+        Characters =
+            world.Characters
+            |> Map.filter (fun _ character -> character.Life <> Dead && character.Location = here.Id)
+        Quests =
+            world.Quests
+            |> Map.filter (fun id _ ->
+                match picks.Thread with
+                | Some(Errand quest) -> quest.Id = id
+                | _ -> false)
+        Promises =
+            world.Promises
+            |> List.filter (fun promise ->
+                match picks.Thread with
+                | Some(Person(id, _)) -> promise.From = id
+                | _ -> false) }

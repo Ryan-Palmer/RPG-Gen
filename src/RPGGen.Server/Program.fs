@@ -18,11 +18,12 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-/// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering: the DM has asked about this
-/// page already (#297), so it is written with what these words give.
+/// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
+/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`).
 type TurnRequest =
     { Input: string option
-      Answering: bool option }
+      Answering: bool option
+      Invites: CharacterId option }
 
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
@@ -38,6 +39,8 @@ type NewStoryRequest =
         /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
         /// reads as Hard (the rule before #154); the wizard always sends one.
         Difficulty: StoryDifficulty option
+        /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
+        Brief: QuestBrief option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -163,7 +166,8 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                 { Tale = None
                   World = None
                   Style = None
-                  Difficulty = None }
+                  Difficulty = None
+                  Brief = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -196,7 +200,21 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                     | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
                     | _ -> world
 
-                match Creation.opening written, preset with
+                let brief = request.Brief |> Option.map Brief.clean
+
+                let briefProblems =
+                    brief
+                    |> Option.map (fun brief ->
+                        Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
+                    |> Option.defaultValue []
+
+                let opening =
+                    match Creation.opening written, briefProblems with
+                    | Ok spec, [] -> Ok { spec with Brief = brief }
+                    | Ok _, problems -> Error problems
+                    | Error reasons, problems -> Error(reasons @ problems)
+
+                match opening, preset with
                 | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
                 | Error reasons, Ok _
                 | Ok _, Error reasons -> Error reasons
@@ -330,22 +348,53 @@ let createStory (services: Services) : HttpHandler =
                         ctx
         }
 
+/// A hero's own line, reworded for the next book.
+type HeroLine = { Id: CharacterId; Concept: string }
+
+/// The body of a request for the next book; none of it is needed.
+type SequelRequest = { Lines: HeroLine list option }
+
+/// The heroes' lines a next book's body rewords; an Error with the reason for unreadable JSON or a line that is too long.
+let heroLines (body: string) : Result<(CharacterId * string) list, string> =
+    result {
+        let! request =
+            if String.IsNullOrWhiteSpace body then
+                Ok { Lines = None }
+            else
+                Json.deserialize<SequelRequest> body
+                |> Result.mapError (Failures.ofError "the request could not be read (unreadable JSON)")
+
+        let lines = request.Lines |> Option.defaultValue []
+
+        do!
+            lines
+            |> List.forall (fun line -> line.Concept.Length <= Creation.maxLine)
+            |> Result.requireTrue $"a hero's line is longer than {Creation.maxLine} characters"
+
+        return lines |> List.map (fun line -> line.Id, line.Concept)
+    }
+
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
-/// story's is. 409 when the book has not closed, or nobody in the party is alive. The first book is read once and never
-/// written, so its pen is not needed.
+/// story's is, each hero's line as the body rewords it. 409 when the book has not closed, or nobody in the party is
+/// alive. The first book is read once and never written, so its pen is not needed.
 let beginSequel (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
             // The book closes in the step after its last page: wait for it, and for any picture.
             do! Pictures.settled services.Pictures
+            use reader = new StreamReader(ctx.Request.Body)
+            let! body = reader.ReadToEndAsync()
 
-            match loadOpened services id with
-            | Error error -> return! problem 404 error next ctx
-            | Ok earlier ->
+            match loadOpened services id, heroLines body with
+            | Error error, _ -> return! problem 404 error next ctx
+            | _, Error reason -> return! problem 400 reason next ctx
+            | Ok earlier, Ok lines ->
                 match Sequel.ofBook earlier.Header.Title earlier.Pages with
                 | Error reason -> return! problem 409 reason next ctx
-                | Ok sequel ->
-                    let book, title = Store.sequelTitle earlier.Header
+                | Ok carried ->
+                    let others = Store.sequels services.Stories id
+                    let sequel = carried |> Sequel.withLines lines |> Sequel.besides others
+                    let book, title = Store.sequelTitle others.Length earlier.Header
 
                     return!
                         beginStory
@@ -376,7 +425,11 @@ let private turnInput (ctx: HttpContext) =
                             request.Input
                             |> Option.map _.Trim()
                             |> Option.filter (fun input -> input <> "")
-                            |> Option.map (fun input -> input, request.Answering |> Option.defaultValue false)
+                            |> Option.map (fun input ->
+                                { Input = input
+                                  Answering = request.Answering |> Option.defaultValue false
+                                  Invites = request.Invites }
+                                : Shared.PlayerTurn)
                 with _ ->
                     return None
             }
@@ -384,10 +437,8 @@ let private turnInput (ctx: HttpContext) =
         return
             match words with
             | None -> Error "say what the party does"
-            | Some(words, _) when words.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
-            | Some(words, answering) ->
-                let sent: Shared.PlayerTurn = { Input = words; Answering = answering }
-                Ok sent
+            | Some sent when sent.Input.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
+            | Some sent -> Ok sent
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -548,6 +599,8 @@ let endpoints (services: Services) =
           [ route "/api/stories" (createStory services)
             route "/api/stories/check" (checkBeginning services)
             route "/api/creation/roll" (Roll.roll services.Backend services.Pictures)
+            route "/api/creation/brief" (Briefs.write services.Backend services.Pictures)
+            route "/api/creation/brief/answer" (Briefs.answer services.Backend services.Pictures)
             routef "/api/stories/%s/commands/check" (Replies.storyId (Quill.check services.Stories))
             routef
                 "/api/stories/%s/ask"

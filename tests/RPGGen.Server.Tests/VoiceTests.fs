@@ -256,7 +256,7 @@ let tests =
                       })
           }
 
-          testTask "the DM's question is said by the narrator, live only: no file and no voice line (#297)" {
+          testTask "the DM's question is said by the narrator, live only: no file and no voice line (#224)" {
               do!
                   withStory (fun stories header ->
                       task {

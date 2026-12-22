@@ -60,7 +60,7 @@ function parseEvent(block) {
         case "ChronicleReady":
             return { kind: "ChronicleReady", number: Number(payload["Number"]) };
         case "Questioned":
-            return { kind: "Questioned", question: String(payload["question"]) };
+            return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:
@@ -108,9 +108,9 @@ async function streamPost(path, body, onEvent, onOpen) {
     }
     return response;
 }
-/** Take a turn; `answering`: the DM has asked about this page already, so it is written with what these words give
- *  (#297); with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id, input, answering, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answering }, onEvent);
+/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+ *  stream carries the DM screen's events too. */
+export const takeTurn = (id, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning) {
@@ -136,6 +136,21 @@ export async function rollWorld(line, signal) {
         throw await failure(response);
     return (await response.json());
 }
+async function postTalk(path, body, signal) {
+    const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal,
+    });
+    if (!response.ok)
+        throw await failure(response);
+    return (await response.json());
+}
+/** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
+export const answerTopic = (topic, words, signal) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words }, signal);
+/** The whole talk's brief. `signal` aborts it. */
+export const writeBrief = (talk, signal) => postTalk("/api/creation/brief", talk, signal);
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
@@ -158,6 +173,8 @@ export async function checkCommand(id, input) {
 }
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
+/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
+export const beginSequel = (id, lines, onEvent, onOpen) => streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text) {
     let hash = 0x811c9dc5;

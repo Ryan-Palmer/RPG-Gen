@@ -92,6 +92,7 @@ export interface MemberView {
   Conditions: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
+  Joined?: string; // when a companion joined the party (#224); absent for the story's own characters
   Gold: number; // copper pieces
   Items: ItemView[];
   Portrait?: string; // relative to the story folder, once drawn (Phase 3): the newest drawn look's (#44)
@@ -259,6 +260,8 @@ export interface PersonView {
   LastSeenAt: string;
   Notes: PersonNote[];
   Portrait?: string;
+  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now. */
+  Ask?: { Barred?: string };
 }
 
 /** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */
@@ -279,8 +282,9 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
-  /** The DM asks what the heroes do (#297): no page was written, and the turn is still the player's. */
-  | { kind: "Questioned"; question: string }
+  /** The DM asks about the words, and no page was written: do they ask `invites` to join the party (#224), or, with
+   *  nobody named, what do the heroes do (#297)? */
+  | { kind: "Questioned"; question: string; invites?: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -471,7 +475,7 @@ function parseEvent(block: string): TurnEvent | undefined {
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
     case "Questioned":
-      return { kind: "Questioned", question: String(payload["question"]) };
+      return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] as string | undefined };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -521,12 +525,15 @@ async function streamPost(
   return response;
 }
 
-/** Take a turn; `answering`: the DM has asked about this page already, so it is written with what these words give
- *  (#297); with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, answering: boolean, onEvent: (event: TurnEvent) => void, screen = false) =>
+/** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
+export type Answer = { Invites?: string };
+
+/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+ *  stream carries the DM screen's events too. */
+export const takeTurn = (id: string, input: string, answer: Answer | undefined, onEvent: (event: TurnEvent) => void, screen = false) =>
   streamPost(
     `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
-    { Input: input, Answering: answering },
+    { Input: input, Answering: answer !== undefined, ...answer },
     onEvent,
   );
 
@@ -571,7 +578,43 @@ export interface DifficultyView {
   About: string;
 }
 
+/** How long a tale the quest builder asks for (#222). */
+export type StoryScale = "Short" | "Full" | "Campaign";
+
+export interface ScaleView {
+  Key: StoryScale;
+  Name: string;
+  About: string;
+}
+
+/** What came of one answer; no offer, and the talk goes on. */
+export interface TopicReply {
+  Offer?: string; // the nearest fantasy form of an answer that does not fit
+}
+
+export interface TalkAnswer {
+  Topic: string;
+  Words: string;
+}
+
+export interface BriefTalk {
+  Answers: TalkAnswer[];
+  Scale?: StoryScale;
+}
+
+/** What the players asked the tale to be; the story's arc is written from it. */
+export interface QuestBrief {
+  Premise: string;
+  MainQuest: string;
+  People: { Name: string; Nature: string }[];
+  Places: { Name: string; About: string; Safe: boolean }[];
+  Scale: StoryScale;
+}
+
 export interface CreationView {
+  Questions: { Topic: string; Question: string }[]; // the quest builder's, in the order they are asked
+  Scales: ScaleView[];
+  MaxAnswer: number;
   Classes: ClassView[];
   Abilities: AbilityChoice[];
   StandardArray: number[];
@@ -611,8 +654,11 @@ export interface WorldChoice {
   Party: PcChoice[];
 }
 
-/** A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle). */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty };
+/**
+ * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
+ * the quest builder's brief, if there was a talk (#222).
+ */
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;
@@ -648,6 +694,24 @@ export async function rollWorld(line: string, signal?: AbortSignal): Promise<Rol
   if (!response.ok) throw await failure(response);
   return (await response.json()) as RolledWorld;
 }
+
+async function postTalk<Reply>(path: string, body: unknown, signal: AbortSignal): Promise<Reply> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as Reply;
+}
+
+/** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
+export const answerTopic = (topic: string, words: string, signal: AbortSignal) =>
+  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words }, signal);
+
+/** The whole talk's brief. `signal` aborts it. */
+export const writeBrief = (talk: BriefTalk, signal: AbortSignal) => postTalk<QuestBrief>("/api/creation/brief", talk, signal);
 
 // ---------- The quill's slash commands (#89; Core.Commands) ----------
 
@@ -726,6 +790,20 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
+
+/** A hero's own line, reworded for the next book. */
+export interface HeroLine {
+  Id: string;
+  Concept: string;
+}
+
+/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
+export const beginSequel = (
+  id: string,
+  lines: HeroLine[],
+  onEvent: (event: TurnEvent) => void,
+  onOpen?: (response: Response) => void,
+) => streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
 
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {

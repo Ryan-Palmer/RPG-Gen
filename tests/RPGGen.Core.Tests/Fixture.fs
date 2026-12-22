@@ -74,7 +74,8 @@ let opening: Setup.OpeningSpec =
       StartVisual = "grey cliff, shingle, cold sea"
       Party = [ mira; bram ]
       Weather = "cold rain"
-      StartMinutes = 17 * 60 + 40 }
+      StartMinutes = 17 * 60 + 40
+      Brief = None }
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 

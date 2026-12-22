@@ -148,6 +148,37 @@ let tests =
                       let lost = Set.filter kept unmet - secret - worn - Set.singleton (Location next.PartyLocation)
                       Expect.isEmpty lost "a kept secret is still one")
 
+          test "the length asked for goes on from book to book, and nothing else of the brief (#222)" {
+              let brief: QuestBrief =
+                  { Premise = "A cold coast."
+                    MainQuest = "Find the lost bell."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let next = sequelOf (closedBook [ BriefGiven brief ] "" [])
+
+              let after =
+                  match closedBook [] "" [] with
+                  | first :: rest -> sequelOf ({ first with Events = next.Setup } :: rest)
+                  | [] -> failtest "no pages"
+
+              for scale in [ StoryScale.Short; StoryScale.Full; StoryScale.Campaign ] do
+                  let asked = BriefGiven { brief with Scale = scale }
+                  let opened = Evolve.fold Evolve.empty (sequelOf (closedBook [ asked ] "" [])).Setup
+                  Expect.equal opened.Scale (Some scale) "the length asked for"
+
+              for sequel in [ next; after ] do
+                  let opened = Evolve.fold Evolve.empty sequel.Setup
+                  Expect.equal opened sequel.World "through the log"
+                  Expect.equal (StoryArc.nodesOf opened) 5 "as long"
+                  Expect.isNone opened.Brief "not what was asked for"
+
+              Expect.isFalse
+                  ((sequelOf (closedBook [] "" [])).Setup |> List.exists _.IsScaleKept)
+                  "no length asked for: the events are as before"
+          }
+
           test "no book follows an open one, nor one whose party is dead" {
               let opened = [ { blank with Events = setupEvents } ]
               Expect.isError (Sequel.ofBook "Mill Ford" opened) "open"
@@ -184,21 +215,370 @@ let tests =
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
           }
 
-          test "the finished book's arc and notebook stay behind; its story is told in lines of lore" {
+          test "the finished book's arc stays behind, and its story is a tale apart from the world" {
               let sequel = sequelOf (closedBook [] "" [])
               Expect.isNone sequel.World.Arc "no arc"
+              Expect.equal sequel.World.Lore world.Lore "only what the world was written with"
 
               Expect.equal
-                  sequel.World.Lore
+                  sequel.Tale
                   [ "In the earlier book \"Mill Ford\": They came to the cliff."
                     "In the earlier book \"Mill Ford\": They found the ferry." ]
                   "told, a line for each page"
 
-              Expect.equal (sequel.Throughline, sequel.Ending) (arc.Throughline, arc.Ending) "for the arc writer"
+              Expect.isFalse (sequel.Tale |> List.exists _.Contains(arc.Throughline)) "the settled secret is not told"
+
+              // The next book but one: page 0 holds the first book's tale as lore, and it is still a tale.
+              let second =
+                  match closedBook [] "" [] with
+                  | first :: rest ->
+                      { first with
+                          Events = sequel.Setup @ List.map LoreAdded sequel.Tale }
+                      :: rest
+                  | [] -> []
+
+              let third = Expect.wantOk (Sequel.ofBook "Mill Ford, book 2" second) "a third book"
+              Expect.equal third.World.Lore world.Lore "still no tale in the world"
+              Expect.equal (List.take 2 third.Tale) sequel.Tale "the first book's, first"
+              Expect.equal third.Tale.Length 4 "then the second's"
+          }
+
+          test
+              "what pages wrote of facts, lore and a place's state stays behind; what the world was written with goes on" {
+              let here = Location world.PartyLocation
+
+              let written =
+                  [ FactSet("ferry", "it runs at dawn")
+                    FactSet("miller", "he is honest")
+                    LoreAdded "The river has a name." ]
+
+              let turned =
+                  [ FactSet("miller", "he is a thief")
+                    FactSet("noise", "something thuds below")
+                    LoreAdded "The bell is a vessel."
+                    TagSet(here, "the-humming-is-deafening") ]
+
+              let pages =
+                  match closedBook turned "" [] with
+                  | first :: rest ->
+                      { first with
+                          Events = first.Events @ written }
+                      :: rest
+                  | [] -> []
+
+              let next = (sequelOf pages).World
+              Expect.equal (next.Facts.TryFind "ferry") (Some "it runs at dawn") "a written fact"
+              Expect.isFalse (next.Facts.ContainsKey "miller") "one a page changed"
+              Expect.isFalse (next.Facts.ContainsKey "noise") "a page's own"
+              Expect.equal next.Lore (world.Lore @ [ "The river has a name." ]) "the written lore"
 
               Expect.isFalse
-                  (sequel.World.Lore |> List.exists _.Contains(arc.Throughline))
-                  "the settled secret is not lore"
+                  (next.Locations[world.PartyLocation].Tags.Contains "the-humming-is-deafening")
+                  "the place is itself again"
+          }
+
+          test "a hero's line is reworded by the player; a blank one, or one for somebody else, changes nothing" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+
+              let next = Sequel.withLines [ mira, " keeper of the ford "; bram, "  "; tam, "a king" ] sequel
+
+              let line id = next.World.Characters[id].Concept
+              Expect.equal (line mira) "keeper of the ford" "reworded"
+              Expect.equal (line bram) world.Characters[bram].Concept "as it was"
+              Expect.equal (line tam) sequel.World.Characters[tam].Concept "not the party's"
+              Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
+          }
+
+          test "the picks never repeat the finished book's kinds, and every other kind comes up" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let old = [ Sequel.threats[2]; Sequel.threats[3] ]
+              let picked = [ for seed in 0UL .. 59UL -> Sequel.pick seed old sequel ]
+
+              Expect.equal
+                  (picked |> List.map _.Threat |> Set.ofList)
+                  (Set.ofList (List.except old Sequel.threats))
+                  "all but the old"
+
+              Expect.equal (picked |> List.map _.Stake |> Set.ofList) (Set.ofList Sequel.stakes) "every stake"
+              Expect.contains Sequel.threats (Sequel.pick 5UL Sequel.threats sequel).Threat "all of them old: any"
+          }
+
+          test "after a curse the next book has no rite, and after a rite no curse" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let curse, rite = Sequel.threats[2], Sequel.threats[3]
+
+              for old in [ curse; rite ] do
+                  let picked = [ for seed in 0UL .. 29UL -> (Sequel.pick seed [ old ] sequel).Threat ] |> Set.ofList
+
+                  Expect.equal picked (Set.ofList (List.except [ curse; rite ] Sequel.threats)) old
+          }
+
+          test
+              "another book after the same one has none of the others' threats while any is left, and no place like theirs" {
+              let sequel = sequelOf (closedBook [] "" [])
+              let old = [ Sequel.threats[0] ]
+
+              let opening (place: string) (threat: string) =
+                  let start: ArcDraft.NewPlace =
+                      { Name = place
+                        Description = "a town"
+                        Visual = "a town" }
+
+                  { blank with
+                      Events = (Sequel.startingAt start sequel).Setup @ [ SequelBegan(threat, [], "") ] }
+
+              // One more each time, as a player who is never content would begin them.
+              let picked =
+                  ([], [ 1..11 ])
+                  ||> List.fold (fun begun _ ->
+                      let next = Sequel.pick 7UL old (Sequel.besides begun sequel)
+                      begun @ [ opening "Glasswater" next.Threat ])
+                  |> fun begun -> (Sequel.besides begun sequel).Others |> List.choose _.Threat
+
+              Expect.equal (Set.ofList picked) (Set.ofList (List.except old Sequel.threats)) "every kind once"
+
+              let others = Sequel.besides [ opening "Glasswater" Sequel.threats[5] ] sequel
+
+              let offer: ArcDraft.NewPlace =
+                  { Name = "Glasswater"
+                    Description = "a town"
+                    Visual = "a town" }
+
+              Expect.isOk (Sequel.choosePlace 0UL sequel [ offer ]) "free"
+              Expect.isError (Sequel.choosePlace 0UL others [ offer ]) "taken"
+          }
+
+          test "what code wrote about the last book names nothing of this one" {
+              let ledger =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId "drowned-ledger"
+                      Name = "The Drowned Ledger"
+                      Holder = InLocation(LocationId "bell-cellar") }
+
+              let cellar =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "bell-cellar"
+                      Name = "Bell Cellar"
+                      Exits = [] }
+
+              let recall = "A week had gone by since the events of \"The Drowned Bell\"."
+
+              let pages kept rest =
+                  [ { blank with
+                        Events = setupEvents @ kept
+                        Narration = $"{recall}\n\n{rest}" }
+                    { blank with
+                        Number = 1
+                        Arced = Some [ ItemCreated ledger; LocationCreated cellar ] } ]
+
+              let unknown pages = PlayersView.unrevealed pages "" (Evolve.ofPages pages)
+              let began = [ SequelBegan("a sickness", [], recall) ]
+              let made = set [ Item ledger.Id; Location cellar.Id ]
+              Expect.equal (unknown (pages began "They came to an inn.")) made "both unmet"
+
+              Expect.equal
+                  (unknown (pages began "They came to an inn, and a cellar under it, the Bell Cellar."))
+                  (set [ Item ledger.Id ])
+                  "the storyteller's own words do name it"
+
+              Expect.isEmpty (unknown (pages [] "They came to an inn.")) "without the event, as any page's words"
+          }
+
+          test "the kinds of threat of every earlier book are ruled out, while a kind is left" {
+              let threats = Sequel.threats
+
+              let after threat earlier =
+                  match closedBook [] "" [] with
+                  | first :: rest ->
+                      sequelOf (
+                          { first with
+                              Events = first.Events @ [ SequelBegan(threat, earlier, "") ] }
+                          :: rest
+                      )
+                  | [] -> failtest "no pages"
+
+              let picked old sequel = [ for seed in 0UL .. 59UL -> (Sequel.pick seed old sequel).Threat ] |> Set.ofList
+
+              let third = after threats[5] [ threats[0]; threats[1] ]
+
+              Expect.equal
+                  (picked [ threats[6] ] third)
+                  (Set.ofList (List.except [ threats[0]; threats[1]; threats[5]; threats[6] ] threats))
+                  "the finished book's, picked and found, and those before it"
+
+              Expect.equal
+                  (Sequel.pick 1UL [ threats[6] ] third).Earlier
+                  [ threats[5]; threats[6]; threats[0]; threats[1] ]
+                  "all kept for the next, newest first"
+
+              Expect.equal
+                  (picked [] (after threats[5] (List.except [ threats[5] ] threats)))
+                  (Set.ofList (List.except [ threats[5] ] threats))
+                  "none left: only the finished book's own"
+          }
+
+          test "an inn of code's own is never one a book has had" {
+              let first = sequelOf (closedBook [] "" [])
+              let inn = Sequel.wayside first
+              let begun = Sequel.startingAt inn first
+              Expect.notEqual (Sequel.wayside begun).Name inn.Name "the book after it"
+
+              let beside = Sequel.besides [ { blank with Events = begun.Setup } ] first
+              Expect.notEqual (Sequel.wayside beside).Name inn.Name "another after the same book"
+          }
+
+          test "one thing comes back: an owed promise first, else a quest, else someone known, never a secret or a foe" {
+              let thread events made = (Sequel.pick 1UL [] (sequelOf (closedBook events "" made))).Thread
+
+              let promise =
+                  PromiseMade
+                      { Id = PromiseId "old-tam-1"
+                        From = tam
+                        Cp = 2000
+                        Item = None
+                        For = "the boat"
+                        Made = world.Clock
+                        Open = true }
+
+              let quest = played [ StartQuest("The Ferry", "raise it") ]
+
+              let comesBack events made =
+                  match thread events made with
+                  | Some(Sequel.Person(id, _)) -> Some id
+                  | _ -> None
+
+              Expect.equal (comesBack (quest @ [ promise ]) []) (Some tam) "the promise"
+              Expect.isTrue (thread quest []).Value.IsErrand "the quest"
+
+              let foes =
+                  world.Characters.Values
+                  |> Seq.filter (fun who -> who.Kind = NonPlayer)
+                  |> Seq.map (fun who -> AttitudeChanged(who.Id, Hostile))
+                  |> Seq.toList
+
+              Expect.isNone (thread foes [ CharacterCreated(person "Oriel Vane" world.PartyLocation) ]) "nobody"
+              let friend = foes @ [ AttitudeChanged(tam, Friendly) ]
+              Expect.equal (comesBack friend []) (Some tam) "a friend"
+          }
+
+          test "the new book starts at an offered place with a name unlike the world's, and never a stock one" {
+              let sequel = sequelOf (closedBook [] "" [])
+
+              let offer name : ArcDraft.NewPlace =
+                  { Name = name
+                    Description = "a town of glassblowers"
+                    Visual = "chimneys" }
+
+              let known = world.Locations[world.PartyLocation].Name
+
+              let offered =
+                  [ offer known; offer "Oakhaven Wharf"; { offer "Bare" with Description = " " }; offer "Glasswater" ]
+
+              for seed in 0UL .. 5UL do
+                  let place = Expect.wantOk (Sequel.choosePlace seed sequel offered) "a place"
+                  Expect.equal place.Name "Glasswater" "the only one that fits"
+
+              Expect.isError (Sequel.choosePlace 1UL sequel (List.take 3 offered)) "none fits"
+
+              let begun = Sequel.startingAt (offer "Glasswater") sequel
+              let next = begun.World
+              Expect.equal next.Locations[next.PartyLocation].Name "Glasswater" "there"
+
+              for id in next.Party do
+                  Expect.equal next.Characters[id].Location next.PartyLocation "all of them"
+
+              let leads from toward = next.Locations[from].Exits |> List.exists (fun way -> way.To = toward)
+              Expect.isTrue (leads next.PartyLocation world.PartyLocation) "the road back"
+              Expect.isTrue (leads world.PartyLocation next.PartyLocation) "and there"
+              Expect.equal (Evolve.fold Evolve.empty begun.Setup) next "fold is state"
+              Expect.isEmpty (Invariants.check Evolve.empty next) "invariants"
+          }
+
+          test "the drafts are held to the picks: one comes back, once and by name; nobody else of the first book does" {
+              let sequel =
+                  sequelOf (
+                      closedBook
+                          []
+                          "Gondolier Rocco waves."
+                          [ CharacterCreated(person "Gondolier Rocco" world.PartyLocation) ]
+                  )
+
+              let rocco = CharacterId "gondolier-rocco"
+
+              let picks: Sequel.Picks =
+                  { Threat = "a sickness"
+                    Earlier = []
+                    Stake = "one person's life"
+                    Thread = Some(Sequel.Person(rocco, "whom the party has met")) }
+
+              let entry name kind : ArcDraft.Cast =
+                  { Name = name
+                    Kind = kind
+                    Role = "somebody"
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub }
+
+              let act owner needs : ArcDraft.Act =
+                  { Question = "Will it hold?"
+                    Front =
+                      { Name = "The fever"
+                        Owner = owner
+                        Wants = ""
+                        Steps = [ "one"; "two"; "three" ]
+                        Pace = ClockPace.Steady }
+                    TurningPoint =
+                      { What = "The well runs black."
+                        Lead = "a smell"
+                        Needs = needs } }
+
+              let spine cast present : ArcDraft.Spine =
+                  { Throughline = "a fever"
+                    Ending = "Does the child live?"
+                    Cast = cast
+                    Opening =
+                      { Situation = "A child falls."
+                        Present = present }
+                    Acts = [ act "Rocco" [ "The Gondolier Rocco"; "Sister Ash" ]; act "Rocco" []; act "nobody" [] ] }
+
+              let world = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
+              let oldTam = world.Characters[tam].Name
+
+              let drafted =
+                  spine
+                      [ entry "Rocco" ArcDraft.Person
+                        entry oldTam ArcDraft.Person
+                        entry "Sister Ash" ArcDraft.Person ]
+                      [ "Sister Ash"; "Rocco" ]
+
+              let held = Sequel.heldSpine picks sequel drafted
+              Expect.equal (held.Cast |> List.map _.Name) [ "Gondolier Rocco"; "Sister Ash" ] "cast"
+              Expect.equal held.Opening.Present [ "Gondolier Rocco"; "Sister Ash" ] "there, once"
+              Expect.equal held.Acts[0].Front.Owner StoryArc.nobody "act 1's front is not his"
+              Expect.equal held.Acts[1].Front.Owner "Gondolier Rocco" "a later one may be"
+              Expect.equal held.Acts[0].TurningPoint.Needs [ "Gondolier Rocco"; "Sister Ash" ] "by name"
+
+              let left = Sequel.heldSpine picks sequel (spine [ entry "Sister Ash" ArcDraft.Person ] [])
+              Expect.equal left.Cast.Head.Name "Gondolier Rocco" "cast by code when the writer forgot him"
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 held) "an arc"
+
+              Expect.equal
+                  (arc.Cast |> List.choose StoryArc.entityOf)
+                  [ Location world.PartyLocation; Character rocco ]
+                  "he is the one the party knows"
+
+              let detail: ArcDraft.Detail =
+                  { Cast = [ entry "Rocco" ArcDraft.Person; entry oldTam ArcDraft.Person ]
+                    Beats =
+                      [ { What = "He coughs."
+                          Lead = "a cough"
+                          Needs = [ "Rocco" ] } ] }
+
+              let held = Sequel.heldDetail picks sequel detail
+              Expect.equal (held.Cast |> List.map _.Name) [ "Gondolier Rocco" ] "the detail's cast"
+              Expect.equal held.Beats.Head.Needs [ "Gondolier Rocco" ] "and needs"
           }
 
           test "a dead member stays behind as a body, and a finished quest is not taken on again" {
@@ -294,6 +674,7 @@ let tests =
                     Title = "The nephew"
                     Goal = "Bring Pell home."
                     Holder = ContactPerson tam
+                    Pay = Fair
                     Taken = None }
 
               let taken =
@@ -313,7 +694,8 @@ let tests =
                           Open = true } ]
 
               let plot =
-                  [ HooksSeeded(world.PartyLocation, 1, [ hook ])
+                  [ HubJudged(world.PartyLocation, true)
+                    HooksSeeded(world.PartyLocation, 1, [ hook ])
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
                     QuestServed(Some side.Key, 1)
@@ -325,6 +707,7 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
               Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
@@ -344,7 +727,7 @@ let tests =
           }
 
           test
-              "a week has passed: nobody is described as the last scene left them, the dead are buried, and no foe stands over the party" {
+              "a week has passed: nobody is described as the last scene left them, the dead are buried, and no foe is with the party" {
               let bram = CharacterId "bram"
               let wolf = CharacterId "wolf"
 
@@ -362,14 +745,23 @@ let tests =
               Expect.equal next.Characters[bram].Description world.Characters[bram].Description "as first seen"
 
               let fallen = next.Characters[world.Party.Head]
-              Expect.equal sequel.Fallen [ fallen.Name ] "who fell"
+              Expect.equal (sequel.Fallen |> List.map fst) [ fallen.Name ] "who fell"
               Expect.stringContains fallen.Description "buried" "in the grave"
               Expect.isEmpty fallen.Conditions "with nothing else to say of the body"
               Expect.equal fallen.Life Dead "still dead"
 
-              let place = next.Characters[wolf].Location
-              Expect.notEqual place next.PartyLocation "the wolf has gone"
-              Expect.isTrue (next.Locations.ContainsKey place) "to a place there is"
+              Expect.equal
+                  (Sequel.recall sequel)
+                  $"A week had gone by since the events of \"Mill Ford\". {fallen.Name} had not lived to see them end, and lay buried at {finished.Locations[fallen.Location].Name}."
+                  "code tells of it"
+
+              let begun = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
+              Expect.notEqual begun.Characters[wolf].Location begun.PartyLocation "a week's travel from the wolf"
+              Expect.notEqual begun.Weather world.Weather "and other weather"
+
+              let shown = Sequel.scene (Sequel.pick 1UL [] sequel) begun
+              Expect.equal (shown.Characters.Keys |> Set.ofSeq) (Set.ofList begun.Party) "only the party is there"
+              Expect.equal (shown.Locations.Keys |> Seq.toList) [ begun.PartyLocation ] "and the new place"
           }
 
           test "a look written for someone lasts; what a page said of them before or after it does not" {
@@ -383,6 +775,20 @@ let tests =
               let next = (sequelOf (closedBook events "" [])).World.Characters[tam]
               Expect.equal next.Description "a bent old man with one white eye" "the written look"
               Expect.equal next.Visual "a bent old man with one white eye" "and drawn so"
+          }
+
+          test "someone outside the party is described by their look, and not by what they were about when last seen" {
+              let scene =
+                  "A frantic man with white-knuckled hands hunches over a bloodied, empty crate near a slick ferry landing, scrubbing at the salt."
+
+              let described events = (sequelOf (closedBook events "" [])).World.Characters[tam].Description
+
+              Expect.equal
+                  (described [ DescriptionUpdated(Character tam, scene) ])
+                  world.Characters[tam].Visual
+                  "his look"
+
+              Expect.equal (described [ LookWritten(Character tam, scene, scene) ]) "" "a scene in place of a look"
           }
 
           test "the web of links goes on, with who knows of each, but not a link to someone left out" {
@@ -435,4 +841,35 @@ let tests =
                   next.Characters[CharacterId "netta-crane"].Concept
                   "someone the party knows from \"Mill Ford\""
                   "met: the role is gone"
+          }
+
+          test "a companion the arc made goes on as one, and may still leave (#224)" {
+              let netta = person "Netta Crane" world.PartyLocation
+
+              let joined =
+                  { netta with
+                      Kind = PlayerCharacter
+                      Joined = Some(GameTime 600)
+                      Brought = Some(Set.ofList [ ItemId "longbow" ])
+                      Attacks = []
+                      Concept = "a ranger who joined the party" }
+
+              let first, last =
+                  match closedBook [ CompanionJoined joined ] "Netta Crane walks with them." [] with
+                  | [ first; last ] -> first, last
+                  | _ -> failwith "two pages"
+
+              let sequel =
+                  sequelOf
+                      [ { first with
+                            Arced = Some [ CharacterCreated netta ] }
+                        last ]
+
+              let carried = sequel.World.Characters[netta.Id]
+              Expect.contains sequel.World.Party netta.Id "in the party"
+              Expect.equal (carried.Joined, carried.Brought) (joined.Joined, joined.Brought) "as a companion"
+              Expect.equal carried.Concept joined.Concept "known by the class, as before"
+              Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"
           } ]

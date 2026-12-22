@@ -79,6 +79,43 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "recruit" ], [] ->
+        // How willing people are to join when asked (#224).
+        let repeats = count "--repeats" 2
+        let label = text "--label" |> Option.defaultValue "recruit"
+
+        RecruitSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (RecruitCommand.run set repeats label))
+    | [ "invite" ], [] ->
+        // Typed asks to join (#224); `--pages`: the full pages, `--people`: of real people asked by the command.
+        let label = text "--label" |> Option.defaultValue "invite"
+
+        InviteSet.setName (text "--set")
+        |> Result.bind (fun set ->
+            match has "--pages", has "--people" with
+            | true, people ->
+                Ok(fun () -> Context.wait (InviteCommand.pages (if people then None else Some set) label))
+            | false, true -> Error "--people needs --pages"
+            | false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
+    | [ "companions" ], [] ->
+        // Who joins the party or leaves it (#224).
+        let repeats = count "--repeats" 2
+        let label = text "--label" |> Option.defaultValue "companions"
+
+        CompanionSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (CompanionsCommand.run set repeats label))
+    | [ "briefs" ], [] ->
+        // The quest builder's sets (#222): the dev, blind or blind2 answers and talks, or with `--arcs` the typed briefs' arcs.
+        let arcs = has "--arcs"
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "briefs"
+
+        match text "--set" with
+        | Some _ when arcs -> Error "--arcs has its own set: no --set"
+        | None
+        | Some "dev" -> Ok(fun () -> Context.wait (BriefsCommand.run "dev" arcs repeats label))
+        | Some("blind" | "blind2" as set) -> Ok(fun () -> Context.wait (BriefsCommand.run set false repeats label))
+        | Some other -> Error $"unknown brief set '{other}' (use blind or blind2, or no --set for dev)"
     | [ "sales" ], [] ->
         // The sale sets (#274): `--check` what the play code would ask about (no model).
         SaleSet.setName (text "--set")
@@ -137,6 +174,31 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    // Slice 2's marks for side quests (#272): `check` asks no model.
+    | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
+    | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
+        let label = text "--label" |> Option.defaultValue $"jobs-{question}"
+        let run = if question = "hubs" then JobsCommand.hubsRun else JobsCommand.takenRun
+
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "confirm" as half -> Ok(fun () -> Context.wait (run half (count "--repeats" 3) label))
+        | other -> Error $"unknown half '{other}' (use tune or confirm)"
+    | [ "jobs"; "hooks" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-hooks"
+        Ok(fun () -> Context.wait (JobsCommand.hooksRun (count "--repeats" 3) label))
+    | [ "jobs"; "agree" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-agree"
+
+        match text "--set" with
+        | Some("agree" | "agree2" as set) ->
+            Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines set) (count "--repeats" 3) label))
+        | Some "smoke" -> Ok(fun () -> Context.wait (JobsCommand.linesRun JobSets.smoke (count "--repeats" 1) label))
+        | other -> Error $"--set must be agree, agree2 or smoke, not '{other |> Option.defaultValue String.Empty}'"
+    | [ "jobs"; "drafts" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-drafts"
+        Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
         let label = text "--label" |> Option.defaultValue "setpieces"
@@ -163,11 +225,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
             | Some "split" -> Ok "guards-split.json"
+            | Some "brief" -> Ok "brief.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear or gear-blind)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear, gear-blind or brief)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

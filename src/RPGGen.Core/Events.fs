@@ -10,6 +10,13 @@ type Event =
     | LocationCreated of Location
     | ExitAdded of from: LocationId * exit: Exit
     | CharacterMoved of who: CharacterId * toward: LocationId
+    /// Someone joined the party as a full member (#224, Companions.fs): their finished sheet, which replaces the old one.
+    | CompanionJoined of Character
+    /// A companion left the party and is a non-player again (#224), with this attitude and the attack lines they fight
+    /// by as one.
+    | CompanionLeft of who: CharacterId * attitude: Attitude * attacks: AttackProfile list
+    /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
+    | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
     | ItemTransferred of item: ItemId * toward: Holder
     | ItemDestroyed of item: ItemId * reason: string // kept, tagged "destroyed", hidden from queries
@@ -99,6 +106,8 @@ type Event =
     | ActEnded of act: int * page: int
     /// The safe-place question's answer for a place, or the arc writer's choice for its own (§7).
     | PlaceJudged of place: LocationId * safe: bool
+    /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
+    | HubJudged of place: LocationId * hub: bool
     /// After the last act's turning point and the closing page (§6).
     | BookClosed of page: int
     /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.
@@ -113,9 +122,17 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    /// What the player asked for in the quest builder (#222), among the opening page's setup events.
+    | BriefGiven of QuestBrief
+    /// On a sequel's page 0: the length the earlier book was asked to be (#222), all that goes on of its brief.
+    | ScaleKept of StoryScale
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    /// On a sequel's page 0 (#223): the kind of threat code picked and the kinds the books before it had, newest first, so
+    /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
+    /// are never read as naming anything of this one (PlayersView).
+    | SequelBegan of threat: string * earlier: string list * recall: string
     // Side quests (#227, docs/design/side-quests-in-play.md). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.

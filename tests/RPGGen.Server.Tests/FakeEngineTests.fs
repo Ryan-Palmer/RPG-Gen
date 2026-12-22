@@ -68,8 +68,7 @@ let tests =
                       instant.Turn
                           Fixture.story.Header
                           [ canned.Head ]
-                          { Input = "We walk to the landing."
-                            Answering = false }
+                          (Shared.PlayerTurn.first "We walk to the landing.")
                   )
 
               let page =
@@ -114,12 +113,12 @@ let tests =
                       instant.Turn
                           Fixture.story.Header
                           fighting
-                          { Input = "We keep fighting."
-                            Answering = answering }
+                          { Shared.PlayerTurn.first "We keep fighting." with
+                              Answering = answering }
                   )
 
               let! asked, events = send false
-              Expect.equal asked (Ok(Shared.DmAsks "What do Mira and Bram do?")) "both are asked about"
+              Expect.equal asked (Ok(Shared.DmAsks("What do Mira and Bram do?", None))) "both are asked about"
               Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
 
               match! send true with

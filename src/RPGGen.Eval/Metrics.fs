@@ -281,6 +281,15 @@ let private roundMarksOf (pages: Page list) (worlds: World list) =
         |> List.filter (List.isEmpty >> not)
         |> List.length }
 
+/// The page without the companion ops held and not carried out (#224), in neither count of ops: Core never judged
+/// them, and older runs have none. The "companion" net counts them (NetMetrics).
+let private withoutStays (page: Page) =
+    let stays, rejected = page.Rejected |> List.partition CompanionCheck.isStay
+
+    { page with
+        Rejected = rejected
+        Requested = page.Requested |> List.filter (fun op -> not (stays |> List.exists (fun stay -> stay.Op = op))) }
+
 /// How the story ended, on the first page after which the Server would refuse a turn; None when it could take one.
 let endOf (pages: Page list) =
     let worlds =
@@ -302,6 +311,7 @@ let endOf (pages: Page list) =
             None)
 
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
+    let pages = pages |> List.map withoutStays
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
     let turnPage = isTurn pages
     let turns = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)

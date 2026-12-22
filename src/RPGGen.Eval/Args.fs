@@ -85,6 +85,18 @@ let commands =
           []
           [ set; "--probe", Switch; repeats; label ]
           "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
+      spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
+      spec
+          [ "invite" ]
+          []
+          [ set; "--people", Switch; "--pages", Switch; repeats; label ]
+          "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
+      spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
+      spec
+          [ "briefs" ]
+          []
+          [ set; "--arcs", Switch; repeats; label ]
+          "[--set blind|blind2 | --arcs] [--repeats N] [--label L]"
       spec
           [ "sales" ]
           []
@@ -95,7 +107,7 @@ let commands =
           [ "unclear" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set blind|orders] [--check] [--repeats N] [--label L]"
+          "[--set blind|blind2|orders] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []
@@ -116,11 +128,18 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set dev|blind] [--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "check" ] [] [] ""
+      spec [ "jobs"; "hubs" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
+      spec [ "jobs"; "taken" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
+      spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
+      spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
+      spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []

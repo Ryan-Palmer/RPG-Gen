@@ -5,7 +5,7 @@ import * as api from "./api.js";
 import type { CommandVerb } from "./api.js";
 import { el, focusUnlessMoved } from "./dom.js";
 import { SuggestedMoves } from "./suggest.js";
-import { TableTalk } from "./table.js";
+import { type Choice, TableTalk } from "./table.js";
 
 /** `/ask <question>`: a question to the DM (#120), answered beside the book; never a page. */
 export const askVerb = { Verb: "ask", Usage: "/ask <question>", Help: "ask the DM a question; no page, no time passes" } as const;
@@ -183,7 +183,7 @@ export class Quill {
   }
 
   /** The story is open with this many pages, or was read again (a page written or torn out, a turn that failed): fetch the
-   *  commands' choices again. The DM's question (#297) stays on the card until the number of pages changes. */
+   *  commands' choices again. The DM's question (#224) stays on the card until the number of pages changes. */
   setStory(id: string | undefined, pages = 0): void {
     const ticket = ++this.loading;
     this.moves.reset(id);
@@ -253,16 +253,14 @@ export class Quill {
     }
     const id = this.hooks.storyId();
     if (!id || this.checking) return;
+    // Only while it is checked: `play` also waits for the page's picture, when the next words may be sent.
     this.checking = true;
-    try {
-      const reason = await api.checkCommand(id, typed).catch((error: Error) => error.message);
-      if (reason) {
-        this.say(reason);
-        this.input.focus();
-      } else await play(typed);
-    } finally {
-      this.checking = false;
-    }
+    const reason = await api.checkCommand(id, typed).catch((error: Error) => error.message);
+    this.checking = false;
+    if (reason) {
+      this.say(reason);
+      this.input.focus();
+    } else await play(typed);
   }
 
   /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
@@ -302,10 +300,11 @@ export class Quill {
     }
   }
 
-  /** The DM asks before the page is written (#297): the question goes on the card, and the words stay in the quill to be
-   *  added to. A command is added to in its own way. */
-  dmAsks(typed: string, question: string): void {
-    this.table.asks(typed, question);
+  /** The DM asks before the page is written: the question goes on the card with its answers (#224), and the words stay in
+   *  the quill. With no answers to choose (#297) the words are added to there, a command in its own way. */
+  dmAsks(typed: string, question: string, choices: Choice[]): void {
+    this.table.asks(typed, question, choices);
+    if (choices.length) return;
     if (typed.startsWith("/")) this.say(moreOrdersNote);
     this.input.setSelectionRange(this.input.value.length, this.input.value.length);
   }

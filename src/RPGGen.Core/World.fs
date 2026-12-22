@@ -79,6 +79,12 @@ type Character =
         /// A downed party member's death saves (#26). None while up, and for one down with no save yet (0/0; logs
         /// written before #26 read as None). Kept across fights: the downed roll outside fights too (#110).
         DeathSaves: DeathSaves option
+        /// The clock when this companion joined the party (#224, Companions.fs). None for the story's own characters, for
+        /// everyone outside the party, and in logs written before #224.
+        Joined: GameTime option
+        /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
+        /// them when they leave. None wherever `Joined` is.
+        Brought: Set<ItemId> option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -275,6 +281,39 @@ type ClockPace =
     | Steady
     | Slow
 
+// ---------- The quest builder's brief (#222, docs/design/quest-builder.md) ----------
+
+/// How long a tale the player asked for: it sets the node beats of each act (StoryArc.nodesOf).
+[<RequireQualifiedAccess>]
+type StoryScale =
+    | Short
+    | Full
+    | Campaign
+
+type BriefPerson =
+    {
+        Name: string
+        /// One line: who they are and what they are like.
+        Nature: string
+    }
+
+type BriefPlace =
+    {
+        Name: string
+        /// One line: what it is.
+        About: string
+        /// The party can rest, talk and trade there without danger.
+        Safe: bool
+    }
+
+/// What the player asked for before the story began. The arc is written from it.
+type QuestBrief =
+    { Premise: string
+      MainQuest: string
+      People: BriefPerson list
+      Places: BriefPlace list
+      Scale: StoryScale }
+
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -309,8 +348,8 @@ type CastEntry =
         Bound: (EntityRef * int) option
         /// Places only: the arc writer's choice (§7, safe places).
         Safe: bool
-        /// People only: may become a companion (the companions ticket, #224; unused before it).
-        MayJoin: bool
+        /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
+        Hub: bool option
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -444,6 +483,14 @@ type Contact =
     | ContactPerson of CharacterId
     | ContactPlace of LocationId
 
+/// The writer's choice of pay for a job, from an enum (docs/design/side-quests-in-play.md section 6). Code makes it coin.
+type JobPay =
+    /// Thanks, or a favour.
+    | Unpaid
+    | Small
+    | Fair
+    | Rich
+
 /// A job someone or somewhere holds. Only words until the party takes it.
 type Hook =
     {
@@ -452,6 +499,7 @@ type Hook =
         /// What is asked, and when it is done.
         Goal: string
         Holder: Contact
+        Pay: JobPay
         /// The quest it became, and the page the party took it on.
         Taken: (QuestId * int) option
     }
@@ -665,6 +713,10 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
+/// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
+type Refusal = { Attitude: Attitude; ActsEnded: int }
+
 type World =
     {
         Bible: WorldBible
@@ -672,7 +724,7 @@ type World =
         Items: Map<ItemId, Item>
         Locations: Map<LocationId, Location>
         Quests: Map<QuestId, Quest>
-        Party: CharacterId list // the player characters, in sheet order
+        Party: CharacterId list // the player characters, in sheet order, then the companions as they joined (#224)
         PartyLocation: LocationId
         Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
         Lore: string list // canon notes, newest last
@@ -692,8 +744,16 @@ type World =
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>
+        /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
+        Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// The latest no of each person who would not join the party, or left it (#224).
+        Refusals: Map<CharacterId, Refusal>
+        /// What the player asked for in the quest builder (#222). None: the story was begun without it.
+        Brief: QuestBrief option
+        /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
+        Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.
@@ -710,6 +770,12 @@ type World =
 
 module World =
     let minutes (GameTime elapsed) = elapsed
+
+    /// How often the story has turned: the acts of its arc that are over, or without an arc the quests completed.
+    let turnsOfStory (world: World) =
+        world.Arc
+        |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
+        |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6
@@ -810,6 +876,17 @@ module World =
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
+
+    /// Whose hands an item is in, also inside something they hold; None when it lies at a place.
+    [<TailCall>]
+    let rec keeperOf (world: World) (item: Item) : CharacterId option =
+        match item.Holder with
+        | HeldBy who -> Some who
+        | InLocation _ -> None
+        | InContainer container ->
+            match world.Items.TryFind container with
+            | Some outer -> keeperOf world outer
+            | None -> None
 
     let itemsAt id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = InLocation id) |> Seq.toList

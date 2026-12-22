@@ -27,15 +27,16 @@ type OpeningSpec =
       StartVisual: string
       Party: PcSpec list
       Weather: string
-      StartMinutes: int } // time of day on day 1, e.g. 17 * 60 + 40
+      StartMinutes: int // time of day on day 1, e.g. 17 * 60 + 40
+      Brief: QuestBrief option } // from the quest builder (#222); None: no event for it
 
 let private require (rules: (bool * string) list) : Validation<unit, string> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()
     | errors -> Error errors
 
-/// A level-1 PC: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
-let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
+/// A level-1 PC with the id `id`: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
+let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
     result {
         let! classData =
             Srd.tryClass spec.Class
@@ -74,7 +75,6 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
                   |> List.forall (fun score -> score >= 3 && score <= 20),
                   "ability scores are 3 to 20" ]
 
-        let id = CharacterId(Slug.unique (World.idTaken world) (Slug.ofName spec.Name))
         let constitution = Rules.modifier spec.Abilities.Con
         let hp = max 1 (classData.HitDie + constitution)
 
@@ -119,7 +119,9 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
               Spells = Spellcasting.prepared classData.Key 1
               Concentration = None
               Active = None
-              DeathSaves = None }
+              DeathSaves = None
+              Joined = None
+              Brought = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 
@@ -152,6 +154,10 @@ let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Even
         return if ac <> character.ArmorClass then events @ [ ArmorClassSet(id, ac) ] else events
     }
 
+/// A level-1 PC with a new id from their name (`pcAs`).
+let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
+    pcAs (CharacterId(Slug.unique (World.idTaken world) (Slug.ofName spec.Name))) world spec location
+
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
 let opening (spec: OpeningSpec) : Validation<Event list, string> =
     validation {
@@ -172,7 +178,8 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
                     Exits = []
                     Tags = Set.empty }
               TimeAdvanced spec.StartMinutes
-              WeatherSet spec.Weather ]
+              WeatherSet spec.Weather
+              yield! spec.Brief |> Option.map BriefGiven |> Option.toList ]
 
         let startWorld = Evolve.fold Evolve.empty first
 

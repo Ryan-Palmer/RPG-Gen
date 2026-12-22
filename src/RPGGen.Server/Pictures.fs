@@ -383,7 +383,7 @@ let pageThenPicture engraver root header before write letGo (emit: Emit) (ct: Ca
         | Error error -> return Error error
     }
 
-/// Take a turn, then `storeThenPicture` for its page. When the DM asks instead (#297) nothing is stored or drawn: the
+/// Take a turn, then `storeThenPicture` for its page. When the DM asks instead (#224) nothing is stored or drawn: the
 /// question is sent and read aloud, and the reader need not wait for the voice.
 let turnThenPicture
     engraver
@@ -400,9 +400,9 @@ let turnThenPicture
         | Ok(Shared.Written page) ->
             let! stored = storeThenPicture engraver root header before page letGo emit
             return stored |> Result.map Shared.Written
-        | Ok(Shared.DmAsks question) ->
-            emit (Shared.Questioned question)
+        | Ok(Shared.DmAsks(question, invites)) ->
+            emit (Shared.Questioned(question, invites))
             Voice.sayLine engraver.Voice header.Id question |> ignore
-            return Ok(Shared.DmAsks question)
+            return Ok(Shared.DmAsks(question, invites))
         | Error error -> return Error error
     }

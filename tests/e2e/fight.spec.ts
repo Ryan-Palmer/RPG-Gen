@@ -49,6 +49,7 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   const asks = page.locator("#table-talk .dm-asks");
   await expect(asks.locator(".table-talk-question")).toHaveText("We keep fighting.");
   await expect(asks.locator(".table-talk-answer")).toHaveText("What do Mira and Bram do?");
+  await expect(asks.getByRole("button")).toHaveCount(0); // answered in the quill, not with a button
   await expect(page.locator("#input")).toHaveValue("We keep fighting.");
   await expect(page.locator("#input")).toBeFocused();
   await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud

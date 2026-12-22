@@ -250,8 +250,9 @@ slice adds the round block: the order of battle, each combatant's state, and the
     weapon;
   - otherwise they Dodge.
 
-  This is **Ryan's call** (D1). Since #297 (22 Dec) the DM first asks the player about such members, once
-  (`docs/design/unclear-action.md`); the default is for those still left out.
+  This is **Ryan's call** (D1). Since #297 (22 Dec) the DM asks first, once a page, when the words give
+  nobody anything to do or a typed command leaves a member out (`docs/design/unclear-action.md`). Otherwise the default
+  plays at once.
 - A member who is Down makes a death save on their turn (code, §8.1), whatever the player wrote for them.
   The page shows why the order was set aside.
 

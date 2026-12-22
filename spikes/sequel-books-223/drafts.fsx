@@ -23,7 +23,8 @@ let castDraft (entry: CastEntry) : ArcDraft.Cast =
         | CastThing -> ArcDraft.Thing
       Role = entry.Role
       Wants = entry.Wants |> Option.defaultValue ""
-      Safety = if entry.Safe then ArcDraft.Safe else ArcDraft.Dangerous }
+      Safety = if entry.Safe then ArcDraft.Safe else ArcDraft.Dangerous
+      Hub = ArcDraft.NotHub }
 
 let spineOf (arc: Arc) : ArcDraft.Spine =
     { Throughline = arc.Throughline
@@ -98,7 +99,8 @@ let check (world: World, page: int, arc: Arc) =
                       Kind = ArcDraft.Person
                       Role = "a hero"
                       Wants = ""
-                      Safety = ArcDraft.Dangerous } ] }
+                      Safety = ArcDraft.Dangerous
+                      Hub = ArcDraft.NotHub } ] }
 
     let unowned =
         { arc with

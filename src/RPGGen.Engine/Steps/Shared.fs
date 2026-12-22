@@ -20,18 +20,29 @@ type TurnEvent =
     | PictureReady of Store.Picture
     /// A chronicle entry written after the stored page (#29; the server's background step, never the pipeline itself).
     | ChronicleReady of Store.ChronicleLine
-    /// The DM asks what the heroes do (#297): no page was written, and the turn is still the player's.
-    | Questioned of question: string
+    /// The DM asks the player first (#224): do they mean to ask `invites` to join the party? No page was written, and the
+    /// turn is still theirs.
+    | Questioned of question: string * invites: CharacterId option
     | Failed of error: string
 
-/// What the player sent for a turn. `Answering`: they have been asked about this page already (#297), so it is written
-/// with what they gave; nobody is asked twice.
-type PlayerTurn = { Input: string; Answering: bool }
+/// What the player sent for a turn. `Answering`: the DM has asked about these words already (#224), so their page is
+/// written; nobody is asked twice. `Invites`: whom the player chose to ask to join the party; None when they carried on.
+type PlayerTurn =
+    { Input: string
+      Answering: bool
+      Invites: CharacterId option }
 
-/// What a turn came to (#297): its page, or the DM's question, with nothing rolled and nothing to store.
+module PlayerTurn =
+    /// Words sent for the first time.
+    let first (input: string) =
+        { Input = input
+          Answering = false
+          Invites = None }
+
+/// What a turn came to (#224): its page, or the DM's question, with nothing rolled and nothing to store.
 type Turned =
     | Written of Page
-    | DmAsks of question: string
+    | DmAsks of question: string * invites: CharacterId option
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
 type CopiedObject = { Actor: CharacterId; Words: string }
@@ -76,6 +87,8 @@ type Engine =
         /// The story arc's writer and reviser (#211): before the opening, at act breaks and on code's revision
         /// triggers; never part of a turn's own calls.
         ArcWriter: Llm.Agent
+        /// The storyteller of the quest builder (#222), before a story begins.
+        QuestBuilder: Llm.Agent
         /// The look writer (#243): the look of a place or thing the arc made, from what the players may know; in the
         /// plot step.
         Describer: Llm.Agent
@@ -113,6 +126,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
             AsksAgain = false }
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
+      QuestBuilder = Llm.agent client "questbuilder" BriefPrompts.questBuilder 0.7f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
       PersonDescriber = Llm.agent client "persondescriber" LookPrompts.personDescriber 0.7f
       Http = http

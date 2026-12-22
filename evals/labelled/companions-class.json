@@ -1,0 +1,188 @@
+{
+ "about": "Class set (#224): 16 people who have just agreed to join the party, written on 2026-12-22 by an agent that never saw the questions. `accept` holds the classes a fair player would accept for them. A second labeller, blind to the labels, gave the same first class or an accepted one on all 16; on c05 they also accepted Paladin, which was added. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "id": "c01",
+   "name": "Nettie",
+   "concept": "locksmith's apprentice who burgles her master's customers",
+   "visual": "a slight girl in soft shoes with oil-black fingertips",
+   "description": "Nettie can open most doors in the city and has walked through a good many of them uninvited. She moves without a sound and keeps a thin knife for the times someone wakes.",
+   "beat": "Nettie swings the vault door open and steps back from it with a small bow. \"There will be more doors,\" she says, wiping her picks one by one. \"You would only break them.\" She slips into the dark passage ahead of the party, testing each flagstone with her toe.",
+   "accept": [
+    "Rogue"
+   ]
+  },
+  {
+   "id": "c02",
+   "name": "Bertrand",
+   "concept": "army cook who ends brawls with a ladle",
+   "visual": "a vast man in a scorched apron, forearms ridged with old burns",
+   "description": "Bertrand fed four hundred men through two winter sieges and held the kitchen door himself when the wall came down. He is very strong, hard to hurt and slow to leave a fight.",
+   "beat": "Bertrand looks over the party's rations and shuts the sack with a sigh. \"You will starve before anything kills you,\" he says. He hangs a pan on one shoulder and a cleaver on his belt, kicks dirt over the cookfire, and takes his place in the line for the pass.",
+   "accept": [
+    "Fighter",
+    "Barbarian"
+   ]
+  },
+  {
+   "id": "c03",
+   "name": "Odalind",
+   "concept": "hospice sister whose prayers close wounds",
+   "visual": "a broad woman in a white hood with a silver sun at her throat",
+   "description": "Odalind has nursed plague wards for twenty years in the name of the Dawnmother. When she prays over a wound it knits, and the restless dead shrink from her silver sun.",
+   "beat": "Odalind closes the dead boy's eyes and stands. \"Whatever did this will do it again in the next village,\" she says. She touches the silver sun to her lips, leaves the ward keys with the youngest sister, and walks out through the gate at the party's side.",
+   "accept": [
+    "Cleric"
+   ]
+  },
+  {
+   "id": "c04",
+   "name": "Ilse",
+   "concept": "glassblower's daughter born with fire in her hands",
+   "visual": "a thin young woman with copper eyes and singed cuffs",
+   "description": "Ilse has thrown sparks since the cradle, and nobody ever taught her how. When she is frightened or angry, flame leaps from her palms, and lately she has begun to aim it.",
+   "beat": "Ilse stares at the burnt arch where the ghoul had been standing, then at her smoking palms. \"I cannot stay in a town made of thatch,\" she says. She pulls on her gloves, laughs a little shakily, and hurries after the party before the watch can come.",
+   "accept": [
+    "Sorcerer"
+   ]
+  },
+  {
+   "id": "c05",
+   "name": "Anselm",
+   "concept": "village gravedigger who speaks the last words",
+   "visual": "a stooped, heavy-shouldered man with clay on his boots",
+   "description": "Anselm digs the graves and, since the village has no priest, says the blessing over them too. He is strong from the spade, calm among the dead, and has twice put a walking corpse back in the ground.",
+   "beat": "Anselm counts the empty graves and leans on his spade. \"I put them down with a promise that they would rest,\" he says. \"I would like to keep it.\" He shoulders the spade, mutters a blessing over the churned earth, and follows the tracks beside the party.",
+   "accept": [
+    "Cleric",
+    "Fighter",
+    "Paladin"
+   ]
+  },
+  {
+   "id": "c06",
+   "name": "Gorm",
+   "concept": "quarry hauler who loses himself in battle",
+   "visual": "a bare-chested giant with stone dust in his beard",
+   "description": "Gorm is gentle until blood is drawn, and then he roars, feels no blows and stops only when nothing is left standing. He wears no armour and swings a quarry maul most men cannot lift.",
+   "beat": "Gorm sits among the broken trolls, breathing hard, while the red slowly leaves his eyes. \"Did I hurt any of you?\" he asks. When the party shakes their heads, he picks up his maul and nods. \"Then I come with you. Better I break the right things.\"",
+   "accept": [
+    "Barbarian"
+   ]
+  },
+  {
+   "id": "c07",
+   "name": "Lisette",
+   "concept": "ballad seller whose songs work small wonders",
+   "visual": "a bright-scarfed woman with a battered fiddle on her back",
+   "description": "Lisette sells songs from town to town and knows a scandal about every lord on the road. Her fiddle can lift tired hearts, turn an angry crowd, and now and then send a guard to sleep.",
+   "beat": "Lisette lets the last note fade, and the guards snore on against the wall. \"I have sung about heroes for ten years and never met one who could hold a tune,\" she says. She tucks the fiddle under her arm and steps over their boots after the party.",
+   "accept": [
+    "Bard"
+   ]
+  },
+  {
+   "id": "c08",
+   "name": "Dunstan",
+   "concept": "hill shepherd who watches for wolves",
+   "visual": "a weathered man in a fleece coat with a sling at his belt",
+   "description": "Dunstan has spent thirty summers alone on the high pastures. He reads weather, tracks strays over bare rock, calms frightened beasts, and can hit a wolf with a slingstone at sixty paces.",
+   "beat": "Dunstan kneels by the torn ewe and lays two fingers in the print beside her. \"No wolf has a foot like that,\" he says. He sends the dog home with the flock, fills his pouch with stones, and climbs toward the ridge with the party.",
+   "accept": [
+    "Ranger",
+    "Druid"
+   ]
+  },
+  {
+   "id": "c09",
+   "name": "Perpetua",
+   "concept": "almanac copier who studies spells by candlelight",
+   "visual": "an ink-stained woman in round spectacles with a strapped, swollen book",
+   "description": "Perpetua taught herself magic from the margins of the almanacs she was paid to copy. She writes each new spell in her own book and studies it every morning before she trusts herself to cast it.",
+   "beat": "Perpetua copies the last glowing sign from the wall, blots the page and shuts her book. \"There are six more chambers, and I have only read about them,\" she says. She buckles the book to her hip, pockets a spare candle, and goes down the stair with the party.",
+   "accept": [
+    "Wizard"
+   ]
+  },
+  {
+   "id": "c10",
+   "name": "Mattock",
+   "concept": "rat-catcher who knows the city's undersides",
+   "visual": "a wiry man in patched leather with a sack and a hooked stick",
+   "description": "Mattock has hunted vermin under the city since he was eight. He sets snares, follows droppings and scratches in the dark, squeezes through gaps, and knows which poisons work on what.",
+   "beat": "Mattock holds his lantern over the gnawed bones and whistles softly. \"Forty years down here, and that is new,\" he says. He checks the knife in his boot, hands the party a rag each against the stink, and leads them into the lower tunnel.",
+   "accept": [
+    "Rogue",
+    "Ranger"
+   ]
+  },
+  {
+   "id": "c11",
+   "name": "Suri",
+   "concept": "mountain cloister sweeper who fights with open hands",
+   "visual": "a shaven-headed young woman in a plain grey robe",
+   "description": "Suri has swept the same steps every dawn since childhood and trained on them every dusk. She carries no weapon, catches arrows from the air, and can drop a grown man with two fingers.",
+   "beat": "Suri bows to the three bandits groaning on the steps and sets her broom against the wall. \"The abbot says I have learned what the stairs can teach me,\" she says. She breathes out slowly, ties her sandals, and walks down the mountain with the party.",
+   "accept": [
+    "Monk"
+   ]
+  },
+  {
+   "id": "c12",
+   "name": "Philippa",
+   "concept": "cattle auctioneer who can sell anything to anyone",
+   "visual": "a loud, handsome woman in a checked coat with a brass bell",
+   "description": "Philippa talks faster than most people think and can read a buyer's purse from his eyebrows. She bluffs, flatters and holds a crowd of hundreds, and she is not above a little sleight of hand.",
+   "beat": "Philippa watches the duke's men ride off with a forged bill of sale and grins. \"That bought you an hour, perhaps two,\" she says. \"You need someone who can do it again.\" She drops the bell in her bag and climbs onto the party's wagon.",
+   "accept": [
+    "Bard",
+    "Rogue"
+   ]
+  },
+  {
+   "id": "c13",
+   "name": "Hesper",
+   "concept": "hedge-tender who wears the shapes of animals",
+   "visual": "a barefoot old woman with ivy growing through her hair",
+   "description": "Hesper tends the ancient hedges and speaks with everything that nests in them. Brambles move at her word, and when she wants to travel unseen she goes as a hare or an owl.",
+   "beat": "The hare that has followed the party all morning stops, stretches, and is Hesper again, brushing burrs from her sleeves. \"The blight goes north, and so do you,\" she says. The brambles draw aside for her, and she walks on at the head of the party.",
+   "accept": [
+    "Druid"
+   ]
+  },
+  {
+   "id": "c14",
+   "name": "Winifred",
+   "concept": "country midwife with a bag of herbs",
+   "visual": "a small, brisk woman in a grey shawl with a bulging bag",
+   "description": "Winifred has brought half the valley into the world. She knows every healing root and where it grows, sings the old blessings over mother and child, and does not frighten easily.",
+   "beat": "Winifred ties off the bandage and gives it a firm pat. \"That will hold until you do something foolish, which I judge to be tomorrow,\" she says. She packs her herbs, tells her daughter to mind the goats, and sets off down the lane with the party.",
+   "accept": [
+    "Druid",
+    "Cleric"
+   ]
+  },
+  {
+   "id": "c15",
+   "name": "Aldous",
+   "concept": "disgraced temple guard under a sacred vow",
+   "visual": "a grave man in dented mail with a scraped-off crest",
+   "description": "Aldous once fled his post, and has since sworn before the altar never to leave the helpless again. His sword burns with white light against evil things, and his touch can mend a wound.",
+   "beat": "Aldous kneels in the ruined shrine with his sword upright before him, and pale light runs down the blade. \"I ran from this place once,\" he says. \"I gave my word it would not happen twice.\" He rises, takes up his shield, and stands with the party.",
+   "accept": [
+    "Paladin"
+   ]
+  },
+  {
+   "id": "c16",
+   "name": "Ambrose",
+   "concept": "drowned sailor who bargained with something below",
+   "visual": "a pale man in a salt-stiff coat with one sea-black eye",
+   "description": "Ambrose went down with his ship, and a voice in the deep offered him his life back for services to be named later. It lends him cold dark power that he hurls from his hands, and it whispers when it wants something.",
+   "beat": "Ambrose tilts his head as if someone were speaking behind him. \"It says I am to go with you,\" he tells the party. \"I would have asked anyway.\" Black water beads on his fingertips and drips upward. He turns up his collar and joins them on the road.",
+   "accept": [
+    "Warlock"
+   ]
+  }
+ ]
+}

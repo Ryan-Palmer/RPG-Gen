@@ -53,7 +53,17 @@ let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped"; "pronedrop
 let tests =
     testList
         "skirmish (cassette)"
-        [ testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
+        [ testTask "no companion question is asked on the recording (#224)" {
+              // A miss reads as "no odds" and changes nothing, so an asked question would go unseen here.
+              let! (pages: Page list) = playAll ()
+
+              Expect.equal
+                  (pages.Tail |> List.sumBy (fun page -> page.Timings["companionasked"]))
+                  0.0
+                  "re-record skirmish once one is asked"
+          }
+
+          testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
               // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
               let! (all: Page list) = playAll ()
 
@@ -111,13 +121,12 @@ let tests =
                       engine
                       header
                       (List.take 2 all)
-                      { Input = Samples.skirmishScript[1]
-                        Answering = false }
+                      (Shared.PlayerTurn.first Samples.skirmishScript[1])
                       events.Enqueue
                       CancellationToken.None
 
               http.Dispose()
-              Expect.equal turned (Ok(Shared.DmAsks "What do Mira and Bram do?")) "both, by name"
+              Expect.equal turned (Ok(Shared.DmAsks("What do Mira and Bram do?", None))) "both, by name"
               Expect.isTrue (events |> Seq.forall _.IsStage) "no dice, no page"
 
               // Answered with nothing more, the page is written: code's defaults for both, no orders of the model's.
@@ -167,12 +176,12 @@ let tests =
                       engine
                       header
                       [ page ]
-                      { Input = input; Answering = false }
+                      (Shared.PlayerTurn.first input)
                       ignore
                       CancellationToken.None
 
               let! alone = ask $"/attack {Id.character foe.Id}"
-              Expect.equal alone (Ok(Shared.DmAsks "What does Bram do?")) "Mira attacks, Bram has nothing"
+              Expect.equal alone (Ok(Shared.DmAsks("What does Bram do?", None))) "Mira attacks, Bram has nothing"
 
               let! refused = ask "/attack nobody-here"
               http.Dispose()

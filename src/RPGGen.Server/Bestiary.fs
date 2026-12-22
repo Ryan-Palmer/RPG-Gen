@@ -11,6 +11,9 @@ open RPGGen.Core
 /// Something the party saw happen to them, on a page.
 type PersonNote = { Page: int; Text: string }
 
+/// Someone here the party can talk to: they may be asked to join it (#224). `Barred`: why not now.
+type AskView = { Barred: string option }
+
 type PersonView =
     {
         Id: string
@@ -35,6 +38,8 @@ type PersonView =
         Notes: PersonNote list
         /// Their portrait, relative to the story folder, once it has been drawn.
         Portrait: string option
+        /// None for someone who is not here, or cannot answer.
+        Ask: AskView option
     }
 
 let private placeName (world: World) =
@@ -167,6 +172,9 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
         | LifeChanged(who, Alive) when who = id -> Some "Back on their feet"
         | ConditionAdded(who, condition, _) when who = id -> Some $"Became {lowerWords (string condition)}"
         | ConditionRemoved(who, condition) when who = id -> Some $"No longer {lowerWords (string condition)}"
+        | JoinRefused(who, _) when who = id -> Some "Would not join the party"
+        | CompanionLeft(who, Hostile, _) when who = id -> Some "Turned against the party"
+        | CompanionLeft(who, _, _) when who = id -> Some "Parted from the party"
         | CharacterMoved(who, _) when who = id && not (withParty step.After id) -> Some "Left the party's sight"
         | _ -> None)
 
@@ -235,7 +243,11 @@ let private personView
           Text = $"Met at {together List.tryFind id first}" }
         :: (seen
             |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
-      Portrait = portraitOf id }
+      Portrait = portraitOf id
+      Ask =
+        now.Characters.TryFind id
+        |> Option.filter (Recruit.mayBeMeant now)
+        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead }) }
 
 /// Everyone the party has met, in the order they were met.
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =

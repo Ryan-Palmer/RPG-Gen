@@ -218,20 +218,22 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Quantity = 1
       Tags = Set.empty }
 
-/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
+/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
+/// player asked for looks as the player said (#222), whoever makes them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
+    let asked = StoryArc.askedLook world spec.Name
 
     let character =
         { Id = id
           Name = spec.Name
           Kind = NonPlayer
           Concept = spec.Concept
-          Visual = spec.Visual
-          Description = spec.Description
+          Visual = asked |> Option.defaultValue spec.Visual
+          Description = asked |> Option.defaultValue spec.Description
           Class = None
           Level = 1
           Xp = 0
@@ -260,7 +262,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Spells = None // no SRD stat block here casts spells
           Concentration = None
           Active = None
-          DeathSaves = None }
+          DeathSaves = None
+          Joined = None
+          Brought = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -650,6 +654,32 @@ let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event
         return heal character amount
     }
 
+/// Paid care (#250): the coin and the hit points together, or neither.
+let private decideTendWound (ctx: Context) (world: World) (healer, patient, payer, price) : Checked<Event list> =
+    validation {
+        let! tender = findCharacter world (Id.ofHealer healer)
+        and! hurt = findCharacter world patient
+        and! paying = findCharacter world payer
+
+        do!
+            require
+                [ not ctx.RoundPage && world.Combat.IsNone, "nobody tends wounds in a fight"
+                  Care.patients world |> List.exists (fun person -> person.Id = hurt.Id),
+                  $"{hurt.Name} is not a hurt party member here"
+                  (Care.patients world).IsEmpty
+                  || Care.healers world |> List.exists (fun person -> person.Id = tender.Id),
+                  $"{tender.Name} cannot tend a wound now: a healer is someone here outside the party, able to act and not hostile"
+                  List.contains paying.Id world.Party,
+                  $"{paying.Name} is not a party member: a member pays for the care"
+                  price > 0, "the price must be above 0 cp"
+                  price <= paying.Gold, $"{paying.Name} has only {paying.Gold} cp" ]
+
+        return
+            GoldChanged(paying.Id, -price)
+            :: GoldChanged(tender.Id, price)
+            :: heal hurt (snd (Rng.roll ctx.Rng Srd.careDice))
+    }
+
 let private decideAddCondition (world: World) (who, condition, minutes) : Checked<Event list> =
     result {
         let! character = findCharacter world who
@@ -955,6 +985,8 @@ let private decidePayPromise
                   $"{promiser.Name} is not here and able to pay"
                   world.Party |> List.contains taker.Id,
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
+                  // A promiser may have joined since (#224).
+                  taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   cp >= 0, "cp must not be negative"
                   cp > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1046,6 +1078,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
     | Heal(who, _, size) -> decideHeal ctx world (who, size)
+    | TendWound(healer, patient, payer, price) -> decideTendWound ctx world (healer, patient, payer, price)
     | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)
     | AddExhaustion(who, levels) -> decideAddExhaustion world (who, levels)
@@ -1069,6 +1102,8 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
+    | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
+    | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =

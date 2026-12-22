@@ -50,6 +50,9 @@ type Ids =
         /// `PromiseId` (#251): the promises still owed to the party (`Promises.opened`). Empty on most pages, which
         /// leaves `PayPromise` out of the schema.
         Promises: string list
+        /// `HealerId` (#250): who here could tend a hurt member (`Care.healers`). Empty on most pages, which leaves
+        /// `TendWound` out of the schema.
+        Healers: string list
     }
 
     static member Empty =
@@ -68,7 +71,8 @@ type Ids =
           AttackTargets = []
           Wielded = []
           Turns = []
-          Promises = [] }
+          Promises = []
+          Healers = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -86,7 +90,8 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
-            Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id) }
+            Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id)
+            Healers = Care.healers world |> List.map (_.Id >> Id.character) }
 
     /// The ids the players' view may name (#247, the Interpreter's): `ofWorld` over `seen.World` without anyone,
     /// anything or any place a players'-view slice leaves out (`PlayersView.showsCharacter`, `showsItem`, `Unknown`). In
@@ -174,6 +179,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Quests
     elif dataType = typeof<PromiseId> then
         Some ids.Promises
+    elif dataType = typeof<HealerId> then
+        Some ids.Healers
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then
@@ -378,7 +385,10 @@ let exactTopList (field: string) (count: int) (schemaJson: string) =
 let roundResolution (world: World) (round: RoundTurns.Round) =
     let turns = RoundTurns.ids round |> List.map Id.turn
 
-    forType<RoundResolution> { Ids.ofWorld world with Turns = turns }
+    forType<RoundResolution>
+        { Ids.ofWorld world with
+            Turns = turns
+            Healers = [] }
     |> exactTopList "Turns" turns.Length
 
 /// Case names of a union that survive with these ids and hidden cases (for prompts that list the allowed ops).
@@ -416,6 +426,9 @@ let chapterTitle = forType<ChapterTitle> Ids.Empty
 
 /// The new place when the party-move question answers NEW (#182, Core PartyMove.Sketch).
 let newPlace = forType<PartyMove.Sketch> Ids.Empty
+
+/// The class someone takes up as they join the party (#224).
+let companionClass = forType<CompanionCheck.Choice> Ids.Empty
 
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
 /// is the writing order). Lengths are checked in code (TablePrompts.tidyChronicle), not by the grammar: a grammar cap
@@ -601,12 +614,21 @@ let arcSpine =
     |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
     |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
 
-/// Call 2, one act's detail: three node beats and at most four new cast entries.
-let arcDetail =
+/// The places a sequel may start at (#223).
+let newPlaces = forType<ArcDraft.NewPlaces> Ids.Empty |> sizeAt [ "Places" ] 6 6
+
+/// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
+let arcDetail (nodes: int) =
     forType<ArcDraft.Detail> Ids.Empty
-    |> sizeAt [ "Beats" ] StoryArc.nodes StoryArc.nodes
-    |> sizeAt [ "Cast" ] 0 4
+    |> sizeAt [ "Beats" ] nodes nodes
+    |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
+
+/// The jobs of a hub (#272): two or three, each held by one of these ids.
+let jobHooks (holders: string list) =
+    forType<SideDraft.Hooks> Ids.Empty
+    |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
+    |> enumAt [ "Hooks"; "Holder" ] holders
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
@@ -676,6 +698,19 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
+
+// ---------- The quest builder (#222, docs/design/quest-builder.md) ----------
+
+/// The nearest fantasy form of an answer that does not fit.
+type BriefOffer = { Offer: string }
+
+let briefOffer = forType<BriefOffer> Ids.Empty
+
+/// The brief with its gaps filled (Brief.ofDraft checks it).
+let briefDraft =
+    forType<Brief.Draft> Ids.Empty
+    |> sizeAt [ "People" ] 1 Brief.maxPeople
+    |> sizeAt [ "Places" ] 1 Brief.maxPlaces
 
 // ---------- The person asked (#263, docs/design/npc-question.md section 3) ----------
 

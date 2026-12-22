@@ -12,6 +12,9 @@ export const kept = 3;
 /** "an Insight", "a Perception", or "the" with no skill named. */
 const skillPhrase = (skill: string | undefined) => (skill ? `${/^[aeiou]/i.test(skill) ? "an" : "a"} ${skill}` : "the");
 
+/** An answer the reader can give to the DM's question. */
+export type Choice = { label: string; choose: () => void };
+
 export class TableTalk {
   private readonly list: HTMLOListElement;
 
@@ -57,19 +60,28 @@ export class TableTalk {
     this.card.hidden = false;
   }
 
-  /** The DM asks what the heroes do, about the words just sent (#297). The newest question takes the last one's place. */
-  asks(typed: string, question: string): void {
+  /** The DM asks about the words just sent, with a button for each answer (#224), or none: the answer is written in the
+   *  quill (#297). The newest question takes the last
+   *  one's place. */
+  asks(typed: string, question: string, choices: Choice[]): void {
     this.answered();
+    const buttons = choices.map(({ label, choose }) => {
+      const button = el("button", { class: "table-talk-check plain-button", type: "button", text: label });
+      button.addEventListener("click", choose);
+      return button;
+    });
     this.list.prepend(
       el(
         "li",
         { class: "table-talk-item dm-asks" },
         el("p", { class: "table-talk-question", text: typed }),
         el("p", { class: "table-talk-answer", text: question }),
+        buttons.length ? el("div", { class: "table-talk-choices" }, ...buttons) : null,
       ),
     );
     while (this.list.children.length > kept) this.list.lastElementChild?.remove();
     this.card.hidden = false;
+    buttons[0]?.focus(); // answered from the keyboard, or by carrying on with Tab
   }
 
   /** The page was written (or torn out): the DM's question about it goes. */

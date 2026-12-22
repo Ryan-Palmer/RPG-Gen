@@ -24,7 +24,7 @@ export class Voice {
     liveRate;
     /** The live page is over (saved or silent): the player goes idle once its sound has played. */
     liveOver = false;
-    /** What plays live is the DM's question (#297), which is the story's and no page's: the book goes back a page under
+    /** What plays live is the DM's question (#224), which is the story's and no page's: the book goes back a page under
      *  it, and it plays on. */
     question = false;
     /** Bumped by every stop: a saved file that arrives after a stop is not played. */

@@ -69,7 +69,7 @@ let arc (page: int) (here: LocationId) : Arc =
           Wants = wants
           Bound = bound
           Safe = false
-          MayJoin = false }
+          Hub = None }
 
     let beat key act what turn opened reached : Beat =
         { Key = BeatKey key
@@ -186,16 +186,22 @@ let lastPage (canned: Page list) (number: int) (input: string) : Page =
         Narration = "The lamp was lit again, and its light went out over the water. There the story came to its end."
         Shot = None }
 
-/// A sequel's canned opening (#223): the carried world and party.
+/// A sequel's canned opening (#223): the carried world, and the party at the wayside inn.
 let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
+    let sequel = Sequel.startingAt (Sequel.wayside sequel) sequel
     let party = sequel.World.Party |> List.map (fun id -> sequel.World.Characters[id].Name) |> Names.joinAnd
 
     let place = sequel.World.Locations[sequel.World.PartyLocation].Name
 
+    let picks = Sequel.pick 0UL [] sequel
+    let recall = Sequel.recall sequel
+
     { canned.Head with
-        Events = sequel.Setup
+        Events =
+            sequel.Setup
+            @ SequelBegan(picks.Threat, picks.Earlier, recall) :: (sequel.Tale |> List.map LoreAdded)
         Summary = $"The new book began at {place} with {party}."
-        Narration = $"A week had gone by at {place}. {party} were rested, and a new story was about to find them." }
+        Narration = $"{recall}\n\n{party} came rested to {place}, and a new story was about to find them." }
 
 /// The fake engine's suggested moves (#43): the same three every time, so Playwright can find them.
 let suggestions: Schema.Suggestions =
@@ -310,6 +316,46 @@ let chronicle: Schema.ChronicleReply =
       WholeStory =
         "The party woke at the cliff foot, took up the search for the lost compass and followed its trail along the shore." }
 
+/// The fake storyteller's brief (#222): the same every time.
+let brief: Brief.Draft =
+    { Premise = "A city of canals whose bells have all fallen silent."
+      MainQuest = "Find who is stealing the city's bells."
+      People =
+        [ { Name = "Oriel Vane"
+            Nature = "A fence with lovely manners and quick fingers." }
+          { Name = "Mother Sabine"
+            Nature = "A blind abbess who hears every rumour first." } ]
+      Places =
+        [ { Name = "The Split Oar"
+            About = "An inn where nobody asks questions."
+            Safe = true }
+          { Name = "Tallow Quay"
+            About = "A row of foundries that work only at night."
+            Safe = false } ] }
+
+/// What the fake storyteller offers in place of a spaceship.
+let voidShip = "A ship that sails the dark between the stars, steered by a mage at its helm."
+
+/// The fake quest builder: an answer with a spaceship in it does not fit; any other does.
+let builder (pause: CancellationToken -> Task) : BriefStep.Builder =
+    { Fits =
+        fun question cancel ->
+            task {
+                do! pause cancel
+                let fits = not ((question []).Contains("spaceship", StringComparison.OrdinalIgnoreCase))
+
+                let odds = if fits then Map [ "YES", 0.98; "NO", 0.02 ] else Map [ "YES", 0.03; "NO", 0.97 ]
+
+                return [ Some odds; Some odds ]
+            }
+      Offer = fun _ _ -> Task.FromResult(Ok { Offer = voidShip })
+      Write =
+        fun _ cancel ->
+            task {
+                do! pause cancel
+                return Ok brief
+            } }
+
 /// A fake backend over canned pages, before chapter titles (see `create`).
 let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let pause (milliseconds: int) (cancel: CancellationToken) =
@@ -367,20 +413,29 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
+                let players = PlayersView.world pages world
+
+                // The DM's question, once (#224, #297).
+                let question =
+                    if sent.Answering then
+                        None
+                    else
+                        asksInstead world players input
+                        |> Option.map (fun question -> question, None)
+                        |> Option.orElseWith (fun () ->
+                            FakeCompanion.offers players input
+                            |> Option.filter (fun _ -> not (Commands.isCommand input))
+                            |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                let players = PlayersView.world pages world
-
-                let question = if sent.Answering then None else asksInstead world players input
-
                 match Commands.ofInput players input, question with
                 | Some(Error reason), _ -> return Error reason
                 | _, Some question ->
                     emit (Shared.Stage "interpreting")
                     do! pause pauses.Interpret cancel
                     return Ok(Shared.DmAsks question)
-                | command, None ->
+                | command, _ ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
                     match FakeFight.next world pages.Length input with
@@ -394,6 +449,25 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                                 { nextPage canned pages input with
                                     Actions = actions }
                             | _ -> nextPage canned pages input
+
+                        // Wren joins or parts when the words say so (#224), after the page's own events; the command asks
+                        // anyone here.
+                        let page =
+                            let confirmed =
+                                sent.Invites
+                                |> Option.map (fun who ->
+                                    { Who = who
+                                      By = world.Party.Head
+                                      Skill = Persuasion }
+                                    : Recruit.Ask)
+
+                            match Commands.recruit players input |> Option.orElse confirmed with
+                            | Some ask -> FakeCompanion.recruited (Evolve.fold world page.Events) ask page
+                            | None -> page
+
+                        let page =
+                            { page with
+                                Events = page.Events @ FakeCompanion.events (Evolve.fold world page.Events) input }
 
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")
@@ -450,6 +524,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 do! pause pauses.Resolve cancel
                 return Ok(rollWorld prompt)
             }
+      Builder = builder (pause pauses.Interpret)
       Chronicle =
         fun _ cancel ->
             task {

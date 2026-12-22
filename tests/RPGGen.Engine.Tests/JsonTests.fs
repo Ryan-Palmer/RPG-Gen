@@ -21,6 +21,16 @@ let tests =
           roundTrips<StoryHeader> "the story header round-trips (uint64 seed)"
           roundTrips<World> "a World round-trips (maps keyed by ids and conditions)"
 
+          test "a character saved before companions reads as nobody who joined (#224)" {
+              let mira = Samples.compass.Party.Head
+
+              let created = Setup.newPc Evolve.empty mira (LocationId "here") |> Result.defaultValue [] |> List.head
+
+              let json = Json.serialize created
+              Expect.isFalse (json.Contains "Joined") "None is left out, so the line is as it was"
+              Expect.equal (Json.deserialize<Event> json) (Ok created) "and missing reads as None"
+          }
+
           test "fieldless cases are plain strings, ids are plain strings" {
               let json = Json.serialize (AddCondition(CharacterId "mira", Prone, None))
               Expect.equal json """{"AddCondition":{"who":"mira","condition":"Prone"}}""" ""

@@ -115,7 +115,7 @@ let opening
             | Error error -> return Error error
         }
 
-/// A backend's way of writing a turn's page, with each chapter-beginning page titled. A question (#297) passes through.
+/// A backend's way of writing a turn's page, with each chapter-beginning page titled. A question (#224) passes through.
 let turn
     (titler: Titler)
     (write: StoryHeader -> Page list -> 'sent -> 'emit -> CancellationToken -> Task<Result<Shared.Turned, string>>)

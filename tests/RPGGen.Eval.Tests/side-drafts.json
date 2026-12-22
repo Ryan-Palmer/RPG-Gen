@@ -7,28 +7,32 @@
     "Kind": "Person",
     "Role": "a groom who saw the thief",
     "Wants": "to keep her job",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Dye Yard",
     "Kind": "Place",
     "Role": "a yard of vats behind the green",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Rook Haddle",
     "Kind": "Person",
     "Role": "a rider in debt who took the bridle",
     "Wants": "to win the final",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Star Bridle",
     "Kind": "Thing",
     "Role": "the stolen bridle",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Goodwin Tansley",
@@ -113,21 +117,24 @@
     "Kind": "Person",
     "Role": "head of the rival family",
     "Wants": "to be asked, not told",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Eastern Pier",
     "Kind": "Place",
     "Role": "the pier both families claim",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Pier Deed",
     "Kind": "Thing",
     "Role": "an old paper that names the pier's owner",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Nan Whelk",
@@ -210,21 +217,24 @@
     "Kind": "Person",
     "Role": "the town lamplighter",
     "Wants": "to keep his round",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Oil Cellar",
     "Kind": "Place",
     "Role": "where the lamp oil is stored",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Soot Moth",
     "Kind": "Person",
     "Role": "a creature that drinks lamp flames",
     "Wants": "warmth for its eggs",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Old Bettony",
@@ -306,28 +316,32 @@
     "Kind": "Person",
     "Role": "a cattle thief who wears a white stag's hide",
     "Wants": "to drive the herd to his own buyers",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Gallows Tor",
     "Kind": "Place",
     "Role": "a rock where the herd was scattered",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Chalked Hide",
     "Kind": "Thing",
     "Role": "a stag's hide whitened with chalk",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Gwenda Marsh",
     "Kind": "Person",
     "Role": "cheerful innkeeper and goose breeder",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Cadoc Brill",
@@ -409,28 +423,32 @@
     "Kind": "Person",
     "Role": "the girl who wrote the plea",
     "Wants": "to walk her grandmother to the shrine",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Grandmother Arkle",
     "Kind": "Person",
     "Role": "an old woman cut off by the flood",
     "Wants": "to see the shrine once more",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Washed Ford",
     "Kind": "Place",
     "Role": "where the valley path fell into the river",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Sister Philomena",
     "Kind": "Person",
     "Role": "stout nun who cooks for the pilgrims",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Wynn Arkle",
@@ -513,28 +531,32 @@
     "Kind": "Person",
     "Role": "the former partner",
     "Wants": "to sell the designs as his own",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Pask Vault",
     "Kind": "Place",
     "Role": "a strongroom under a counting house",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Design Book",
     "Kind": "Thing",
     "Role": "Ferrow's own book of drawings",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Tib",
     "Kind": "Person",
     "Role": "apprentice who climbs roofs when she should be sweeping",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Master Lucian Ferrow",
@@ -616,28 +638,32 @@
     "Kind": "Person",
     "Role": "the thief in the hedges",
     "Wants": "a safe place until he can sell what he has",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Sunken Lane",
     "Kind": "Place",
     "Role": "a deep lane between old hedges",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "A Sack of Cores",
     "Kind": "Thing",
     "Role": "proof of who ate the apples",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Constable Alwyn Rook",
     "Kind": "Person",
     "Role": "part-time constable and full-time cobbler",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Widow Hepzibah Dunn",
@@ -719,35 +745,40 @@
     "Kind": "Place",
     "Role": "the weir where the cup is due",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The Reed Cup",
     "Kind": "Thing",
     "Role": "a cup woven of silver reed",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Jessamy Locke",
     "Kind": "Person",
     "Role": "captain of the rival crew",
     "Wants": "to be first for once",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Lockkeeper Ansgar Moy",
     "Kind": "Person",
     "Role": "slow-spoken keeper of the lock and the village purse",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    },
    {
     "Name": "Delia Sparrowhawk",
     "Kind": "Person",
     "Role": "barge captain and three-time race winner",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Lockkeeper Ansgar Moy",
@@ -829,28 +860,32 @@
     "Kind": "Place",
     "Role": "where the casks were kept",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Corbin Sleet",
     "Kind": "Person",
     "Role": "the night watchman",
     "Wants": "to keep his son out of prison",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The False Ledger",
     "Kind": "Thing",
     "Role": "a book that shows the casks sold",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Barnard Pim",
     "Kind": "Person",
     "Role": "innkeeper who polishes glasses when he is worried",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Ottoline Vey",
@@ -932,28 +967,32 @@
     "Kind": "Person",
     "Role": "the youngest shepherd",
     "Wants": "to prove that he can keep the flock",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "The High Fold",
     "Kind": "Place",
     "Role": "a stone fold above the village",
     "Wants": "",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Red Ulla",
     "Kind": "Person",
     "Role": "leader of the raiders",
     "Wants": "meat for her people before the snow",
-    "Safety": "Dangerous"
+    "Safety": "Dangerous",
+    "Hub": "NotHub"
    },
    {
     "Name": "Ezra Coldwell",
     "Kind": "Person",
     "Role": "old sergeant who never left the fort",
     "Wants": "",
-    "Safety": "Safe"
+    "Safety": "Safe",
+    "Hub": "NotHub"
    }
   ],
   "Who": "Perrin Ply",

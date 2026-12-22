@@ -145,7 +145,6 @@ type CastEntry =
       Wants: string option             // a person's aim
       Bound: (EntityRef * int) option  // the world id and the page it was bound on
       Safe: bool                       // places only: the arc writer's choice (§7, safe places)
-      MayJoin: bool                    // people only: may become a companion (the companions ticket; unused before it)
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -334,6 +333,8 @@ answer. Then code records `BookClosed`, and the book takes no more turns. Starti
 party, gear and powers carried over, is its own ticket (§13).
 
 ### 6.1 The quest builder (its own later ticket)
+
+Built as #222: see `quest-builder.md`.
 
 Ryan (17 Dec): a new story begins with a question-and-answer session about the world, the main quest, the major
 people and what they are like, and places to visit. It fills gaps without saying so, steers the player away from

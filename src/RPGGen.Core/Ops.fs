@@ -70,6 +70,9 @@ type Op =
     /// 10 feet; a creature hurt by the fall lands Prone. A slip or stumble with no real fall is not an op at all.
     | Fall of who: CharacterId * feet: int * reason: string
     | Heal of who: CharacterId * reason: string * size: HealSize
+    /// Someone outside the party tends a member's wound for coin (#250, docs/design/paid-care.md): the payer, a member,
+    /// gives the healer the price in copper and code rolls the little it heals (`Srd.careDice`), or neither happens.
+    | TendWound of healer: HealerId * patient: CharacterId * payer: CharacterId * priceCp: int
     | AddCondition of who: CharacterId * condition: Condition * minutes: int option
     | RemoveCondition of who: CharacterId * condition: Condition
     | AddExhaustion of who: CharacterId * levels: int // negative removes
@@ -101,3 +104,16 @@ type Op =
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
     /// model until its measured prompt change.
     | [<ModelHidden>] StartFight of foes: CharacterId list * surprised: bool * reason: string
+    /// One of the arc's people joins the party (#224, Companions.fs), with the SRD class code writes their sheet from.
+    /// Written by code, never by the Resolver.
+    | [<ModelHidden>] JoinParty of who: CharacterId * classKey: string
+    /// A companion leaves the party (#224): how they stand to it now. Written by code, never by the Resolver.
+    | [<ModelHidden>] LeaveParty of who: CharacterId * attitude: Attitude
+
+module Op =
+    /// Who pays coin in this op: a charge, or the price of care (#250).
+    let payer (op: Op) =
+        match op with
+        | ChangeGold(who, cp) when cp < 0 -> Some who
+        | TendWound(_, _, who, _) -> Some who
+        | _ -> None
