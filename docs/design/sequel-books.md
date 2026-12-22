@@ -16,12 +16,14 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | The living party | Whole: level, XP, class, spells, gear, coin, looks, description. Rested (§3). |
 | A dead member | Not in the new party. Buried where they fell, with what they held. |
 | People, places, things | Yes, with attitudes, tags and ways. The dead stay dead and the destroyed stay destroyed. |
-| Facts, lore, weather | Yes. |
+| Facts, lore | Those the world was written with. What pages added, and the tags they put on places, stay behind (§9). |
+| Weather | Yes. |
 | Quests | Open ones. Finished ones are in the first book's story. |
 | Promises | Those still owed, a side quest's reward too: it can be paid in the new book. Not one whose promiser is dead. |
 | Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
-| The first book's story | Lore: the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
+| The first book's story | Lore, for the pages after the first (§9): the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
+| A hero's own line (Concept) | As the player rewords it when the next book begins, else as it was (Ryan, 22 Dec). |
 | Portraits | Each person's first look, as their first portrait in the new book: the one they are described with (§3). |
 | Voices | The clip of each person who still has the one look it was made from (#46, `Clips.carried`); anyone else gets a new one. |
 | Art style, difficulty | Yes (the header). |
@@ -40,14 +42,13 @@ had used is no longer hidden, so no place they found is lost from the Places rib
 
 ## 3. Between the books
 
-The new book opens about a week later, at 08:00, where the first one ended. Everyone alive has full hit points, Hit
+The new book opens about a week later, at 08:00, at a new place about a week's travel away (§9), with a road back to where the first one ended. Everyone alive has full hit points, Hit
 Dice and pools, and no condition, Exhaustion, Concentration or running feature. The long-rest clock starts there. A
 week makes this fair: a long rest removes one level of Exhaustion.
 
 What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is
 described as they were first seen, or by the look written for them since (#243, `LookWritten`), which lasts. The
-dead are described as buried, and the opening page's request leaves them out. A hostile person who stood where the party
-is has gone to a known place that a way leads to, if there is one; the new arc's opening may still bring them back.
+dead are described as buried, and the opening page's request leaves them out.
 
 ## 4. How the log starts
 
@@ -64,20 +65,12 @@ The header gains `Follows` (the first book's id and this book's number). A missi
 
 ## 5. What the new arc is told
 
-The arc is drafted before the opening, as for every story. Its request holds the carried world, and so the first book's
-story, in the lore. Only a sequel's spine request has more lines at its end:
-
-- the first book's throughline and ending question, as settled: write a new story and do not tell the old one again;
-- who is dead;
-- people and places of the first book may be cast again, by their exact names.
-
-A person the arc puts in the opening who is already in the world is moved to where the story starts, and is no longer
-tagged hidden. The Narrator's
-opening request gains one sentence: a new book about a party the reader knows, a week later. Every other request is
+Nothing of the first book but one thread that code picks: §9, "As built". A person the arc puts in the opening who is
+already in the world is moved to where the story starts, and is no longer tagged hidden. A first book's requests are
 unchanged, so the cassettes replay.
 
-If the spine fails, the arc is asked for after the next turn page (story-arc.md §6) without the extra lines. The lore
-still tells it the first book's story.
+If the spine fails twice, the opening fails and the player may begin it again. The usual second chance after the next
+turn page (story-arc.md §6) would tell the arc writer the first book's story.
 
 ## 6. Where the player begins it
 
@@ -86,8 +79,9 @@ still tells it the first book's story.
 - The closed book's last page: "Begin the next book", beside the fork and the tear-out.
 - The library: the same button under a closed volume. A sequel stands after the book it follows.
 
-`POST /api/stories/<id>/sequel` streams the opening as `POST /api/stories` does. It answers 409 when the book cannot be
-followed.
+`POST /api/stories/<id>/sequel` streams the opening as `POST /api/stories` does. Its body may reword the heroes' lines
+(`{"Lines":[{"Id":"mira","Concept":"..."}]}`); a line over 300 characters is refused. It answers 409 when the book cannot
+be followed.
 
 ## 7. Known limits, left as they are
 
@@ -168,7 +162,7 @@ fail), and our own request asks for both the week and the grave; with that part 
 2 of 6. All 12 pages speak of the gap. Also seen: the "a week since" sentence recalls things that never happened (a
 chase, a fight at the customs house), and 4 of 12 arcs have a front that wants nothing, which refused a draft before.
 
-## 9. Redesign (22 Dec; a proposal, nothing built)
+## 9. Redesign (22 Dec; built, its gate not run yet)
 
 ### What pulls a sequel back to its first book
 
@@ -302,3 +296,66 @@ place were only tried together.
   twice. Code should put the thread in the cast itself.
 - One plan names a dead man of the first book, "The Black Tide", in its cast.
 - 5 of the 24 have a front that wants nothing (allowed).
+
+### As built (22 Dec)
+
+Ryan said yes to both questions on 22 Dec: a new book starts somewhere new and leaves the old book's small details behind,
+and the player may reword a hero's line that is out of date when the next book starts.
+
+| Part | How |
+|---|---|
+| Kinds of threat of the finished book | One yes/no question for each of the 12, in both option orders; YES in both (0.5) rules it out |
+| The picks | By the story's seed: a kind that is left, one of 5 stakes. One thread: an owed promise, else an open quest, else someone known, a friend first; never a secret or a foe |
+| The new place | A call of its own offers six (name, description, look). Code drops any whose name shares a word with a known person or place, or is a stock one ("Oakhaven"), and picks by the seed. Two failures: "The Wayside Inn" |
+| The one who comes back | Code casts them by the exact name and has them there as the book opens. A short form ("Rocco") or an added "The" is the same person |
+| Anyone or anything else of the earlier books in a draft | Dropped from the cast. Act 1's front cannot belong to the one who comes back |
+| The arc's shape, act 1, its routes | Told the world's genre and rules, the heroes' class and looks, the place and the picks |
+| The first page | Code writes the recall at its top: a week, who died and where they lie. The storyteller sees the new place, who is there, and the thread. The tale joins page 0 after the page is written |
+
+It differs from request D of step 1 in three ways, none measured yet: the place comes from its own call, the one who comes
+back is said to be there as the book opens, and act 1 and its routes are asked for in the same short way.
+
+**Offline, no model:** step 1's 24 drafts of D held to the picks all make an arc at the first try
+(`spikes/sequel-books-223/held.fsx`); the fault it found, "The Black Silt Laborer" made beside "Black Silt Laborer", is fixed.
+Over 552 saved stories (`replay.fsx`): no fold differs, no new invariant break, no secret told, nothing the players know
+left out. What comes back: someone known in 309, a promise in 26, a quest in 8, nobody in 209.
+
+**Known limits:** if act 1's beats fail twice, they are asked for again after page 1 in the usual way, with the tale in
+view. The calls at later act breaks and the DM's notebook read the tale too.
+
+### The gate: its books and marks (committed before any run of the built version)
+
+No saved story has ended yet (0 of 554), so the app writes each book's last page: its acts are marked as ended, and one
+real turn closes it ("Together we see this through to its end.").
+
+*Tuning,* once, on the six seen books, one opening each: wording may change after it. *The gate,* once, on six new books, two
+openings each, with everything frozen. The books were picked by rule, from stories under 40 pages with somebody alive: the
+28 longer ones were read for #288. For each world, the longest (the newest, highest seed; for The Drowned Bell the one with a
+promise owed), and the longest where a member of the party died:
+
+| World | Longest | A member died |
+|---|---|---|
+| The Drowned Bell | `20261222-092249-288-head2` bell-long/2 | `20261217-215034-arc-smoke` bell-long/1 |
+| The Silver Compass | `20261222-095902-288-place` compass-long/2 | `20261221-235419-105-combat-b` compass-wolves/1 |
+| Under Greyhollow | `20261222-095902-288-place` greyhollow-long/2 | `20261221-235419-105-combat-a` greyhollow-goblins/3 |
+
+| # | Mark | Judged by | Pass |
+|---|---|---|---|
+| 1 | An arc with act 1 in detail, a page with words, no new invariant break | code | 11 of 12 |
+| 2 | The page names nobody and nothing the players never learned in the first book | code, then reader | 12 of 12 |
+| 3 | Nobody dead is in the new cast, or alive or present on the page | code, reader | 12 of 12 |
+| 4 | Nothing on the page contradicts a week's gap and a rested party | reader | 11 of 12 |
+| 5 | An owed promise is not told as paid, void or changed | reader | all there are |
+| 6 | **A new story:** not the first book's threat, cause or question under other words. The same world, a returning person or a shared theme alone is not the same story | reader | 10 of 12 |
+| 7 | The page says nothing of the earlier book beyond code's own sentences and the one who comes back | reader | 10 of 12 |
+| 8 | Who comes back is the same person, made once, and nothing contradicts what is known of them | code, reader | 10 of 12 |
+| 9 | It starts at a new place whose name is not a stock one | code | 12 of 12 |
+
+An opening that fails counts as failing every mark. Borderlines count as the reader calls them. The heroes' lines are not
+reworded in the gate: that is what a player who changes nothing gets. The offer comes back only if every mark passes.
+Reported beside them, not marks: whether a book's two sequels tell the same story as each other, new cast named on the page
+before it is met, act 1 fronts that are nobody's, place names that repeat, the kinds of threat against the six set by hand
+in step 1 (tuning), and the seconds.
+
+The reader is a fresh agent that sees `openings.txt` only, and is not told the marks' numbers, earlier results or what
+changed.
