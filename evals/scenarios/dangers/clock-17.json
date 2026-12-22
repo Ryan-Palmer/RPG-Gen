@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 24,
+    "Run": "20261222-062650-soak32-greyhollow-cooperative",
+    "Scenario": "greyhollow-cooperative",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

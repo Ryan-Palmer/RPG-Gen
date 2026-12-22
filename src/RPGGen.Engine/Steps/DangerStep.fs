@@ -14,16 +14,16 @@ type Calls =
         Foe: string list * string list -> string -> Task<Result<Schema.DangerFoe, string>>
     }
 
-/// Whether the answer to `question` about the last page was a sure one. A foe that was already there must also be an
+/// Whether the answer to `question` about a page (the player's words, its beat, its narration) was a sure one. A foe that was already there must also be an
 /// enemy: the page may only show a surly guard.
-let private sure (calls: Calls) (page: Page) (question: Dangers.Question) =
+let sure (calls: Calls) (input: string) (beat: string) (narration: string) (question: Dangers.Question) =
     match question with
     | Dangers.Answered foe ->
         calls.Ask
             Dangers.unanswered
             "answercheck"
             NotebookPrompts.answerRule
-            (NotebookPrompts.answerQuestion foe.Name page.Input page.Beat)
+            (NotebookPrompts.answerQuestion foe.Name input beat)
     | Dangers.Threatens(foe, known) ->
         task {
             let! threatened =
@@ -31,7 +31,7 @@ let private sure (calls: Calls) (page: Page) (question: Dangers.Question) =
                     Dangers.threatened
                     "threatcheck"
                     NotebookPrompts.threatRule
-                    (NotebookPrompts.threatQuestion foe.Name foe.Concept page.Narration)
+                    (NotebookPrompts.threatQuestion foe.Name foe.Concept narration)
 
             if threatened && known then
                 return!
@@ -39,10 +39,18 @@ let private sure (calls: Calls) (page: Page) (question: Dangers.Question) =
                         Dangers.threatened
                         "enemycheck"
                         QuestionPrompts.hostileRule
-                        (NotebookPrompts.enemyQuestion foe.Name foe.Concept page.Beat)
+                        (NotebookPrompts.enemyQuestion foe.Name foe.Concept beat)
             else
                 return threatened
         }
+
+/// Whether a filled clock surely brings a foe on the party, at this place after a page with this summary.
+let brings (calls: Calls) (clock: string) (steps: string list) (place: string) (placeText: string) (lastPage: string) =
+    calls.Ask
+        Dangers.threatened
+        "clockcheck"
+        NotebookPrompts.clockRule
+        (NotebookPrompts.clockQuestion clock steps place placeText lastPage)
 
 /// The foe a filled clock brings, if the clock is about one: its id and the events that make it. A foe the story has
 /// stays where it is until a page shows it.
@@ -50,13 +58,7 @@ let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page
     task {
         let place = world.Locations[world.PartyLocation]
 
-        let! comes =
-            calls.Ask
-                Dangers.threatened
-                "clockcheck"
-                NotebookPrompts.clockRule
-                (NotebookPrompts.clockQuestion clock.Name clock.Steps place.Name place.Description page.Summary)
-
+        let! comes = brings calls clock.Name clock.Steps place.Name place.Description page.Summary
         let blocks = Dangers.blocks world |> List.map _.Key
 
         if not comes || blocks.IsEmpty then
@@ -71,6 +73,8 @@ let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page
                 |> Result.map (fun foe ->
                     if foe.Who <> Schema.newFoe then
                         Some(CharacterId foe.Who, [])
+                    elif not (Dangers.mayName world foe.Name) then
+                        None
                     else
                         let create =
                             CreateCharacter
@@ -105,7 +109,7 @@ let step (calls: Calls) (pages: Page list) (before: DmNotebook) (advanced: DmNot
 
             let! answer =
                 match question with
-                | Some question -> sure calls page question
+                | Some question -> sure calls page.Input page.Beat page.Narration question
                 | None -> Task.FromResult false
 
             let danger, events = Dangers.after pages question answer

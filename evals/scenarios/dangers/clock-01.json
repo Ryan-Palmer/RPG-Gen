@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 19,
+    "Run": "20261218-094743-arc-long-head-a",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

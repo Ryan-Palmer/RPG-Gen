@@ -111,6 +111,11 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set dev|blind] [--check | [--repeats N] [--label L]]"
       spec
+          [ "dangers" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|gate] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]

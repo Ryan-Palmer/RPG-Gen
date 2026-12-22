@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 31,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "greyhollow-chaotic",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "passive",
+  "turns": 6
+}

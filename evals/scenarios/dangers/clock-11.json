@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 30,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-adversarial",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

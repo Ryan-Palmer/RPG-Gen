@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261218-144442-arc-dev-head",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 6
+}

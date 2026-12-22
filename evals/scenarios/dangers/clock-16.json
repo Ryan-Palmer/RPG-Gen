@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 49,
+    "Run": "20261222-050626-soak32-compass-adversarial",
+    "Scenario": "compass-adversarial",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 6
+}

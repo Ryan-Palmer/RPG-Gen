@@ -2090,3 +2090,11 @@ Phase 1 gate:
 
 The first sanity run (1 repeat, before the baseline, run 20261207-224418-sanity) showed missed-roll 0%,
 false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expected to fail at baseline.
+
+## Danger questions and saved starts (#286)
+
+`RPGGen.Eval dangers [--set tune|gate] --repeats 3 --label <name>` asks the three danger questions of `docs/design/dangers.md` (does a filled clock bring a foe, does the page
+show a foe threatening the party, did the party leave it unanswered) through the code play uses; `--check` counts the items (no model). `tune` was used to word them, `gate` is blind.
+
+A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
+plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.

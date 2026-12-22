@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261218-132649-arc-pass-head-a",
+    "Scenario": "compass-passive",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 6
+}

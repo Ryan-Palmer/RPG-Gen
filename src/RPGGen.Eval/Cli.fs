@@ -125,6 +125,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "dev" | "blind" as set, false ->
             Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
+    | [ "dangers" ], [] ->
+        // The danger questions' sets (#286): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "dangers"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "gate" as set, true -> Ok(fun () -> DangersCommand.check set)
+        | "tune" | "gate" as set, false ->
+            Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"

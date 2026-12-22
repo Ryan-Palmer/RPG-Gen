@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261218-144442-arc-dev-head",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 6
+}

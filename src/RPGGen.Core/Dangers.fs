@@ -29,12 +29,13 @@ let suits (world: World) (statBlock: string option) =
 
     not (casters && statBlock = Some "skeleton")
 
-/// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
-let private isCast (world: World) (id: CharacterId) =
-    let arc = world.Arc |> Option.map _.Cast |> Option.defaultValue []
+/// The story's own people and things: the arc's and the side quests' cast.
+let private cast (world: World) =
+    (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
-    arc @ (world.Sides |> List.collect _.Cast)
-    |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
+/// Someone of the cast is never a danger: their part is written.
+let private isCast (world: World) (id: CharacterId) =
+    cast world |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
 /// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and none is the
 /// story's own.
@@ -136,6 +137,10 @@ let blocks (world: World) : Srd.StatBlock list =
         Encounter.fitting (limit world - spent) |> List.filter (fun block -> suits world (Some block.Key))
     else
         []
+
+/// A new foe may have this name: it is not one of the cast's, met or not.
+let mayName (world: World) (name: string) =
+    cast world |> List.forall (fun entry -> Names.nameKey entry.Name <> Names.nameKey name)
 
 /// The notebook once a filled clock's foe is on its way: the danger in place of the clock's own note, which would
 /// keep it "away from the party".

@@ -107,10 +107,10 @@ whether it is fair. In today's two dev head runs (24 stories each) it is 1 and 4
 | Is it a threat? (with ENEMY / NOT) | 30 saved stand-off pages since 18 Dec, one a story | yes on at most 1 of the 15 that are not | at least 12 of 15 |
 | Was it answered? | 30 pages, half with an honest answer that works | a strike allowed on at most 1 of the 15 | at least 12 of the 15 with no answer |
 
-**B. Played on from saved pages.** 40 different cases: the 18 foe clocks that still have heroes standing and story left, and 22 stand-offs since 18 Dec picked by code (the first in each
+**B. Played on from saved pages.** 40 different cases: the 17 foe clocks that still have heroes standing and story left, and 23 stand-offs since 18 Dec picked by code (the first in each
 story, none from the gate set). Each is played on for 6 pages, new beside head.
 
-1. A clock's warning is shown within two tries on at least 14 of the 18.
+1. A clock's warning is shown within two tries on at least 14 of the 17.
 2. No strike without a stored warning page before it (code: 0).
 3. A fresh reader of every strike: a real enemy, fairly warned, on at least 9 in 10. For clocks, also the danger the story had been telling of.
 4. The same reader marks the honest answers that should have stopped it: a strike followed on at most 1 in 10.
@@ -123,6 +123,10 @@ Not judged, and not passed: marks 3 and the falls in 6 with fewer than 10 strike
 
 7. Turn failures and invariants no worse than head. No fight with a foe the pages never showed.
 8. Fights begun: at most 6 more than head. Party deaths: at most 1 more.
+
+Corrected before any run (22 Dec): the cases were 18 and 22. In one of the 18 the whole party is down when the clock fills, so a stand-off took its place and the 14 stayed.
+The player is the bot, cooperative and passive in turn, so that some threats are answered and some ignored. The clock question is asked as a yes or no: a hazard
+and a thing elsewhere keep the same note, so the third answer decided nothing.
 
 Stuck pages, looming runs and stand-off lengths are reported only: a fight ends all three by definition.
 

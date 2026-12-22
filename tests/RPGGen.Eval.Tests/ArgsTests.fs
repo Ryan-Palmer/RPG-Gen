@@ -58,6 +58,8 @@ let documented =
       "speakers --set talk --repeats 3 --label 46-talk"
       "setpieces --set dev --repeats 3 --label 254-dev"
       "setpieces --set blind --check"
+      "dangers --set gate --repeats 3 --label 286-gate"
+      "dangers --set tune --check"
       "cast --label 183-base"
       "cast --set confirm"
       "cast --tiebreak --repeats 2 --label 183-tie"
