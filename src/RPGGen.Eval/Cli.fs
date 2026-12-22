@@ -125,6 +125,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "sales"
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
+    | [ "options" ], [] ->
+        // The options panel against today's suggested moves (#298): `--check` what each page can offer (no model).
+        OptionSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> OptionsCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "options"
+                fun () -> Context.wait (OptionsCommand.run set (has "--write-only") label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with
