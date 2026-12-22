@@ -364,3 +364,41 @@ the structure. Looks also read badly where hair does not say hair ("Short, dark,
 
 The build is far better than head on every mark, but it fails its own, so it is not merged on this result and nothing was
 tuned on it. The gate set is now seen; the reserve (9 people) is not.
+
+## 8. The second version (22 Dec, the last round)
+
+The coordinator approved a second version; if it misses, #258 stops and Ryan chooses. §7's result stands as recorded.
+
+**Changes**, each a closed choice in place of an escape or a free field:
+1. `Mark` is a closed list: clouded eyes, a missing eye, a missing ear, a missing hand, a scarred face, a crooked nose,
+   weathered skin, freckles, a tattoo, or no mark. Core writes its words.
+2. "None" for hair or clothes is only for a band or a creature: Core refuses any other look without both, and the writer is
+   asked again as for any refusal (`PlayersView.lookAttempts`, 3). A bald head is an answer.
+3. The request says that "he" or "she" on the page settles the sex. `Person` stays for a page that gives neither.
+
+Also, how the line reads: Core adds the word "hair" where the field leaves it out ("short, dark and unkempt"), and starts
+each part in lower case.
+
+**What the closed list loses** (offline, a fresh agent over the words of 119 saved people outside the gate): 9 people have
+a sure lasting mark, 10 marks in all: clouded eyes 3, a missing eye 2, weathered skin 2, a scarred face 1, a missing ear 1,
+an unusual skin colour 1. The list holds 9 of the 10; it loses the skin colour ("skin like bruised fruit", a goblin). A
+person with two marks keeps one.
+
+**The gate** (frozen in 9d4d6875, before the build): 25 people nobody has read for #258, in
+`spikes/everyday-look-258/gate2.tsv`, picked by hash order from the 74 people of twelve saved runs (`freeze.fsx`), at most
+two of one name. Runs from before #243 are used too: what the writer would read is rebuilt from their pages. 2 repeats an
+arm, 50 looks, new and head (18be7d1c) in the same slot, eval mode. §6's old five are run on the new build only (3 repeats,
+15 looks); their head is `20261222-024952-258s-old5-head`, the same mode. A fresh reader scores both arms, shuffled.
+
+**Marks (committed before the second version is built or run):**
+1. **Momentary**, by §6's rule: gate at most 9 of 50, and at least 40 points below head. Old five at most 3 of 15.
+2. **True to the page**: gate at most 2 of 50 contradict it, old five none; where the page gives lasting features, at least
+   80% of the gate's looks keep all the clear ones.
+3. **Not thin**: every look of one person gives both hair (or a bald head) and clothes.
+4. **No failures**: a refused look is asked again as play does, at most 3 times in all; none is left without a look, and at
+   most 5 of the 50 needed a second try.
+5. **Odd cases**, as §7's mark 5, in every look.
+6. **Places and things** pinned by the tests, as before.
+
+Settled for the reader before the run, since §7's count hung on them: a trade or title alone ("the Ferryman") does not give
+the sex; weathered skin and lines are lasting; flushed, weary, nervous, darting and twitching are passing.
