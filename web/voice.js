@@ -47,6 +47,7 @@ export class Voice {
             this.listening = event.detail;
             this.setVolume();
         });
+        muteButton.disabled = false; // it needs only the script (#268)
         this.setState("idle");
         this.connect();
     }
