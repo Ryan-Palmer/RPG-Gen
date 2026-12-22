@@ -1127,14 +1127,14 @@ The blind set was not run.
 | StuckFights, HarmDropped, XpDropped, ProneOnStanding, FoeAttackAsHazard | 0 | 0 | Yes, at 0 |
 | AttackWithoutDice | 0/32 | 0/32 | Yes, as a guard (a heuristic: read any hit) |
 | DownedActing (narration; beat) | 0/16; 0/16 | 0/17; 0/17 | Yes, as a guard (few pages; read any hit) |
-| WordsMedian (round pages) | 152 | 148 | Yes, outside about 5 words |
+| WordsMedian (round pages) | 152 | 148 | Not yet: one difference of 4, the same way in all three scenarios |
 | LengthOk (round pages) | 43/46 (93%) | 42/47 (89%) | Only against the 80% gate |
 | Defaulted | 18/92 | 18/94 | Yes for an orders change (steady; the script sets most of it) |
 | FoeFallbacks per foe turn | 4/89 | 4/90 | No: dice |
 | ProneDropped | 22 | 22 | Total only (bell 9 and 7, compass 4 and 6) |
 | AttackWithoutDiceBeat | 2/32 | 3/32 | No: too few |
 | **RoundOrderNarration** | **0.58** (44 pages) | **0.82** (45 pages) | **No** |
-| OpRejectionFirst (round pages) | 7/34 (21%) | 7/25 (28%) | No: the Resolver asked 34 ops against 25; bell 0/13 and 0/2 |
+| OpRejectionFirst (round pages) | 7/34 (21%) | 7/25 (28%) | No: 34 ops against 25 (bell 0/13 and 0/2); the 9 Dec pair had 39.6% and 20.0% |
 | OpRejectionFinal (round pages) | 0/32 | 3/25 | No |
 | PartyFell; FightsStarted | 5; 10 | 5; 11 | No: dice |
 | PcDowns; PcDeaths | 17; 3 | 15; 3 | No: dice |
@@ -1149,7 +1149,8 @@ To judge a fight change: the orders set for the Interpreter's half, the zero row
 rest. For how often a party falls, use many dice seeds offline (below), not 9 stories.
 
 Still open: the blind orders set, and a second pair to turn these differences into a range. The dev baseline pair
-(do round pages leave the Phase 1 marks alone?) was run on 9 Dec: `docs/PROGRESS.md`, "#99 combat 5a gate", item 2.
+(do round pages leave the Phase 1 marks alone?) was run on 9 Dec and did not pass: one of two runs had OpRejectionFirst
+20.0% against a band top of 18.8%, cause not found (`docs/PROGRESS.md`, "#99 combat 5a gate", item 2).
 
 ### Why the party falls in the combat set (#105, 22 Dec; evidence only, nothing changed)
 
@@ -1165,7 +1166,11 @@ says a Low fight ends "with no casualties". The set's foes come from the scenari
 the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories.
 
 **The rules alone, many seeds.** An offline script plays the same openings through `Combat.playRoundWith` and
-`Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. Share of fights where the party falls:
+`Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. On page 1 it rolls exactly what
+both saved arms rolled, in all 18 stories. The dice are flat: a combatant's first d20 on each page over 2,000 seeds
+passes a chi-square test and does not follow the page before (Mira's three death saves of 5 in compass s2 are chance).
+The script is not in the repo: `fights.fsx` and `checks.fsx` in the coordinator's session notes folder,
+`fight-noise-105/`, run against the runs' own build. Share of fights where the party falls:
 
 | Party's play | bell-bandits | compass-wolves | greyhollow-goblins |
 |---|---|---|---|
@@ -1174,8 +1179,8 @@ the plain DCs. The budget never touched these foes, and Gentle fell in the same 
 | Both attack every round, the weakest foe first | 39% | 10% | 16% |
 | The same, and the cleric and the wizard cast | **8%** | (no casters) | (no attack spells) |
 
-The script's shape is an approximation: on seeds 1 to 3 it does not end every fight as the run did. It gives about 3
-falls in 9, and 5 or more about one time in seven, so these nine dice sets are also somewhat unlucky. At Gentle the same
+The script's shape is an approximation: on seeds 1 to 3 it ends 6 of 9 fights as arm a did, with 4 falls against 5. Over
+2,000 seeds it gives about 3 falls in 9, and 5 or more about one time in seven, so these nine dice sets are also somewhat unlucky. At Gentle the same
 rows fall 46%, 18% and 27%; at Hard 64%, 22% and 34%.
 
 **What costs the party most:**
@@ -1192,6 +1197,9 @@ rows fall 46%, 18% and 27%; at Hard 64%, 22% and 34%.
 **Deaths** (3 in each arm). Two in each arm are failed death saves during a fight (Mira in compass s2, Pip in greyhollow
 s3). The third is after one: in arm a Bram, at 9 of 12 HP, is taken to 0 by a "falling branch" the Resolver added after the
 fight was won; in arm b Mira, downed in the round the party fled, fails her saves on the pages after.
+
+Seen in passing, not a cause of the falls: that falling branch, and the Resolver putting Stunned or Frightened on
+party members (bell s2 and greyhollow s1, arm a).
 
 No rule was found broken in the pages read. A party that falls is made stable, not killed (D3), and the rest of its script is then
 refused, which is why the last pages of those stories are empty.
