@@ -129,7 +129,8 @@ let private made (world: World) : Event list =
         StoryArc.due world
         |> List.map (fun entry ->
             match entry.Kind with
-            | CastPerson ->
+            | CastPerson
+            | CastCreature ->
                 CreateCharacter
                     { Name = entry.Name
                       Concept = entry.Role
