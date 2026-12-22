@@ -443,6 +443,10 @@ convinced 12 of 12, very unwilling 11 of 12; no opposites. With mark 3 above, th
 **Marks 7, 8 and 11 pass** in the tests. **Marks 4, 5, 6, 9, 9b, 10 and 12 and the played story are not run yet.** Mark 6 reads `joincheck` on
 mark 4's command pages, played in play mode: that is the time the question adds.
 
+**When the blind typed asks are opened** (fixed before any run of them): `invite.json` reads at least 7 of its 8 asks as asks and at most
+1 of its 12 other lines, each in both repeats, and mark 9b passes. If not, the question's wording may change twice, against these two
+sets only.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
