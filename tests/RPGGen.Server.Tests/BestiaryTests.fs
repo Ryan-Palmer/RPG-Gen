@@ -101,6 +101,25 @@ let tests =
                   "the hidden turn is not seen"
           }
 
+          test "a companion who left says how they went (#224)" {
+              for attitude, note in [ Hostile, "Turned against the party"; Friendly, "Parted from the party" ] do
+                  let bess = stranger "bess" "Bess" landing []
+
+                  let member' =
+                      { bess with
+                          Kind = PlayerCharacter
+                          Joined = Some fixture.World.Clock }
+
+                  let story =
+                      withPages
+                          [ [ CharacterCreated bess ]
+                            [ CompanionJoined member' ]
+                            [ CompanionLeft(bess.Id, attitude, []) ] ]
+
+                  let bessView = people story |> named "Bess"
+                  Expect.contains (bessView.Notes |> List.map _.Text) note "in the Bestiary again, with the parting"
+          }
+
           test "what happens after the party leaves someone stays unknown" {
               let bess = CharacterId "bess"
 

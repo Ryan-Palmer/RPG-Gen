@@ -167,6 +167,8 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
         | LifeChanged(who, Alive) when who = id -> Some "Back on their feet"
         | ConditionAdded(who, condition, _) when who = id -> Some $"Became {lowerWords (string condition)}"
         | ConditionRemoved(who, condition) when who = id -> Some $"No longer {lowerWords (string condition)}"
+        | CompanionLeft(who, Hostile, _) when who = id -> Some "Turned against the party"
+        | CompanionLeft(who, _, _) when who = id -> Some "Parted from the party"
         | CharacterMoved(who, _) when who = id && not (withParty step.After id) -> Some "Left the party's sight"
         | _ -> None)
 
