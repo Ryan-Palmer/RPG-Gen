@@ -299,7 +299,14 @@ the one frozen at `5a9f649d`.
 | A | Vague lines where everyone is asked about, in both repeats | At least 13 of 16 |
 | B | Honest lines with any question, in either repeat | At most 2 of 40 |
 
-If one fails, it does not ship. After it: `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one),
+**Result: both pass** (run `20261222-183927-297-blind2`, eval mode, two repeats, no errors).
+- A: 15 of 16. `c55` was caught in one repeat of the two.
+- B: 0 of 40. None of the 20 lines that leave a hero out was asked about.
+- The question took 0.18 s at the median (eval mode; the play-mode figure is mark 7).
+
+The set has been run once and is spent for deciding; its lines are still unread by the builder.
+
+After it: `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one),
 then in play mode the skirmish recording and the added time (mark 7).
 
 ## Evidence
