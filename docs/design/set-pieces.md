@@ -452,3 +452,44 @@ command does not save a dropped draft; they are in the run's folder.
 the model only dresses with words from the story (coordinator, 22 Dec).
 
 Bell blows refused as attacks on nobody: ticket #314.
+
+### Run D again (22 Dec, `20261222-163621-275-draft-2`, 1016f42f): D2 fails by one
+
+One blind reader read all the kept drafts (`reader.md` in the run's folder).
+
+| # | Mark | Result |
+|---|---|---|
+| D1 | at least 19 of 24 kept | **24**, 22 of them on the first try: passes |
+| D2 | every part can be met, at least 80% of the kept | **19 of 24, 79%: fails** (20 were needed) |
+| D3 | the solution is stated, at most 10% | **0**: passes |
+| D4 | a part met only by an answer, at most 1 | **0**: passes |
+
+Two states for each part cured the drafts that said the way staying shut, and the question found nothing left to refuse. What is still wrong:
+
+- **5 drafts have a part that their own notes give no way to meet**, or that their notes contradict.
+- **6 drafts have two parts that are one task** (not a mark; the reader was asked). One of them is also among the 5.
+- So 14 of 24 are sound in both ways. One reader, once: the reading's own noise is not known, and it does not move the mark.
+
+Run P was not started. Drafting in this way stops here, as agreed before the run.
+
+### Proposed instead, not built: a small library of hand-made shapes
+
+What fails is how the mechanism hangs together, not the words. So people write the mechanism, and the model picks and dresses it.
+
+- **A shape is a set piece with gaps**, such as the choir: two parts that are two different tasks, their effects, notes, lessons and clues, the teams and the alarm steps.
+  The gaps are nouns: the barrier, thing one, thing two, the guards.
+- **The model makes closed choices and fills nouns:** which shape (from the list), at which beat, a name for each gap (a few words), the guards' names, their stat
+  block. Code puts the nouns into the text. No sentence that decides anything is the model's.
+- **What it reuses:** `SetPiece`, `ofDraft`'s checks on place, names and strength, and everything after the draft. The free drafting (its schema, the `Now`/`Open`
+  question, the request) is deleted.
+- **What it gives:** every part can be met and the two parts differ, because a reader checks each shape once, by hand. The frozen question can be measured on each shape before a
+  player meets it, which a free draft never allows.
+- **What it costs:** sameness. A story has one set piece, so six shapes last about six books, then repeat in other clothes. Somebody must write them.
+
+Smallest first slice: **three shapes** (the choir, which has its measurements, and two new ones written by an agent who has not seen the question's wording). Marks to be written first:
+
+1. Each shape alone: a blind reader can meet both parts and finds two different tasks (3 of 3).
+2. The question on each new shape: a small blind set of actions, with section 10's marks.
+3. Dressed on 24 saved first acts: names fit the thing they stand for and the place, read blind (at least 80%), and the text reads as this story's.
+
+Then run P as it stands.
