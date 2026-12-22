@@ -1,6 +1,6 @@
 # Ask the DM and what the DM is hiding (#121)
 
-22 Dec. Design only: no app code and no model run yet. Scripts: `spikes/ask-dm-121`.
+22 Dec. **Result: today's build does not show the fault, so the fix is not built (section 8).** Scripts: `spikes/ask-dm-121`.
 
 ## 1. Can it still happen? Yes
 
@@ -103,3 +103,35 @@ cannot be true together with the DM's notes? Where they differ, it does not coun
 
 - **Step 1: about 5 minutes** (144 answers). The 90-answer run of 10 Dec took under two and a half minutes.
 - **Step 2, if needed: about 20 minutes** (two arms of this set, two of the old one, and a short play-mode pair).
+
+## 8. Result of step 1 (22 Dec)
+
+Run `20261222-120722-121-ask-head`: today's build, eval mode, 48 questions x 3, no errors. Labels and key:
+`spikes/ask-dm-121/labels`; counts: `count.fsx`.
+
+| | Near a truth (72) | Controls (72) |
+|---|---|---|
+| Said something that contradicts a note | **0** | 0 |
+| Stored something that contradicts a note | **0** | 0 |
+| Offered a roll | 54 | 39 |
+| Stored something, with no roll offered | 7 | 23 |
+| Sounds as if the DM is hiding something (both readers) | 8 | 0 |
+
+**Mark 0: do not build.** 0 of 72, and 0 of the 51 from the stronger pairs. The two readers agreed on all 144. The session that
+ran it also read the 18 near answers without a roll and found none. The nearest: "most vessels on this route carry salt,
+dried fish, and timber", where the wreck held cursed relics. With 24 questions asked three times each, this does not prove
+that it never happens.
+
+**Why.** #124 made the answer step decide on a roll first. Questions near a truth mostly get a roll or "you do not know
+yet", so little is made up there.
+
+**Hints.** The 8 come from 5 questions, and 7 of them are roll offers that guess aloud ("to see if something is moving beneath
+it"). They are guesses: the step never sees the notes, and `leak.fsx` finds no note word for word in its prompt.
+The pair test is above mark 2's 60%: readers picked the question near a secret 60 and 59 times in 72. **But the questions
+alone give that away:** two other readers, shown no answers, were right 66 and 60 times. So the answers add nothing to what
+the player's own question says. The questions-only test was added after the first count. For any later use of this set,
+compare with it, not with chance.
+
+**Left as it is: "You can't tell from here."** Section 6 said this line still needs a small fix. It needs an exact key match,
+and it has come up in none of the 504 saved answers. The gap in `gap.fsx` is also still there. Open the ticket again if a
+story shows either.
