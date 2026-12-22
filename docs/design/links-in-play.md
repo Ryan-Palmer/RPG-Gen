@@ -1,7 +1,7 @@
 # Links in play: the first use of the relationship graph (#266)
 
-Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, on
-`claude/relationship-graph-226-bb10e6`, read at its reviewed tip 7d30ecb7).
+Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, in v2 since
+b788ee53).
 
 **The first use: someone the party meets knows someone the party has not met yet, and can say so.** Old Man Kael works
 for Silas the Pale. The party meets Kael on page 4, asks who he answers to, and hears the name three pages before Silas
