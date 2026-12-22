@@ -30,9 +30,24 @@ let done' (work: Task<'result>) = work.GetAwaiter().GetResult()
 let wanted (result: Result<'value, string>) = result |> Result.defaultWith failwith
 Directory.CreateDirectory folder |> ignore
 
-/// GPU memory the sidecar holds, from its /health.
+/// All the GPU memory in use, by everything on it. The run stops past 30.5 GB.
 let memory () =
-    if isFake then "" else done' (http.GetStringAsync(Uri(Speech.defaultAddress, "/health")))
+    if isFake then
+        "no GPU"
+    else
+        let ask = ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits")
+        ask.RedirectStandardOutput <- true
+
+        match Process.Start ask with
+        | null -> failwith "nvidia-smi did not start"
+        | asked ->
+            use asked = asked
+            let used = asked.StandardOutput.ReadToEnd().Trim() |> int
+
+            if used > 30_500 then
+                failwith $"{used} MiB of GPU memory in use: stopped"
+
+            $"{used} MiB"
 
 let heard (wav: byte array) (expected: string) =
     if isFake then
@@ -40,7 +55,14 @@ let heard (wav: byte array) (expected: string) =
     else
         let text = done' (VoiceEval.sidecarTranscriber http Speech.defaultAddress wav) |> wanted
         let errors = VoiceEval.wordErrors (Speech.sentences expected |> String.concat " ") text
-        $"%A{errors}"
+        let differences = errors.Differences |> List.map VoiceEval.describe |> String.concat "; "
+        $"WER %.0f{100.0 * errors.Rate}%% ({differences}); heard: {text}"
+
+/// The sound itself: its loudest sample, clipping and silences, by the voice eval's own measures.
+let checks (wav: byte array) =
+    let found = VoiceEval.parseWav wav |> wanted |> VoiceEval.analyse
+
+    $"%.1f{found.Seconds} s, peak %.2f{found.Peak}, {found.ClippedSamples} clipped, silence before %.2f{found.LeadingSilence} inside %.2f{found.LongestInnerSilence} after %.2f{found.TrailingSilence}"
 
 /// Speak the lines in turn into one WAV: its bytes, the seconds to the first sound and to the last.
 let speak (lines: (string * Speech.Clip option) list) =
@@ -67,8 +89,7 @@ let speak (lines: (string * Speech.Clip option) list) =
 let save (name: string) (expected: string) (lines: (string * Speech.Clip option) list) =
     let wav, first, total = speak lines
     File.WriteAllBytes(Path.Combine(folder, $"{name}.wav"), wav)
-    let length = Speech.seconds Speech.defaultRate (int64 (wav.Length - 44))
-    printfn "%s: %.1f s of sound in %.1f s, first sound %.2f s; %s" name length total first (heard wav expected)
+    printfn "%s: made in %.1f s, first sound %.2f s; %s; %s" name total first (checks wav) (heard wav expected)
 
 /// Fictional people, their looks as stories write them; what the page calls them; a short, a middling and a long line.
 let voices =
@@ -89,6 +110,8 @@ let lines =
 
 /// A refused design (it ran on, stopped early or was silent) is reported, and that person has no lines.
 let designed =
+    printfn "before designing: %s" (memory ())
+
     voices
     |> List.choose (fun (name, sounds, look) ->
         let description = $"""{sounds |> Option.map (fun who -> who + ", ") |> Option.defaultValue ""}{look}"""
@@ -96,11 +119,12 @@ let designed =
 
         match done' (speaker.Design description Clips.words CancellationToken.None) with
         | Error error ->
-            printfn "%s: REFUSED after %.1f s: %s" name clock.Elapsed.TotalSeconds error
+            printfn "%s: REFUSED after %.1f s: %s; %s" name clock.Elapsed.TotalSeconds error (memory ())
             None
         | Ok wav ->
             File.WriteAllBytes(Path.Combine(folder, $"{name}-clip.wav"), wav)
-            printfn "%s: designed in %.1f s; %s" name clock.Elapsed.TotalSeconds (heard wav Clips.words)
+            let seconds, used = clock.Elapsed.TotalSeconds, memory ()
+            printfn "%s: designed in %.1f s, %s; %s; %s" name seconds used (checks wav) (heard wav Clips.words)
             Some(name, ({ Text = Clips.words; Wav = wav }: Speech.Clip)))
     |> Map.ofList
 

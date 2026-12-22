@@ -162,7 +162,13 @@ characters and clips of at most 20 s.
    80% of the people's quotes. No rewording if it fails. The set is small: a pass says little about rare faults.
    Labels (`evals/speakers/talk.jsonl`): the two readers agree on all 19, and every one is a listed person's. So the marks are
    0 wrong and at least 16 of 19 right, and the set has no line of a party member or a stranger to get wrong.
-3. **The voices (not run)** (the sidecar with this branch's `voice/`; no Gemma needed):
+3. **The voices: made 22 Dec, not yet heard by Ryan** (35 WAVs and an index in the main checkout's `.run/46-samples`, not
+   committed; text evals ran beside them, so their times are not a measure). Eight designs, none refused, 6.6 to 11.0 s long.
+   Whisper heard every word of every clip and line (the only miss: `Ysolde` on the page), and no description was read
+   aloud. Nothing clipped or silent; the longest pause inside a line is 0.83 s. GPU memory in use, Gemma included: 19.1 GB
+   before, 25.6 GB with the voice loaded, 27.0 GB at most with speech-to-text too. **A fault to settle: loudness.** The voices
+   lie from about -29 dBFS (guard) to -18 (smuggler), the narrator at about -27, and a cloned line keeps its clip's level.
+   Setting each new clip to the narrator's level before it is kept would be the fix; not built. Command (the sidecar with this branch's `voice/`; no Gemma needed):
    `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
    words heard and GPU memory. A designed clip whose words heard include its description has read the description aloud: a
