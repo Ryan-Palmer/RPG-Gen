@@ -787,7 +787,6 @@ let private editTests =
               let act1 = (StoryArc.tryAct 1 (arcOf final)).Value
               act1.Ended.IsNone || (beat "a1" final).Reached = act1.Ended ]
 
-[<Tests>]
 let private keyTests =
     testList
         "keys in the words (#288)"
@@ -859,4 +858,5 @@ let private keyTests =
                   "named"
           } ]
 
+[<Tests>]
 let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
