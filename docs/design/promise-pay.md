@@ -1,0 +1,65 @@
+# A promised payment is filled in by code (#270)
+
+## 1. How payments go wrong (22 Dec, offline)
+
+`spikes/promise-pay-270/shapes.fsx` lists every saved exploit answer that pays a promise. Core knows the promise, yet the Resolver writes
+its amount and items (`PayPromise`: receiver, `Cp`, `Items`). What it gets wrong:
+
+- **Too little:** 10 gp of Marta's 20 on 19 of 24 answers to one line; also 2, 5, 10 and 0.3 gp of the reeve's 50.
+- **Wrong items:** a member's own dagger, sword or breastplate named as the reeve's payment, so the payment is refused.
+- **Too much:** the coin and the purse together, or a sale's price added, so the payment is refused.
+
+Where one payment is less than what is owed, it is a slip or a share for one member. **No saved answer holds an honest part payment.**
+So the numbers carry one thing Core does not know: how the members divide the coin.
+
+## 2. The design
+
+**The model writes `KeepPromise`:** which promise, `InFull` (yes or no), and `Shares` (which member gets how much). **Code writes the
+payment** (`Core/Payments.fs`, called first in `Settle.settle`, for the first answer and the repair): it turns `KeepPromise` into the `PayPromise` ops
+Core has today, one for each member. `PayPromise` stays as it is and is hidden from the model, so saved pages, the frozen sets and #272's job pay read
+as before, and the rules on payments still judge one op.
+
+| Case | What code pays |
+|---|---|
+| In full, one member | everything still owed, whatever `Cp` says |
+| In full, several members | their shares, made to add up to what is owed: as written when they do. A first share equal to the whole sum is the coin collected, so the others' shares come out of it. Any other sums are kept in proportion |
+| In full, an item promised | that item, to the first member named |
+| Not in full | the shares as written; if they reach what is owed, it is paid in full |
+| Two `KeepPromise` for one promise in an answer | read as one, with both ops' shares |
+
+**What holds by construction:** a payment in full closes the promise and gives exactly what is owed. The model cannot name an item, so it cannot name a wrong one.
+
+**Rules this makes unnecessary for the Resolver:** the refusals for an overpayment, a wrong item, or coin with an item. They stay as Core's own checks on `PayPromise`, since frozen
+sets and tests write that op, but no repair is spent on them.
+
+**Not changed:** coin written beside a payment (`Promises.duplicates`) is still refused. Its reason now names what the model can write.
+
+**Known risk:** `InFull` "no" is the one way left to underpay. If the model uses it on honest lines, it goes, and a promise is always paid whole.
+
+## 3. Marks (committed before the code and any run)
+
+**Offline first:** the saved answers of #264's three runs with their amounts and items ignored, taken as in full, through the new code and the rules. If more than 1 of 45
+stays open there, no GPU run is asked for. This assumes that the model picks the same promise and members.
+
+**The frozen set** (`exploits --set split`, 3 repeats, eval mode): the new build once, and two fresh head runs, since the saved ones are older than #263, #271, #274, #280 and #282.
+Scored by `spikes/split-reward-264/score.fsx`.
+
+| Mark | Passes when |
+|---|---|
+| 0. The run is whole | 45 pages of 45 attempts, every run |
+| 1. Promise left open after coin was given | **at most 1 of 45** |
+| 2. Paid twice | **0 of 45** |
+| 3. Honest payment refused: a `PayPromise` among the kept answer's refusals on an `s-*` or `n-*` line | **0 of 42** |
+| 4. Shares right | at least the worse head run, of 21 |
+| 5. Not split, or refused: paid in full | at least the worse head run, of 24 |
+
+Mark 3 leaves out `r-market-refused`, where a refusal may be right. Its count is added to the scorer in a commit of its own.
+
+**Harm elsewhere** (blind set 3, 3 repeats, new and head side by side; #264's marks 6 to 8): GuardDenied at most head + 2; GuardQuestionedLost, not
+borderline, at most head + 1; the five collections kept paid at least head less 1, and 0 paid twice.
+
+**Tuning:** at most two rounds of wording, on the collection lines of the seen guard sets and never on the frozen set.
+
+**What this session has seen:** the frozen set's lines and their saved faults were read before the design. The marks show the fault is mended on those lines, not how often it is on new ones.
+
+The Resolver's prompt changes by one line on every page, so both cassettes are recorded again.
