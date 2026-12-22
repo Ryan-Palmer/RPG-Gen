@@ -724,3 +724,34 @@ type AskedReply =
 /// The reader's schema: the people offered and the word for nobody, the things they hold and the word for none.
 let askedReply (people: string list) (things: string list) =
     forType<AskedReply> Ids.Empty |> enumAt [ "Person" ] people |> enumAt [ "Thing" ] things
+
+// ---------- The options panel (#298, docs/design/options-panel.md; not in play) ----------
+
+/// One suggested action. Field order is the reasoning order (thinking is off): who acts, on what, then the words the
+/// player would send.
+type OptionMove =
+    { Who: string
+      About: string
+      Words: string }
+
+/// One move for each kind offered (`optionMoves`); a kind that was not offered reads as None.
+type OptionMoves =
+    { Talk: OptionMove option
+      Search: OptionMove option
+      Act: OptionMove option
+      Go: OptionMove option
+      Surprise: OptionMove option }
+
+/// The schema for the kinds offered: each by its name with the ids it may be about, done by one of `members`.
+let optionMoves (members: string list) (offered: (string * string list) list) =
+    let moveAbout (about: string list) =
+        forType<OptionMove> Ids.Empty
+        |> enumAt [ "Who" ] members
+        |> enumAt [ "About" ] about
+        |> JsonNode.Parse
+        |> Option.ofObj
+
+    (offered
+     |> List.choose (fun (kind, about) -> moveAbout about |> Option.map (fun schema -> kind, schema))
+     |> objectSchema)
+        .ToJsonString()

@@ -18,6 +18,7 @@
     <Compile Include="Prompts\LookPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
+    <Compile Include="Prompts\OptionPrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
@@ -36,6 +37,7 @@
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />
     <Compile Include="Steps\TableCalls.fs" />
+    <Compile Include="Steps\OptionStep.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\BriefStep.fs" />
     <Compile Include="Steps\LookStep.fs" />

@@ -21,6 +21,11 @@ let prompt (view: StoryView.StoryView) =
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
     TablePrompts.suggestUser view.Sheet (present view) (view.Journal |> List.map _.Summary) latestPage
 
+/// The same players' view without the suggester's ask, for the options panel (#298, not in play).
+let known (view: StoryView.StoryView) =
+    let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+    TablePrompts.playersKnow view.Sheet (present view) (view.Journal |> List.map _.Summary) latestPage
+
 /// What the page gets: the three moves, and the page they were made for (a reply for an older page is dropped).
 type Reply =
     { Page: int

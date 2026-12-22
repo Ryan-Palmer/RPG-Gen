@@ -26,9 +26,10 @@ let suggestionJournal = 6
 /// A move as long as the chip shows it, at most.
 let maxMove = 120
 
-/// The suggester's user turn, from players-safe parts only: the players' sheet (StoryView.playersSheet), the people
-/// with the party as the party saw them, the journal's one-line summaries and the latest page's words.
-let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
+/// What the players know, for a call that proposes what they do next, from players-safe parts only: the players' sheet
+/// (StoryView.playersSheet), the people with the party as the party saw them, the journal's one-line summaries and the
+/// latest page's words.
+let playersKnow (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
     let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
 
     let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
@@ -36,10 +37,13 @@ let suggestUser (sheet: string) (people: string list) (journal: string list) (la
     [ sheet.Trim()
       yield! section "PEOPLE WITH THE PARTY:" people
       yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
-      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
-      ""
-      "Three moves for the party now: one bold, one careful, one strange." ]
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ]) ]
     |> String.concat "\n"
+
+/// The suggester's user turn: what the players know (`playersKnow`), then the ask.
+let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
+    playersKnow sheet people journal latestPage
+    + "\n\nThree moves for the party now: one bold, one careful, one strange."
 
 /// One move as the chip shows it: on one line, spaces collapsed, cut at `maxMove` on a word.
 let tidyMove (move: string) =
