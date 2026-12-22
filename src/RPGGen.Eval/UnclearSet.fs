@@ -110,9 +110,9 @@ type Outcome =
         Repeat: int
         /// The heroes the DM would ask about.
         Asked: string list
-        /// The act question, or the hero question for every hero, said the words give nobody anything to do, so the orders call was not made.
+        /// The act question said the words give nobody anything to do, so the orders call was not made.
         Nobody: bool
-        /// Seconds of the act and hero questions, every order asked.
+        /// Seconds of the act question, both orders.
         QuestionSeconds: float
         Error: string option
     }
@@ -134,7 +134,7 @@ type Summary =
         MissedIds: string list
         /// Lines read, in any repeat, as giving nobody anything to do.
         NobodyIds: string list
-        /// The act and hero questions' seconds together: the median over the lines that were read.
+        /// The act question's seconds: the median over the lines that were read.
         QuestionSeconds: float
         Errors: int
     }
@@ -195,12 +195,10 @@ let run
                 | Error error -> { outcome with Error = Some error }
                 | Ok words ->
                     { outcome with
-                        Asked = words.LeftOut |> List.map Id.character
+                        Asked = words.AskAbout |> List.map Id.character
                         Nobody = words.Call.IsNone
                         QuestionSeconds =
-                            words.Extra
-                            |> List.filter (fun call -> List.contains call.Agent [ "actcheck"; "herocheck" ])
-                            |> List.sumBy _.Seconds }
+                            words.Extra |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds }
 
             let verdict =
                 match outcome.Error with

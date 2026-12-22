@@ -118,11 +118,10 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "partyOnly", List.map (partyOnly world) ]
 
-/// The same checks on the orders call's actions (`Orders.toActions`), with `CombatOrders.keepGiven` for `dropUnasked`
-/// (#297: `given` is what the hero question was clear about; none is `dropUnasked` alone), `dropForTheFallen` (#116) after
+/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked` and `settleTrivial` last.
-let private orderSteps (world: World) (view: View) (input: string) (given: Map<CharacterId, bool>) : Check list =
-    [ "dropUnasked", CombatOrders.keepGiven world input given
+let private orderSteps (world: World) (view: View) (input: string) : Check list =
+    [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseMismatch", Spellcasting.refuseMismatch world input
@@ -159,13 +158,13 @@ let answerChecks (world: World) (view: View) (input: string) (actions: PlannedAc
     checkedActions
 
 /// `orderSteps` on the orders call's actions, with each check's verdict (#259).
-let tracedOrderChecks (world: World) (view: View) (input: string) given (actions: PlannedAction list) =
-    let steps, checkedActions = runChecks (orderSteps world view input given) actions
+let tracedOrderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
+    let steps, checkedActions = runChecks (orderSteps world view input) actions
     checkedActions, verdicts steps
 
-/// `orderSteps` on the orders call's actions, by the names alone.
+/// `orderSteps` on the orders call's actions.
 let orderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
-    tracedOrderChecks world view input Map.empty actions |> fst
+    tracedOrderChecks world view input actions |> fst
 
 let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
     task {
@@ -323,9 +322,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
 /// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell checks #119, the feature check #177, the jump
 /// check #129, the named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest
-/// check: a round has no rests, and every act in a fight is worth its roll. `given`: the heroes the hero question was
-/// clear about (`CombatOrders.keepGiven`). Nobody able to act: no call and no orders.
-let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) given ct =
+/// check: a round has no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
+let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "orders"
         span.Tag("rpggen.input", input)
@@ -342,7 +340,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 |> Result.map (fun answer ->
                     // A feature order that names a foe to strike as well is two actions (#27).
                     let raw = answer.Orders |> List.collect Orders.toActions
-                    let actions, guards = tracedOrderChecks world view input given raw
+                    let actions, guards = tracedOrderChecks world view input raw
                     raw, guards, actions)
             with
             | Error error ->
@@ -358,25 +356,18 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 return Ok(checkedActions, Some trace), Some call, objectCalls
     }
 
-/// The names standing on a side, as the fight's questions give them.
-let private namesOn (world: World) (fight: Combat) side =
-    CombatOrders.standingOn world fight side
-    |> List.map (fun combatant -> world.Characters[combatant.Id].Name)
-
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.
 /// None only when NONE holds nearly all the odds in both orders; the second is asked only after the first says so. No
 /// odds: the words are taken to give one, since a needless question costs more than a missed one.
 let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: string) ct =
     task {
+        let names side =
+            CombatOrders.standingOn world fight side
+            |> List.map (fun combatant -> world.Characters[combatant.Id].Name)
+
         let ask order =
             task {
-                let question =
-                    QuestionPrompts.actQuestion
-                        (namesOn world fight PartySide)
-                        (namesOn world fight FoeSide)
-                        input
-                        order
-
+                let question = QuestionPrompts.actQuestion (names PartySide) (names FoeSide) input order
                 let! odds, call = askOdds engine "actcheck" QuestionPrompts.actRule question order ct
                 return Odds.allAtLeast 0.9 order "NONE" [ odds ], call
             }
@@ -390,48 +381,11 @@ let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: str
             return second, firstCall :: secondCall :: markers "actnone" (if second then 1 else 0)
     }
 
-/// Do the words give each of these heroes something to do (#297)? The hero question, one hero at a time. In the answer
-/// only when it is clear: true when YES holds nearly all the odds in the first order, false when NO does in both. A hero
-/// in doubt, or with no odds, is left out of the map: the names decide.
-let whoIsGiven (engine: Engine) (world: World) (fight: Combat) (input: string) (heroes: CharacterId list) ct =
-    task {
-        let ask hero order =
-            let question =
-                QuestionPrompts.heroQuestion
-                    world.Characters[hero].Name
-                    (namesOn world fight PartySide)
-                    (namesOn world fight FoeSide)
-                    input
-                    order
-
-            askOdds engine "herocheck" QuestionPrompts.heroRule question order ct
-
-        let clear answer odds = Odds.allAtLeast 0.9 [ "YES"; "NO" ] answer odds
-
-        let! answers =
-            heroes
-            |> inOrder (fun hero ->
-                task {
-                    let! first, firstCall = ask hero QuestionPrompts.heroOrders[0]
-
-                    if clear "YES" [ first ] then
-                        return Some(hero, true), [ firstCall ]
-                    elif not (clear "NO" [ first ]) then
-                        return None, [ firstCall ]
-                    else
-                        let! second, secondCall = ask hero QuestionPrompts.heroOrders[1]
-
-                        return (if clear "NO" [ second ] then Some(hero, false) else None), [ firstCall; secondCall ]
-                })
-
-        return answers |> List.choose fst |> Map.ofList, answers |> List.collect snd
-    }
-
-/// The player's words in a fight (#297): whom they leave without anything to do, and the orders for the rest.
+/// The player's words in a fight (#297): whom the DM asks about, and the orders.
 type FightWords =
     {
-        /// The heroes who can act and were given nothing, in the party's order: the DM asks about them.
-        LeftOut: CharacterId list
+        /// Everyone who can act, when the words give nobody anything to do; otherwise nobody.
+        AskAbout: CharacterId list
         Orders: PlannedAction list
         Trace: InterpreterTrace option
         /// The orders call; None when the words give nobody an act, or nobody can act.
@@ -439,48 +393,35 @@ type FightWords =
         Extra: Llm.CallRecord list
     }
 
-/// `givesNobodyAnAct`, then `whoIsGiven`, then the orders call unless the words give nobody anything: the heroes left
-/// with no order are the ones left out. That holds for a hero the words clearly give something and the call gave no
-/// order: the DM asks, since code's default would play them with no word to the player.
+/// `givesNobodyAnAct`, then the orders call when they do. A hero those orders leave out plays code's default: words that
+/// give some hero an act are not asked about (docs/design/unclear-action.md sections 8-10).
 let readFightWords (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
-        let leftOut = CombatOrders.leftOut world fight
+        let heroes = CombatOrders.leftOut world fight []
 
         let! nobody, asked =
-            if (leftOut []).IsEmpty then
+            if heroes.IsEmpty then
                 Threading.Tasks.Task.FromResult(false, [])
             else
                 givesNobodyAnAct engine world fight input ct
 
-        let! given, heroCalls =
-            if nobody then
-                Threading.Tasks.Task.FromResult(Map.empty, [])
-            else
-                whoIsGiven engine world fight input (leftOut []) ct
-
-        let asked = asked @ heroCalls
-
-        let noHero =
-            not (leftOut []).IsEmpty && leftOut [] |> List.forall (fun hero -> given.TryFind hero = Some false)
-
-        if nobody || noHero then
+        if nobody then
             return
                 Ok
-                    { LeftOut = leftOut []
+                    { AskAbout = heroes
                       Orders = []
                       Trace = None
                       Call = None
-                      Extra =
-                        (if nobody then asked else marker "actnone" :: asked) @ markers "leftout" (leftOut []).Length }
+                      Extra = asked }
         else
-            let! result, call, extra = interpretOrders engine world fight view input given ct
+            let! result, call, extra = interpretOrders engine world fight view input ct
 
             return
                 result
                 |> Result.map (fun (orders, trace) ->
-                    { LeftOut = leftOut orders
+                    { AskAbout = []
                       Orders = orders
                       Trace = trace
                       Call = call
-                      Extra = asked @ extra @ markers "leftout" (leftOut orders).Length })
+                      Extra = asked @ extra })
     }

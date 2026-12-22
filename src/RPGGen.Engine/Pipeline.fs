@@ -255,10 +255,10 @@ type private Unwritten =
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
-/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that leave a
-/// hero with nothing to do stop the turn with the DM's question (#297), unless it was asked already: then code's
-/// defaults play for those left out (`CombatOrders.withDefaults`). A command
-/// that leaves a hero out is asked about too: its line can hold an order for each (`/attack wolf; bram: /dodge`).
+/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that give
+/// nobody anything to do stop the turn with the DM's question (#297), and so does a command that leaves a hero out, whose
+/// line can hold an order for each (`/attack wolf; bram: /dodge`). Once asked, the words are played: code's defaults act
+/// for those left out (`CombatOrders.withDefaults`), as they do for a hero whom other words leave out.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
 /// answer with its checks' verdicts (#259; None for a command).
@@ -297,7 +297,7 @@ let private interpretStage
                 read
                 |> Result.mapError Broke
                 |> Result.bind (fun words ->
-                    if answering || words.LeftOut.IsEmpty then
+                    if answering || words.AskAbout.IsEmpty then
                         Ok(
                             biased words.Orders,
                             words.Call |> Option.defaultValue commandCall,
@@ -306,7 +306,7 @@ let private interpretStage
                             words.Trace
                         )
                     else
-                        Error(Asks(CombatOrders.question before words.LeftOut)))
+                        Error(Asks(CombatOrders.question before words.AskAbout)))
         }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
@@ -493,12 +493,7 @@ let private timingsStage
         |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
-        // Heroes the words left out (#297): on a page played as answered, those the DM would have asked about.
-        |> Map.add "leftout" (extraCalls |> List.filter (fun call -> call.Agent = "leftout") |> List.length |> float)
-        // The act and hero questions (#297): their seconds, and whether the words gave nobody an act.
-        |> Map.add
-            "herocheck"
-            (extraCalls |> List.filter (fun call -> call.Agent = "herocheck") |> List.sumBy _.Seconds)
+        // The act question (#297): its seconds, and whether the words gave nobody an act.
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 

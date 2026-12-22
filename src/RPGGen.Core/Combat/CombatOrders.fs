@@ -78,15 +78,6 @@ let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
 
     world.Party |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
 
-/// The orders call's orders that the player gave (#297). `given` holds a hero the hero question was clear about: true
-/// keeps their order though the words do not name them ("the other four"), false drops it though they do ("Pip is
-/// very nervous"). For anyone else the names decide, as before (`Mechanics.dropUnasked`).
-let keepGiven (world: World) (input: string) (given: Map<CharacterId, bool>) (orders: PlannedAction list) =
-    let byName = Mechanics.dropUnasked world input orders
-
-    orders
-    |> List.filter (fun order -> given.TryFind order.Actor |> Option.defaultValue (List.contains order byName))
-
 /// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
 let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
     if orders |> List.exists (fun order -> order.Kind.IsFlee || order.Kind.IsYield) then
