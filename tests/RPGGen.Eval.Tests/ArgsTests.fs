@@ -66,6 +66,7 @@ let documented =
       "exploits --check"
       "exploits --repeats 3 --label 228-head-a"
       "exploits --set guards --check"
+      "exploits --set brief --repeats 3 --label 222-gift"
       "exploits --set blind --repeats 3 --label 245b-blind-new"
       "exploits --set blind2 --check"
       "exploits --set blind3 --repeats 3 --label 245d-blind3-new"
