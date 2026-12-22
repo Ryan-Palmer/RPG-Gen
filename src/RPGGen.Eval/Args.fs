@@ -114,7 +114,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []
