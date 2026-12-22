@@ -67,9 +67,10 @@ let willingRule =
 let willing (known: AskedPrompts.Known) (order: string list) =
     let options =
         Map
-            [ "READY", "you want to go, or need what going gives you, and nothing written here really holds you back"
+            [ "READY",
+              "you have little left to stay for where you are, or what you most want lies on the road with them, and nothing written here really holds you back; you need not have said so aloud"
               "OPEN",
-              "you could be talked round: nothing written here pulls you strongly either way, or one thing draws you there and another keeps you"
+              "you have a place where you are, and would leave it only for a good reason: nothing written here pulls you strongly either way, or one thing draws you away and another keeps you"
               "BOUND",
               "something written here holds you firmly: a duty, someone who needs you, a life you love, fear, distrust, or an aim that going would ruin" ]
 

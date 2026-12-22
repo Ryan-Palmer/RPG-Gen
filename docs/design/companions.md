@@ -409,6 +409,11 @@ before the blind one is opened. Two blind labellers agreed on every item of it, 
 `invite-blind.json` (mark 9). `recruit-people.json` is every person of ten saved runs play could ask, cut to 60 by a
 fixed shuffle (`spikes/companions-224/people.fsx`).
 
+**First set, first wording** (22 Dec, `20261222-113047-224-recruit-tune`): passed at the limit. 15 of 18; eager 4 of 6, could be
+convinced 6 of 6, very unwilling 5 of 6; no opposites. Two of the three misses are eager people whose life where they are is
+over, which the page shows and nobody says. The blind set can be opened once, so it stays closed while the first of the
+two rewordings says that plainly.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
