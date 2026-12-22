@@ -17,7 +17,8 @@ let private part key effect note answer lesson clues : Part =
 let private knightNote =
     "The knights have no minds: what people say to them means nothing, and threats, tears and bribes do nothing. Each knight watches the nearest thing to it that moves, makes a loud noise or gives light, and one lure draws only the knight it is nearest to. With no lure, each watches the door. A knight whose helm is covered or held turned away cannot watch either. A weapon does not hurt them while they stand guard."
 
-/// A riddle at a door, and two knights to be drawn off on one page by two members.
+/// A riddle at a door, and two knights to be drawn off on one page by two members. Never played: the riddle is an answer
+/// part (SetPieces.answerParts). Kept as it was for the dev set.
 let knights: SetPiece =
     { Situation =
         "A round stone hall ends at a shut bronze door. Two suits of old plate armour stand before it with halberds, one on the left and one on the right, and their helms turn slowly to follow what moves. When anyone comes near, a voice speaks from the door: \"I walk when you walk and stop when you stop. I am long at dawn and short at noon, and nobody has ever seen me in the dark. What am I?\""

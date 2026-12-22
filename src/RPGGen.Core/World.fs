@@ -338,7 +338,8 @@ module Puzzle =
             Effect: string
             /// For the judge only: how the thing works and what it reacts to.
             Note: string
-            /// A riddle's answer.
+            /// The right answer, for a part met by giving one (a riddle, a password). No such part is played: the question
+            /// cannot judge one (SetPieces.answerParts).
             Answer: string option
             Hint: Hint
             Met: Meeting option

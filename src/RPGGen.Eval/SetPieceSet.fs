@@ -60,10 +60,12 @@ let private keyOf (part: Part) =
     let (PartKey key) = part.Key
     key
 
+/// Read from the arc, not from `SetPieces.here`: play refuses the knights for their riddle, and the dev set keeps them so
+/// that its record stands.
 let private pieceOf (world: World) =
-    match SetPieces.here world with
-    | Some(_, piece) -> piece
-    | None -> failwith "the fixture's party faces no set piece"
+    match world.Arc |> Option.bind (_.Beats >> List.tryPick _.SetPiece) with
+    | Some piece -> piece
+    | None -> failwith "the fixture's arc has no set piece"
 
 let private scoredParts (item: Item) = item.Parts |> Map.filter (fun _ label -> label <> "EITHER")
 

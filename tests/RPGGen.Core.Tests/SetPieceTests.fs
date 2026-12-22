@@ -12,7 +12,13 @@ open RPGGen.Eval
 let private mira = CharacterId "mira"
 let private bram = CharacterId "bram"
 let private riddle, left, right = PartKey "riddle", PartKey "left", PartKey "right"
-let private knights = SetPieceFixtures.knights
+
+/// The knights with the door's part as one that can be played: its key and rules are the same, and it has no answer.
+let private playable (piece: SetPiece) =
+    { piece with
+        Parts = piece.Parts |> List.map (fun part -> { part with Answer = None }) }
+
+let private knights = playable SetPieceFixtures.knights
 
 let private meets who parts : SetPieces.Verdict =
     { By = who
@@ -220,7 +226,7 @@ let private propertyTests =
 let private problemTests =
     testList
         "problems"
-        [ test "both fixtures pass; each rule refuses" {
+        [ test "the choir and the knights without the riddle pass; each rule refuses" {
               Expect.isEmpty (SetPieces.problems 2 knights) "the knights"
               Expect.isEmpty (SetPieces.problems 2 SetPieceFixtures.choir) "the choir"
 
@@ -235,17 +241,10 @@ let private problemTests =
                   { knights with
                       Teams = [ SamePage [ left; PartKey "door" ] ] }
 
-              let telling =
-                  { knights with
-                      Parts =
-                          knights.Parts
-                          |> List.map (fun part ->
-                              { part with
-                                  Hint =
-                                      { part.Hint with
-                                          Lesson = "It is a Shadow, of course." } }) }
-
-              refused "a hint with the answer" telling
+              Expect.equal
+                  (SetPieces.problems 2 SetPieceFixtures.knights)
+                  [ "riddle is met by giving an answer, which the question cannot judge" ]
+                  "a riddle, and nothing else"
           } ]
 
 let private hintTests =
@@ -272,7 +271,22 @@ let private hintTests =
 
 // ---------- In the story ----------
 
-let private hall = SetPieceFixtures.atKnights Fixture.world
+/// The hall as the fixture has it, riddle and all.
+let private riddled = SetPieceFixtures.atKnights Fixture.world
+
+let private hall =
+    let arc = riddled.Arc.Value
+
+    { riddled with
+        Arc =
+            Some
+                { arc with
+                    Beats =
+                        arc.Beats
+                        |> List.map (fun beat ->
+                            { beat with
+                                SetPiece = beat.SetPiece |> Option.map playable }) } }
+
 let private guards = [ CharacterId "left-knight"; CharacterId "right-knight" ]
 
 let private blank: Page =
@@ -348,6 +362,27 @@ let private storyTests =
               Expect.isNone (SetPieces.here away) "back on the beach"
               let won = Evolve.fold hall [ SetPieceWon(BeatKey "a1", Solved, 3) ]
               Expect.isNone (SetPieces.here won) "the way is open"
+          }
+
+          test "a set piece with a riddle is never faced: nothing is played, forced or hinted" {
+              Expect.isNone (SetPieces.here riddled) "not faced"
+              Expect.isNone (SetPieces.play riddled 1 [ meets mira [ riddle ]; tried bram ]) "no part, no alarm"
+              let fallen = Evolve.fold riddled (guards |> List.map (fun id -> LifeChanged(id, Dead)))
+              Expect.isEmpty (SetPieces.forced fallen 1) "not forced"
+
+              let page number events =
+                  { blank with
+                      Number = number
+                      Events = events }
+
+              let start =
+                  { opened with
+                      Events =
+                          opened.Events
+                          |> List.map (fun event -> if event.IsArcDrafted then ArcDrafted riddled.Arc.Value else event) }
+
+              let pages = start :: [ for number in 1..4 -> page number [] ]
+              Expect.equal (SetPieces.hinted pages DmNotebook.Empty) DmNotebook.Empty "no hint"
           }
 
           test "a solved story: the riddle, a slip, then both knights" {

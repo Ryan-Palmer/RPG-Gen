@@ -38,13 +38,13 @@ let private teamParts (team: Team) =
     | SamePage parts
     | DifferentMembers parts -> parts
 
+/// The parts met by giving an answer. The question cannot judge them (docs/design/set-pieces.md section 11), so a set
+/// piece with one is refused by `problems` and never faced in play (`here`).
+let answerParts (piece: SetPiece) = piece.Parts |> List.filter _.Answer.IsSome
+
 /// What is wrong with a set piece, for a party of this size, one line each.
 let problems (partySize: int) (piece: SetPiece) : string list =
     let keys = piece.Parts |> List.map _.Key
-
-    let holds (answer: string) (text: string) =
-        let words = StoryArc.nameWords answer
-        List.windowed (max 1 words.Length) (StoryArc.nameWords text) |> List.contains words
 
     [ if keys.IsEmpty || keys.Length > maxParts then
           $"it has {keys.Length} parts; it needs 1 to {maxParts}"
@@ -71,10 +71,9 @@ let problems (partySize: int) (piece: SetPiece) : string list =
           if part.Hint.Clues.Length < Notebook.cluesToEarn || part.Hint.Clues.Length > Notebook.maxClues then
               $"{key} has {part.Hint.Clues.Length} clues; it needs {Notebook.cluesToEarn} to {Notebook.maxClues}"
 
-          match part.Answer with
-          | Some answer when part.Hint.Lesson :: part.Hint.Clues |> List.exists (holds answer) ->
-              $"{key}'s hint gives its answer away"
-          | _ -> () ]
+      for part in answerParts piece do
+          let (PartKey key) = part.Key
+          $"{key} is met by giving an answer, which the question cannot judge" ]
 
 // ---------- Attempts ----------
 
@@ -228,7 +227,7 @@ let withHint (place: LocationId) (piece: SetPiece) (notebook: DmNotebook) : DmNo
 // ---------- In the story ----------
 
 /// The set piece the party faces: the current act's first waiting beat with one whose way is shut, every cast entry it
-/// needs with them, outside a fight.
+/// needs with them, outside a fight. One with an answer part is never faced: its beat is played as a plain one.
 let here (world: World) : (Beat * SetPiece) option =
     match world.Arc, world.Combat with
     | Some arc, None ->
@@ -240,7 +239,9 @@ let here (world: World) : (Beat * SetPiece) option =
                 && beat.Needs
                    |> List.forall (fun key -> StoryArc.tryCast key arc |> Option.exists (StoryArc.present world)))
             |> List.tryPick (fun beat ->
-                beat.SetPiece |> Option.filter _.Won.IsNone |> Option.map (fun piece -> beat, piece)))
+                beat.SetPiece
+                |> Option.filter (fun piece -> piece.Won.IsNone && (answerParts piece).IsEmpty)
+                |> Option.map (fun piece -> beat, piece)))
     | _ -> None
 
 let private living (world: World) =
