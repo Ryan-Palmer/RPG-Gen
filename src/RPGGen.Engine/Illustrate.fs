@@ -208,21 +208,38 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
+/// A word that says what someone is, not one about something else (#112): not someone's ("the dead man's cloak"), not
+/// part of a compound ("goblin-hide").
 let private sexWords =
-    Regex(@"\b(woman|man|girl|boy|female|male|lady)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
-/// FLUX draws anyway.
-let private kindWords =
     Regex(
-        @"\b(half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarven|dwarf|elven|elf|gnome|orc|goblin|kobold)\b",
+        @"\b(woman|man|girl|boy|female|male|lady)\b(?!['’-])",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The first match in the character's `Visual`, else in their `Concept`.
-let private firstIn (words: Regex) (character: Character) =
-    [ character.Visual; character.Concept ]
-    |> List.tryPick (fun text ->
+/// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
+/// FLUX draws anyway. "dwarven" and "elven" count only before a person: "a dwarven warhammer" says nothing of who
+/// holds it.
+let private kindPattern =
+    @"\b((half-elf|half-orc|hobgoblin|dragonborn|halfling|tiefling|goliath|dwarf|elf|gnome|orc|goblin|kobold)\b(?!['’-])"
+    + @"|(dwarven|elven)(?=\s+(woman|man|girl|boy|female|male|lady)\b))"
+
+let private kindWords = Regex(kindPattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// A `Concept` says who someone is, so there "dwarven" or "elven" also counts when it leads, after at most an article
+/// and one more word: "a grim dwarven cleric", but not "a smith with a dwarven hammer".
+let private conceptKindWords =
+    Regex(
+        kindPattern + @"|(?<=^\s*(?:(?:a|an|the)\s+)?(?:[\w-]+,?\s+)?)\b(dwarven|elven)\b(?!['’-])",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The first match in the character's `Visual` (by `visualWords`), else in their `Concept`. A look's update is not
+/// read: it says what happened to them, and often names others.
+let private firstIn (visualWords: Regex) (conceptWords: Regex) (character: Character) =
+    let visual = character.Visual.Split(Portraits.updateMark)[0]
+
+    [ visualWords, visual; conceptWords, character.Concept ]
+    |> List.tryPick (fun (words, text) ->
         let found = words.Match text
         if found.Success then Some(found.Value.ToLowerInvariant()) else None)
 
@@ -233,14 +250,14 @@ let lead (character: Character) =
     let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
 
     let kind =
-        firstIn kindWords character
+        firstIn kindWords conceptKindWords character
         |> Option.map (function
             | "dwarven" -> "dwarf"
             | "elven" -> "elf"
             | word -> word)
 
     let sex =
-        firstIn sexWords character
+        firstIn sexWords sexWords character
         |> Option.map (function
             | "female"
             | "lady" -> "woman"

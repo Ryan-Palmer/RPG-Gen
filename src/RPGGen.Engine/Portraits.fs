@@ -26,10 +26,13 @@ let looks (character: Character) =
 /// One look of a character: the text that draws them, and the page it began on.
 type Look = { Page: int; Text: string }
 
+/// Between a character's `Visual` and what a page has since changed, in a look.
+let updateMark = " Now: "
+
 /// How a character is drawn: their `looks`, plus their description once a page has updated it.
 let private lookOf (updated: Set<CharacterId>) (character: Character) =
     if updated.Contains character.Id && not (String.IsNullOrWhiteSpace character.Visual) then
-        $"{sentence character.Visual} Now: {sentence character.Description}"
+        $"{sentence character.Visual}{updateMark}{sentence character.Description}"
     else
         looks character
 
