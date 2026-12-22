@@ -31,9 +31,20 @@ let print (event: Shared.TurnEvent) =
     | Shared.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
     | Shared.Failed error -> printfn "  FAILED: %s" error
 
-/// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the
-/// opening page (Samples.skirmishSetup for the `skirmish` cassette; none otherwise).
-let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: string list) =
+/// The compass opening with setup ops decided onto it (Samples.skirmishSetup for the `skirmish` cassette; none otherwise).
+let compass (setup: Op list) (engine: Shared.Engine) =
+    task {
+        let! opened = Pipeline.opening engine Samples.compass print CancellationToken.None
+        return opened |> Result.bind (Samples.withSetup setup)
+    }
+
+/// `start`: the opening page. `script`: the inputs to play (Samples.smokeScript, or a file given with --script).
+let run
+    (mode: Cassette.Mode)
+    (storiesRoot: string)
+    (start: Shared.Engine -> Threading.Tasks.Task<Result<Page, string>>)
+    (script: string list)
+    =
     task {
         use http = Cassette.httpClient mode
         let engine = Shared.create http Llm.defaults
@@ -60,9 +71,9 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
         | Ok header ->
             printfn "== page 0"
 
-            let! opened = Pipeline.opening engine Samples.compass print ct
+            let! opened = start engine
 
-            match opened |> Result.bind (Samples.withSetup setup) with
+            match opened with
             | Error error ->
                 printfn "opening failed: %s" error
                 return 1

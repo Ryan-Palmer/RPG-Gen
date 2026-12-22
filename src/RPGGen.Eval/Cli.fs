@@ -26,16 +26,27 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "probe" ], [] -> Ok(fun () -> Context.wait (Probe.run ()))
     | [ "play" ], [] ->
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
-        // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
-        let setup, script =
-            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
+        // one-off script on that opening, one input per line (not an eval; for checking a flow by eye). `--choir`: the
+        // `choir` cassette's (#275), a set piece solved.
+        let start, script =
+            if has "--skirmish" then
+                Play.compass Samples.skirmishSetup, Samples.skirmishScript
+            elif has "--choir" then
+                let opened =
+                    SetPieceSet.openingPage Samples.drownedBell
+                    |> Result.bind (Samples.withSetup SetPieceFixtures.choirGear)
+
+                (fun _ -> System.Threading.Tasks.Task.FromResult opened), SetPieceFixtures.choirScript
+            else
+                Play.compass [], Play.script
 
         match text "--record", text "--script" with
+        | _ when has "--skirmish" && has "--choir" -> Error "--skirmish and --choir do not go together"
         | Some _, Some _ -> Error "--record and --script do not go together"
-        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup script))
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories start script))
         | None, Some file ->
-            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup (Context.scriptLines file)))
-        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup script))
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories start (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories start script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label"

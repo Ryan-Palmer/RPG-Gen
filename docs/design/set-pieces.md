@@ -341,3 +341,24 @@ Known before any run: the scripts were written for Bram and now belong to Fenn, 
 and the party's extra gear comes from the scenario's setup. Hard throws may fail their rolls more often, which counts against P1.
 
 A mark that fails stays recorded as failed.
+
+### The smoke run (22 Dec, `20261222-130416-275-smoke`, eval mode, seed 9; not scored)
+
+The wiring works: no failed turn, parts, alarm, waking, the fight and a forced way all happen. **The solving scripts do not solve**: none of the
+three opened the way as `Solved`, and all three woke the warden. The drafts and the P run were not started.
+
+What raised the 12 alarm steps of the three solving stories:
+
+| Cause | Steps |
+|---|---|
+| A right idea whose roll failed | 8 |
+| The one who lights the lamp while another shelters it | 3 |
+| A wrong idea (swinging the bell with no clapper) | 1 |
+
+- **Shared deeds** (5 lines). The question credits the one who shelters every time (YES 0.95 or more in both orders), so the lamp counts as lit. It never
+  credits the one who lights it (YES 0.75, 0.07 and 0.52 where the roll came off), and that member's act then counts as a wrong try. All five pages raised the
+  alarm.
+- **A false credit.** On `wandering` page 3 the lighting roll failed and the page says the wick stays dark, but the sheltering met the part.
+- **A bluff told as true.** On `bluff` page 2 the page says that the gate rises and shows a gap, and pages 3 and 4 repeat it. No part was met and nobody went
+  through.
+- The questions took 1.49 s at p50 on 17 pages of two actions (eval mode, so this is not mark L1).

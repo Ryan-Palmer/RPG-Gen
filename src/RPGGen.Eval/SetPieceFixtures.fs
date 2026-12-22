@@ -209,3 +209,22 @@ let choirEvents =
     events "The Drowned Choir" [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ] choir
 
 let atChoir (world: World) = Evolve.fold world (choirEvents world)
+
+/// What the `choir` cassette's lines use beside the party's own things (#275).
+let choirGear: Op list =
+    [ "Torch"; "Tinderbox" ]
+    |> List.map (fun name ->
+        CreateItem
+            { Name = name
+              Description = ""
+              Category = ItemCategory.Gear
+              SrdKey = None
+              ValueCp = None
+              Destination = Destination "ysolde"
+              Quantity = 1 })
+
+/// The `choir` cassette's story: a wrong try, then the lamp, then both bells.
+let choirScript =
+    [ "Ysolde lights her torch and holds it up beside the saint's lamp."
+      "Ysolde holds her shield over the saint's lamp to keep the drip off and lights the wick with her torch."
+      "Ysolde strikes the low bell with her mace while Fenn throws his dagger hard at the high bell." ]

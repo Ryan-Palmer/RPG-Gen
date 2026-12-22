@@ -67,8 +67,8 @@ let commands =
       spec
           [ "play" ]
           []
-          [ "--skirmish", Switch; "--record", Text; "--script", Text ]
-          "[--skirmish] [--record <folder> | --script <file>]"
+          [ "--skirmish", Switch; "--choir", Switch; "--record", Text; "--script", Text ]
+          "[--skirmish | --choir] [--record <folder> | --script <file>]"
       spec
           [ "labelled" ]
           []
