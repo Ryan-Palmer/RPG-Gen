@@ -196,6 +196,29 @@ class Voices(unittest.TestCase):
         self.assertEqual(text, f"(A man old){WORDS}")
         self.assertIs(options["retry_badcase"], False)
 
+    def test_every_voice_is_as_loud_as_the_narrator(self):
+        self.assertGreater(self.narrator.level, engine.SILENCE_LEVEL)  # the real reference's
+        for made in (0.02, 0.1, 0.9):  # a quiet, a middling and a loud design
+            with self.subTest(made):
+                self.narrator.model.level = made
+                status, body = self.design()
+                with wave.open(io.BytesIO(body)) as clip:
+                    sound = np.frombuffer(clip.readframes(clip.getnframes()), "<i2") / 32767
+                self.assertEqual(status, 200)
+                self.assertAlmostEqual(engine.loudness(sound, RATE), self.narrator.level, places=3)
+
+    def test_a_peak_is_never_pushed_into_clipping(self):
+        spiky = np.full(RATE, 0.02, np.float32)
+        spiky[::4_000] = 0.5
+        louder = engine.at_level(spiky, RATE, 0.4)
+        self.assertAlmostEqual(float(np.abs(louder).max()), engine.MAX_PEAK, places=4)
+        self.assertGreater(engine.loudness(louder, RATE), engine.loudness(spiky, RATE))
+
+    def test_silence_between_words_does_not_count(self):
+        spoken = np.full(RATE, 0.1, np.float32)
+        paused = np.concatenate([spoken, np.zeros(RATE, np.float32), spoken])
+        self.assertAlmostEqual(engine.loudness(paused, RATE), engine.loudness(spoken, RATE), places=6)
+
     def test_a_clip_that_runs_on_stops_early_or_is_silent_is_an_error(self):
         for name, seconds, loud in (("runs on", 300.0, 0.5), ("stops early", 0.3, 0.5), ("silent", 5.0, 0.0),
                                     ("nothing", 0.0, 0.5)):

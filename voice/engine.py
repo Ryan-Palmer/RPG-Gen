@@ -30,6 +30,7 @@ MAX_VOICES = 16  # encoded clips kept besides the narrator's; far more than one 
 # The longest a person's clip may be (its words take about 8 s): a design that runs past it is rambling, and is refused.
 MAX_CLIP_S = 20.0
 MIN_WORD_S = 0.12  # nobody says a word faster: a clip shorter than this for each word stopped early
+MAX_PEAK = 0.89  # -1 dBFS: a clip is never made louder than this to match the narrator
 _DONE = object()
 
 
@@ -42,6 +43,21 @@ def _quiet_progress_bars() -> None:
     from tqdm import tqdm
 
     voxcpm2.tqdm = lambda *a, **k: tqdm(*a, **{**k, "disable": True})
+
+
+def loudness(wav: np.ndarray, rate: int) -> float:
+    """The level (RMS) of a voice while it speaks: the 10 ms windows that are not silence. 0 if there are none."""
+    size = rate // 100
+    windows = wav[:wav.size // size * size].reshape(-1, size)
+    spoken = windows[np.abs(windows).max(axis=1) > SILENCE_LEVEL]
+    return float(np.sqrt(np.mean(np.square(spoken, dtype=np.float64)))) if spoken.size else 0.0
+
+
+def at_level(wav: np.ndarray, rate: int, level: float) -> np.ndarray:
+    """The clip at the narrator's `level`, or as near as MAX_PEAK lets it be. A cloned line keeps its clip's level, so a
+    person is as loud as the narrator on every page."""
+    gain = min(level / loudness(wav, rate), MAX_PEAK / float(np.abs(wav).max()))
+    return wav * np.float32(gain)
 
 
 class Narrator:
@@ -62,6 +78,7 @@ class Narrator:
         self.sample_rate = int(getattr(tts, "sample_rate", 48_000))
         self.prompt = None
         self.prompt_tokens = 0
+        self.level = 0.0  # the narrator's loudness, from its reference
         self.voices: dict[str, tuple[dict, int]] = {}  # other people's encoded clips (#46), by their bytes
         self._dtype = dtype
         self._reference: tuple[Path, str] | None = None
@@ -70,10 +87,13 @@ class Narrator:
 
     # ---- reference voice
     def set_reference(self, wav: Path, text: str) -> None:
+        import soundfile as sf
+        sound, rate = sf.read(wav, dtype="float32", always_2d=True)
         self._reference = (wav, text)
         with self._lock:
             self._wake()
             self.prompt, self.prompt_tokens = self._encode(wav, text)
+            self.level = loudness(sound.mean(axis=1), rate)
 
     def _encode(self, wav: Path, text: str) -> tuple[dict, int]:
         prompt = self.tts.build_prompt_cache(
@@ -168,7 +188,7 @@ class Narrator:
             raise ValueError("the designed clip is silent")
         if (loud[-1] - loud[0]) / self.sample_rate < MIN_WORD_S * len(text.split()):
             raise ValueError("the designed clip is too short for its words")
-        return wav
+        return at_level(wav, self.sample_rate, self.level) if self.level else wav
 
     # ---- cloned streaming speech
     def _generate(self, text: str, clip: tuple[bytes, str] | None):
