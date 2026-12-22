@@ -550,7 +550,7 @@ A story already saved keeps its kinds. `Who.Creature` stays in the look writer f
 6. **Pinned by tests**: a Creature is made with its name as its look and is never asked for one; it binds, is at the opening and
    may own a front; the look requests for people, places and things are the same as before.
 
-### Result (22 Dec, eval mode): marks 1 to 4 pass, mark 5 misses by one look; parked
+### Result (22 Dec, eval mode): marks 1 to 4 pass, mark 5 misses by one look; merged with the miss
 
 New build 2ee5440c, head 55caf9fc, side by side. Runs `20261222-125506-258c-fresh-new`, `-130222-258c-openings-new`,
 `-130229-258c-people-new`; head `-125223-258c-fresh-head`, `-125920-258c-openings-head`. Two fresh readers (Sonnet agents): one
@@ -584,5 +584,5 @@ does not describe them.
 Wolves a Creature. The definition then said that the kind goes by what an entry is, never by its name; after that all 25 people
 and beings of six worlds were right, and the prompt was frozen.
 
-Parked, not merged. The compass and skirmish cassettes were not recorded again, so on this branch the 11 tests that replay
-them fail.
+**Failed, and accepted (Ryan, 22 Dec).** The agreement was to park on a miss. Ryan was shown the 3 of 96 against the limit of 2
+and that agreement, and chose to merge with the miss. The mark stays as it was and stays failed; the "person" looks are #310.
