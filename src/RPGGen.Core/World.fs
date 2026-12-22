@@ -250,19 +250,10 @@ type DmNote =
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 
-/// A foe the story does not have yet: who a filled clock brings (#286).
-type Newcomer =
-    { Name: string
-      Look: string
-      StatBlock: string }
-
 /// How far a danger has come (#286, docs/design/dangers.md): the page shows the threat, the player answers, then code
 /// starts the fight.
 [<RequireQualifiedAccess>]
 type DangerStage =
-    /// A filled clock's foe that no page has shown yet: the next page is asked to show it. `threat`: the clock's last
-    /// step; `tries`: pages that were asked and did not; `make`: a foe that is new, made only once a page has shown it.
-    | Coming of threat: string * tries: int * make: Newcomer option
     /// Page `on` showed the threat: the page after it is the player's to answer.
     | Warned of on: int
     /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that

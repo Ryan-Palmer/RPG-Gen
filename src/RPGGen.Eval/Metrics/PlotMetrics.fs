@@ -313,10 +313,7 @@ let notebookMarks (pages: Page list) : NotebookMarks =
               match note with
               | Meanwhile step -> yield step
               | Complication _
-              | SceneOver _ -> ()
-          match notebook.Danger |> Option.map _.Stage with
-          | Some(DangerStage.Coming(threat, _, _)) -> yield threat
-          | _ -> () ]
+              | SceneOver _ -> () ]
 
     let echoPages =
         [ for index, page in List.indexed pages do

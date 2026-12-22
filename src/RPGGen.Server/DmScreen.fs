@@ -33,7 +33,6 @@ let spoilerStages =
           "threatcheck"
           "enemycheck"
           "answercheck"
-          "clockcheck"
           "arc"
           "arccheck"
           "beatcheck"

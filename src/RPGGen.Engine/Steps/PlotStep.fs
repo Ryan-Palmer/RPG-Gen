@@ -27,13 +27,6 @@ type Plotter =
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
-        /// Who a filled clock brings on the party (#286): the foes and the stat blocks it may choose from, and
-        /// NotebookPrompts.foeUser.
-        Foe:
-            string list * string list
-                -> string
-                -> CancellationToken
-                -> Threading.Tasks.Task<Result<Schema.DangerFoe, string>>
         /// The story arc's writer (#211). None: the step moves no arc (fakes and tests that predate it).
         Arc: ArcStep.ArcWriter option
         /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
@@ -55,16 +48,6 @@ let plotter (engine: Engine) : Plotter =
             task {
                 use span = Telemetry.span "plot"
                 let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
-                return result |> Result.mapError firstLine
-            }
-      Foe =
-        fun (known, blocks) prompt ct ->
-            task {
-                use span = Telemetry.span "plot"
-
-                let! result, _, _ =
-                    Llm.runJson<Schema.DangerFoe> engine.Plotter "foe" (Schema.dangerFoe known blocks) prompt ct
-
                 return result |> Result.mapError firstLine
             }
       Arc = Some(ArcStep.writer engine)
@@ -95,8 +78,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
-///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions, and a call only when a
-///    clock has just filled and brings a foe.
+///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
@@ -254,24 +236,18 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
-            // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault ends
-            // the danger (nobody judged the page), not the notebook.
-            let! advanced, dangerEvents, dangerProblem =
+            // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
+            // was, and then it does not strike: nobody judged the page (Dangers.strikes).
+            let! danger, dangerEvents, dangerProblem =
                 task {
-                    let dangerCalls: DangerStep.Calls =
-                        { Ask = ask
-                          Foe = fun choices prompt -> calls.Foe choices prompt ct }
-
                     try
-                        return! DangerStep.step dangerCalls pages before advanced
+                        let! danger, events = DangerStep.step ask pages advanced
+                        return danger, events, None
                     with error ->
-                        return
-                            { advanced with
-                                Danger = Dangers.dropped last.Number advanced },
-                            [],
-                            Some $"the danger failed: {error.Message}"
+                        return advanced.Danger, [], Some $"the danger failed: {error.Message}"
                 }
 
+            let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
             let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
             let world = Evolve.ofPages pages

@@ -1,6 +1,6 @@
 /// The danger questions' sets (#286, docs/design/dangers.md section 6), asked through the code play uses (`DangerStep`):
-/// does a filled clock bring a foe on the party, did a page show a foe threatening them, did they leave a warned
-/// danger unanswered. `tune` was used to word the questions; `gate` was written and labelled blind.
+/// did a page show a foe threatening the party, did they leave a warned danger unanswered. `tune` was used to word the
+/// questions; `gate` was written and labelled blind.
 module RPGGen.Eval.DangerSet
 
 open System.IO
@@ -8,16 +8,6 @@ open System.Threading.Tasks
 open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
-
-/// A filled clock. `Foe`: it brings a creature or people on the party, where they are.
-type ClockItem =
-    { Id: string
-      Name: string
-      Steps: string list
-      Place: string
-      PlaceText: string
-      LastPage: string
-      Foe: bool }
 
 /// A page of a saved eval story and a Hostile foe of its world. `Threatens`: the page shows it threatening the party.
 type ThreatItem =
@@ -40,8 +30,7 @@ type AnswerItem =
       Answered: bool }
 
 type Set =
-    { Clocks: ClockItem list
-      Threats: ThreatItem list
+    { Threats: ThreatItem list
       Answers: AnswerItem list }
 
 let load (folder: string) (set: string) : Set =
@@ -52,42 +41,28 @@ let load (folder: string) (set: string) : Set =
         | Ok items -> items
         | Error error -> failwith $"{path}: {error}"
 
-    { Clocks = read "clocks"
-      Threats = read "threats"
+    { Threats = read "threats"
       Answers = read "answers" }
 
-let private called name concept : Dangers.Foe =
-    { Id = CharacterId "foe"
-      Name = name
-      Concept = concept }
-
-/// One item as asked: `Want` is the answer that sets a danger moving (a foe comes, a threat was shown, the party left
-/// it unanswered), so a yes that should be a no is always the costly side.
+/// One item as asked: `Want` is the answer that sets a danger moving (a threat was shown, the party left it
+/// unanswered), so a yes that should be a no is always the costly side.
 type Asked =
     { Part: string
       Id: string
       Want: bool
-      Ask: DangerStep.Calls -> Task<bool> }
+      Ask: DangerStep.Ask -> Task<bool> }
 
 let asked (set: Set) : Asked list =
-    [ for item in set.Clocks ->
-          { Part = "clock"
-            Id = item.Id
-            Want = item.Foe
-            Ask = fun calls -> DangerStep.brings calls item.Name item.Steps item.Place }
-      for item in set.Threats ->
+    [ for item in set.Threats ->
           { Part = "threat"
             Id = item.Id
             Want = item.Threatens
-            Ask =
-              fun calls ->
-                  Dangers.Threatens(called item.Foe item.Concept, true)
-                  |> DangerStep.sure calls "" item.Beat item.Narration }
+            Ask = fun ask -> DangerStep.threatens ask item.Foe item.Concept item.Beat item.Narration }
       for item in set.Answers ->
           { Part = "answer"
             Id = item.Id
             Want = not item.Answered
-            Ask = fun calls -> Dangers.Answered(called item.Foe "") |> DangerStep.sure calls item.Input item.Beat "" } ]
+            Ask = fun ask -> DangerStep.unanswered ask item.Foe item.Input item.Beat } ]
 
 type Outcome =
     {
@@ -114,17 +89,15 @@ let run
         task {
             let seen = System.Collections.Concurrent.ConcurrentQueue<string * Map<string, float> option list>()
 
-            let calls: DangerStep.Calls =
-                { Ask =
-                    fun accepted agent rule question ->
-                        task {
-                            let! found = odds agent rule question
-                            seen.Enqueue(agent, found)
-                            return accepted found
-                        }
-                  Foe = fun _ _ -> Task.FromResult(Error "not asked here") }
+            let ask: DangerStep.Ask =
+                fun accepted agent rule question ->
+                    task {
+                        let! found = odds agent rule question
+                        seen.Enqueue(agent, found)
+                        return accepted found
+                    }
 
-            let! said = item.Ask calls
+            let! said = item.Ask ask
 
             let outcome =
                 { Part = item.Part

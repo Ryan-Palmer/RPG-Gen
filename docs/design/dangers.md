@@ -1,6 +1,8 @@
 # Dangers arrive, after a warning (#286, and idea 1 of dm-guides.md)
 
-Design only (22 Dec): no app code, no prompt changed, no GPU. Scripts and labels: `spikes/dangers-286/`.
+**Clocks were taken out on 22 Dec**, after their question failed its gate (section 9): only a foe already there is built. What this note says of a filled clock is the design as first
+accepted, kept for the clocks' own ticket. Scripts and labels: `spikes/dangers-286/`.
+
 Ryan chose idea 1, "foes act, but warn first", as the first to try (22 Dec, #267). This one design serves both.
 
 **In short.** A danger can wait for ever in two ways: its plot clock fills and nothing happens, or a Hostile creature stands there and never
@@ -168,3 +170,9 @@ Gate `20261222-152355-286-gate`, 100 blind items, 3 repeats, run once with the w
 tuning clocks (`spikes/dangers-286/clockwords.fsx`). The frozen one asks about the last two steps only: 1 of 55 wrong, 28 of 38 right in the app (`20261222-152152-286-tune-2`).
 It asks whether someone has arrived. Six of the gate's eight misses have not: they have learned where the party is, or have just set out ("They set out for the Third Lock").
 No wording on the tuning set reached both marks. The clock gate is now spent: another try needs a new blind set.
+
+**Decided (coordinator, 22 Dec).** Clocks leave this branch, with no code left behind, and get their own ticket. Kept for it: `evals/dangers/clocks-*.json`, `clockwords.fsx`,
+`fills.fsx` and `labels.tsv`. The first build with clocks is in this branch's history (`11bf7437`). A clock's new foe was a draft in the notebook until a page had shown it: made at
+once, it could join a fight or a list before anyone had seen it.
+
+**Part B is now 40 stand-offs**, picked by the rule at the top of `spikes/dangers-286/cases.fsx`. Mark 1 (clock warnings) goes. Marks 2 to 6 stay as written, 27 of 40 included.

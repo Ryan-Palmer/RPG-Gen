@@ -19,25 +19,23 @@ let tests =
                   items "gate" |> List.filter (fun item -> item.Part = part && item.Want = want) |> List.length
 
               Expect.equal
-                  [ for part in [ "clock"; "threat"; "answer" ] -> count part true, count part false ]
-                  [ 15, 25; 15, 15; 15, 15 ]
+                  [ for part in [ "threat"; "answer" ] -> count part true, count part false ]
+                  [ 15, 15; 15, 15 ]
                   "yes and no of each"
 
               Expect.equal
                   (items "gate" |> List.distinctBy (fun item -> item.Part, item.Id) |> List.length)
-                  100
+                  60
                   "no id twice"
           }
 
-          test "always yes says a foe comes and a threat stands, and never strikes: the marks see each side" {
+          test "always yes says a threat stands, and never strikes: the marks see each side" {
               let outcomes =
                   run (fun _ _ _ -> let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ]) in Task.FromResult [ yes; yes ])
 
               Expect.equal
                   (DangerSet.marks outcomes |> List.map (fun mark -> mark.Name, mark.Passed))
-                  [ "clock: a wrong yes, at most 1", false
-                    "clock: a right yes, at least 12 in 15", true
-                    "threat: a wrong yes, at most 1", false
+                  [ "threat: a wrong yes, at most 1", false
                     "threat: a right yes, at least 12 in 15", true
                     "answer: a wrong yes, at most 1", true
                     "answer: a right yes, at least 12 in 15", false ]

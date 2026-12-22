@@ -28,7 +28,6 @@ let words (danger: Danger option) =
     | None -> "-"
     | Some danger ->
         match danger.Stage with
-        | DangerStage.Coming(_, tries, _) -> $"coming{tries}"
         | DangerStage.Warned on -> $"warned{on}"
         | DangerStage.Striking(_, waits) -> $"striking{waits}"
         | DangerStage.Over _ -> "over"

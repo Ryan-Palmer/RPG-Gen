@@ -10,15 +10,23 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let root = Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
-let clocks = (DangerSet.load (Path.Combine(root, "evals", "dangers")) "tune").Clocks
+
+type ClockItem =
+    { Id: string; Name: string; Steps: string list; Place: string; PlaceText: string; LastPage: string; Foe: bool }
+
+let clocks =
+    match Json.deserialize<ClockItem list> (File.ReadAllText(Path.Combine(root, "evals", "dangers", "clocks-tune.json"))) with
+    | Ok items -> items
+    | Error error -> failwith error
+
 let http = Cassette.httpClient Cassette.Live
 let engine = Shared.create http Llm.defaults
 
 let lines (options: (string * string) list) = options |> List.map (fun (word, text) -> $"{word}: {text}") |> String.concat "\n"
 let ask question options = let words = options |> List.map fst |> String.concat ", " in $"{question}\n{lines options}\nAnswer with one word: {words}."
 let intro = "You help run a D&D storybook game."
-let all (c: DangerSet.ClockItem) = c.Steps |> List.mapi (fun i s -> $"{i + 1}. {s}") |> String.concat "\n"
-let last (c: DangerSet.ClockItem) = List.last c.Steps
+let all (c: ClockItem) = c.Steps |> List.mapi (fun i s -> $"{i + 1}. {s}") |> String.concat "\n"
+let last (c: ClockItem) = List.last c.Steps
 
 let three =
     [ "FOE", "a creature or people come at the party themselves, at this place"
@@ -27,7 +35,7 @@ let three =
 
 let yesNo yes no = [ "YES", yes; "NO", no ]
 
-let variants: (string * string * (DangerSet.ClockItem -> string) * (string * string) list) list =
+let variants: (string * string * (ClockItem -> string) * (string * string) list) list =
     [ "three-full", $"{intro} A plan or danger has run its whole course. Sort what its last step brings.",
       (fun c -> $"{c.Name}, all of it now happened:\n{all c}\nThe party is at {c.Place}: {c.PlaceText}\nThe last page: {c.LastPage}\nWhat does the last step bring?"), three
       "three-nopage", $"{intro} A plan or danger has run its whole course. Sort what its last step brings.",

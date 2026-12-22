@@ -468,28 +468,6 @@ let plan (world: World) =
 /// The plotter's next scene alone (#30): the usual refresh.
 let nextScene = forType<Plot.NextScene> Ids.Empty
 
-/// Who a filled clock brings on the party (#286): `Who` is a foe the story has, by id, or `newFoe`, and then the name,
-/// the look and the stat block are theirs.
-type DangerFoe =
-    { Who: string
-      Name: string
-      Look: string
-      StatBlock: string }
-
-/// The word for someone the story does not have yet.
-let newFoe = "NEW"
-
-/// The foe's schema: only these foes, and only these stat blocks.
-let dangerFoe (known: string list) (blocks: string list) =
-    let schema =
-        schemaOf { Ids = Ids.Empty; Hidden = [] } typeof<DangerFoe>
-        |> Option.defaultWith (fun () -> failwith "Schema: DangerFoe has no shape")
-
-    let properties = (nonNull schema["properties"]).AsObject()
-    properties["Who"] <- enumOf (known @ [ newFoe ])
-    properties["StatBlock"] <- enumOf blocks
-    schema.ToJsonString()
-
 /// What the player-bot writes for the party's next turn (evals only, #122): one input, as a reader would type it.
 type PlayerMove = { Input: string }
 

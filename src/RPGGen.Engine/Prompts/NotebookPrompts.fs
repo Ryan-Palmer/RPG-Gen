@@ -199,7 +199,7 @@ let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order:
         "the plan goes on as before"
         order
 
-// ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one, and who a clock brings ----------
+// ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------
 
 /// Was the page a warning? Asked of the page's own text, so it is about what the player read.
 let threatRule =
@@ -237,74 +237,18 @@ let answerQuestion (name: string) (input: string) (beat: string) (order: string 
         $"nothing that happened stops {name}"
         order
 
-/// Does a filled clock bring someone to fight, here? Only its last two steps are shown (spikes/dangers-286/
-/// clockwords.fsx, 93 tuning clocks): with the page's summary and every step, Gemma said yes to a rising tide.
-let clockRule =
-    "You help run a D&D storybook game. Say whether the last thing that happens brings a hostile creature or hostile people to the party."
-
-let clockQuestion (name: string) (steps: string list) (place: string) (order: string list) =
-    let first, last =
-        match List.rev steps with
-        | last :: before :: _ -> before, last
-        | [ last ] -> name, last
-        | [] -> name, name
-
-    $"The party is at {place}.\nPart of: {name}\nFirst: {first}\nThen: {last}\n"
-    + yesNo
-        "By then, has a creature or people that could be fought arrived, closed in or attacked where the party is?"
-        "a creature or people have arrived, closed in or attacked where the party is"
-        "it is water, fire, magic, a collapse or a sign, or it happens to others or in another place"
-        order
-
-/// The plotter's request for who a filled clock brings (Schema.dangerFoe).
-let foeUser (world: World) (pages: Page list) (clock: ProgressClock) (known: Character list) =
-    let steps = clock.Steps |> List.mapi (fun index step -> $"{index + 1}. {step}")
-
-    let foes = known |> List.map (fun foe -> $"- {Id.character foe.Id}: {foe.Name} ({foe.Concept})")
-
-    String.concat
-        "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
-          yield ""
-          yield $"THIS PLAN HAS RUN ITS COURSE ({clock.Name}):"
-          yield! steps
-          if not foes.IsEmpty then
-              yield ""
-              yield "FOES THE STORY HAS:"
-              yield! foes
-          yield ""
-          yield "WRITE NOW:"
-          yield
-              $"- The one foe who now comes at the party because of this. Who: the id of a foe the story has, only if this plan is plainly about them; otherwise {Schema.newFoe}. Name: what the party would call them on sight, two to four words. Look: one plain sentence on how they look. StatBlock: the closest kind of creature. One foe only: if the plan speaks of many, the one who comes ahead of the rest." ]
-
-/// The danger's line in the Resolver's note (#286): the page that must show it, the page the player answers on, and
-/// the page that ends with the attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
+/// The danger's line in the Resolver's note (#286): the page the player answers on, and the page that ends with the
+/// attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
 let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
-    match
-        Dangers.live pages world
-        |> Option.bind (fun danger -> Dangers.foeOf world danger |> Option.map (fun foe -> danger, foe))
-    with
+    match Dangers.live pages world with
     | None -> []
-    | Some(danger, foe) ->
-        let foe, unmade =
-            if world.Characters.ContainsKey foe.Id then
-                $"{foe.Name} [{Id.character foe.Id}]", ""
-            else
-                match danger.Stage with
-                | DangerStage.Coming(_, _, Some make) ->
-                    foe.Name,
-                    $" {foe.Name} ({make.Look}) is added to the world for you after this page: do not create it."
-                | _ -> foe.Name, ""
+    | Some danger ->
+        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
 
-        match danger.Stage with
-        | DangerStage.Coming(threat, _, _) ->
-            [ $"DANGER: {threat} It reaches the party on this page, whatever they are doing: {foe} comes at them. Say plainly in the beat that {foe} is here in front of them and means them harm. Nobody is hurt yet and no fight starts: the party must have time to answer.{unmade}" ]
-        | DangerStage.Striking _ when strikes ->
+        if strikes then
             [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
-        | DangerStage.Warned _
-        | DangerStage.Striking _ ->
+        else
             [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready. No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
-        | DangerStage.Over _ -> []
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
