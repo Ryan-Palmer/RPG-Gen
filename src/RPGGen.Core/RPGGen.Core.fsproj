@@ -48,6 +48,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
+    <Compile Include="Speakers.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />

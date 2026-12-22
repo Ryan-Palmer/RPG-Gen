@@ -17,6 +17,7 @@
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
+    <Compile Include="Clips.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />
