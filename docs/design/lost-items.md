@@ -66,7 +66,7 @@ that is made anyway (loss facts and summaries by `facts.fsx`), not in one of its
    ticket's story and the refusals before the other real facts.
 2. 299 other refusals: **0 answers changed**.
 3. Unarmed, destroyed, dropped, "blade" with a hammer, "enchanted blade": still refused (`ObjectsTests`).
-4. 18 answers on frozen lines (`frozen.fsx`): 11 go from refused to allowed, all on words about a foe's weapon, none on a
+4. 18 answers on frozen lines (`frozen.fsx`): 10 go from refused to allowed, all on words about a foe's weapon, none on a
    line labelled a refusal.
 5. No fact is refused.
 
