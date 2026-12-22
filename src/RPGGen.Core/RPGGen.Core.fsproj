@@ -59,6 +59,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
+    <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />

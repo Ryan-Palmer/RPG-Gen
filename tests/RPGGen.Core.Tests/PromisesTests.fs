@@ -53,7 +53,17 @@ let private askedOn (before: World) ops op = Legality.asked (Denials.ofPage befo
 let tests =
     testList
         "promises (#245)"
-        [ test "someone here promises the party a reward: an open promise, shown to the Resolver" {
+        [ test "a new promise takes a number not taken, when only the second of two was carried on (#223)" {
+              let second =
+                  { List.exactlyOne promised.Promises with
+                      Id = PromiseId "old-tam-2"
+                      Open = false }
+
+              let after = fst (apply { promised with Promises = [ second ] } [ promise ])
+              Expect.equal (after.Promises |> List.map _.Id |> List.distinct |> List.length) 2 "two ids"
+          }
+
+          test "someone here promises the party a reward: an open promise, shown to the Resolver" {
               let made = promised.Promises |> List.exactlyOne
 
               Expect.equal

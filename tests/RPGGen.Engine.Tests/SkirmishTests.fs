@@ -23,7 +23,8 @@ let private header: StoryHeader =
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
-      Difficulty = None }
+      Difficulty = None
+      Follows = None }
 
 let private playAll () : Threading.Tasks.Task<Page list> =
     task {

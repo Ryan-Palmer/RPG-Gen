@@ -49,6 +49,28 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield
               "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast." ]
 
+/// What a sequel's spine request has more than another's (#223, docs/design/sequel-books.md §5), at its end. The first
+/// book's story is in the world's lore already.
+let sequelSpine (sequel: Sequel.Sequel) =
+    let dead =
+        sequel.World.Characters.Values
+        |> Seq.filter (fun character -> character.Life = Dead && not (character.Tags.Contains "hidden"))
+        |> Seq.map _.Name
+        |> Seq.toList
+
+    String.concat
+        "\n"
+        [ yield ""
+          yield ""
+          yield
+              "THIS IS A NEW BOOK about the same party in the same world, about a week after the earlier book ended. The earlier book is finished:"
+          yield $"- It was about this: {sequel.Throughline}"
+          yield $"- It settled this question: {sequel.Ending}"
+          if not dead.IsEmpty then
+              yield $"""- Dead, and never cast: {String.Join(", ", dead)}"""
+          yield
+              "Write a new story with a new throughline and a new ending question. It may grow out of what the earlier book left behind, but never tells it again. People and places of the earlier book may be in the cast again, by their exact names." ]
+
 let private castLines (arc: Arc) =
     arc.Cast
     |> List.map (fun entry ->
@@ -279,6 +301,10 @@ let openingBrief (world: World) =
     | Some arc when arc.Opening.Situation <> "" ->
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
+
+/// The Narrator's opening request in a sequel (#223), after the usual one.
+let sequelOpening =
+    "\nThis page opens a new book about a party the reader knows from the earlier book, about a week later. Begin the new story; recall the earlier one in a sentence at most."
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 

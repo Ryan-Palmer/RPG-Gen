@@ -315,13 +315,15 @@ function ownTaleCard(actions) {
     write.addEventListener("click", () => actions.writeOwn());
     return el("li", { class: "tale own-tale" }, el("h3", { class: "tale-title", text: "A tale of your own" }), el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }), write);
 }
-/** The shelf's order: each fork right after its parent (and its own forks), the rest as given. A fork whose parent is
- *  not on the shelf stands where it is. */
+/** The story a volume stands beside: the one it was forked from, or the book it goes on from (#223). */
+const besideOf = (story) => story.Parent?.Story ?? story.Follows?.Story;
+/** The shelf's order: each fork and next book right after its parent (and that one's own), the rest as given. One whose
+ *  parent is not on the shelf stands where it is. */
 export function underParents(stories) {
     const ids = new Set(stories.map((story) => story.Id));
-    const forksOf = (id) => stories.filter((story) => story.Parent?.Story === id);
+    const forksOf = (id) => stories.filter((story) => besideOf(story) === id);
     const withForks = (story, seen) => seen.has(story.Id) ? [] : [story, ...forksOf(story.Id).flatMap((fork) => withForks(fork, new Set([...seen, story.Id])))];
-    return stories.filter((story) => !story.Parent || !ids.has(story.Parent.Story)).flatMap((story) => withForks(story, new Set()));
+    return stories.filter((story) => !ids.has(besideOf(story) ?? "")).flatMap((story) => withForks(story, new Set()));
 }
 /** A volume's book (#38): its spine, and its cover, drawn by FLUX when it has one, over a tooled-leather design that
  *  shows when it has none (no ComfyUI, not drawn yet, or the picture fails to load). */
@@ -341,15 +343,22 @@ function library(stories, tales, currentId, actions) {
     const parentOf = (story) => stories.find((other) => other.Id === story.Parent?.Story);
     const shelf = el("ul", { class: "shelf" }, ...underParents(stories).map((story) => {
         const parent = parentOf(story);
+        const earlier = story.Parent ? undefined : stories.find((other) => other.Id === story.Follows?.Story);
         const button = el("button", {
             type: "button",
             class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
             "data-story": story.Id,
         }, tome(story), parent && story.Parent
             ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
-            : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
+            : earlier
+                ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
+                : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
-        return el("li", {}, button);
+        const next = story.MayFollow
+            ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
+            : null;
+        next?.addEventListener("click", () => actions.sequel(story.Id));
+        return el("li", {}, button, next);
     }));
     return [
         title("The Library", icons.book),
