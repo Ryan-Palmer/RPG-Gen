@@ -301,5 +301,5 @@ Code could store them as follows. None of it is built:
 - **Cold, wet or tired** (the "cold" answer): one level of Exhaustion, which is the SRD's cost for extreme cold, when the hero's
   Constitution save failed; otherwise nothing.
 
-The same fault shows in Prone and Restrained: on the blind sheet the reader found 8 Prone with no fall in the beat, and 4 Restrained given for
-cold. C does not ask about them.
+The same fault shows in Prone and Restrained: among head's 36 costly blind answers the reader found about 4 Prone with no fall in the beat, and
+2 Restrained given for cold (the sheet shows each beat twice). C does not ask about them.
