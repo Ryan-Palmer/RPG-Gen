@@ -58,7 +58,8 @@ let knights: SetPiece =
       Raised = 0
       Guards = [ CastKey "s2"; CastKey "s3" ]
       GuardBlock = "guard"
-      Won = None }
+      Won = None
+      Shape = None }
 
 /// A lamp to light under a drip, and two broken bells to sound on one page by two members.
 let choir: SetPiece =
@@ -98,7 +99,8 @@ let choir: SetPiece =
       Raised = 0
       Guards = [ CastKey "s2" ]
       GuardBlock = "skeleton"
-      Won = None }
+      Won = None
+      Shape = Some "choir" }
 
 // ---------- The worlds ----------
 
@@ -209,6 +211,14 @@ let choirEvents =
     events "The Drowned Choir" [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ] choir
 
 let atChoir (world: World) = Evolve.fold world (choirEvents world)
+
+/// A shape of the library with its usual nouns, for any party. The choir is the hand-written one above.
+let shapeEvents (shape: Shapes.Shape) =
+    if shape.Key = "choir" then
+        choirEvents
+    else
+        let piece = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
+        events $"The {shape.Usual.Setting}" [ Shapes.guardOf shape shape.Usual ] piece
 
 /// What the `choir` cassette's lines use beside the party's own things (#275).
 let choirGear: Op list =

@@ -23,11 +23,27 @@ let private knights = playable SetPieceFixtures.knights
 let private meets who parts : SetPieces.Verdict =
     { By = who
       Meets = parts
+      Aims = []
       Tried = false }
 
-let private tried who : SetPieces.Verdict = { By = who; Meets = []; Tried = true }
+let private tried who : SetPieces.Verdict =
+    { By = who
+      Meets = []
+      Aims = []
+      Tried = true }
 
-let private idle who : SetPieces.Verdict = { By = who; Meets = []; Tried = false }
+let private idle who : SetPieces.Verdict =
+    { By = who
+      Meets = []
+      Aims = []
+      Tried = false }
+
+/// A failed act that aimed at these.
+let private aims who parts : SetPieces.Verdict =
+    { By = who
+      Meets = []
+      Aims = parts
+      Tried = false }
 
 let private die =
     { Faces = [ 9 ]
@@ -113,6 +129,33 @@ let private settleTests =
               Expect.equal both.Met [ left, bram; right, mira ] "Mira is credited with the right knight"
           }
 
+          test "a group check: one good act carries the other member's failed one, and only in a team that acts at once" {
+              let carried = SetPieces.settle 2 knights [ meets mira [ left ]; aims bram [ right ] ]
+              Expect.equal carried.Met [ left, mira; right, bram ] "both hold"
+              Expect.equal carried.Carried [ right ] "his was carried"
+              Expect.isEmpty carried.Slipped "nothing slips"
+
+              let nothing what (verdicts: SetPieces.Verdict list) =
+                  Expect.isEmpty (SetPieces.settle 2 knights verdicts).Met what
+
+              nothing "two failed acts" [ aims mira [ left ]; aims bram [ right ] ]
+              nothing "one member's act for both" [ meets mira [ left ]; aims mira [ right ] ]
+              nothing "his act aimed at the same part" [ meets mira [ left ]; aims bram [ left ] ]
+              nothing "a part with no team" [ aims mira [ riddle ] ]
+
+              Expect.equal
+                  (SetPieces.settle
+                      2
+                      knights
+                      [ aims bram [ left ]; meets mira [ right ]; meets (CharacterId "y") [ left ] ])
+                      .Carried
+                  []
+                  "a good act comes before a failed one"
+
+              Expect.equal (SetPieces.carriable knights [ left ]) [ right ] "asked about the other knight only"
+              Expect.isEmpty (SetPieces.carriable knights [ riddle ]) "the riddle has no team"
+          }
+
           test "with one member alive the different-members rule lapses, the same page does not" {
               let both = SetPieces.settle 1 knights [ meets mira [ left; right ] ]
               Expect.equal both.Met [ left, mira; right, mira ] "she may do both"
@@ -152,11 +195,13 @@ let private pages =
                 gen {
                     let! parts = someParts
                     let! wasTried = Gen.elements [ true; false ]
+                    let! cameOff = Gen.frequency [ 2, Gen.constant true; 1, Gen.constant false ]
 
                     return
                         ({ By = who
-                           Meets = parts
-                           Tried = parts.IsEmpty && wasTried }
+                           Meets = if cameOff then parts else []
+                           Aims = if cameOff then [] else parts
+                           Tried = cameOff && parts.IsEmpty && wasTried }
                         : SetPieces.Verdict)
                 })
             |> Gen.collectToList id
@@ -198,7 +243,14 @@ let private propertyTests =
                                   |> List.forall (fun (key, who) ->
                                       answers
                                       |> List.exists (fun answer ->
-                                          answer.By = who && List.contains key answer.Meets))
+                                          answer.By = who
+                                          && List.contains
+                                              key
+                                              (if List.contains key settled.Carried then
+                                                   answer.Aims
+                                               else
+                                                   answer.Meets)))
+                                  && 2 * settled.Carried.Length <= settled.Met.Length
 
                               let step = next.Raised - piece.Raised
 
@@ -215,11 +267,17 @@ let private propertyTests =
                   let met key who =
                       answers |> List.exists (fun answer -> answer.By = who && List.contains key answer.Meets)
 
+                  let aimed key who =
+                      answers |> List.exists (fun answer -> answer.By = who && List.contains key answer.Aims)
+
                   let members = answers |> List.map _.By
 
                   let possible =
                       List.allPairs members members
-                      |> List.exists (fun (first, second) -> first <> second && met left first && met right second)
+                      |> List.exists (fun (first, second) ->
+                          first <> second
+                          && (met left first && (met right second || aimed right second)
+                              || aimed left first && met right second))
 
                   let marked = SetPieces.settle 3 knights answers |> _.Met |> List.map fst
                   List.contains left marked = possible && List.contains right marked = possible)
@@ -570,7 +628,7 @@ let private storyTests =
               Expect.equal settled.Met.Length 2 "Mira may fool both"
           } ]
 
-// ---------- The writer's draft (section 12) ----------
+// ---------- Hand-made shapes (section 13) ----------
 
 let private place key name bound : CastEntry =
     { Key = CastKey key
@@ -599,97 +657,205 @@ let private beats =
       beatAt "a3" false [ "k1" ]
       beatAt "a4" false [] ]
 
-let private draftPart effect : ArcDraft.ObstaclePart =
-    { Now = $"{effect}, not yet"
-      Open = $"{effect}."
-      Note = $"how {effect} works"
-      Lesson = $"the lesson of {effect}"
-      Clues = [ "one clue"; "another clue" ] }
-
-let private draft: ArcDraft.Obstacle =
+let private choice: ArcDraft.Obstacle =
     { Beat = "a2"
-      Situation = "Two millstones turn by themselves before the door."
-      Parts = [ draftPart "the left stone is still"; draftPart "the right stone is still" ]
-      Teamwork = ArcDraft.Teamwork.AtOnce
-      Alarm = [ "The stones turn faster."; "Salt dust fills the room."; "The keeper attacks." ]
-      Guards =
-        [ { Name = "Salt Keeper"
-            Who = "a man grey with salt" } ]
+      Shape = "choir"
+      Setting = "the Abbey"
+      Feature = "king"
+      Guard = "bell-ringer"
       GuardBlock = (SetPieces.guardBlocks Fixture.world).Head }
 
-let private made draft = SetPieces.ofDraft Fixture.world 0 cast beats draft
+let private made world choice = SetPieces.ofDraft world 0 cast beats choice
 
-let private draftTests =
+/// The shape with its usual nouns.
+let private usual (shape: Shapes.Shape) = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
+
+let private textsOf (piece: SetPiece) =
+    [ piece.Situation
+      yield! piece.Alarm
+      for part in piece.Parts do
+          yield! [ part.Effect; part.Note; part.Hint.Lesson ]
+          yield! part.Hint.Clues ]
+
+/// The set piece after `living` members met its parts in this order: one part a page, or a whole team's on one page, shared
+/// out among them.
+let private solve (living: int) (piece: SetPiece) (order: PartKey list) =
+    let members = [ mira; bram; CharacterId "ysolde" ] |> List.truncate living
+
+    let pages =
+        order
+        |> List.groupBy (fun key ->
+            piece.Teams
+            |> List.tryPick (fun team ->
+                match team with
+                | SamePage keys when List.contains key keys -> Some keys
+                | _ -> None)
+            |> Option.defaultValue [ key ])
+        |> List.map snd
+
+    pages
+    |> List.indexed
+    |> List.fold
+        (fun piece (index, keys) ->
+            let verdicts =
+                keys
+                |> List.mapi (fun turn key -> meets members[turn % living] [ key ])
+                |> List.groupBy _.By
+                |> List.map (fun (who, verdicts) -> meets who (verdicts |> List.collect _.Meets))
+
+            after (index + 1) piece (SetPieces.settle living piece verdicts))
+        piece
+
+let private shapeTests =
     testList
-        "drafts"
+        "shapes"
         [ test "an obstacle stands only at a node beat with one place, one the party has not come to" {
               Expect.equal (SetPieces.sites cast beats |> List.map _.Key) [ BeatKey "a2" ] "only a2"
           }
 
-          test "a good draft becomes its beat's set piece, with its guards in the cast and never in the needs" {
-              let after, guards = Expect.wantOk (made draft) "kept"
+          test "the library's choir with its usual nouns is the hand-written one the questions were measured on" {
+              let choir = usual (Shapes.tryShape "choir").Value
+              Expect.equal choir SetPieceFixtures.choir "word for word"
+          }
+
+          test "every shape is whole: sound rules, no gap left, texts of a length, its keys its own" {
+              Expect.isGreaterThanOrEqual Shapes.all.Length 3 "three at least"
+              Expect.equal (Shapes.all |> List.distinctBy _.Key).Length Shapes.all.Length "one key each"
+
+              for shape in Shapes.all do
+                  let piece = usual shape
+                  Expect.isEmpty (SetPieces.problems 2 piece) shape.Key
+
+                  for text in
+                      textsOf piece @ [ fst (Shapes.guardOf shape shape.Usual); snd (Shapes.guardOf shape shape.Usual) ] do
+                      Expect.isFalse (text.Contains '{' || text.Contains '}') $"{shape.Key}: a gap left in '{text}'"
+
+                  for part in piece.Parts do
+                      Expect.isFalse
+                          (part.Effect.EndsWith '.')
+                          $"{shape.Key}: '{part.Effect}' is read inside a question"
+
+                      for line in part.Hint.Lesson :: part.Hint.Clues do
+                          Expect.isLessThanOrEqual line.Length Notebook.maxLine $"{shape.Key}: a notebook line"
+          }
+
+          test "every part has two sound ways or more, one that needs nothing from a pack and one that is no blow" {
+              for shape in Shapes.all do
+                  for part in shape.Parts do
+                      let (PartKey key) = part.Part.Key
+                      let name = $"{shape.Key}, {key}"
+                      Expect.isGreaterThanOrEqual (part.Ways |> List.distinctBy _.Deed).Length 2 name
+                      Expect.exists part.Ways (_.Deed.IsStrike >> not) $"{name}: no blow"
+                      // The choir's lamp takes a flame, which nothing in the chapel gives: its text is the measured one.
+                      if name <> "choir, lamp" then
+                          Expect.exists part.Ways _.Needs.IsEmpty $"{name}: bare hands"
+          }
+
+          test "every shape offered is solved by a party of one, two or three, in any order of its parts" {
+              for living in 1..3 do
+                  for shape in Shapes.all |> List.filter (usual >> SetPieces.problems living >> List.isEmpty) do
+                      let keys = shape.Parts |> List.map _.Part.Key
+
+                      for order in [ keys; List.rev keys ] do
+                          let solved = solve living (usual shape) order
+                          Expect.isSome solved.Won $"{shape.Key} with {living}, {order}"
+                          Expect.equal solved.Raised 0 "no alarm on the way"
+          }
+
+          test "one bad roll never undoes a good page: a part once met holds, and a team carries it" {
+              for shape in Shapes.all do
+                  let piece = usual shape
+
+                  for part in piece.Parts do
+                      let mates = SetPieces.carriable piece [ part.Key ]
+                      let page = SetPieces.settle 2 piece [ meets mira [ part.Key ]; aims bram mates ]
+                      Expect.contains (page.Met |> List.map fst) part.Key $"{shape.Key}, {part.Key}"
+                      Expect.isFalse page.Raised "no alarm"
+          }
+
+          test
+              "a choice becomes its beat's set piece in its own nouns, with its guard in the cast and never in the needs" {
+              let after, guards = Expect.wantOk (made Fixture.world choice) "kept"
               let beat = after |> List.find (fun beat -> beat.Key = BeatKey "a2")
               let piece = beat.SetPiece.Value
               Expect.equal beat.Needs [ CastKey "k2" ] "the needs stand"
-              Expect.equal (guards |> List.map _.Name) [ "Salt Keeper" ] "the guard"
+              Expect.equal (guards |> List.map _.Name) [ "Drowned Bell-Ringer" ] "the guard"
               Expect.equal piece.Guards (guards |> List.map _.Key) "guards it"
-              Expect.equal piece.Parts.Head.Effect "the left stone is still" "no full stop: it is read in a question"
-              let keys = [ PartKey "p1"; PartKey "p2" ]
-              Expect.equal piece.Teams [ SamePage keys; DifferentMembers keys ] "together, by two"
-              Expect.isEmpty (SetPieces.problems 2 piece) "sound"
+              Expect.equal piece.Shape (Some "choir") "its shape is kept"
+              Expect.stringStarts piece.Situation "The abbey stands" "small letters, one article"
+              Expect.equal piece.Parts.Head.Effect "the king's lamp is burning" "the feature"
               Expect.equal (after |> List.filter _.SetPiece.IsSome |> List.length) 1 "one"
-
-              let apart, _ =
-                  Expect.wantOk
-                      (made
-                          { draft with
-                              Teamwork = ArcDraft.Teamwork.Apart })
-                      "kept"
-
-              Expect.isEmpty (apart |> List.pick _.SetPiece).Teams "apart: no team"
           }
 
-          test "a faulty draft is refused with a line for the retry" {
-              let refused (what: string) (words: string) draft =
-                  let problems = Expect.wantError (made draft) what
+          test "a faulty choice is refused with a line for the retry" {
+              let refused (what: string) (words: string) choice =
+                  let problems = Expect.wantError (made Fixture.world choice) what
                   Expect.isTrue (problems |> List.exists _.Contains(words)) $"{what}: %A{problems}"
 
-              refused "another beat" "no obstacle can stand at a3" { draft with Beat = "a3" }
+              refused "another beat" "no obstacle can stand at a3" { choice with Beat = "a3" }
+              refused "no such shape" "there is no shape nope" { choice with Shape = "nope" }
+              refused "too strong" "stat block ogre" { choice with GuardBlock = "ogre" }
 
-              refused
-                  "one part"
-                  "it needs 2"
-                  { draft with
-                      Parts = [ draft.Parts.Head ] }
+              for bad in [ ""; "the"; "mill. The way is open"; "old mill by the sea"; "mill, wet"; "mill2" ] do
+                  refused bad "Setting" { choice with Setting = bad }
 
-              refused "nobody on guard" "nobody guards it" { draft with Guards = [] }
+              refused "one noun twice" "three different" { choice with Feature = "bell-ringer" }
 
-              refused
-                  "somebody elsewhere"
-                  "is already in the story"
-                  { draft with
-                      Guards = [ { Name = "Old Tam"; Who = "him" } ] }
+              let named name =
+                  { Fixture.world with
+                      Characters =
+                          Fixture.world.Characters
+                          |> Map.map (fun id who -> if id = mira then who else { who with Name = name }) }
 
-              refused
-                  "a party member"
-                  "is already in the story"
-                  { draft with
-                      Guards = [ { Name = "Mira"; Who = "her" } ] }
+              Expect.wantError (made (named "Drowned Bell-Ringer") choice) "somebody there already"
+              |> List.exists _.Contains("is already in the story")
+              |> Expect.isTrue
+              <| "said so"
+          }
 
-              refused "no such creature" "no stat block" { draft with GuardBlock = "nope" }
-              refused "too strong" "too strong" { draft with GuardBlock = "ogre" }
-              refused "a short alarm" "its alarm" { draft with Alarm = draft.Alarm.Tail }
-              refused "no situation" "the situation is empty" { draft with Situation = " " }
+          test "a shape used is not offered again, in this story or the next; when all are used, the one longest ago" {
+              let keys = Shapes.all |> List.map _.Key
+              let offered (world: World) = SetPieces.shapesFor world |> List.map _.Key
+              let party = Fixture.world
+              Expect.equal (offered party) keys "all to begin with"
 
-              refused
-                  "a long one"
-                  "longer than"
-                  { draft with
-                      Situation = String.replicate 500 "a" }
+              Expect.equal
+                  (offered { party with Shapes = [ keys[1] ] })
+                  (List.except [ keys[1] ] keys)
+                  "an earlier book's"
+
+              Expect.equal (offered { party with Shapes = List.rev keys }) [ List.last keys ] "used longest ago"
+
+              Expect.equal
+                  (offered
+                      { party with
+                          Shapes = keys @ [ keys[0] ] })
+                  [ keys[1] ]
+                  "by its last use"
+
+              let after, guards = Expect.wantOk (made party choice) "kept"
+
+              let arc =
+                  { hall.Arc.Value with
+                      Beats = after
+                      Cast = cast @ guards }
+
+              Expect.equal
+                  (offered (Evolve.fold party [ ArcDrafted arc ]))
+                  (List.except [ "choir" ] keys)
+                  "this story's own"
+          }
+
+          test "a party of one is never offered a shape that takes two people" {
+              let alone = { Fixture.world with Party = [ mira ] }
+
+              let offered = SetPieces.shapesFor alone
+              Expect.isNonEmpty offered "it has one"
+              Expect.isTrue (offered |> List.forall _.Teams.IsEmpty) "with no team"
           }
 
           test "the reviser may add routes to a beat with an obstacle and change nothing else of it" {
-              let after, guards = Expect.wantOk (made draft) "kept"
+              let after, guards = Expect.wantOk (made Fixture.world choice) "kept"
 
               let world =
                   Evolve.fold
@@ -708,4 +874,4 @@ let private draftTests =
 
 [<Tests>]
 let tests =
-    testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests; storyTests; draftTests ]
+    testList "set pieces" [ attemptTests; settleTests; propertyTests; problemTests; hintTests; storyTests; shapeTests ]

@@ -179,14 +179,19 @@ let story (run: string) =
         printfn "%d pages with the way shut: %s" sheet.Length file
         0
 
-/// The drafted obstacle as a reader sees it: what the players may read first, then the DM's notes.
-let private sheetOf (story: string) (beats: Beat list) =
-    match beats |> List.tryPick _.SetPiece with
+/// The set piece as a reader sees it: what the players may read first, then the DM's notes.
+let private sheetOf (story: string) (arc: Arc) (beats: Beat list) =
+    match beats |> List.tryPick (fun beat -> beat.SetPiece |> Option.map (fun piece -> beat, piece)) with
     | None -> $"## {story}\n\nNo obstacle was kept.\n"
-    | Some piece ->
+    | Some(beat, piece) ->
+        let place = StoryArc.obstaclePlace arc beat
+
         String.concat
             "\n"
-            [ yield $"## {story}\n\n**What the party sees:** {piece.Situation}\n\n**Clues at the place:**"
+            [ yield $"## {story}\n\n**The story:** {arc.Throughline}"
+              yield! place |> Option.map (fun place -> $"\n**The place:** {place.Name}, {place.Role}") |> Option.toList
+              yield $"\n**What waits behind the obstacle:** {beat.What}"
+              yield $"\n**What the party sees:** {piece.Situation}\n\n**Clues at the place:**"
               yield! piece.Parts |> List.collect (fun part -> part.Hint.Clues |> List.map (fun clue -> $"- {clue}"))
               yield "\n**The DM's notes:**"
 
@@ -197,9 +202,9 @@ let private sheetOf (story: string) (beats: Beat list) =
               yield! piece.Alarm |> List.mapi (fun index step -> $"- Alarm {index + 1}: {step}")
               yield "" ]
 
-/// `setpieces draft <run>[,<run>...]`: the drafting call on the first act of the runs' first `take` stories that have a
-/// place for an obstacle, once each, as play makes it (marks D1 and L2; `drafts.md` for the readers of D2 to D4).
-let draft (runs: string) (take: int) (label: string) =
+/// `setpieces fit <run>[,<run>...]`: the choice of a shape for the first act of the runs' first `take` stories that have a
+/// place for a set piece, once each, as play makes it (mark F1; `fits.md` for the reader of F2 to F4).
+let fit (runs: string) (take: int) (label: string) =
     task {
         let read =
             runs.Split ','
@@ -239,24 +244,16 @@ let draft (runs: string) (take: int) (label: string) =
                         // Every reply and why it was refused, a dropped draft's too (22 Dec: they had to be read from
                         // LM Studio's log).
                         let replies = ConcurrentQueue<Result<ArcDraft.Obstacle, string>>()
-                        let checks = ConcurrentQueue<string * Map<string, float> option list>()
                         let noted = ConcurrentQueue<string>()
 
                         let writer =
                             { play with
                                 Obstacle =
-                                    fun beats blocks prompt ct ->
+                                    fun beats shapes blocks prompt ct ->
                                         task {
-                                            let! reply = play.Obstacle beats blocks prompt ct
+                                            let! reply = play.Obstacle beats shapes blocks prompt ct
                                             replies.Enqueue reply
                                             return reply
-                                        }
-                                Odds =
-                                    fun agent rule question ct ->
-                                        task {
-                                            let! odds = play.Odds agent rule question ct
-                                            checks.Enqueue(question [ "YES"; "NO" ], odds)
-                                            return odds
                                         }
                                 Noted =
                                     fun line ->
@@ -273,16 +270,15 @@ let draft (runs: string) (take: int) (label: string) =
 
                         let! drafted, _ = ArcStep.withObstacle writer world [] 0 arc beats CancellationToken.None
                         let seconds = clock.Elapsed.TotalSeconds
-                        let kept = drafted |> List.exists _.SetPiece.IsSome
+                        let shape = drafted |> List.tryPick (_.SetPiece >> Option.bind _.Shape)
 
                         Jsonl.append
-                            (Path.Combine(folder, "drafts.jsonl"))
+                            (Path.Combine(folder, "fits.jsonl"))
                             {| Story = story
-                               Kept = kept
+                               Shape = shape
                                Seconds = seconds
                                SetPiece = drafted |> List.tryPick _.SetPiece
                                Noted = List.ofSeq noted
-                               Checks = List.ofSeq checks
                                Replies =
                                 replies
                                 |> List.ofSeq
@@ -290,13 +286,20 @@ let draft (runs: string) (take: int) (label: string) =
                                     {| Draft = Result.toOption reply
                                        Problems = problemsOf reply |}) |}
 
-                        File.AppendAllText(Path.Combine(folder, "drafts.md"), sheetOf story drafted + "\n")
-                        return kept, seconds
+                        File.AppendAllText(Path.Combine(folder, "fits.md"), sheetOf story arc drafted + "\n")
+                        return shape, seconds
                     })
                 |> TaskSeq.toListAsync
 
             let seconds = drafts |> List.map snd
-            printfn "kept %d of %d" (drafts |> List.filter fst |> List.length) drafts.Length
+
+            printfn
+                "kept %d of %d"
+                (drafts |> List.filter (fun (shape, _) -> Option.isSome shape) |> List.length)
+                drafts.Length
+
+            for shape, group in drafts |> List.choose fst |> List.countBy id do
+                printfn "  %s %d" shape group
 
             if not seconds.IsEmpty then
                 printfn "seconds: p50 %.1f, longest %.1f" (Stats.median seconds) (List.max seconds)

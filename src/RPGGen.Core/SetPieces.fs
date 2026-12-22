@@ -3,6 +3,7 @@
 /// raises the alarm and opens the way.
 module RPGGen.Core.SetPieces
 
+open FsToolkit.ErrorHandling
 open RPGGen.Core.Puzzle
 
 /// The most parts a set piece may have (`best` looks at every way to share them out).
@@ -85,7 +86,7 @@ let problems (partySize: int) (piece: SetPiece) : string list =
 // ---------- Attempts ----------
 
 /// One member's action at the set piece, after the dice. `CameOff`: it can meet a part (no roll was needed, or a roll went
-/// its way). One that did not does nothing at all: it is no wrong try (#275).
+/// its way). One that did not does nothing by itself: it is no wrong try, though another act may carry it (`carriable`).
 type Attempt =
     { Action: PlannedAction; CameOff: bool }
 
@@ -110,11 +111,28 @@ let attempts (party: CharacterId list) (played: (PlannedAction * RollResult list
         { Action = action
           CameOff = results.IsEmpty || List.contains true results })
 
+/// The open parts a failed act may be carried in: the ones left of a `SamePage` team of which the page's good acts met
+/// `met`.
+let carriable (piece: SetPiece) (met: PartKey list) : PartKey list =
+    let teams =
+        piece.Teams
+        |> List.filter _.IsSamePage
+        |> List.map teamParts
+        |> List.filter (List.exists (fun key -> List.contains key met))
+
+    unmet piece
+    |> List.map _.Key
+    |> List.except met
+    |> List.filter (fun key -> teams |> List.exists (List.contains key))
+
 /// What the questions answered about one attempt.
 type Verdict =
     {
         By: CharacterId
+        /// The parts its act met. [] for an act whose roll failed.
         Meets: PartKey list
+        /// The parts a failed act would have met had it come off: another member may carry it (the group check, section 13).
+        Aims: PartKey list
         /// It tried to beat the obstacle. Asked only when it met nothing.
         Tried: bool
     }
@@ -125,6 +143,8 @@ type Verdict =
 type Settled =
     {
         Met: (PartKey * CharacterId) list
+        /// Those of `Met` whose own roll failed: the group check carried them.
+        Carried: PartKey list
         /// Parts met for a moment that did not hold: the team was not complete, or the member had met another of its parts.
         Slipped: PartKey list
         /// The page had a wrong try: one alarm step.
@@ -135,15 +155,28 @@ type Settled =
         Woke: bool
     }
 
+/// A part given to a member.
+type private Mark =
+    {
+        Part: PartKey
+        By: CharacterId
+        /// The member's own act came off.
+        CameOff: bool
+    }
+
 /// Whether these new marks break a team's rule. With fewer party members `living` than a `DifferentMembers` team has
-/// parts, that rule lapses, so a death never makes a set piece unsolvable.
-let private breaks (living: int) (piece: SetPiece) (marks: (PartKey * CharacterId) list) (team: Team) =
-    let within = marks |> List.filter (fun (key, _) -> List.contains key (teamParts team))
+/// parts, that rule lapses, so a death never makes a set piece unsolvable. `SamePage` is a group check (SRD): at least
+/// half of its acts must have come off, and those carry the others.
+let private breaks (living: int) (piece: SetPiece) (marks: Mark list) (team: Team) =
+    let within = marks |> List.filter (fun mark -> List.contains mark.Part (teamParts team))
 
     match team with
     | SamePage parts ->
         let waiting = unmet piece |> List.filter (fun part -> List.contains part.Key parts)
-        not within.IsEmpty && within.Length < waiting.Length
+
+        not within.IsEmpty
+        && (within.Length < waiting.Length
+            || 2 * (within |> List.filter _.CameOff |> List.length) < within.Length)
     | DifferentMembers parts when parts.Length > living -> false
     | DifferentMembers parts ->
         let earlier =
@@ -151,23 +184,31 @@ let private breaks (living: int) (piece: SetPiece) (marks: (PartKey * CharacterI
             |> List.filter (fun part -> List.contains part.Key parts)
             |> List.choose (fun part -> part.Met |> Option.map _.By)
 
-        let members = within |> List.map snd
+        let members = within |> List.map _.By
 
         (List.distinct members).Length < members.Length
         || members |> List.exists (fun who -> List.contains who earlier)
 
 /// The most marks the page's answers allow under the teams' rules: every way to give each open part to one of the members
-/// who met it, or to nobody. The first of equals, so the page's earlier actions come first.
+/// who met it, to one whose failed act aimed at it (a part of a `SamePage` team only), or to nobody. The first of equals, so
+/// an act that came off comes before a failed one, and the page's earlier actions come first.
 let private best (living: int) (piece: SetPiece) (verdicts: Verdict list) =
+    let together = piece.Teams |> List.filter _.IsSamePage |> List.collect teamParts
+
     unmet piece
     |> List.map (fun part ->
-        let members =
+        let by cameOff (parts: Verdict -> PartKey list) =
             verdicts
-            |> List.filter (fun verdict -> List.contains part.Key verdict.Meets)
-            |> List.map _.By
+            |> List.filter (fun verdict -> List.contains part.Key (parts verdict))
+            |> List.map (fun verdict ->
+                { Part = part.Key
+                  By = verdict.By
+                  CameOff = cameOff })
             |> List.distinct
 
-        (members |> List.map (fun who -> [ part.Key, who ])) @ [ [] ])
+        let carried = if List.contains part.Key together then by false _.Aims else []
+
+        ((by true _.Meets @ carried) |> List.map List.singleton) @ [ [] ])
     |> List.fold (fun ways choices -> List.allPairs ways choices |> List.map (fun (way, choice) -> way @ choice)) [ [] ]
     |> List.filter (fun marks -> not (piece.Teams |> List.exists (breaks living piece marks)))
     |> List.maxBy List.length
@@ -176,19 +217,21 @@ let private best (living: int) (piece: SetPiece) (verdicts: Verdict list) =
 let settle (living: int) (piece: SetPiece) (verdicts: Verdict list) : Settled =
     if not (playable piece) then
         { Met = []
+          Carried = []
           Slipped = []
           Raised = false
           Solved = false
           Woke = false }
     else
-        let met = best living piece verdicts
-        let waiting = unmet piece |> List.map _.Key |> List.except (List.map fst met)
+        let marks = best living piece verdicts
+        let waiting = unmet piece |> List.map _.Key |> List.except (marks |> List.map _.Part)
         let solved = waiting.IsEmpty
 
         // A page on which any act meets a part raises nothing, whether or not the part holds: what is beside it may be help.
         let raised = verdicts |> List.forall _.Meets.IsEmpty && verdicts |> List.exists _.Tried
 
-        { Met = met
+        { Met = marks |> List.map (fun mark -> mark.Part, mark.By)
+          Carried = marks |> List.filter (_.CameOff >> not) |> List.map _.Part
           Slipped =
             waiting
             |> List.filter (fun key -> verdicts |> List.exists (fun verdict -> List.contains key verdict.Meets))
@@ -333,13 +376,26 @@ let hinted (pages: Page list) (notebook: DmNotebook) : DmNotebook =
     | Some(_, piece) when playable piece && stuck pages -> withHint world.PartyLocation piece notebook
     | _ -> notebook
 
-// ---------- The writer's draft (section 12) ----------
+// ---------- The story's set piece, from a hand-made shape (section 13) ----------
 
-/// The parts a drafted set piece has.
-let draftParts = 2
+/// The shapes the model may choose from: those this party can solve and no earlier set piece of the story, or of the books
+/// before it, used. When every one is used, the one used longest ago.
+let shapesFor (world: World) : Shapes.Shape list =
+    let here =
+        world.Arc
+        |> Option.map (_.Beats >> List.choose (_.SetPiece >> Option.bind _.Shape))
+        |> Option.defaultValue []
 
-/// The longest situation or note a draft may have; its other lines are the notebook's (`Notebook.maxLine`).
-let maxText = 400
+    let used = world.Shapes @ here
+
+    let able =
+        Shapes.all
+        |> List.filter (fun shape ->
+            (problems (living world) (Shapes.dress shape shape.Usual (CastKey "guard") "guard")).IsEmpty)
+
+    match able |> List.filter (fun shape -> not (List.contains shape.Key used)) with
+    | [] -> able |> List.sortBy (fun shape -> used |> List.findIndexBack ((=) shape.Key)) |> List.truncate 1
+    | fresh -> fresh
 
 /// The beats an obstacle may stand at: waiting node beats with exactly one place among their needs, one that is not in the
 /// world yet, so that the party meets it as they arrive. Another beat may need the place too: it happens in front of the shut way.
@@ -356,11 +412,27 @@ let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
 /// The stat blocks a guard may have: those whose XP fits a moderate fight for this party. The strongest first.
 let guardBlocks (world: World) = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
 
-let private squash (text: string) =
-    System.String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries))
+/// The most words a gap's noun may have.
+let maxNoun = 3
 
-/// The drafted obstacle as its beat's set piece, with the guards it adds to the cast. Every problem is a line, for the
-/// retry.
+/// A noun for a gap: small letters, no article. None when it is not one.
+let private noun (text: string) =
+    let words =
+        text.ToLowerInvariant().Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries)
+        |> Array.toList
+
+    let bare =
+        match words with
+        | ("a" | "an" | "the") :: rest -> rest
+        | words -> words
+
+    let letters =
+        bare
+        |> List.forall (Seq.forall (fun letter -> System.Char.IsLetter letter || letter = '-' || letter = '\''))
+
+    if bare.IsEmpty || bare.Length > maxNoun || not letters then None else Some(String.concat " " bare)
+
+/// The writer's choice as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
 let ofDraft
     (world: World)
     (page: int)
@@ -368,109 +440,65 @@ let ofDraft
     (beats: Beat list)
     (draft: ArcDraft.Obstacle)
     : Result<Beat list * CastEntry list, string list> =
-    let words text = StoryArc.unkey world cast (squash text)
-    let plain (text: string) = (words text).TrimEnd('.')
+    let named gap text =
+        noun text
+        |> Result.requireSome $"{gap} '{text}' is not a plain noun of one to {maxNoun} words, with letters only"
 
-    let same (one: string) (other: string) =
-        System.String.Equals(plain one, plain other, System.StringComparison.OrdinalIgnoreCase)
+    validation {
+        let! _ =
+            sites cast beats
+            |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)
+            |> Result.requireTrue $"no obstacle can stand at {draft.Beat}"
 
-    let guards, castProblems =
-        StoryArc.castOf
-            "k"
-            world
-            page
-            cast
-            (draft.Guards
-             |> List.map (fun guard ->
-                 { Name = guard.Name
-                   Kind = ArcDraft.Person
-                   Role = guard.Who
-                   Wants = ""
-                   Safety = ArcDraft.Dangerous }))
+        and! shape =
+            shapesFor world
+            |> List.tryFind (fun shape -> shape.Key = draft.Shape)
+            |> Result.requireSome $"there is no shape {draft.Shape} to choose"
 
-    let parts =
-        draft.Parts
-        |> List.truncate draftParts
-        |> List.mapi (fun index part ->
-            { Key = PartKey $"p{index + 1}"
-              // Read inside the question ("is this true: ...?").
-              Effect = plain part.Open
-              Note = words part.Note
-              Answer = None
-              Hint =
-                { Lesson = words part.Lesson
-                  Clues = part.Clues |> List.map words |> List.filter ((<>) "") |> List.truncate Notebook.maxClues }
-              Met = None })
+        and! _ =
+            guardBlocks world
+            |> List.contains draft.GuardBlock
+            |> Result.requireTrue $"no guard can have the stat block {draft.GuardBlock}"
 
-    let keys = parts |> List.map _.Key
-    let members = living world
+        and! setting = named "Setting" draft.Setting
+        and! feature = named "Feature" draft.Feature
+        and! guard = named "Guard" draft.Guard
 
-    let piece =
-        { Situation = words draft.Situation
-          Parts = parts
-          Teams =
-            [ if draft.Teamwork.IsAtOnce && keys.Length > 1 then
-                  SamePage keys
+        let nouns: Shapes.Nouns =
+            { Setting = setting
+              Feature = feature
+              Guard = guard }
 
-                  if members >= keys.Length then
-                      DifferentMembers keys ]
-          Alarm = draft.Alarm |> List.map words |> List.filter ((<>) "") |> List.truncate maxAlarm
-          Raised = 0
-          Guards = guards |> List.map _.Key
-          GuardBlock = draft.GuardBlock
-          Won = None }
+        do!
+            (List.distinct [ setting; feature; guard ]).Length = 3
+            |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
 
-    let line what limit (text: string) =
-        [ if text = "" then
-              $"{what} is empty"
-          if text.Length > limit then
-              $"{what} is longer than {limit} characters" ]
+        let name, look = Shapes.guardOf shape nouns
 
-    let strength =
-        Srd.tryStatBlock draft.GuardBlock |> Option.map (fun block -> block.Xp * draft.Guards.Length)
+        let entries, problems =
+            StoryArc.castOf
+                "k"
+                world
+                page
+                cast
+                [ { Name = name
+                    Kind = ArcDraft.Person
+                    Role = look
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous } ]
 
-    let found =
-        [ yield! castProblems
-          if not (sites cast beats |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)) then
-              $"no obstacle can stand at {draft.Beat}"
-          if parts.Length < draftParts then
-              $"it has {parts.Length} parts; it needs {draftParts}"
-          for guard in draft.Guards do
-              if
-                  not (
-                      guards |> List.exists (fun entry -> entry.Bound.IsNone && StoryArc.sameName entry.Name guard.Name)
-                  )
-              then
-                  $"'{guard.Name}' is already in the story: this guard is somebody new, with another name"
-          for index, part in List.indexed draft.Parts do
-              if same part.Now part.Open then
-                  $"p{index + 1} is the same while the way is shut and once it is open"
-          if (parts |> List.distinctBy _.Effect.ToLowerInvariant()).Length < parts.Length then
-              "both parts say the same thing: they need two different things"
-          match strength with
-          | None -> $"there is no stat block {draft.GuardBlock}"
-          | Some xp when xp > Encounter.budget Moderate world ->
-              $"{draft.Guards.Length} guards made as {draft.GuardBlock} are too strong for this party: use one, or a weaker stat block"
-          | Some _ -> ()
-          yield! line "the situation" maxText piece.Situation
-          for step in piece.Alarm do
-              yield! line "an alarm step" Notebook.maxLine step
-          for part in parts do
-              let (PartKey key) = part.Key
-              yield! line $"{key}'s effect" Notebook.maxLine part.Effect
-              yield! line $"{key}'s note" maxText part.Note
-              yield! line $"{key}'s lesson" Notebook.maxLine part.Hint.Lesson
+        do! problems |> Result.requireEmpty (String.concat "; " problems)
 
-              for clue in part.Hint.Clues do
-                  yield! line $"{key}'s clue" Notebook.maxLine clue
-          yield! problems members piece ]
+        let! entry =
+            entries
+            |> List.tryFind (fun entry -> entry.Bound.IsNone)
+            |> Result.requireSome $"'{name}' is already in the story: this guard is somebody new"
 
-    match found with
-    | [] ->
-        Ok(
+        let piece = Shapes.dress shape nouns entry.Key draft.GuardBlock
+
+        return
             beats
             |> List.map (fun beat ->
                 if StoryArc.beatKey beat.Key = draft.Beat then { beat with SetPiece = Some piece } else beat),
-            guards
-        )
-    | _ -> Error found
+            [ entry ]
+    }

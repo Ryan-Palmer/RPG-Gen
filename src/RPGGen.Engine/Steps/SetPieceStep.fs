@@ -29,10 +29,16 @@ let nothing =
 type Ask = string -> string -> string -> CancellationToken -> Task<Map<string, float> option * Llm.CallRecord>
 
 /// The page's facts for the Resolver. It is never told a part that is still open: that is for the party to find.
-let note (guards: string list) (beat: Beat) (piece: SetPiece) (settled: SetPieces.Settled) =
+let note
+    (nameOf: CharacterId -> string)
+    (guards: string list)
+    (beat: Beat)
+    (piece: SetPiece)
+    (settled: SetPieces.Settled)
+    =
     let names = String.concat ", " guards
     let effect key = piece.Parts |> List.find (fun part -> part.Key = key) |> _.Effect
-    let met = settled.Met |> List.map (fst >> effect)
+    let met = settled.Met |> List.map fst |> List.except settled.Carried |> List.map effect
     let holding = piece.Parts |> List.filter _.Met.IsSome |> List.map _.Effect
 
     String.concat
@@ -49,6 +55,12 @@ let note (guards: string list) (beat: Beat) (piece: SetPiece) (settled: SetPiece
 
           for effect in met do
               yield $"- The action makes this so: {effect}."
+
+          for key in settled.Carried do
+              let who = settled.Met |> List.pick (fun (part, who) -> if part = key then Some(nameOf who) else None)
+
+              yield
+                  $"- The dice went against {who}, but the group check came off: the other's good work carries it, so this is so all the same: {effect key}. Tell it as done, only just, and never as failed."
 
           for key in settled.Slipped do
               yield $"- The action makes this so for a moment only, and then it is undone: {effect key}."
@@ -90,13 +102,14 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
         | Some(beat, piece) ->
             let attempts = if SetPieces.playable piece then SetPieces.attempts world.Party mechanics.Played else []
 
-            // An act whose roll failed meets nothing, and is no wrong idea: nothing is asked about it.
-            let cameOff = attempts |> List.filter _.CameOff
+            // An act whose roll failed meets nothing by itself, and is no wrong idea: it is asked about only where another act
+            // may carry it.
+            let cameOff, failed = attempts |> List.partition _.CameOff
             let actorOf (attempt: SetPieces.Attempt) = world.Characters[attempt.Action.Actor].Name
 
             /// The parts each attempt meets, of these.
-            let meeting (parts: Part list) =
-                cameOff
+            let meeting (parts: Part list) (attempts: SetPieces.Attempt list) =
+                attempts
                 |> inOrder (fun attempt ->
                     task {
                         let! answers =
@@ -117,11 +130,24 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                         return List.choose fst answers, List.collect snd answers
                     })
 
-            let! met = meeting (SetPieces.unmet piece)
+            let! met = cameOff |> meeting (SetPieces.unmet piece)
+
+            // The group check (section 13): what a failed act beside a good one aimed at, asked as if it had come off.
+            let carriable = met |> List.collect fst |> SetPieces.carriable piece
+
+            let! aimed =
+                failed
+                |> List.map (fun attempt -> { attempt with CameOff = true })
+                |> meeting (piece.Parts |> List.filter (fun part -> List.contains part.Key carriable))
+
             let none (answers: (PartKey list * Llm.CallRecord list) list) = answers |> List.forall (fst >> List.isEmpty)
 
             // Doing again what is already done is no wrong try either.
-            let! again = if none met then meeting (piece.Parts |> List.filter _.Met.IsSome) else Task.FromResult []
+            let! again =
+                if none met then
+                    cameOff |> meeting (piece.Parts |> List.filter _.Met.IsSome)
+                else
+                    Task.FromResult []
 
             // Where any act met a part, those beside it are taken as help: no alarm, so no question.
             let! tried =
@@ -135,11 +161,16 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                         ct)
 
             let verdicts: SetPieces.Verdict list =
-                List.zip cameOff met
-                |> List.mapi (fun index (attempt, (meets, _)) ->
-                    { By = attempt.Action.Actor
-                      Meets = meets
-                      Tried = tried |> List.tryItem index |> Option.exists fst })
+                [ for index, (attempt, (meets, _)) in List.zip cameOff met |> List.indexed do
+                      { By = attempt.Action.Actor
+                        Meets = meets
+                        Aims = []
+                        Tried = tried |> List.tryItem index |> Option.exists fst }
+                  for attempt, (aims, _) in List.zip failed aimed do
+                      { By = attempt.Action.Actor
+                        Meets = []
+                        Aims = aims
+                        Tried = false } ]
 
             match SetPieces.play world number verdicts with
             | None -> return nothing
@@ -147,8 +178,17 @@ let playWith (ask: Ask) (number: int) (input: string) (mechanics: Mechanics.Outc
                 return
                     { Events = events
                       Fight = fight
-                      Note = note (SetPieces.present world piece |> List.map _.Name) beat piece settled
-                      Calls = List.collect snd met @ List.collect snd again @ List.collect snd tried }
+                      Note =
+                        note
+                            (fun who -> world.Characters[who].Name)
+                            (SetPieces.present world piece |> List.map _.Name)
+                            beat
+                            piece
+                            settled
+                      Calls =
+                        [ met; aimed; again ]
+                        |> List.collect (List.collect snd)
+                        |> fun calls -> calls @ List.collect snd tried }
     }
 
 /// `playWith` against the engine's model. The questions hold the DM's notes, so they are spoilers on the DM screen.

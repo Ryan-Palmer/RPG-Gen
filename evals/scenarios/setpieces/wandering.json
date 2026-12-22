@@ -1,6 +1,6 @@
 {
   "opening": "bell",
-  "setPiece": true,
+  "setPiece": "choir",
   "setup": [
     {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
     {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},

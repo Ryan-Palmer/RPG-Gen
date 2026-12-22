@@ -61,10 +61,10 @@ let tests =
               let starts =
                   scenarios
                   |> List.map (fun scenario ->
-                      Expect.isTrue scenario.SetPiece scenario.Name
+                      Expect.equal scenario.SetPiece (Some "choir") scenario.Name
 
                       Expect.wantOk
-                          (SetPieceSet.openingPage Samples.openings[scenario.Opening]
+                          (SetPieceSet.openingPage "choir" Samples.openings[scenario.Opening]
                            |> Result.bind (Runner.withSetup scenario.Setup))
                           scenario.Name)
 

@@ -411,6 +411,8 @@ module Puzzle =
             GuardBlock: string
             /// The page the way opened on, and how.
             Won: (int * Way) option
+            /// The hand-made shape it was made from (Shapes.fs). None: a log written before them, or one that is no shape's.
+            Shape: string option
         }
 
 /// Something that happens or is learned. A situation, never a deed of the party.
@@ -800,6 +802,8 @@ type World =
         Sides: SideQuest list
         /// The side quest the last turn page served; None for the main arc.
         Serving: SideKey option
+        /// The shapes of the set pieces in the books before this one (#275), oldest first.
+        Shapes: string list
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.

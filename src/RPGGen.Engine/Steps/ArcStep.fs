@@ -6,7 +6,6 @@ module RPGGen.Engine.ArcStep
 open System
 open System.Threading
 open System.Threading.Tasks
-open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
@@ -19,8 +18,14 @@ type ArcWriter =
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
-        /// The beat keys an obstacle may stand at and the stat blocks its guards may have (#275).
-        Obstacle: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
+        /// The beats, shapes and stat blocks a set piece may have, and the prompt (#275).
+        Obstacle:
+            string list
+                -> string list
+                -> string list
+                -> string
+                -> CancellationToken
+                -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
@@ -60,8 +65,8 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Obstacle =
-        fun beats blocks prompt ct ->
-            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle beats blocks) prompt ct
+        fun beats shapes blocks prompt ct ->
+            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle beats shapes blocks) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Odds =
         fun agent rule question ct ->
@@ -78,10 +83,10 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
-/// A call and its check, tried once more on a failure or a refusal (§6), the second time with the check's problems.
-let private twiceWith
+/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
+let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
-    (check: 'draft -> Task<Result<'made, string list>>)
+    (check: 'draft -> Result<'made, string list>)
     (prompt: string)
     (ct: CancellationToken)
     : Task<Result<'made, string>> =
@@ -89,9 +94,10 @@ let private twiceWith
         task {
             let! drafted = call prompt ct
 
-            match drafted with
-            | Error error -> return Error [ error ]
-            | Ok draft -> return! check draft
+            return
+                match drafted with
+                | Error error -> Error [ error ]
+                | Ok draft -> check draft
         }
 
     task {
@@ -107,15 +113,6 @@ let private twiceWith
             | Ok made -> return Ok made
             | Error problems -> return Error(String.concat "; " problems)
     }
-
-/// `twiceWith` a check by code alone.
-let twice
-    (call: string -> CancellationToken -> Task<Result<'draft, string>>)
-    (check: 'draft -> Result<'made, string list>)
-    (prompt: string)
-    (ct: CancellationToken)
-    : Task<Result<'made, string>> =
-    twiceWith call (check >> Task.FromResult) prompt ct
 
 // ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
 
@@ -238,28 +235,9 @@ let private checkedDraft
                 return remade
     }
 
-/// The drafted parts whose open state is the shut one, a problem line each (#275). Refused only on a sure YES in both
-/// orders: a part wrongly refused costs the draft.
-let private unchanged (calls: ArcWriter) (draft: ArcDraft.Obstacle) (ct: CancellationToken) =
-    task {
-        let! asked =
-            draft.Parts
-            |> TaskSeq.ofList
-            |> TaskSeq.mapAsync (fun part ->
-                calls.Odds "arccheck" ArcPrompts.unchangedRule (ArcPrompts.unchangedQuestion part) ct)
-            |> TaskSeq.toListAsync
-
-        return
-            asked
-            |> List.indexed
-            |> List.filter (snd >> SetPieces.yes)
-            |> List.map (fun (index, _) ->
-                $"p{index + 1}: Open says that the thing is still as it was; say how it is once the way is open")
-    }
-
-/// The story's one set piece (#275), drafted at one of these beats: the beats with it, and the cast with its guards. The
-/// beats and cast as they were when the story has one already, no beat has room for one, or the draft fails twice: the
-/// act is then a plain one. `arc`: with the act's beats and cast in it.
+/// The story's one set piece (#275), at one of these beats: the beats with it, and the cast with its guard. The beats and
+/// cast as they were when the story has one already, no beat has room for one, no shape or guard fits the party, or the
+/// choice fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
 let withObstacle
     (calls: ArcWriter)
     (world: World)
@@ -271,29 +249,20 @@ let withObstacle
     =
     task {
         let sites = SetPieces.sites arc.Cast beats
+        let shapes = SetPieces.shapesFor world
         let blocks = SetPieces.guardBlocks world
 
-        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || blocks.IsEmpty then
+        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || shapes.IsEmpty || blocks.IsEmpty then
             return beats, []
         else
-            // Code's problems go back first; the question is asked only of a draft with none.
-            let check draft =
-                task {
-                    match SetPieces.ofDraft world page arc.Cast beats draft with
-                    | Error problems -> return Error problems
-                    | Ok made ->
-                        let! problems = unchanged calls draft ct
-                        return if problems.IsEmpty then Ok made else Error problems
-                }
-
-            let! drafted =
-                twiceWith
-                    (calls.Obstacle (sites |> List.map (_.Key >> StoryArc.beatKey)) blocks)
-                    check
-                    (ArcPrompts.obstacleUser world pages arc sites)
+            let! chosen =
+                twice
+                    (calls.Obstacle (sites |> List.map (_.Key >> StoryArc.beatKey)) (shapes |> List.map _.Key) blocks)
+                    (SetPieces.ofDraft world page arc.Cast beats)
+                    (ArcPrompts.obstacleUser world pages arc sites shapes)
                     ct
 
-            match drafted with
+            match chosen with
             | Ok made ->
                 calls.Noted "setPiece drafted"
                 return made

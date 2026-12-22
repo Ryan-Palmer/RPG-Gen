@@ -1,5 +1,5 @@
 /// Set pieces in play (#275): the turn's questions with fake odds, what the Resolver is told, the guards' arrival, the
-/// drafting call and the plot step's part, on the drowned choir.
+/// choice of a shape and the plot step's part, on the drowned choir.
 module RPGGen.Engine.Tests.SetPieceStepTests
 
 open System.Collections.Concurrent
@@ -155,6 +155,37 @@ let private turnTests =
               Expect.contains own.Events (PartMet(BeatKey "a1", PartKey "lamp", mira, 3)) "her own deed stands"
           }
 
+          test "a group check: a failed act beside a good one is asked what it aimed at, and is carried" {
+              let lit = Evolve.fold chapel [ lampLit ]
+              let good = acts mira "strikes the high bell", [ Unrolled mira ]
+              let outcome, asked = playRolls byName lit [ good; failed bram "strikes the low bell" ]
+              Expect.contains outcome.Events (PartMet(BeatKey "a1", PartKey "low", bram, 3)) "his bell too"
+              Expect.contains outcome.Events (SetPieceWon(BeatKey "a1", Solved, 3)) "open"
+
+              Expect.stringContains
+                  outcome.Note
+                  $"went against {chapel.Characters[bram].Name}"
+                  "the Resolver is told whose"
+
+              Expect.stringContains outcome.Note "never as failed" "and to tell it as done"
+              Expect.isFalse (List.contains "trycheck" asked) "no alarm to ask about"
+
+              // Aimed at something else: the bell slips, as before.
+              let other, _ = playRolls byName lit [ good; failed bram "climbs the gate" ]
+              Expect.isEmpty other.Events "nothing holds"
+              Expect.stringContains other.Note "for a moment only" "told so"
+
+              // The lamp has no team: a failed act beside it is not asked about.
+              let lamp, asked =
+                  playRolls
+                      byName
+                      chapel
+                      [ (acts mira "lights the lamp", [ Unrolled mira ]); failed bram "strikes the low bell" ]
+
+              Expect.equal lamp.Events [ PartMet(BeatKey "a1", PartKey "lamp", mira, 3) ] "the lamp alone"
+              Expect.equal asked.Length 4 "her own act's questions only"
+          }
+
           test "no answer (a failed call) meets nothing and raises nothing" {
 
               let ask _ _ _ _ = Task.FromResult(None, call)
@@ -171,7 +202,7 @@ let private turnTests =
               Expect.isEmpty outcome.Events "nothing"
           } ]
 
-// ---------- The draft ----------
+// ---------- The choice of a shape ----------
 
 let private place key name bound : CastEntry =
     { Key = CastKey key
@@ -193,119 +224,94 @@ let private plain =
                   Needs = [ CastKey "k2" ]
                   SetPiece = None } ] }
 
-let private draft: ArcDraft.Obstacle =
-    let part effect : ArcDraft.ObstaclePart =
-        { Now = $"{effect}, not yet"
-          Open = effect
-          Note = $"how {effect} works"
-          Lesson = $"the lesson of {effect}"
-          Clues = [ "one clue"; "another clue" ] }
-
+let private choice: ArcDraft.Obstacle =
     { Beat = "a1"
-      Situation = "Two millstones turn by themselves before the door."
-      Parts = [ part "the left stone is still"; part "the right stone is still" ]
-      Teamwork = ArcDraft.Teamwork.Apart
-      Alarm = [ "The stones turn faster."; "Salt dust fills the room."; "The keeper attacks." ]
-      Guards =
-        [ { Name = "Salt Keeper"
-            Who = "a man grey with salt" } ]
+      Shape = "choir"
+      Setting = "chapel"
+      Feature = "saint"
+      Guard = "miller"
       GuardBlock = (SetPieces.guardBlocks world).Head }
 
-let private withOdds odds (drafts: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
-    let count = ref 0
+let private withChoices (choices: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
+    let prompts = ConcurrentQueue<string>()
     let noted = ConcurrentQueue<string>()
 
     let writer =
         { (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer with
             Obstacle =
-                fun _ _ _ _ ->
-                    let index = min count.Value (drafts.Length - 1)
-                    count.Value <- count.Value + 1
-                    Task.FromResult drafts[index]
-            Odds = fun _ _ _ _ -> Task.FromResult odds
+                fun _ _ _ prompt _ ->
+                    let index = min prompts.Count (choices.Length - 1)
+                    prompts.Enqueue prompt
+                    Task.FromResult choices[index]
             Noted = noted.Enqueue }
 
     let beats, guards = (ArcStep.withObstacle writer world [] 0 arc arc.Beats CancellationToken.None).Result
 
-    beats, guards, count.Value, List.ofSeq noted
+    beats, guards, List.ofSeq prompts, List.ofSeq noted
 
-let private withDrafts = withOdds []
-
-let private draftTests =
+let private choiceTests =
     testList
-        "the draft"
-        [ test "a good draft is kept; a bad one is asked once more; two bad ones leave the plain act" {
-              let kept, guards, calls, noted = withDrafts [ Ok draft ] plain
+        "the choice of a shape"
+        [ test "a good choice is kept; a bad one is asked once more; two bad ones leave the plain act" {
+              let kept, guards, prompts, noted = withChoices [ Ok choice ] plain
               Expect.isSome kept.Head.SetPiece "kept"
-              Expect.equal (guards.Length, calls, noted) (1, 1, [ "setPiece drafted" ]) "one call"
+              Expect.equal (guards.Length, prompts.Length, noted) (1, 1, [ "setPiece drafted" ]) "one call"
 
-              let bad = Ok { draft with Guards = [] }
-              let again, _, calls, _ = withDrafts [ bad; Ok draft ] plain
+              let bad =
+                  Ok
+                      { choice with
+                          Setting = "a mill, long shut" }
+
+              let again, _, prompts, _ = withChoices [ bad; Ok choice ] plain
               Expect.isSome again.Head.SetPiece "the retry passes"
-              Expect.equal calls 2 "two calls"
+              Expect.equal prompts.Length 2 "two calls"
+              Expect.stringContains prompts[1] "Setting 'a mill, long shut'" "told why"
 
               for failing in [ bad; Error "no answer" ] do
-                  let beats, guards, calls, noted = withDrafts [ failing ] plain
-                  Expect.equal (beats, guards, calls) (plain.Beats, [], 2) "a plain act"
+                  let beats, guards, prompts, noted = withChoices [ failing ] plain
+                  Expect.equal (beats, guards, prompts.Length) (plain.Beats, [], 2) "a plain act"
                   Expect.stringStarts noted.Head "setPiece dropped" "noted"
           }
 
-          test "a part that says its shut state twice, and two parts that say the same, are refused by code" {
-              let parts edit = { draft with Parts = edit draft.Parts }
-
-              let still =
-                  parts (
-                      List.map (fun part ->
-                          { part with
-                              Now = part.Open.ToUpper() + "." })
-                  )
-
-              let twins = parts (fun parts -> [ parts[0]; { parts[1] with Open = parts[0].Open } ])
-
-              for bad, problem in [ still, "p1 is the same while"; twins, "both parts say the same" ] do
-                  let _, _, _, noted = withDrafts [ Ok bad ] plain
-                  Expect.stringContains noted.Head problem problem
-          }
-
-          test "a part sure to be still shut sends the draft back; an unsure answer or none keeps it" {
-              let odds yes = [ Some(Map [ "YES", yes; "NO", 1.0 - yes ]); Some(Map [ "YES", yes; "NO", 1.0 - yes ]) ]
-              let beatsFor answer = withOdds answer [ Ok draft ] plain
-              let beats, _, calls, noted = beatsFor (odds 0.95)
-              Expect.equal (beats, calls) (plain.Beats, 2) "asked again, then dropped"
-              Expect.stringContains noted.Head "p2: Open says that the thing is still as it was" "why"
-
-              for answer in [ odds 0.6; odds 0.0; [ None; None ] ] do
-                  let beats, _, calls, _ = beatsFor answer
-                  Expect.isSome beats.Head.SetPiece "kept"
-                  Expect.equal calls 1 "one call"
-          }
-
           test "at most one a story, and none without a place for it" {
-              let _, _, calls, _ = withDrafts [ Ok draft ] chapel.Arc.Value
-              Expect.equal calls 0 "it has one"
+              let _, _, prompts, _ = withChoices [ Ok choice ] chapel.Arc.Value
+              Expect.isEmpty prompts "it has one"
               let beat = { plain.Beats.Head with Needs = [] }
-              let _, _, calls, _ = withDrafts [ Ok draft ] { plain with Beats = [ beat ] }
-              Expect.equal calls 0 "nowhere to stand"
+              let _, _, prompts, _ = withChoices [ Ok choice ] { plain with Beats = [ beat ] }
+              Expect.isEmpty prompts "nowhere to stand"
+          }
+
+          test "the prompt shows what each shape needs and never how it is solved" {
+              let _, _, prompts, _ = withChoices [ Ok choice ] plain
+
+              for shape in Shapes.all do
+                  Expect.stringContains prompts.Head shape.Situation shape.Key
+
+                  for part in shape.Parts do
+                      Expect.isFalse (prompts.Head.Contains part.Part.Note) "not how it works"
+                      Expect.isFalse (prompts.Head.Contains part.Part.Hint.Lesson) "nor its lesson"
           }
 
           test "the schema's lists are code's, and an answer in its shape reads" {
-              let text = Schema.arcObstacle [ "a2" ] [ "guard"; "thug" ]
+              let text = Schema.arcObstacle [ "a2" ] [ "choir"; "other" ] [ "guard"; "thug" ]
 
-              for word in [ "\"a2\""; "\"thug\""; "\"Now\""; "\"Open\""; "\"AtOnce\"" ] do
+              for word in [ "\"a2\""; "\"other\""; "\"thug\""; "\"Feature\"" ] do
                   Expect.stringContains text word word
 
-              Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize draft)) (Ok draft) "round trip"
+              Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize choice)) (Ok choice) "round trip"
           } ]
 
 // ---------- The plot step ----------
 
-/// The story's arc with the drafted set piece, its place not in the world yet.
+/// The story's arc with the chosen set piece, its place not in the world yet.
 let private storyArc =
-    let beats, guards, _, _ = withDrafts [ Ok draft ] plain
+    let beats, guards, _, _ = withChoices [ Ok choice ] plain
 
     { plain with
         Beats = beats
         Cast = plain.Cast @ guards }
+
+let private drawn = storyArc.Beats |> List.pick _.SetPiece
 
 let private page number events =
     { blank number with
@@ -337,10 +343,10 @@ let private plotTests =
               let there = Evolve.ofPages [ opening; arrival ]
               let posted = ArcStep.postGuards there 1
               let world' = Evolve.fold there posted
-              let keeper = world'.Characters.Values |> Seq.find (fun who -> who.Name = "Salt Keeper")
+              let keeper = world'.Characters.Values |> Seq.find (fun who -> who.Name = "Drowned Miller")
               Expect.equal keeper.Location (LocationId "salt-mill") "there"
               Expect.notEqual keeper.Attitude Hostile "calm"
-              Expect.equal keeper.StatBlock (Some draft.GuardBlock) "the draft's strength"
+              Expect.equal keeper.StatBlock (Some choice.GuardBlock) "the strength chosen"
               Expect.isEmpty (ArcStep.postGuards world' 1) "once"
               Expect.isEmpty (SetPieces.forced there 1) "and the way is not open before they come"
           }
@@ -357,13 +363,13 @@ let private plotTests =
           test "a beat behind a shut way is never the note's next turn; its place is told with what bars it" {
               let opened = Evolve.fold (Evolve.ofPages [ opening ]) [ BeatOpened(BeatKey "a1", 0) ]
               let note = ArcPrompts.noteLines opened |> String.concat "\n"
-              Expect.stringContains note $"in plain sight: {draft.Situation}" "what bars the way"
+              Expect.stringContains note $"in plain sight: {drawn.Situation}" "what bars the way"
               Expect.isFalse (note.Contains "NEXT TURN") "not the next turn"
 
               let pushed = ArcPrompts.noteLines (Evolve.fold opened [ BeatPushed(BeatKey "a1", 0) ])
               Expect.stringContains (String.concat "\n" pushed) "brings them to Salt Mill" "led there"
 
-              for part in draft.Parts do
+              for part in drawn.Parts do
                   Expect.isFalse (note.Contains part.Note) "never how it works"
 
               // Another beat at the same place is the aim: what bars the way there is told all the same.
@@ -378,8 +384,8 @@ let private plotTests =
               let other = Evolve.ofPages [ page 0 (setupEvents @ [ ArcDrafted shared; BeatOpened(BeatKey "a0", 0) ]) ]
 
               Expect.equal (StoryArc.aim other |> Option.map _.Key) (Some(BeatKey "a0")) "the other beat"
-              Expect.stringContains (ArcPrompts.noteLines other |> String.concat "\n") draft.Situation "told"
+              Expect.stringContains (ArcPrompts.noteLines other |> String.concat "\n") drawn.Situation "told"
           } ]
 
 [<Tests>]
-let tests = testList "set pieces in play (#275)" [ turnTests; draftTests; plotTests ]
+let tests = testList "set pieces in play (#275)" [ turnTests; choiceTests; plotTests ]

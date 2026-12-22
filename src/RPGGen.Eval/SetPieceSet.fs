@@ -28,6 +28,9 @@ type ActionSet =
       Piece: string
       Items: Item list }
 
+/// The sets in evals/setpieces, by name: the choir's `blind`, the knights' `dev`, and one for each later shape.
+let sets = [ "dev"; "blind" ] @ (Shapes.all |> List.map _.Key |> List.filter ((<>) "choir"))
+
 let kinds = [ "plain"; "creative"; "wrong"; "bluff"; "brute"; "credit"; "idle" ]
 
 /// The fewest scored items of each kind (an item with no EITHER among its labels for the parts), so no mark rests on a
@@ -53,16 +56,24 @@ let world (piece: string) =
 
     match piece with
     | "knights" -> opened Samples.compass |> SetPieceFixtures.atKnights
-    | "choir" -> opened Samples.drownedBell |> SetPieceFixtures.atChoir
-    | other -> failwith $"unknown set piece '{other}'"
+    | key ->
+        match Shapes.tryShape key with
+        | Some shape ->
+            let world = opened Samples.drownedBell
+            Evolve.fold world (SetPieceFixtures.shapeEvents shape world)
+        | None -> failwith $"unknown set piece '{key}'"
 
-/// Page 0 of a story that starts at the drowned chapel (#275, `evals/scenarios/setpieces`), with no model call.
-let openingPage (opening: Setup.OpeningSpec) : Result<Page, string> =
-    Setup.opening opening
-    |> Result.mapError (String.concat "; ")
-    |> Result.map (fun events ->
-        let there = SetPieceFixtures.choirEvents (Evolve.fold Evolve.empty events)
-        Fixtures.viewPage 0 (events @ there) SetPieceFixtures.choir.Situation [])
+/// Page 0 of a story that starts at this shape's set piece (#275, `evals/scenarios/setpieces`), with no model call.
+let openingPage (shape: string) (opening: Setup.OpeningSpec) : Result<Page, string> =
+    match Shapes.tryShape shape with
+    | None -> Error $"there is no shape '{shape}'"
+    | Some shape ->
+        Setup.opening opening
+        |> Result.mapError (String.concat "; ")
+        |> Result.map (fun events ->
+            let there = SetPieceFixtures.shapeEvents shape (Evolve.fold Evolve.empty events)
+            let situation = (Shapes.dress shape shape.Usual (CastKey "s2") "skeleton").Situation
+            Fixtures.viewPage 0 (events @ there) situation [])
 
 let private keyOf (part: Part) =
     let (PartKey key) = part.Key

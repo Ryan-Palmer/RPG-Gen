@@ -88,34 +88,17 @@ module ArcDraft =
 
     type BeatRoutes = { Beat: string; Routes: Route list }
 
-    [<RequireQualifiedAccess>]
-    type Teamwork =
-        | Apart
-        | AtOnce
-
-    type ObstaclePart =
-        {
-            /// How the thing is while the way is shut. Asked for so that `Open` is written against it; not kept.
-            Now: string
-            /// How the same thing is once the way is open: the part's effect.
-            Open: string
-            Note: string
-            Lesson: string
-            Clues: string list
-        }
-
-    type Guard = { Name: string; Who: string }
-
-    /// The act's set piece (#275), on one of its node beats (field Beat is a beat key, from an enum).
+    /// The act's set piece (#275): closed choices, and a noun for each gap of the shape.
     type Obstacle =
         {
+            /// A beat key, from an enum.
             Beat: string
-            Situation: string
-            Parts: ObstaclePart list
-            Teamwork: Teamwork
-            Alarm: string list
-            Guards: Guard list
-            /// One stat block for every guard, from an enum of those that fit the party.
+            /// A shape's key (Shapes.fs), from an enum.
+            Shape: string
+            Setting: string
+            Feature: string
+            Guard: string
+            /// The guard's stat block, from an enum of those that fit the party.
             GuardBlock: string
         }
 

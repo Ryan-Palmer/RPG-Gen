@@ -11,6 +11,7 @@
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />
+    <Compile Include="data/Shapes.fs" />
     <Compile Include="Ops.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />

@@ -33,7 +33,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 Play.compass Samples.skirmishSetup, Samples.skirmishScript
             elif has "--choir" then
                 let opened =
-                    SetPieceSet.openingPage Samples.drownedBell
+                    SetPieceSet.openingPage "choir" Samples.drownedBell
                     |> Result.bind (Samples.withSetup SetPieceFixtures.choirGear)
 
                 (fun _ -> System.Threading.Tasks.Task.FromResult opened), SetPieceFixtures.choirScript
@@ -156,16 +156,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "setpieces"
 
         match text "--set" |> Option.defaultValue "dev", has "--check" with
-        | "dev" | "blind" as set, true when (Args.number "--repeats" parsed).IsNone && (text "--label").IsNone ->
+        | set, _ when not (List.contains set SetPieceSet.sets) ->
+            let known = String.concat ", " SetPieceSet.sets
+            Error $"unknown set-piece set '{set}' ({known})"
+        | set, true when (Args.number "--repeats" parsed).IsNone && (text "--label").IsNone ->
             Ok(fun () -> SetPiecesCommand.check set)
-        | ("dev" | "blind"), true -> Error "--check asks nothing: no --repeats or --label"
-        | "dev" | "blind" as set, false ->
-            Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
-        | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
-    // Set pieces in play (#275): the drafting call on a saved run's arcs, and what became of each in a run (no model).
-    | [ "setpieces"; "draft" ], [ run ] ->
-        let label = text "--label" |> Option.defaultValue "setpieces-draft"
-        Ok(fun () -> Context.wait (SetPiecesCommand.draft run (count "--take" 24) label))
+        | _, true -> Error "--check asks nothing: no --repeats or --label"
+        | set, false -> Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
+    // Set pieces in play (#275): the choice of a shape on a saved run's arcs, and what became of each in a run (no model).
+    | [ "setpieces"; "fit" ], [ run ] ->
+        let label = text "--label" |> Option.defaultValue "setpieces-fit"
+        Ok(fun () -> Context.wait (SetPiecesCommand.fit run (count "--take" 24) label))
     | [ "setpieces"; "story" ], [ run ] -> Ok(fun () -> SetPiecesCommand.story run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).

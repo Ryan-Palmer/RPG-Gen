@@ -134,6 +134,7 @@ let substantive (event: Event) =
     | BriefGiven _
     | ScaleKept _
     | SecretsCarried _
+    | ShapesCarried _
     | PartMet _
     | AlarmRaised _
     | SetPieceWon _

@@ -120,6 +120,8 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    /// On a sequel's page 0 (#275): the shapes of the set pieces in the books before it, oldest first.
+    | ShapesCarried of shapes: string list
     // Set pieces (#254, docs/design/set-pieces.md). SetPieces.fs decides each before it is made.
     /// A part of the beat's set piece was met, by this member.
     | PartMet of beat: BeatKey * part: Puzzle.PartKey * by: CharacterId * page: int

@@ -168,6 +168,7 @@ let words (world: World) (event: Event) : string =
     | PartMet _
     | AlarmRaised _
     | SetPieceWon _
+    | ShapesCarried _
     | ArcEdited _ -> "the DM's arc changes"
     // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
     | HooksSeeded _

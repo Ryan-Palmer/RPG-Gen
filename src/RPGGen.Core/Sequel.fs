@@ -235,6 +235,11 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
+            Shapes =
+                world.Shapes
+                @ (world.Arc
+                   |> Option.map (_.Beats >> List.choose (_.SetPiece >> Option.bind _.Shape))
+                   |> Option.defaultValue [])
             Scale = world.Scale }
 
     // Without the finished arc's secrets, and what was left out: a link with an end missing from the new world.
@@ -272,6 +277,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
+      if not world.Shapes.IsEmpty then
+          yield ShapesCarried world.Shapes
       yield! world.Locations.Values |> Seq.map LocationCreated
       // In sheet order: each one made joins the end of the party.
       yield!

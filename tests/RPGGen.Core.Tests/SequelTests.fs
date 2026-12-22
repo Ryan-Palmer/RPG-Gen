@@ -79,7 +79,34 @@ let private person name place : Character =
 let tests =
     testList
         "sequel"
-        [ testPropertyWithConfig
+        [ test "the shapes of every earlier book's set pieces are carried, oldest first (#275)" {
+              let beat: Beat =
+                  { Key = BeatKey "a1"
+                    Act = 1
+                    What = "it happens"
+                    Lead = "the way there"
+                    Turn = false
+                    Needs = []
+                    Routes = []
+                    Opened = None
+                    Pushed = None
+                    Reached = Some 1
+                    Lost = None
+                    SetPiece = Some RPGGen.Eval.SetPieceFixtures.choir }
+
+              let events = [ ShapesCarried [ "thorns" ] ]
+              let made = [ ArcDrafted { arc with Beats = [ beat ] }; BookClosed 1 ]
+
+              let pages =
+                  closedBook events "" []
+                  |> List.map (fun page -> if page.Number = 1 then { page with Arced = Some made } else page)
+
+              let sequel = sequelOf pages
+              Expect.equal sequel.World.Shapes [ "thorns"; "choir" ] "both books'"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "from its page 0"
+          }
+
+          testPropertyWithConfig
               PropertyTests.config
               "page 0's events make exactly the carried world, and it keeps the invariants"
               (fun (ops: Op list, seed: int) ->

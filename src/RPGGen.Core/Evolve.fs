@@ -36,6 +36,7 @@ let empty: World =
       Seeded = Map.empty
       Serving = None
       Sides = []
+      Shapes = []
       Factions = Map.empty
       Links = [] }
 
@@ -497,6 +498,7 @@ let evolve (world: World) (event: Event) : World =
             Brief = Some brief
             Scale = Some brief.Scale }
     | ScaleKept scale -> { world with Scale = Some scale }
+    | ShapesCarried shapes -> { world with Shapes = shapes }
     | ArcRevised _
     | SecretsCarried _ -> world
     | PartMet(key, part, by, page) ->
