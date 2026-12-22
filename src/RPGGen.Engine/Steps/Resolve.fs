@@ -557,8 +557,8 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// The person asked (#263): "askedcheck" and "personcheck" seconds (the reader; the person's two orders), and the counts
 /// "personasked" (a question put to somebody), "persontold" (of those, the player's words told the answer), "personyes",
 /// "personno" and "personunclear".
-/// Someone asked to join the party (#224): "joincheck" seconds (whether typed words ask it, how willing they are, their
-/// class), and the counts "joinasked", "joinyes", "joinno" and "joinoutside" (words that may say so, and nobody asked).
+/// Someone asked to join the party (#224): "joincheck" seconds (whether typed words ask it, and how willing they are) and
+/// "joinclass" (the class they take up), and the counts "joinasked", "joinyes", "joinno" and "joinoutside" (words that may say so, and nobody asked).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -599,6 +599,7 @@ let pageTimings
           "personno", count "personno"
           "personunclear", count "personunclear"
           "joincheck", secondsOf "joincheck"
+          "joinclass", secondsOf "joinclass"
           "joinasked", count "joinasked"
           "joinyes", count "joinyes"
           "joinno", count "joinno"

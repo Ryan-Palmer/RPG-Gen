@@ -166,6 +166,29 @@ let tests =
               Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
           }
 
+          testTask "one who joins goes with the party: the answer's own move of them is no refusal" {
+              let cave: NewLocation =
+                  { Name = "The Cave"
+                    Description = "Dark."
+                    Visual = "a cave"
+                    ConnectTo = Some(Place "here")
+                    WayThere = ""
+                    WayBack = ""
+                    PartyEntersNow = true }
+
+              let! (played: Played) =
+                  play
+                      "/recruit Old Tam"
+                      talk
+                      Asked.Want.Nothing
+                      eager
+                      [ CreateLocation cave; MoveCharacter(tam, Place "the-cave") ]
+
+              Expect.isTrue (isIn played) "one of them"
+              Expect.equal played.After.Characters[tam].Location played.After.PartyLocation "with them"
+              Expect.isEmpty played.Page.Rejected "nothing refused"
+          }
+
           testTask "his willingness is asked from his own view, and never holds the player's words" {
               let! (played: Played) =
                   play "Come with us, Tam, you long to." talk Asked.Want.Deed ((invited, "YES") :: unwilling) []

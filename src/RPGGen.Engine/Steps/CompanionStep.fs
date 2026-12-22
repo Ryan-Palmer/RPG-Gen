@@ -87,7 +87,7 @@ let calling (engine: Engine) (request: string) ct =
 
             return
                 result |> Result.toOption |> Option.map (_.Class >> CompanionCheck.classKey),
-                [ { call with Agent = "joincheck" } ]
+                [ { call with Agent = "joinclass" } ]
         with
         | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
         | _ -> return None, []
@@ -144,7 +144,13 @@ let settleCompanions
     task {
         let beat = resolved.Resolution.Beat
 
-        let held = resolved.CompanionHeld
+        // One who joined on this page goes where the party goes: the answer's own move of them says nothing.
+        let held =
+            resolved.CompanionHeld
+            |> List.filter (function
+                | MoveCharacter(who, _)
+                | SetAttitude(who, _) -> Some who <> joined
+                | _ -> true)
 
         let asked =
             CompanionCheck.asked resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"

@@ -241,7 +241,9 @@ let tests =
 
               for current, op, refused in
                   [ away, MoveCharacter(tam, Place "here"), true
-                    world, SetAttitude(tam, Friendly), true
+                    refusedOf world, SetAttitude(tam, Friendly), true
+                    // Nobody asked him, so there is no no to keep.
+                    world, SetAttitude(tam, Friendly), false
                     world, SetAttitude(tam, Hostile), false ] do
                   let _, _, rejected = Decide.applyOps context current [ op ]
                   Expect.equal (not rejected.IsEmpty) refused $"{op}"

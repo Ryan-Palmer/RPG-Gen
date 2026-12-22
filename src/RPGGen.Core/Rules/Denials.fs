@@ -351,15 +351,20 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 
     match op with
     | MoveCharacter(who, Place place) ->
+        // Where the party is, or where the answer takes it: the ops may come in either order.
+        let withParty =
+            place = "here"
+            || place = Id.location world.PartyLocation
+            || List.contains (MoveParty(LocationId place)) denials.Ops
+
         person who
-        |> Option.filter (fun person ->
-            person.Location <> world.PartyLocation
-            && (place = "here" || place = Id.location world.PartyLocation))
+        |> Option.filter (fun person -> withParty && place <> Id.location person.Location)
         |> Option.map (fun person ->
             $"{person.Name} did not join the party on this page: they do not come along; leave the MoveCharacter out")
     | SetAttitude(who, attitude) ->
         person who
-        |> Option.filter (fun person -> attitude > person.Attitude)
+        // Only while a no of theirs holds the ask shut.
+        |> Option.filter (fun person -> attitude > person.Attitude && world.Refusals.ContainsKey who)
         |> Option.map (fun person ->
             $"{person.Name} did not join the party on this page: their attitude does not warm; leave the SetAttitude out")
     | _ -> None
