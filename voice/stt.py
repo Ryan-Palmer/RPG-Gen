@@ -1,15 +1,20 @@
-"""Speech to text for the voice evals (#14): faster-whisper large-v3-turbo, loaded on first use.
+"""Speech to text with faster-whisper large-v3-turbo, loaded on first use. Two transcribers (server.py):
+
+- the voice evals (#14): on the GPU, and unfiltered, since the eval must see what Whisper heard;
+- dictation in play (#45): on the CPU, so it adds no VRAM beside Gemma, FLUX.3 and VoxCPM2 (the reader speaks while
+  the last page's picture is drawn). Silence is cut out first (the Silero VAD that ships with faster-whisper), and a
+  transcript that is only one of Whisper's stock lines for noise is dropped.
 
 Ported from Holly (I:/Repos/Holly/app/stt.py): the model, the English-only settings and the 16 kHz float array that
-faster-whisper wants (its own decode_audio breaks with the installed `av`, Phase 0 S3). Holly's hotwords and
-noise-hallucination filters are left out: the eval must see what Whisper heard, not a cleaned-up version.
+faster-whisper wants (its own decode_audio breaks with the installed `av`, Phase 0 S3).
 
-Nothing loads at import or at startup, so normal play pays nothing for it. `unload` frees the model's VRAM (for /park).
+Nothing loads at import or at startup, so a game without them pays nothing. `unload` frees the model (for /park).
 """
 
 from __future__ import annotations
 
 import io
+import re
 import threading
 import time
 
@@ -20,6 +25,16 @@ MODEL = "large-v3-turbo"  # cached as mobiuslabsgmbh/faster-whisper-large-v3-tur
 DEVICE = "cuda"
 COMPUTE_TYPE = "int8_float16"  # Holly's choice; ~1.6 GB
 SAMPLE_RATE = 16_000  # what Whisper reads
+# Dictation in play (#45). int8 is converted from the cached files at load: nothing new is downloaded.
+PLAY_DEVICE = "cpu"
+PLAY_COMPUTE_TYPE = "int8"
+PLAY_CPU_THREADS = 8  # the i9-14900K's P-cores
+# Whisper's stock lines for breath or noise (Holly's list), dropped only when one is the whole transcript.
+STOCK_LINES = {"you", "thanks for watching", "thank you for watching", "uh", "um", "hmm"}
+
+
+def stock_line(text: str) -> bool:
+    return re.sub(r"[^\w\s]", "", text).strip().lower() in STOCK_LINES
 
 
 def decode_wav(data: bytes) -> np.ndarray:
@@ -38,7 +53,10 @@ def decode_wav(data: bytes) -> np.ndarray:
 
 
 class Transcriber:
-    def __init__(self) -> None:
+    def __init__(self, device: str = DEVICE, compute_type: str = COMPUTE_TYPE, cpu_threads: int = 0,
+                 filtered: bool = False) -> None:
+        self.device, self.compute_type, self.cpu_threads = device, compute_type, cpu_threads
+        self.filtered = filtered
         self._model = None
         self._lock = threading.Lock()
 
@@ -50,7 +68,8 @@ class Transcriber:
         from faster_whisper import WhisperModel
 
         if self._model is None:
-            self._model = WhisperModel(MODEL, device=DEVICE, compute_type=COMPUTE_TYPE)
+            self._model = WhisperModel(MODEL, device=self.device, compute_type=self.compute_type,
+                                       cpu_threads=self.cpu_threads)
         return self._model
 
     def unload(self) -> None:
@@ -75,8 +94,11 @@ class Transcriber:
                 beam_size=1,
                 temperature=0.0,
                 condition_on_previous_text=False,
+                vad_filter=self.filtered,
             )
             text = " ".join(segment.text.strip() for segment in segments).strip()
+        if self.filtered and stock_line(text):
+            text = ""
         return {
             "text": text,
             "audio_seconds": round(len(audio) / SAMPLE_RATE, 2),

@@ -5,6 +5,8 @@ POST /speak             {"text", "trim_lead"?}  -> streamed 16-bit LE mono PCM (
 POST /reference         {"wav", "text"}         -> switch narrator voice (paths under voice/data)
 POST /transcribe        <WAV bytes>             -> {"text", "audio_seconds", "seconds"} (faster-whisper large-v3-turbo,
                                                    loaded on first use; for the voice evals, never in play)
+POST /dictate           <WAV bytes>             -> the same answer, for the reader's push-to-talk (#45): on the CPU
+                                                   (no VRAM), silence gives empty text; nothing is stored
 POST /park                                      -> move the voice to system RAM (frees ~5.3 GB VRAM) and drop the
                                                    speech-to-text model if it was loaded (~1.6 GB)
 POST /unpark                                    -> bring the voice back (/speak also unparks on demand; the
@@ -27,13 +29,15 @@ from starlette.responses import JSONResponse, StreamingResponse
 from starlette.routing import Route
 
 from engine import Narrator, to_pcm16
-from stt import Transcriber, decode_wav
+from stt import PLAY_COMPUTE_TYPE, PLAY_CPU_THREADS, PLAY_DEVICE, Transcriber, decode_wav
 
 HERE = Path(__file__).parent
 NARRATOR_DIR = HERE / "data" / "narrator"
 
 narrator: Narrator | None = None
 transcriber = Transcriber()  # loads nothing until the first /transcribe
+# Dictation (#45): its own model on the CPU, kept when the voice is parked (it holds no VRAM).
+dictation = Transcriber(PLAY_DEVICE, PLAY_COMPUTE_TYPE, PLAY_CPU_THREADS, filtered=True)
 
 
 def startup() -> None:
@@ -73,7 +77,7 @@ async def speak(request: Request):
                              headers={"X-Sample-Rate": str(narrator.sample_rate)})
 
 
-async def transcribe(request: Request) -> JSONResponse:
+async def heard(request: Request, by: Transcriber) -> JSONResponse:
     data = await request.body()
     if not data:
         return JSONResponse({"error": "send the WAV bytes as the request body"}, status_code=400)
@@ -82,9 +86,17 @@ async def transcribe(request: Request) -> JSONResponse:
     except ValueError as error:
         return JSONResponse({"error": str(error)}, status_code=400)
     # Blocking GPU work (and a ~1.6 GB model load the first time): off the event loop, so /health still answers.
-    result = await run_in_threadpool(transcriber.transcribe, audio)
+    result = await run_in_threadpool(by.transcribe, audio)
     result["vram_mb"] = int(torch.cuda.memory_reserved() / 2**20)
     return JSONResponse(result)
+
+
+async def transcribe(request: Request) -> JSONResponse:
+    return await heard(request, transcriber)
+
+
+async def dictate(request: Request) -> JSONResponse:
+    return await heard(request, dictation)
 
 
 async def reference(request: Request) -> JSONResponse:
@@ -121,6 +133,7 @@ app = Starlette(routes=[
     Route("/health", health),
     Route("/speak", speak, methods=["POST"]),
     Route("/transcribe", transcribe, methods=["POST"]),
+    Route("/dictate", dictate, methods=["POST"]),
     Route("/reference", reference, methods=["POST"]),
     Route("/park", park, methods=["POST"]),
     Route("/unpark", unpark, methods=["POST"]),
