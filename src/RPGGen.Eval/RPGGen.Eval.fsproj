@@ -21,6 +21,8 @@
     <Compile Include="MoveSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
+    <Compile Include="SetPieceFixtures.fs" />
+    <Compile Include="SetPieceSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
     <Compile Include="Metrics\PlotMetrics.fs" />
@@ -53,6 +55,7 @@
     <Compile Include="Commands\CastCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
+    <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
     <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
