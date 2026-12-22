@@ -555,16 +555,13 @@ type LinkKind =
 type Link =
     { From: Node; Kind: LinkKind; To: Node }
 
-/// Who can take a link as true. The party never splits and shares what it hears, so it is one knower.
-[<RequireQualifiedAccess>]
-type Knower =
-    | Party
-    | Npc of CharacterId
-
 /// `Holder` thinks `Other` takes the link as true. Two levels, never deeper.
-type Supposed = { Holder: Knower; Other: Knower }
+type Supposed =
+    { Holder: CharacterId
+      Other: CharacterId }
 
-/// A link and what everyone makes of it. Falsehood is derived: a link that does not hold but is in someone's `KnownBy`
+/// A link and what everyone makes of it. Minds are kept for each person, the party's members too, so no record changes
+/// when a companion joins or leaves; "the party" is worked out when reading (Graph.fs). Falsehood is derived: a link that does not hold but is in someone's `KnownBy`
 /// is a lie they were told or old news; a missing `Supposed` pair means "thinks they do not know", which may be wrong.
 type LinkRecord =
     {
@@ -572,7 +569,7 @@ type LinkRecord =
         /// True in the world now.
         Holds: bool
         /// Who takes it as true.
-        KnownBy: Set<Knower>
+        KnownBy: Set<CharacterId>
         Supposed: Set<Supposed>
     }
 
@@ -582,9 +579,11 @@ type LinkCause =
     | Made
     | Ended
     /// `by` said it to `hearers` (true or not); `overheard` listened unseen.
-    | Told of by: Knower * hearers: Set<Knower> * overheard: Set<Knower>
+    | Told of by: CharacterId * hearers: Set<CharacterId> * overheard: Set<CharacterId>
     /// `who` learned whether it holds.
-    | FoundOut of who: Knower
+    | FoundOut of who: CharacterId
+    /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
+    | Displaced of by: Link
 
 type World =
     {

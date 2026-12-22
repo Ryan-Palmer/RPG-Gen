@@ -8,32 +8,31 @@ module RPGGen.Core.Graph
 /// The links that hold: the DM's view.
 let truth (world: World) : Link list = world.Links |> List.filter _.Holds |> List.map _.Link
 
-/// The links someone takes as true, false ones among them. Nothing here says which are false, so the party's view can
-/// be shown to the players.
-let believedBy (who: Knower) (world: World) : Link list =
-    world.Links |> List.filter _.KnownBy.Contains(who) |> List.map _.Link
-
-/// The links `holder` thinks `other` takes as true.
-let supposedOf (holder: Knower) (other: Knower) (world: World) : Link list =
+/// The links any of these people take as true, false ones among them: one person, or `world.Party`. Members can
+/// disagree (a companion knows what they hid before they joined), so this can hold two rivals. Not yet safe to show the
+/// players: names that PlayersView hides and `Secret` keys must be left out first.
+let believedBy (who: CharacterId list) (world: World) : Link list =
     world.Links
-    |> List.filter _.Supposed.Contains({ Holder = holder; Other = other })
+    |> List.filter (fun record -> who |> List.exists record.KnownBy.Contains)
     |> List.map _.Link
 
-/// The links `holder` takes as true and thinks `other` does not know: what they can hide, or reveal.
-let secretFrom (holder: Knower) (other: Knower) (world: World) : Link list =
-    let supposed = supposedOf holder other world |> Set.ofList
-    believedBy holder world |> List.filter (supposed.Contains >> not)
-
-/// The links someone wrongly takes as true: lies they were told and old news. For the DM only.
-let mistakesOf (who: Knower) (world: World) : Link list =
+/// The links any of `holders` thinks any of `others` takes as true.
+let supposedOf (holders: CharacterId list) (others: CharacterId list) (world: World) : Link list =
     world.Links
-    |> List.filter (fun record -> not record.Holds && record.KnownBy.Contains who)
+    |> List.filter (fun record ->
+        List.allPairs holders others
+        |> List.exists (fun (holder, other) -> record.Supposed.Contains { Holder = holder; Other = other }))
     |> List.map _.Link
+
+/// The links `holders` take as true and think none of `others` knows: what they can hide, or reveal.
+let secretFrom (holders: CharacterId list) (others: CharacterId list) (world: World) : Link list =
+    let supposed = supposedOf holders others world |> Set.ofList
+    believedBy holders world |> List.filter (supposed.Contains >> not)
 
 // ---------- Walking them ----------
 // Over any of the lists above. A link is followed both ways.
 
-/// The links that start or end at a node: "what does X know about Y" is `touching y (believedBy x world)`.
+/// The links that start or end at a node: "what does X know about Y" is `touching y (believedBy [ x ] world)`.
 let touching (node: Node) (links: Link list) = links |> List.filter (fun link -> link.From = node || link.To = node)
 
 /// Every node reached, nearest first, with the links walked to it (last first). One more link on each round.

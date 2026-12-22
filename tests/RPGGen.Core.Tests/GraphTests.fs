@@ -96,7 +96,20 @@ let private refused (world: World) request (why: string) =
 
 let private thief = link (person "oriel") LinkKind.MemberOf guild
 let private honest = link (person "oriel") LinkKind.Serves (person "old-tam")
-let private npcOf = Knower.Npc
+let private party = start.Party
+
+/// What they wrongly take as true: lies and old news.
+let private mistakesOf (who: CharacterId list) (world: World) =
+    Graph.believedBy who world |> List.except (Graph.truth world)
+
+/// Someone in or out of the party, as a companion joins or leaves (#224).
+let private joined (id: CharacterId) (world: World) =
+    { world with
+        Party = world.Party @ [ id ] }
+
+let private parted (id: CharacterId) (world: World) =
+    { world with
+        Party = world.Party |> List.except [ id ] }
 
 // ---------- Generated requests ----------
 
@@ -174,25 +187,25 @@ let tests =
         "graph"
         [ test "a thief hides what he is, lies, and is found out (Ryan's example)" {
               let made = after start [ Links.Request.Make(thief, []) ]
-              Expect.equal (Graph.believedBy (npcOf oriel) made) [ thief ] "he knows what he is"
-              Expect.isEmpty (Graph.believedBy Knower.Party made) "the party does not"
-              Expect.equal (Graph.secretFrom (npcOf oriel) Knower.Party made) [ thief ] "he knows they do not"
+              Expect.equal (Graph.believedBy [ oriel ] made) [ thief ] "he knows what he is"
+              Expect.isEmpty (Graph.believedBy party made) "the party does not"
+              Expect.equal (Graph.secretFrom [ oriel ] party made) [ thief ] "he knows they do not"
 
               let lied = after made [ Links.Request.Tell(honest, oriel, [ mira; bram ], []) ]
-              Expect.equal (Graph.believedBy Knower.Party lied) [ honest ] "the party believes the lie"
-              Expect.equal (Graph.mistakesOf Knower.Party lied) [ honest ] "it is false"
-              Expect.equal (Graph.believedBy (npcOf oriel) lied) [ thief ] "the liar does not believe it"
-              Expect.equal (Graph.supposedOf (npcOf oriel) Knower.Party lied) [ honest ] "he thinks they do"
-              Expect.equal (Graph.supposedOf Knower.Party (npcOf oriel) lied) [ honest ] "they think he means it"
+              Expect.equal (Graph.believedBy party lied) [ honest ] "the party believes the lie"
+              Expect.equal (mistakesOf party lied) [ honest ] "it is false"
+              Expect.equal (Graph.believedBy [ oriel ] lied) [ thief ] "the liar does not believe it"
+              Expect.equal (Graph.supposedOf [ oriel ] party lied) [ honest ] "he thinks they do"
+              Expect.equal (Graph.supposedOf party [ oriel ] lied) [ honest ] "they think he means it"
               Expect.equal (Graph.truth lied) [ thief ] "a lie changes nothing that is true"
 
               let caught = after lied [ Links.Request.FindOut(mira, honest); Links.Request.FindOut(bram, thief) ]
 
-              Expect.equal (Graph.believedBy Knower.Party caught) [ thief ] "one member finds out for the party"
-              Expect.isEmpty (Graph.mistakesOf Knower.Party caught) "no longer fooled"
+              Expect.equal (Graph.believedBy party caught) [ thief ] "one member finds out for the party"
+              Expect.isEmpty (mistakesOf party caught) "no longer fooled"
 
               Expect.equal
-                  (Graph.secretFrom (npcOf oriel) Knower.Party caught)
+                  (Graph.secretFrom [ oriel ] party caught)
                   [ thief ]
                   "he still thinks they do not know, wrongly"
           }
@@ -201,22 +214,22 @@ let tests =
               let heard =
                   after start [ Links.Request.Make(thief, []); Links.Request.Tell(thief, oriel, [ tam ], [ hilde ]) ]
 
-              Expect.equal (Graph.believedBy (npcOf hilde) heard) [ thief ] "she heard it"
-              Expect.equal (Graph.supposedOf (npcOf hilde) (npcOf tam) heard) [ thief ] "she knows Tam knows"
-              Expect.isEmpty (Graph.supposedOf (npcOf tam) (npcOf hilde) heard) "Tam does not know she does"
-              Expect.isEmpty (Graph.supposedOf (npcOf oriel) (npcOf hilde) heard) "nor does Oriel"
+              Expect.equal (Graph.believedBy [ hilde ] heard) [ thief ] "she heard it"
+              Expect.equal (Graph.supposedOf [ hilde ] [ tam ] heard) [ thief ] "she knows Tam knows"
+              Expect.isEmpty (Graph.supposedOf [ tam ] [ hilde ] heard) "Tam does not know she does"
+              Expect.isEmpty (Graph.supposedOf [ oriel ] [ hilde ] heard) "nor does Oriel"
           }
 
           test "a link made openly is known to be shared; one that ends is old news to whoever is not told" {
               let shared = after start [ Links.Request.Make(thief, [ tam ]) ]
-              Expect.equal (Graph.supposedOf (npcOf oriel) (npcOf tam) shared) [ thief ] "Oriel knows Tam knows"
+              Expect.equal (Graph.supposedOf [ oriel ] [ tam ] shared) [ thief ] "Oriel knows Tam knows"
               let ended = after shared [ Links.Request.End thief ]
               Expect.isEmpty (Graph.truth ended) "it ended"
-              Expect.isEmpty (Graph.believedBy (npcOf oriel) ended) "he knows"
-              Expect.equal (Graph.mistakesOf (npcOf tam) ended) [ thief ] "Tam does not"
+              Expect.isEmpty (Graph.believedBy [ oriel ] ended) "he knows"
+              Expect.equal (mistakesOf [ tam ] ended) [ thief ] "Tam does not"
               let again = after ended [ Links.Request.Make(thief, []) ]
               Expect.equal again.Links.Length 1 "one record, made again"
-              Expect.isEmpty (Graph.mistakesOf (npcOf tam) again) "and he is right again"
+              Expect.isEmpty (mistakesOf [ tam ] again) "and he is right again"
           }
 
           test "a new feeling or kinship replaces its rival, in the world and in the minds of those told" {
@@ -226,17 +239,17 @@ let tests =
               let turned = after start [ Links.Request.Make(warm, [ tam ]); Links.Request.Make(cold, []) ]
 
               Expect.equal (Graph.truth turned) [ cold ] "one feeling at a time"
-              Expect.equal (Graph.believedBy (npcOf hilde) turned) [ cold ] "hers"
-              Expect.equal (Graph.believedBy (npcOf tam) turned) [ warm ] "Tam still thinks she likes him"
+              Expect.equal (Graph.believedBy [ hilde ] turned) [ cold ] "hers"
+              Expect.equal (Graph.believedBy [ tam ] turned) [ warm ] "Tam still thinks she likes him"
               let told = after turned [ Links.Request.Tell(cold, hilde, [ tam ], []) ]
-              Expect.equal (Graph.believedBy (npcOf tam) told) [ cold ] "until she says so"
-              Expect.equal (Graph.supposedOf (npcOf hilde) (npcOf tam) told) [ cold ] "and she knows he knows"
+              Expect.equal (Graph.believedBy [ tam ] told) [ cold ] "until she says so"
+              Expect.equal (Graph.supposedOf [ hilde ] [ tam ] told) [ cold ] "and she knows he knows"
 
               let parent = link (person "old-tam") LinkKind.ParentOf (person "hilde")
               let child = link (person "hilde") LinkKind.ParentOf (person "old-tam")
               let kin = after start [ Links.Request.Make(parent, []); Links.Request.Make(child, []) ]
               Expect.equal (Graph.truth kin) [ child ] "a pair has one kinship, whichever way round"
-              Expect.isEmpty (Graph.believedBy (npcOf hilde) kin) "kinship may be known to nobody"
+              Expect.isEmpty (Graph.believedBy [ hilde ] kin) "kinship may be known to nobody"
           }
 
           test "nobody can be told what they feel or whom they serve" {
@@ -246,13 +259,13 @@ let tests =
               let told =
                   after start [ Links.Request.Make(warm, [ tam ]); Links.Request.Tell(cold, oriel, [ hilde; tam ], []) ]
 
-              Expect.equal (Graph.believedBy (npcOf hilde) told) [ warm ] "she knows her own mind"
-              Expect.equal (Graph.believedBy (npcOf tam) told) [ cold ] "Tam is fooled"
-              Expect.equal (Graph.supposedOf (npcOf hilde) (npcOf tam) told) [ cold ] "and she heard him be told"
+              Expect.equal (Graph.believedBy [ hilde ] told) [ warm ] "she knows her own mind"
+              Expect.equal (Graph.believedBy [ tam ] told) [ cold ] "Tam is fooled"
+              Expect.equal (Graph.supposedOf [ hilde ] [ tam ] told) [ cold ] "and she heard him be told"
               let member' = link (person "mira") LinkKind.MemberOf guild
               let accused = after start [ Links.Request.Tell(member', oriel, [ mira; tam ], []) ]
-              Expect.isEmpty (Graph.believedBy Knower.Party accused) "nor can the party"
-              Expect.equal (Graph.mistakesOf (npcOf tam) accused) [ member' ] "Tam believes it"
+              Expect.isEmpty (Graph.believedBy party accused) "nor can the party"
+              Expect.equal (mistakesOf [ tam ] accused) [ member' ] "Tam believes it"
           }
 
           test "a mutual link is the same both ways round" {
@@ -287,7 +300,8 @@ let tests =
               refused start (Links.Request.Found "the quiet hand") "the guild exists"
               refused start (Links.Request.Found " ") "no name"
               refused start (Links.Request.FindOut(hilde, thief)) "nothing to find out"
-              refused start (Links.Request.Tell(thief, mira, [ bram ], [])) "the party already shares all it knows"
+              refused start (Links.Request.Make({ thief with From = guild }, [])) "a faction joins none"
+              refused start (Links.Request.Tell(thief, mira, [ mira ], [])) "nobody else"
           }
 
           test "telling needs people who can hear each other" {
@@ -326,13 +340,174 @@ let tests =
                   (Some [ about; thief; honest; serves ])
                   "from the secret to Hilde"
 
-              Expect.isNone (Graph.path secret (person "hilde") (Graph.believedBy Knower.Party web)) "not known"
+              Expect.isNone (Graph.path secret (person "hilde") (Graph.believedBy party web)) "not known"
               Expect.equal (Graph.path guild guild []) (Some []) "nowhere to go"
 
               Expect.equal
-                  (Graph.touching (person "hilde") (Graph.believedBy Knower.Party web))
+                  (Graph.touching (person "hilde") (Graph.believedBy party web))
                   [ serves ]
                   "what the party knows about Hilde"
+          }
+
+          test "a companion brings what they know, keeps it when they leave, and the web stays whole (#224)" {
+              let warm = link (person "oriel") LinkKind.FriendlyTo (person "hilde")
+
+              let before =
+                  after
+                      start
+                      [ Links.Request.Make(thief, [])
+                        Links.Request.Make(warm, [])
+                        Links.Request.Tell(honest, oriel, [ mira ], []) ]
+
+              let with' = joined oriel before
+              Expect.isEmpty (Links.broken with') "his feeling from before he joined is no fault"
+              Expect.equal (Graph.believedBy party with') [ honest ] "the others are still fooled"
+              Expect.equal (Graph.believedBy with'.Party with') [ thief; warm; honest ] "the party with him knows more"
+
+              refused
+                  with'
+                  (Links.Request.Make({ warm with To = person "old-tam" }, []))
+                  "his feelings are the player's now"
+
+              let confessed = after with' [ Links.Request.Tell(thief, oriel, [ mira ], []) ]
+              Expect.equal (Graph.believedBy [ bram ] confessed) [ thief; honest ] "he can tell the others"
+
+              let heard =
+                  after confessed [ Links.Request.Tell(link (person "hilde") LinkKind.Leads guild, tam, [ mira ], []) ]
+
+              let gone = parted oriel heard
+              Expect.isEmpty (Links.broken gone) "whole after he leaves"
+
+              Expect.contains
+                  (Graph.believedBy [ oriel ] gone)
+                  (link (person "hilde") LinkKind.Leads guild)
+                  "he heard it too"
+
+              let later = after gone [ Links.Request.Tell({ thief with From = person "hilde" }, tam, [ bram ], []) ]
+
+              Expect.isEmpty
+                  (Graph.touching (person "hilde") (Graph.believedBy [ oriel ] later) |> List.filter _.Kind.IsMemberOf)
+                  "not what they hear without him"
+          }
+
+          test "a link that gives way says so, whether it held or was only believed" {
+              let warm = link (person "hilde") LinkKind.FriendlyTo (person "old-tam")
+              let cold = { warm with Kind = LinkKind.HostileTo }
+
+              let causes world request =
+                  Expect.wantOk (Links.change world request) "accepted"
+                  |> List.choose (fun event ->
+                      match event with
+                      | LinkChanged(record, cause) -> Some(record.Link, cause)
+                      | _ -> None)
+
+              let rumour = after start [ Links.Request.Tell(warm, oriel, [ tam ], []) ]
+
+              Expect.equal
+                  (causes rumour (Links.Request.Make(cold, [ tam ])))
+                  [ warm, LinkCause.Displaced cold; cold, LinkCause.Made ]
+                  "never held, so not ended"
+
+              Expect.equal
+                  (causes rumour (Links.Request.Tell(cold, hilde, [ tam ], [])))
+                  [ warm, LinkCause.Displaced cold; cold, LinkCause.Told(hilde, Set.singleton tam, Set.empty) ]
+                  "nobody told him the old one"
+
+              let secretly = after rumour [ Links.Request.Make(cold, []) ]
+
+              Expect.equal
+                  (causes secretly (Links.Request.FindOut(tam, cold)))
+                  [ warm, LinkCause.Displaced cold; cold, LinkCause.FoundOut tam ]
+                  "found out"
+          }
+
+          test "a person has one home and a faction one seat" {
+              let beach = Node.Entity(Location start.PartyLocation)
+              let home = link (person "hilde") LinkKind.BasedAt cave
+              let seat = link guild LinkKind.BasedAt cave
+
+              let moved =
+                  after
+                      start
+                      [ Links.Request.Make(home, [])
+                        Links.Request.Make(seat, [])
+                        Links.Request.Make({ home with To = beach }, [])
+                        Links.Request.Make({ seat with To = beach }, []) ]
+
+              Expect.equal (Graph.truth moved) [ { home with To = beach }; { seat with To = beach } ] "the last of each"
+          }
+
+          test "broken reports each fault" {
+              let record held : LinkRecord =
+                  { Link = held
+                    Holds = true
+                    KnownBy = Set.empty
+                    Supposed = Set.empty }
+
+              let faulty (records: LinkRecord list) (message: string) =
+                  let world = Evolve.fold start [ for record in records -> LinkChanged(record, LinkCause.Made) ]
+
+                  Expect.exists (Invariants.check start world) _.Contains(message) $"%A{Links.broken world}"
+
+              let kin = link (person "hilde") LinkKind.SiblingOf (person "old-tam")
+              let parent = { kin with Kind = LinkKind.ParentOf }
+
+              let knownBy who held =
+                  { record held with
+                      KnownBy = Set.singleton who }
+
+              let pair holder other = Set.singleton { Holder = holder; Other = other }
+              faulty [ record { kin with To = person "ghost" } ] "does not exist"
+              faulty [ record { kin with To = kin.From } ] "two different ends"
+              faulty [ record { kin with To = guild } ] "does not fit"
+
+              faulty
+                  [ record
+                        { kin with
+                            From = kin.To
+                            To = kin.From } ]
+                  "the wrong way round"
+
+              faulty [ record thief ] "wrong about themselves"
+
+              faulty
+                  [ { knownBy oriel thief with
+                        Holds = false } ]
+                  "wrong about themselves"
+
+              faulty [ knownBy (CharacterId "ghost") kin ] "ghost knows of it"
+
+              faulty
+                  [ { record kin with
+                        Supposed = pair tam (CharacterId "ghost") } ]
+                  "ghost knows of it"
+
+              faulty
+                  [ { record kin with
+                        Supposed = pair tam tam } ]
+                  "their own mind"
+
+              faulty [ record kin; record parent ] "both hold"
+
+              faulty
+                  [ knownBy tam kin
+                    { knownBy tam parent with
+                        Holds = false } ]
+                  "someone takes both"
+
+              faulty
+                  [ { record kin with
+                        Supposed = pair tam hilde }
+                    { record parent with
+                        Holds = false
+                        Supposed = pair tam hilde } ]
+                  "thinks another takes both"
+
+              let twice =
+                  { start with
+                      Links = [ record kin; record kin ] }
+
+              Expect.exists (Links.broken twice) _.Contains("has 2 records") "one record each"
           }
 
           test "the generator makes accepted and refused requests, lies and rivals" {
@@ -342,11 +517,11 @@ let tests =
               let accepted = played |> Array.sumBy (fun (_, _, count) -> count)
               Expect.isGreaterThan (float accepted / float asked) 0.05 $"{accepted}/{asked}"
               let last = played |> Array.map (fun (worlds, _, _) -> List.head worlds)
-              let knowers = Knower.Party :: ([ tam; hilde; oriel ] |> List.map npcOf)
+              let knowers = [ mira; bram; tam; hilde; oriel ]
 
               Expect.exists
                   last
-                  (fun world -> knowers |> List.exists (fun who -> not (Graph.mistakesOf who world).IsEmpty))
+                  (fun world -> knowers |> List.exists (fun who -> not (mistakesOf [ who ] world).IsEmpty))
                   "someone is fooled"
 
               Expect.exists
@@ -408,10 +583,12 @@ let tests =
                                   | Links.Request.Tell(link, _, hearers, overheard) -> Some link, hearers @ overheard
                                   | Links.Request.FindOut(who, link) -> Some link, [ who ]
 
-                              let named = named |> List.map (Links.knower before) |> Set.ofList
+                              let named = Links.sharing before named
 
-                              for who in Knower.Party :: ([ tam; hilde; oriel ] |> List.map npcOf) do
-                                  match Graph.believedBy who now |> List.except (Graph.believedBy who before) with
+                              for who in [ mira; bram; tam; hilde; oriel ] do
+                                  match
+                                      Graph.believedBy [ who ] now |> List.except (Graph.believedBy [ who ] before)
+                                  with
                                   | [] -> ()
                                   | learned ->
                                       Expect.equal

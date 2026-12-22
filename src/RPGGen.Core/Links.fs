@@ -4,8 +4,8 @@ module RPGGen.Core.Links
 
 open FsToolkit.ErrorHandling
 
-/// What the arc writer, a side question or a later op can ask for. A person is named by id; code turns a party member
-/// into `Knower.Party`.
+/// What the arc writer, a side question or a later op can ask for. Whatever one member of
+/// the party hears or finds out, the whole party does (`sharing`).
 [<RequireQualifiedAccess>]
 type Request =
     | Found of faction: string
@@ -20,7 +20,11 @@ type Request =
     /// `who` learns whether it holds.
     | FindOut of who: CharacterId * link: Link
 
-let knower (world: World) (id: CharacterId) = if List.contains id world.Party then Knower.Party else Knower.Npc id
+/// Who learns a thing when these people hear it: a party member shares it with the party as it is now.
+let sharing (world: World) (ids: CharacterId list) : Set<CharacterId> =
+    let heard = Set.ofList ids
+    let party = Set.ofList world.Party
+    if (Set.intersect heard party).IsEmpty then heard else heard + party
 
 // ---------- Which links can be ----------
 
@@ -40,13 +44,15 @@ let normal (link: Link) =
     else
         link
 
-/// Two different links that cannot both hold: two feelings of one person for another, or two kinships of one pair.
+/// Two different links that cannot both hold: two feelings of one person for another, two kinships of one pair, or
+/// two homes of one person (two seats of one faction).
 let rivals (first: Link) (second: Link) =
     let sameWay = first.From = second.From && first.To = second.To
     let otherWay = first.From = second.To && first.To = second.From
 
     first <> second
     && ((feeling first.Kind && feeling second.Kind && sameWay)
+        || (first.Kind.IsBasedAt && second.Kind.IsBasedAt && first.From = second.From)
         || (kinship first.Kind && kinship second.Kind && (sameWay || otherWay)))
 
 let private exists (world: World) (node: Node) =
@@ -70,17 +76,10 @@ let faults (world: World) (link: Link) : string list =
         | Node.Entity(Location _) -> true
         | _ -> false
 
-    let isMember node =
-        match node with
-        | Node.Entity(Character id) -> List.contains id world.Party
-        | _ -> false
-
     let fits =
         match link.Kind with
-        // The players decide what their characters feel, and Character.Attitude holds what others feel for the party.
         | LinkKind.FriendlyTo
-        | LinkKind.HostileTo ->
-            isPerson link.From && isPerson link.To && not (isMember link.From) && not (isMember link.To)
+        | LinkKind.HostileTo
         | LinkKind.ParentOf
         | LinkKind.SiblingOf
         | LinkKind.SpouseOf
@@ -112,7 +111,7 @@ let private recordOf (world: World) (link: Link) =
 
 /// `who` now take the link as true, and `supposed` is who now thinks who does. The same people drop its rivals: nobody
 /// takes both of two rivals as true, or thinks another does.
-let private believed (world: World) (link: Link) (who: Set<Knower>) (supposed: Set<Supposed>) =
+let private believed (world: World) (link: Link) (who: Set<CharacterId>) (supposed: Set<Supposed>) =
     let record = recordOf world link
 
     let dropped =
@@ -129,7 +128,7 @@ let private believed (world: World) (link: Link) (who: Set<Knower>) (supposed: S
     dropped
 
 /// Everyone in `holders` thinks everyone else in `others` takes it as true.
-let private supposing (holders: Set<Knower>) (others: Set<Knower>) =
+let private supposing (holders: Set<CharacterId>) (others: Set<CharacterId>) =
     Set.ofList
         [ for holder in holders do
               for other in others do
@@ -138,9 +137,9 @@ let private supposing (holders: Set<Knower>) (others: Set<Knower>) =
 
 /// The person a link starts from, who knows their own feelings, master, factions and home. Not kinship: a child may not know
 /// a parent, nor a parent a child.
-let private subject (world: World) (link: Link) =
+let private subject (link: Link) =
     match link.From with
-    | Node.Entity(Character id) when not (kinship link.Kind) -> Set.singleton (knower world id)
+    | Node.Entity(Character id) when not (kinship link.Kind) -> Set.singleton id
     | _ -> Set.empty
 
 /// The events for the records that did change.
@@ -155,6 +154,18 @@ let private possible (world: World) (link: Link) =
     match faults world link with
     | [] -> Ok()
     | problems -> Error problems
+
+/// The players decide what their characters feel, and Character.Attitude holds what others feel for the party. Asked only
+/// of a link being made or told: a companion keeps the feelings from before they joined.
+let private notTheParty (world: World) (link: Link) =
+    let isMember node =
+        match node with
+        | Node.Entity(Character id) -> List.contains id world.Party
+        | _ -> false
+
+    require
+        (not (feeling link.Kind && (isMember link.From || isMember link.To)))
+        "feelings to or from a party member are not links"
 
 let private known (world: World) (ids: CharacterId list) =
     match ids |> List.filter (world.Characters.ContainsKey >> not) with
@@ -173,13 +184,17 @@ let private together (world: World) (ids: CharacterId list) =
 let private make (world: World) (link: Link) (openly: CharacterId list) =
     result {
         do! possible world link
+        do! notTheParty world link
         do! known world openly
         do! require (not (recordOf world link).Holds) "the link holds already"
 
-        let who = (openly |> List.map (knower world) |> Set.ofList) + subject world link
+        let who = sharing world openly + subject link
         let record, dropped = believed world link who (supposing who who)
         let ended = dropped |> List.map (fun rival -> { rival with Holds = false })
-        return changes world LinkCause.Ended ended @ changes world LinkCause.Made [ { record with Holds = true } ]
+
+        return
+            changes world (LinkCause.Displaced link) ended
+            @ changes world LinkCause.Made [ { record with Holds = true } ]
     }
 
 let private finish (world: World) (link: Link) =
@@ -193,7 +208,7 @@ let private finish (world: World) (link: Link) =
                 LinkCause.Ended
                 [ { record with
                       Holds = false
-                      KnownBy = record.KnownBy - subject world link } ]
+                      KnownBy = record.KnownBy - subject link } ]
     }
 
 let private tell
@@ -205,21 +220,30 @@ let private tell
     =
     result {
         do! possible world link
+        do! notTheParty world link
         do! known world (by :: hearers @ overheard)
         do! together world (by :: hearers @ overheard)
 
-        let speaker = Set.singleton (knower world by)
-        let hearing = (hearers |> List.map (knower world) |> Set.ofList) - speaker
-        let unseen = (overheard |> List.map (knower world) |> Set.ofList) - hearing - speaker
+        // The speaker alone, even in the party: a companion can tell a secret to the others, or to someone else.
+        let speaker = Set.singleton by
+        let hearing = sharing world (hearers |> List.except [ by ]) - speaker
+        let unseen = sharing world (overheard |> List.except [ by ]) - hearing - speaker
         do! require (not hearing.IsEmpty) "there is no one else to tell"
 
         // The speaker may be lying, so nothing changes in what they take as true. Nor for the person the link starts
-        // from: nobody can be told what they feel or whom they serve.
+        // from: nobody can be told what they feel or whom they serve, and a party member denies a false claim to the party.
         let openly = speaker + hearing
         let supposed = supposing openly openly + supposing unseen openly
-        let record, dropped = believed world link (hearing + unseen - subject world link) supposed
+        let about = subject link
 
-        match changes world (LinkCause.Told(knower world by, hearing, unseen)) (dropped @ [ record ]) with
+        let unmoved = if (recordOf world link).Holds then about else sharing world (Set.toList about)
+
+        let record, dropped = believed world link (hearing + unseen - unmoved) supposed
+
+        match
+            changes world (LinkCause.Displaced link) dropped
+            @ changes world (LinkCause.Told(by, hearing, unseen)) [ record ]
+        with
         | [] -> return! Error [ "they all know it already" ]
         | events -> return events
     }
@@ -229,18 +253,18 @@ let private findOut (world: World) (who: CharacterId) (link: Link) =
         do! possible world link
         do! known world [ who ]
 
-        let finder = Set.singleton (knower world who)
+        let finders = sharing world [ who ]
         let record = recordOf world link
 
-        let records =
+        let after, dropped =
             if record.Holds then
-                let after, dropped = believed world link finder Set.empty
-                dropped @ [ after ]
+                believed world link finders Set.empty
             else
-                [ { record with
-                      KnownBy = record.KnownBy - finder } ]
+                { record with
+                    KnownBy = record.KnownBy - finders },
+                []
 
-        match changes world (LinkCause.FoundOut(knower world who)) records with
+        match changes world (LinkCause.Displaced link) dropped @ changes world (LinkCause.FoundOut who) [ after ] with
         | [] -> return! Error [ "they know that already" ]
         | events -> return events
     }
@@ -272,11 +296,6 @@ let broken (world: World) : string list =
     let rivalPairs (records: LinkRecord list) =
         List.allPairs records records |> List.filter (fun (first, second) -> rivals first.Link second.Link)
 
-    let isKnower knower =
-        match knower with
-        | Knower.Party -> true
-        | Knower.Npc id -> world.Characters.ContainsKey id && not (List.contains id world.Party)
-
     [ for record in world.Links do
           for problem in faults world record.Link do
               $"link {record.Link}: {problem}"
@@ -285,15 +304,15 @@ let broken (world: World) : string list =
               $"link {record.Link} is written the wrong way round"
 
           // Nobody can be fooled about their own feelings, master or factions.
-          for person in subject world record.Link do
+          for person in subject record.Link do
               if record.KnownBy.Contains person <> record.Holds then
                   $"link {record.Link}: the person it starts from is wrong about themselves"
 
           let pairs = Set.toList record.Supposed
 
           for who in Set.toList record.KnownBy @ (pairs |> List.collect (fun pair -> [ pair.Holder; pair.Other ])) do
-              if not (isKnower who) then
-                  $"link {record.Link}: {who} cannot know anything"
+              if not (world.Characters.ContainsKey who) then
+                  $"link {record.Link}: {Id.character who} knows of it but does not exist"
 
           if pairs |> List.exists (fun pair -> pair.Holder = pair.Other) then
               $"link {record.Link}: someone thinks about their own mind"
