@@ -25,7 +25,7 @@ type Denials =
         /// Refused claims, in action order. Not "cannot act right now": a downed member's refusal is not a claim.
         Claims: Claim list
         /// The non-players the player's words tried to act for ("Corvo pays the party"): refused, or a deed they
-        /// agreed to (#263, `Asked.settle`), which still brings the party no gain nobody asked for.
+        /// agreed to (#263, `Asked.settle`), which still pays the party no promise.
         Puppeted: Set<CharacterId>
         /// Some party member's roll succeeded (a passed check, a won contest, a hit).
         Won: bool

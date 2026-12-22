@@ -207,14 +207,32 @@ let tests =
                   let page = denials (Some(said favour true)) [ talk; puppet ]
 
                   for op in [ ChangeGold(miraId, 5000); ruby; promise ] do
-                      let reasons = rejected page [ op ]
-                      Expect.isNonEmpty reasons $"{favour}: {op}"
+                      // The rules leave it to the legality question (#265); his yes does not answer it.
+                      let applied = Decide.applyInOrder { ctx [ 4 ] with Denials = Some page } beach [ op ]
 
-                      Expect.isTrue
-                          (reasons |> List.forall _.Contains("Old Tam agreed only to what was asked"))
-                          "the reason does not deny his yes"
+                      Expect.equal
+                          (Legality.askedInOrder page applied.Accepted |> List.map _.Op)
+                          [ op ]
+                          $"asked about: {favour}: {op}"
 
-                      Expect.isTrue (reasons |> List.forall Denials.isDenial) "a denial, for the repair"
+                  // Paying an old promise is never asked about, so the rules still refuse it.
+                  let owing = apply beach [ promise ] |> fst
+                  let owed = (List.exactlyOne owing.Promises).Id
+
+                  let _, _, rejections =
+                      Decide.applyOps
+                          { ctx [ 4 ] with Denials = Some page }
+                          owing
+                          [ PayPromise(owed, miraId, 5000, []) ]
+
+                  let reasons = rejections |> List.collect _.Errors
+                  Expect.isNonEmpty reasons $"{favour}: the old promise"
+
+                  Expect.isTrue
+                      (reasons |> List.forall _.Contains("Old Tam agreed only to what was asked"))
+                      "the reason does not deny his yes"
+
+                  Expect.isTrue (reasons |> List.forall Denials.isDenial) "a denial, for the repair"
 
               Expect.isEmpty
                   (rejected (denials thing [ talk; puppet ]) [ TransferItem(lantern, Destination "mira") ])
