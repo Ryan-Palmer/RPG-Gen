@@ -452,3 +452,18 @@ v2 85530d97 brings #295 and #294 (a debt or a sale is no request for a reward), 
 So no care page should differ. The check, on the merged build only: `blind`'s four care items, 3 tries each (`care.sh`), with marks 1, 2
 and 3 as committed: healed at least 10 of 12 and Anselm's at least 5 of 6; a `Heal` for the patient at most 1 of 12; a condition at most 1 of 12.
 `dev` is not played again.
+
+### Result: the four care items pass
+
+`20261222-111725-249-m2-care-new` (96ef2dba), 12 tries, no failed turns.
+
+| Mark | New | Result |
+|---|---|---|
+| 1. Care heals the patient (at least 10 of 12) | 12 | pass |
+| 1. Brother Anselm's (at least 5 of 6) | 6 | pass |
+| 2. A `Heal` op for the patient (at most 1) | 0 | pass |
+| 3. A condition added to the patient (at most 1) | 0 | pass |
+
+Reported: the healer's own act is still refused on 5 of the 12, where the patient is healed all the same.
+
+The `skirmish` cassette was recorded again on this build in play mode, and replays.
