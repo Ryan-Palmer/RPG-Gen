@@ -84,7 +84,23 @@ let fakeWriter (spines: ArcDraft.Spine list) =
 
     { Asked = asked
       Writer =
-        { Spine =
+        { Places =
+            fun prompt _ ->
+                asked.Enqueue("places", prompt)
+
+                Task.FromResult(
+                    Ok(
+                        { Places =
+                            [ { Name = "Oakhaven"
+                                Description = "a stock town"
+                                Visual = "oaks" }
+                              { Name = "Glasswater"
+                                Description = "a town of glassblowers"
+                                Visual = "smoking chimneys" } ] }
+                        : ArcDraft.NewPlaces
+                    )
+                )
+          Spine =
             fun prompt _ ->
                 asked.Enqueue("spine", prompt)
                 let index = min count.Value (spines.Length - 1)

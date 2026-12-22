@@ -212,7 +212,10 @@ let verbs =
         Help = "try something that needs a skill" }
       { Verb = "say"
         Usage = "/say <character> \"...\""
-        Help = "speak to someone here" } ]
+        Help = "speak to someone here" }
+      { Verb = "recruit"
+        Usage = "/recruit <character> [with <skill>] [by <party member>]"
+        Help = "ask someone here to join the party" } ]
 
 /// The commands that only make sense in a fight (#104): refused outside one, offered only during one.
 let fightVerbs =
@@ -227,7 +230,7 @@ let fightVerbs =
         Help = "the whole party gives up the fight" } ]
 
 /// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
-let private notInFight = [ "rest"; "go" ]
+let private notInFight = [ "rest"; "go"; "recruit" ]
 
 /// The commands on offer: the fight's in a fight (without those that wait for peace), the others outside one.
 let verbsFor (world: World) =
@@ -437,17 +440,18 @@ let private skillCandidates =
           Shown = skillName skill
           Names = [ string skill; skillName skill ] })
 
+/// A member of the party who can act.
+let private partyMember (world: World) (said: string) =
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    find said (party |> List.map characterCandidate)
+    |> required $"{said.Trim()} is not in the party" said
+    |> Result.bind (fun id ->
+        let who = world.Characters[id]
+        if Sheet.canAct who then Ok who else Error $"{who.Name} cannot act right now")
+
 let private check (world: World) (actor: Character) (phrase: string) =
     let skill (said: string) = find said skillCandidates |> required $"there is no skill called {said.Trim()}" said
-
-    let partyMember (said: string) =
-        let party = world.Party |> List.choose world.Characters.TryFind
-
-        find said (party |> List.map characterCandidate)
-        |> required $"{said.Trim()} is not in the party" said
-        |> Result.bind (fun id ->
-            let who = world.Characters[id]
-            if Sheet.canAct who then Ok who else Error $"{who.Name} cannot act right now")
 
     let checkFor (skill: Skill) (who: Character) =
         // No model sets the difficulty here: a command asks for an ordinary try, Medium (DC 15).
@@ -458,7 +462,7 @@ let private check (world: World) (actor: Character) (phrase: string) =
 
     let forSomeone =
         firstSplit "for" phrase (fun (skillSaid, whoSaid) ->
-            Result.map2 checkFor (skill skillSaid) (partyMember whoSaid))
+            Result.map2 checkFor (skill skillSaid) (partyMember world whoSaid))
 
     let forActor () =
         if Sheet.canAct actor then
@@ -505,6 +509,33 @@ let private say (world: World) (actor: Character) (phrase: string) =
             |> Result.map (fun listener ->
                 action actor.Id $"{actor.Name} says to {name world listener}: \"{spoken}\"" (NoRoll "talking"))
 
+/// Who is asked to join the party, by whom and how (#224), or why nobody can be.
+let private recruiting (world: World) (actor: Character) (phrase: string) =
+    let ask (skill: Skill) (by: Character) (said: string) =
+        present world by.Id said
+        |> Result.bind (fun who ->
+            match Recruit.problems world world.Characters[who] with
+            | problem :: _ -> Error problem
+            | [] -> Ok({ Who = who; By = by.Id; Skill = skill }: Recruit.Ask))
+
+    let skills =
+        Recruit.skills
+        |> List.map (fun skill ->
+            { Value = skill
+              Shown = skillName skill
+              Names = [ skillName skill ] })
+
+    let withSkill (by: Character) (phrase: string) =
+        firstSplit "with" phrase (fun (whoSaid, skillSaid) ->
+            find skillSaid skills
+            |> required "ask with persuasion, deception or intimidation" skillSaid
+            |> Result.bind (fun skill -> ask skill by whoSaid))
+        |> Option.defaultWith (fun () -> ask Recruit.skills.Head by phrase)
+
+    firstSplit "by" phrase (fun (said, bySaid) -> partyMember world bySaid |> Result.bind (fun by -> withSkill by said))
+    |> Option.defaultWith (fun () ->
+        if Sheet.canAct actor then withSkill actor phrase else Error $"{actor.Name} cannot act right now")
+
 /// Parse a command for `actor` (a party member). `/check ... for <character>` acts for someone else; a rest is the
 /// whole party's. Ok: the actions, as the Interpreter would give them; Error: why the command does not fit.
 let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAction list, string> =
@@ -531,10 +562,9 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
             Error $"there is no fight, so /{verb} has no use now"
         | _ when world.Combat.IsSome && List.contains verb notInFight ->
             Error(
-                if verb = "go" then
-                    "the party cannot walk off in a fight; use /flee <exit>"
-                else
-                    "there is no time to rest in a fight"
+                if verb = "go" then "the party cannot walk off in a fight; use /flee <exit>"
+                elif verb = "recruit" then "nobody joins the party during a fight"
+                else "there is no time to rest in a fight"
             )
         | _ when not (available |> List.exists (fun candidate -> candidate.Verb = verb)) ->
             Error $"there is no /{verb} command; the commands are {known}"
@@ -546,6 +576,10 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | _ when argument = "" -> Error $"say more: {usage verb}"
         // /check may act for another party member, who is checked there.
         | "check" -> check world character argument
+        // The roll waits for the person's own answer (Recruit.action, set by the engine).
+        | "recruit" ->
+            recruiting world character argument
+            |> Result.map (fun ask -> [ Recruit.action world ask (Some Recruit.Persuadable) ])
         | _ when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"
         | "go" -> go world character argument
         | "flee" -> flee world character argument
@@ -648,6 +682,15 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
         // Nobody can act, but a rest needs nobody to act (Mechanics.settleRest picks who); the rest is refused.
         | None, first :: _ -> Some(run first)
         | None, [] -> Some(Error "there is no party")
+
+/// The ask of a `/recruit` turn (#224), when it is one and fits.
+let recruit (world: World) (input: string) : Recruit.Ask option =
+    let text = input.Trim().TrimStart('/')
+
+    match text.IndexOf ' ', defaultActor world |> Option.map (fun id -> world.Characters[id]) with
+    | space, Some actor when isCommand input && space > 0 && text.Substring(0, space).ToLowerInvariant() = "recruit" ->
+        recruiting world actor (text.Substring(space + 1).Trim()) |> Result.toOption
+    | _ -> None
 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
 let said (actions: PlannedAction list) =
@@ -786,6 +829,21 @@ let private forActor (world: World) (actor: Character) =
                   (Some "to")
                   false
                   (characters (present |> List.filter (fun character -> character.Life = Alive))) ]
+        | "recruit" ->
+            [ argument
+                  "character"
+                  None
+                  false
+                  (characters (targets |> List.filter (fun character -> (Recruit.problems world character).IsEmpty)))
+              argument
+                  "skill"
+                  (Some "with")
+                  true
+                  [ for skill in Recruit.skills ->
+                        { Value = skillName skill
+                          Id = None
+                          Note = None } ]
+              argument "party member" (Some "by") true (characters party) ]
         | "check" -> [ argument "skill" None false skills; argument "character" (Some "for") true (characters party) ]
         | _ -> [ argument "character" None false (characters present) ]
 

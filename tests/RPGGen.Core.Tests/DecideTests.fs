@@ -143,7 +143,7 @@ let tests =
               let tam = CharacterId "old-tam"
               let beach = world.PartyLocation
               let cave = LocationId "ledge-cave"
-              let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped) -> keep, dropped |> List.map _.Op
+              let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped, _) -> keep, dropped |> List.map _.Op
 
               Expect.equal (shape [ MoveParty beach ]) ([], [ MoveParty beach ]) "MoveParty to where the party is"
               Expect.equal (shape [ MoveParty cave ]) ([ MoveParty cave ], []) "a real move is kept"

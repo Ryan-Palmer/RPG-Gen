@@ -76,6 +76,18 @@ module ArcDraft =
           Opening: Opening
           Acts: Act list }
 
+    /// Where a sequel's story may start (#223), and the places offered.
+    type NewPlace =
+        {
+            Name: string
+            /// One or two sentences, as the players will read of it.
+            Description: string
+            /// What an illustrator would draw there.
+            Visual: string
+        }
+
+    type NewPlaces = { Places: NewPlace list }
+
     type NodeBeat =
         { What: string
           Lead: string
@@ -584,8 +596,7 @@ module StoryArc =
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
-                      Hub = if kind = CastPlace then Some draft.Hub.IsHub else None
-                      MayJoin = false }
+                      Hub = if kind = CastPlace then Some draft.Hub.IsHub else None }
 
                 entries @ [ entry ], problems
 
@@ -658,8 +669,7 @@ module StoryArc =
                   Wants = None
                   Bound = Some(Location start, page)
                   Safe = false
-                  Hub = None
-                  MayJoin = false })
+                  Hub = None })
             |> Option.toList
 
         let named, castProblems = castOf "k" world page startEntry (askedCast world @ spine.Cast)
@@ -1481,6 +1491,11 @@ module StoryArc =
                             match tryCast key arc with
                             | Some entry when not (canAct entry.Kind) ->
                                 Some $"{entry.Name} is not a person or a creature"
+                            // A companion was cast before they joined (#224).
+                            | Some entry when
+                                world.Party |> List.exists (fun id -> entityOf entry = Some(Character id))
+                                ->
+                                Some $"{entry.Name} is a party member"
                             | _ -> None
                         ))
             | AddRoute(beat, route) ->
@@ -1626,8 +1641,7 @@ module StoryArc =
                           Wants = None
                           Bound = Some(entity, page)
                           Safe = false
-                          Hub = None
-                          MayJoin = false }
+                          Hub = None }
 
                     entry.Key, Some entry)
 

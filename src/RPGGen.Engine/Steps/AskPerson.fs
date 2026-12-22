@@ -110,9 +110,9 @@ let private put (asker: Asker) (world: World) (pages: Page list) (input: string)
     |> inOrder (fun order ->
         asker.Answer AskedPrompts.personRule (AskedPrompts.personQuestion world known input ask.Favour order) ct)
 
-/// Who is asked for what, and what they say. `world`: before the page; `actions`: the page's planned actions. Any doubt
-/// (nobody to ask, a failed call, no clear answer) leaves the page as it was before #263.
-let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
+/// Who is asked for what: the reader's reply and the question it calls for. `world`: before the page; `actions`: the
+/// page's planned actions.
+let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
     task {
         // Whom the players can see (#247): someone the arc made and no page has named cannot be asked.
         match Asked.offered (PlayersView.world pages world) actions with
@@ -140,36 +140,49 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
 
                         Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
 
-            match ask with
-            | None ->
-                return
-                    { nothing with
-                        Reading = reading
-                        Calls = [ readCall ] }
-            | Some ask ->
-                let! answered = put asker world pages input ask ct
-                let odds = answered |> List.map fst
-                let said = Asked.verdict odds
+            return
+                { nothing with
+                    Reading = reading
+                    Ask = ask
+                    Calls = [ readCall ] }
+    }
 
-                let count =
-                    match said with
-                    | Some true -> "personyes"
-                    | Some false -> "personno"
-                    | None -> "personunclear"
+/// What the person says to the reader's question. Any doubt (nobody to ask, a failed call, no clear answer) leaves the
+/// page as it was before #263.
+let answerWith (asker: Asker) (world: World) (pages: Page list) (input: string) (read: Outcome) ct =
+    task {
+        match read.Ask with
+        | None -> return read
+        | Some ask ->
+            let! answered = put asker world pages input ask ct
+            let odds = answered |> List.map fst
+            let said = Asked.verdict odds
 
-                return
-                    { Reading = reading
-                      Ask = Some ask
-                      Odds = odds
-                      Said = said
-                      Answer = Asked.answer ask said
-                      Calls =
-                        [ yield readCall
+            let count =
+                match said with
+                | Some true -> "personyes"
+                | Some false -> "personno"
+                | None -> "personunclear"
+
+            return
+                { read with
+                    Odds = odds
+                    Said = said
+                    Answer = Asked.answer ask said
+                    Calls =
+                        [ yield! read.Calls
                           yield! answered |> List.map snd
                           yield marker "personasked"
                           if not ask.Open then
                               yield marker "persontold"
                           yield marker count ] }
+    }
+
+/// Who is asked for what, and what they say.
+let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
+    task {
+        let! read = readWith asker world pages input actions ct
+        return! answerWith asker world pages input read ct
     }
 
 /// `askWith` against the engine's model.

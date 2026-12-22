@@ -2,7 +2,8 @@
 // last page. Checked: page 0's events fold to the carried world, the carried world breaks no invariant the finished one
 // did not, everything the players know is kept, and neither the carried texts (by a word of a name, the rule that
 // filters them), the story view nor the DM screen without its toggle (by the whole name) tell of an unmet one.
-// Printed: the size of the sequel's spine request. No model.
+// Since the redesign (§9) also: the party stands at a new place, and the tale is apart from the world. Printed: the size of
+// what the arc writer is told, and how many pick each kind of thread. No model.
 // Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/sequel-books-223/replay.fsx <run folder> [<run folder> ...]
 #load "../refs.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Server.dll"
@@ -23,6 +24,7 @@ type Row =
       Control: int // unmet names the DM screen shows with its toggle on: what the check above can find
       LeftOut: string list // what the players know, not carried
       Tale: int
+      Thread: string
       Spine: int }
 
 let private closed (pages: Page list) =
@@ -41,7 +43,9 @@ let private replay (story: string) (pages: Page list) : Row option =
     | Error reason ->
         printfn $"{story}: none ({reason})"
         None
-    | Ok sequel ->
+    | Ok carried ->
+        let picks = Sequel.pick 1UL [] carried
+        let sequel = Sequel.startingAt (Sequel.wayside carried) carried
         let world = sequel.World
         let unmet = PlayersView.unrevealed pages "" finished
 
@@ -61,6 +65,7 @@ let private replay (story: string) (pages: Page list) : Row option =
 
         let texts =
             [ yield! world.Lore
+              yield! sequel.Tale
               for KeyValue(key, value) in world.Facts do
                   yield $"{key} {value}"
               for quest in world.Quests.Values do
@@ -69,11 +74,9 @@ let private replay (story: string) (pages: Page list) : Row option =
               for promise in world.Promises do
                   yield promise.For ]
 
-        let start = world.Locations[world.PartyLocation]
-
         let opening =
             { pages.Head with
-                Events = sequel.Setup
+                Events = sequel.Setup @ (sequel.Tale |> List.map LoreAdded)
                 Narration = ""
                 Summary = ""
                 Input = ""
@@ -142,8 +145,14 @@ let private replay (story: string) (pages: Page list) : Row option =
               Told = secrets |> List.filter shown.Contains
               Control = secrets |> List.filter spoiled.Contains |> List.length
               LeftOut = known |> List.filter (kept >> not) |> List.map name
-              Tale = (world.Lore |> List.filter _.StartsWith("In the earlier book") |> List.sumBy _.Length)
-              Spine = (ArcPrompts.spineUser world [] start + ArcPrompts.sequelSpine sequel).Length }
+              Tale = sequel.Tale |> List.sumBy _.Length
+              Thread =
+                (match picks.Thread with
+                 | Some(Sequel.Person(_, known)) when known.StartsWith "whom" -> "someone known"
+                 | Some(Sequel.Person _) -> "a promise"
+                 | Some(Sequel.Errand _) -> "a quest"
+                 | None -> "nobody")
+              Spine = (ArcPrompts.sequelAbout picks world).Length }
 
 let rows =
     [ for folder in fsi.CommandLineArgs |> Array.skip 1 do
@@ -164,4 +173,4 @@ printfn
     $"stories {rows.Length}, fold differs {rows |> List.filter (_.Folds >> not) |> List.length}, new invariant breaks {rows |> List.filter (_.Broken.IsEmpty >> not) |> List.length}, carried texts leak {rows |> List.filter (_.Leaks.IsEmpty >> not) |> List.length}, screen or view tells {rows |> List.filter (_.Told.IsEmpty >> not) |> List.length} (with the toggle on, {rows |> List.sumBy _.Control} names), known left out {rows |> List.filter (_.LeftOut.IsEmpty >> not) |> List.length}"
 
 printfn
-    $"unmet arc-made {rows |> List.sumBy _.Unmet}, of them kept hidden {rows |> List.sumBy _.KeptHidden}; longest tale {most _.Tale} characters, longest spine request {most _.Spine} characters"
+    $"unmet arc-made {rows |> List.sumBy _.Unmet}, of them kept hidden {rows |> List.sumBy _.KeptHidden}; longest tale {most _.Tale} characters, the arc writer is told at most {most _.Spine} characters; threads %A{rows |> List.countBy _.Thread}"

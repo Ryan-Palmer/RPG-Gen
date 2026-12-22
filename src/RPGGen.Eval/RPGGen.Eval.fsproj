@@ -19,6 +19,8 @@
     <Compile Include="Labelled.fs" />
     <Compile Include="ResolverSet.fs" />
     <Compile Include="MoveSet.fs" />
+    <Compile Include="CompanionSet.fs" />
+    <Compile Include="RecruitSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
@@ -32,6 +34,7 @@
     <Compile Include="Scorecard.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
+    <Compile Include="InviteSet.fs" />
     <Compile Include="SaleSet.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="JobSets.fs" />
@@ -62,6 +65,9 @@
     <Compile Include="Commands\CastCommand.fs" />
     <Compile Include="Commands\SpeakersCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
+    <Compile Include="Commands\CompanionsCommand.fs" />
+    <Compile Include="Commands\RecruitCommand.fs" />
+    <Compile Include="Commands\InviteCommand.fs" />
     <Compile Include="Commands\BriefsCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />

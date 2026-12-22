@@ -57,7 +57,7 @@ function likenesses(character, storyId) {
 }
 function memberCard(character, storyId) {
     const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
+    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
@@ -282,7 +282,24 @@ function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${numbe
     link.addEventListener("click", () => actions.goToPage(number));
     return link;
 }
-function personCard(person, storyId, actions) {
+/** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
+function askToJoin(person, party, actions) {
+    if (!person.Ask)
+        return null;
+    const barred = person.Ask.Barred;
+    const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+    const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
+    const by = choice("Who asks", party.filter((member) => member.Life === "alive").map((member) => member.Name));
+    const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+    const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+    });
+    return form;
+}
+function personCard(person, view, actions) {
+    const storyId = view.Header.Id;
     const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
     const fate = fates[person.Fate] ?? person.Fate;
     const fatePage = person.FatePage;
@@ -290,14 +307,14 @@ function personCard(person, storyId, actions) {
         ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
         : null, "."), person.Notes.length > 1
         ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
-        : null);
+        : null, view.Ended ? null : askToJoin(person, view.Party, actions));
 }
 function bestiary(view, actions) {
     return [
         title("The Bestiary", icons.eye),
         el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
         view.People.length
-            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view.Header.Id, actions)))
+            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view, actions)))
             : empty("The party has met no one yet."),
     ];
 }
@@ -354,7 +371,11 @@ function library(stories, tales, currentId, actions) {
                 ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
                 : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
-        return el("li", {}, button);
+        const next = story.MayFollow
+            ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
+            : null;
+        next?.addEventListener("click", () => actions.sequel(story.Id));
+        return el("li", {}, button, next);
     }));
     return [
         title("The Library", icons.book),

@@ -79,6 +79,12 @@ type Character =
         /// A downed party member's death saves (#26). None while up, and for one down with no save yet (0/0; logs
         /// written before #26 read as None). Kept across fights: the downed roll outside fights too (#110).
         DeathSaves: DeathSaves option
+        /// The clock when this companion joined the party (#224, Companions.fs). None for the story's own characters, for
+        /// everyone outside the party, and in logs written before #224.
+        Joined: GameTime option
+        /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
+        /// them when they leave. None wherever `Joined` is.
+        Brought: Set<ItemId> option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -344,8 +350,6 @@ type CastEntry =
         Safe: bool
         /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
         Hub: bool option
-        /// People only: may become a companion (the companions ticket, #224; unused before it).
-        MayJoin: bool
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -709,6 +713,10 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
+/// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
+type Refusal = { Attitude: Attitude; ActsEnded: int }
+
 type World =
     {
         Bible: WorldBible
@@ -716,7 +724,7 @@ type World =
         Items: Map<ItemId, Item>
         Locations: Map<LocationId, Location>
         Quests: Map<QuestId, Quest>
-        Party: CharacterId list // the player characters, in sheet order
+        Party: CharacterId list // the player characters, in sheet order, then the companions as they joined (#224)
         PartyLocation: LocationId
         Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
         Lore: string list // canon notes, newest last
@@ -740,6 +748,8 @@ type World =
         Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// The latest no of each person who would not join the party, or left it (#224).
+        Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
@@ -764,6 +774,12 @@ type World =
 
 module World =
     let minutes (GameTime elapsed) = elapsed
+
+    /// How often the story has turned: the acts of its arc that are over, or without an arc the quests completed.
+    let turnsOfStory (world: World) =
+        world.Arc
+        |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
+        |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6
@@ -864,6 +880,17 @@ module World =
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
+
+    /// Whose hands an item is in, also inside something they hold; None when it lies at a place.
+    [<TailCall>]
+    let rec keeperOf (world: World) (item: Item) : CharacterId option =
+        match item.Holder with
+        | HeldBy who -> Some who
+        | InLocation _ -> None
+        | InContainer container ->
+            match world.Items.TryFind container with
+            | Some outer -> keeperOf world outer
+            | None -> None
 
     let itemsAt id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = InLocation id) |> Seq.toList

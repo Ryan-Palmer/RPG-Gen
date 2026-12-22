@@ -115,16 +115,16 @@ let opening
             | Error error -> return Error error
         }
 
-/// A backend's way of writing a turn's page, with each chapter-beginning page titled.
+/// A backend's way of writing a turn's page, with each chapter-beginning page titled. A question (#224) passes through.
 let turn
     (titler: Titler)
-    (write: StoryHeader -> Page list -> string -> 'emit -> CancellationToken -> Task<Result<Page, string>>)
-    : StoryHeader -> Page list -> string -> 'emit -> CancellationToken -> Task<Result<Page, string>> =
-    fun header pages input emit ct ->
+    (write: StoryHeader -> Page list -> 'sent -> 'emit -> CancellationToken -> Task<Result<Shared.Turned, string>>)
+    : StoryHeader -> Page list -> 'sent -> 'emit -> CancellationToken -> Task<Result<Shared.Turned, string>> =
+    fun header pages sent emit ct ->
         task {
-            match! write header pages input emit ct with
-            | Ok page ->
+            match! write header pages sent emit ct with
+            | Ok(Shared.Written page) ->
                 let! page = titled titler header.Title pages page
-                return Ok page
-            | Error error -> return Error error
+                return Ok(Shared.Written page)
+            | unwritten -> return unwritten
         }

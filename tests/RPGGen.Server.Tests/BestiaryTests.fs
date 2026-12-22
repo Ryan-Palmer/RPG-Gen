@@ -101,6 +101,45 @@ let tests =
                   "the hidden turn is not seen"
           }
 
+          test "a companion who left says how they went (#224)" {
+              for attitude, note in [ Hostile, "Turned against the party"; Friendly, "Parted from the party" ] do
+                  let bess = stranger "bess" "Bess" landing []
+
+                  let member' =
+                      { bess with
+                          Kind = PlayerCharacter
+                          Joined = Some fixture.World.Clock }
+
+                  let story =
+                      withPages
+                          [ [ CharacterCreated bess ]
+                            [ CompanionJoined member' ]
+                            [ CompanionLeft(bess.Id, attitude, []) ] ]
+
+                  let bessView = people story |> named "Bess"
+                  Expect.contains (bessView.Notes |> List.map _.Text) note "in the Bestiary again, with the parting"
+          }
+
+          test "who may be asked to join: someone here, not while their no holds; nobody who is away (#224)" {
+              let asked events =
+                  (people (withPages [ [ CharacterCreated(stranger "bess" "Bess" landing []) ]; events ])
+                   |> named "Bess")
+                      .Ask
+
+              let no =
+                  JoinRefused(
+                      CharacterId "bess",
+                      { Attitude = Indifferent
+                        // As the canned story stands: no arc, one quest completed.
+                        ActsEnded = 1 }
+                  )
+
+              Expect.equal (asked []) (Some { Barred = None }) "here"
+              let barred = (Expect.wantSome (asked [ no ]) "here still").Barred
+              Expect.stringContains (Expect.wantSome barred "barred") "will not join now" "with the reason"
+              Expect.isNone (asked [ CharacterMoved(CharacterId "bess", cliffFoot) ]) "gone"
+          }
+
           test "what happens after the party leaves someone stays unknown" {
               let bess = CharacterId "bess"
 

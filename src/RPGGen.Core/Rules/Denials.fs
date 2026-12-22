@@ -50,6 +50,8 @@ type Denials =
         Judged: Op list
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
+        /// Someone who did not agree to join the party on this page (#224): they do not come along, nor warm to it.
+        Outside: CharacterId option
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -145,7 +147,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Ops = []
       Questioned = []
       Judged = []
-      Answer = None }
+      Answer = None
+      Outside = None }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -374,6 +377,31 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
         | _ -> None
     | _ -> None
 
+/// The reason the rules reject `op` because it takes along, or warms, someone who did not agree to join the party
+/// (#224): a better attitude would open the ask again.
+let private outsider (denials: Denials) (world: World) (op: Op) =
+    let person who = if denials.Outside = Some who then world.Characters.TryFind who else None
+
+    match op with
+    | MoveCharacter(who, Place place) ->
+        // Where the party is, or where the answer takes it: the ops may come in either order.
+        let withParty =
+            place = "here"
+            || place = Id.location world.PartyLocation
+            || List.contains (MoveParty(LocationId place)) denials.Ops
+
+        person who
+        |> Option.filter (fun person -> withParty && place <> Id.location person.Location)
+        |> Option.map (fun person ->
+            $"{person.Name} did not join the party on this page: they do not come along; leave the MoveCharacter out")
+    | SetAttitude(who, attitude) ->
+        person who
+        // Only while a no of theirs holds the ask shut.
+        |> Option.filter (fun person -> attitude > person.Attitude && world.Refusals.ContainsKey who)
+        |> Option.map (fun person ->
+            $"{person.Name} did not join the party on this page: their attitude does not warm; leave the SetAttitude out")
+    | _ -> None
+
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
@@ -383,4 +411,7 @@ let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> 
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
     | Some(_, reason) -> Some reason
-    | None -> pageContradiction denials world op |> Option.orElse (refusedByPerson denials world op)
+    | None ->
+        pageContradiction denials world op
+        |> Option.orElse (refusedByPerson denials world op)
+        |> Option.orElse (outsider denials world op)

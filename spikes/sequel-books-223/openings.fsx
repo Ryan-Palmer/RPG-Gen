@@ -1,6 +1,8 @@
-// #223 live check (docs/design/sequel-books.md §8): the next book's opening after saved eval stories, closed by hand on
-// their last page, through the app's own `Pipeline.sequel`. Writes evals/runs/<stamp>-<label>/: openings.txt (what the
-// reader judges, with the code's marks), pages.jsonl and settings.json. Model: Gemma, in play or eval mode.
+// #223 live check (docs/design/sequel-books.md §8 and §9): the next book's opening after saved eval stories, through the
+// app's own `Pipeline.sequel`. No saved story has ended, so each one's acts are marked as ended and the app writes its own
+// closing page (`Pipeline.turn`: one real turn). Writes evals/runs/<stamp>-<label>/: openings.txt (what the reader judges),
+// code.txt (what code picked, checked and spent; not for the reader), pages.jsonl (each closing page as seed 0, then the
+// openings) and settings.json. Model: Gemma, in play or eval mode.
 // Usage, after `dotnet build RPGGen.slnx`:
 //   dotnet fsi spikes/sequel-books-223/openings.fsx <label> <repeats, 0 for a dry run> <run folder>/<scenario>/<seed> ...
 #load "../refs.fsx"
@@ -25,8 +27,8 @@ let wanted (result: Result<'T, string>) =
     | Ok value -> value
     | Error error -> failwith error
 
-/// The story's pages, its last one closing the book.
-let closedBook (story: string) =
+/// The story's pages, the last one ending every act: the next page closes the book.
+let lastPageDue (story: string) =
     let parts = story.Replace('\\', '/').Split('/')
     let folder = String.Join("/", Array.take (parts.Length - 2) parts)
     let scenario, seed = parts[parts.Length - 2], int parts[parts.Length - 1]
@@ -38,10 +40,35 @@ let closedBook (story: string) =
 
     let last = List.last pages
 
-    let closing =
-        Some(Option.defaultValue [] last.Arced @ [ BookClosed last.Number ])
+    let ended =
+        [ for act in (Evolve.ofPages pages).Arc.Value.Acts do
+              if act.Began.IsNone then
+                  ActBegan(act.Number, last.Number)
 
-    scenario, seed, List.take (pages.Length - 1) pages @ [ { last with Arced = closing } ]
+              if act.Ended.IsNone then
+                  ActEnded(act.Number, last.Number) ]
+
+    let due =
+        List.take (pages.Length - 1) pages
+        @ [ { last with
+                Arced = Some(Option.defaultValue [] last.Arced @ ended) } ]
+
+    if not (StoryArc.closing (Evolve.ofPages due)) then
+        failwith $"{story} would not close on its next page"
+
+    $"{scenario}-{seed}", due
+
+/// The book with `page` its last.
+let closedBy (pages: Page list) (page: Page) =
+    pages
+    @ [ { page with
+            Arced = Some(Option.defaultValue [] page.Arced @ [ BookClosed page.Number ]) } ]
+
+let sequelOf (pages: Page list) =
+    Sequel.ofBook (Evolve.ofPages pages).Bible.Title pages |> wanted
+
+/// What the players do in every book's last turn.
+let lastWords = "Together we see this through to its end."
 
 let nameOf (world: World) (entity: EntityRef) =
     match entity with
@@ -58,12 +85,7 @@ let before (pages: Page list) (sequel: Sequel.Sequel) =
     let finished = Evolve.ofPages pages
     let world = sequel.World
 
-    let secrets =
-        sequel.Setup
-        |> List.collect (fun event ->
-            match event with
-            | SecretsCarried secrets -> secrets
-            | _ -> [])
+    let secrets = Set.toList sequel.Secrets
 
     let left =
         finished.Party
@@ -80,19 +102,23 @@ let before (pages: Page list) (sequel: Sequel.Sequel) =
 
     secrets |> List.map (nameOf world),
     Seq.toList dead,
-    [ yield $"FIRST BOOK'S THROUGHLINE: {sequel.Throughline}"
-      yield $"FIRST BOOK'S ENDING QUESTION: {sequel.Ending}"
+    [ yield $"FIRST BOOK'S THROUGHLINE: {sequel.Finished.Throughline}"
+      yield $"FIRST BOOK'S ENDING QUESTION: {sequel.Finished.Ending}"
+      yield "ITS ACTS:"
+      yield! sequel.Finished.Acts |> List.map (fun act -> $"  {act.Number}. {act.Question} Front: {act.Front.Name}, wanting {act.Front.Wants}")
       yield "ITS LAST PAGE:"
       yield (List.last pages).Narration
       yield ""
-      yield "CARRIED LORE:"
+      yield "ITS TALE, AS LATER PAGES WILL KNOW IT:"
+      yield! sequel.Tale |> List.map (fun line -> $"  - {line}")
+      yield "THE WORLD'S LORE:"
       yield! world.Lore |> List.map (fun lore -> $"  - {lore}")
       yield "CARRIED FACTS:"
       yield! world.Facts |> Map.toList |> List.map (fun (key, value) -> $"  - {key}: {value}")
       yield $"THE PARTY: {world.Party |> List.map (fun id -> world.Characters[id].Name) |> joined}"
       yield $"LEFT BEHIND (dead members): {joined left}"
       yield $"DEAD: {joined dead}"
-      yield $"THE PARTY IS AT: {world.Locations[world.PartyLocation].Name}"
+      yield $"THE FIRST BOOK ENDED AT: {world.Locations[world.PartyLocation].Name}"
       yield "OTHER PEOPLE:"
       yield! people
       yield "PROMISES OWED TO THE PARTY:"
@@ -101,14 +127,18 @@ let before (pages: Page list) (sequel: Sequel.Sequel) =
           |> List.map (fun promise -> $"  - from {nameOf world (EntityRef.Character promise.From)}: {promise.Cp} cp, for {promise.For}")
       yield $"SECRETS THE PLAYERS NEVER LEARNED: {secrets |> List.map (nameOf world) |> joined}" ]
 
-/// The new arc and page, with the marks code can judge.
+/// The new arc and page for the reader, and the marks code can judge apart.
 let after (secrets: string list) (dead: string list) (sequel: Sequel.Sequel) (page: Page) =
     let world = Evolve.ofPages [ page ]
     let old = Invariants.check Evolve.empty sequel.World |> Set.ofList
     let broken = Invariants.check Evolve.empty world |> List.filter (old.Contains >> not)
+    let start = world.Locations[world.PartyLocation].Name
+
+    let oldPlace =
+        sequel.World.Locations.Values |> Seq.exists (fun place -> StoryArc.sameName place.Name start)
 
     match world.Arc with
-    | None -> [ "CODE: mark 1 FAILS: no arc was kept"; ""; "THE PAGE:"; page.Narration ]
+    | None -> [ "THE PAGE:"; page.Narration ], [ "mark 1 FAILS: no arc was kept" ]
     | Some arc ->
         let present = arc.Opening.Present |> List.choose (fun key -> StoryArc.tryCast key arc)
         let presentNames = present |> List.map _.Name |> Set.ofList
@@ -138,10 +168,7 @@ let after (secrets: string list) (dead: string list) (sequel: Sequel.Sequel) (pa
 
         let total = page.Timings |> Map.tryFind "total" |> Option.defaultValue 0.0
 
-        [ yield $"CODE: act 1 detailed {detailed}; words {page.Narration.Length} characters; new invariant breaks {joined broken}"
-          yield $"CODE: secrets named on the page: {joined told}"
-          yield $"CODE: dead people in the cast: {joined deadCast}; people made twice: {joined twice}"
-          yield $"SECONDS: %.1f{total}"
+        [ yield $"THE NEW BOOK STARTS AT: {start}"
           yield $"THROUGHLINE: {arc.Throughline}"
           yield $"ENDING QUESTION: {arc.Ending}"
           yield $"OPENING SITUATION: {arc.Opening.Situation}"
@@ -158,17 +185,20 @@ let after (secrets: string list) (dead: string list) (sequel: Sequel.Sequel) (pa
                   $"  - {entry.Name} ({entry.Kind}, {from}): {entry.Role}")
           yield ""
           yield "THE PAGE:"
-          yield page.Narration ]
+          yield page.Narration ],
+        [ $"act 1 detailed {detailed}; words {page.Narration.Length} characters; new invariant breaks {joined broken}"
+          $"secrets and unseen cast named on the page: {joined told}; of them carried: {told |> List.filter (fun name -> List.contains name secrets) |> joined}"
+          $"dead people in the cast: {joined deadCast}; people made twice: {joined twice}"
+          $"starts at {start}, an old place {oldPlace}"
+          $"seconds: %.1f{total}" ]
 
-let books =
-    [ for story in stories do
-          let scenario, seed, pages = closedBook story
-          let sequel = Sequel.ofBook (Evolve.ofPages pages).Bible.Title pages |> wanted
-          yield $"{scenario}-{seed}", pages, sequel ]
+let books = stories |> List.map lastPageDue
 
 if repeats = 0 then
-    for name, pages, sequel in books do
-        let _, _, lines = before pages sequel
+    for name, due in books do
+        // Closed by hand here: the real run writes the last page.
+        let pages = closedBy (List.take (due.Length - 1) due) (List.last due)
+        let _, _, lines = before pages (sequelOf pages)
         printfn "=== %s ===\n%s\n" name (String.Join("\n", lines))
 else
     let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
@@ -189,7 +219,12 @@ else
             Sample = SampleActivity<ActivityContext>(fun _ -> ActivitySamplingResult.AllDataAndRecorded),
             ActivityStopped =
                 Action<Activity>(fun activity ->
-                    for tag in [ "rpggen.arc_problem"; "rpggen.check" ] do
+                    for tag in
+                        [ "rpggen.arc_problem"
+                          "rpggen.check"
+                          "rpggen.old_threats"
+                          "rpggen.picks"
+                          "rpggen.place_problem" ] do
                         match activity.GetTagItem tag with
                         | null -> ()
                         | value -> said.Enqueue $"SPAN {activity.OperationName} {tag}: {value}"
@@ -200,7 +235,28 @@ else
 
     ActivitySource.AddActivityListener listener
 
-    for name, pages, sequel in books do
+    let header: StoryHeader =
+        { LogVersion = Store.currentLogVersion
+          Id = "last-page"
+          Title = "last page"
+          Seed = 223UL
+          Created = DateTimeOffset.UnixEpoch
+          Parent = None
+          Style = None
+          Difficulty = None
+          Follows = None }
+
+    for index, (name, due) in List.indexed books do
+        (ModelGuard.ensure (ModelGuard.live mode) $"before {name}").GetAwaiter().GetResult()
+        let clock = Stopwatch.StartNew()
+
+        let last =
+            (Pipeline.turn engine header due lastWords ignore CancellationToken.None).GetAwaiter().GetResult() |> wanted
+
+        let pages = closedBy due last
+        write "pages.jsonl" [ Json.serialize {| Scenario = name; Seed = 0; Page = List.last pages |} ]
+        write "code.txt" [ $"######## {name}: its last page in %.1f{clock.Elapsed.TotalSeconds} s" ]
+        let sequel = sequelOf pages
         let secrets, dead, lines = before pages sequel
         write "openings.txt" [ $"######## {name}"; yield! lines; "" ]
 
@@ -209,13 +265,24 @@ else
             write "openings.txt" [ $"---- {name}, opening {repeat}" ]
 
             said.Clear()
-            let opened = (Pipeline.sequel engine sequel ignore CancellationToken.None).GetAwaiter().GetResult()
-            write "openings.txt" (List.ofSeq said)
+            // As the app's: any 64 bits, and the same on every run of this script.
+            let seed = uint64 (Random(223 * (index + 1) + repeat).NextInt64())
+            let clock = Stopwatch.StartNew()
+
+            let opened =
+                (Pipeline.sequel engine seed sequel ignore CancellationToken.None).GetAwaiter().GetResult()
+
+            let took = $"%.1f{clock.Elapsed.TotalSeconds} s in all"
+            write "code.txt" [ $"---- {name}, opening {repeat}: {took}"; yield! said ]
 
             match opened with
-            | Error error -> write "openings.txt" [ $"CODE: mark 1 FAILS: {error}"; "" ]
+            | Error error ->
+                write "openings.txt" [ "NO OPENING"; "" ]
+                write "code.txt" [ $"mark 1 FAILS: {error}" ]
             | Ok page ->
-                write "openings.txt" [ yield! after secrets dead sequel page; "" ]
+                let told, checks = after secrets dead sequel page
+                write "openings.txt" [ yield! told; "" ]
+                write "code.txt" checks
                 write "pages.jsonl" [ Json.serialize {| Scenario = name; Seed = repeat; Page = page |} ]
 
             printfn "%s %d done %s" name repeat (DateTime.Now.ToString "HH:mm:ss")

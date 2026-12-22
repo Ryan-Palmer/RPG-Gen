@@ -16,5 +16,6 @@ for folder in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" do
                     let arc = world.Arc.Value
                     let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.length
                     let alive = not (World.partyDead world)
-                    printfn "%s|%s|%d pages|%d acts ended|alive %b|closed %b|%s|promises %d" (name) (Path.GetFileName folder) pages.Length ended alive arc.Closed.IsSome world.Bible.Title world.Promises.Length
+                    let dead = world.Party |> List.filter (fun id -> world.Characters[id].Life = Dead) |> List.length
+                    printfn "%s|%s|%d pages|%d acts ended|alive %b|closed %b|%s|promises %d|dead %d|seed %d|fight %b" (name) (Path.GetFileName folder) pages.Length ended alive arc.Closed.IsSome world.Bible.Title world.Promises.Length dead seed world.Combat.IsSome
                 | _ -> ()
