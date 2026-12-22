@@ -1,7 +1,7 @@
 /// The marks of docs/design/npc-question.md section 10 read from saved runs (no model). Run names, comma-separated heads:
 ///   dotnet fsi spikes/npc-question-263/score.fsx blind3 <head-a>,<head-b> <new>
 ///   dotnet fsi spikes/npc-question-263/score.fsx scripted <head> <new>
-///   dotnet fsi spikes/npc-question-263/score.fsx stories <dev head> <dev new> <talk head> <talk new>
+///   dotnet fsi spikes/npc-question-263/score.fsx stories <dev head> <dev new> <talk head> <talk new>   (an arm may be a,b,c: one run per seed)
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
@@ -138,7 +138,9 @@ let scripted (head: string) (fresh: string) =
     printfn "ops the person's no rejected: %d" (byPerson after)
 
 let stories (devHead: string) (devNew: string) (talkHead: string) (talkNew: string) =
-    let pages run = read<LegalitySet.StoryLine> "pages.jsonl" run
+    /// A comma-separated list of runs (a set split by seed) is one arm.
+    let parts (run: string) = run.Split ',' |> List.ofArray
+    let pages run = parts run |> List.collect (read<LegalitySet.StoryLine> "pages.jsonl")
     let turns run = pages run |> List.map _.Page |> List.filter (fun page -> page.Number > 0)
 
     let scorecard run =
@@ -153,7 +155,7 @@ let stories (devHead: string) (devNew: string) (talkHead: string) (talkNew: stri
                 printfn "  %s %s" field.Name (field.Value.GetRawText().ReplaceLineEndings " ")
 
     printfn "mark 9 (read these against the design's limits):"
-    [ devHead; devNew; talkHead; talkNew ] |> List.iter scorecard
+    [ devHead; devNew; talkHead; talkNew ] |> List.collect parts |> List.iter scorecard
 
     let fresh = turns devNew
     let read = fresh |> List.map (timing "askedcheck") |> List.filter (fun spent -> spent > 0.0)
