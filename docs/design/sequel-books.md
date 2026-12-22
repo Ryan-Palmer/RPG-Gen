@@ -143,6 +143,9 @@ nothing, which is now allowed; an empty question, name, event or lead still refu
 not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise
 owed, one secret kept) and `compass-chaotic/1` (61 pages, one secret kept). For each group mark 5 has one story.
 
+**The offer is hidden since 22 Dec** (the closing page and the library), until a new gate passes: revert the commit that
+hid it and unskip its two tests. The route stays, and sequels already begun open and play.
+
 **Second run, 22 Dec: failed on mark 6** (`20261222-054758-223-sequels-2`, eval mode, build dc8c8ce3, 12 openings, 13 to
 30 s each, read by a fresh agent that was not told the earlier results or the groups). Borderlines are counted the way
 the reader called them.
