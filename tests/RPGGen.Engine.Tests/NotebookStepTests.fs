@@ -57,6 +57,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
                 asked.Enqueue("scene", prompt)
                 Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
           Arc = None
+          Foe = fun _ _ _ -> Task.FromResult(Error "no foe")
           Looks = None } }
 
 let private step (model: Fake) (story: Page list) =
@@ -377,6 +378,7 @@ let tests =
                     Plan = fun _ _ _ -> failwith "connection refused"
                     Scene = fun _ _ -> failwith "connection refused"
                     Arc = None
+                    Foe = fun _ _ _ -> Task.FromResult(Error "no foe")
                     Looks = None }
 
               let quiet =

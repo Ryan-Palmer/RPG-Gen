@@ -250,6 +250,25 @@ type DmNote =
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 
+/// How far a danger has come (#286, docs/design/dangers.md): the page shows the threat, the player answers, then code
+/// starts the fight.
+[<RequireQualifiedAccess>]
+type DangerStage =
+    /// A filled clock's foe that no page has shown yet: the next page is asked to show it. `threat`: the clock's last
+    /// step; `tries`: pages that were asked and did not.
+    | Coming of threat: string * tries: int
+    /// Page `on` showed the threat: the page after it is the player's to answer.
+    | Warned of on: int
+    /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that
+    /// were to and held back (a hero down, or a roll won).
+    | Striking of on: int * waits: int
+    /// It ended after page `on`, in a fight or without one. Kept, so that the next danger waits a while.
+    | Over of on: int
+
+/// The one danger on its way to the party (Dangers.fs moves it).
+type Danger =
+    { Foe: CharacterId; Stage: DangerStage }
+
 type DmNotebook =
     {
         Secrets: Secret list
@@ -258,6 +277,8 @@ type DmNotebook =
         Clocks: ProgressClock list
         Scene: Scene option
         Pending: DmNote list
+        /// Missing = None (notebooks written before #286).
+        Danger: Danger option
     }
 
     static member Empty =
@@ -265,7 +286,8 @@ type DmNotebook =
           Agendas = Map.empty
           Clocks = []
           Scene = None
-          Pending = [] }
+          Pending = []
+          Danger = None }
 
 /// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
 /// fronts (#211), so it sits here, before both.

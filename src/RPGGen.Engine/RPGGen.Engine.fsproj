@@ -34,6 +34,7 @@
     <Compile Include="Steps\TableCalls.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\LookStep.fs" />
+    <Compile Include="Steps\DangerStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />

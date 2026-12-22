@@ -157,6 +157,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             )
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
       Arc = Some fake.Writer
+      Foe = fun _ _ _ -> Task.FromResult(Error "no foe")
       Looks = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
@@ -376,7 +377,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ])
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false
 
               Expect.stringContains
                   note
@@ -562,7 +563,7 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]))
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
@@ -688,7 +689,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ]
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false
 
               for words in
                   [ "throughline-secret-words"

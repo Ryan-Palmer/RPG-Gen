@@ -411,7 +411,8 @@ module Notebook =
     let needs (notebook: DmNotebook) : Needs =
         { Scene = notebook.Scene.IsNone
           Secret = notebook.Secrets |> List.forall earned
-          Clock = notebook.Clocks |> List.forall (running >> not) }
+          // While a danger waits, it is what presses the party (#286): no new clock yet.
+          Clock = notebook.Clocks |> List.forall (running >> not) && notebook.Danger |> Option.forall _.Stage.IsOver }
 
     /// One line, trimmed, at most `maxLine` characters.
     let tidy (text: string) =

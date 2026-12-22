@@ -42,7 +42,11 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       Pending =
         [ RPGGen.Core.Meanwhile(line "meanwhile")
           RPGGen.Core.Complication(Some(line "complication"))
-          RPGGen.Core.SceneOver(line "over") ] },
+          RPGGen.Core.SceneOver(line "over") ]
+      Danger =
+        Some
+            { Foe = who
+              Stage = RPGGen.Core.DangerStage.Coming(line "threat", 0) } },
     [ "truth"
       "clue"
       "site"
@@ -53,5 +57,6 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       "ending"
       "meanwhile"
       "complication"
-      "over" ]
+      "over"
+      "threat" ]
     |> List.map line

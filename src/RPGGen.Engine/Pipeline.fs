@@ -369,7 +369,7 @@ let private mechanicsStage
 
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
-/// initiative rolled now; round 1 is the next page.
+/// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
 let private closeStage
     (header: StoryHeader)
     (number: int)
@@ -388,7 +388,10 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved accepted
+            // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
+            let struck = if Dangers.strikes mechanics.World mechanics.Rolls then Dangers.attack resolved else []
+
+            Combat.ambush header.Seed number resolved (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.

@@ -310,6 +310,7 @@ let stepTests =
                         Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                         Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                         Arc = None
+                        Foe = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "no foe")
                         Looks = None }
 
                   let! opened = written stories broken logged.Enqueue [] (page 0) ignore

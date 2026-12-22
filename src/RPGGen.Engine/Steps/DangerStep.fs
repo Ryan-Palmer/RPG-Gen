@@ -1,0 +1,126 @@
+/// The danger's part of the plot step (#286, docs/design/dangers.md): the question about the page just written, and
+/// the foe a filled clock brings. Core (Dangers.fs) decides who may threaten and what an answer does.
+module RPGGen.Engine.DangerStep
+
+open System.Threading.Tasks
+open RPGGen.Core
+
+type Calls =
+    {
+        /// A yes/no question in both orders, read by the first function: an agent's name, a rule, the question for an
+        /// option order. False on any failure.
+        Ask: (Map<string, float> option list -> bool) -> string -> string -> (string list -> string) -> Task<bool>
+        /// Who a filled clock brings: the foes (ids) and stat blocks to choose from, and the request.
+        Foe: string list * string list -> string -> Task<Result<Schema.DangerFoe, string>>
+    }
+
+/// Whether the answer to `question` about the last page was a sure one. A foe that was already there must also be an
+/// enemy: the page may only show a surly guard.
+let private sure (calls: Calls) (page: Page) (question: Dangers.Question) =
+    match question with
+    | Dangers.Answered foe ->
+        calls.Ask
+            Dangers.unanswered
+            "answercheck"
+            NotebookPrompts.answerRule
+            (NotebookPrompts.answerQuestion foe.Name page.Input page.Beat)
+    | Dangers.Threatens(foe, known) ->
+        task {
+            let! threatened =
+                calls.Ask
+                    Dangers.threatened
+                    "threatcheck"
+                    NotebookPrompts.threatRule
+                    (NotebookPrompts.threatQuestion foe.Name foe.Concept page.Narration)
+
+            if threatened && known then
+                return!
+                    calls.Ask
+                        Dangers.threatened
+                        "enemycheck"
+                        QuestionPrompts.hostileRule
+                        (NotebookPrompts.enemyQuestion foe.Name foe.Concept page.Beat)
+            else
+                return threatened
+        }
+
+/// The foe a filled clock brings, if the clock is about one: its id and the events that make it. A foe the story has
+/// stays where it is until a page shows it.
+let private brought (calls: Calls) (pages: Page list) (world: World) (page: Page) (clock: ProgressClock) =
+    task {
+        let place = world.Locations[world.PartyLocation]
+
+        let! comes =
+            calls.Ask
+                Dangers.threatened
+                "clockcheck"
+                NotebookPrompts.clockRule
+                (NotebookPrompts.clockQuestion clock.Name clock.Steps place.Name place.Description page.Summary)
+
+        let blocks = Dangers.blocks world |> List.map _.Key
+
+        if not comes || blocks.IsEmpty then
+            return Ok None
+        else
+            let known = Dangers.known pages world
+            let ids = known |> List.map (fun foe -> Id.character foe.Id)
+            let! answer = calls.Foe (ids, blocks) (NotebookPrompts.foeUser world pages clock known)
+
+            return
+                answer
+                |> Result.map (fun foe ->
+                    if foe.Who <> Schema.newFoe then
+                        Some(CharacterId foe.Who, [])
+                    else
+                        let create =
+                            CreateCharacter
+                                { Name = foe.Name
+                                  Concept = foe.Name
+                                  Visual = foe.Look
+                                  Description = foe.Look
+                                  StatBlock = Some foe.StatBlock
+                                  Attitude = Hostile
+                                  Place = Place "here"
+                                  Carrying = [] }
+
+                        let _, events = ArcStep.codeMade (uint64 (17 + page.Number)) world [ create ]
+
+                        events
+                        |> List.tryPick (fun event ->
+                            match event with
+                            | CharacterCreated made -> Some(made.Id, events)
+                            | _ -> None))
+    }
+
+/// The danger after the last of `pages`: the notebook (`advanced`, as this step has moved it so far) with it, its
+/// events, and a problem for the log. `before`: the notebook before the step.
+let step (calls: Calls) (pages: Page list) (before: DmNotebook) (advanced: DmNotebook) =
+    task {
+        match List.rev pages with
+        | page :: earlier when page.Number > 0 && page.Round.IsNone ->
+            let moved notebook = List.rev ({ page with Plotted = Some notebook } :: earlier)
+
+            let pages = moved advanced
+            let question = Dangers.question pages
+
+            let! answer =
+                match question with
+                | Some question -> sure calls page question
+                | None -> Task.FromResult false
+
+            let danger, events = Dangers.after pages question answer
+            let notebook = { advanced with Danger = danger }
+
+            // Only a story with no danger, and none lately, gives a filled clock its foe.
+            let pages = moved notebook
+            let world = Evolve.ofPages pages
+
+            match Dangers.filled before world with
+            | clock :: _ when Dangers.mayBegin pages world ->
+                match! brought calls pages world page clock with
+                | Ok(Some(foe, made)) -> return Dangers.coming clock foe notebook, events @ made, None
+                | Ok None -> return notebook, events, None
+                | Error error -> return notebook, events, Some $"no foe for {clock.Name}: {error}"
+            | _ -> return notebook, events, None
+        | _ -> return advanced, [], None
+    }
