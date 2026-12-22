@@ -83,13 +83,17 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 ## 5. Jobs on offer
 
 - **Hubs.** The arc writer marks its own places (an enum beside Safe). For a new place, one yes/no question goes with the
-  safe-place question. `PlaceJudged` gains `hub: bool option`; an old log reads None.
-- **Hooks.** The arc writer seeds them when it details an act: 2 or 3 a hub, at most 1 a person. *Added:* a hub first
+  safe-place question. The answer is an event of its own, `HubJudged`, so old logs and `PlaceJudged` stay as they are, and
+  a place judged safe before slice 4 can still be asked.
+- **Hooks.** The arc writer seeds them when it details an act: up to 3 a hub, at most 1 a person. *Added:* a hub first
   found in mid-act is seeded then. Acts almost never end today (#288), so it would otherwise stay empty.
 - **The note** lists the hub's hooks for when the party asks about work, and a person's hook while they are present.
-- **Taken** when a page starts a quest whose title matches the hook (the sketch's word match). The note gives the exact
-  title. If it fails its marks (H4, H5), the yes/no question of the first plan replaces it. Its frozen set, `taken.json`,
-  stays unread until then.
+- **Taken** when a yes/no question after the page says the party agreed to the job. Code then makes its quest. This is the
+  first plan's question. It replaced the sketch's title match, which took 1 of 3 and then 2 of 6 of our own agreeing lines.
+- **Only the question starts a job.** Code drops a page's own StartQuest with the title of a job nobody has taken.
+- **Not in play before slice 4.** The job writer is an option of the arc writer (`ArcWriter.Hooks`) that the server does not
+  pass. Without it no place is asked, and no job is written, offered or taken. Slice 4 makes it a plain field. Only the
+  arc writer's hub choice for its own places is in play from slice 2.
 - **The draft** follows on the same plot step, in one arc-writer call, last in the step. The `Shape` enum leaves out the
   last 3 shapes.
 
@@ -156,6 +160,49 @@ Rates on 6 stories show that the feature works; they do not measure it.
 - H4: new frozen set of 24 player lines on the worlds of `situations.json` (12 agree, 12 do not), as full turns, 3
   repeats: no job is taken on a line that does not agree. (`taken.json` has no place or party, so it cannot be played.)
 - H5: the same turns: at least 3 in 4 of the lines that agree take the job, on every repeat.
+
+Slice 2's sets are frozen (22 Dec): `evals/side-quests/hubs.json` (H1; tune on its `tune` half only) and `agree.json` (H4,
+H5). Each has an author who had not seen this plan. A second reader, without the labels, agreed on all 40 places and all
+24 lines. No line of `agree.json` is read before its run.
+
+How the scorers read the marks (`JobSets.fs`, committed before the code):
+
+- H2: a draft passes if act 1 is detailed and Core finds no problem, after code's own one retry, as in play. First-try
+  passes are reported.
+- H3: the reader sees each situation's first call. One bad job fails its situation.
+- H4, H5: a job is taken when the page starts a quest with its title. A failed turn fails H4. The page before the line shows
+  who asks and for what, but not the title. Quests started under another title are listed.
+
+**Slice 2's results (22 Dec): H4 failed at first. After a change in code it passed on new lines, so all marks pass.**
+
+| Mark | Result | Run |
+|---|---|---|
+| H1 | Pass: 20 of 20 on each repeat, confirm half | `272-hubs-confirm` |
+| H2 | Pass: 9 of 9, as head. First tries 5 against 7 (reported) | `272-drafts-new`, `272-drafts-head` |
+| H3 | Pass: 30 of 30 calls; the fresh reader passed 9 of 10 | `272-hooks2` |
+| A1, A2 (the question, confirm half) | Pass: 0 of 33 wrong; 11, 10 and 10 of 11 taken | `272-taken-confirm` |
+| **H4** | **Fail: a job taken on 2 of 36 turns that do not agree** | `272-agree` |
+| H5 | Pass: 11 of 12 on each repeat | `272-agree` |
+
+- The title match was dropped after our own test lines, before H4 and H5 were run. The question then had three wordings,
+  tuned on the `tune` half of `taken.json` only.
+- Both wrong takes are one line, "let us sleep on it" (`agree-17`). The question said no each time (0 of 36 wrong, 33 of 36
+  right on lines that agree). The page's writer started the quest itself, against the note.
+- After that run, code was changed to drop such a StartQuest. By the saved pages this removes both wrong takes. That is not
+  a pass: `agree.json` is spent, so H4 needs a new frozen set and about 15 min of GPU time.
+- GPU time: about 36 min, 3 more than approved.
+
+**H4 and H5 again, on a new set** (`agree2.json`, frozen before its run): 24 lines, 12 of each kind, by an author who had not
+seen the first set or this plan. A second reader, without the labels, agreed on all 24. The marks are the same, and the set
+is run once. H2 is also run again, v2 against this branch, because the merge joined two changes to the arc writer's request.
+
+| Mark | Result | Run |
+|---|---|---|
+| H4 | Pass: 0 of 36 turns that do not agree | `272-agree2` |
+| H5 | Pass: 12 of 12 on each repeat | `272-agree2` |
+| H2 | Pass: 9 of 9, as v2. First tries 5 against 5 | `272-drafts-new2`, `272-drafts-head2` |
+
+These runs took 16 min of GPU time.
 
 **Slice 3. The draft.** About 15 min.
 

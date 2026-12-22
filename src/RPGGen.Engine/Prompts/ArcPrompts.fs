@@ -62,7 +62,7 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield "- Throughline: one sentence saying what the story is about."
           yield "- Ending: one yes-or-no question that the whole story answers."
           yield
-              "- Cast: the people, creatures, places and things the opening and the three acts need. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous."
+              "- Cast: the people, creatures, places and things the opening and the three acts need. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous. Hub: Hub for a place where strangers come and go and could hear of paid work (a village, an inn, a market), else NotHub."
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
@@ -170,7 +170,7 @@ let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
-              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety as before); an empty list if none." ]
+              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub as before); an empty list if none." ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
@@ -185,6 +185,47 @@ let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
+
+/// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
+/// takes one.
+let hooksUser (world: World) (pages: Page list) =
+    let place = world.Locations[world.PartyLocation]
+
+    let people =
+        SideQuests.holders world
+        |> List.choose (fun holder ->
+            match holder with
+            | ContactPerson id -> World.tryCharacter id world
+            | ContactPlace _ -> None)
+
+    String.concat
+        "\n"
+        [ yield (Slice.stateSlice world pages).TrimEnd()
+          yield ""
+          yield "THE PARTY (never the ones who offer a job):"
+          yield! partyLines world
+          match world.Arc with
+          | Some arc ->
+              yield ""
+              yield "THE MAIN STORY:"
+              yield arcText arc
+          | None -> ()
+          if not world.Hooks.IsEmpty then
+              yield ""
+              yield "JOBS OFFERED ALREADY (write other ones):"
+              yield! world.Hooks |> List.map (fun hook -> $"- {hook.Title}: {hook.Goal}")
+          yield ""
+          yield
+              $"WRITE NOW: two or three jobs that a stranger could hear of at {place.Name}. Each is a small adventure of its own near here, about local people and their trouble. None is the main story or a part of it: a job never needs its people, things or questions, and could be done if the main story did not exist. Make the jobs different kinds of trouble from each other."
+          yield "- Title: the job's name, two to five words."
+          yield
+              "- Goal: one sentence saying what is asked and what counts as done. Name whoever or whatever it is about, by name and never by id. Never say how to do it."
+          yield
+              $"- Holder: who has the job. {Id.location place.Id} for one that is common talk or on a notice here; or the id of a person here for a trouble of their own, at most one job each."
+          for person in people do
+              yield $"  - {Id.character person.Id}: {person.Name}, {person.Concept}"
+          yield
+              "- Pay: Unpaid (thanks or a favour), Small (an errand with little danger), Fair (some danger) or Rich (great danger, from someone who can pay it)." ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
@@ -307,6 +348,26 @@ let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// The taken question (#272), after a page with jobs in its note: did the party agree to this one?
+let takenRule =
+    "You help run a D&D storybook game. A party has taken a job when it plainly agrees to do it, or begins to do it, even with a joke or a grumble. Interest in it, questions about it, bargaining over it, a promise to think about it and a refusal are not enough. Taking another job is not taking this one, and a job that is withdrawn or already over by the end of the page is not taken, whatever the party said."
+
+let takenQuestion (title: string) (goal: string) (holder: string) (input: string) (told: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the party agreed to do this very job, or began to do it"
+              "NO", "they did not, or not yet, or it was another job, or the job is no longer there to do" ]
+
+    String.concat
+        "\n"
+        [ yield $"Job on offer: {title}. {goal}"
+          yield $"Who has it: {holder}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield "Did the party take this job on this page?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 /// The safe-place question (§7), once for each new place.
 let safeRule =
     "You help run a D&D storybook game. A place is safe only when people can stop there without danger: rest, talk and trade. A place with enemies, wild beasts, traps or a threat close by is not safe."
@@ -322,6 +383,21 @@ let safeQuestion (place: Location) (order: string list) =
         [ yield $"Place: {place.Name}. {place.Description}"
           yield
               "Is this a safe place to stop, where the party can rest, talk and trade without danger, such as a town, an inn or a camp?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
+/// The hub question (#272), once for each new place, beside the safe-place question.
+let hubRule =
+    "You help run a D&D storybook game. A hub is a place where strangers come and go and someone could offer them work: people live, trade or gather there, and they talk to newcomers. A place that is empty, private, or closed or hostile to strangers is not a hub."
+
+let hubQuestion (name: string) (description: string) (order: string list) =
+    let options =
+        Map [ "YES", "a place where strangers come and go and could hear of work"; "NO", "not such a place" ]
+
+    String.concat
+        "\n"
+        [ yield $"Place: {name}. {description}"
+          yield "Is this a hub, where the party could ask around and hear who needs help or pays for work?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
@@ -346,10 +422,27 @@ let sequelOpening (sequel: Sequel.Sequel) =
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 
-/// The arc's lines in the Resolver's note on a turn page (`world`: before the page): the cast the story may bring in,
+/// The jobs on offer on the next page (#272). Whether the page took one is asked after it (`takenQuestion`).
+let private jobLines (world: World) (page: int) =
+    match SideQuests.offered world page with
+    | [] -> []
+    | hooks ->
+        [ yield
+              "JOBS ON OFFER HERE (the party's to ask about or leave: tell them of one only when they look for work or talk with whoever has it):"
+          for hook in hooks do
+              let holder =
+                  match hook.Holder with
+                  | ContactPerson id -> $"{world.Characters[id].Name} has it"
+                  | ContactPlace _ -> "common talk or a notice here"
+
+              yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}"
+          yield
+              "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
+
+/// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
 /// or an unearned beat; the closing line asks the page to answer the ending question.
-let noteLines (world: World) =
+let noteLines (world: World) (page: int) =
     match world.Arc with
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
@@ -363,7 +456,8 @@ let noteLines (world: World) =
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               match StoryArc.nextTurn world with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
-              | None -> () ]
+              | None -> ()
+              yield! jobLines world page ]
 
 let private pressureWords (pressure: StoryArc.Pressure) =
     match pressure with

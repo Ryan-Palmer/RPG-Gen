@@ -161,6 +161,18 @@ it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --r
 the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
 section 10.
 
+### 1b2a. Side-quest jobs (#272; written 22 Dec, before any run)
+
+`docs/design/side-quests-in-play.md` section 8 has the marks; sets in `evals/side-quests/`, scorers in `JobSets.fs`.
+
+- `RPGGen.Eval jobs check`: the sets' own checks. No model.
+- `jobs hubs [--set tune|confirm]`: is a place a hub (H1). Tune wording on `tune` only.
+- `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
+- `jobs hooks`: jobs written for each situation (H3); `reader.md` in the run is the sheet for its fresh reader.
+- `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
+- `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
+  lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
+
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or

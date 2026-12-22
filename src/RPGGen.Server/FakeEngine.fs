@@ -56,6 +56,7 @@ let arc (page: int) (here: LocationId) : Arc =
           Wants = wants
           Bound = bound
           Safe = false
+          Hub = None
           MayJoin = false }
 
     let beat key act what turn opened reached : Beat =

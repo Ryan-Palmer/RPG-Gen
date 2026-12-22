@@ -79,6 +79,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Routes = fun _ _ _ _ -> refused ()
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
+              Hooks = None
               Noted = ignore }
       Looks = None }
 
@@ -236,7 +237,17 @@ let private takenAfter (start: Page list) (situation: SideQuestSet.Situation) (j
                 pages @ [ page pages.Length [] [ HooksSeeded(world.PartyLocation, pages.Length, [ hook ]) ] ]
 
             let number' = seeded.Length
-            let taking = SideQuests.take (Evolve.ofPages seeded) (page number' [] []) hook
+            let quest = QuestId $"job-{number}"
+
+            let taking =
+                [ QuestStarted
+                      { Id = quest
+                        Title = hook.Title
+                        Goal = hook.Goal
+                        Notes = []
+                        Status = Active }
+                  HookTaken(hook.Key, quest, number') ]
+
             let known = seeded @ [ page number' taking [] ]
             let taken = (Evolve.ofPages known).Hooks |> List.last
 

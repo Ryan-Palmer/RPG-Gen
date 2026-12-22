@@ -29,6 +29,7 @@ let empty: World =
       Dcs = []
       Arc = None
       Judged = Map.empty
+      Hubs = Map.empty
       Promises = []
       Brief = None
       Scale = None
@@ -467,6 +468,9 @@ let evolve (world: World) (event: Event) : World =
     | PlaceJudged(place, safe) ->
         { world with
             Judged = world.Judged.Add(place, safe) }
+    | HubJudged(place, hub) ->
+        { world with
+            Hubs = world.Hubs.Add(place, hub) }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })

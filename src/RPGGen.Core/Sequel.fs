@@ -228,6 +228,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             LastLongRest = Some clock
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->
@@ -285,6 +286,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Lore |> List.map LoreAdded
       yield! world.Promises |> List.map PromiseMade
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
+      yield! world.Hubs |> Map.toList |> List.map HubJudged
       yield! world.Factions.Values |> Seq.map FactionFounded
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)

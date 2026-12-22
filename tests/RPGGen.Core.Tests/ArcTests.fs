@@ -46,7 +46,8 @@ let private cast name kind role : ArcDraft.Cast =
       Kind = kind
       Role = role
       Wants = ""
-      Safety = ArcDraft.Dangerous }
+      Safety = ArcDraft.Dangerous
+      Hub = ArcDraft.NotHub }
 
 let private act question front owner what needs : ArcDraft.Act =
     { Question = question
@@ -69,7 +70,8 @@ let private spine: ArcDraft.Spine =
               Wants = "to sell the bell" }
           cast "Tallow Foundry" ArcDraft.Place "where the bell is broken up"
           { cast "The Gull Inn" ArcDraft.Place "a quiet inn on the quay" with
-              Safety = ArcDraft.Safe }
+              Safety = ArcDraft.Safe
+              Hub = ArcDraft.NotHub }
           cast "Old Tam" ArcDraft.Person "the ferryman who saw the bell go" ]
       Opening =
         { Situation = "The bell is gone from the cliff shrine at dawn."

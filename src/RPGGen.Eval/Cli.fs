@@ -140,6 +140,31 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let probe, words = has "--probe", has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+    // Slice 2's marks for side quests (#272): `check` asks no model.
+    | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
+    | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
+        let label = text "--label" |> Option.defaultValue $"jobs-{question}"
+        let run = if question = "hubs" then JobsCommand.hubsRun else JobsCommand.takenRun
+
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "confirm" as half -> Ok(fun () -> Context.wait (run half (count "--repeats" 3) label))
+        | other -> Error $"unknown half '{other}' (use tune or confirm)"
+    | [ "jobs"; "hooks" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-hooks"
+        Ok(fun () -> Context.wait (JobsCommand.hooksRun (count "--repeats" 3) label))
+    | [ "jobs"; "agree" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-agree"
+
+        match text "--set" with
+        | Some("agree" | "agree2" as set) ->
+            Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines set) (count "--repeats" 3) label))
+        | Some "smoke" -> Ok(fun () -> Context.wait (JobsCommand.linesRun JobSets.smoke (count "--repeats" 1) label))
+        | other -> Error $"--set must be agree, agree2 or smoke, not '{other |> Option.defaultValue String.Empty}'"
+    | [ "jobs"; "drafts" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-drafts"
+        Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
         let label = text "--label" |> Option.defaultValue "setpieces"

@@ -99,6 +99,8 @@ type Event =
     | ActEnded of act: int * page: int
     /// The safe-place question's answer for a place, or the arc writer's choice for its own (§7).
     | PlaceJudged of place: LocationId * safe: bool
+    /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
+    | HubJudged of place: LocationId * hub: bool
     /// After the last act's turning point and the closing page (§6).
     | BookClosed of page: int
     /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.

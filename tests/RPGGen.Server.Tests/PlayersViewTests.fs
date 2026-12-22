@@ -89,6 +89,7 @@ let private arc: Arc =
             Wants = None
             Bound = None
             Safe = false
+            Hub = None
             MayJoin = false } ]
       Closed = None }
 

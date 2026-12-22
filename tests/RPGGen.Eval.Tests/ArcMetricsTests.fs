@@ -52,6 +52,7 @@ let private entry key name kind bound : CastEntry =
       Wants = None
       Bound = bound
       Safe = false
+      Hub = None
       MayJoin = false }
 
 let private beat key turn what (routes: Route list) : Beat =
