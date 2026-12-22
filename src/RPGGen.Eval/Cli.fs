@@ -203,6 +203,21 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (VoiceEval.run Context.repoRoot storyFolder voice out))
     | [ "dump" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.dump folder)
     | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
+    // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
+    | [ "music"; "draw" ], [] ->
+        let folder = text "--out" |> Option.defaultValue (Path.Combine(Context.repoRoot, "music"))
+        let takes, seconds = count "--takes" 3, count "--seconds" 60
+
+        MusicCommand.moodsOf (text "--moods")
+        |> Result.map (fun moods ->
+            fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "graph" ], [] ->
+        let file =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(Context.repoRoot, "comfy", "workflows", "ace-step-v1-music.json"))
+
+        Ok(fun () -> MusicCommand.graph file)
+    | [ "music"; "moods" ], [ run ] -> Ok(fun () -> MusicCommand.moods (RunsRoot.resolve Context.repoRoot run))
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | [ "illustrate" ], [ folder ] ->
         let pages = text "--pages"

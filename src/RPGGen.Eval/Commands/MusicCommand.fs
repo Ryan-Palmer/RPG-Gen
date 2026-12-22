@@ -1,0 +1,144 @@
+/// The music library's commands (#47, docs/design/music.md): `music draw` makes clips through ComfyUI, `music graph`
+/// writes the ACE-Step workflow as JSON, `music moods` counts the moods code picks over a saved run (no model for both).
+module RPGGen.Eval.MusicCommand
+
+open System
+open System.IO
+open System.Net.Http
+open System.Threading
+open FSharp.Control
+open RPGGen.Core
+open RPGGen.Engine
+
+/// The normal-play target (PLAN): a clip that takes the card over it ends the run.
+let private targetMiB = 30500
+
+/// Memory a clip may need on top of what is in use: the checkpoint (7.7 GB) and room to work. The first clip measures it.
+let private neededMiB = 9500
+
+let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
+    [ for take in 1..takes do
+          for mood in moods ->
+              { Mood = mood
+                Take = take
+                Seconds = seconds } ]
+
+/// "calm,battle" as moods.
+let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
+    match text with
+    | None -> Ok MusicMoods.all
+    | Some text ->
+        text.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> List.ofArray
+        |> FsToolkit.ErrorHandling.List.traverseResultM (fun word ->
+            MusicMoods.all
+            |> List.tryFind (fun mood -> MusicMoods.key mood = word)
+            |> function
+                | Some mood -> Ok mood
+                | None ->
+                    let known = MusicMoods.all |> List.map MusicMoods.key |> String.concat ", "
+                    Error $"no mood '{word}' (moods: {known})")
+
+/// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. It does not start when the
+/// card has too little room, and stops after a clip that took it over the target.
+let draw (folder: string) (clips: Music.Clip list) =
+    task {
+        let ct = CancellationToken.None
+
+        let missing =
+            clips |> List.filter (fun clip -> not (File.Exists(Path.Combine(folder, Music.fileName clip))))
+
+        match! Gpu.used ct with
+        | Error error ->
+            eprintfn "ERROR: %s" error
+            return 1
+        | Ok before when before + neededMiB > targetMiB ->
+            eprintfn "ERROR: %d MiB in use: a clip may need %d more, over the target of %d" before neededMiB targetMiB
+            return 1
+        | Ok before ->
+            printfn "%d clips to make in %s; GPU %d MiB in use" missing.Length folder before
+            use http = new HttpClient()
+            let client = Comfy.client http Comfy.defaults
+
+            let! outcomes =
+                missing
+                |> TaskSeq.ofList
+                |> TaskSeq.mapAsync (fun clip ->
+                    task {
+                        let! made = Music.make client Gpu.used folder clip ct
+
+                        match made with
+                        | Ok made -> printfn "%s: %.1f s, peak %d MiB" (Music.fileName clip) made.Seconds made.PeakMiB
+                        | Error error -> eprintfn "%s failed: %s" (Music.fileName clip) error
+
+                        return made
+                    })
+                |> TaskSeq.takeWhileInclusive (function
+                    | Ok made -> made.PeakMiB <= targetMiB
+                    | Error _ -> false)
+                |> TaskSeq.toListAsync
+
+            let! freed = Comfy.free client ct
+
+            let! after =
+                Gpu.waitUntilAtMost
+                    Gpu.used
+                    (before + Illustrate.freedMargin)
+                    (TimeSpan.FromMilliseconds 200.0)
+                    client.Settings.FreeTimeout
+                    ct
+
+            match freed, after with
+            | Ok(), Ok after -> printfn "GPU %d MiB in use after" after
+            | Error error, _
+            | _, Error error -> eprintfn "ComfyUI did not free its memory: %s" error
+
+            let under =
+                outcomes
+                |> List.forall (function
+                    | Ok made -> made.PeakMiB <= targetMiB
+                    | Error _ -> false)
+
+            if not under then
+                eprintfn "stopped: a clip failed or went over %d MiB" targetMiB
+
+            return if under && Result.isOk after then 0 else 1
+    }
+
+/// Write the workflow for one mood's first take, as ComfyUI's API JSON.
+let graph (file: string) =
+    File.WriteAllText(
+        file,
+        Comfy.toApi (
+            Music.graph
+                { Mood = MusicMoods.Calm
+                  Take = 1
+                  Seconds = 60 }
+        )
+        + "\n"
+    )
+
+    printfn "%s" file
+    0
+
+/// How often each mood is picked over a saved run's stories, and how often the music changes.
+let moods (run: string) =
+    match RescoreCommand.savedPages run with
+    | Error error ->
+        eprintfn "%s" error
+        2
+    | Ok saved ->
+        let picked =
+            saved
+            |> List.groupBy (fun saved -> saved.Scenario, saved.Seed)
+            |> List.map (snd >> List.map _.Page >> List.sortBy _.Number >> MusicMoods.ofPages)
+
+        let changes =
+            picked |> List.sumBy (List.pairwise >> List.filter (fun (one, next) -> one <> next) >> List.length)
+
+        printfn "%d stories, %d pages, %d changes" picked.Length saved.Length changes
+
+        for mood, count in picked |> List.concat |> List.countBy id |> List.sortByDescending snd do
+            printfn "%-8s %4d  %3.0f%%" (MusicMoods.key mood) count (100.0 * float count / float saved.Length)
+
+        0

@@ -699,6 +699,12 @@ let main args =
     )
     |> ignore
 
-    app.UseRouting().UseGiraffe(endpoints services) |> ignore
+    // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
+    let music =
+        match settings.Fake with
+        | Some _ -> Music.FakeTones
+        | None -> Music.Library(Path.Combine(repoRoot, "music"))
+
+    app.UseRouting().UseGiraffe(endpoints services @ Music.endpoints music) |> ignore
     app.Run(settings.Urls)
     0
