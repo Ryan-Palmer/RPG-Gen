@@ -155,3 +155,21 @@ the same marks. Nothing changes after the blind run.
   record the cassettes. B adds 10. Estimates come from saved runs: 3 seconds an answer.
 - **Cassettes to record again: both**, `compass` and `skirmish`, for A or B.
 - Works beside #277 and does not need it. The dev story run should have #277's rule in both arms or in neither.
+
+## 5. Results
+
+### A, the prompt line: missed, deleted (22 Dec)
+
+Tune set, 90 answers an arm: `281-cond-head` (3d382c01) and `281-cond-a`.
+
+| | Head | A | Mark |
+|---|---|---|---|
+| Poisoned or Frightened with no cause, on the hero | 21 of 60 | 10 of 60 | at most 7: **missed** |
+| The same on somebody else (reported, no mark) | 13 | 18 | |
+| Real ones given | 24 of 30 | 24 of 30 | met |
+| Items can measure (mark 0) | 21 and 24 | | met |
+
+A more than halved the hero's, but Frightened was given 26 times by both arms: part of it moved to other people (a goblin
+who cackles at the threat). Mark 1 reads the acting hero only, so it does not see that. Mark 6 was not read for A, which had already missed.
+Both arms miss the same 2 of the 10 items with a cause, all 3 times each: the two in a fight, where the cause is only in the order's words.
+No condition was given falsely in a fight by head, so fights show nothing here. B is next.
