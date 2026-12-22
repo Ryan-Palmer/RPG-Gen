@@ -53,6 +53,20 @@ type Condition =
     | Stunned
     | Unconscious
 
+/// What brings a condition on (#281): the Resolver picks it before the condition. The last three cause no Poisoned or
+/// Frightened.
+type ConditionCause =
+    | Venom
+    | Sickness
+    | FoulFoodOrAir
+    | Terror
+    | Magic
+    | ForceOrFall
+    | Bonds
+    | ColdOrWet
+    | Tiredness
+    | Setback
+
 /// The SRD's typical difficulty classes. The model picks from this ladder, never a free number.
 type Difficulty =
     | VeryEasy

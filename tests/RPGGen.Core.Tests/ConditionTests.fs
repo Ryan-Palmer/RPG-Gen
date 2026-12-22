@@ -71,7 +71,7 @@ let private fightEndTests =
     testList
         "a fight ends (#142)"
         [ test "a timed condition set in a fight that ends first still ends" {
-              let poisoned, _ = apply fight [ AddCondition(miraId, Poisoned, Some 1) ]
+              let poisoned, _ = apply fight [ AddCondition(miraId, None, Poisoned, Some 1) ]
               Expect.equal (expiry miraId Poisoned poisoned) (Some None) "a round timer, no minute expiry yet"
 
               let closing, after = win poisoned
@@ -104,7 +104,7 @@ let private fightEndTests =
           }
 
           test "a timer due at the last round's end ends its condition" {
-              let stunned, _ = apply fight [ AddCondition(bramId, Frightened, Some 1) ]
+              let stunned, _ = apply fight [ AddCondition(bramId, None, Frightened, Some 1) ]
               let closing, after = win (stunned |> onRound 11)
               Expect.contains closing (ConditionRemoved(bramId, Frightened)) "round 1 + 10 is up"
               Expect.isNone (expiry bramId Frightened after) "gone"
@@ -112,7 +112,7 @@ let private fightEndTests =
           }
 
           test "rounds left round up to whole minutes, counted from the fight's end" {
-              let frightened, _ = apply (fight |> onRound 4) [ AddCondition(bramId, Frightened, Some 2) ]
+              let frightened, _ = apply (fight |> onRound 4) [ AddCondition(bramId, None, Frightened, Some 2) ]
               // Set in round 4 for 20 rounds (ends after round 24); the fight ends in round 9: 15 rounds left.
               let _, after = win (frightened |> onRound 9)
               // 54 seconds rounds up to 17:41; 15 rounds round up to 2 minutes.
@@ -136,7 +136,7 @@ let private fightEndTests =
           }
 
           test "a minute condition from before the fight ends when the fight's time reaches it" {
-              let frightened, _ = apply arena [ AddCondition(bramId, Frightened, Some 1) ]
+              let frightened, _ = apply arena [ AddCondition(bramId, None, Frightened, Some 1) ]
 
               let inFight =
                   Evolve.fold
@@ -191,7 +191,7 @@ let private fightEndTests =
           }
 
           test "a party that flees carries its timers out, and the rounds reach the clock" {
-              let poisoned, _ = apply (fightAt Far) [ AddCondition(miraId, Poisoned, Some 1) ]
+              let poisoned, _ = apply (fightAt Far) [ AddCondition(miraId, None, Poisoned, Some 1) ]
 
               let play =
                   Combat.playRoundWith
@@ -212,7 +212,7 @@ let private fightEndTests =
           }
 
           test "a party that yields carries its timers out, and the rounds reach the clock" {
-              let poisoned, _ = apply fight [ AddCondition(miraId, Poisoned, Some 1) ]
+              let poisoned, _ = apply fight [ AddCondition(miraId, None, Poisoned, Some 1) ]
 
               let play =
                   Combat.playRoundWith
@@ -255,7 +255,7 @@ let private durationTests =
         [ test "null and 0 minutes take the condition's SRD duration, and neither is refused" {
               for minutes in noMinutes do
                   let ends condition =
-                      let after, _ = apply world [ AddCondition(miraId, condition, minutes) ]
+                      let after, _ = apply world [ AddCondition(miraId, None, condition, minutes) ]
                       expiry miraId condition after
 
                   let at minute = Some(Some(GameTime(start + minute)))
@@ -270,7 +270,7 @@ let private durationTests =
           }
 
           test "minutes the model gives are kept" {
-              let after, _ = apply world [ AddCondition(miraId, Restrained, Some 480) ]
+              let after, _ = apply world [ AddCondition(miraId, None, Restrained, Some 480) ]
               Expect.equal (expiry miraId Restrained after) (Some(Some(GameTime(start + 480)))) "a night in a cell"
           }
 
@@ -279,9 +279,9 @@ let private durationTests =
                   let after, _ =
                       apply
                           fight
-                          [ AddCondition(miraId, Stunned, minutes)
-                            AddCondition(bramId, Restrained, minutes)
-                            AddCondition(wolfId, Poisoned, minutes) ]
+                          [ AddCondition(miraId, None, Stunned, minutes)
+                            AddCondition(bramId, None, Restrained, minutes)
+                            AddCondition(wolfId, None, Poisoned, minutes) ]
 
                   Expect.equal (timerOf miraId Stunned after) (Some 2) "a round: through the next one"
                   Expect.equal (timerOf bramId Restrained after) (Some 11) "a minute"
@@ -308,7 +308,7 @@ let private durationTests =
               for current in [ world; fight ] do
                   for condition in conditions do
                       for minutes in [ None; Some 0; Some 5 ] do
-                          let after, _ = apply current [ AddCondition(miraId, condition, minutes) ]
+                          let after, _ = apply current [ AddCondition(miraId, None, condition, minutes) ]
 
                           let ends =
                               expiry miraId condition after |> Option.flatten |> Option.isSome
@@ -321,11 +321,11 @@ let private durationTests =
 
           test "a re-add keeps the later end and never removes an expiry" {
               let ends (current: World) = expiry bramId Frightened current
-              let first, _ = apply world [ AddCondition(bramId, Frightened, Some 5) ]
+              let first, _ = apply world [ AddCondition(bramId, None, Frightened, Some 5) ]
               Expect.equal (ends first) (Some(Some(GameTime(start + 5)))) "five minutes"
 
               for minutes in [ None; Some 0; Some 2 ] do
-                  let again, events = apply first [ AddCondition(bramId, Frightened, minutes) ]
+                  let again, events = apply first [ AddCondition(bramId, None, Frightened, minutes) ]
 
                   Expect.equal
                       (ends again)
@@ -334,20 +334,20 @@ let private durationTests =
 
                   Expect.isEmpty events "and is no event"
 
-              let longer, _ = apply first [ AddCondition(bramId, Frightened, Some 10) ]
+              let longer, _ = apply first [ AddCondition(bramId, None, Frightened, Some 10) ]
               Expect.equal (ends longer) (Some(Some(GameTime(start + 10)))) "a longer one extends it"
           }
 
           test "in a fight a re-add keeps the later timer" {
-              let first, _ = apply fight [ AddCondition(bramId, Frightened, Some 2) ]
+              let first, _ = apply fight [ AddCondition(bramId, None, Frightened, Some 2) ]
               Expect.equal (timerOf bramId Frightened first) (Some 21) "two minutes of rounds"
-              let again, _ = apply first [ AddCondition(bramId, Frightened, None) ]
+              let again, _ = apply first [ AddCondition(bramId, None, Frightened, None) ]
               Expect.equal (timerOf bramId Frightened again) (Some 21) "the default minute is shorter: kept"
-              let longer, _ = apply first [ AddCondition(bramId, Frightened, Some 3) ]
+              let longer, _ = apply first [ AddCondition(bramId, None, Frightened, Some 3) ]
               Expect.equal (timerOf bramId Frightened longer) (Some 31) "extended"
 
               // A minute expiry from before the fight is kept when it is the later end.
-              let before, _ = apply arena [ AddCondition(bramId, Poisoned, Some 30) ]
+              let before, _ = apply arena [ AddCondition(bramId, None, Poisoned, Some 30) ]
 
               let inFight =
                   Evolve.fold
@@ -359,7 +359,7 @@ let private durationTests =
                               StartedOnPage = 3
                               Fled = None } ]
 
-              let readded, _ = apply inFight [ AddCondition(bramId, Poisoned, Some 1) ]
+              let readded, _ = apply inFight [ AddCondition(bramId, None, Poisoned, Some 1) ]
               Expect.equal (expiry bramId Poisoned readded) (Some(Some(GameTime(start + 30)))) "the half hour stays"
               Expect.isNone (timerOf bramId Poisoned readded) "no shorter timer"
           }
@@ -377,25 +377,25 @@ let private durationTests =
                               Holds = [ { Bearer = wolfId; Effect = Paralyzed } ] }
                         ) ]
 
-              let after, events = apply held [ AddCondition(wolfId, Paralyzed, Some 10) ]
+              let after, events = apply held [ AddCondition(wolfId, None, Paralyzed, Some 10) ]
               Expect.equal (expiry wolfId Paralyzed after) (Some None) "it ends with the Concentration"
               Expect.isEmpty events "no event"
           }
 
           test "a condition left without an end by an older log gets one when it is added again" {
               let old = Evolve.fold world [ ConditionAdded(bramId, Restrained, None) ]
-              let after, _ = apply old [ AddCondition(bramId, Restrained, None) ]
+              let after, _ = apply old [ AddCondition(bramId, None, Restrained, None) ]
               Expect.equal (expiry bramId Restrained after) (Some(Some(GameTime(start + 1)))) "a minute from now"
           }
 
           test "sleep is a minute, and the sleeper lies Prone; a downed character's Unconscious keeps no end" {
-              let asleep, _ = apply world [ AddCondition(miraId, Unconscious, None) ]
+              let asleep, _ = apply world [ AddCondition(miraId, None, Unconscious, None) ]
               Expect.equal (expiry miraId Unconscious asleep) (Some(Some(GameTime(start + 1)))) "a minute"
               Expect.equal (expiry miraId Prone asleep) (Some None) "Prone, until they act"
 
               let down = Evolve.fold world (Harm.damage (bram' world) (bram' world).Hp.Current Bludgeoning "a blow")
 
-              let after, _ = apply down [ AddCondition(bramId, Unconscious, Some 0) ]
+              let after, _ = apply down [ AddCondition(bramId, None, Unconscious, Some 0) ]
               Expect.equal (expiry bramId Unconscious after) (Some None) "until healed (#82)"
           } ]
 

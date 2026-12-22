@@ -79,7 +79,8 @@ Op rules:
   if the beat says someone is hurt. Nuisance for a minor hazard (a poisoned needle, a burn), Deadly for a real
   catastrophe (a collapsing roof).
 - Heal only for healing magic or potions. Never for rests (the code already did that).
-- AddCondition with SRD conditions (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
+- AddCondition with what causes it, an SRD condition (Prone, Poisoned, Frightened, Restrained, ...) and minutes,
+  or null. The cause is Setback for a failed try, being caught, refused or alarmed; Terror only for real terror.
 - UpdateDescription only for a lasting change to a person or thing. Never to retell the scene. Places keep
   their descriptions: mark lasting changes to a place with SetTag.
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest

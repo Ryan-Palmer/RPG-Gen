@@ -173,3 +173,14 @@ A more than halved the hero's, but Frightened was given 26 times by both arms: p
 who cackles at the threat). Mark 1 reads the acting hero only, so it does not see that. Mark 6 was not read for A, which had already missed.
 Both arms miss the same 2 of the 10 items with a cause, all 3 times each: the two in a fight, where the cause is only in the order's words.
 No condition was given falsely in a fight by head, so fights show nothing here. B is next.
+
+### B, the cause as a choice (written before its run)
+
+`AddCondition` has the ten causes of section 4, asked before the condition. Code drops a Poisoned or Frightened, on anyone, whose
+cause is ColdOrWet, Tiredness or Setback (`Rulings.dropApplied`, counted in "ruledropped"; no repair). The prompt line:
+
+> - AddCondition with what causes it, an SRD condition (Prone, Poisoned, Frightened, Restrained, ...) and minutes, or null.
+>   The cause is Setback for a failed try, being caught, refused or alarmed; Terror only for real terror.
+
+The second sentence was written after reading head's and A's tune answers, so the tune set is seen for B. The blind set
+is not: nobody but its author has read it. B too gets one wording. Head's tune run is used again; only B is new.

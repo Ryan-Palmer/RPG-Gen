@@ -121,18 +121,18 @@ let tests =
 
               for minutes in [ Some 0; Some 10; None ] do
                   Expect.equal
-                      (decide (AddCondition(miraId, Prone, minutes)))
+                      (decide (AddCondition(miraId, None, Prone, minutes)))
                       (Ok [ ConditionAdded(miraId, Prone, None) ])
                       $"minutes {minutes}"
 
               // Other conditions get code's duration when no minutes are given (#138).
               Expect.equal
-                  (decide (AddCondition(miraId, Poisoned, Some 0)))
+                  (decide (AddCondition(miraId, None, Poisoned, Some 0)))
                   (Ok [ ConditionAdded(miraId, Poisoned, Some(GameTime(World.minutes world.Clock + 60))) ])
                   "Poisoned for 0 minutes: an hour"
 
               let inFight = fighting Near world
-              let after, _ = apply inFight [ AddCondition(wolfId, Prone, Some 1) ]
+              let after, _ = apply inFight [ AddCondition(wolfId, None, Prone, Some 1) ]
               Expect.isEmpty (after.Combat |> Option.map _.Timers |> Option.defaultValue []) "no round timer in a fight"
           }
 

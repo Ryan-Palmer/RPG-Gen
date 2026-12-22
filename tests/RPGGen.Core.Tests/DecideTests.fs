@@ -195,7 +195,7 @@ let tests =
 
           test "AddCondition with 0 minutes is not refused: code picks the duration (#138)" {
               Expect.equal
-                  (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, Frightened, Some 0)))
+                  (Decide.decide (ctx [ 1 ]) world (AddCondition(miraId, None, Frightened, Some 0)))
                   (Ok [ ConditionAdded(miraId, Frightened, Some(GameTime(World.minutes world.Clock + 1))) ])
                   "a minute, with no repair"
           }
@@ -515,7 +515,9 @@ let tests =
               Expect.isTrue ((mira' healed).Conditions.ContainsKey Prone) "still Prone after waking"
 
               // A PC knocked out (not down) is Prone too.
-              let knocked = Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted"
+              let knocked =
+                  Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, None, Unconscious, Some 10))) "accepted"
+
               Expect.contains knocked (ConditionAdded(miraId, Prone, None)) "Prone with Unconscious"
           }
 
@@ -914,7 +916,7 @@ let tests =
           }
 
           test "conditions expire when time passes" {
-              let poisoned, _ = apply world [ AddCondition(miraId, Poisoned, Some 60) ]
+              let poisoned, _ = apply world [ AddCondition(miraId, None, Poisoned, Some 60) ]
               let later, events = apply poisoned [ AdvanceTime 61 ]
               Expect.contains events (ConditionRemoved(miraId, Poisoned)) ""
               Expect.isFalse ((mira' later).Conditions.ContainsKey Poisoned) ""
@@ -924,14 +926,16 @@ let tests =
               let down = Evolve.fold world (Harm.damage (mira' world) 9 Bludgeoning "fall")
               Expect.equal (mira' down).Life Down "down"
 
-              let events = Expect.wantOk (decide [ 1 ] down (AddCondition(miraId, Unconscious, Some 10))) "accepted"
+              let events =
+                  Expect.wantOk (decide [ 1 ] down (AddCondition(miraId, None, Unconscious, Some 10))) "accepted"
+
               Expect.equal events [ ConditionAdded(miraId, Unconscious, None) ] "the minutes are ignored"
               let later, _ = apply (Evolve.fold down events) [ AdvanceTime 20 ]
               Expect.equal ((mira' later).Conditions.TryFind Unconscious) (Some None) "still unconscious, no expiry"
 
               // A PC who is up can still be knocked out for a time (and is Prone with it, #88).
               Expect.equal
-                  (Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, Unconscious, Some 10))) "accepted")
+                  (Expect.wantOk (decide [ 1 ] world (AddCondition(miraId, None, Unconscious, Some 10))) "accepted")
                   [ ConditionAdded(miraId, Unconscious, Some(GameTime(World.minutes world.Clock + 10)))
                     ConditionAdded(miraId, Prone, None) ]
                   "timed when up"

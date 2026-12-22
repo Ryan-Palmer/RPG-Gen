@@ -41,7 +41,7 @@ let gives (run: string) (lines: Scorecard.SavedPage list) =
                 page.Requested
                 |> List.filter (fun op -> not (List.contains op rejected))
                 |> List.choose (function
-                    | AddCondition(who, (Condition.Frightened | Condition.Poisoned as condition), minutes) when
+                    | AddCondition(who, _, (Condition.Frightened | Condition.Poisoned as condition), minutes) when
                         List.contains who world.Party
                         && not (world.Characters[who].Conditions.ContainsKey condition)
                         ->

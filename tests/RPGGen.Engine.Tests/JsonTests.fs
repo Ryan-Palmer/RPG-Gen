@@ -22,7 +22,7 @@ let tests =
           roundTrips<World> "a World round-trips (maps keyed by ids and conditions)"
 
           test "fieldless cases are plain strings, ids are plain strings" {
-              let json = Json.serialize (AddCondition(CharacterId "mira", Prone, None))
+              let json = Json.serialize (AddCondition(CharacterId "mira", None, Prone, None))
               Expect.equal json """{"AddCondition":{"who":"mira","condition":"Prone"}}""" ""
           }
 

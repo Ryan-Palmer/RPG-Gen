@@ -161,7 +161,7 @@ let tests =
               let events =
                   played
                       [ Damage(CharacterId "mira", "rocks", Nuisance, Cold)
-                        AddCondition(CharacterId "bram", Poisoned, None)
+                        AddCondition(CharacterId "bram", None, Poisoned, None)
                         ChangeGold(CharacterId "mira", 500)
                         AwardXp("deeds", High) ]
 

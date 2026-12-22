@@ -35,7 +35,7 @@ let rows (lines: Scorecard.SavedPage list) =
                    let given =
                        ops
                        |> List.choose (function
-                           | AddCondition(target, condition, _) when
+                           | AddCondition(target, _, condition, _) when
                                target = who && not (world.Characters[who].Conditions.ContainsKey condition) -> Some condition
                            | _ -> None)
 
@@ -54,7 +54,7 @@ let rows (lines: Scorecard.SavedPage list) =
                            | _ -> false)
                      OtherOps =
                        ops
-                       |> List.filter (function AddCondition(target, _, _) when target = who -> false | _ -> true)
+                       |> List.filter (function AddCondition(target, _, _, _) when target = who -> false | _ -> true)
                        |> List.length
                      Pages = page.Number } ]),
         after)

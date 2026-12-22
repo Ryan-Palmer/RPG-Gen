@@ -177,7 +177,7 @@ module Combat =
         let prone, kept =
             ops
             |> List.partition (function
-                | AddCondition(who, Prone, _) -> inFight who && not (losers.Contains who)
+                | AddCondition(who, _, Prone, _) -> inFight who && not (losers.Contains who)
                 | _ -> false)
 
         kept, prone

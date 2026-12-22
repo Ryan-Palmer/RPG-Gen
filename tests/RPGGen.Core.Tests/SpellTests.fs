@@ -690,7 +690,7 @@ let concentration =
 
               Expect.contains fell (ConcentrationEnded(CharacterId "wren", "sleep", "fell")) "down at 0 HP"
 
-              let stunned, _ = apply slept [ AddCondition(CharacterId "wren", Stunned, Some 1) ]
+              let stunned, _ = apply slept [ AddCondition(CharacterId "wren", None, Stunned, Some 1) ]
               Expect.isNone (who "wren" stunned).Concentration "incapacitated"
               Expect.isFalse ((who "wolf" stunned).Conditions.ContainsKey Incapacitated) "the wolf wakes"
           }
@@ -789,7 +789,7 @@ let private genStep: Gen<Step> =
               let! op =
                   Gen.elements
                       [ Damage(target, "a trap", Deadly, Fire)
-                        AddCondition(target, Stunned, Some 1)
+                        AddCondition(target, None, Stunned, Some 1)
                         AdvanceTime 1
                         AwardXp("deeds", High) ]
 

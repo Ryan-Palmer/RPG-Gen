@@ -130,7 +130,7 @@ let tests =
                           | Damage(who, _, _, _) ->
                               Expect.isFalse (inFight who) $"page {page.Number}: no Resolver harm to {who}"
                           | AwardXp _ -> failtestf "page %d: the Resolver's AwardXp was kept" page.Number
-                          | AddCondition(who, Prone, _) when inFight who ->
+                          | AddCondition(who, _, Prone, _) when inFight who ->
                               Expect.contains losers who $"page {page.Number}: Prone only for a contest's loser (#117)"
                           | _ -> ()
                   | _, None ->

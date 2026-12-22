@@ -1046,7 +1046,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
     | Heal(who, _, size) -> decideHeal ctx world (who, size)
-    | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
+    | AddCondition(who, _, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)
     | AddExhaustion(who, levels) -> decideAddExhaustion world (who, levels)
     | SetAttitude(who, attitude) -> decideSetAttitude ctx world (who, attitude)
