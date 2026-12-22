@@ -54,13 +54,27 @@ follows the line. That is the main unknown.
 **Question for Ryan:** after two pages with no clue, may the story hand the next one to the party whatever they did?
 Safe places stay untouched and there is no page limit.
 
-**Marks, to be fixed before any run.** Long set, `run long --seeds 2` (6 stories, 150 pages): head twice and new once,
-about 65 minutes of GPU in eval mode (step 4 of #211 took 33 minutes for a pair). Head runs twice because only one
-saved long run has the arc (7 beats reached), so there is no noise floor yet. The forced line is a prompt change: if
-`compass` reaches it, add its re-record (a few minutes).
+## Marks (fixed on 22 Dec, before any run)
 
-1. The forced clue is found on at least 70% of the new arm's forced pages.
-2. Beats reached in new exceed the better head run by more than the gap between the two head runs.
+Long set, `run long --seeds 2` (6 stories, 150 pages), eval mode. Counts from `spikes/act-one-288/marks.fsx` and the
+scorecard. Each change is its own arm against the same two head runs, so we know which one helped.
+
+**Noise.** Two head runs of one frozen build of `ade5b4eb` (`288-head1`, `288-head2`). The **gap** of a count is the
+difference between them; a rate is pooled over both. Nothing is judged from the heads alone. Only one saved long run
+has the arc (7 beats; 2 pushes; 3 pages with a brought beat's line, none hit), so there was no floor before this.
+
+**Old place** (a brought beat's note and question say "wherever the party is now"):
+
+1. The share of brought-line pages where the beat happens is above both head runs' shares. With fewer than 20
+   brought-line pages in the new arm, this mark is **not judged**, not passed.
+2. Beats reached are not below the lower head run.
+3. A fresh reader of every brought-line page counted as a happening (at most 20): at least 8 in 10 show the event.
+4. Turn failures 0 and invariants 0.
+
+**Clue rule** (only if Ryan says yes):
+
+1. The forced clue is found on at least 70% of the arm's forced pages.
+2. Beats reached exceed the better head run by more than the gap.
 3. Turn failures 0 and invariants 0.
 4. A fresh reader of 20 forced pages: at least 16 keep the player's action in the story.
 
