@@ -253,10 +253,7 @@ let tests =
               // His own thing handed to him again.
               let his = fst (apply world [ gear "Net" "old-tam" ])
 
-              rejectedAmong his puppet [ TransferItem(ItemId "net", Destination "old-tam"); pay ]
-              |> List.last
-              |> Denials.isDenial
-              |> ignore
+              rejectedAmong his puppet [ TransferItem(ItemId "net", Destination "old-tam"); pay ] |> ignore
 
               rejectedAmong world (impossible miraId "Mira has no cloak" :: puppet) [ handed; pay ] |> ignore
               // Only loose coin: made treasure beside the handover is still refused.
