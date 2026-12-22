@@ -320,13 +320,13 @@ let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list
 
 /// The taken question (#272), after a page with jobs in its note: did the party agree to this one?
 let takenRule =
-    "You help run a D&D storybook game. A party has taken a job when it plainly agrees to do it, or begins to do it, even with a joke or a grumble. Interest in it, questions about it, bargaining over it, a promise to think about it and a refusal are not enough. Taking another job is not taking this one."
+    "You help run a D&D storybook game. A party has taken a job when it plainly agrees to do it, or begins to do it, even with a joke or a grumble. Interest in it, questions about it, bargaining over it, a promise to think about it and a refusal are not enough. Taking another job is not taking this one, and a job that is withdrawn or already over by the end of the page is not taken, whatever the party said."
 
 let takenQuestion (title: string) (goal: string) (holder: string) (input: string) (told: string) (order: string list) =
     let options =
         Map
             [ "YES", "the party agreed to do this very job, or began to do it"
-              "NO", "they did not, or not yet, or it was another job" ]
+              "NO", "they did not, or not yet, or it was another job, or the job is no longer there to do" ]
 
     String.concat
         "\n"
