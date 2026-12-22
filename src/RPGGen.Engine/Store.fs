@@ -852,7 +852,7 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
 /// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
-/// lines of those pages, and the pictures, portraits and audio they use. The parent is only read. The new story's pages.jsonl is written last, in one
+/// lines of those pages, and the pictures, portraits, audio and voices they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
     result {
@@ -874,6 +874,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
             @ (pictures |> List.map _.Image)
             @ (voices |> List.map _.Audio)
             @ List.ofSeq characters
+            @ List.ofSeq (Clips.allPaths kept)
             @ [ "cover.png" ]
             |> List.distinct
 
@@ -933,9 +934,10 @@ let mayFollow root (id: string) =
         File.Exists path && tryReadText path |> Option.exists _.Contains($"\"{nameof BookClosed}\""))
     && (load root id |> Result.exists (fun story -> Sequel.mayFollow story.World))
 
-/// Copy each person's first look from a closed book into its sequel (#223): the one the carried world describes. One not
-/// drawn is left out: it is drawn when it is needed. A copy that fails costs only the portrait; it is told to `log`.
-let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
+/// Copy the people of a closed book into its sequel (#223): the portrait of each one's first look, the one the carried
+/// world describes, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
+/// left out: it is made when it is needed. A copy that fails costs only that file; it is told to `log`.
+let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
     let made =
         setup
         |> List.choose (fun event ->
@@ -953,3 +955,9 @@ let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHea
 
             if copied.IsNone then
                 log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"
+
+    for clip in Clips.carried earlier.Pages setup do
+        let copied = tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) clip) clip
+
+        if copied.IsNone then
+            log $"story '{sequel.Id}': the voice {clip} could not be copied"
