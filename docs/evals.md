@@ -1746,6 +1746,12 @@ drawn, so this says nothing about them.
 If mark 1 (portraits) or mark 2 fails: one reworded lead, written down here before it is drawn, then report. The
 frozen set's `Visual` text does not change.
 
+**First draw (22 Dec, `20261222-000240-hilde-new`): mark 2 fails.** By eye both new portraits of Hilde still have a
+full beard and moustache and read as a man, hardly changed from base-a. **The one reworded lead** (written before it
+is drawn): a woman whose look names a beard gets "a woman, a dwarf, with a smooth feminine face and a bare upper
+lip". Only Hilde in the frozen set matches, so no other prompt changes. Same marks, same baselines. It asks the
+picture to keep the braids of the beard-locks but no moustache, so "braided auburn beard-locks" (mark 3) may fail.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
