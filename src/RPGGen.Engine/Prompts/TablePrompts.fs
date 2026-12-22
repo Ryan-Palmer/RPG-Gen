@@ -139,7 +139,8 @@ let private chronicleFullPages = 8
 let maxThesePages = 700
 
 /// The longest whole story taken from the chronicler after `pages`, in characters: 1,600, or in a long story 60% of one
-/// line per page (the #29 size mark), since a fixed limit refused every entry past some length (#269). Never cut: a
+/// line per page, since in long stories a fixed limit refused answers that still condensed well (#269). The 60% is
+/// borrowed from the #29 mark, which measures the whole story so far, so an entry at this limit does not meet it. Never cut: a
 /// longer one is refused (#152), its tail being the newest pages, and code writes the entry instead (`foldedChronicle`).
 let private maxWholeStory (pages: Page list) =
     let lines = pages |> List.sumBy (fun page -> $"{page.Number}. {page.Summary}".Length + 1)

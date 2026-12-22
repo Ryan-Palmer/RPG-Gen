@@ -300,20 +300,24 @@ let tests =
                   asked.Enqueue prompt
                   Task.FromResult(Error "the chronicler's answer could not be read")
 
-              let mutable story: Page list = [] // the story as it grows, one page at a time
+              // The story as it grows, one page at a time, each due entry on its page.
+              let grow (earlier: Task<Page list>) (number: int) =
+                  task {
+                      let! before = earlier
+                      let story = before @ [ page number ]
+                      let! entry = TableCalls.chronicleEntry write "A title" story CancellationToken.None
 
-              for number in 0..59 do
-                  story <- story @ [ page number ]
-                  let! entry = TableCalls.chronicleEntry write "A title" story CancellationToken.None
+                      match entry with
+                      | Some(Ok(written, _)) ->
+                          return
+                              before
+                              @ [ { page number with
+                                      Chronicle = Some written } ]
+                      | Some(Error error) -> return failtest error
+                      | None -> return story
+                  }
 
-                  match entry with
-                  | Some(Ok(written, _)) ->
-                      story <-
-                          List.take number story
-                          @ [ { page number with
-                                  Chronicle = Some written } ]
-                  | Some(Error error) -> failtest error
-                  | None -> ()
+              let! story = List.fold grow (Task.FromResult []) [ 0..59 ]
 
               Expect.equal asked.Count 7 "one call for each entry"
 

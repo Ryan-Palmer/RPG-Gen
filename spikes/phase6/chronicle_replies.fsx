@@ -85,6 +85,18 @@ let median (values: 'a list) = values |> List.sort |> List.item (values.Length /
 
 printfn "refused answers matched to a reply: %d" matched.Length
 
+/// Pages since the latest entry: 8 is a first attempt, the only kind the new rule makes.
+let lag (pages: Page list) =
+    let after =
+        Slice.latestChronicle pages |> Option.map (fun (page, _) -> page.Number) |> Option.defaultValue -1
+
+    (List.last pages).Number - after
+
+let firsts (group: (int * Page list * Schema.ChronicleReply) list) =
+    group |> List.filter (fun (_, pages, _) -> lag pages = 8) |> List.length
+
+printfn "first attempts among them: %d kept, %d still over" (firsts kept) (firsts over)
+
 for name, group in [ "kept under the new limit", kept; "still over, code writes", over ] do
     if not group.IsEmpty then
         let chars = lengths group

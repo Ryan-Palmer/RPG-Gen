@@ -117,6 +117,8 @@ let band attempt =
 for name, group in all |> List.groupBy band |> List.sortBy fst do
     printfn "  %-22s %3d attempts, median %.1f s, max %.1f s, total %.0f s" name group.Length (group |> List.map _.Seconds |> median) (group |> List.map _.Seconds |> List.max) (group |> List.sumBy _.Seconds)
 
+printfn "\nFirst attempts (8 pages since): %d, %.0f s" (all |> List.filter (fun attempt -> attempt.Lag = 8) |> List.length) (all |> List.filter (fun attempt -> attempt.Lag = 8) |> List.sumBy _.Seconds)
+
 // An answer that only appends the new pages to the entry is about as long as the entry plus their summaries.
 let ratios =
     all
@@ -181,7 +183,7 @@ for low, high in [ 1, 15; 16, 30; 31, 45; 46, 60 ] do
     let mean stage =
         pages |> List.averageBy (fun page -> page.Timings.TryFind stage |> Option.defaultValue 0.0)
 
-    printfn "  pages %2d-%2d: turn %.1f, notebook %.1f, chronicle %.1f" low high (mean "total") (mean "notebook") (mean "chronicle")
+    printfn "  pages %2d-%2d: turn %.1f, plot %.1f, chronicle %.1f" low high (mean "total") (mean "plot") (mean "chronicle")
 
 // How big a refused answer is against what it would replace: one line per page up to its page.
 let linesAt =
