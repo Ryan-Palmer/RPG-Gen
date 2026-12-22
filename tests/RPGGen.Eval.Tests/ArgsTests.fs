@@ -27,6 +27,7 @@ let documented =
       "play --record tests/RPGGen.Engine.Tests/cassettes/compass"
       "play --skirmish"
       "play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish"
+      "play --choir --record tests/RPGGen.Engine.Tests/cassettes/choir"
       "play --script lines.txt"
       "play --skirmish --script lines.txt"
       "legality --build"
