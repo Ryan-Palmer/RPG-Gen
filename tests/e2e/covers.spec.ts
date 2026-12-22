@@ -2,6 +2,10 @@
 // engine writes a fake cover), and the shelf shows each volume as a book; without a cover, tooled leather.
 import { expect, test } from "@playwright/test";
 
+// Opening the Library asks for the list again. A route still answering that request when its test ends fails a test
+// ("route.fetch: Test ended"), so a test that rewrites the list waits for its own answers first (#307).
+const answered = (page: import("@playwright/test").Page) => page.unrouteAll({ behavior: "wait" });
+
 const snap = async (page: import("@playwright/test").Page, name: string) => {
   if (process.env.RPGGEN_SCREENS) await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
 };
@@ -27,6 +31,7 @@ test("a volume with no cover is tooled leather, with its title on the spine and 
     .poll(() => volume.locator(".cover").evaluate((cover) => getComputedStyle(cover, "::before").borderTopStyle))
     .toBe("double");
   await snap(page, "shelf-leather");
+  await answered(page);
 });
 
 test("a new story's cover is drawn after its first picture and shown on the shelf", async ({ page, request }) => {
@@ -63,6 +68,8 @@ test("a cover that fails to load falls back to the leather", async ({ page }) =>
   await page.goto("/#/silver-compass");
   await page.getByRole("button", { name: "Library" }).click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
+  await expect(volume).toBeAttached(); // a shelf not drawn yet has no cover image either
   await expect(volume.locator(".cover-image")).toHaveCount(0);
   await expect(volume).not.toHaveClass(/has-cover/);
+  await answered(page);
 });

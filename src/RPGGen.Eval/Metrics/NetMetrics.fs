@@ -72,6 +72,7 @@ let private timed =
       keys "slip" (Some "slipasked") (Some "slipcheck") (Some "slipchanged") (Some "slipchanged")
       keys "sale" (Some "saleasked") (Some "salecheck") (Some "saleturned") (Some "saleturned")
       keys "payerGear" (Some "gearasked") (Some "gearcheck") (Some "geardropped") (Some "geardropped")
+      keys "coinsTwice" None None (Some "coinsdropped") (Some "coinsdropped")
       keys "partyMove" None (Some "movecheck") None (Some "movemade")
       keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.

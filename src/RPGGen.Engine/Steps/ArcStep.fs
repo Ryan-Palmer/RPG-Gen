@@ -508,7 +508,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                                 ArcPrompts.beatRule
                                 (ArcPrompts.beatQuestion beat last.Input last.Beat)
 
-                        return if happened then StoryArc.reached arc last.Number beat else []
+                        return
+                            match World.servedSide shown with
+                            | _ when not happened -> []
+                            | Some side -> SideQuests.reached side last.Number beat
+                            | None -> StoryArc.reached arc last.Number beat
                     }
                 | _ -> Task.FromResult []
 
@@ -533,7 +537,33 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            return drafted @ bound @ judged @ reached @ closed @ lost @ detailed, draftProblems @ detailProblems
+            // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
+            let world = Evolve.fold world detailed
+            let settled = SideQuests.after world last.Number
+            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled
+
+            let served =
+                if turnPage last && not world.Sides.IsEmpty then
+                    let known =
+                        List.truncate (pages.Length - 1) pages
+                        @ [ { last with
+                                Arced = Some((last.Arced |> Option.defaultValue []) @ events) } ]
+
+                    let before = (Evolve.ofPages known).Serving
+
+                    let story =
+                        match StoryArc.serves known with
+                        | StoryArc.Serves story -> story
+                        // The question that chooses comes with slice 4 (#272): until then the story of the page before,
+                        // else the first side quest here.
+                        | StoryArc.Unsure several when List.contains before several -> before
+                        | StoryArc.Unsure several -> List.head several
+
+                    if story = before then [] else [ QuestServed(story, last.Number) ]
+                else
+                    []
+
+            return events @ served, draftProblems @ detailProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push
@@ -552,7 +582,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             [], notebook
         else
             let drift = StoryArc.drift pages
-            // The push, outside safe places only (§7, Ryan 17 Dec), and never during a side quest (§15.4). At least, not
+            // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
             let outside = not (StoryArc.waits world)
             let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter

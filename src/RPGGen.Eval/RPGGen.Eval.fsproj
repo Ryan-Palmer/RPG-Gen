@@ -23,6 +23,7 @@
     <Compile Include="RulingsSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
+    <Compile Include="SideQuestSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
     <Compile Include="Metrics\PlotMetrics.fs" />

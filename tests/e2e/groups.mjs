@@ -27,6 +27,7 @@ const seconds = {
   "ready.spec.ts": 3,
   "fork.spec.ts": 3,
   "bind.spec.ts": 2,
+  "origin.spec.ts": 2,
 };
 const unknown = 30;
 
