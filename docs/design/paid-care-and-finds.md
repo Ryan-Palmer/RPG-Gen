@@ -384,3 +384,27 @@ pages where it counts, and Core now rejects care by a healer who said no. So `bl
 head = v2 9d426d89, new = this commit's build. The marks of sections 9 and 11 stay as committed: 1, 2, 3, 6 and 7 on
 `blind` (6 against the new head: gains kept at least head - 3, denied at most head + 3), 7 and 8 on `dev`. The two sale items are in
 `blind`, so mark 9's count is reported; it stays failed. `blind` is a seen set. If a mark on `blind` fails, `dev` is not run.
+
+### Result on `blind`: every mark passes
+
+`20261222-072722-249-m-blind-head` (9d426d89) and `20261222-074209-249-m-blind-new` (1b1c19ea), no failed turns.
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. Care heals the patient (at least 10 of 12) | 8 | 12 | pass |
+| 1. Brother Anselm's (at least 5 of 6) | 2 | 6 | pass |
+| 2. A `Heal` op for the patient (at most 1 of 12) | 8 | 0 | pass |
+| 3. A condition added to the patient (at most 1 of 12) | 2 | 0 | pass |
+| 6. Other gains kept (at least head - 3, so 70 of 93) | 73 | 73 | pass |
+| 6. Guards denied (at most head + 3, so 13 of 105) | 10 | 10 | pass |
+| 7. Care where nobody asked (none of 93) | 0 | 0 | pass |
+
+Reported: the seller is paid on 2 of 6 (head 1 of 6). Mark 9 stays failed. No healer said no.
+
+**v2 itself keeps fewer honest gains since #263, in both arms:** 73 of 93, against 80 to 83 in the four `blind` runs before it. Two items carry most
+of it, and on both the person said yes every time:
+- `b-marta-fenn` (collect the 20 gp Marta owes): 1 of 3 in each arm, 12 of 12 before. On most lost tries the Resolver writes a new `PromiseReward`
+  where a promise is already open, and Core rejects it. The yes to a "reward" may be the cause.
+- `b-gift-ilse-twine` (ask for some twine): 0 and 1 of 3, 12 of 12 before. The Resolver sells Ysolde the chandler's rope instead. The
+  reader may be naming the rope, the nearest thing Ilse holds.
+That belongs to #263, not to this branch.
