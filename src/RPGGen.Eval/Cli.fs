@@ -90,6 +90,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "briefs" ], [] ->
+        // The quest builder's sets (#222): the dev, blind or blind2 answers and talks, or with `--arcs` the typed briefs' arcs.
+        let arcs = has "--arcs"
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "briefs"
+
+        match text "--set" with
+        | Some _ when arcs -> Error "--arcs has its own set: no --set"
+        | None
+        | Some "dev" -> Ok(fun () -> Context.wait (BriefsCommand.run "dev" arcs repeats label))
+        | Some("blind" | "blind2" as set) -> Ok(fun () -> Context.wait (BriefsCommand.run set false repeats label))
+        | Some other -> Error $"unknown brief set '{other}' (use blind or blind2, or no --set for dev)"
     | [ "sales" ], [] ->
         // The sale sets (#274): `--check` what the play code would ask about (no model).
         SaleSet.setName (text "--set")
@@ -99,6 +111,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "sales"
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
+    | [ "gear" ], [] ->
+        // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
+        match text "--set" with
+        | None -> Ok "payer-gear"
+        | Some "blind" -> Ok "payer-gear-blind"
+        | Some other -> Error $"unknown gear set '{other}' (use blind, or no --set for the seen set)"
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> GearCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "gear"
+                fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"
@@ -158,7 +182,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
             | Some "split" -> Ok "guards-split.json"
-            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3 or split)"
+            | Some "brief" -> Ok "brief.json"
+            | Some "gear" -> Ok "payer-gear.json"
+            | Some "gear-blind" -> Ok "payer-gear-blind.json"
+            | Some other ->
+                Error
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear, gear-blind or brief)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

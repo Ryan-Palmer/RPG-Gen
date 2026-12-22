@@ -163,6 +163,12 @@ let namesSomeone (name: string) (id: string) (text: string) =
     || (if distinctive.IsEmpty then nameWords else distinctive)
        |> Set.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
 
+/// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
+let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
+
+/// Does the text name this thing, by any word of its name that is not its owner's?
+let namesThing (text: string) (item: Item) = namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) text
+
 /// Words about poison ("draws the poison out", "the poisoned guard"): Lay on Hands then ends the Poisoned condition
 /// rather than healing (#27).
 let poison = Regex(@"\b(?:poison|venom)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)

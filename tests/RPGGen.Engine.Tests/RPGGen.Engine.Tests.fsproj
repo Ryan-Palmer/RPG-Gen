@@ -36,6 +36,7 @@
     <Compile Include="..\..\src\RPGGen.Eval\SetPieceFixtures.fs" Link="SetPieceFixtures.fs" />
     <Compile Include="SetPieceStepTests.fs" />
     <Compile Include="ChoirTests.fs" />
+    <Compile Include="BriefTests.fs" />
     <Compile Include="NarratorViewTests.fs" />
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />

@@ -1,0 +1,26 @@
+WORLD: The Silver Compass. Genre: low fantasy on a cold northern coast. Tone: warm and wry, with real danger. Magic: rare, old and feared; folk charms work, spells are whispered about. Never: no gods walk the earth; no flying ships; the dead stay dead.
+TIME: day 1, 17:40. WEATHER: cold rain off the sea.
+
+PARTY:
+- Mira [mira]: a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh; Rogue 1; HP 9/9; AC 14; conditions: none
+  Str 8 Dex 16 Con 12 Int 13 Wis 12 Cha 14; skilled: Acrobatics +5, Athletics +1, Perception +5, Stealth +7; 8 gp
+  Looks: small halfling woman, short copper-red hair, freckles, green hooded cloak, brown leather jerkin, dagger at her belt. Now: soaked to the skin and grumbling about it
+  Carrying: Dagger [mira-dagger] (weapon: dagger); Leather Armor [mira-leather-armor] (armour: leather-armor) equipped; Rope [mira-rope]; Shortsword [mira-shortsword] (weapon: shortsword) equipped; Thieves' Tools [mira-thieves-tools]
+- Bram [bram]: a steady old soldier, a human fighter who left the king's wars to find his lost brother; Fighter 1; HP 12/12; AC 17; conditions: none
+  Str 16 Dex 12 Con 14 Int 10 Wis 11 Cha 10; skilled: Athletics +5, Perception +2; 12 gp
+  Looks: tall broad man in his forties, close-cropped grey beard, scar across his left eyebrow, dented steel breastplate over a blue tunic, round wooden shield. Now: patient, watching the treeline
+  Carrying: Breastplate [bram-breastplate] (armour: breastplate) equipped; Lantern [bram-lantern]; Longsword [bram-longsword] (weapon: longsword) equipped; Shield [bram-shield] (armour: shield) equipped
+
+HERE: Cliff Foot [cliff-foot]. A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.
+
+THE PARTY (never in the cast):
+- Mira: a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh
+- Bram: a steady old soldier, a human fighter who left the king's wars to find his lost brother
+
+WRITE NOW: the whole story's shape, in three acts.
+- Throughline: one sentence saying what the story is about.
+- Ending: one yes-or-no question that the whole story answers.
+- Cast: the people, creatures, places and things the opening and the three acts need. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe for a place where the party can rest, talk and trade without danger (a town, an inn, a camp), else Dangerous.
+- Opening: the story starts at Cliff Foot. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there.
+- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs).
+The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast.

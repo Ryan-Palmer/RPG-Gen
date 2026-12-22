@@ -23,7 +23,8 @@ let tests =
               for name, sizes in
                   [ "sale-tuning", [ "neither", 6; "pays", 33; "sale", 36 ]
                     "sale-blind", [ "neither", 20; "pays", 30; "sale", 30 ]
-                    "sale-blind-2", [ "neither", 20; "pays", 30; "sale", 30 ] ] do
+                    "sale-blind-2", [ "neither", 20; "pays", 30; "sale", 30 ]
+                    "sale-coins", [ "neither", 10; "pays", 10; "sale", 10 ] ] do
                   let items = SaleSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json"))
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (items |> List.distinctBy _.Id |> List.length) items.Length $"{name}: ids"

@@ -25,6 +25,7 @@ let sideQuestions =
       "questcheck"
       "slipcheck"
       "salecheck"
+      "gearcheck"
       "targets"
       "askedcheck"
       "personcheck"

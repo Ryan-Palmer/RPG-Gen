@@ -148,6 +148,32 @@ let tests =
                       let lost = Set.filter kept unmet - secret - worn - Set.singleton (Location next.PartyLocation)
                       Expect.isEmpty lost "a kept secret is still one")
 
+          test "the length asked for goes on from book to book, and nothing else of the brief (#222)" {
+              let brief: QuestBrief =
+                  { Premise = "A cold coast."
+                    MainQuest = "Find the lost bell."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let next = sequelOf (closedBook [ BriefGiven brief ] "" [])
+
+              let after =
+                  match closedBook [] "" [] with
+                  | first :: rest -> sequelOf ({ first with Events = next.Setup } :: rest)
+                  | [] -> failtest "no pages"
+
+              for sequel in [ next; after ] do
+                  let opened = Evolve.fold Evolve.empty sequel.Setup
+                  Expect.equal opened sequel.World "through the log"
+                  Expect.equal (StoryArc.nodesOf opened) 5 "as long"
+                  Expect.isNone opened.Brief "not what was asked for"
+
+              Expect.isFalse
+                  ((sequelOf (closedBook [] "" [])).Setup |> List.exists _.IsScaleKept)
+                  "no length asked for: the events are as before"
+          }
+
           test "no book follows an open one, nor one whose party is dead" {
               let opened = [ { blank with Events = setupEvents } ]
               Expect.isError (Sequel.ofBook "Mill Ford" opened) "open"
@@ -258,11 +284,19 @@ let tests =
               "a side quest and its hook stay behind; its quest goes on as an ordinary one, and its promised reward can be paid" {
               let job = QuestId "the-nephew"
 
-              let sideBeat reached : SideBeat =
-                  { What = "it happens"
+              let sideBeat key turn reached : Beat =
+                  { Key = BeatKey key
+                    Act = 0
+                    What = "it happens"
                     Lead = "the way there"
+                    Turn = turn
                     Needs = []
-                    Reached = reached }
+                    Routes = []
+                    Opened = None
+                    Pushed = None
+                    Reached = reached
+                    Lost = None
+                    SetPiece = None }
 
               let side: SideQuest =
                   { Key = SideKey "s1"
@@ -274,10 +308,11 @@ let tests =
                         Loses = "his nephew" }
                     HandIn = Some(ContactPerson tam)
                     Cast = []
-                    Obstacle = sideBeat (Some 1)
-                    Setback = sideBeat (Some 1)
-                    Climax = sideBeat (Some 1)
-                    Reward = sideBeat None
+                    Beats =
+                      [ sideBeat "s1b1" false (Some 1)
+                        sideBeat "s1b2" false (Some 1)
+                        sideBeat "s1b3" true (Some 1)
+                        sideBeat "s1b4" false None ]
                     Drafted = 1
                     Stage = SideRunning }
 
@@ -308,6 +343,7 @@ let tests =
                   [ HooksSeeded(world.PartyLocation, 1, [ hook ])
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
+                    QuestServed(Some side.Key, 1)
                     SideQuestReturning(side.Key, 1) ]
 
               // The way back is all that is left: the side quest waits when the book closes.
@@ -316,6 +352,7 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
               let owed = Promises.opened next |> List.exactlyOne

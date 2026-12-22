@@ -86,10 +86,16 @@ let commands =
           [ set; "--probe", Switch; repeats; label ]
           "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
       spec
+          [ "briefs" ]
+          []
+          [ set; "--arcs", Switch; repeats; label ]
+          "[--set blind|blind2 | --arcs] [--repeats N] [--label L]"
+      spec
           [ "sales" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set blind|blind2] [--check] [--repeats N] [--label L]"
+          "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
+      spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []
@@ -116,7 +122,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []
