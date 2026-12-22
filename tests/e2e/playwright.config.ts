@@ -31,7 +31,9 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
         deviceScaleFactor: 1,
         // The storyteller's voice (#14) plays as soon as a page is read, as it would after the reader's first click.
-        launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+        // A fake microphone that beeps, allowed without asking, for push-to-talk (#45): the headless shell answers
+        // getUserMedia "Not supported" without both.
+        launchOptions: { args: ["--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
       },
     },
   ],

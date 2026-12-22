@@ -436,3 +436,6 @@ tests/e2e/playwright-report/
 
 # Playwright screenshots (generated with RPGGEN_SCREENS=1; not committed: ~1.7 MB each)
 tests/e2e/screens/
+
+# The music library (#47; RPGGen.Eval music draw), ~2 MB a clip: not committed
+/music/

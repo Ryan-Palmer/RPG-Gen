@@ -165,6 +165,14 @@ let words (world: World) (event: Event) : string =
     | LookWritten _
     | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
+    // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
+    | HooksSeeded _
+    | HookTaken _
+    | SideQuestDrafted _
+    | SideCastBound _
+    | SideBeatReached _
+    | SideQuestReturning _
+    | SideQuestEnded _ -> "the DM's side quests change"
     | ArcRevised _ -> "the DM looks over the arc"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _

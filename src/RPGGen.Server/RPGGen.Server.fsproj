@@ -20,10 +20,12 @@
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
+    <Compile Include="Music.fs" />
     <Compile Include="Quill.fs" />
     <Compile Include="Suggest.fs" />
     <Compile Include="Questions.fs" />
     <Compile Include="Roll.fs" />
+    <Compile Include="Dictation.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

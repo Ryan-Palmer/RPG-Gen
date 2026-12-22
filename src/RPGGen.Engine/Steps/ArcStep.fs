@@ -533,10 +533,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             [], notebook
         else
             let drift = StoryArc.drift pages
-            // The push, outside safe places only (§7, Ryan 17 Dec): drift skips safe pages, so on a safe page it can
-            // still read the count of the unsafe page before it, which was handled there.
-            let outside = not (StoryArc.isSafe world)
-            let home = turnPage last && outside && drift = 2 * StoryArc.driftAfter
+            // The push, outside safe places only (§7, Ryan 17 Dec), and never during a side quest (§15.4). At least, not
+            // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
+            let outside = not (StoryArc.waits world)
+            let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
                 StoryArc.toOpen world home

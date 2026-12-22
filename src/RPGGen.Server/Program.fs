@@ -670,6 +670,13 @@ let main args =
             printfn "Voice: a fake tone for each sentence (no GPU)."
             Voice.start (Voice.fake settings.FakePace) stories (eprintfn "Voice: %s")
 
+    // Push-to-talk (#45): the same sidecar as the voice hears the reader; `--voice off` turns both off.
+    let ears =
+        match settings.Voice with
+        | NoVoice -> None
+        | SidecarAt address -> Some(Dictation.sidecar (new Net.Http.HttpClient()) address)
+        | FakeVoice -> Some Dictation.fake
+
     let services =
         { Stories = stories
           Backend = written
@@ -707,6 +714,16 @@ let main args =
     )
     |> ignore
 
-    app.UseRouting().UseGiraffe(endpoints services) |> ignore
+    // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
+    let music =
+        match settings.Fake with
+        | Some _ -> Music.FakeTones
+        | None -> Music.Library(RPGGen.Engine.Music.libraryFolder repoRoot)
+
+    app
+        .UseRouting()
+        .UseGiraffe(endpoints services @ Dictation.endpoints ears (eprintfn "Dictation: %s") @ Music.endpoints music)
+    |> ignore
+
     app.Run(settings.Urls)
     0

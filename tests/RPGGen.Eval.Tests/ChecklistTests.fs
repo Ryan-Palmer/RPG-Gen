@@ -33,7 +33,7 @@ let frozen =
       "Grey Wolf", [ "lean hungry-looking wolf"; "matted grey fur" ]
       "Hilde",
       [ "stocky dwarf woman"
-        "braided auburn beard-locks"
+        "long auburn hair in two thick braids"
         "battered plate-and-mail"
         "warhammer"
         "round shield bearing an anvil" ]
@@ -101,7 +101,7 @@ let tests =
                     "Chapel Keeper", [ "eyes clouded by cataracts" ]
                     "Customs Official", [ "receding hairline"; "ink-stained fingers" ]
                     "Fenn", [ "long silver-blond hair"; "messy braid"; "ink-stained fingers" ]
-                    "Hilde", [ "braided auburn beard-locks" ]
+                    "Hilde", [ "long auburn hair in two thick braids" ]
                     "Mira", [ "short copper-red hair"; "freckles"; "dagger at her belt" ]
                     "Pip", [ "shock of brown hair"; "longbow across his back" ]
                     "Ysolde", [ "close-cropped black hair"; "silver anchor pendant"; "mace at her hip" ] ]

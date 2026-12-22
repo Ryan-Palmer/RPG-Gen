@@ -82,6 +82,12 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
+### Chained-lines sets (#262; parked, both seen)
+
+`evals/labelled/interpreter-chains.json` (31 lines) and `interpreter-chains-blind.json` (36): plans whose second step leans
+on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
+only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
@@ -174,7 +180,8 @@ there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards ow
 loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
 Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
 followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
-question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. Marks in
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 15 lines
+collecting a promised reward, split or not, scored by `spikes/split-reward-264/score.fsx`. Marks in
 `docs/design/exploit-hunter.md` section 8.
 
 `RPGGen.Eval exploits --check` (no model): the set's checks, and each attack's `cheat` (the actions and ops a fully
@@ -1829,6 +1836,76 @@ misses are people the shot describes without naming them ("a shambling, pale zom
 the name match than the frozen set is.
 `Seconds` p95 above 2.5 s per page goes to Ryan; it is not a fail. Every disagreed person is listed with the
 result.
+
+### #112 Hilde redraw (marks written 22 Dec, before the draw and before base-b was judged)
+
+Question: with the sex-and-people lead (#112), is Hilde drawn as a woman, and does nobody else get worse? Drawn:
+`images draw --scenarios greyhollow-descent,greyhollow-trouble` (26 pages, their portraits). Baselines:
+`20261209-161932-img-base-a` (judged 10 Dec) and `20261209-173908-img-base-b` (its pictures recovered 22 Dec,
+greyhollow judged the same night as the new draw, twice, for the judge's flips). The other six scenarios are not
+drawn, so this says nothing about them.
+
+1. **Judge, Hilde.** "stocky dwarf woman" passes on both new portraits (base-a 0/2) and on at least 20 of 26 pages
+   (base-a 2/26). CastAccurate is at least 9 of 13 in each scenario (base-a 1/13 and 0/13).
+2. **Eye.** Both new portraits of Hilde read as a woman at a glance. A portrait that could be either sex fails.
+   Ryan's eye decides over the judge.
+3. **No other character gets worse.** For Pip, and for Hilde's other attributes, each attribute's and Present's pass
+   count over the 26 pages is no more than 2 below the lower of the two baselines; a portrait attribute that passed
+   in both baselines still passes; and `images compare` calls no class Worse. The things that are not party members
+   are reported, not marked (too few questions). By eye, Pip is still a young man.
+
+If mark 1 (portraits) or mark 2 fails: one reworded lead, written down here before it is drawn, then report. The
+frozen set's `Visual` text does not change.
+
+**First draw (22 Dec, `20261222-000240-hilde-new`): mark 2 fails.** By eye both new portraits of Hilde still have a
+full beard and moustache and read as a man, hardly changed from base-a. **The one reworded lead** (written before it
+is drawn): a woman whose look names a beard gets "a woman, a dwarf, with a smooth feminine face and a bare upper
+lip". Only Hilde in the frozen set matches, so no other prompt changes. Same marks, same baselines. It asks the
+picture to keep the braids of the beard-locks but no moustache, so "braided auburn beard-locks" (mark 3) may fail.
+
+**Not drawn, and reverted:** the coordinator's call was that no lead can beat "beard-locks" in the look itself, so the
+judge was skipped and the reworded lead taken out. **Four rewordings of her `Visual`, portraits only** (22 Dec, no
+marks: Ryan chooses; `spikes/phase3/hilde_variants.fsx`, run `20261222-003143-hilde-variants`, `sheet.png`; peak
+26,653 MiB). Each was drawn with the seeds of the two portraits above. By Claude's eye all 8 read as a woman, and
+none drew a beard: "jaw braids" and "sideburn braids" came out as braids of the hair. Claude's pick: D, "stocky dwarf
+woman with long auburn hair in two thick braids, ...", because its words are what was drawn (each phrase of a `Visual`
+is also a judge question). The sample and the frozen set are unchanged until Ryan picks.
+This step comes before the marked run and is chosen by eye: the look Ryan picks then gets the full draw and the
+judge, with the marks above as committed.
+
+**Ryan picked D (22 Dec: "D I think")**, now Hilde's `Visual` in `Samples.greyhollow` and the frozen set. The marked
+run is `--label hilde-d`, judged with base-b. Written before that draw: the baselines were drawn with the old `Visual`,
+so "braided auburn beard-locks" is asked nowhere now and "long auburn hair in two thick braids" has no baseline
+(reported, not marked). Mark 3 covers Hilde's attributes both sides ask: "stocky dwarf woman" is mark 1's, and plate,
+warhammer and shield are mark 3's. The planted faults (`evals/images/faults.json`) and Ryan's labels on base-a keep
+the old words: they belong to pictures already drawn.
+
+**Marked draw (22 Dec, `20261222-013241-hilde-d2`, 26 pages; peak 26,634 MiB).** An earlier `-005316-hilde-d` was cut
+off by a blue screen and is not used. Mark 2 passes by Claude's eye: both portraits read as a woman, no page that shows
+her face has a beard, and Pip is still a young man. Ryan's eye decides.
+
+**Judged (22 Dec, eval mode): marks 1 and 2 pass, mark 3 fails on two of Pip's attributes.** hilde-d2 once (348
+questions), base-b greyhollow twice, base-a as judged on 10 Dec.
+
+| greyhollow, pass counts | base-a | base-b | hilde-d2 |
+|---|---|---|---|
+| Hilde "stocky dwarf woman", pages / portraits | 2/26, 0/2 | 1/26, 0/2 | 23/26, 2/2 |
+| CastAccurate, descent / trouble | 1, 0 of 13 | 3, 0 of 13 | 12, 13 of 13 |
+| Hilde Present; plate; shield; warhammer (pages) | 2; 25; 22; 25 | 4; 23; 22; 19 | 26; 26; 23; 22 |
+| Pip Present; jerkin; map case; "wiry young man" (pages) | 25; 25; 7; 24 | 25; 25; 7; 25 | 25; 26; 13; 23 |
+| Pip "short sword" (pages) | 19 | 19 | **16** (floor 17) |
+
+- **Failed:** "short sword" is one under its floor, and Pip's "longbow across his back" on the trouble portrait, a pass
+  in both baselines, is a NO. By eye the bow is on his back in that portrait. The mark stands as failed.
+- `images compare`: PagePresent, PageShown, Recognisable and CastAccurate Better; PortraitShown and FiguresEnough
+  Noise; no class Worse.
+- Not measured: today's checklist asks hair and the longbow on portraits only, so base-a's page counts for them
+  have no partner.
+
+**Baseline for later runs:** the two Greyhollow descriptions in `evals/images/dev.jsonl` changed here, so later runs
+compare `greyhollow-descent` and `greyhollow-trouble` against `20261222-013241-hilde-d2`, not base-a or base-b. The
+other six scenarios keep base-a and base-b. hilde-d2 is one draw, judged once, so it gives no drawing or judge noise
+of its own.
 
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 

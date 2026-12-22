@@ -9,6 +9,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
 import { Voice } from "./voice.js";
+import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
@@ -29,6 +30,8 @@ const panel = byId("panel");
 const panelBody = byId("panel-body");
 // The narration read aloud (#14): live as it is spoken, and again from its saved audio.
 const voice = new Voice(byId("voice"), byId("voice-mute"), byId("voice-replay"));
+// Music for the mood of the page on view (#47), if the reader turned it on.
+const music = new Music(byId("voice"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
@@ -133,6 +136,7 @@ function updateControls() {
 function voiceFollows(play = false) {
     const id = state.view?.Header.Id;
     const page = state.pages[state.index];
+    music.show(state.view?.Moods[state.index]);
     if (id && page)
         voice.show(id, page.Number, page.Audio, play);
 }
@@ -826,22 +830,37 @@ ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
 }));
 byId("panel-close").addEventListener("click", closePanel);
 // ---------- Start ----------
+/** The page is ready (#268): what waited for it can be used. `asNamed`: the story the address named is the one open. */
+function ready(asNamed) {
+    if (!state.view)
+        updateControls(); // no story to write in
+    for (const button of [byId("new-story"), ...ribbons])
+        button.disabled = false;
+    book.ready();
+    quill.open(asNamed);
+}
 async function start() {
-    await loadLibrary();
-    const { id, page } = readHash();
-    const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
-    if (chosen) {
-        try {
-            await openStory(chosen.Id, chosen.Id === id ? page : undefined, true);
-            return;
+    let asNamed = false;
+    try {
+        await loadLibrary();
+        const { id, page } = readHash();
+        const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
+        if (chosen) {
+            try {
+                asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                return;
+            }
+            catch (error) {
+                say(error.message, true); // and offer the library, so another story can be chosen
+            }
         }
-        catch (error) {
-            say(error.message, true); // and offer the library, so another story can be chosen
-        }
+        byId("book").classList.add("closed");
+        updateControls();
+        openPanel("library");
     }
-    byId("book").classList.add("closed");
-    updateControls();
-    openPanel("library");
+    finally {
+        ready(asNamed);
+    }
 }
 window.addEventListener("hashchange", () => {
     const { id, page } = readHash();
