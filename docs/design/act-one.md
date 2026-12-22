@@ -47,6 +47,40 @@ than one time in three. It helps little over not looking, and 22 clues came on p
 The label says only that the input tried to learn something, not that it aimed at the clue on offer, so it cannot say
 what a real player would do.
 
+### Why looking found nothing (22 Dec, the same two head runs)
+
+The 78 pages with a clue on offer, a try to find something out and nothing found. Rolls are counted in code
+(`misses.fsx`); what the player aimed at is one model reader's label (`misses-labels.txt`).
+
+| Cause | Pages | A fault? |
+|---|---|---|
+| The party looked into something else | 45 | No |
+| Aimed at the clue (or an open search), the looking roll failed | 16 | No |
+| Aimed, the looking roll succeeded, no clue | 9 | Yes: a fair success unpaid |
+| Aimed, no looking roll set (some are questions to a person) | 8 | Unclear |
+
+- Only a looking check's own roll counts. Over all 209 offer pages a clue was found on 19 of 41 with a successful
+  looking check, 9 of 53 where every looking check failed, and 29 of 115 with none. At DC 20: 0 of 13 rolls succeeded.
+- The clue check is not the cause: of the pages a reader thought gave the clue, one is close on reading it.
+  Readers disagreed widely on "part of the clue", so it is not used.
+- The 78 pages are only 20 clues; 8 of them cover 56 pages. The same clue stays on offer until it is found.
+- 41 pages had the clue's subject on the page before, and the party aimed at it on 25 (61%). On the other 37 it
+  aimed on 8 (22%). One reader judged both, on misses only.
+- 6 of the 20 clues are worded as hearsay ("a traveller once whispered"), 25 pages: often nothing to look at.
+- **Tried and dropped:** offering every unfound clue of the secret, not only the first. On the 45 pages that looked
+  elsewhere, 28 had another to offer, and it fitted what the player typed on 4.
+
+**Proposed change (design only): keep the clue's subject in view.** The note's clue lines add: put what each clue
+hangs on (the person, thing, sound or spot, or whoever could tell it) into this page's events, without telling what the
+clue says. The clue is still earned. It is a prompt change. Marks, to fix before any run, on new head runs (v2 has
+moved) and one new arm, about 40 minutes of GPU:
+
+1. A blind reader finds that the next input aims at the offered clue on a higher share of pages than in both heads.
+2. A reader of 20 pages: on at least 18 the page does not give the clue away before anyone looks.
+3. Turn failures 0 and invariants 0.
+
+Clues found per offer page is reported, not judged: the heads already differ by 14 points (21 of 104, 36 of 105).
+
 Of 527 long-story act 1 pages that waited for a clue:
 
 | Share | On the page |
