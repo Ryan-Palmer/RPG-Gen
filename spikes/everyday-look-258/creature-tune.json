@@ -54,5 +54,33 @@
   "StartName": "Hask Bridge",
   "StartDescription": "A toll bridge between two farms. The Wolves, a gang of hill men in grey pelts, hold it, led by a goblin woman called the Ghost.",
   "StartVisual": "a stone toll bridge in green hills"
+ },
+ {
+  "Id": "t5",
+  "Sort": "trap",
+  "Party": "bell",
+  "Title": "The Rat King's Due",
+  "Genre": "a walled market city",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "Tallow Market",
+  "StartDescription": "A candle market under a clock tower. The Rat King, a fat moneylender, sends his Rats, a crew of boys and old soldiers, to take every stall's rent twice. The chandlers have stopped paying.",
+  "StartVisual": "candle stalls under a clock tower"
+ },
+ {
+  "Id": "t6",
+  "Sort": "trap",
+  "Party": "greyhollow",
+  "Title": "The Stone Sisters",
+  "Genre": "high passes in winter",
+  "Tone": "wry, with real danger",
+  "Magic": "rare and old",
+  "Limits": "no gods walk the earth",
+  "ArtStyle": "woodcut engraving",
+  "StartName": "Snow Gate",
+  "StartDescription": "A walled pass deep in snow. The Stone Sisters, dwarf nuns in grey veils, have shut the gate to all, and a masked man called the Raven sells false passes. Below the pass a white bear has begun to follow the carts.",
+  "StartVisual": "a shut gate in a snowy pass"
  }
 ]
