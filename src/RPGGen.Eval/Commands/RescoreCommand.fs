@@ -9,7 +9,7 @@ open RPGGen.Engine
 open RPGGen.Eval.Scorecard
 
 /// A run's pages, one per line of its pages.jsonl.
-let private savedPages (folder: string) =
+let savedPages (folder: string) =
     File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
     |> Array.toList
     |> List.mapi (fun index line ->

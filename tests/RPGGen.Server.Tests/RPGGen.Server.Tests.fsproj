@@ -41,6 +41,7 @@
     <Compile Include="DmScreenTests.fs" />
     <Compile Include="VoiceTests.fs" />
     <Compile Include="DictationTests.fs" />
+    <Compile Include="MusicTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
