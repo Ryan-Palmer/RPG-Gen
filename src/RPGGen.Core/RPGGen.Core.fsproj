@@ -29,6 +29,7 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Care.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />

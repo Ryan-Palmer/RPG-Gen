@@ -316,6 +316,36 @@ let tests =
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
 
+          test "paid care is offered only with a hurt member and someone here to tend them (#250)" {
+              let schemaOf scene = Schema.forType<Resolution>(Schema.Ids.ofWorld scene)
+
+              let hurtMember (scene: World) =
+                  let mira = scene.Characters[CharacterId "mira"]
+
+                  { scene with
+                      Characters =
+                          scene.Characters.Add(
+                              mira.Id,
+                              { mira with
+                                  Hp =
+                                      { mira.Hp with
+                                          Current = mira.Hp.Max - 2 } }
+                          ) }
+
+              for name, scene in [ "nobody hurt", withTam false; "nobody to tend them", hurtMember world ] do
+                  Expect.isFalse ((schemaOf scene).Contains "TendWound") $"{name}: not in the schema"
+                  Expect.equal (Prompts.careNote scene) "" $"{name}: no note"
+
+              let scene = hurtMember (withTam false)
+
+              Expect.stringContains
+                  (schemaOf scene)
+                  """"healer":{"type":"string","enum":["old-tam"]}"""
+                  "only Old Tam may be the healer"
+
+              Expect.stringContains (Prompts.careNote scene) "Old Tam [old-tam]" "the note names him"
+          }
+
           test "a repair the rules accept more of is kept" {
               let first = attempt (context ()) world true (answer [ SetFact("!!!", "x") ])
               let repair = attempt (context ()) world true (answer [ SetFact("camp", "made") ])

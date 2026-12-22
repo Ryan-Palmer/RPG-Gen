@@ -204,7 +204,12 @@ let private requestFor
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
         | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
 
-    request + Prompts.questNote mechanics.World + note + pacing
+    let care =
+        match fight with
+        | Some _ -> ""
+        | None -> Prompts.careNote mechanics.World
+
+    request + Prompts.questNote mechanics.World + care + note + pacing
 
 /// What the rules need to judge an answer.
 let private contextFor

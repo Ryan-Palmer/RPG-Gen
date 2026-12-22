@@ -650,6 +650,23 @@ let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event
         return heal character amount
     }
 
+let private decideTendWound (ctx: Context) (world: World) (healer, patient) : Checked<Event list> =
+    validation {
+        let! tender = findCharacter world (Id.ofHealer healer)
+        and! hurt = findCharacter world patient
+
+        do!
+            require
+                [ not ctx.RoundPage && world.Combat.IsNone, "nobody tends wounds in a fight"
+                  Care.healers world |> List.exists (fun person -> person.Id = tender.Id)
+                  || (Care.patients world).IsEmpty,
+                  $"{tender.Name} cannot tend a wound now: a healer is someone here outside the party, able to act and not hostile"
+                  Care.patients world |> List.exists (fun person -> person.Id = hurt.Id),
+                  $"{hurt.Name} is not a hurt party member here" ]
+
+        return heal hurt (snd (Rng.roll ctx.Rng Srd.careDice))
+    }
+
 let private decideAddCondition (world: World) (who, condition, minutes) : Checked<Event list> =
     result {
         let! character = findCharacter world who
@@ -1041,6 +1058,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
     | Heal(who, _, size) -> decideHeal ctx world (who, size)
+    | TendWound(healer, patient) -> decideTendWound ctx world (healer, patient)
     | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)
     | AddExhaustion(who, levels) -> decideAddExhaustion world (who, levels)

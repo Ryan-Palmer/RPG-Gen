@@ -50,6 +50,9 @@ type Ids =
         /// `PromiseId` (#251): the promises still owed to the party (`Promises.opened`). Empty on most pages, which
         /// leaves `PayPromise` out of the schema.
         Promises: string list
+        /// `HealerId` (#250): who here could tend a hurt member (`Care.healers`). Empty on most pages, which leaves
+        /// `TendWound` out of the schema.
+        Healers: string list
     }
 
     static member Empty =
@@ -68,7 +71,8 @@ type Ids =
           AttackTargets = []
           Wielded = []
           Turns = []
-          Promises = [] }
+          Promises = []
+          Healers = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -86,7 +90,8 @@ type Ids =
             Items = world.Items.Values |> Seq.filter live |> Seq.map (fun item -> Id.item item.Id) |> Seq.toList
             Locations = world.Locations.Keys |> Seq.map Id.location |> Seq.toList
             Quests = world.Quests.Keys |> Seq.map Id.quest |> Seq.toList
-            Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id) }
+            Promises = Promises.opened world |> List.map (fun promise -> Id.promise promise.Id)
+            Healers = Care.healers world |> List.map (_.Id >> Id.character) }
 
     /// The ids the players' view may name (#247, the Interpreter's): `ofWorld` over `seen.World` without anyone,
     /// anything or any place a players'-view slice leaves out (`PlayersView.showsCharacter`, `showsItem`, `Unknown`). In
@@ -174,6 +179,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Quests
     elif dataType = typeof<PromiseId> then
         Some ids.Promises
+    elif dataType = typeof<HealerId> then
+        Some ids.Healers
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then
@@ -378,7 +385,10 @@ let exactTopList (field: string) (count: int) (schemaJson: string) =
 let roundResolution (world: World) (round: RoundTurns.Round) =
     let turns = RoundTurns.ids round |> List.map Id.turn
 
-    forType<RoundResolution> { Ids.ofWorld world with Turns = turns }
+    forType<RoundResolution>
+        { Ids.ofWorld world with
+            Turns = turns
+            Healers = [] }
     |> exactTopList "Turns" turns.Length
 
 /// Case names of a union that survive with these ids and hidden cases (for prompts that list the allowed ops).

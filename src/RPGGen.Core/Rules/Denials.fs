@@ -244,6 +244,9 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             && claim.Names |> List.exists (fun name -> List.contains name named))
         |> Option.map (fun claim ->
             $"""{nameOf world claim.Actor}'s act was refused on this page ({claim.Reason}) and no roll was won: the refused {String.concat ", " claim.Names} heals nobody; leave the Heal out""")
+    // Care is paid for (#250): Ryan's rule is for a healer the party pays.
+    | TendWound _ when not (world.Party |> List.exists (buys denials)) ->
+        Some "no party member pays for the care with a ChangeGold in this answer; leave the TendWound out"
     // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
     | CreateItem spec ->
         let (Destination target) = spec.Destination
