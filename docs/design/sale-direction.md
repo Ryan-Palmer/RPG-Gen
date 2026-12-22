@@ -127,3 +127,10 @@ payment or a neither line is wrong if turned in *any* repeat.
 3. **Live, only if 2 passes:** the 30 sale tries (5 runs of the two sale lines, 3 repeats each, as `249-sale-head`), on this build: Fenn is charged on at most 1
    of 30 kept pages (head: 14), and is better off on at least 27.
 4. The cassettes replay unchanged, and the question is asked on no more than 1 in 200 saved answers.
+
+## 9. Results of the question (22 Dec)
+
+- **Asked, offline:** on 46 of 42,797 saved answers (49 questions), about 1 in 930. All 46 are sales; the 49 stray handovers name no goods.
+- **Tuning, round 1** (`20261222-050139-274-sale-tuning-1`): sales caught 36 of 36, neither lines turned 0 of 6, **payments turned 2 of 33**
+  (p-09, p-29; p-02 and p-17 close). All four are part exchange: the thing goes towards something the party buys, with coin added. The
+  PAY choice did not say so. Round 2 says it: a thing handed over towards the price of something bought is paying.

@@ -434,9 +434,10 @@ let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
 
     let options =
         Map
-            [ "SELL", $"the party sells the {item} to {buyer}, or offers it for a price: {buyer} would pay the party"
+            [ "SELL",
+              $"the party sells the {item} to {buyer}, or offers it for a price: the only coin is what {buyer} would pay the party"
               "PAY",
-              $"the party pays {buyer}, or offers to, even if the {item} is handed over too (to be worked on or kept, or as a gift)"
+              $"the party pays {buyer} coin, or offers to, and the {item} goes with it or is only handed over (towards the price of something the party buys, as a gift, or to be worked on or kept)"
               "UNCLEAR",
               $"neither: the {item} is not for sale, or no coin is meant to change hands, or the words do not say" ]
 
