@@ -69,8 +69,8 @@ let private hooked count : JobSets.HookOutcome =
 let tests =
     testList
         "slice 2's scorers (#272)"
-        [ test "the frozen sets are sound: 40 places in two halves, 24 lines, half of each kind" {
-              let hubs, lines = JobsCommand.hubs (), JobsCommand.lines ()
+        [ test "the frozen sets are sound: 40 places in two halves, two sets of 24 lines, half of each kind" {
+              let hubs, lines = JobsCommand.hubs (), JobsCommand.lines "agree" @ JobsCommand.lines "agree2"
               Expect.equal (JobSets.problems hubs lines (JobsCommand.situations ())) [] "no problems"
 
               Expect.equal
@@ -78,7 +78,7 @@ let tests =
                   [ ("confirm", false), 10; ("confirm", true), 10; ("tune", false), 10; ("tune", true), 10 ]
                   "places"
 
-              Expect.equal (lines |> List.countBy _.Agrees |> List.sort) [ false, 12; true, 12 ] "lines"
+              Expect.equal (lines |> List.countBy _.Agrees |> List.sort) [ false, 24; true, 24 ] "lines"
           }
 
           test "H1 needs 18 of 20 on every repeat, not on average" {

@@ -192,6 +192,10 @@ How the scorers read the marks (`JobSets.fs`, committed before the code):
   a pass: `agree.json` is spent, so H4 needs a new frozen set and about 15 min of GPU time.
 - GPU time: about 36 min, 3 more than approved.
 
+**H4 and H5 again, on a new set** (`agree2.json`, frozen before its run): 24 lines, 12 of each kind, by an author who had not
+seen the first set or this plan. A second reader, without the labels, agreed on all 24. The marks are the same, and the set
+is run once. H2 is also run again, v2 against this branch, because the merge joined two changes to the arc writer's request.
+
 **Slice 3. The draft.** About 15 min.
 
 - D1: 30 drafts on `situations.json`: at least 27 pass Core's checks (three routes a beat) within one retry.

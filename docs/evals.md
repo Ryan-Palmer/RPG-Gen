@@ -170,8 +170,8 @@ section 10.
 - `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
 - `jobs hooks`: jobs written for each situation (H3); `reader.md` in the run is the sheet for its fresh reader.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
-- `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads the lines of
-  `agree.json` before its run. `--set smoke`: six lines of our own, to try the wiring on.
+- `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
+  lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 

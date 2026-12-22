@@ -157,9 +157,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "jobs-agree"
 
         match text "--set" with
-        | None -> Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines ()) (count "--repeats" 3) label))
+        | Some("agree" | "agree2" as set) ->
+            Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines set) (count "--repeats" 3) label))
         | Some "smoke" -> Ok(fun () -> Context.wait (JobsCommand.linesRun JobSets.smoke (count "--repeats" 1) label))
-        | Some other -> Error $"unknown lines '{other}' (use smoke, or no --set for the frozen set)"
+        | other -> Error $"--set must be agree, agree2 or smoke, not '{other |> Option.defaultValue String.Empty}'"
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))

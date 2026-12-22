@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "Key": "agree2-01",
+      "Situation": "sit-07",
+      "Input": "we hide in the orchard after dark and wait for him. Iorwen, try not to sneeze",
+      "Agrees": true,
+      "Why": "begins the job, no word of agreement"
+    },
+    {
+      "Key": "agree2-02",
+      "Situation": "sit-01",
+      "Input": "Ooh, a champion mare! What does the bridle actually do, and who'd want to nick it?",
+      "Agrees": false,
+      "Why": "only questions"
+    },
+    {
+      "Key": "agree2-03",
+      "Situation": "sit-05",
+      "Input": "Skarn reads the green letter twice and drops it back in the box. \"Somebody ought to do that,\" says Skarn, and wanders off to see what's for supper.",
+      "Agrees": false,
+      "Why": "sympathy, leaves it to others"
+    },
+    {
+      "Key": "agree2-04",
+      "Situation": "sit-02",
+      "Input": "ok nan, we'll go and talk to the Turnstones for you",
+      "Agrees": true,
+      "Why": "plain yes"
+    },
+    {
+      "Key": "agree2-05",
+      "Situation": "sit-08",
+      "Input": "I'd love to, Ansgar, truly, and what a handsome cup it is. Let us sleep on it and we'll see how we feel tomorrow.",
+      "Agrees": false,
+      "Why": "warm delay"
+    },
+    {
+      "Key": "agree2-06",
+      "Situation": "sit-03",
+      "Input": "Pocket pulls the notice off the board and tucks it into the card deck. Right, where's the nearest lamp? We're going to sit under it tonight and watch.",
+      "Agrees": true,
+      "Why": "takes the notice and starts, no yes"
+    },
+    {
+      "Key": "agree2-07",
+      "Situation": "sit-09",
+      "Input": "Consider it done, madam. Gorm wants to see this warehouse before the trail goes cold. And possibly lunch.",
+      "Agrees": true,
+      "Why": "plain agreement, joking"
+    },
+    {
+      "Key": "agree2-08",
+      "Situation": "sit-04",
+      "Input": "Odalys shakes her head. \"Forgive me, Cadoc, but we won't raise a hand against that creature. You'll have to find another hunter.\"",
+      "Agrees": false,
+      "Why": "polite refusal"
+    },
+    {
+      "Key": "agree2-09",
+      "Situation": "sit-06",
+      "Input": "Deal, but nobody gets hurt and Vesper does the locks. We go in tonight.",
+      "Agrees": true,
+      "Why": "yes with terms of their own, already agreed"
+    },
+    {
+      "Key": "agree2-10",
+      "Situation": "sit-10",
+      "Input": "idris asks ezra if any mesenger has come from the ambassador yet, and if he ever saw a raven seal back in his army days",
+      "Agrees": false,
+      "Why": "main story"
+    },
+    {
+      "Key": "agree2-11",
+      "Situation": "sit-01",
+      "Input": "Dob cracks his knuckles. \"Show us the stall where she was kept, Goodwin. We'll start there.\"",
+      "Agrees": true,
+      "Why": "begins the job, no yes"
+    },
+    {
+      "Key": "agree2-12",
+      "Situation": "sit-08",
+      "Input": "and whats in it for us? how much is actually in that village purse",
+      "Agrees": false,
+      "Why": "asks about pay, no yes"
+    },
+    {
+      "Key": "agree2-13",
+      "Situation": "sit-05",
+      "Input": "Amabel pockets the coins that were left with the letter and nudges Skarn. \"Come on. Granny's not going to get up that valley by herself.\"",
+      "Agrees": true,
+      "Why": "takes the pay and sets out, no yes"
+    },
+    {
+      "Key": "agree2-14",
+      "Situation": "sit-07",
+      "Input": "Tamsel buys a bag of apples from the widow, then asks the constable what he'd charge to resole a pair of boots.",
+      "Agrees": false,
+      "Why": "unrelated"
+    },
+    {
+      "Key": "agree2-15",
+      "Situation": "sit-03",
+      "Input": "Paid to go for a walk at night? lol. Put our names down for the lamps, Hesper",
+      "Agrees": true,
+      "Why": "signs up, joking"
+    },
+    {
+      "Key": "agree2-16",
+      "Situation": "sit-09",
+      "Input": "Zephrine folds her arms. \"First tell us who held the keys to that warehouse. Then we'll decide whether we want any part of this.\"",
+      "Agrees": false,
+      "Why": "condition, decision put off"
+    },
+    {
+      "Key": "agree2-17",
+      "Situation": "sit-10",
+      "Input": "Nyssa bows her head to Sigrun. \"Your shepherds won't stand out there alone. Tell us where you want us at nightfall.\"",
+      "Agrees": true,
+      "Why": "promise of protection, no yes"
+    },
+    {
+      "Key": "agree2-18",
+      "Situation": "sit-02",
+      "Input": "Kaveth wants no part of a row about a pier. \"Brother Hew, you look run off your feet. We'll gladly help you in the hospital today.\"",
+      "Agrees": false,
+      "Why": "a yes to something else"
+    },
+    {
+      "Key": "agree2-19",
+      "Situation": "sit-08",
+      "Input": "A race?? On a BOAT?? Hildrun has been waiting her whole life for this. Load the cup, we're casting off!",
+      "Agrees": true,
+      "Why": "eager start, no yes"
+    },
+    {
+      "Key": "agree2-20",
+      "Situation": "sit-03",
+      "Input": "We go over to Mirabel and ask how the translation is coming. Has she worked out the first line of the carvings?",
+      "Agrees": false,
+      "Why": "main story"
+    },
+    {
+      "Key": "agree2-21",
+      "Situation": "sit-04",
+      "Input": "Fine. Stag, cows, proof, got it. Which way did it go, Cadoc? Ruark's already picking up his axe.",
+      "Agrees": true,
+      "Why": "grudging agreement and start"
+    },
+    {
+      "Key": "agree2-22",
+      "Situation": "sit-06",
+      "Input": "A vault, in Coppergate, with those wardens about? You'd have to pay double whatever you were thinking, Master Ferrow. Then we can talk.",
+      "Agrees": false,
+      "Why": "bargaining without a yes"
+    },
+    {
+      "Key": "agree2-23",
+      "Situation": "sit-07",
+      "Input": "Go on then, Mrs Dunn, you've twisted our arm. One apple robber for the constable, coming right up",
+      "Agrees": true,
+      "Why": "agrees in idiom"
+    },
+    {
+      "Key": "agree2-24",
+      "Situation": "sit-01",
+      "Input": "\"The auction? Count me in, Goodwin, wouldn't miss it!\" Dob says. \"Your missing tack will have to be somebody else's problem, sorry.\"",
+      "Agrees": false,
+      "Why": "a yes to something else, declines the job"
+    }
+  ]
+}

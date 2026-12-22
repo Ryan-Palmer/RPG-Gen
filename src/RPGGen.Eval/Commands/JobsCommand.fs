@@ -13,11 +13,13 @@ let private file (name: string) = Path.Combine(Context.repoRoot, "evals", "side-
 
 let situations () = SideQuestSet.load (file "situations")
 let hubs () = JobSets.hubs (file "hubs")
-let lines () = JobSets.lines (file "agree")
+
+/// The frozen player lines: `agree` (spent: H4 failed on it, 22 Dec) or `agree2`.
+let lines (set: string) = JobSets.lines (file set)
 
 /// `jobs check`: the sets' own checks and counts. No model.
 let check () =
-    let hubs, lines = hubs (), lines ()
+    let hubs, lines = hubs (), lines "agree" @ lines "agree2"
 
     match JobSets.problems hubs lines (situations ()) with
     | [] ->
