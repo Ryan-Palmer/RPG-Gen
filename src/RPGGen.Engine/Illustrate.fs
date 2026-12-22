@@ -233,12 +233,21 @@ let private conceptKindWords =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// A character's frozen `Visual`, without a look's update.
+let private frozen (character: Character) = character.Visual.Split(Portraits.updateMark) |> Array.head
+
+/// Is the look only the name, as a creature of the arc's has (#258)? Then nothing more is known of what it is.
+let private nameAlone (character: Character) = (frozen character).TrimEnd '.' = character.Name
+
+/// How a cast member is cited: a creature known only by its name is not called a person.
+let private citation (index: int) (character: Character) =
+    let what = if nameAlone character then "figure" else "person"
+    $"{character.Name} is the {what} in <ref_image_{index}>"
+
 /// The first match in the character's `Visual` (by `visualWords`), else in their `Concept`. A look's update is not
 /// read: it says what happened to them, and often names others.
 let private firstIn (visualWords: Regex) (conceptWords: Regex) (character: Character) =
-    let visual = character.Visual.Split(Portraits.updateMark)[0]
-
-    [ visualWords, visual; conceptWords, character.Concept ]
+    [ visualWords, frozen character; conceptWords, character.Concept ]
     |> List.tryPick (fun (words, text) ->
         let found = words.Match text
         if found.Success then Some(found.Value.ToLowerInvariant()) else None)
@@ -265,6 +274,7 @@ let lead (character: Character) =
             | word -> word)
 
     match sex, kind with
+    | _ when nameAlone character -> None
     | Some sex, Some kind -> Some $"{article sex}, {article kind}"
     | Some sex, None -> Some(article sex)
     | None, Some kind -> Some(article kind)
@@ -301,10 +311,7 @@ let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Char
         match cast with
         | [] -> []
         | _ ->
-            let cited =
-                cast
-                |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
-                |> String.concat "; "
+            let cited = cast |> List.mapi citation |> String.concat "; "
 
             let described = cast |> List.map (named ": ")
             [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
@@ -332,10 +339,7 @@ let coverPrompt (style: string) (title: string) (place: Location option) (cast: 
         match cast with
         | [] -> [ "The place alone, wide and inviting, seen from the road that leads into it." ]
         | _ ->
-            let cited =
-                cast
-                |> List.mapi (fun index character -> $"{character.Name} is the person in <ref_image_{index}>")
-                |> String.concat "; "
+            let cited = cast |> List.mapi citation |> String.concat "; "
 
             let described = cast |> List.map (named ": ")
 
@@ -446,9 +450,11 @@ let shotOf (page: Page) (world: World) =
           Mood = "" }
 
 /// The world as it stood when page `number` was written (its events included): later pages can kill, move and add
-/// people, so the final world would give the wrong cast and place for an earlier page.
+/// people, so the final world would give the wrong cast and place for an earlier page. Without the secret roles of the
+/// people the arc made (#258): a picture's `lead` reads a Concept.
 let worldAt (pages: Page list) (number: int) =
-    pages |> List.filter (fun page -> page.Number <= number) |> Evolve.ofPages
+    let shown = pages |> List.filter (fun page -> page.Number <= number)
+    Evolve.ofPages shown |> PlayersView.roleless shown
 
 // ---------- Files ----------
 
