@@ -1091,7 +1091,7 @@ let private invariantTests =
 
           test "the generated fights see falls during the round" {
               let falls =
-                  Gen.sample 200 genFight
+                  sampled 200 genFight
                   |> Array.filter (fun fight ->
                       (playFight fight).Rolls
                       |> List.exists (function

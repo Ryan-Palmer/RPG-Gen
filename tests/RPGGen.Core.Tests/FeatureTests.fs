@@ -1118,7 +1118,7 @@ let properties =
                                       $"{was.Name} {name}")
 
           test "the generator uses features often enough to matter" {
-              let samples = Gen.sample 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.elements [ 1; 2; 3 ]))
+              let samples = sampled 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.elements [ 1; 2; 3 ]))
 
               let accepted =
                   samples
