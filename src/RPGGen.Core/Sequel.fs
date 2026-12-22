@@ -191,10 +191,9 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Promises =
-                world.Promises
+                Promises.opened world
                 |> List.filter (fun promise ->
-                    promise.Open
-                    && not (unmet.Contains(Character promise.From))
+                    not (unmet.Contains(Character promise.From))
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions }

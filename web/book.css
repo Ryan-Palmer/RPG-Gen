@@ -101,6 +101,8 @@ button { font: inherit; color: inherit; }
 .voice[data-state="live"] #voice-mute, .voice[data-state="saved"] #voice-mute { color: #fff0cc; }
 #voice-replay:disabled { opacity: 0.45; cursor: default; }
 .masthead-button svg { width: 1.15rem; height: 1.15rem; }
+/* Not usable until the page is ready (#268). */
+.masthead-button:disabled, .ribbon:disabled { cursor: progress; }
 .masthead-button:hover, .masthead-button[aria-expanded="true"] { background: rgba(194, 154, 69, 0.2); color: #fff0cc; }
 .masthead-button:focus-visible, .ribbon:focus-visible, .corner:focus-visible, button:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--gilt); outline-offset: 2px;

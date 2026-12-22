@@ -59,6 +59,8 @@ let private closedBook (events: Event list) (narration: string) (made: Event lis
           Summary = "They found the ferry."
           Arced = Some(made @ [ ArcDrafted arc; BookClosed 1 ]) } ]
 
+let private tam = CharacterId "old-tam"
+
 let private sequelOf pages = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
 
 let private played ops =
@@ -250,6 +252,85 @@ let tests =
               Expect.isTrue (shows [ opening; named ] oriel) "until a page of this book names them"
               Expect.isFalse (next.Facts.ContainsKey "vane") "not told of"
               Expect.equal (Invariants.check Evolve.empty next) [] "invariants"
+          }
+
+          test
+              "a side quest and its hook stay behind; its quest goes on as an ordinary one, and its promised reward can be paid" {
+              let job = QuestId "the-nephew"
+
+              let sideBeat reached : SideBeat =
+                  { What = "it happens"
+                    Lead = "the way there"
+                    Needs = []
+                    Reached = reached }
+
+              let side: SideQuest =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = job
+                    Shape = Rescue
+                    Stakes =
+                      { Who = CastKey "s1k1"
+                        Loses = "his nephew" }
+                    HandIn = Some(ContactPerson tam)
+                    Cast = []
+                    Obstacle = sideBeat (Some 1)
+                    Setback = sideBeat (Some 1)
+                    Climax = sideBeat (Some 1)
+                    Reward = sideBeat None
+                    Drafted = 1
+                    Stage = SideRunning }
+
+              let hook: Hook =
+                  { Key = side.Hook
+                    Title = "The nephew"
+                    Goal = "Bring Pell home."
+                    Holder = ContactPerson tam
+                    Taken = None }
+
+              let taken =
+                  [ QuestStarted
+                        { Id = job
+                          Title = hook.Title
+                          Goal = hook.Goal
+                          Status = Active
+                          Notes = [] }
+                    PromiseMade
+                        { Id = PromiseId "old-tam-1"
+                          From = tam
+                          Cp = 2000
+                          Item = None
+                          For = "bringing Pell home"
+                          Made = world.Clock
+                          Open = true } ]
+
+              let plot =
+                  [ HooksSeeded(world.PartyLocation, 1, [ hook ])
+                    HookTaken(hook.Key, job, 1)
+                    SideQuestDrafted side
+                    SideQuestReturning(side.Key, 1) ]
+
+              // The way back is all that is left: the side quest waits when the book closes.
+              let finished = Evolve.ofPages (closedBook taken "" plot)
+              Expect.equal (finished.Hooks.Length, finished.Sides.Length) (1, 1) "in the first book"
+
+              let next = (sequelOf (closedBook taken "" plot)).World
+              Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.equal next.Quests[job].Status Active "the quest itself goes on"
+
+              let owed = Promises.opened next |> List.exactlyOne
+              let paid, _ = apply next [ PayPromise(owed.Id, next.Party.Head, owed.Cp, []) ]
+              Expect.isEmpty (Promises.opened paid) "paid"
+
+              Expect.equal
+                  (paid.Characters[next.Party.Head].Gold - next.Characters[next.Party.Head].Gold)
+                  owed.Cp
+                  "the whole reward"
+
+              // Killed by a round's dice, with no accepted op after it to record the lapse.
+              let killed = closedBook (taken @ [ LifeChanged(tam, Dead) ]) "" plot
+              Expect.isTrue (Evolve.ofPages killed).Promises.Head.Open "still marked open"
+              Expect.isEmpty (sequelOf killed).World.Promises "ended with its promiser"
           }
 
           test "the web of links goes on, with who knows of each, but not a link to someone left out" {

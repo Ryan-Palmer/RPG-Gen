@@ -132,6 +132,13 @@ let substantive (event: Event) =
     | ArcEdited _
     | ArcRevised _
     | SecretsCarried _
+    | HooksSeeded _
+    | HookTaken _
+    | SideQuestDrafted _
+    | SideCastBound _
+    | SideBeatReached _
+    | SideQuestReturning _
+    | SideQuestEnded _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _
