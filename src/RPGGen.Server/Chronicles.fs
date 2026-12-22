@@ -1,6 +1,6 @@
 /// The rolling chronicle (#29) on the server. After a page is stored (and after its picture, so the chronicler never
 /// runs beside FLUX.3), the chronicler re-tells the story so far when an entry is due (TablePrompts.chronicleDue: every
-/// `TablePrompts.chronicleEvery` pages); the entry is recorded in chronicle.jsonl and sent as ChronicleReady. It runs while
+/// `TablePrompts.chronicleEvery` pages; code writes it when the answer cannot be kept, #269); the entry is recorded in chronicle.jsonl and sent as ChronicleReady. It runs while
 /// the turn still holds the story's pen and the next turn waits for it (Pictures.settled), so a slice never depends on
 /// a race. A chronicle that cannot be written never costs the page: the reason goes to the log, and the entry is due
 /// again after the next page.
@@ -38,7 +38,11 @@ let recorder
                 | Some(Error error) ->
                     missing error
                     return None
-                | Some(Ok chronicle) ->
+                | Some(Ok(chronicle, refused)) ->
+                    refused
+                    |> Option.iter (fun reason ->
+                        log $"story {header.Id}, page {number}: the chronicle was written by code ({reason})")
+
                     match Store.appendChronicle root header.Id number chronicle with
                     | Ok() ->
                         return

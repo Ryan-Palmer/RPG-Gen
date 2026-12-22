@@ -261,8 +261,8 @@ let checkObjects
                     use copySpan = Telemetry.span "objects"
                     let schema = copierSchema ids
 
-                    let! copyResult, _, copyCall =
-                        Llm.runJson<CopiedObjects>
+                    let! copyResult, copyCall =
+                        tryJson<CopiedObjects>
                             engine.ObjectCopier
                             "CopiedObjects"
                             schema
@@ -371,8 +371,8 @@ let private askTarget (engine: Engine) (world: World) (input: string) (action: P
                     { Schema.Ids.Empty with
                         Obstacles = ids @ [ Obstacles.noTarget ] }
 
-            let! result, _, call =
-                Llm.runJson<TargetReply>
+            let! result, call =
+                tryJson<TargetReply>
                     engine.Targeter
                     "TargetReply"
                     schema
@@ -429,8 +429,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                         AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
                         Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
 
-            let! result, _, call =
-                Llm.runJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+            let! result, call =
+                tryJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
 
             match result with
             | Ok reply ->
@@ -442,4 +442,48 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
             | Error error ->
                 span.Fail error
                 return action, Some call
+    }
+
+/// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in both option orders
+/// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a
+/// fake in tests). Nothing is asked when nobody outside the party could have spoken (Speakers.words).
+let askSpeakers
+    (odds: string -> string -> string list -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option>)
+    (party: CharacterId list)
+    (people: Character list)
+    (narration: string)
+    (ct: CancellationToken)
+    =
+    match Speakers.words party people with
+    | None -> Threading.Tasks.Task.FromResult(Speakers.quotes narration |> List.map (fun quote -> quote, [], None))
+    | Some words ->
+        Speakers.quotes narration
+        |> inOrder (fun quote ->
+            task {
+                let! answers =
+                    QuestionPrompts.rulingOrders (QuestionPrompts.speakerOptions words)
+                    |> inOrder (fun order ->
+                        odds
+                            QuestionPrompts.speakerRule
+                            (QuestionPrompts.speakerQuestion narration (Speakers.text narration quote) order)
+                            (List.map fst words)
+                            ct)
+
+                return quote, answers, Speakers.verdict party words answers
+            })
+
+/// The speaker question against the engine's model.
+let speakerOdds (engine: Engine) =
+    fun rule question answers ct ->
+        task {
+            let! found, _ = askOdds engine "speakercheck" rule question answers ct
+            return found
+        }
+
+/// The quotes of the last of `pages` that a person outside the party speaks, each with that person.
+let voicedQuotes odds (pages: Page list) (ct: CancellationToken) =
+    task {
+        let party = (Evolve.ofPages pages).Party
+        let! asked = askSpeakers odds party (Speakers.people pages) (List.last pages).Narration ct
+        return asked |> List.choose (fun (quote, _, person) -> person |> Option.map (fun person -> quote, person))
     }

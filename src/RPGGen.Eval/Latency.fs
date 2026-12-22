@@ -26,6 +26,8 @@ let sideQuestions =
       "slipcheck"
       "salecheck"
       "targets"
+      "askedcheck"
+      "personcheck"
       "movecheck" ]
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate

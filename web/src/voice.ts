@@ -12,7 +12,7 @@ type Said =
   | { kind: "hello"; on: boolean }
   | { kind: "sentence"; story: string; page: number; index: number; text: string; rate: number }
   | { kind: "saved"; story: string; page: number; audio: string }
-  | { kind: "dropped" | "silent"; story: string; page: number };
+  | { kind: "silent"; story: string; page: number };
 
 /** The page the reader has on view: its story, number and saved audio, if any. */
 interface OnView {
@@ -37,7 +37,7 @@ export class Voice {
   private view?: OnView;
   /** The rate of the live sentence for the page on view; unset when what arrives is for another page. */
   private liveRate?: number;
-  /** The live page is over (saved, dropped or silent): the player goes idle once its sound has played. */
+  /** The live page is over (saved or silent): the player goes idle once its sound has played. */
   private liveOver = false;
   /** Bumped by every stop: a saved file that arrives after a stop is not played. */
   private generation = 0;

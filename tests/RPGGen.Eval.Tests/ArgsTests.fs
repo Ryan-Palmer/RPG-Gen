@@ -54,6 +54,8 @@ let documented =
       "moves --probe"
       "sales --repeats 3 --label L"
       "sales --set blind --check"
+      "speakers --check"
+      "speakers --set talk --repeats 3 --label 46-talk"
       "setpieces --set dev --repeats 3 --label 254-dev"
       "setpieces --set blind --check"
       "cast --label 183-base"

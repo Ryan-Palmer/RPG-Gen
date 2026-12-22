@@ -15,6 +15,8 @@ type Sequel =
         /// The finished book's throughline and ending question, for the arc writer only.
         Throughline: string
         Ending: string
+        /// The names of the party members who died in it.
+        Fallen: string list
     }
 
 /// Whether another book may follow: this one has closed, and someone in the party is alive.
@@ -79,10 +81,26 @@ let private entityName (world: World) (entity: EntityRef) =
     | Location id -> World.tryLocation id world |> Option.map _.Name
     | Quest id -> World.tryQuest id world |> Option.map _.Title
 
-/// Rested between the books: whole, with every pool full and nothing in effect. The dead stay as they are.
+/// Everyone as they were first seen, or by the look written for them since (#243), which lasts. What a page said of them
+/// later ("prone in the mud") was that moment's, also where the written look kept a page's words.
+let private firstLooks (pages: Page list) =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.choose (fun event ->
+        match event with
+        | DescriptionUpdated(Character _, _) -> None
+        | LookWritten(Character id, visual, _) -> Some(LookWritten(Character id, visual, visual))
+        | _ -> Some event)
+    |> Evolve.fold Evolve.empty
+    |> _.Characters
+    |> Map.map (fun _ character -> character.Description)
+
+/// Rested between the books: whole, with every pool full and nothing in effect. The dead are in their graves.
 let private rested (character: Character) =
     if character.Life = Dead then
-        character
+        { character with
+            Conditions = Map.empty
+            Description = "dead since the earlier book, and buried here" }
     else
         { character with
             Hp =
@@ -135,10 +153,30 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let tells (text: string) = not (secretNames |> List.exists (fun name -> PlayersView.named name text))
 
+    let looks = firstLooks pages
+
+    // Nobody still stands over the party after a week: a hostile one is at the first known place a way leads to.
+    let elsewhere =
+        world.Locations[world.PartyLocation].Exits
+        |> List.filter (fun way -> kept.Contains(Location way.To) && not (unmet.Contains(Location way.To)))
+        |> List.map _.To
+        |> List.tryHead
+        |> Option.defaultValue world.PartyLocation
+
     let person (character: Character) =
-        let character = rested character
+        let character =
+            rested
+                { character with
+                    Description = looks[character.Id] }
+
+        let threatens =
+            character.Life = Alive
+            && character.Attitude = Hostile
+            && character.Location = world.PartyLocation
+            && not (List.contains character.Id world.Party)
 
         { character with
+            Location = if threatens then elsewhere else character.Location
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
             Concept =
@@ -223,9 +261,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     character) },
     Set.intersect unmet kept
 
-/// The events that make `world` from nothing. `redescribed`: the people a page of the first book described anew; the
-/// same description said again keeps the look they are drawn with (Portraits). `secrets`: what the players do not know.
-let private making (redescribed: Set<CharacterId>) (secrets: Set<EntityRef>) (world: World) : Event list =
+/// The events that make `world` from nothing. `secrets`: what the players do not know.
+let private making (secrets: Set<EntityRef>) (world: World) : Event list =
     let party, others =
         world.Characters.Values
         |> Seq.toList
@@ -240,10 +277,6 @@ let private making (redescribed: Set<CharacterId>) (secrets: Set<EntityRef>) (wo
           |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
           |> List.map CharacterCreated
       yield! others |> List.map CharacterCreated
-      yield!
-          party @ others
-          |> List.filter (fun character -> redescribed.Contains character.Id)
-          |> List.map (fun character -> DescriptionUpdated(Character character.Id, character.Description))
       yield! world.Items.Values |> Seq.map ItemCreated
       yield! world.Quests.Values |> Seq.map QuestStarted
       yield! world.Facts |> Map.toList |> List.map FactSet
@@ -265,20 +298,15 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
 
         let! arc = finished.Arc |> Result.requireSome "the book has no arc"
 
-        let redescribed =
-            pages
-            |> List.collect Evolve.pageEvents
-            |> List.choose (fun event ->
-                match event with
-                | DescriptionUpdated(Character id, _) -> Some id
-                | _ -> None)
-            |> Set.ofList
-
         let world, secrets = carried title pages
 
         return
             { World = world
-              Setup = making redescribed secrets world
+              Setup = making secrets world
+              Fallen =
+                finished.Party
+                |> List.filter (fun id -> not (List.contains id world.Party))
+                |> List.map (fun id -> finished.Characters[id].Name)
               Throughline = arc.Throughline
               Ending = arc.Ending }
     }

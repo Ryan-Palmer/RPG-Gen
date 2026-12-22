@@ -97,6 +97,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "cast"
         | "confirm" as set -> Ok(fun () -> Context.wait (CastCommand.run label set ask repeats))
         | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
+    | [ "speakers" ], [] ->
+        // Who speaks each quote (#46): `--check` the set's labels alone (no model).
+        let set = text "--set" |> Option.defaultValue "dev"
+        let label = text "--label" |> Option.defaultValue "speakers"
+        let check = has "--check"
+        Ok(fun () -> Context.wait (SpeakersCommand.run label set check (count "--repeats" 3)))
     | [ "rulings" ], [] ->
         // The rulings set (#181): `--words` the words alone (no model).
         let setFile =
