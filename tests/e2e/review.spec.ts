@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const story = "silver-compass";
 const other = "cliff-climb"; // the other canned story; both are titled "The Silver Compass", so tests rename this one
-const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", "e2e-stories");
+const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
 
 const book = (page: BrowserPage) => page.locator("#book");
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
