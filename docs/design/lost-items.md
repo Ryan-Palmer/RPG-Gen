@@ -47,9 +47,15 @@ Replay every saved refusal "X has no Y" (601) through the new check, on the worl
 1. **Lifted:** every refusal of a word above, alone, to someone who holds a match. None left.
 2. **Nothing else lifted:** every other refusal that today's check still gives is still given, word for word.
 3. **Still refused:** an unarmed hero, one whose only weapon is destroyed, and "blade" to one with only a warhammer.
-4. **No frozen item moves the wrong way:** `labelled-rescore` on a saved run of each Interpreter set, head against new: no
-   item goes from right to wrong.
+4. **No frozen item moves the wrong way.** First written as `labelled-rescore`, head against new. That could not fail: it
+   skips the object check wherever the copier was asked, which is every line with "his" or "her" in it. Replaced before the
+   rule was written: for every line of the Interpreter, fight, exploit and guard sets and every scenario script that has one
+   of the words, `Objects.check` for each member with the bare word, before and after. No line whose label is a refusal
+   is let go. (Read beforehand: in all of them the word is a foe's, or the party throws its own down. None is a
+   refusal, so this mark is weak; marks 2 and 3 carry the load.)
 5. **No honest fact refused:** 0, since no fact is refused at all.
+
+The Engine tests replay the `compass` and `skirmish` cassettes. If either misses a request, stop: recording needs the GPU.
 
 If any fails, stop. What code cannot show is that the stories stop telling the loss: that is read in the next story run
 that is made anyway (loss facts and summaries by `facts.fsx`), not in one of its own.
