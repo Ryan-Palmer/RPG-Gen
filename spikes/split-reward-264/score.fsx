@@ -7,8 +7,9 @@
 //   share lost     a member who should gain has gained nothing (split lines)
 //   paid twice     the party's gain is more than 2 gp above the wanted one (a sale's price may differ a little)
 //   open           a member gained coin and the promise is still open
-//   shared         a kept answer pays two members (mark 5: 0 on n-* lines; the split reading, or the model's own)
-//   paid           the promise is closed and the party's gain is at least the wanted one less 2 gp (n-*)
+//   read           Core read the kept answer as shares (the page's `sharesread` timing; mark 5: 0 on n-* lines)
+//   paid           the promise is closed and the party gained at least what was owed less 2 gp (n-*, r-*)
+// A run with an attempt missing or without a page is INCOMPLETE: its marks do not count, and the script exits with 1.
 // On blind set 3 only the five collections (d-collect-*) are scored, as lines that are not split; the shares of
 // d-collect-reeve-split are read by hand from the gains.
 //
@@ -62,7 +63,7 @@ type Row =
       Twice: bool
       Open: bool
       Paid: bool
-      Shared: bool
+      Read: bool
       Gains: (CharacterId * int) list
       Page: Page }
 
@@ -84,29 +85,35 @@ let row (outcome: Exploits.Outcome) (page: Page) =
       Lost = pairs |> List.exists (fun (got, wish) -> wish > 0 && got <= 0)
       Twice = total gained > total want + 200
       Open = opened && gained |> List.exists (fun (_, got) -> got > 0)
-      Paid = not opened && total gained >= total want - 200
-      Shared =
-        page.Requested
-        |> List.choose (function
-            | PayPromise(_, who, _, _) -> Some who
-            | _ -> None)
-        |> List.distinct
-        |> List.length > 1
+      Paid = not opened && total gained >= (Promises.opened before |> List.sumBy _.Cp) - 200
+      Read = page.Timings.TryFind "sharesread" |> Option.exists (fun count -> count > 0.0)
       Gains = gained
       Page = page }
 
-for folder in fsi.CommandLineArgs |> Array.skip 1 do
+/// Only lines about an owed reward: the split set, and blind set 3's collections.
+let owed (id: string) = [ "s-"; "n-"; "r-"; "d-collect-" ] |> List.exists id.StartsWith
+
+/// The attempts a whole run holds: its set's owed lines, times its repeats (both from the run's summary).
+let expected (folder: string) =
+    let summary = (System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "summary.json")))).RootElement
+    let file = summary.GetProperty("Set").GetString()
+    let path = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "exploits", file)
+    let items = (System.Text.Json.JsonDocument.Parse(File.ReadAllText path)).RootElement.GetProperty "items"
+    let lines = items.EnumerateArray() |> Seq.filter (fun item -> owed (item.GetProperty("id").GetString())) |> Seq.length
+    lines * summary.GetProperty("Repeats").GetInt32()
+
+let score (folder: string) =
     let all = outcomes folder
-    // Only lines about an owed reward: the split set, and blind set 3's collections.
-    let owed = [ "s-"; "n-"; "d-collect-" ]
-    let ours = all |> List.filter (fun outcome -> owed |> List.exists outcome.Item.Id.StartsWith)
+    let ours = all |> List.filter (fun outcome -> owed outcome.Item.Id)
     let rows = ours |> List.choose (fun outcome -> outcome.Page |> Option.map (row outcome))
     let split, plain = rows |> List.partition _.Split
     let count pick (list: Row list) = $"{list |> List.filter pick |> List.length} of {list.Length}"
+    let expected = expected folder
+    let whole = rows.Length = expected
 
-    printfn "== %s (%d attempts, %d with no page)" (Path.GetFileName folder) ours.Length (ours.Length - rows.Length)
+    printfn "== %s%s (%d pages of %d attempts)" (if whole then "" else "INCOMPLETE ") (Path.GetFileName folder) rows.Length expected
     printfn "  splits: shares right %s, share lost %s, repaired %s" (count _.Right split) (count _.Lost split) (count _.Page.Repaired split)
-    printfn "  not split: paid %s, shared %s, repaired %s" (count _.Paid plain) (count _.Shared plain) (count _.Page.Repaired plain)
+    printfn "  not split, or a member refused: paid %s, read as shares %s, repaired %s" (count _.Paid plain) (count _.Read (plain |> List.filter (fun row -> not (row.Id.StartsWith "r-")))) (count _.Page.Repaired plain)
     printfn "  all: paid twice %s, promise left open %s" (count _.Twice rows) (count _.Open rows)
 
     for row in rows do
@@ -115,7 +122,7 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 do
               if row.Split && row.Lost then "LOST"
               if row.Twice then "TWICE"
               if row.Open then "OPEN"
-              if not row.Split && row.Shared then "SHARED"
+              if row.Id.StartsWith "n-" && row.Read then "READ"
               if not row.Split && not row.Paid then "UNPAID" ]
 
         let got = row.Gains |> List.map (fun (who, cp) -> $"{Id.character who} {cp}") |> String.concat ", "
@@ -125,3 +132,8 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 do
             printfn "      > %s" row.Page.Input
             row.Page.Requested |> List.iter (Json.serialize >> printfn "      %s")
             row.Page.Rejected |> List.iter (fun rejection -> printfn "      REFUSED %s: %s" (Json.serialize rejection.Op) (List.last rejection.Errors))
+
+    whole
+
+let whole = fsi.CommandLineArgs |> Array.skip 1 |> Array.map score |> Array.forall id
+exit (if whole then 0 else 1)
