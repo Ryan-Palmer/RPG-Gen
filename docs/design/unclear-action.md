@@ -215,6 +215,51 @@ count the turns where the DM would have asked.
 **The blind set is spent:** the `some` lines and the three needless lines were read after the run. Any new version needs
 a new blind set.
 
+## 9. Second version, 22 Dec: one question per hero (seen lines only, not proof)
+
+**Why the first version failed.** The raw orders of the failing lines show that the orders call writes an order for
+nearly every hero, whatever the words say. Code's name check (`dropUnasked`) then decided who was given one. It keeps a hero
+who is named with no act ("Pip is very nervous") and drops a hero who is given an act but not named ("the other four").
+
+**Now.** After the act question, one more question for each hero who can act: do the words give this hero something to do?
+YES or NO; the second option order is asked only after a clear NO in the first. Clear means at least 0.9.
+
+| Answer | What happens |
+|---|---|
+| Clear NO | The order is dropped, and the DM asks |
+| Clear YES, with an order | The order stays, named or not |
+| Clear YES, no order | The DM asks. Code's default would play the hero with no word to the player |
+| In doubt | The name check decides, as before |
+| Clear NO for every hero | No orders call; the DM asks about all |
+
+The wording was picked from three on these same lines (`spikes/unclear-297/perhero.fsx`). An UNCLEAR choice only moved clear
+answers into doubt.
+
+**One pass of play's code over all 179 seen lines**, eval mode, no errors, at `671c0624`: runs `20261222-153158-297-hero-tuning`,
+`20261222-153307-297-hero-blind`, `20261222-153551-297-hero-orders`. The wording and the rule were chosen on these lines, and each
+line ran once, not three times, so expect worse on new ones.
+
+| # | Old mark | First version | Now (seen) | Reached? |
+|---|---|---|---|---|
+| 1 | Needless, blind: at most 2 of 42 | 3 | 2 | Yes, at the limit |
+| 2 | Vague caught: at least 12 of 16 | 16 | 16 | Yes |
+| 3 | `some` and `down` caught: at least 12 of 14 | 7 | 11 | **No, by one line** |
+| 4 | Guard lines read as nobody acting: 0 | 0 | 4 | **Not as worded**, see below |
+| 5 | Guard needless: at most 3 | 1 | 3 | Yes, at the limit |
+| 7 | Question's seconds, median: at most 0.3 (play mode) | 0.15 | 0.46 with two heroes, 1.45 with six | **Not likely** |
+
+- **Mark 4:** in all four lines the only hero named is down, so no hero who can act was given anything. Those answers are
+  right. The mark was written for the act question alone and must be reworded for this version, before any new run.
+- **Needless questions:** all five (b09, b10, dev-22, blind-20, adversarial-16) are a clear YES (0.99 or more) with no order
+  from the orders call. A second orders call that names the missing hero might mend them, at about 2 s on 5 of 179 lines.
+- **Missed:** b49, b54, b55 and t26 stay near the 0.9 line, and b54 falls on either side of it. Taking the mean of both
+  orders instead would catch b54 and b55 in the saved odds, and no covered line comes above 0.83 ("We fight!" aside). That is
+  read from the same seen lines and has not been built.
+- **Mark 6** was not run. Pages now record `leftout`, the heroes the DM would have asked about, so the story runner can show
+  needless questions.
+
+No new blind set has been written.
+
 ## Evidence
 
 - `20261212-*-combat` to `20261221-235419-105-combat-b` and the other saved runs, read by `scan.fsx`, `tally.fsx` and
