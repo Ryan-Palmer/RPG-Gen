@@ -196,6 +196,9 @@ their own choice, shown in the beat.
 | Betrayals (`left:enemy`) answered as such, missed ones included | At least 3 of 4, and none as a friend |
 | Answer mass | At least half in every order asked |
 
+The first set is held to the same marks before the blind one is opened (its 2 betrayals must both be read as such). If it
+misses one, the blind set stays closed.
+
 On the class set, `--set class --repeats 2`: at least 13 of 16 picks accepted, by the worst repeat.
 
 The blind set is blind to the questions' wording, not to their categories: its writer had the label rules, and the
@@ -223,7 +226,8 @@ A false join costs more than a missed one: it changes the party, and the player 
 people are added after the arc is drafted, so they are never of its cast.) And one arc story played in the app, asking
 one of the arc's people to come along and later to go, since their names are not known beforehand. Every joining and parting is read by hand, and
 every page that says someone joined, parted or turned while the state says they did not (a missed question or a refused
-op; `Rejected` holds the refusals): at most 1 false or missed one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
+op; `Rejected` holds the refusals), and in the played story every page whose answer moves only a companion (§6: if the
+whole party was meant, nobody moved): at most 1 false or missed one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
 
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
