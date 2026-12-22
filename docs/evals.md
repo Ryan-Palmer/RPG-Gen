@@ -1761,6 +1761,19 @@ Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generat
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
 
+### Who speaks each quote (#46; the set and marks committed 22 Dec in d57ebd14, before any scoring)
+
+`evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
+person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
+`RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+`summary.json`. `--check` checks the labels alone (no model).
+
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110).
+- **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
+
+Every repeat must meet both. The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+
 ## Items from play (#229)
 
 `RPGGen.Eval harvest <story-or-run>` reads saved play and lists the turn pages worth a label. It is offline: no model,

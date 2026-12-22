@@ -17,7 +17,7 @@ Counted over every saved story run (`spikes/npc-voices-46/count.fsx`):
 
 Of the 113 quotes in the frozen set (§3), 30 are an NPC's. **So this feature, built as specified, will seldom be
 heard.** The Narrator's prompt says only "Dialogue is welcome if the beat implies it". Asking it to quote an NPC's
-answer is a prompt change with its own A/B and cassettes; it is not in this ticket (follow-up, §9).
+answer is a prompt change with its own A/B and cassettes; it is not in this ticket (follow-up, §10).
 
 ## 2. Who speaks: a closed question after the page
 
@@ -114,11 +114,23 @@ the clip. The next page tries again. When the question fails, or takes over 30 s
 ## 8. Cost
 
 - **Latency:** two one-token questions a quote (a page without quotes asks nothing), and a clip to encode after each park.
-  Both to measure. A new speaker
-  costs about 8 s once, before that page's reading (Phase 0: designing runs at about real time).
+  Both to measure. A new speaker costs about 8 s once, before that page's reading (Phase 0: designing runs at about
+  real time).
 - **VRAM:** no new model. An encoded clip is a few hundred KB; the KV cache is the same 2,048 tokens. To measure.
 
-## 9. Follow-ups
+## 9. Runs wanted (none made yet)
+
+1. **The question** (Gemma alone, play mode, no other model): `dotnet build src/RPGGen.Eval -o .run/eval-46`, then
+   `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 312 one-token calls (52 quotes a repeat are on pages with someone
+   to ask about, in two orders). Marks: §3, in
+   every repeat. If they fail, NPC voices do not merge as they are.
+2. **The confirmation:** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
+3. **The voices** (the sidecar with this branch's `voice/`; no Gemma needed):
+   `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Six designed voices with three lines each, and one page read
+   by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
+   words heard and GPU memory. Ryan listens: is each a person, does it fit the look, is it the same voice on every line?
+
+## 10. Follow-ups
 
 - The Narrator quoting an NPC's answer when it speaks (§1). Without it the voices are seldom heard.
 - A `/voice` command to make someone's voice again (the issue's open question).
