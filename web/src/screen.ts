@@ -215,7 +215,7 @@ function actBlock(act: ArcAct): HTMLElement {
     el("p", { class: "arc-question", text: act.Question }),
     el("p", {
       class: "arc-front",
-      text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}. Wants: ${sentence(front.Wants)}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
+      text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
     }),
     lines(front.Steps),
     el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)),

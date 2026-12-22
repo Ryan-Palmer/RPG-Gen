@@ -180,6 +180,7 @@ let private requestFor
     (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
+    (answer: Asked.Answer option)
     =
     let resolverSlice = Slice.stateSlice mechanics.World pages
 
@@ -207,7 +208,11 @@ let private requestFor
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
         | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
 
-    request + Prompts.questNote mechanics.World + note + pacing
+    request
+    + Prompts.questNote mechanics.World
+    + note
+    + pacing
+    + AskedPrompts.resolverNote mechanics.World answer
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -218,11 +223,19 @@ let private contextFor
     (pages: Page list)
     (actions: PlannedAction list)
     (round: RoundPlay option)
+    (answer: Asked.Answer option)
     : Decide.Context =
     { Rng = rng
       AttackedThisPage = mechanics.Attacked
       // What the page refused or failed (#244), so the Resolver cannot grant it anyway; not on a round page.
-      Denials = if round.IsSome then None else Some(Denials.ofPage before mechanics.Played)
+      // Nor what the person asked said no to (#263).
+      Denials =
+        if round.IsSome then
+            None
+        else
+            Some
+                { Denials.ofPage before mechanics.Played with
+                    Answer = answer }
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome
@@ -261,12 +274,17 @@ let judgedWith
         match context.Denials with
         | None -> return applied, context, [], []
         | Some denials ->
+            // A yes for a fair price settles nothing when the price was rejected (#263): the question is asked.
+            let asking =
+                { denials with
+                    Answer = Asked.paidFor mechanics.World (applied.Rejected |> List.map _.Op) denials.Answer }
+
             let! refused, checks, calls =
-                askLegality odds mechanics.World pages input mechanics.Rolls denials applied.Accepted ct
+                askLegality odds mechanics.World pages input mechanics.Rolls asking applied.Accepted ct
 
             // Only what the question asked and let pass is judged for the repair (review, 19 Dec).
             let judgedDenials =
-                denials |> Denials.withJudged (Legality.passed denials applied.Accepted (List.map fst refused))
+                denials |> Denials.withJudged (Legality.passed asking applied.Accepted (List.map fst refused))
 
             if refused.IsEmpty then
                 return
@@ -414,9 +432,11 @@ let private repairStage
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
-/// before the side questions; None on every other page, where nothing differs.
+/// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
+/// (#263), a fact for the request's end and for the rules.
 let resolveWith
     (round: RoundPlay option)
+    (answer: Asked.Answer option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -438,8 +458,8 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions
-        let context = contextFor tier rng before mechanics pages actions round
+        let prompt = requestFor fight told engine before mechanics pages input actions answer
+        let context = contextFor tier rng before mechanics pages actions round answer
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras
@@ -513,7 +533,7 @@ let resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
@@ -523,10 +543,14 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged"
-/// (asked: both passes; demoted, held and changed: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
+/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
+/// "saleasked"/"saleturned" (#274, and "salecheck" seconds)
+/// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
+/// The person asked (#263): "askedcheck" and "personcheck" seconds (the reader; the person's two orders), and the counts
+/// "personasked" (a question put to somebody), "persontold" (of those, the player's words told the answer), "personyes",
+/// "personno" and "personunclear".
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -559,6 +583,13 @@ let pageTimings
           "magiccheck", secondsOf "magiccheck"
           "magicasked", count "magicasked"
           "magicrefused", count "magicrefused"
+          "askedcheck", secondsOf "asked"
+          "personcheck", secondsOf "personcheck"
+          "personasked", count "personasked"
+          "persontold", count "persontold"
+          "personyes", count "personyes"
+          "personno", count "personno"
+          "personunclear", count "personunclear"
           "rollasked", count "rollasked"
           "rollsettled", count "rollsettled"
           "restasked", count "restasked"
@@ -590,6 +621,10 @@ let pageTimings
           "questheld", kept "questheld"
           "slipasked", settled "slipasked"
           "slipchanged", kept "slipchanged"
+          "salecheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "salecheck") |> List.sumBy _.Seconds
+          "saleasked", settled "saleasked"
+          "saleturned", kept "saleturned"
           "legalshadow", float resolved.LegalShadow
           "legalcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds

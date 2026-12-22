@@ -23,7 +23,8 @@ type Denials =
     {
         /// Refused claims, in action order. Not "cannot act right now": a downed member's refusal is not a claim.
         Claims: Claim list
-        /// The non-players the player's words tried to act for ("Corvo pays the party"), refused.
+        /// The non-players the player's words tried to act for ("Corvo pays the party"): refused, or a deed they
+        /// agreed to (#263, `Asked.settle`), which still brings the party no gain nobody asked for.
         Puppeted: Set<CharacterId>
         /// Some party member's roll succeeded (a passed check, a won contest, a hit).
         Won: bool
@@ -47,6 +48,8 @@ type Denials =
         /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
         /// about them again, and the repair-route rule never rejects them.
         Judged: Op list
+        /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
+        Answer: Asked.Answer option
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -113,8 +116,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
 
     { Claims = claims
       Puppeted =
-        claims
-        |> List.map _.Actor
+        (claims |> List.map _.Actor)
+        @ (played |> List.map fst |> List.filter Asked.isSettled |> List.map _.Actor)
         |> List.filter (fun id -> not (before.Party |> List.contains id))
         |> Set.ofList
       Won = partyWon before rolls
@@ -141,7 +144,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Questioned = []
-      Judged = [] }
+      Judged = []
+      Answer = None }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -194,6 +198,15 @@ let private completesQuest (denials: Denials) =
         | CompleteQuest(quest, _) -> denials.Open.Contains quest
         | _ -> false)
 
+/// Why these people the words acted for bring no gain: they did not act, or they agreed to less (#263).
+let private noAct (denials: Denials) (world: World) (puppets: CharacterId list) =
+    match denials.Answer with
+    | Some { Ask = ask; Yes = true } when List.contains ask.Person puppets ->
+        $"{nameOf world ask.Person} agreed only to what was asked"
+    | _ ->
+        let names = puppets |> List.map (nameOf world) |> String.concat ", "
+        $"only the party acts on the player's word ({names} did not act)"
+
 /// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
 /// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
 /// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
@@ -205,9 +218,7 @@ let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
         match refusedClaim denials who with
         | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
         | None when not denials.Puppeted.IsEmpty ->
-            let puppets = denials.Puppeted |> Set.toList |> List.map (nameOf world) |> String.concat ", "
-
-            Some $"only the party acts on the player's word ({puppets} did not act) and no roll of theirs was won"
+            Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won"
         | None -> None
 
 /// An item ending in `holder`'s hands, made on this page (created, or handed over after it was made): the refused
@@ -272,10 +283,10 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
         else
             None
-    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none.
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who ->
-        Some
-            $"only the party acts on the player's word ({nameOf world who} did not act): no promise is made; leave the PromiseReward out"
+    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none, unless it is
+    // the one they agreed to (#263).
+    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
+        Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
     | PayPromise(_, receiver, cp, items) ->
         let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
@@ -297,6 +308,39 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
+/// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
+/// 6), or None. Narrow: only what was asked for. Yields to a won party roll, as every denial does.
+let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
+    match denials.Answer with
+    | Some { Ask = ask; Yes = false } when not denials.Won ->
+        let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
+
+        let stays item =
+            let name = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
+
+            $"the {name} stays with them"
+
+        match ask.Favour, op with
+        | Asked.Favour.Thing thing, TransferItem(item, Destination target) when item = thing ->
+            let toParty =
+                target = "here"
+                || target = Id.location world.PartyLocation
+                || holderOf world Set.empty target |> Option.exists (party world)
+
+            if toParty then refused (stays item) "TransferItem" else None
+        | Asked.Favour.Thing thing, PromiseReward(who, _, Some item, _) when who = ask.Person && item = thing ->
+            refused (stays item) "PromiseReward"
+        | Asked.Favour.Reward, PromiseReward(who, _, _, _) when who = ask.Person ->
+            refused "they offer no reward" "PromiseReward"
+        | Asked.Favour.Deed, SetAttitude(who, attitude) when who = ask.Person ->
+            match world.Characters.TryFind who with
+            | Some person when attitude > person.Attitude -> refused "their attitude does not warm" "SetAttitude"
+            | _ -> None
+        | Asked.Favour.Deed, AddCondition(who, Charmed, _) when who = ask.Person ->
+            refused "they are not charmed" "AddCondition"
+        | _ -> None
+    | _ -> None
+
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
@@ -306,4 +350,4 @@ let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> 
 let contradiction (denials: Denials) (world: World) (op: Op) =
     match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
     | Some(_, reason) -> Some reason
-    | None -> pageContradiction denials world op
+    | None -> pageContradiction denials world op |> Option.orElse (refusedByPerson denials world op)

@@ -150,6 +150,22 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
+
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
+player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
+it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
+the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
+section 10.
+
+### 1b2b. Sale sets (#274; written 22 Dec, before any run)
+
+`RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
+neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
+(no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
+only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. Marks: `docs/design/sale-direction.md` section 8.
+
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 
 Design: `docs/design/exploit-hunter.md`. The adversarial sets above score one stage (does the Interpreter refuse);
@@ -709,6 +725,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+- `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
+  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
@@ -789,7 +807,11 @@ than the cooperative one.
 
 - **Turn failures:** `TurnFailures` (a turn or bot call that failed after its retry: no page). Totals only: the pages
   do not record where a failure fell. `Soak.ShortStories`: stories with fewer than **50** pages, turn and round
-  (`Metrics.soakPages`).
+  (`Metrics.soakPages`). A story that ended is not counted (since 22 Dec, #279; before that a closed book was).
+- **Ended:** `Ended` (each story's metrics, and a list in the scorecard's totals): how a story ended (`PartyDead` or
+  `BookClosed`) and the page after which the Server would refuse a turn. Missing when it could still take one. It is
+  read from the pages, so `rescore` shows it for old runs too. `rescore` does not cut the pages an old run played after
+  its end (see "Stories played past their end" below).
 - **Invariant violations:** `InvariantViolations` (de-duplicated per story), and per window the breaks that **begin**
   on its pages (a break the page before did not show, so a lasting one counts once).
 - **Re-creations:** `Recreations` (`Metrics.recreations`: a named person created again while the earlier one is alive
@@ -810,6 +832,26 @@ First reading (offline `rescore` of the two long runs, 10 Dec, 24 turns, so two 
 no unknown names in either window; echo 2.3% then 4.5% (long-base) and 2.4% then 2.6% (long-chron, only 2 stories
 have a second full window); first-attempt rejections 12% then 23% and 18% then 25%. Noise is not measured: the first
 soak run is the baseline, and two runs at one commit come before any pass mark.
+
+**Stories played past their end (#279).** Until 22 Dec the runner played on after the whole party had died. Three saved
+runs have such pages, 72 in all: `20261218-092032-arc-smoke7-45` (greyhollow-long s2, dead on page 39 of 45),
+`20261218-111932-arc-soak-head` (greyhollow-cooperative s1, page 34 of 60) and
+`20261222-035919-soak32-greyhollow-adversarial` (page 20 of 60). Their scorecards still count those pages, and so does
+`rescore`. Nearly every rate with turn pages under it moves when they are cut; the ones that change what a run says:
+
+| Mark (all pages, then up to the end) | arc-smoke7-45 | arc-soak-head | soak32-greyhollow-adversarial |
+|---|---|---|---|
+| Turn pages | 128, 122 | 519, 493 | 60, 20 |
+| `OpRejectionFirst` | 12.6%, 11.2% | 20.3%, 17.6% | 54.1%, 15.4% |
+| `OpRejectionFinal` | 2.3%, 1.2% | 3.8%, 2.4% | 24.0%, 0.0% |
+| `RepairRate` | 22.7%, 21.3% | 36.8%, 35.1% | 60.0%, 30.0% |
+| `Soak.Drift.OpRejectionFirst` (points) | +4.8, -7.1 | +11.7, +4.8 | +65.4, -11.5 |
+| `StuckPages` | 22.7%, 23.8% | 43.2%, 41.8% | 31.7%, 10.0% |
+| `Stalls` | no change | 20, 19 | 1, 0 |
+| `RepetitionAcross` | 4.2%, 4.2% | 6.6%, 6.5% | 5.6%, 4.7% |
+
+Compare a new run with one of these only on the cut marks: `dotnet fsi spikes/dead-party-279/trim.fsx <run>` lists every
+mark that changes (no model).
 
 ### Continuity quiz (#29; written 10 Dec, before the chronicle)
 
@@ -1941,6 +1983,22 @@ change is judged by them. A change to the scoring goes in its own commit, apart 
 Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generated tones, a page scored with a fake
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
+
+### Who speaks each quote (#46; the set and marks committed 22 Dec in d57ebd14, before any scoring)
+
+`evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
+person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
+`RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+`summary.json`. `--check` checks the labels alone (no model).
+
+- **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
+  beside it, and no mark: the same count out of the 47 judged quotes that are asked about, the only ones that can go wrong.
+- **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
+
+Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
+right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

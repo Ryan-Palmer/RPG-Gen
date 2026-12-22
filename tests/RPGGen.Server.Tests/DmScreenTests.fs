@@ -340,6 +340,39 @@ let recording =
                       })
           }
 
+          testTask "the person asked (#263): their question holds the DM's secrets, so it is a spoiler" {
+              do!
+                  withStory "asked" (fun stories ->
+                      task {
+                          use _listening = DmScreen.listen stories ignore
+
+                          let offline =
+                              { new Net.Http.HttpMessageHandler() with
+                                  member _.SendAsync(_, _) =
+                                      Task.FromResult(new Net.Http.HttpResponseMessage(Net.HttpStatusCode.NotFound)) }
+
+                          let engine = Shared.create (new Net.Http.HttpClient(offline)) Llm.defaults
+                          let asker = AskPerson.asker engine
+
+                          let! _ =
+                              DmScreen.underPage "asked" 9 None (fun () ->
+                                  asker.Answer
+                                      "rule"
+                                      "What you want: to hide the murder"
+                                      Threading.CancellationToken.None)
+
+                          let lines = Store.recordedCalls stories "asked"
+                          let recorded = lines |> List.find (fun line -> line.Stage = "personcheck")
+                          Expect.equal recorded.Spoiler (Some true) "recorded as a spoiler"
+
+                          let shown spoilers =
+                              DmScreen.callsOf spoilers lines 9 |> List.find (fun call -> call.Stage = "personcheck")
+
+                          Expect.isNone (shown false).Question "kept back"
+                          Expect.isSome (shown true).Question "shown behind the toggle"
+                      })
+          }
+
           testTask "every call under the DM's plans is a spoiler, whatever its stage, and so is its failure (#238)" {
               do!
                   withStory "plans" (fun stories ->

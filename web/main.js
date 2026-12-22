@@ -21,7 +21,6 @@ const tearOutButton = byId("undo");
 const taleEnd = byId("tale-end");
 const quillRow = byId("quill-row");
 const endNote = byId("tale-end-note");
-const endNext = byId("end-next");
 const endFork = byId("end-fork");
 const endUndo = byId("end-undo");
 const statusLine = byId("status");
@@ -98,8 +97,8 @@ function updateControls() {
     next.disabled = state.writing || state.index >= latest();
     previous.setAttribute("aria-disabled", String(turning));
     next.setAttribute("aria-disabled", String(turning));
-    // The whole party is dead (#126) or the book has closed: on the last page the quill gives way to the next book (#223,
-    // when someone is alive to go on), tear-out and fork; the server refuses turns.
+    // The whole party is dead (#126) or the book has closed: on the last page the quill gives way to tear-out and fork; the
+    // server refuses turns.
     const ended = state.view?.Ended === true && onLatest && !state.writing;
     // Disabled as well as hidden once the tale has ended, so nothing is asked of it (suggested moves, #153).
     input.disabled = state.writing || !onLatest || !state.view || ended;
@@ -110,10 +109,9 @@ function updateControls() {
     const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
     tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
     taleEnd.hidden = !ended;
-    const mayFollow = state.view?.Header.MayFollow === true;
-    endNext.hidden = !mayFollow;
-    endNote.textContent = mayFollow
-        ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way."
+    // Someone is alive to go on, though no next book is offered until sequels tell new stories (#223).
+    endNote.textContent = state.view?.Header.MayFollow
+        ? "The book has come to its end. Go back to tell it another way."
         : "Every one of the party is dead, and the tale is closed. Go back to tell it another way.";
     quillRow.hidden = ended;
     endUndo.hidden = tearOutButton.hidden;
@@ -573,7 +571,6 @@ async function play(typed) {
 /** Begin a story from a tale or a written world. True once it has begun. */
 const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen));
 /** Begin the book after a closed one, with its world and party (#223). */
-const beginSequel = (id) => begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, onEvent, onOpen));
 /** Begin a story: `ask` streams its opening. True once it has begun. */
 async function begin(title, ask) {
     if (state.writing)
@@ -713,10 +710,6 @@ tearOutButton.addEventListener("click", async () => {
     }
 });
 // The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
-endNext.addEventListener("click", () => {
-    if (state.view)
-        void beginSequel(state.view.Header.Id);
-});
 endUndo.addEventListener("click", () => tearOutButton.click());
 endFork.addEventListener("click", () => void forkHere(Math.max(0, latest() - 1)));
 // New story opens the library at its tales.
@@ -799,11 +792,6 @@ function renderPanel() {
             void openStory(id, undefined, true).catch((error) => say(error.message, true));
         },
         newStory: (tale) => void beginStory({ Tale: tale }),
-        sequel: (id) => {
-            if (state.writing)
-                return say("Wait for the page being written to finish.", true);
-            void beginSequel(id);
-        },
         writeOwn: () => void writeOwn(),
         fork: (page) => void forkHere(page),
     });

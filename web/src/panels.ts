@@ -11,8 +11,6 @@ export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
   newStory: (tale: string) => void;
-  /** Begin the book after a closed one (#223). */
-  sequel: (id: string) => void;
   writeOwn: () => void;
   /** Fork the open story at a page and open the new story there. */
   fork: (page: number) => void;
@@ -692,11 +690,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         el("span", { class: "volume-id", text: story.Id }),
       );
       button.addEventListener("click", () => actions.openStory(story.Id));
-      const next = story.MayFollow
-        ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
-        : null;
-      next?.addEventListener("click", () => actions.sequel(story.Id));
-      return el("li", {}, button, next);
+      return el("li", {}, button);
     }),
   );
   return [

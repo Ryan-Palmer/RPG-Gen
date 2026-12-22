@@ -69,9 +69,17 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         |> Seq.map (fun skill -> $"{skill} +{Sheet.skillBonus character skill}")
         |> fun parts -> String.Join(", ", parts)
 
-    $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}
+    // The dead are only dead (#290): what they had on them when they died (Unconscious, Prone) and their last description
+    // read as someone who may still wake.
+    let state, now =
+        match character.Life with
+        | Dead -> "DEAD", "dead."
+        | Alive
+        | Down -> conditions character, character.Description
+
+    $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
-  Looks: {character.Visual}. Now: {character.Description}
+  Looks: {character.Visual}. Now: {now}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
@@ -95,7 +103,8 @@ let latestChronicle (pages: Page list) : (Page * Chronicle) option =
 
 /// The slice's account of the story so far, from the pages before the one being written: its lines, or none before
 /// the first page. With no chronicle entry: a blank line, the heading and one line per page with the page's number.
-/// With one (#29): the latest entry's whole story, then one line per page since. The continuity quiz (Eval/Quiz.fs)
+/// With one (#29): the latest entry's whole story, a line for each party member who died on its pages (#290: the
+/// chronicler may leave a death out), then one line per page since. The continuity quiz (Eval/Quiz.fs)
 /// asks from these same lines, so it measures what a turn would see.
 let storySoFar (pages: Page list) : string list =
     let lines (pages: Page list) = [ for page in pages -> $"{page.Number}. {page.Summary}" ]
@@ -105,10 +114,13 @@ let storySoFar (pages: Page list) : string list =
     | _, None -> [ ""; "STORY SO FAR (one line per page):"; yield! lines pages ]
     | _, Some(chronicled, chronicle) ->
         let since = pages |> List.filter (fun page -> page.Number > chronicled.Number)
+        let died = Deaths.ofPages pages |> List.filter (fun (_, number) -> number <= chronicled.Number)
 
         [ ""
           $"STORY SO FAR (pages 0 to {chronicled.Number}, in short):"
           chronicle.WholeStory
+          for character, number in died do
+              $"{character.Name} died on page {number}."
           if not since.IsEmpty then
               ""
               "SINCE THEN (one line per page):"

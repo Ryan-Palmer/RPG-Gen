@@ -100,6 +100,50 @@ let tests =
               Expect.equal (Runner.withTurns (Some 45) scripted).Player.Turns 2 "the script stays"
           }
 
+          testTask "a story stops at the page where its last hero dies, as on the Server (#279)" {
+              let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+              let first = opening events
+              let party = (Evolve.ofPages [ first ]).Party
+              let asked = ResizeArray<int>() // a test fake's sink
+              let logged = ResizeArray<string>()
+
+              // One hero dies on page 2, the rest on page 4.
+              let dead number =
+                  match number with
+                  | 2 -> [ party.Head ]
+                  | 4 -> party.Tail
+                  | _ -> []
+
+              let turn (progress: Runner.Progress) index =
+                  asked.Add index
+                  let number = progress.Pages.Length
+
+                  let page =
+                      { opening (dead number |> List.map (fun id -> LifeChanged(id, Dead))) with
+                          Number = number }
+
+                  Task.FromResult
+                      { progress with
+                          Pages = progress.Pages @ [ page ] }
+
+              let start: Runner.Progress =
+                  { Pages = [ first ]
+                    Failures = 0
+                    Retries = 0 }
+
+              let! (story: Runner.Progress) = Runner.playTurns turn 10 logged.Add start
+              Expect.equal (story.Pages |> List.map _.Number) [ 0; 1; 2; 3; 4 ] "the page of the last death is the last"
+              Expect.equal (List.ofSeq asked) [ 0; 1; 2; 3 ] "no input and no call for the turns left"
+              Expect.equal story.Failures 0 "the turns left are not failed turns"
+              Expect.equal (List.ofSeq logged) [ "p4 ENDED: the whole party is dead" ] "the log says how and where"
+
+              logged.Clear()
+              let! (short: Runner.Progress) = Runner.playTurns turn 3 logged.Add start
+              Expect.equal short.Pages.Length 4 "with a hero left, every turn is played"
+              Expect.isEmpty logged "and nothing ended"
+          }
+
           testTask "an opening that fails twice is a failed story, not a crashed run" {
               let handler = new Unreachable()
 
@@ -181,10 +225,11 @@ let tests =
                   "only the last page"
           }
 
-          testTask "a failed chronicle entry is logged and still timed; the page keeps no entry (#34)" {
+          testTask "a failed chronicle call is logged and still timed; the page keeps no entry (#34)" {
               let logged = ResizeArray<string>() // a test fake's sink
 
-              let write (_: string) (_: CancellationToken) = Task.FromResult(Error "the model said nothing")
+              let write (_: string) (_: CancellationToken) : Task<Result<Schema.ChronicleReply, string>> =
+                  failwith "the model said nothing"
 
               let pages = [ for number in 0 .. TablePrompts.chronicleEvery -> { opening [] with Number = number } ]
 
@@ -195,7 +240,7 @@ let tests =
               Expect.isNone last.Chronicle "no entry"
               Expect.isTrue (last.Timings.ContainsKey "chronicle") "the attempt is timed"
               Expect.equal logged.Count 1 "logged once"
-              Expect.stringContains logged[0] "NO CHRONICLE: the model said nothing" "why"
+              Expect.stringContains logged[0] "NO CHRONICLE: transport: the model said nothing" "why"
           }
 
           testTask "a transport error is retried once; a model error is not" {

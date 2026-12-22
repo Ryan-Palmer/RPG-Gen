@@ -47,9 +47,19 @@ type XpMetrics =
       FromRounds: int // of it, gained on round pages (a fight's XP)
       LevelUps: int } // LevelGained events
 
+/// Why a story takes no more turns, as the Server decides it: every hero is dead (#126), or the book is closed (#211 §6).
+type EndCause =
+    | PartyDead
+    | BookClosed
+
+/// How a story ended, and the page after which it was over.
+type StoryEnd = { Cause: EndCause; Page: int }
+
 type StoryMetrics =
     {
         Pages: int // turns played (excluding the opening); round pages are counted apart, in RoundMarks
+        /// How the story ended (#279); None when it could still take a turn.
+        Ended: StoryEnd option
         TurnFailures: int
         TransportRetries: int
         InvariantViolations: string list
@@ -280,6 +290,26 @@ let private withoutStays (page: Page) =
         Rejected = rejected
         Requested = page.Requested |> List.filter (fun op -> not (stays |> List.exists (fun stay -> stay.Op = op))) }
 
+/// How the story ended, on the first page after which the Server would refuse a turn; None when it could take one.
+let endOf (pages: Page list) =
+    let worlds =
+        pages
+        |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+        |> List.tail
+
+    List.zip pages worlds
+    |> List.tryPick (fun (page, world) ->
+        if World.partyDead world then
+            Some
+                { Cause = PartyDead
+                  Page = page.Number }
+        elif StoryArc.closed world then
+            Some
+                { Cause = BookClosed
+                  Page = page.Number }
+        else
+            None)
+
 let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let pages = pages |> List.map withoutStays
     // Round pages are reported apart (RoundMarks), so every Phase 1 mark below is over the other pages only.
@@ -311,6 +341,7 @@ let ofStory (pages: Page list) (turnFailures: int) (retries: int) =
     let wordCounts = turns |> List.map wordCount
 
     { Pages = turns.Length
+      Ended = endOf pages
       TurnFailures = turnFailures
       TransportRetries = retries
       InvariantViolations = violationsOf pages worlds

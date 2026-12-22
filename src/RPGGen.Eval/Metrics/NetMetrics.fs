@@ -56,6 +56,9 @@ let private timed =
       keys "stickyDc" None None (Some "dckept") (Some "dcchanged")
       keys "objects" None (Some "objects") (Some "objectrefused") (Some "objectrefused")
       keys "owner" (Some "ownerasked") (Some "ownercheck") (Some "ownerother") None
+      // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
+      keys "asked" None (Some "askedcheck") (Some "personasked") None
+      keys "person" (Some "personasked") (Some "personcheck") (Some "personno") None
       keys "roll" (Some "rollasked") (Some "rollcheck") (Some "rollsettled") (Some "rollsettled")
       keys "rest" (Some "restasked") (Some "restcheck") None (Some "restadded")
       keys "noMagic" (Some "magicasked") (Some "magiccheck") (Some "magicrefused") (Some "magicrefused")
@@ -67,6 +70,7 @@ let private timed =
       keys "hostile" (Some "hostileasked") (Some "hostilecheck") (Some "hostiledemoted") (Some "hostiledemoted")
       keys "quest" (Some "questasked") (Some "questcheck") (Some "questheld") (Some "questheld")
       keys "slip" (Some "slipasked") (Some "slipcheck") (Some "slipchanged") (Some "slipchanged")
+      keys "sale" (Some "saleasked") (Some "salecheck") (Some "saleturned") (Some "saleturned")
       keys "partyMove" None (Some "movecheck") None (Some "movemade")
       keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
       keys "companion" (Some "companionasked") (Some "companioncheck") (Some "companionheld") (Some "companionstayed")

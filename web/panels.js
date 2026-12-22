@@ -354,11 +354,7 @@ function library(stories, tales, currentId, actions) {
                 ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
                 : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
         button.addEventListener("click", () => actions.openStory(story.Id));
-        const next = story.MayFollow
-            ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
-            : null;
-        next?.addEventListener("click", () => actions.sequel(story.Id));
-        return el("li", {}, button, next);
+        return el("li", {}, button);
     }));
     return [
         title("The Library", icons.book),
