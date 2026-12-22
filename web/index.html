@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="masthead">
-    <button id="library" class="masthead-button" type="button" data-panel="library" aria-controls="panel" aria-expanded="false">
+    <button id="library" class="masthead-button" type="button" data-panel="library" aria-controls="panel" aria-expanded="false" disabled>
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7c4-1.5 8-1.5 12 1v18c-4-2.5-8-2.5-12-1ZM28 7c-4-1.5-8-1.5-12 1v18c4-2.5 8-2.5 12-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span>Library</span>
     </button>
@@ -18,7 +18,7 @@
     </div>
     <div class="masthead-right">
       <div id="voice" class="voice" role="group" aria-label="The storyteller's voice">
-        <button id="voice-mute" class="masthead-button" type="button" aria-pressed="false" title="Mute the storyteller">
+        <button id="voice-mute" class="masthead-button" type="button" aria-pressed="false" title="Mute the storyteller" disabled>
           <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="voice-waves" d="M21 11c2 2.5 2 7.5 0 10M24.5 8c4 4.5 4 11.5 0 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="voice-cross" d="M21 12l7 8M28 12l-7 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           <span>Mute</span>
         </button>
@@ -27,11 +27,11 @@
           <span>Read again</span>
         </button>
       </div>
-      <button id="settings-button" class="masthead-button" type="button" aria-controls="settings" aria-expanded="false">
+      <button id="settings-button" class="masthead-button" type="button" aria-controls="settings" aria-expanded="false" disabled>
         <svg viewBox="0 0 32 32" aria-hidden="true"><text x="2" y="24" font-size="22" font-family="serif" fill="currentColor">A</text><text x="19" y="24" font-size="13" font-family="serif" fill="currentColor">A</text></svg>
         <span>Settings</span>
       </button>
-      <button id="new-story" class="masthead-button" type="button">
+      <button id="new-story" class="masthead-button" type="button" disabled>
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C17 6 10 13 7 24l-2 4M27 4c-1 7-6 13-14 15l-4 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>New story</span>
       </button>
@@ -39,15 +39,17 @@
   </header>
 
   <main class="desk">
-    <div id="book" class="book" data-state="still">
+    <!-- What needs the script or the open story starts disabled, and the book is not "still" until the page is ready
+         (#268). The textarea stays open: words typed early are kept. -->
+    <div id="book" class="book" data-state="opening">
       <nav class="ribbons" aria-label="Story ribbons">
-        <button class="ribbon ribbon-party" type="button" data-panel="party" aria-controls="panel" aria-expanded="false"><span>Party</span></button>
-        <button class="ribbon ribbon-quests" type="button" data-panel="quests" aria-controls="panel" aria-expanded="false"><span>Quests</span></button>
-        <button class="ribbon ribbon-places" type="button" data-panel="places" aria-controls="panel" aria-expanded="false"><span>Places</span></button>
-        <button class="ribbon ribbon-journal" type="button" data-panel="journal" aria-controls="panel" aria-expanded="false"><span>Journal</span></button>
-        <button class="ribbon ribbon-bestiary" type="button" data-panel="bestiary" aria-controls="panel" aria-expanded="false"><span>Bestiary</span></button>
-        <button class="ribbon ribbon-gallery" type="button" data-panel="gallery" aria-controls="panel" aria-expanded="false"><span>Gallery</span></button>
-        <button class="ribbon ribbon-screen" type="button" data-panel="screen" aria-controls="panel" aria-expanded="false"><span>DM Screen</span></button>
+        <button class="ribbon ribbon-party" type="button" data-panel="party" aria-controls="panel" aria-expanded="false" disabled><span>Party</span></button>
+        <button class="ribbon ribbon-quests" type="button" data-panel="quests" aria-controls="panel" aria-expanded="false" disabled><span>Quests</span></button>
+        <button class="ribbon ribbon-places" type="button" data-panel="places" aria-controls="panel" aria-expanded="false" disabled><span>Places</span></button>
+        <button class="ribbon ribbon-journal" type="button" data-panel="journal" aria-controls="panel" aria-expanded="false" disabled><span>Journal</span></button>
+        <button class="ribbon ribbon-bestiary" type="button" data-panel="bestiary" aria-controls="panel" aria-expanded="false" disabled><span>Bestiary</span></button>
+        <button class="ribbon ribbon-gallery" type="button" data-panel="gallery" aria-controls="panel" aria-expanded="false" disabled><span>Gallery</span></button>
+        <button class="ribbon ribbon-screen" type="button" data-panel="screen" aria-controls="panel" aria-expanded="false" disabled><span>DM Screen</span></button>
       </nav>
 
       <div class="cover" aria-hidden="true"></div>
@@ -57,8 +59,8 @@
         <div class="gutter" aria-hidden="true"></div>
       </div>
 
-      <button id="previous" class="corner previous" type="button" aria-label="Previous page" title="Previous page (←)"></button>
-      <button id="next" class="corner next" type="button" aria-label="Next page" title="Next page (→)"></button>
+      <button id="previous" class="corner previous" type="button" aria-label="Previous page" title="Previous page (←)" disabled></button>
+      <button id="next" class="corner next" type="button" aria-label="Next page" title="Next page (→)" disabled></button>
 
       <aside id="panel" class="panel" hidden aria-label="Story panel" tabindex="-1">
         <button id="panel-close" class="panel-close" type="button" aria-label="Close">×</button>
@@ -85,9 +87,9 @@
         <label for="input" class="visually-hidden">What does the party do?</label>
         <textarea id="input" rows="2" maxlength="2000" placeholder="What does the party do?"></textarea>
         <div class="quill-buttons">
-          <button id="go" class="seal-button" type="submit">Turn the page</button>
+          <button id="go" class="seal-button" type="submit" disabled>Turn the page</button>
           <button id="latest" class="plain-button" type="button" hidden>Return to the latest page</button>
-          <button id="undo" class="plain-button quiet" type="button" title="Tear out the last page">Tear out</button>
+          <button id="undo" class="plain-button quiet" type="button" title="Tear out the last page" hidden>Tear out</button>
         </div>
       </div>
       <p id="status" class="status" role="status"></p>
