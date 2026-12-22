@@ -397,7 +397,7 @@ let tests =
           }
 
           test "the generated logs reach mid-fight states" {
-              let samples = Gen.sample 200 genPages
+              let samples = sampled 200 genPages
 
               let midFight =
                   samples |> Array.filter (fun pages -> (Evolve.ofPages pages).Combat.IsSome) |> Array.length
