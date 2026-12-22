@@ -113,3 +113,15 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
+    | HooksSeeded of Hook list
+    /// The party took a job on: the quest it is.
+    | HookTaken of hook: HookKey * quest: QuestId * page: int
+    | SideQuestDrafted of SideQuest
+    | SideCastBound of side: SideKey * cast: CastKey * entity: EntityRef * page: int
+    /// The open beat was brought to the party: its line no longer waits for its cast.
+    | SideBeatPushed of side: SideKey * part: SidePart * page: int
+    | SideBeatReached of side: SideKey * part: SidePart * page: int
+    /// The job is settled, and only the way back to the hand-in is left: the main arc moves again.
+    | SideQuestReturning of side: SideKey * page: int
+    | SideQuestEnded of side: SideKey * how: SideEnd * page: int

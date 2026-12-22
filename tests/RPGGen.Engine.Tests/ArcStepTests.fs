@@ -394,6 +394,48 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
+              let arc = Evolve.fold world (drafted ())
+              let blank = openingPage ()
+
+              let at number events =
+                  { blank with
+                      Number = number
+                      Events = events }
+
+              let idle =
+                  { blank with
+                      Events = blank.Events @ [ PlaceJudged(world.PartyLocation, false) ] }
+                  :: [ for number in 1 .. 2 * StoryArc.driftAfter -> at number [] ]
+
+              let pushes pages =
+                  ArcStep.after pages arc.Notebook
+                  |> fst
+                  |> List.exists (fun event ->
+                      match event with
+                      | BeatPushed _ -> true
+                      | _ -> false)
+
+              Expect.isTrue (pushes idle) "sixteen idle pages push"
+
+              let side: SideQuest =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = QuestId "q"
+                    Shape = Fetch
+                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
+                    HandIn = None
+                    Cast = []
+                    Beats = []
+                    Drafted = 17
+                    Returning = None
+                    Ended = None }
+
+              let during = idle @ [ at 17 [ SideQuestDrafted side ] ]
+              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter) "still sixteen"
+              Expect.isFalse (pushes during) "not while it is in play"
+          }
+
           test "the turning point ends the act; the next act is detailed in the same step" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake

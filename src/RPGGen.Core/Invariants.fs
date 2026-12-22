@@ -12,7 +12,16 @@ let rec private noLoop (world: World) (id: ItemId) (seen: Set<ItemId>) =
 
 /// Broken invariants of `world`, given the world `before` it (for "nothing removed" and "the dead stay dead").
 let check (before: World) (world: World) : string list =
-    [ for id in world.Party do
+    [ // Side quests (#227): each is of a taken hook and a real quest, and at most one is in play.
+      for side in world.Sides do
+          if
+              not (world.Quests.ContainsKey side.Quest)
+              || not (world.Hooks |> List.exists (fun hook -> hook.Key = side.Hook && hook.Taken.IsSome))
+          then
+              $"side quest {side.Key} has no quest or no taken hook"
+      if (world.Sides |> List.filter (fun side -> side.Ended.IsNone && side.Returning.IsNone)).Length > 1 then
+          "two side quests in play"
+      for id in world.Party do
           match world.Characters.TryFind id with
           | Some character when character.Location <> world.PartyLocation -> $"{character.Name} is not with the party"
           | None -> $"party member {Id.character id} is missing"

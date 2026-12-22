@@ -726,7 +726,7 @@ only words until the party takes it.
   running, no hook still open there, and none seeded there in this act. One call then writes up to 3 hooks, each with
   its holder from an enum (this place, or a person here who is alive, not hidden and not Hostile): at most 2 held by the
   place and 1 by any person. So a hub is refilled once an act, and only when it is empty.
-- **On offer.** The Resolver's note lists at most 2 hooks whose holder is with the party. None while a side quest runs,
+- **On offer.** The Resolver's note lists at most 3 hooks whose holder is with the party. None while a side quest runs,
   in a fight, or when the book is closing. Hooks reach no players'-view prompt until a page tells them.
 
 ### 15.2 Taking one up
@@ -792,7 +792,7 @@ All by code (`SideQuestEnded` with one of these):
 | End | When |
 |---|---|
 | `Rewarded` | The reward beat happened |
-| `QuestOver` | A page ended the tied quest. One exception: completed, with a hand-in still to visit, is the climax: the reward waits |
+| `QuestOver` | A page ended the tied quest. One exception: completed while it runs, with a hand-in to visit, counts as the climax, and the reward waits |
 | `Broken` | Someone or something that a beat still to come needs is dead or destroyed. There is no reviser for side quests |
 | `LeftBehind` | 12 pages outside safe places with nothing (above) |
 

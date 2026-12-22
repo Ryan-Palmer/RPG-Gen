@@ -131,6 +131,14 @@ let substantive (event: Event) =
     | CastBound _
     | ArcEdited _
     | ArcRevised _
+    | HooksSeeded _
+    | HookTaken _
+    | SideQuestDrafted _
+    | SideCastBound _
+    | SideBeatPushed _
+    | SideBeatReached _
+    | SideQuestReturning _
+    | SideQuestEnded _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).

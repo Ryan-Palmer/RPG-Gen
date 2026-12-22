@@ -29,7 +29,9 @@ let empty: World =
       Dcs = []
       Arc = None
       Judged = Map.empty
-      Promises = [] }
+      Promises = []
+      Hooks = []
+      Sides = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -142,6 +144,18 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
             Ending = ending }
     | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true })
     | AddCast entry -> { arc with Cast = arc.Cast @ [ entry ] }
+
+// ---------- Side quests (#227): copied in with no checks (SideQuests.fs checks before an event is made) ----------
+
+let private updateSide key update (world: World) =
+    { world with
+        Sides = world.Sides |> List.map (fun side -> if side.Key = key then update side else side) }
+
+let private updateSideBeat key part update (world: World) =
+    world
+    |> updateSide key (fun side ->
+        { side with
+            Beats = side.Beats |> List.map (fun beat -> if beat.Part = part then update beat else beat) })
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -458,6 +472,34 @@ let evolve (world: World) (event: Event) : World =
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | ArcRevised _ -> world
+    | HooksSeeded hooks ->
+        { world with
+            Hooks = world.Hooks @ hooks }
+    | HookTaken(key, quest, page) ->
+        { world with
+            Hooks =
+                world.Hooks
+                |> List.map (fun hook -> if hook.Key = key then { hook with Taken = Some(quest, page) } else hook) }
+    | SideQuestDrafted side ->
+        { world with
+            Sides = world.Sides @ [ side ] }
+    | SideCastBound(key, cast, entity, page) ->
+        world
+        |> updateSide key (fun side ->
+            { side with
+                Cast =
+                    side.Cast
+                    |> List.map (fun entry ->
+                        if entry.Key = cast then
+                            { entry with
+                                Bound = Some(entity, page) }
+                        else
+                            entry) })
+    | SideBeatPushed(key, part, page) -> world |> updateSideBeat key part (fun beat -> { beat with Pushed = Some page })
+    | SideBeatReached(key, part, page) ->
+        world |> updateSideBeat key part (fun beat -> { beat with Reached = Some page })
+    | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Returning = Some page })
+    | SideQuestEnded(key, how, page) -> world |> updateSide key (fun side -> { side with Ended = Some(page, how) })
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
