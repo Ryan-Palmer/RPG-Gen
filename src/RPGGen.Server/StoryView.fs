@@ -192,6 +192,8 @@ type StoryView =
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
         Dice: PageDice list
+        /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
+        Moods: string list
         Names: Map<string, string> // character id -> name, for the party and the people met (#91)
         Clock: string // "Day 1, evening"
         Weather: string
@@ -729,6 +731,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
             (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page))
             Evolve.empty
         |> fst
+      Moods = MusicMoods.ofPages story.Pages |> List.map MusicMoods.key
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))
         @ (people |> List.map (fun person -> person.Id, person.Name))

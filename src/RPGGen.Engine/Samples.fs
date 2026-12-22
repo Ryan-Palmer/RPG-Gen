@@ -173,7 +173,7 @@ let greyhollow: Setup.OpeningSpec =
         [ { Name = "Hilde"
             Concept = "a dwarf paladin returning to reclaim her grandmother's hold"
             Visual =
-              "stocky dwarf woman with braided auburn beard-locks, battered plate-and-mail, a warhammer, a round shield bearing an anvil"
+              "stocky dwarf woman with long auburn hair in two thick braids, battered plate-and-mail, a warhammer, a round shield bearing an anvil"
             Description = "grim, touching the runes as she passes"
             Class = "paladin"
             Abilities =

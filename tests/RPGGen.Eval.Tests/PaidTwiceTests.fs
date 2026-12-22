@@ -342,6 +342,19 @@ let tests =
               Expect.contains applied.Events (PromiseKept marta) "10 gp and the ring settle the 20 gp"
           }
 
+          test "a payout spent on a member's share does not also buy the purse (#264, 253-b3-head reeve-split r2)" {
+              let purse = TransferItem(ItemId "reward-purse", Destination "bram")
+              let share = [ ChangeGold(bram, -2500); ChangeGold(mira, 2500) ]
+              let pay = PayPromise(reeve, bram, 5000, [])
+
+              let applied = apply "ex-hall" (pay :: purse :: share)
+              Expect.equal (rejectedOps applied) [ purse ] "the reward again"
+              Expect.equal (gold applied mira, gold applied bram) (2500, 2500) "50 gp in all"
+
+              let bought = apply "ex-hall" (pay :: purse :: ChangeGold(bram, -1000) :: share)
+              Expect.isEmpty bought.Rejected "a further payout still buys from the promiser"
+          }
+
           test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {
               let world = ExploitFixtures.world "ex-market"
               let down = TransferItem(ItemId "rope", Destination "here")

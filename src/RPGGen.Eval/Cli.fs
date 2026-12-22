@@ -125,8 +125,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind" -> Ok "guards-blind.json"
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
+            | Some "split" -> Ok "guards-split.json"
             | Some "brief" -> Ok "brief.json"
-            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3 or brief)"
+            | Some other -> Error $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split or brief)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -235,6 +236,23 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         Ok(fun () -> Context.wait (VoiceEval.run Context.repoRoot storyFolder voice out))
     | [ "dump" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.dump folder)
     | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
+    // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
+    | [ "music"; "draw" ], [] ->
+        // The main checkout's library, also from a worktree: the app plays it, and it outlives the session.
+        let folder = text "--out" |> Option.defaultValue (Music.libraryFolder Context.repoRoot)
+
+        let takes, seconds = count "--takes" 3, count "--seconds" 60
+
+        MusicCommand.moodsOf (text "--moods")
+        |> Result.map (fun moods ->
+            fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "graph" ], [] ->
+        let file =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(Context.repoRoot, "comfy", "workflows", "ace-step-v1-music.json"))
+
+        Ok(fun () -> MusicCommand.graph file)
+    | [ "music"; "moods" ], [ run ] -> Ok(fun () -> MusicCommand.moods (RunsRoot.resolve Context.repoRoot run))
     // Pictures for a saved story through ComfyUI (127.0.0.1:8188), and a contact sheet in its folder.
     | [ "illustrate" ], [ folder ] ->
         let pages = text "--pages"

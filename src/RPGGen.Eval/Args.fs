@@ -104,7 +104,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|brief] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|brief] [--check] [--repeats N] [--label L]"
       spec
           [ "legality" ]
           []
@@ -158,6 +158,13 @@ let commands =
       spec [ "voice" ] [ "<story folder>" ] [ out; "--voice", Address ] "[--out <file>] [--voice <url>]"
       spec [ "dump" ] [ "<folder>" ] [] ""
       spec [ "cassette"; "rekey" ] [ "<folder>" ] [] ""
+      spec
+          [ "music"; "draw" ]
+          []
+          [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
+          "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
+      spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
+      spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"
       spec
           [ "images"; "draw" ]
