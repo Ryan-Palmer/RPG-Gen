@@ -86,6 +86,9 @@ let stayed = "the companion stays with the party"
 /// Why the rest of a group went with the op Core refused.
 let undone = "undone with the refused op beside it"
 
+/// Is this refusal a held op nobody parted by? Core never judged it, so it is no op rejection.
+let isStay (refusal: Rejection) = refusal.Errors = [ stayed ]
+
 /// The held ops nobody parted by, as refusals for the page: without them a parting the question missed leaves no trace.
 /// `world`: after the question. `refused`: the page's refusals, which may name a held op already.
 let unsettled (world: World) (refused: Rejection list) (held: Op list) : Rejection list =
@@ -105,7 +108,7 @@ let tells (refusal: Rejection) =
     match refusal.Op with
     | JoinParty _
     | LeaveParty _ -> true
-    | _ -> refusal.Errors = [ stayed ] || refusal.Errors = [ undone ]
+    | _ -> isStay refusal || refusal.Errors = [ undone ]
 
 /// The ops that bring someone in: after the party first, if it has moved on without them.
 let joinOps (after: World) (classKey: string) (person: Character) =

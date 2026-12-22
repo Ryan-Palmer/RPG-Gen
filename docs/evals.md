@@ -246,7 +246,8 @@ so a head build run from another folder names its own commit.
 Metrics:
 - `TurnFailures` (errors after one retry) and `TransportRetries` (counted apart).
 - `InvariantViolations` after every page (Core `Invariants.check`). **Must be empty.**
-- `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`;
+- `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`; a companion's held op
+  that was not carried out (#224) is in neither, but in the `companion` net;
   `OpsAcceptedPerPage` (so emitting fewer ops cannot look like improvement); `RepairRate`.
 - `FirstRejectedByKind` (#131): first-attempt rejections on turn pages, counted by op case and first reason, with
   names, quoted text and numbers blanked. Information only. `rescore` prints it. Head numbers: `-100901-t1-dev-head`

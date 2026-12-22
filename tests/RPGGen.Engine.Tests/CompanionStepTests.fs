@@ -203,6 +203,7 @@ let tests =
 
                   let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] page None 1.0
                   Expect.equal timings["companionheld"] 1.0 "counted as held"
+                  Expect.equal timings["companionstayed"] (if gone then 0.0 else 1.0) $"{word}: and as not carried out"
                   Expect.equal timings["shapedropped"] 0.0 "not as a shape fix"
           }
 

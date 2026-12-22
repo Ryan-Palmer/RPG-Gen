@@ -169,5 +169,9 @@ let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng)
                     { settled.Resolution with
                         Ops = settled.Resolution.Ops @ List.map _.Op unsettled }
                 Rejected = settled.Rejected @ unsettled
-                SettleCalls = settled.SettleCalls @ List.collect snd answers @ markers "companionasked" answers.Length }
+                SettleCalls =
+                    settled.SettleCalls
+                    @ List.collect snd answers
+                    @ markers "companionasked" answers.Length
+                    @ markers "companionstayed" unsettled.Length }
     }

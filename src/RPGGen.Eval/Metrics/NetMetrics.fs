@@ -69,6 +69,7 @@ let private timed =
       keys "slip" (Some "slipasked") (Some "slipcheck") (Some "slipchanged") (Some "slipchanged")
       keys "partyMove" None (Some "movecheck") None (Some "movemade")
       keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
+      keys "companion" (Some "companionasked") (Some "companioncheck") (Some "companionheld") (Some "companionstayed")
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       keys "cast" (Some "castasked") None None None
       keys "tiebreak" (Some "tiebreakasked") None None (Some "tiebreakoverturned")
