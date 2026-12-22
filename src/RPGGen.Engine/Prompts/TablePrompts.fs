@@ -134,13 +134,20 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let private chronicleFullPages = 8
 
-/// The longest account the book keeps, in characters: of the new pages (cut to fit; only the Journal shows it), and of
-/// the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages).
+/// The longest account of the new pages the book takes from the chronicler, in characters (cut to fit; only the Journal
+/// shows it).
 let maxThesePages = 700
-let private maxWholeStory = 1600
+
+/// The longest whole story taken from the chronicler after `pages`, in characters: 1,600, or in a long story 60% of one
+/// line per page (the #29 size mark), since a fixed limit refused every entry past some length (#269). Never cut: a
+/// longer one is refused (#152), its tail being the newest pages, and code writes the entry instead (`foldedChronicle`).
+let private maxWholeStory (pages: Page list) =
+    let lines = pages |> List.sumBy (fun page -> $"{page.Number}. {page.Summary}".Length + 1)
+
+    max 1600 (lines * 6 / 10)
 
 /// Whether an entry is due after the last of `pages`: at least `chronicleEvery` pages since the latest entry (or since
-/// before the opening). A failed entry is simply due again after the next page.
+/// before the opening). A call that failed outright (no answer at all) is due again after the next page.
 let chronicleDue (pages: Page list) =
     match List.tryLast pages with
     | None -> false
@@ -227,9 +234,8 @@ let private tidyAccount (limit: int) (text: string) =
             | _ -> cut + "…"
 
 /// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
-/// whole story is longer than `maxWholeStory` (the entry is then due again after the next page). The whole story is
-/// never cut (#152): it is told in order, so a cut would drop the newest pages, and the slice (storySoFar) lists one
-/// line per page only after the entry. Refused, the slice keeps the earlier entry and one line for every page since.
+/// whole story is longer than `maxWholeStory pages`. The whole story is never cut (#152): it is told in order, so a cut would
+/// drop the newest pages, and the slice (storySoFar) lists one line per page only after the entry.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let from =
         Slice.latestChronicle pages
@@ -238,16 +244,56 @@ let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chr
 
     let these = tidyAccount maxThesePages reply.ThesePages
     let whole = oneLine reply.WholeStory
+    let limit = maxWholeStory pages
 
     if these = "" || whole = "" then
         Error "the chronicler wrote an empty account"
-    elif whole.Length > maxWholeStory then
-        Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
+    elif whole.Length > limit then
+        Error $"the chronicler's whole story is {whole.Length} characters, over {limit}"
     else
         Ok
             { From = from
               ThesePages = these
               WholeStory = whole }
+
+/// A page's summary as a sentence of the whole story: one line, closed if the writer left it open.
+let private asSentence (summary: string) =
+    let single = oneLine summary
+
+    if single = "" || ".!?…\"'”’".Contains single[single.Length - 1] then single else single + "."
+
+/// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then the
+/// summary of every page since, nothing cut, so it tells no less than the slice already did and the next entry is asked
+/// about new pages only. A refused answer left to be asked again grew with every page and was never accepted.
+/// `account`: the answer's own account of the new pages, when it could be read. None when those pages have no summary.
+let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
+    let previous = Slice.latestChronicle pages
+
+    let from = previous |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
+
+    let since =
+        pages
+        |> List.filter (fun page -> page.Number >= from)
+        |> List.map (fun page -> asSentence page.Summary)
+        |> List.filter (fun sentence -> sentence <> "")
+
+    if since.IsEmpty then
+        None
+    else
+        let summaries = String.Join(" ", since)
+
+        let these =
+            account
+            |> Option.filter (fun text -> not (String.IsNullOrWhiteSpace text))
+            |> Option.defaultValue summaries
+
+        Some
+            { From = from
+              ThesePages = tidyAccount maxThesePages these
+              WholeStory =
+                match previous with
+                | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {summaries}"
+                | None -> summaries }
 
 // ---------- Roll a world (#42) ----------
 

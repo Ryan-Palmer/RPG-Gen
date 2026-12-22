@@ -253,6 +253,76 @@ let tests =
                   if one.Number > told then
                       Expect.contains lines $"{one.Number}. {one.Summary}" $"page {one.Number} in the slice"
 
+          test "a long story's entry may be longer: up to 60% of one line per page (#269)" {
+              let story =
+                  pages 40
+                  |> List.map (fun one ->
+                      { one with
+                          Summary = String('x', 115) + "." })
+
+              let reply (length: int) : Schema.ChronicleReply =
+                  { ThesePages = "They walked."
+                    WholeStory = String('y', length) }
+
+              // 40 lines of about 121 characters: 60% is over 2,800.
+              Expect.isOk (TablePrompts.tidyChronicle story (reply 2800)) "kept"
+              Expect.isError (TablePrompts.tidyChronicle story (reply 3000)) "over 60%"
+              Expect.isError (TablePrompts.tidyChronicle (List.take 16 story) (reply 1601)) "short stories keep 1,600"
+          }
+
+          test "code's entry is the last whole story, then every summary since, nothing cut (#269)" {
+              let story = pages 16 |> chronicled 7 0
+              let entry = TablePrompts.foldedChronicle story (Some "They met Tam.")
+
+              let summaries = String.Join(" ", [ for number in 8..15 -> $"summary {number}." ])
+
+              Expect.equal
+                  entry
+                  (Some
+                      { From = 8
+                        ThesePages = "They met Tam."
+                        WholeStory = $"the story to page 7 {summaries}" })
+                  "folded"
+
+              Expect.equal
+                  (TablePrompts.foldedChronicle story None |> Option.map _.ThesePages)
+                  (Some summaries)
+                  "with no account read, the Journal shows the summaries"
+
+              let blank = pages 8 |> List.map (fun one -> { one with Summary = " " })
+              Expect.isNone (TablePrompts.foldedChronicle blank None) "nothing to tell"
+          }
+
+          testTask "an answer refused every time still gives an entry every eight pages, asked once each (#269)" {
+              let asked = ConcurrentQueue<string>()
+
+              let write (prompt: string) (_: CancellationToken) =
+                  asked.Enqueue prompt
+                  Task.FromResult(Error "the chronicler's answer could not be read")
+
+              let mutable story: Page list = [] // the story as it grows, one page at a time
+
+              for number in 0..59 do
+                  story <- story @ [ page number ]
+                  let! entry = TableCalls.chronicleEntry write "A title" story CancellationToken.None
+
+                  match entry with
+                  | Some(Ok(written, _)) ->
+                      story <-
+                          List.take number story
+                          @ [ { page number with
+                                  Chronicle = Some written } ]
+                  | Some(Error error) -> failtest error
+                  | None -> ()
+
+              Expect.equal asked.Count 7 "one call for each entry"
+
+              let told = Slice.storySoFar story |> String.concat "\n"
+
+              for number in 0..59 do
+                  Expect.stringContains told $"summary {number}" "no page lost"
+          }
+
           testPropertyWithConfig
               config
               "turns, entries and tear-outs: the stored story is the model's, and so is a fork at any page"
@@ -342,9 +412,9 @@ let tests =
                           let asked = ConcurrentQueue<string>()
                           let logged = ConcurrentQueue<string>()
 
-                          let write prompt (_: CancellationToken) =
+                          let write prompt (_: CancellationToken) : Task<Result<Schema.ChronicleReply, string>> =
                               asked.Enqueue prompt
-                              Task.FromResult(Error "the model is away")
+                              failwith "the model is away"
 
                           let chronicler = Chronicles.recorder write stories logged.Enqueue
                           let! early = chronicler story (pages 3)
