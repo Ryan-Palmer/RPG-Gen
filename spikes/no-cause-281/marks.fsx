@@ -50,7 +50,7 @@ let caseName (op: Op) = (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
 
 let what op =
     match op with
-    | AddCondition(_, cause, condition, _) -> $"AddCondition {condition} {cause}"
+    | AddCondition(_, condition, _) -> $"AddCondition {condition}"
     | _ -> caseName op
 
 for name, outcomes in arms do
@@ -62,7 +62,7 @@ for name, outcomes in arms do
     let onOthers (outcome: ResolverSet.Outcome) =
         outcome.Ops
         |> List.exists (function
-            | AddCondition(who, _, (Poisoned | Frightened), _) -> Id.character who <> outcome.Item.Labels.Head.Split(':')[1]
+            | AddCondition(who, (Poisoned | Frightened), _) -> Id.character who <> outcome.Item.Labels.Head.Split(':')[1]
             | _ -> false)
 
     printfn "    given to anyone else: %d" (noCause |> count onOthers)

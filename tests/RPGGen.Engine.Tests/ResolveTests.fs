@@ -235,7 +235,7 @@ let tests =
                       (context ())
                       stunned
                       false
-                      { answer [ AddCondition(mira, None, Poisoned, Some 1) ] with
+                      { answer [ AddCondition(mira, Poisoned, Some 1) ] with
                           Time = Minutes 1 }
 
               Expect.equal

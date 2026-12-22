@@ -70,9 +70,7 @@ type Op =
     /// 10 feet; a creature hurt by the fall lands Prone. A slip or stumble with no real fall is not an op at all.
     | Fall of who: CharacterId * feet: int * reason: string
     | Heal of who: CharacterId * reason: string * size: HealSize
-    /// The cause is picked first (#281); None only in stories saved before it. Code drops a Poisoned or Frightened with
-    /// no real cause (`Rulings.dropApplied`).
-    | AddCondition of who: CharacterId * cause: ConditionCause option * condition: Condition * minutes: int option
+    | AddCondition of who: CharacterId * condition: Condition * minutes: int option
     | RemoveCondition of who: CharacterId * condition: Condition
     | AddExhaustion of who: CharacterId * levels: int // negative removes
     | SetAttitude of who: CharacterId * attitude: Attitude

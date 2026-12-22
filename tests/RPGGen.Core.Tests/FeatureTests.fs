@@ -448,9 +448,7 @@ let usesTests =
               let _, raging = useOk [] party "una" UseFeature.FeatureUse.Rage
               refused raging "una" UseFeature.FeatureUse.Rage "already"
 
-              let stunned, events, _ =
-                  Decide.applyOps (ctx [ 4 ]) raging [ AddCondition(id "una", None, Stunned, Some 1) ]
-
+              let stunned, events, _ = Decide.applyOps (ctx [ 4 ]) raging [ AddCondition(id "una", Stunned, Some 1) ]
               Expect.contains events (FeatureEnded(id "una", Raging, "was incapacitated")) "stunned"
               Expect.isFalse (Sheet.raging (who "una" stunned)) "no longer raging"
 

@@ -253,9 +253,6 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
             Some(typeSchema "boolean")
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
             Some(typeSchema "number")
-        elif dataType = typeof<ConditionCause option> then
-            // The model always names a cause (#281); None is only for stories saved before it.
-            schemaOf scope typeof<ConditionCause>
         elif isOption dataType then
             // An option over an id kind with no ids still has its None: only null fits (#153: an attack with no gear to
             // name is still an attack).

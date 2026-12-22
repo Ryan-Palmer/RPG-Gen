@@ -797,7 +797,7 @@ let private endRounds rounds (start: World) =
     |> List.fold (fun current _ -> Evolve.fold current (Round.endRound current)) start
 
 let private stunWolf minutes (current: World) =
-    let after, _ = apply current [ AddCondition(wolfId, None, Stunned, Some minutes) ]
+    let after, _ = apply current [ AddCondition(wolfId, Stunned, Some minutes) ]
     after
 
 let private wolfStunned (current: World) = current.Characters[wolfId].Conditions.ContainsKey Stunned
@@ -862,7 +862,7 @@ let private timerTests =
           }
 
           test "Petrified has no duration; outside a fight a condition keeps minutes" {
-              let forever, _ = apply timerFight [ AddCondition(wolfId, None, Petrified, None) ]
+              let forever, _ = apply timerFight [ AddCondition(wolfId, Petrified, None) ]
               Expect.isEmpty (combatOf forever).Timers "no timer"
 
               Expect.isTrue
@@ -870,7 +870,7 @@ let private timerTests =
                   "until magic removes it"
 
               // No minutes on any other condition is code's duration (#138): a stun is one round.
-              let momentary, _ = apply timerFight [ AddCondition(wolfId, None, Stunned, None) ]
+              let momentary, _ = apply timerFight [ AddCondition(wolfId, Stunned, None) ]
               Expect.isTrue (wolfStunned (endRounds 1 momentary)) "through the next round"
               Expect.isFalse (wolfStunned (endRounds 2 momentary)) "gone after it"
 
@@ -891,7 +891,7 @@ let private timerTests =
               Expect.isEmpty (combatOf removed).Timers "removed: no timer"
 
               // A re-add with no minutes never removes the end (#138): the running timer is the later one.
-              let again, _ = apply stunned [ AddCondition(wolfId, None, Stunned, None) ]
+              let again, _ = apply stunned [ AddCondition(wolfId, Stunned, None) ]
 
               Expect.equal
                   (combatOf again).Timers
@@ -972,7 +972,7 @@ let private timerTests =
               let began = world |> fighting [ party miraId 20; foe wolfId 10 Near ]
               let beginPage = blank 10 [ FightBegan(combatOf began) ]
               let basis = Evolve.ofPages [ blank 0 setupEvents; beginPage ]
-              let _, stunEvents = apply basis [ AddCondition(wolfId, None, Stunned, Some 1) ]
+              let _, stunEvents = apply basis [ AddCondition(wolfId, Stunned, Some 1) ]
 
               let pages, _ =
                   List.init 25 id

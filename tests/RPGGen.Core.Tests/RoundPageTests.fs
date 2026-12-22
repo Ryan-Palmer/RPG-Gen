@@ -270,10 +270,10 @@ let endTests =
                     Total = 12
                     Advantage = Normal }
 
-              let wolfDown = AddCondition(wolfId, None, Prone, None)
-              let bramDown = AddCondition(bramId, None, Prone, Some 1)
-              let tamDown = AddCondition(tamId, None, Prone, None)
-              let poisoned = AddCondition(bramId, None, Poisoned, Some 1)
+              let wolfDown = AddCondition(wolfId, Prone, None)
+              let bramDown = AddCondition(bramId, Prone, Some 1)
+              let tamDown = AddCondition(tamId, Prone, None)
+              let poisoned = AddCondition(bramId, Poisoned, Some 1)
               let shoved = Contested(miraId, d20, wolfId, d20, true)
               let held = Contested(bramId, d20, greyId, d20, false)
               let ops = [ wolfDown; bramDown; tamDown; poisoned ]
@@ -660,7 +660,7 @@ let contestTests =
 
               for play in shoves do
                   Expect.contains play.Outcome.Events (ConditionAdded(wolfId, Prone, None)) "Prone by rule"
-                  let prone = AddCondition(wolfId, None, Prone, None)
+                  let prone = AddCondition(wolfId, Prone, None)
                   let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls [ prone ]
                   Expect.equal kept [ prone ] "kept for a contest loser"
 

@@ -100,7 +100,7 @@ let tests =
           }
 
           test "a won escape grapples nobody (#166)" {
-              let held, _ = apply world [ AddCondition(bramId, None, Grappled, Some 1) ]
+              let held, _ = apply world [ AddCondition(bramId, Grappled, Some 1) ]
 
               let escaped =
                   Mechanics.run
@@ -316,19 +316,8 @@ let tests =
 
           test "the Resolver's Prone after a won shove is dropped; others stay" {
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
-              // #281: the cause the Resolver names, and only for these two conditions.
-              let causeless = AddCondition(bramId, Some Setback, Frightened, None)
-
-              let caused =
-                  [ AddCondition(bramId, Some Terror, Frightened, None)
-                    AddCondition(bramId, None, Poisoned, None)
-                    AddCondition(bramId, Some Setback, Prone, None) ]
-
-              let kept, noCause = Rulings.dropApplied world [] (causeless :: caused)
-              Expect.equal (kept, noCause |> List.map _.Op) (caused, [ causeless ]) "a setback frightens nobody"
-
-              let prone = AddCondition(wolfId, None, Prone, None)
-              let other = AddCondition(bramId, None, Prone, None)
+              let prone = AddCondition(wolfId, Prone, None)
+              let other = AddCondition(bramId, Prone, None)
               let kept, dropped = Rulings.dropApplied shoved.World shoved.Events [ prone; other ]
               Expect.equal kept [ other ] "someone else's Prone is the Resolver's"
               Expect.equal (dropped |> List.map _.Op) [ prone ] "the wolf's is code's"

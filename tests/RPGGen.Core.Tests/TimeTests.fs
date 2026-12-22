@@ -104,7 +104,7 @@ let tests =
           }
 
           test "a 1-minute stun ends on a minutes page, or after ten 6-second pages" {
-              let stunned, _ = apply world [ AddCondition(miraId, None, Stunned, Some 1) ]
+              let stunned, _ = apply world [ AddCondition(miraId, Stunned, Some 1) ]
 
               let afterMinutes = Evolve.fold stunned (Clock.pageTime stunned false (Minutes 1))
               Expect.isFalse ((mira' afterMinutes).Conditions.ContainsKey Stunned) "a minute later"
@@ -123,7 +123,7 @@ let tests =
 
           test "part way through a minute, a new condition's expiry rounds up, so it never ends early" {
               let mid = after 30
-              let stunned, events = apply mid [ AddCondition(miraId, None, Stunned, Some 1) ]
+              let stunned, events = apply mid [ AddCondition(miraId, Stunned, Some 1) ]
 
               Expect.contains
                   events
@@ -163,7 +163,7 @@ let tests =
               (fun (offset: int, duration: int, step: TimePassed) ->
                   let start = after (abs offset % 3600)
                   let duration = abs duration % 30 + 1
-                  let poisoned, _ = apply start [ AddCondition(miraId, None, Poisoned, Some duration) ]
+                  let poisoned, _ = apply start [ AddCondition(miraId, Poisoned, Some duration) ]
                   let began = totalSeconds poisoned
                   let seconds = Clock.secondsOf step
                   let moved = Evolve.fold poisoned (Clock.pageTime poisoned false step)
