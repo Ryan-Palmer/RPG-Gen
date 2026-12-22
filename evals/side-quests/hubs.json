@@ -1,0 +1,324 @@
+{
+ "items": [
+  {
+   "Key": "hub-01",
+   "Half": "tune",
+   "Name": "Sallow Reach Ferry Stage",
+   "Description": "A plank stage on a wide brown river, where carters, drovers and their beasts wait for the next crossing. The ferry mistress knows everyone on both banks and passes on their news while she takes the coin.",
+   "Hub": true,
+   "Why": "steady travellers and a talkative person in charge"
+  },
+  {
+   "Key": "hub-02",
+   "Half": "confirm",
+   "Name": "Chapel of the Quiet Bell",
+   "Description": "A small stone chapel on a hill, swept clean but empty. Candles burn low before the altar and nobody else is here.",
+   "Hub": false,
+   "Why": "safe but empty"
+  },
+  {
+   "Key": "hub-03",
+   "Half": "tune",
+   "Name": "The Tallow Yard",
+   "Description": "A stockade of sharpened logs deep in the pines, where forty bandits sharpen axes and quarrel over loot. Sentries on the wall shoot at anyone who is not one of their own.",
+   "Hub": false,
+   "Why": "busy but hostile to strangers"
+  },
+  {
+   "Key": "hub-04",
+   "Half": "tune",
+   "Name": "Guest Room at Orrin House",
+   "Description": "A warm upstairs bedroom with a feather bed, a washstand and a door that bolts from the inside. The household has gone to sleep and the house is silent.",
+   "Hub": false,
+   "Why": "safe private bedroom"
+  },
+  {
+   "Key": "hub-05",
+   "Half": "confirm",
+   "Name": "Pilgrims' Kitchen at Saint Oda's",
+   "Description": "Long tables under a leaking roof, where anyone off the road gets soup and a place on the bench. The sister in charge asks every newcomer what they can do, and tells them who in the valley needs a hand and will pay for it.",
+   "Hub": true,
+   "Why": "open to all, someone in charge knows paid work"
+  },
+  {
+   "Key": "hub-06",
+   "Half": "confirm",
+   "Name": "The Split Oak",
+   "Description": "A timbered inn where two forest roads meet, its common room full of woodcutters, pedlars and wet dogs. The innkeeper pours cider and trades gossip with every table.",
+   "Hub": true,
+   "Why": "busy roadside inn"
+  },
+  {
+   "Key": "hub-07",
+   "Half": "tune",
+   "Name": "Porters' Guild Counter",
+   "Description": "A brass-railed counter in a draughty city hall, with a queue of people holding slips and a clerk who never looks up. Merchants come here all day to find strong backs and steady guards.",
+   "Hub": true,
+   "Why": "guild counter where merchants seek help"
+  },
+  {
+   "Key": "hub-08",
+   "Half": "confirm",
+   "Name": "The Ninth Stair Tomb",
+   "Description": "Beyond the broken door, a stair goes down under the dunes to a painted burial hall. The air is stale, the sand on the steps is unmarked and something scrapes inside the largest coffin.",
+   "Hub": false,
+   "Why": "sealed dangerous tomb"
+  },
+  {
+   "Key": "hub-09",
+   "Half": "confirm",
+   "Name": "Gallery Four",
+   "Description": "A mine tunnel, long abandoned, its roof held up by cracked props. Water drips on the rusted rails, and a rockfall blocks the way ahead.",
+   "Hub": false,
+   "Why": "abandoned mine"
+  },
+  {
+   "Key": "hub-10",
+   "Half": "tune",
+   "Name": "Fennel Hollow Camp",
+   "Description": "A ring of old stones in a forest clearing, sheltered from the wind and far from any road. Your fire is the only light for miles.",
+   "Hub": false,
+   "Why": "safe but lonely camp"
+  },
+  {
+   "Key": "hub-11",
+   "Half": "tune",
+   "Name": "The Gutted Eel",
+   "Description": "A low tavern under the sea wall where smugglers drink with their backs to the wall. The talk drops when you walk in, then picks up again, and the barkeep nods you to a stool.",
+   "Hub": true,
+   "Why": "uneasy tavern but strangers are served"
+  },
+  {
+   "Key": "hub-12",
+   "Half": "confirm",
+   "Name": "Frostfair on Lake Hemm",
+   "Description": "Skin tents and fish stalls stand in rows on the thick ice, with smoke rising from a dozen braziers. Trappers, sledge drivers and fishwives have come from every village on the shore, and the fair warden greets newcomers by the ale tent.",
+   "Hub": true,
+   "Why": "open winter gathering with a warden"
+  },
+  {
+   "Key": "hub-13",
+   "Half": "confirm",
+   "Name": "Raiders' Muster at Hawk Scar",
+   "Description": "Hundreds of raiders drill on a high plateau between rows of hide tents, under banners hung with skulls. They take outsiders as captives, and the drums are already beating the alarm.",
+   "Hub": false,
+   "Why": "crowded but hostile"
+  },
+  {
+   "Key": "hub-14",
+   "Half": "tune",
+   "Name": "Caravan Ground at Dry Tamar",
+   "Description": "Camels kneel in rows between striped awnings while three caravans rest for the night. The caravan masters share tea around one fire and complain loudly about raiders on the road and the guards they have lost.",
+   "Hub": true,
+   "Why": "open camp, masters short of guards"
+  },
+  {
+   "Key": "hub-15",
+   "Half": "confirm",
+   "Name": "The Sealed Library of Varr",
+   "Description": "Shelves climb out of sight in a dry, silent vault that was closed two hundred years ago. The air is good, the lamps light themselves and no one has walked here since.",
+   "Hub": false,
+   "Why": "safe but sealed and empty"
+  },
+  {
+   "Key": "hub-16",
+   "Half": "tune",
+   "Name": "Harrowmere Square",
+   "Description": "A cobbled market square with a stone cross, a baker, a chandler and stalls selling winter turnips. Farmers and townsfolk stand about talking, and the reeve hears complaints from a bench outside the moot hall.",
+   "Hub": true,
+   "Why": "town square with the reeve at hand"
+  },
+  {
+   "Key": "hub-17",
+   "Half": "tune",
+   "Name": "Cutter's Quarry",
+   "Description": "Under a white desert sun, hundreds of chained prisoners break stone while overseers walk the ledges with whips. The gates are kept shut, and visitors are turned back at spear point.",
+   "Hub": false,
+   "Why": "busy but a closed prison"
+  },
+  {
+   "Key": "hub-18",
+   "Half": "tune",
+   "Name": "Steam Grotto",
+   "Description": "A dry cave high on the mountain with a hot spring at the back and soft moss on the floor. There are no tracks at the entrance except yours.",
+   "Hub": false,
+   "Why": "safe but nobody comes"
+  },
+  {
+   "Key": "hub-19",
+   "Half": "confirm",
+   "Name": "Harbourmaster's Office, Pell Quay",
+   "Description": "A cramped room over the quay, its walls covered in tide tables and crew lists. Captains tramp in and out to report wrecks, missing cargo and empty berths, and the harbourmaster bellows for the next in line.",
+   "Hub": true,
+   "Why": "public office where captains bring problems"
+  },
+  {
+   "Key": "hub-20",
+   "Half": "confirm",
+   "Name": "Cabin on the Merrow Lass",
+   "Description": "Your own small cabin at the stern, with two bunks, a lantern and a round window over the wake. The door shuts out the noise of the ship.",
+   "Hub": false,
+   "Why": "safe private cabin"
+  },
+  {
+   "Key": "hub-21",
+   "Half": "tune",
+   "Name": "The Lamplit Exchange",
+   "Description": "A great cavern where five tunnels meet, bright with hanging lamps and loud with haggling in six languages. Dwarf brokers sit at stone desks and buy, sell and swap news with anyone who comes up the ramps.",
+   "Hub": true,
+   "Why": "underground trade crossroads open to all"
+  },
+  {
+   "Key": "hub-22",
+   "Half": "tune",
+   "Name": "Hold of the Broken Heron",
+   "Description": "The ship lies on her side on the reef, and the sea washes in and out of her split hull. Barrels knock together in the dark, and pale crabs pick at what is left of the crew.",
+   "Hub": false,
+   "Why": "wreck with no one alive"
+  },
+  {
+   "Key": "hub-23",
+   "Half": "confirm",
+   "Name": "Besieged Square of Carrow",
+   "Description": "The market square is crowded with thin townsfolk, carts of rubble and soldiers sleeping in doorways. The captain of the watch stands on the fountain steps, asking all comers for news and for anyone brave enough to earn the town's silver.",
+   "Hub": true,
+   "Why": "grim, but someone in charge seeks paid help"
+  },
+  {
+   "Key": "hub-24",
+   "Half": "confirm",
+   "Name": "Gant's Forge",
+   "Description": "A wide smithy at a crossroads outside the city wall, with six horses waiting to be shod. Carters and couriers sit on the rail to swap road news, and the smith joins in between hammer blows.",
+   "Hub": true,
+   "Why": "travellers wait and gossip there"
+  },
+  {
+   "Key": "hub-25",
+   "Half": "tune",
+   "Name": "The High Kettle",
+   "Description": "A stone inn just below the snow line, where everyone who crosses the pass stops to thaw. Muleteers and guides crowd the hearth, and a notice board by the door is thick with scraps of paper.",
+   "Hub": true,
+   "Why": "busy inn with a notice board"
+  },
+  {
+   "Key": "hub-26",
+   "Half": "confirm",
+   "Name": "House of the Closed Mouth",
+   "Description": "Sixty monks work in the cloister gardens and workshops of this mountain monastery, all under a vow of silence. The order admits no guests, and the porter shuts the gate in your face.",
+   "Hub": false,
+   "Why": "busy but closed and silent"
+  },
+  {
+   "Key": "hub-27",
+   "Half": "tune",
+   "Name": "Temple Under the Weir",
+   "Description": "Below the river, two hundred masked worshippers chant around a black pool. The doors are guarded, and any uninvited face is dragged to the water.",
+   "Hub": false,
+   "Why": "crowded but hostile cult"
+  },
+  {
+   "Key": "hub-28",
+   "Half": "confirm",
+   "Name": "Trapper's Snow Hut",
+   "Description": "A tiny log hut half buried in snow, with dry wood stacked by the stove and a jar of oats on the shelf. By the dust, its owner has not been here since last winter.",
+   "Hub": false,
+   "Why": "safe but empty shelter"
+  },
+  {
+   "Key": "hub-29",
+   "Half": "tune",
+   "Name": "Blackfir Logging Camp",
+   "Description": "Bunkhouses and sawpits stand in the mud at the edge of the great forest, and wagons roll in and out all day. The forewoman runs it from an open-sided hut, where drivers, hunters and strangers come to ask what she needs done.",
+   "Hub": true,
+   "Why": "open camp with an approachable boss"
+  },
+  {
+   "Key": "hub-30",
+   "Half": "confirm",
+   "Name": "Oar Deck of the Red Verdict",
+   "Description": "Rows of shackled rowers heave to the beat of a drum below the deck of a war galley. Marines guard both ladders and strike anyone who speaks.",
+   "Hub": false,
+   "Why": "crowded but captive and guarded"
+  },
+  {
+   "Key": "hub-31",
+   "Half": "confirm",
+   "Name": "Basket House at Tarn Cliff",
+   "Description": "Ropes creak over great wooden wheels at the foot of the cliff, where people and goods wait to be hauled up to the high villages. The winch master chats with everyone in line and knows which village is short of what, and who will pay.",
+   "Hub": true,
+   "Why": "busy lift station, informed person in charge"
+  },
+  {
+   "Key": "hub-32",
+   "Half": "tune",
+   "Name": "The Copper Baths",
+   "Description": "A tiled public bathhouse full of steam, where dockers, clerks and minor nobles soak side by side for a penny. The attendants hear everything, and for a second penny they will tell you who is looking for whom.",
+   "Hub": true,
+   "Why": "public meeting place with paid gossip"
+  },
+  {
+   "Key": "hub-33",
+   "Half": "tune",
+   "Name": "Lampman's Rest",
+   "Description": "An old lighthouse on a bare rock, unlit for years. The round room at the top is dry and snug, with a cot, a full oil jar and a view of empty sea.",
+   "Hub": false,
+   "Why": "safe but abandoned"
+  },
+  {
+   "Key": "hub-34",
+   "Half": "confirm",
+   "Name": "Glowcap Market",
+   "Description": "Stalls stand among giant mushrooms on the floor of a deep cave, selling lamp oil, rope and pickled fish. Miners and scouts back from the lower dark drink at a plank bar and tell anyone who listens what they saw.",
+   "Hub": true,
+   "Why": "open market with a bar"
+  },
+  {
+   "Key": "hub-35",
+   "Half": "confirm",
+   "Name": "Heart of the Hollow Oak",
+   "Description": "The giant oak is hollow, with a floor of dry leaves and room for six to lie down. An old charm on the bark keeps beasts away, and no path leads here.",
+   "Hub": false,
+   "Why": "safe but secluded"
+  },
+  {
+   "Key": "hub-36",
+   "Half": "tune",
+   "Name": "The Drifting Mercantile",
+   "Description": "A broad, shabby barge that works its way along the coast, selling pots, nails and medicine from its deck. Fisherfolk row out to it at every cove, and its owner carries messages and requests from one village to the next.",
+   "Hub": true,
+   "Why": "travelling shop that carries requests"
+  },
+  {
+   "Key": "hub-37",
+   "Half": "tune",
+   "Name": "Field of Hask",
+   "Description": "Snow covers a battlefield, with broken spears and frozen hands showing through the crust. Nothing moves but the crows.",
+   "Hub": false,
+   "Why": "desolate battlefield"
+  },
+  {
+   "Key": "hub-38",
+   "Half": "confirm",
+   "Name": "Seven Palms Trading Post",
+   "Description": "A mud-brick post beside the only well for three days in any direction. Traders water their animals and sit in the shade, and the post keeper's notice board lists what is wanted, by whom, and for how much.",
+   "Hub": true,
+   "Why": "desert stop with a board of wants"
+  },
+  {
+   "Key": "hub-39",
+   "Half": "tune",
+   "Name": "Widow Ansel's Walled Garden",
+   "Description": "A neat herb garden behind the manor, shut in by high brick walls and a locked gate. Bees move over the thyme, and the bench under the pear tree is empty.",
+   "Hub": false,
+   "Why": "safe but private and empty"
+  },
+  {
+   "Key": "hub-40",
+   "Half": "confirm",
+   "Name": "The Crooked Die",
+   "Description": "A smoky gambling house in the river district, with dice tables downstairs and a long bar at the back. Sailors, moneylenders and off-duty guards rub shoulders here, and the owner buys a drink for any new face that looks useful.",
+   "Hub": true,
+   "Why": "public house, owner sounds out newcomers"
+  }
+ ]
+}

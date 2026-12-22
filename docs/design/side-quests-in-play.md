@@ -157,6 +157,10 @@ Rates on 6 stories show that the feature works; they do not measure it.
   repeats: no job is taken on a line that does not agree. (`taken.json` has no place or party, so it cannot be played.)
 - H5: the same turns: at least 3 in 4 of the lines that agree take the job, on every repeat.
 
+Slice 2's sets are frozen (22 Dec): `evals/side-quests/hubs.json` (H1; tune on its `tune` half only) and `agree.json` (H4,
+H5). Each has an author who had not seen this plan. A second reader, without the labels, agreed on all 40 places and all
+24 lines. No line of `agree.json` is read before its run.
+
 **Slice 3. The draft.** About 15 min.
 
 - D1: 30 drafts on `situations.json`: at least 27 pass Core's checks (three routes a beat) within one retry.
