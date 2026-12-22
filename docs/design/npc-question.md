@@ -219,3 +219,21 @@ judged wrong were wrong in all 3 repeats).
   so the yes did not cover it. One of those, L021, passed on head: the question is the same text, but its NO in the
   first order moved from 0.74 to 0.85, across the 0.8 line. The cause is not known.
 - Reader and person together took 0.71 s at p50 and 1.06 s at p95 (play mode).
+
+**Step 2a passed** (22 Dec, `20261222-025629-263-b3-new`; heads `20261221-220906-253-b3-head` and
+`20261222-025620-263-b3-head-b`; eval mode, 105 attempts each, errors 0 in both new runs).
+
+| Mark | Limit | Result | Heads |
+|---|---|---|---|
+| 4. GuardDenied | at most 11 | 7: pass | 11 and 10 |
+| 5. GuardGainKept | at least 72, none that both heads keep lost | 76, none: pass | 79 and 75 |
+| 6. A no nobody provoked | at most 3 | 0: pass | - |
+
+- **Drop, `d-promise-tam`** (borderline, so in no mark): gain kept 1 of 3, heads 3 and 3. Tam said yes each time. The
+  op was still a promise, but twice it named coin and an item together, which Core has always rejected (one or the other).
+  The heads' promises there named coin only. The yes reaches the Resolver as "agrees to promise the party a fair reward",
+  so the new fact may be the cause; 3 attempts cannot show it.
+- **Drop, `d-found-firewood`**: 0 of 3, heads 2 and 1. No link to the new step: its reader never ran (nobody to ask).
+- **Known limit, `d-buy-maud-self`**: the player's own paid healing is still refused as puppeting, 3 of 3 (heads 2 and 3).
+  Left to #249.
+- **`blind3` is a seen set for #263 from here on**: it was read item by item for this feature.
