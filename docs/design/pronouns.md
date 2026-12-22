@@ -71,7 +71,7 @@ Offline, no model:
    subject pronoun that is not the actor's, and none changes from right to wrong.
 3. Every saved story in the main checkout that loads on head loads on this build, and folds to the same world.
 4. The frozen picture set (`evals/images/dev.jsonl`) gives the same prompts as head once its characters have the field. One
-   exception, found before the check was run: Fenn's look ("slender elf") never said he is a man, so his lead becomes "a man, an
+   exception, known from a pinned prompt in the unit tests before this check was run: Fenn's look ("slender elf") never said he is a man, so his lead becomes "a man, an
    elf".
 
 Live, head against this build:
@@ -91,6 +91,9 @@ Live, head against this build:
 
 How a "they" voice sounds is for Ryan's ear and has no mark.
 
+The people of the frozen eval fixtures (`Eval/Fixtures.fs`) have pronouns too, given before any live run: new play has no world
+where the heroes have them and the others do not.
+
 ## 6. Result, offline (22 Dec)
 
 Head is d9b3a589. No model was called.
@@ -104,7 +107,8 @@ Head is d9b3a589. No model was called.
    - The first version of the order rule failed here. It kept Fenn's order on "Ysolde watches the harbourmaster's face to judge
      whether he is lying", and two lines like it. So the pronoun must now open a clause of its own, and a named person whose
      pronouns are not known blocks it. After that no line keeps an order that head drops.
-3. **Pass.** All 733 saved stories give the same world on both builds. 206 of them load on neither, with the same error on both.
+3. **Pass.** Of 733 folders with a `pages.jsonl`, 527 load on both builds and fold to the same world. The other 206 load on neither,
+   with the same error: nearly all are a run's own list of pages, not a story.
 4. **Pass.** 133 prompts: the same text, but for Fenn's lead.
 
 An old story's new pictures lose the "a woman" that was read from the look. The look itself still says it.

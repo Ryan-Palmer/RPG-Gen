@@ -215,6 +215,24 @@ let tests =
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
           }
 
+          test "a sequel to a book older than #311 opens, and still nobody's pronouns are guessed" {
+              let older =
+                  closedBook [] "" []
+                  |> List.map (fun page ->
+                      { page with
+                          Events =
+                              page.Events
+                              |> List.map (function
+                                  | CharacterCreated who -> CharacterCreated { who with Pronouns = None }
+                                  | other -> other) })
+
+              let next = (sequelOf older).World
+              Expect.equal next.Party world.Party "the same party"
+              Expect.all next.Characters.Values _.Pronouns.IsNone "none, as before"
+              let kept = (sequelOf (closedBook [] "" [])).World
+              Expect.equal (mira' kept).Pronouns (Some Pronouns.She) "a hero who has them keeps them"
+          }
+
           test "the finished book's arc stays behind, and its story is a tale apart from the world" {
               let sequel = sequelOf (closedBook [] "" [])
               Expect.isNone sequel.World.Arc "no arc"

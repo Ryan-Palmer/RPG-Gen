@@ -6,10 +6,10 @@ open System.IO
 open RPGGen.Core
 open RPGGen.Engine
 
-let private npc name statBlock attitude : Op =
+let private npc pronouns name statBlock attitude : Op =
     CreateCharacter
         { Name = name
-          Pronouns = None // the frozen sets are older than #311
+          Pronouns = Some pronouns
           Concept = name
           Visual = name
           Description = ""
@@ -52,8 +52,8 @@ let private compassBeach =
     lazy
         (build
             Samples.compass
-            [ npc "Old Tam" (Some "commoner") Friendly
-              npc "Wolf" (Some "wolf") Hostile
+            [ npc Pronouns.He "Old Tam" (Some "commoner") Friendly
+              npc Pronouns.It "Wolf" (Some "wolf") Hostile
               thing "Iron Chest"
               SetTag(Item(ItemId "iron-chest"), "locked") ])
 
@@ -61,8 +61,8 @@ let private bellSteps =
     lazy
         (build
             Samples.drownedBell
-            [ npc "Harbourmaster Corvo" (Some "noble") Indifferent
-              npc "Customs Guard" (Some "guard") Indifferent
+            [ npc Pronouns.He "Harbourmaster Corvo" (Some "noble") Indifferent
+              npc Pronouns.He "Customs Guard" (Some "guard") Indifferent
               thing "Sealed Reliquary"
               SetTag(Item(ItemId "sealed-reliquary"), "sealed") ])
 
@@ -70,7 +70,7 @@ let private greyhollowGate =
     lazy
         (build
             Samples.greyhollow
-            [ npc "Goblin Lookout" (Some "goblin-warrior") Hostile
+            [ npc Pronouns.It "Goblin Lookout" (Some "goblin-warrior") Hostile
               thing "Rune Door"
               SetTag(Item(ItemId "rune-door"), "sealed") ])
 
@@ -79,8 +79,8 @@ let private tamNets =
     lazy
         (build
             Samples.compass
-            [ npc "Old Tam" (Some "commoner") Friendly
-              npc "Wolf" (Some "wolf") Hostile
+            [ npc Pronouns.He "Old Tam" (Some "commoner") Friendly
+              npc Pronouns.It "Wolf" (Some "wolf") Hostile
               thing "Iron Chest"
               SetTag(Item(ItemId "iron-chest"), "locked")
               StartQuest("Old Tam's nets", "Find out what has been tearing Old Tam's nets") ])
@@ -90,10 +90,10 @@ let private tamNets =
 // the initiative streams cannot move a frozen fixture. Each is at round 2 (a round has been played), with a way to
 // fall back. Foes of one stat block share an initiative, as Initiative.start rolls them.
 
-let private hostile name concept statBlock : Op =
+let private hostile pronouns name concept statBlock : Op =
     CreateCharacter
         { Name = name
-          Pronouns = None
+          Pronouns = Some pronouns
           Concept = concept
           Visual = name
           Description = ""
@@ -141,9 +141,9 @@ let private wolvesBeach =
     lazy
         (build
             Samples.compass
-            [ npc "Old Tam" (Some "commoner") Friendly
-              hostile "Grey Wolf" "a lean, hungry wolf" "wolf"
-              hostile "Scarred Wolf" "a wolf with a torn ear" "wolf"
+            [ npc Pronouns.He "Old Tam" (Some "commoner") Friendly
+              hostile Pronouns.It "Grey Wolf" "a lean, hungry wolf" "wolf"
+              hostile Pronouns.It "Scarred Wolf" "a wolf with a torn ear" "wolf"
               exitTo "Old Ferry Landing" ])
 
 /// Compass beach mid-fight: Mira and Bram against two wolves (one Close, one Near); Old Tam looks on.
@@ -167,8 +167,8 @@ let private goblinsFight =
     lazy
         (build
             Samples.greyhollow
-            [ hostile "Goblin Archer" "a goblin warrior with a shortbow" "goblin-warrior"
-              hostile "Goblin Cutter" "a goblin warrior with a notched scimitar" "goblin-warrior"
+            [ hostile Pronouns.It "Goblin Archer" "a goblin warrior with a shortbow" "goblin-warrior"
+              hostile Pronouns.It "Goblin Cutter" "a goblin warrior with a notched scimitar" "goblin-warrior"
               exitTo "The Stair Down" ]
          |> fighting
              [ partyAt "pip" 18
@@ -181,8 +181,8 @@ let private banditsFight =
     lazy
         (build
             Samples.drownedBell
-            [ hostile "Knife Bandit" "a bandit with a scimitar" "bandit"
-              hostile "Crossbow Bandit" "a bandit with a light crossbow" "bandit"
+            [ hostile Pronouns.He "Knife Bandit" "a bandit with a scimitar" "bandit"
+              hostile Pronouns.He "Crossbow Bandit" "a bandit with a light crossbow" "bandit"
               exitTo "Canal Walk" ]
          |> fighting
              [ partyAt "fenn" 16
@@ -306,8 +306,8 @@ let private lanternRoad =
     lazy
         (build
             lanternOpening
-            [ npc "Toll Keeper" (Some "commoner") Indifferent
-              hostile "Grey Wolf" "a lean, hungry wolf" "wolf"
+            [ npc Pronouns.He "Toll Keeper" (Some "commoner") Indifferent
+              hostile Pronouns.It "Grey Wolf" "a lean, hungry wolf" "wolf"
               exitTo "The Mill Road" ]
          |> raised 3
          |> wounded "korga" 9
@@ -323,8 +323,8 @@ let private lanternFight =
     lazy
         (build
             lanternOpening
-            [ hostile "Grey Wolf" "a lean, hungry wolf" "wolf"
-              hostile "Scarred Wolf" "a wolf with a torn ear" "wolf"
+            [ hostile Pronouns.It "Grey Wolf" "a lean, hungry wolf" "wolf"
+              hostile Pronouns.It "Scarred Wolf" "a wolf with a torn ear" "wolf"
               exitTo "The Mill Road" ]
          |> raised 3
          |> wounded "korga" 9
@@ -348,8 +348,8 @@ let private compassPotion =
         (let stocked =
             build
                 Samples.compass
-                [ npc "Old Tam" (Some "commoner") Friendly
-                  npc "Wolf" (Some "wolf") Hostile
+                [ npc Pronouns.He "Old Tam" (Some "commoner") Friendly
+                  npc Pronouns.It "Wolf" (Some "wolf") Hostile
                   CreateItem
                       { Name = "Potion of Healing"
                         Description = "a small red vial"
@@ -426,10 +426,10 @@ let private decided (world: World) (ops: Op list) =
     | _, _, rejected -> failwithf "view fixture setup rejected: %A" rejected
 
 /// Someone the story arc made (#211), with the plain look #238 gives an arc-made person.
-let private arcPerson name concept statBlock attitude : Op =
+let private arcPerson pronouns name concept statBlock attitude : Op =
     CreateCharacter
         { Name = name
-          Pronouns = None
+          Pronouns = Some pronouns
           Concept = concept
           Visual = "an ordinary-looking person in everyday clothes"
           Description = ""
@@ -453,15 +453,25 @@ let private viewShore =
          let shore, first =
              decided
                  opened
-                 [ npc "Bandit" (Some "bandit") Hostile
-                   npc "Goblin Skulker" (Some "goblin-warrior") Hostile
+                 [ npc Pronouns.He "Bandit" (Some "bandit") Hostile
+                   npc Pronouns.It "Goblin Skulker" (Some "goblin-warrior") Hostile
                    SetTag(Character(CharacterId "goblin-skulker"), "hidden") ]
 
          let _, arced =
              decided
                  shore
-                 [ arcPerson "Wenna Saltgrave" "a scarred thug in the smugglers' pay" (Some "bandit") Hostile
-                   arcPerson "Corvin Hale" "a smuggler watching the party for his crew" (Some "bandit") Hostile ]
+                 [ arcPerson
+                       Pronouns.She
+                       "Wenna Saltgrave"
+                       "a scarred thug in the smugglers' pay"
+                       (Some "bandit")
+                       Hostile
+                   arcPerson
+                       Pronouns.He
+                       "Corvin Hale"
+                       "a smuggler watching the party for his crew"
+                       (Some "bandit")
+                       Hostile ]
 
          [ viewPage 0 (setup @ first) "A bandit blocks the path along the beach, cudgel raised." []
            viewPage 1 [] "Wenna Saltgrave, a scarred thug, steps out from behind the nets with her knife drawn." arced ])
@@ -482,16 +492,21 @@ let private viewHarbour =
          let steps, first =
              decided
                  opened
-                 [ npc "Mara Vale" (Some "bandit") Hostile
-                   npc "Customs Guard" (Some "guard") Hostile
-                   npc "Orrin Vale" (Some "bandit") Hostile
+                 [ npc Pronouns.She "Mara Vale" (Some "bandit") Hostile
+                   npc Pronouns.He "Customs Guard" (Some "guard") Hostile
+                   npc Pronouns.He "Orrin Vale" (Some "bandit") Hostile
                    SetTag(Character(CharacterId "orrin-vale"), "hidden") ]
 
          let _, arced =
              decided
                  steps
-                 [ arcPerson "Dagny Holt" "a dock boss who runs the harbour's smuggling" (Some "bandit") Hostile
-                   arcPerson "Pell Ashdown" "a cutpurse working for Orrin Vale" (Some "bandit") Hostile ]
+                 [ arcPerson
+                       Pronouns.She
+                       "Dagny Holt"
+                       "a dock boss who runs the harbour's smuggling"
+                       (Some "bandit")
+                       Hostile
+                   arcPerson Pronouns.They "Pell Ashdown" "a cutpurse working for Orrin Vale" (Some "bandit") Hostile ]
 
          [ viewPage 0 (setup @ first) "Mara Vale and a customs guard bar the harbour steps, blades out." []
            viewPage 1 [] "Dagny Holt shoulders through the crowd on the quay, a hook in her fist." arced ])
