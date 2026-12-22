@@ -482,3 +482,26 @@ S2 is the one closest to use, and small. S3 is loose since a wrong YES costs one
 is asked the same question and kept only if its odds of a YES are lower, so a good plan is not lost to a worse one. The
 wordings were written by the session that has read the verdicts of all 124, so the split guards the choice, not the ideas.
 All three pass: build it in, then a gate on six new books. One fails: stop.
+
+**Result, `20261222-152105-223-same-story`: stopped on the tuning books, by one plan.** The best by the rule, `struggle` at 0.80,
+caught 27 of 34 (79.4%, 80% needed) and sent back 4 of 14 new stories. The books held back were not asked about, so S1 to S3
+have no result, and nothing is built in.
+
+| Wording | Chance it puts a retelling above a new story | What it does |
+|---|---|---|
+| `reader` | 0.83 | Says NO to everything: no retelling reached 0.05 |
+| `retells` | 0.77 | Nearly the same: 10 of 34 at 0.05 |
+| `struggle` | 0.74 | Leans to YES: 6 of 14 new stories at 0.50 |
+
+(0.5 is a coin.) The model does see some of the difference, but not well, and no wording has a threshold with room to spare. A
+fourth wording or a finer threshold picked now would be fitted to these three books.
+
+**The options:**
+
+1. Show the offer as it is: 9 of 12 new stories, every other mark passed. A failure is a whole and playable book whose plot
+   is like the last one's. It is a change of the mark, so it is Ryan's to make, best after reading the three that failed.
+2. Draft two plans from different picks and keep the one the question likes better. Ranking needs no threshold. If the
+   chance above holds for plans of today's kind, about 10 of 12 would be new: a small gain for about 15 s a book, a new
+   measurement and a new gate.
+3. Tell the planner the kinds of threat to stay clear of, by their names in the list and nothing else. It speaks to the
+   missing brother, not to the machines, and naming a thing may also call it up. It needs a new gate.
