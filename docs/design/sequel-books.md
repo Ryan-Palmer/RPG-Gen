@@ -351,6 +351,29 @@ storyteller and later pages keep it), tried on Under Greyhollow books that are i
 
 Also seen, not mended: a front's "wants" is empty in 3 of 18 acts.
 
+### The magic rule (books and marks committed before the run)
+
+One rule for every sequel: the planning requests (the places, the arc's shape, act 1, its routes) never hold the world's
+rule of magic. Tried on eight Under Greyhollow books in neither set, planning only, with and without the rule, the same
+seed in both arms (`spikes/sequel-books-223/plans.fsx`). The books by rule: for each of the scenarios descent, trouble, talk
+and long, the newest two runs, the highest seed of each, without the gate's own:
+
+`20261222-101011-249-m-dev-new` and `20261222-075336-249-m-dev-head`: greyhollow-descent/3 and greyhollow-trouble/3 of each;
+`20261222-044621-263-talk-new-s3` greyhollow-talk/3; `20261222-041818-263-talk-new-s2` greyhollow-talk/2;
+`20261222-092249-288-head2` and `20261222-080325-288-head1`: greyhollow-long/2 of each.
+
+A fresh reader sees the first book's plan and the two new ones in a shuffled order, is not told that they differ in anything,
+and judges each alone by the gate's mark 6. Marks, on the arm without the rule:
+
+| # | Mark | Pass |
+|---|---|---|
+| P1 | A new story | 7 of 8 |
+| P2 | A plan was made | 8 of 8 |
+| P3 | Plans that break the world's rules, against the other arm | at most 1 more |
+
+The other arm's count of new stories is reported beside it: if it is as high, the rule was not the cause. All pass: the
+request is frozen and the gate runs. One fails: stop.
+
 ### The gate: its books and marks (committed before any run of the built version)
 
 No saved story has ended yet (0 of 554), so the app writes each book's last page: its acts are marked as ended, and one

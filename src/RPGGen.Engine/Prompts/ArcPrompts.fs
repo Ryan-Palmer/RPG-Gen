@@ -65,9 +65,11 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
 // ---------- A sequel's opening (#223, docs/design/sequel-books.md §9) ----------
 // The arc writer is told what the world is like, who the party are and what code picked, and nothing of the earlier book.
 
+/// Not the world's rule of magic: a first book is often about it ("the dead may walk where the runes are broken"), and told
+/// of it the plan was that story again. The storyteller and every later step know it.
 let private worldLine (bible: WorldBible) =
     let parts =
-        [ "Tone", bible.Tone; "Magic", bible.Magic; "Never", bible.Limits ]
+        [ "Tone", bible.Tone; "Never", bible.Limits ]
         |> List.filter (fun (_, words) -> not (String.IsNullOrWhiteSpace words))
         |> List.map (fun (label, words) -> $" {label}: {words}.")
 
