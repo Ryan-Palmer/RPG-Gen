@@ -70,7 +70,7 @@ let private settledHall =
 let tests =
     testList
         "the most a page may give (#271)"
-        [ test "the limit by the party's highest level (gp; a placeholder until Ryan chooses)" {
+        [ test "the limit by the party's highest level (gp; Ryan's choice)" {
               let gp = List.map (PageLimit.atLevel >> fun cp -> cp / 100)
               Expect.equal (gp [ 1; 4 ]) [ 200; 200 ] "levels 1 to 4"
               Expect.equal (gp [ 5; 10 ]) [ 1000; 1000 ] "5 to 10"

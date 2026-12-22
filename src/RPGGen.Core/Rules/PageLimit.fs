@@ -3,8 +3,8 @@
 /// between members or a pick-up of what already lay at their feet from this page adds nothing.
 module RPGGen.Core.PageLimit
 
-/// The limit by the highest level in the party: the lowest level it holds from, and the limit in cp. A placeholder until
-/// Ryan chooses the size (section 38's Middle).
+/// The limit by the highest level in the party: the lowest level it holds from, and the limit in cp. Ryan's choice
+/// (22 Dec, section 38's Middle).
 let table = [ 1, 20_000; 5, 100_000; 11, 1_000_000; 17, 4_000_000 ]
 
 /// The limit for a party whose highest level is `level`, in cp.
