@@ -182,6 +182,31 @@ let rec holderOf (world: World) (seen: Set<ItemId>) (target: string) =
             | InLocation _ -> None
         | _ -> None
 
+/// Where a container chain comes to rest on the ground, if it does: the place of the item `target` names.
+[<TailCall>]
+let rec private restsAt (world: World) (seen: Set<ItemId>) (target: string) =
+    match world.Items.TryFind(ItemId target) with
+    | Some item when not (seen.Contains item.Id) ->
+        match item.Holder with
+        | InLocation place -> Some place
+        | InContainer box -> restsAt world (seen.Add item.Id) (Id.item box)
+        | HeldBy _ -> None
+    | _ -> None
+
+/// The destination is the ground where the party stands, or a container lying there.
+let atTheirFeet (world: World) (Destination target) =
+    target = "here"
+    || target = Id.location world.PartyLocation
+    || restsAt world Set.empty target = Some world.PartyLocation
+
+/// `item` is `box`, or lies in it, however deep.
+[<TailCall>]
+let rec private isIn (world: World) (seen: Set<ItemId>) (box: ItemId) (item: ItemId) =
+    item = box
+    || match world.Items.TryFind item with
+       | Some { Holder = InContainer outer } when not (seen.Contains item) -> isIn world (seen.Add item) box outer
+       | _ -> false
+
 let private party (world: World) id = world.Party |> List.contains id
 
 /// The member's purchase on the page: they pay coin in the same ops (Pip buys a rope).
@@ -309,27 +334,33 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     | _ -> None
 
 /// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
-/// 6), or None. Narrow: only what was asked for. Yields to a won party roll, as every denial does.
+/// 6), or None. Narrow: only what was asked for. A refused thing, or one of its name made on the page, does not come to
+/// rest with the party, alone or inside something else (section 14). Yields to a won party roll, as every denial does.
 let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
     match denials.Answer with
     | Some { Ask = ask; Yes = false } when not denials.Won ->
         let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
 
-        let stays item =
-            let name = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
+        let itemName item = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
 
-            $"the {name} stays with them"
+        let stays item = $"the {itemName item} stays with them"
+        let sameName item (name: string) = Slug.ofName name = Slug.ofName (itemName item)
+
+        let isRefused thing item = item = thing || (not (denials.Known.Contains item) && sameName thing (itemName item))
+
+        let toParty (Destination target as destination) =
+            atTheirFeet world destination || holderOf world Set.empty target |> Option.exists (party world)
 
         match ask.Favour, op with
-        | Asked.Favour.Thing thing, TransferItem(item, Destination target) when item = thing ->
-            let toParty =
-                target = "here"
-                || target = Id.location world.PartyLocation
-                || holderOf world Set.empty target |> Option.exists (party world)
-
-            if toParty then refused (stays item) "TransferItem" else None
-        | Asked.Favour.Thing thing, PromiseReward(who, _, Some item, _) when who = ask.Person && item = thing ->
-            refused (stays item) "PromiseReward"
+        | Asked.Favour.Thing thing, TransferItem(moved, destination) when
+            toParty destination
+            && world.Items.Keys |> Seq.exists (fun item -> isRefused thing item && isIn world Set.empty moved item)
+            ->
+            refused (stays thing) "TransferItem"
+        | Asked.Favour.Thing thing, CreateItem spec when sameName thing spec.Name && toParty spec.Destination ->
+            refused (stays thing) "CreateItem"
+        | Asked.Favour.Thing thing, PromiseReward(who, _, Some item, _) when who = ask.Person && isRefused thing item ->
+            refused (stays thing) "PromiseReward"
         | Asked.Favour.Reward, PromiseReward(who, _, _, _) when who = ask.Person ->
             refused "they offer no reward" "PromiseReward"
         | Asked.Favour.Deed, SetAttitude(who, attitude) when who = ask.Person ->
