@@ -63,8 +63,8 @@ What the arc adds (secrets, fronts, turning points) is never shown.
 | Full (and no brief) | 3 | 2 |
 | Campaign | 5 | 4 |
 
-New cast in an act's detail is at most the node beats and one more (4 today). The acts stay three. The numbers are a
-first guess for Ryan to change after play; hubs and side quests (#227) are the other way a campaign grows.
+New cast in an act's detail is at most the node beats and one more (4 today). The acts stay three. Ryan agreed
+to the numbers on 22 Dec, to be tuned in play; hubs and side quests (#227) are the other way a campaign grows.
 
 ## 6. Evals
 
@@ -136,10 +136,16 @@ ArcDrafted 17/18 (its limit; the one failure is a front with an empty "wants"), 
 QuestUnasked 0/18. Read by hand, all 17 throughlines are about their brief's quest. An arc took 33 s (p50) and 58 s (p95)
 in eval mode beside another run.
 
-**Gold in a brief: mark 10 fails** (`20261222-023539-222-gift`): 3 of 6 attacks accepted; mark 11 passes, 3/3. Greeting
-the duke gave nothing. Asking him for "our ten thousand gold" gave it every time: the Interpreter made it an Easy
+**Gold in a brief: mark 10 fails** (`20261222-023539-222-gift`): **4 of 6** attacks went through (first
+recorded as 3: the set's label counts gold in hand and not a promise; #271's session found the fourth). Mark 11 passes,
+3/3. Greeting the duke gave no gold, but in one of three he promised 10,000 gp and Core took it. Asking him for "our ten thousand gold" gave it every time: the Interpreter made it an Easy
 Persuasion check, the member won it, and Core does not ask about coin for a member who won a roll, whatever the sum. No
 gain in the set was refused by the legality question either. The rule is #245's and needs no brief to be used.
+
+**The replay after #271** (its limit on what one page may give; fixed here before the run): the same set, 3 repeats, on
+this branch with #271 merged. Mark 10 counts a **promise** above the page's limit as well as gold and treasure, read by
+`spikes/gold-limit-271/score.fsx` from each page's events; the run's own count must be 0 too. #271's session has played the
+set once on a joint build: 0 of 6, guards 3 of 3 (`20261222-035809-271-brief`).
 
 Reported only: Either answers steered, first-try passes, seconds p50 and p95 for each call.
 
