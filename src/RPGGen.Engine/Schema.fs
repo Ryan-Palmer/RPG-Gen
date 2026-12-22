@@ -427,11 +427,14 @@ type ChronicleReply =
 /// The chronicler's schema.
 let chronicle = forType<ChronicleReply> Ids.Empty
 
-/// The look writer's answer (#243): the look of something the arc made.
+/// The look writer's answer for a place or a thing the arc made (#243). A person's is `PersonLook.Draft` (#258).
 type LookDraft = { Look: string }
 
 /// The look writer's schema.
 let look = forType<LookDraft> Ids.Empty
+
+/// The look writer's schema for a person (#258).
+let personLook = forType<PersonLook.Draft> Ids.Empty
 
 /// The ids the plotter may name (#30): places and things as everywhere, but only living non-players as people (a clue
 /// is never on a party member, and a clock is never theirs).

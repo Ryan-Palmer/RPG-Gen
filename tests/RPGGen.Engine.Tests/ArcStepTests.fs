@@ -583,9 +583,9 @@ let tests =
 
 /// A fake look writer: every prompt is kept; the answer is `answer prompt`.
 let private lookWriter (prompts: ConcurrentQueue<string>) (answer: string -> Result<string, string>) : LookStep.Writer =
-    fun prompt _ ->
+    fun _ prompt _ ->
         prompts.Enqueue prompt
-        Task.FromResult(answer prompt |> Result.map (fun look -> ({ Look = look }: Schema.LookDraft)))
+        Task.FromResult(answer prompt)
 
 let private withLooks (writer: LookStep.Writer) (calls: PlotStep.Plotter) = { calls with Looks = Some writer }
 
@@ -719,6 +719,55 @@ let lookTests =
               Expect.equal (person after "Netta Crane").Visual look "written at the next step"
           }
 
+          test "a person is asked for fields, a place and a thing for one look, as before (#258)" {
+              let fake = fakeWriter [ spine ]
+              let kinds = ConcurrentQueue<CastKind * string>()
+
+              let recording: LookStep.Writer =
+                  fun kind prompt _ ->
+                      kinds.Enqueue(kind, prompt)
+                      Task.FromResult(Ok "a gaunt figure")
+
+              let calls = plotter (fun _ -> false) fake |> withLooks recording
+              step calls (namingPages calls (openingPage ())) |> ignore
+
+              for kind, prompt in kinds do
+                  Expect.equal (prompt.Contains "- Who: ") (kind = CastPerson) "fields for a person only"
+                  Expect.equal (prompt.Contains "THE PERSON: ") (kind = CastPerson) "the kind is the entity's"
+
+              Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastPerson)) "a person asked"
+              Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastThing)) "a thing asked"
+
+              // Pinned: the looks of places and things were measured with this request and schema (§6, §7 mark 6).
+              let bible =
+                  { world.Bible with
+                      Genre = "Low fantasy."
+                      Tone = "Grim." }
+
+              Expect.equal
+                  (LookPrompts.user
+                      bible
+                      { Kind = CastPlace
+                        Name = "Gull Tower"
+                        Words = [ " Gull Tower leans. " ] })
+                  (String.concat
+                      "\n"
+                      [ "THE WORLD: Low fantasy.. Grim."
+                        ""
+                        "THE PLACE: Gull Tower"
+                        ""
+                        "THE STORY'S WORDS ABOUT IT:"
+                        "- Gull Tower leans."
+                        ""
+                        "WRITE NOW: Look: how the place looks, in one or two sentences." ])
+                  "a place's request"
+
+              Expect.equal
+                  Schema.look
+                  """{"type":"object","properties":{"Look":{"type":"string"}},"required":["Look"],"additionalProperties":false}"""
+                  "and its schema"
+          }
+
           test "looks alone are no notebook change: a step that only wrote looks leaves Notebook None (#243)" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake
@@ -765,7 +814,7 @@ let lookTests =
           test "a writer that does not answer within the looks' deadline is a refusal (#243)" {
               let fake = fakeWriter [ spine ]
               let pages = namingPages (plotter (fun _ -> false) fake) (openingPage ())
-              let never: LookStep.Writer = fun _ _ -> TaskCompletionSource<_>().Task
+              let never: LookStep.Writer = fun _ _ _ -> TaskCompletionSource<_>().Task
               use limit = new CancellationTokenSource(System.TimeSpan.FromMilliseconds 50.0)
               let looks = run (LookStep.write never pages limit.Token)
               Expect.isNonEmpty looks.Events "something recorded"

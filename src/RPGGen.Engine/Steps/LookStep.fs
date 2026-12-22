@@ -2,7 +2,7 @@
 /// public one (#238) once a page names it. Core picks what to ask for (PlayersView.lookJobs), gives the writer only
 /// what the players have read (PlayersView.lookAsk: never the role, which is what keeps it out of the look) and keeps
 /// the look (PlayersView.lookWritten); after PlayersView.lookAttempts refusals or failures the plain look stays. The
-/// model writes the look text alone.
+/// model writes the look alone: a sentence for a place or a thing, a person's fields for a person (#258, PersonLook).
 module RPGGen.Engine.LookStep
 
 open System
@@ -11,18 +11,26 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The look writer's call: its request, from LookPrompts.user.
-type Writer = string -> CancellationToken -> Task<Result<Schema.LookDraft, string>>
+/// The look writer's call: the kind and its request, from LookPrompts.user. The answer is the look as it is stored.
+type Writer = CastKind -> string -> CancellationToken -> Task<Result<string, string>>
 
 /// The look writer against the model. A transport error or a cancelled call is the call's failure (a refusal).
 let writer (engine: Engine) : Writer =
-    fun prompt ct ->
+    fun kind prompt ct ->
         task {
             use span = Telemetry.span "look"
 
             try
-                let! result, _, _ = Llm.runJson<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct
-                return result |> Result.mapError firstLine
+                match kind with
+                | CastPerson ->
+                    let! result, _, _ =
+                        Llm.runJson<PersonLook.Draft> engine.PersonDescriber "personlook" Schema.personLook prompt ct
+
+                    return result |> Result.map PersonLook.text |> Result.mapError firstLine
+                | CastPlace
+                | CastThing ->
+                    let! result, _, _ = Llm.runJson<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct
+                    return result |> Result.map _.Look |> Result.mapError firstLine
             with
             | :? OperationCanceledException -> return Error "the call was cancelled"
             | error -> return Error $"transport: {error.Message}"
@@ -47,14 +55,12 @@ let write (call: Writer) (pages: Page list) (ct: CancellationToken) : Task<Looks
                     let! drafted =
                         task {
                             try
-                                return! (call (LookPrompts.user world.Bible ask) ct).WaitAsync ct
+                                return! (call ask.Kind (LookPrompts.user world.Bible ask) ct).WaitAsync ct
                             with :? OperationCanceledException ->
                                 return Error "no look within the deadline"
                         }
 
-                    match
-                        drafted |> Result.bind (fun draft -> PlayersView.lookWritten pages world entity draft.Look)
-                    with
+                    match drafted |> Result.bind (PlayersView.lookWritten pages world entity) with
                     | Ok event -> return event, None
                     | Error problem -> return LookRefused(entity, problem), Some $"the look of {ask.Name}: {problem}"
                 })
