@@ -364,6 +364,48 @@ let tests =
               Expect.isFalse (after.Items[ledger.Id].Tags.Contains "hidden") "never in the world itself"
           }
 
+          test
+              "a person the arc places after a page is seen only once a later page names them: a name heard is not enough (#266)" {
+              let fake = fakeWriter [ spine ]
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) fake) [ opening ]) [ opening ]
+
+              let netta =
+                  (Evolve.ofPages pages).Characters.Values |> Seq.find (fun person -> person.Name = "Netta Crane")
+
+              let silas =
+                  { netta with
+                      Id = CharacterId "silas-the-pale"
+                      Name = "Silas the Pale" }
+
+              let ledger = (Evolve.ofPages pages).Items.Values |> Seq.find (fun item -> item.Name = "Salt Ledger")
+
+              let crate =
+                  { ledger with
+                      Id = ItemId "iron-crate"
+                      Name = "Iron Crate" }
+
+              // Netta speaks of both on page 1; the arc places both after it.
+              let heard =
+                  { blank 1 with
+                      Narration = "\"I work for Silas the Pale,\" says Netta Crane. \"Ask him about the Iron Crate.\""
+                      Arced = Some [ CharacterCreated silas; ItemCreated crate ] }
+
+              let hidden narration writing =
+                  let pages = pages @ [ heard; { blank 2 with Narration = narration } ]
+                  PlayersView.unrevealed pages writing (Evolve.ofPages pages)
+
+              let person = EntityRef.Character silas.Id
+              Expect.contains (hidden "The rain goes on." "") person "heard of on page 1, not seen"
+
+              Expect.isFalse
+                  ((hidden "The rain goes on." "").Contains(EntityRef.Item crate.Id))
+                  "a thing keeps the old rule"
+
+              Expect.isFalse ((hidden "Silas the Pale steps in." "").Contains person) "a later page names him"
+              Expect.isFalse ((hidden "The rain goes on." "Silas steps in.").Contains person) "the page being written"
+          }
+
           test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake

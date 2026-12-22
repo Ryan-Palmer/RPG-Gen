@@ -44,6 +44,19 @@ let private arcMadeOn (page: Page) =
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
+/// The pages whose words can show what the arc made on page `made`. A person the arc places after a page (`Arced`) was
+/// only spoken of until then, if at all: a name heard is not a person seen (#266), so only later pages count.
+let private showing (pages: Page list) (made: Page) (entity: EntityRef) =
+    let placedAfter =
+        made.Arced
+        |> Option.defaultValue []
+        |> List.exists (fun event -> created event |> Option.exists (fst >> (=) entity))
+
+    if entity.IsCharacter && placedAfter then
+        pages |> List.filter (fun page -> page.Number > made.Number)
+    else
+        pages
+
 /// Is `event` one of page `page`'s own events that makes something for the DM's arc (the opening's people)? The DM
 /// screen shows it only behind its spoiler toggle.
 let makesForArc (page: Page) (event: Event) =
@@ -73,15 +86,18 @@ let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
     | Some(InContainer container) when not (seen.Contains container) -> held world (seen.Add id) container
     | _ -> false
 
-/// What the arc made that the players do not know yet: no page's words name it (`writing`: the words of a page being
+/// What the arc made that the players do not know yet: no page's words name it (`showing`: for a person placed after a
+/// page, no later page's; `writing`: the words of a page being
 /// written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the
 /// party has never been there.
 let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
-    let texts = writing :: (pages |> List.collect shown)
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
-    arcMade pages
-    |> List.filter (fun (entity, name) ->
+    [ for made in pages do
+          for entity, name in arcMadeOn made -> made, entity, name ]
+    |> List.filter (fun (made, entity, name) ->
+        let texts () = writing :: (showing pages made entity |> List.collect shown)
+
         let seen =
             match entity with
             | EntityRef.Location place -> visited.Contains place
@@ -89,8 +105,8 @@ let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityR
             | EntityRef.Item id -> held world Set.empty id
             | EntityRef.Quest _ -> false
 
-        not seen && not (texts |> List.exists (named name)))
-    |> List.map fst
+        not seen && not (texts () |> List.exists (named name)))
+    |> List.map (fun (_, entity, _) -> entity)
     |> Set.ofList
 
 let private hidden (tags: Set<string>) = Set.add "hidden" tags
