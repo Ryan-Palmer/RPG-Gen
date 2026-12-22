@@ -1028,9 +1028,10 @@ foe AI in code (#100) replaced; its metric `TacticianFailures` was removed (#190
 
 ### Unclear lines (#297; sets and marks in `docs/design/unclear-action.md` section 7)
 
-`RPGGen.Eval unclear [--set blind|orders] --repeats 3 --label <name>`: whom the DM would ask about on one line in a fight,
-against the set's `asks`. `Needless`: lines with a question about a covered hero in any repeat. `Caught`: lines where every
-hero left out is asked about in most repeats. `--check` (no model) checks the set.
+`RPGGen.Eval unclear [--set blind|blind2|orders] --repeats 3 --label <name>`: whom the DM would ask about on one line in a
+fight. `Needless`: lines that give a hero something to do, with a question about that hero in any repeat. `Caught`: lines that
+give nobody anything to do, with everyone asked about in most repeats. A line that leaves out only some heroes is not asked
+about, so it never counts as caught (before 22 Dec it did). `blind` is spent; `blind2` runs once. `--check` (no model) checks the set.
 
 ### Fight scenarios (stories)
 

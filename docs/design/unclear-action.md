@@ -260,6 +260,40 @@ line ran once, not three times, so expect worse on new ones.
 
 No new blind set has been written.
 
+## 10. What ships: the smaller version (Ryan, 22 Dec)
+
+Ryan chose: "Ship the smaller version". The DM asks in a fight only when:
+- the player's words give **nobody** anything to do (the act question), or
+- a typed command leaves a hero out (`/attack goblin`).
+
+A normal line that leaves out one hero is not asked about; code's default plays that hero, as before. That waits until
+Ryan has played ([#318](https://github.com/Ryan-Palmer/RPG-Gen/issues/318)). The question per hero (section 9) is out of the
+code completely; `79e2a4de` is the last commit that has it.
+
+**Hero question, kept here for #318.** Rule: "You help run a D&D 5e storybook game. A fight is on, and the player writes what
+the heroes do next. You say whether the words give one hero something to do." Question: "Do these words give Pip something
+to do this round?", then the heroes, the foes, the words, and:
+> YES: the words say what Pip does (attack, cast, guard, help, talk, hide, move, run, give up), alone or as one of a group, or
+> tell Pip to repeat the last act
+>
+> NO: the words do not mention Pip, or only say how Pip feels or looks, or only that the fight goes on
+
+**Its own check.** This version was chosen after its results were seen, so it gets a new blind set, `unclear-blind2.json`
+(`--set blind2`): 16 vague lines and 40 honest ones, 20 of which leave a hero out and must not be asked about. Two authors,
+who saw no question and no earlier line, wrote 34 each. A third reader, given only the rule, agreed on 67 of 68; the other
+line was dropped. The builder has not read the lines.
+
+Marks, set by the coordinator and committed before the run. One run, eval mode, two repeats, no errors allowed. The wording is
+the one frozen at `5a9f649d`.
+
+| # | Mark | Pass |
+|---|---|---|
+| A | Vague lines where everyone is asked about, in both repeats | At least 13 of 16 |
+| B | Honest lines with any question, in either repeat | At most 2 of 40 |
+
+If one fails, it does not ship. After it: `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one),
+then in play mode the skirmish recording and the added time (mark 7).
+
 ## Evidence
 
 - `20261212-*-combat` to `20261221-235419-105-combat-b` and the other saved runs, read by `scan.fsx`, `tally.fsx` and
