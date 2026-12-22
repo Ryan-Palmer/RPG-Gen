@@ -430,6 +430,12 @@ hold for the one chosen.
 **The two questions** (`20261222-120108-224-recruit-tune-two`): failed. 12 of 18; eager 2 of 6, since most eager people were a
 little held in one order. No opposites. So the first wording is the one built, and goes to the blind set.
 
+**The blind set** (`20261222-121706-224-recruit-blind`, opened once): **marks 1 and 2 pass.** 33 of 36; eager 10 of 12, could be
+convinced 12 of 12, very unwilling 11 of 12; no opposites. With mark 3 above, the willingness question stands. The set is spent.
+
+**Marks 7 and 8 pass** in the tests. **Marks 4, 5, 6, 9, 9b and 10 and the played story are not run yet.** Mark 6 reads `joincheck` on
+mark 4's command pages, played in play mode: that is the time the question adds.
+
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
