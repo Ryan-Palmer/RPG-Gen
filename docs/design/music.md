@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested without the GPU. No real clip exists yet: the first draw needs a GPU slot.
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Not yet judged by ear, and not yet heard in the page.
 
 ## 1. Decisions
 
@@ -10,7 +10,7 @@ Status, 22 December 2026: player, mood choice and generator built and tested wit
 | Moods | Calm, Mystery, Tension, Peril, Battle, Sorrow, Triumph | Each is one the log can tell apart (section 2) |
 | Who picks the mood | Code, from what the page already records (`Core/MusicMoods.fs`) | No model call, no prompt or schema change, nothing stored; old stories get music too |
 | Reader control | One setting, "Music": No music, Soft, Medium, Full. Off by default | Off is the mute. Nothing is fetched while it is off |
-| Files | `music/<mood>-<take>.mp3` at the main checkout's root (also when made from a worktree), not committed | About 2 MB a minute (ACE-Step output as MP3 V0; an estimate until the first draw) |
+| Files | `music/<mood>-<take>.mp3` at the main checkout's root (also when made from a worktree), not committed | 1.7 to 1.9 MB a minute (ACE-Step output as MP3 V0, ten clips) |
 
 ## 2. A page's mood
 
@@ -46,7 +46,7 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 `comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words; `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
 
-`RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. The 9.5 GB is an estimate from the checkpoint's size until the first clip measures it.
+`RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. Measured on 22 December over ten 60-second clips: a clip adds about 8.0 GB (highest total 27,701 MiB, with Gemma in eval mode loaded), so 9.5 GB leaves a margin. The first clip took 30 s with the model load, the others 7 to 11 s.
 
 ## 5. Licence
 
