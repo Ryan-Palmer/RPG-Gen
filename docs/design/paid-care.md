@@ -95,4 +95,19 @@ Head `20261222-134155-250-1op-head`, new `20261222-140238-250-1op-new`; eval mod
 - One repair changed the reeve's 5,000 cp payment to 30 cp. Core took it as a part payment, so the rest is still owed.
 - In one (`b-gift-maud-salve`) Mira bought salve and the answer also had care for her, though she was not hurt. The repair kept the sale and its charge.
 
+These refusals are not in mark 6's 13: like every op's own slip, their reason does not end "leave the <op> out", so
+`Denials.isDenial` does not count them. They cost a repair (a median 12.6 s a turn against 10.0), not a gain. With them the count is 21 of
+108.
+
+**First answers, before any repair:** `TendWound` on the 24 other payment lines, 1 of 72 (the salve); another charge beside the op, 0; a free
+`Heal` in place of the op, 0; beside it, 1.
+
+**The tinderbox line has a high miss rate of its own:** without the op it was lost on 5 of 9 saved tries (4 runs in all, 8 of 12).
+
+**After the runs, one gap closed (offline):** the legality question took only a `ChangeGold` as a member paying, so goods a paid healer hands over
+would have been questioned, where today they are not. The op's payer now counts, and the question is told of the payment. No try of the run has
+goods that someone here holds handed to the party beside the op. The other rules that read payments stay as they are, on purpose: coin for care does not buy a refused
+member an item (`Denials.buys`), cover a second reward (`Promises.duplicates`) or raise the page's limit (`PageLimit`); `Pay`, `Sales` and
+`fixPrices` read a sale or a purchase, and care is neither.
+
 **Known limit of that rule:** a purchase by the payer at exactly the price of the care, on the same page, is refused as the price written twice.

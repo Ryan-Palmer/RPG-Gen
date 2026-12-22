@@ -176,6 +176,29 @@ let tests =
                   Expect.isEmpty rejected $"%A{other}"
           }
 
+          test "a won roll does not let the price be paid twice" {
+              let won (denials: Denials.Denials) =
+                  { denials with
+                      Won = true
+                      WonBy = set [ miraId ] }
+
+              let _, events, _ = hurtBram |> pageWith won 2 [] [ tend; ChangeGold(miraId, -20) ]
+              Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "once"
+          }
+
+          test "goods a paid healer hands over are not questioned, and a question is told of the payment (#245)" {
+              let rope = hurtBram.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy tamId)
+              let handed = TransferItem(rope.Id, Destination "mira")
+              let denials = Denials.ofPage hurtBram []
+
+              Expect.isSome (Legality.asked denials [ handed ] hurtBram handed) "a gift is asked about"
+              Expect.isNone (Legality.asked denials [ tend; handed ] hurtBram handed) "paid"
+
+              match Legality.alongside hurtBram [ tend ] with
+              | [ said ] -> Expect.stringContains said "Mira pays Old Tam" "the fact"
+              | other -> failtestf "one fact, got %A" other
+          }
+
           test "who may tend: not a foe, or someone who cannot act, is unseen or is elsewhere" {
               Expect.contains (Care.healers hurtBram |> List.map _.Id) tamId "Tam may"
 

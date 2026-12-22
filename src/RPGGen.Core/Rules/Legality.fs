@@ -72,11 +72,13 @@ let private completesQuest (denials: Denials.Denials) (ops: Op list) =
         | CompleteQuest(quest, _) -> denials.Open.Contains quest
         | _ -> false)
 
-/// Some party member pays coin in the answer (a purchase, whoever receives the goods).
+/// Some party member pays coin in the answer (a purchase, whoever receives the goods; or a healer, #250, who may hand
+/// over a salve with the care).
 let private paysCoin (world: World) (ops: Op list) =
     ops
     |> List.exists (function
         | ChangeGold(who, cp) -> cp < 0 && party world who
+        | TendWound _ -> true
         | _ -> false)
 
 /// The question to ask about `op`, if it is one of the three asked cases (Ryan, 19 Dec: "Narrow, third blind set";
@@ -251,6 +253,9 @@ let alongside (world: World) (ops: Op list) =
     |> List.choose (fun op ->
         match op with
         | ChangeGold(who, cp) when cp < 0 && party world who -> Some $"{nameOf world who} pays {money -cp}"
+        | TendWound(healer, patient, payer, price) ->
+            Some
+                $"{nameOf world payer} pays {nameOf world (Id.ofHealer healer)} {money price} to tend {nameOf world patient}'s wound"
         | TransferItem(item, destination) ->
             match world.Items.TryFind item with
             | Some found ->
