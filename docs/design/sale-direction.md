@@ -203,3 +203,16 @@ of section 11, which stays failed.** Raising the bar is the safe direction: wron
 
 The two missed sales (c-s-23, c-s-24) are haggling lines on which one order leans to TRADE: the cost of that choice, 2 of 30. The closest payment had SELL at 0.43 in its weaker order.
 TRADE leads in at least one order on every part exchange, so it works on lines it was not made for.
+
+## 13. The live replay (22 Dec, `274-sale-live-1` to `-5`, with `origin/v2` merged in at 50c88b28)
+
+| Mark 3, kept pages of 30 tries | Head | This build | |
+|---|---|---|---|
+| Fenn charged, at most 1 | 14 | **1** | pass |
+| Fenn better off, at least 27 | 16 | **26** | **fails by one** |
+
+- **The question did its part:** it was asked on 14 pages, and all 14 answers were turned. 8 turned answers were kept. On the other 6 Ilse has no coin, so her half was refused, a repair was
+  asked, and the repair was already the right way round.
+- **The four tries that are not better off were never asked about.** On three, Ilse gives a promise of pay (`PromiseReward`) and no coin moves. On the fourth, the first answer's promise was refused,
+  and the repair made a new quarterstaff in Ilse's hands and charged Fenn 5 gold. No `TransferItem` was in it, so the case was not found.
+- Promises in place of pay were on none of head's 30 tries. Head was played before today's merges, so this may be the merged code, or chance (3 of 30 against 0 of 30: one-sided p about 0.12). Not looked into here.
