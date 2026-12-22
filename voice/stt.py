@@ -28,7 +28,7 @@ SAMPLE_RATE = 16_000  # what Whisper reads
 # Dictation in play (#45). int8 is converted from the cached files at load: nothing new is downloaded.
 PLAY_DEVICE = "cpu"
 PLAY_COMPUTE_TYPE = "int8"
-PLAY_CPU_THREADS = 8  # the i9-14900K's P-cores
+PLAY_CPU_THREADS = 8  # 4, 8 and 16 timed about the same (4-5 s an utterance)
 # Whisper's stock lines for breath or noise (Holly's list), dropped only when one is the whole transcript.
 STOCK_LINES = {"you", "thanks for watching", "thank you for watching", "uh", "um", "hmm"}
 

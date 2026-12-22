@@ -24,14 +24,14 @@ let private spoken = wav 16_000 3_000s
 /// The route's status and body for `bytes`, what was logged, and how often the ears were asked.
 let private hear (ears: Result<string, string> option) (bytes: byte array) =
     task {
-        let mutable asked = 0
+        let asked = Collections.Concurrent.ConcurrentQueue<unit>()
         let logged = Collections.Concurrent.ConcurrentQueue<string>()
 
         let listen: Dictation.Listen option =
             ears
             |> Option.map (fun answer ->
                 fun _ _ ->
-                    asked <- asked + 1
+                    asked.Enqueue()
                     Task.FromResult answer)
 
         let context = DefaultHttpContext()
@@ -41,7 +41,7 @@ let private hear (ears: Result<string, string> option) (bytes: byte array) =
         let finish: Giraffe.Core.HttpFunc = fun ctx -> Task.FromResult(Some ctx)
         let! _ = Dictation.hear listen logged.Enqueue finish context
 
-        return context.Response.StatusCode, Encoding.UTF8.GetString(body.ToArray()), List.ofSeq logged, asked
+        return context.Response.StatusCode, Encoding.UTF8.GetString(body.ToArray()), List.ofSeq logged, asked.Count
     }
 
 type private Canned(answer: unit -> HttpResponseMessage) =
