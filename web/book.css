@@ -1498,6 +1498,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-item:not(:first-child) { opacity: 0.72; }
 .table-talk-question { margin: 0; font-style: italic; color: var(--ink-soft); }
 .table-talk-question::before { content: "You ask: "; font-style: normal; color: var(--faded); }
+.table-talk-item.dm-asks .table-talk-question::before { content: "You say: "; }
 .table-talk-answer { margin: 0.2rem 0 0; }
 .table-talk-item[data-source="rules"] .table-talk-answer::before { content: "From your sheet: "; color: var(--faded); }
 .table-talk-item.pending .table-talk-answer { color: var(--faded); }
