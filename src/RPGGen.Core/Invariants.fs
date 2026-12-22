@@ -19,7 +19,7 @@ let check (before: World) (world: World) : string list =
               || not (world.Hooks |> List.exists (fun hook -> hook.Key = side.Hook && hook.Taken.IsSome))
           then
               $"side quest {side.Key} has no quest or no taken hook"
-      if (world.Sides |> List.filter (fun side -> side.Ended.IsNone && side.Returning.IsNone)).Length > 1 then
+      if (world.Sides |> List.filter _.Stage.IsSideRunning).Length > 1 then
           "two side quests in play"
       for id in world.Party do
           match world.Characters.TryFind id with

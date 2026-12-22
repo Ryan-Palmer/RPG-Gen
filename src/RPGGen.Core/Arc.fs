@@ -247,7 +247,7 @@ module StoryArc =
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
 
     /// Nothing in the main arc presses the party now: they stand in a safe place (§7), or a side quest is in play
-    /// (§15.4). Such a page neither adds to a run of idle pages nor breaks one.
+    /// (§15.4).
     let waits (world: World) = isSafe world || (World.sideRunning world).IsSome
 
     /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
@@ -908,17 +908,28 @@ module StoryArc =
 
         arcEvent || arcClue
 
-    /// Turn pages outside safe places in a row, at the end of `pages`, with no arc progress (§8, drift). A page in a
-    /// safe place neither adds to the run nor breaks it, nor does one of a side quest (`waits`); a round page does not
-    /// count. 0 with no arc.
-    let drift (pages: Page list) =
-        let worlds = Pacing.worldsOf pages
+    /// The turn pages outside safe places, each with the world after it and whether it was played with a side quest in
+    /// play. That is read on the world before the page, so a side quest drafted or ended after a page never changes how
+    /// the page counts, and no count jumps.
+    let private pressing (pages: Page list) : (Page * World * bool) list =
+        pages
+        |> List.mapFold
+            (fun (before: World) page ->
+                let after = Evolve.fold before (Evolve.pageEvents page)
+                (page, after, (World.sideRunning before).IsSome), after)
+            Evolve.empty
+        |> fst
+        |> List.filter (fun (page, world, _) -> page.Number > 0 && page.Round.IsNone && not (isSafe world))
 
-        List.zip pages worlds
+    /// Turn pages outside safe places in a row, at the end of `pages`, with no arc progress (§8, drift). A page in a
+    /// safe place neither adds to the run nor breaks it; one of a side quest does not add, but a main beat that happened
+    /// on it breaks the run (#227); a round page does not count. 0 with no arc.
+    let drift (pages: Page list) =
+        pressing pages
         |> List.rev
-        |> List.filter (fun (page, world) ->
-            page.Number > 0 && page.Round.IsNone && world.Arc.IsSome && not (waits world))
-        |> List.takeWhile (fun (page, world) -> not (progressed world page))
+        |> List.filter (fun (_, world, _) -> world.Arc.IsSome)
+        |> List.takeWhile (fun (page, world, _) -> not (progressed world page))
+        |> List.filter (fun (_, _, side) -> not side)
         |> List.length
 
     /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
@@ -929,18 +940,17 @@ module StoryArc =
     /// The aim beat, opened and not yet pushed, that has waited `openWait` turn pages outside safe places since it
     /// opened without its line being due: it now comes to the party. Never on a safe page or a side quest's.
     let comesHome (pages: Page list) : Beat option =
-        let worlds = Pacing.worldsOf pages
+        let now = Evolve.ofPages pages
 
-        match List.tryLast pages, List.tryLast worlds with
-        | Some last, Some now when last.Number > 0 && last.Round.IsNone && not (waits now) ->
+        match List.tryLast pages with
+        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
             match aim now with
             | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
                 | Some opened ->
                     let waited =
-                        List.zip pages worlds
-                        |> List.filter (fun (page, world) ->
-                            page.Number > opened && page.Round.IsNone && not (waits world))
+                        pressing pages
+                        |> List.filter (fun (page, _, side) -> page.Number > opened && not side)
                         |> List.length
 
                     if waited >= openWait then Some beat else None
@@ -979,6 +989,17 @@ module StoryArc =
                         elif share < 2.0 / 3.0 then Rising
                         else Close) }))
 
+    /// When the party first met each person or place: the first page after which they were together.
+    let met (pages: Page list) : (EntityRef * int) list =
+        List.zip pages (Pacing.worldsOf pages)
+        |> List.collect (fun (page, world) ->
+            [ yield!
+                  world.Characters.Values
+                  |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Location = world.PartyLocation)
+                  |> Seq.map (fun who -> Character who.Id, page.Number)
+              yield Location world.PartyLocation, page.Number ])
+        |> List.distinctBy fst
+
     /// The person or place to bring back (§7), on every `callbackEvery`th turn page: a bound cast entry, or someone or
     /// somewhere the party met at least `callbackMet` pages ago, alive, and not with the party in the last
     /// `callbackUnseen` pages. The first by when they were met. None on other pages.
@@ -1002,17 +1023,6 @@ module StoryArc =
                 | Location id -> world.PartyLocation = id
                 | _ -> false
 
-            // When the party first met each person or place: the first page after which they were together.
-            let met =
-                List.zip pages worlds
-                |> List.collect (fun (page, world) ->
-                    [ yield!
-                          world.Characters.Values
-                          |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Location = world.PartyLocation)
-                          |> Seq.map (fun who -> Character who.Id, page.Number)
-                      yield Location world.PartyLocation, page.Number ])
-                |> List.distinctBy fst
-
             let castFirst =
                 match now.Arc with
                 | Some arc -> arc.Cast |> List.choose entityOf |> Set.ofList
@@ -1030,7 +1040,7 @@ module StoryArc =
                 | Location id -> World.tryLocation id now |> Option.map (fun place -> place.Name, place.Description)
                 | _ -> None
 
-            met
+            met pages
             |> List.filter (fun (entity, first) ->
                 number - first >= callbackMet
                 && alive entity

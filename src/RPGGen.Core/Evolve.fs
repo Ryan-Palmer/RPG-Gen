@@ -31,6 +31,7 @@ let empty: World =
       Judged = Map.empty
       Promises = []
       Hooks = []
+      Seeded = Map.empty
       Sides = []
       Factions = Map.empty
       Links = [] }
@@ -156,8 +157,19 @@ let private updateSide key update (world: World) =
 let private updateSideBeat key part update (world: World) =
     world
     |> updateSide key (fun side ->
-        { side with
-            Beats = side.Beats |> List.map (fun beat -> if beat.Part = part then update beat else beat) })
+        match part with
+        | SideObstacle ->
+            { side with
+                Obstacle = update side.Obstacle }
+        | SideSetback ->
+            { side with
+                Setback = update side.Setback }
+        | SideClimax ->
+            { side with
+                Climax = update side.Climax }
+        | SideReward ->
+            { side with
+                Reward = update side.Reward })
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -474,9 +486,10 @@ let evolve (world: World) (event: Event) : World =
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | ArcRevised _ -> world
-    | HooksSeeded hooks ->
+    | HooksSeeded(place, page, hooks) ->
         { world with
-            Hooks = world.Hooks @ hooks }
+            Hooks = world.Hooks @ hooks
+            Seeded = world.Seeded.Add(place, page) }
     | HookTaken(key, quest, page) ->
         { world with
             Hooks =
@@ -497,11 +510,14 @@ let evolve (world: World) (event: Event) : World =
                                 Bound = Some(entity, page) }
                         else
                             entry) })
-    | SideBeatPushed(key, part, page) -> world |> updateSideBeat key part (fun beat -> { beat with Pushed = Some page })
     | SideBeatReached(key, part, page) ->
         world |> updateSideBeat key part (fun beat -> { beat with Reached = Some page })
-    | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Returning = Some page })
-    | SideQuestEnded(key, how, page) -> world |> updateSide key (fun side -> { side with Ended = Some(page, how) })
+    | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Stage = SideReturning page })
+    | SideQuestEnded(key, how, page) ->
+        world
+        |> updateSide key (fun side ->
+            { side with
+                Stage = SideEnded(page, how) })
     | FactionFounded faction ->
         { world with
             Factions = world.Factions.Add(faction.Id, faction) }

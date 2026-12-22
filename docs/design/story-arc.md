@@ -776,7 +776,8 @@ only words until the party takes it.
 - **Seeding.** Code says when (`SideQuests.toSeed`): the party stands in a safe place with an arc in play, no side quest
   running, no hook still open there, and none seeded there in this act. One call then writes up to 3 hooks, each with
   its holder from an enum (this place, or a person here who is alive, not hidden and not Hostile): at most 2 held by the
-  place and 1 by any person. So a hub is refilled once an act, and only when it is empty.
+  place and 1 by any person. So a hub is refilled once an act, and only when it is empty. The answer is recorded with its
+  place and page even when no hook is kept, or play would ask again on every page there.
 - **On offer.** The Resolver's note lists at most 3 hooks whose holder is with the party. None while a side quest runs,
   in a fight, or when the book is closing. Hooks reach no players'-view prompt until a page tells them.
 
@@ -815,22 +816,27 @@ draft that fails is asked for again after the next pages, 3 times in all, and af
 - **`Shape`** is an enum: Rescue, Hunt, Mystery, Heist, Defence, Escort, Feud, Race, Fetch. The enum leaves out the
   shapes of the last 3 side quests.
 - **`Stakes`**: a cast person and what they lose if the job fails.
-- **`HandIn`**: whom or where the party returns to, or nobody. The hook's holder is always in the quest's cast.
+- **`HandIn`**: whom or where the party returns to, or nobody. It must be someone or somewhere the party has seen; being
+  in the world is not enough. The hook's holder is always in the quest's cast.
+- **A hunt's quarry** (a person its climax needs, but not the holder or the hand-in) may not be someone that a waiting
+  main beat needs.
 
 ### 15.4 One at a time
 
 A side quest **runs** from its draft until its climax. At most one runs. While it runs:
 
 - no other hook is on offer;
-- the main front's clock neither waits nor ticks, a long rest included, and the stall nudge never picks it, unless
-  the front is `TimeBound`;
+- the main front's clock neither waits nor ticks, a long rest included, and the stall nudge never picks it;
 - the page adds nothing to main drift, there is no main push, no main beat is brought to the party, and no drift
-  revision is made. As with a safe place, the page neither adds to a run nor breaks one;
+  revision is made. A main beat that does happen on such a page breaks the drift run, as on any page. Whether a page
+  counts is read on the world before it, so a draft or an end made after the page never makes the count jump. The push
+  fires at a count of at least 16, once for a beat;
 - main clues, due cast and an open main beat stay on offer: walking into the main story is the party's choice.
 
-**The side quest's own pacing.** Only turn pages outside safe places count. After 4 without a side beat happening, a
-cast entry bound or the draft itself, the open beat comes to the party (as `openWait`). After 12, the party has left it
-behind and it ends. Without this a job taken and ignored would freeze the main arc for the rest of the book.
+**The side quest's own pacing.** Only turn pages outside safe places count. After 12 without a side beat happening, a
+cast entry bound or the draft itself, the party has left it behind and it ends. Without this a job taken and ignored
+would freeze the main arc for the rest of the book. Nothing brings a side beat to the party: a push like the main arc's
+waits until a run shows the need.
 
 **The way back.** With a hand-in, the climax ends the running part (`SideQuestReturning`): the main arc moves again, and
 the reward waits, without any push or limit, until the party stands before the hand-in. A side quest that waits does not
@@ -843,14 +849,18 @@ All by code (`SideQuestEnded` with one of these):
 | End | When |
 |---|---|
 | `Rewarded` | The reward beat happened |
-| `QuestOver` | A page ended the tied quest. One exception: completed while it runs, with a hand-in to visit, counts as the climax, and the reward waits |
-| `Broken` | Whom the party was to return to is dead |
+| `QuestOver` | The tied quest failed, or was completed with no hand-in to visit. Completed with a hand-in, before the climax or after it, the reward waits |
+| `Broken` | The reward can no longer happen: whom the party was to return to is dead, or only the reward is left and someone or something it needs is gone |
 | `LeftBehind` | 12 pages outside safe places with nothing (above) |
+
+The quest's status is read from the world, not from the last page, so a plot step that times out loses nothing. An act
+that ends in mid-quest changes nothing for the job, and the new act's front waits. Once the last act has ended, a side
+quest has no line, no due cast and no limit; it stays as it was when the book closes.
 
 **Other cast that dies ends nothing.** The usual way to win a hunt is to kill the beast in a fight, and a fight's pages
 are asked no beat question. So an obstacle or setback whose cast is gone counts as happened, and the next beat opens. At
 the climax code cannot tell a slain beast (done) from a slain captive (failed): the Resolver's `CompleteQuest` or
-`FailQuest` says so. Until it does, the climax is never brought to the party, and the 12-page limit still holds.
+`FailQuest` says so. Until it does, the climax is not due, and the 12-page limit still holds.
 
 The quest itself stays in the log as it was: a side quest that breaks or is left behind becomes an ordinary quest, which
 the Resolver may still finish or fail. Code never writes a quest's outcome, since that is told on a page and carries XP.
@@ -872,20 +882,24 @@ is `SideQuests.fs`; the main arc asks only `World.sideRunning`.
 | Every page judged for which quest it serves, a question on ties, `Serves` stored | At most one runs, and it pauses the main arc | No model decision, no per-page state |
 | Several open at once | One runs; any number may wait for the way back | As above |
 
-Kept from the sketch: shapes, stakes, giver and hand-in, `TimeBound`, ties back never required.
+Kept from the sketch: shapes, stakes, giver and hand-in, ties back never required. `TimeBound` waits for the ticket that
+can set it (§15.8).
 
 ### 15.8 Not built yet (each lands apart, with its own frozen set or spike)
 
 1. **Hooks in play:** the seeding call, the note's lines, the taken question. Frozen set of pages for the question.
-2. **The draft in play:** the call, its schema and checks, the note's lines, due cast, the beat question for side beats.
+2. **The draft in play:** the call, its schema (which leaves out the last 3 shapes: Core does not check that again), the
+   note's lines, due cast, the beat question for side beats. The draft comes last in the plot step, after the main push
+   and the revision trigger, since both are held back once it runs.
    A spike as §11 step 1, then a story run. Two points it must settle:
    - *The plotter.* `ArcPrompts.plotLines` still leans it toward the main aim; while a side quest runs it must lean toward
      the side beat.
    - *The reward.* With a hand-in it is paid on a page that completes no quest, so the legality question (#245) may ask
      about the coin or the item and refuse it. The likely fix is an open promise, made at the taking and paid by
      `PayPromise`, whose terms the draft or the hook names.
-3. **`TimeBound`:** nothing sets it yet. A field in the spine's schema would change every story's request, so it is a
-   yes/no question asked when the first side quest of an act is taken.
+3. **`TimeBound`** (a front that keeps moving during a side quest): nothing sets or reads it yet. A field in the spine's
+   schema would change every story's request, so it is a yes/no question asked when the first side quest of an act is
+   taken.
 4. **Ties back** (an extra route to a main beat, an ally, a companion's own quest) and **counts for each quest**: side
    quests taken, finished and left, pages each. Taking side-quest pages out of the main stall and thread counts changes
    metrics, so it is its own commit before any run it scores.

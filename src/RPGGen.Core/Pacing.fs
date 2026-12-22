@@ -135,7 +135,6 @@ let substantive (event: Event) =
     | HookTaken _
     | SideQuestDrafted _
     | SideCastBound _
-    | SideBeatPushed _
     | SideBeatReached _
     | SideQuestReturning _
     | SideQuestEnded _

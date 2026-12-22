@@ -418,6 +418,12 @@ let tests =
 
               Expect.isTrue (pushes idle) "sixteen idle pages push"
 
+              let sideBeat: SideBeat =
+                  { What = "w"
+                    Lead = "l"
+                    Needs = []
+                    Reached = None }
+
               let side: SideQuest =
                   { Key = SideKey "s1"
                     Hook = HookKey "h1"
@@ -426,14 +432,86 @@ let tests =
                     Stakes = { Who = CastKey "s1k1"; Loses = "x" }
                     HandIn = None
                     Cast = []
-                    Beats = []
+                    Obstacle = sideBeat
+                    Setback = sideBeat
+                    Climax = sideBeat
+                    Reward = sideBeat
                     Drafted = 17
-                    Returning = None
-                    Ended = None }
+                    Stage = SideRunning }
 
-              let during = idle @ [ at 17 [ SideQuestDrafted side ] ]
-              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter) "still sixteen"
+              let during = idle @ [ at 17 [ SideQuestDrafted side ]; at 18 [] ]
+              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter + 1) "page 18 adds nothing"
               Expect.isFalse (pushes during) "not while it is in play"
+
+              // Page 16's push was held back: the count is past sixteen when the side quest is over.
+              let over =
+                  during
+                  @ [ { at 19 [] with
+                          Arced = Some [ SideQuestEnded(side.Key, LeftBehind, 19) ] }
+                      at 20 [] ]
+
+              Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
+              Expect.isTrue (pushes over) "the push still comes"
+
+              let pushed =
+                  match ArcStep.after over arc.Notebook with
+                  | events, notebook ->
+                      List.updateAt
+                          (over.Length - 1)
+                          { List.last over with
+                              Arced = Some events
+                              Plotted = Some notebook }
+                          over
+
+              Expect.isFalse (pushes (pushed @ [ at 21 [] ])) "once"
+          }
+
+          test "the side-quest events survive the log (#227)" {
+              let sideBeat reached : SideBeat =
+                  { What = "w"
+                    Lead = "l"
+                    Needs = [ CastKey "s1k1" ]
+                    Reached = reached }
+
+              let key = SideKey "s1"
+
+              let side handIn stage : SideQuest =
+                  { Key = key
+                    Hook = HookKey "h1"
+                    Quest = QuestId "q"
+                    Shape = Hunt
+                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
+                    HandIn = handIn
+                    Cast = []
+                    Obstacle = sideBeat (Some 3)
+                    Setback = sideBeat None
+                    Climax = sideBeat None
+                    Reward = sideBeat None
+                    Drafted = 2
+                    Stage = stage }
+
+              let hook holder : Hook =
+                  { Key = HookKey "h1"
+                    Title = "t"
+                    Goal = "g"
+                    Holder = holder
+                    Taken = Some(QuestId "q", 2) }
+
+              let place, person = LocationId "inn", CharacterId "tam"
+
+              let events =
+                  [ HooksSeeded(place, 1, [])
+                    HooksSeeded(place, 1, [ hook (ContactPlace place); hook (ContactPerson person) ])
+                    HookTaken(HookKey "h1", QuestId "q", 2)
+                    SideQuestDrafted(side None SideRunning)
+                    SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
+                    SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
+                    SideCastBound(key, CastKey "s1k1", Character person, 3)
+                    SideBeatReached(key, SideClimax, 4)
+                    SideQuestReturning(key, 4)
+                    SideQuestEnded(key, Rewarded, 5) ]
+
+              Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "read back"
           }
 
           test "the turning point ends the act; the next act is detailed in the same step" {

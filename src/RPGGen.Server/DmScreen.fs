@@ -161,7 +161,6 @@ let words (world: World) (event: Event) : string =
     | HookTaken _
     | SideQuestDrafted _
     | SideCastBound _
-    | SideBeatPushed _
     | SideBeatReached _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
