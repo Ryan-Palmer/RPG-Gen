@@ -69,6 +69,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
         |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+    | [ "briefs" ], [] ->
+        // The quest builder's sets (#222): the dev or blind answers and talks, or with `--arcs` the typed briefs' arcs.
+        let arcs = has "--arcs"
+        let repeats = count "--repeats" 3
+        let label = text "--label" |> Option.defaultValue "briefs"
+
+        match text "--set" with
+        | Some _ when arcs -> Error "--arcs has its own set: no --set"
+        | None
+        | Some "dev" -> Ok(fun () -> Context.wait (BriefsCommand.run "dev" arcs repeats label))
+        | Some "blind" -> Ok(fun () -> Context.wait (BriefsCommand.run "blind" false repeats label))
+        | Some other -> Error $"unknown brief set '{other}' (use blind, or no --set for dev)"
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"

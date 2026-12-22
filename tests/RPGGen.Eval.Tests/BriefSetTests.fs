@@ -127,4 +127,23 @@ let tests =
               Expect.equal (hits summary.BriefWritten) (1, 2) "one of two"
               Expect.equal (hits summary.NamesKept) (1, 2) "Oriel is lost"
               Expect.equal (hits summary.NeverWords) (1, 1) "the car"
+          }
+
+          testTask "a brief's drafts are counted, and a second bad one leaves its problem" {
+              let builder: BriefStep.Builder =
+                  { Fits = fun _ _ -> System.Threading.Tasks.Task.FromResult []
+                    Offer = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "not asked")
+                    Ask = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "not asked")
+                    Write = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "no words") }
+
+              let item: BriefSet.BriefItem =
+                  { Id = "b"
+                    Given = []
+                    Scale = StoryScale.Full
+                    Keep = []
+                    Never = [] }
+
+              let! (outcome: BriefSet.BriefOutcome) = BriefsCommand.brief builder 2 item
+              Expect.equal (outcome.Repeat, outcome.Tries, outcome.Brief) (2, 2, None) "asked twice"
+              Expect.stringContains outcome.Problem.Value "no words" "why"
           } ]

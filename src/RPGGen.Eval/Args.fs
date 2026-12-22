@@ -81,6 +81,7 @@ let commands =
           []
           [ set; "--probe", Switch; repeats; label ]
           "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
+      spec [ "briefs" ] [] [ set; "--arcs", Switch; repeats; label ] "[--set blind | --arcs] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []
