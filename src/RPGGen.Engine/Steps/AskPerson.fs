@@ -110,6 +110,12 @@ let private put (asker: Asker) (world: World) (pages: Page list) (input: string)
     |> inOrder (fun order ->
         asker.Answer AskedPrompts.personRule (AskedPrompts.personQuestion world known input ask.Favour order) ct)
 
+/// Whether the person would pay the party (YES) or the party them (NO), from the words alone, in both orders (#287).
+let private whoPays (asker: Asker) (world: World) (input: string) (person: CharacterId) ct =
+    QuestionPrompts.yesNoOrders
+    |> inOrder (fun order ->
+        asker.Answer AskedPrompts.payerRule (AskedPrompts.payerQuestion world person input order) ct)
+
 /// Who is asked for what, and what they say. `world`: before the page; `actions`: the page's planned actions. Any doubt
 /// (nobody to ask, a failed call, no clear answer) leaves the page as it was before #263.
 let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
@@ -130,29 +136,36 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
             let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
             let reading = Result.toOption reply
 
-            let read =
+            let ask =
                 reading
                 |> Option.bind (fun reading ->
                     people
                     |> List.tryFind (fun person -> Id.character person.Id = reading.Person)
-                    |> Option.map (fun person -> person.Id, reading))
+                    |> Option.bind (fun person ->
+                        let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
 
-            let ask =
-                read
-                |> Option.bind (fun (person, reading) ->
-                    let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
-                    Asked.ofReading world (Promises.opened world) input person reading.Way reading.Want thing)
+                        Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
+
+            let! payer =
+                match ask with
+                | Some { Favour = Asked.Favour.Reward
+                         Person = person } -> whoPays asker world input person ct
+                | _ -> Task.FromResult []
+
+            let payerCalls = payer |> List.map snd
 
             match ask with
             | None ->
                 return
                     { nothing with
                         Reading = reading
-                        Answer =
-                            read
-                            |> Option.filter (fun (_, reading) -> reading.Want = Asked.Want.Price)
-                            |> Option.map (fst >> Asked.priced)
                         Calls = [ readCall ] }
+            | Some ask when Asked.verdict (payer |> List.map fst) = Some false ->
+                return
+                    { nothing with
+                        Reading = reading
+                        Answer = Some(Asked.priced ask.Person)
+                        Calls = readCall :: payerCalls }
             | Some ask ->
                 let! answered = put asker world pages input ask ct
                 let odds = answered |> List.map fst
@@ -172,6 +185,7 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                       Answer = Asked.answer ask said
                       Calls =
                         [ yield readCall
+                          yield! payerCalls
                           yield! answered |> List.map snd
                           yield marker "personasked"
                           if not ask.Open then

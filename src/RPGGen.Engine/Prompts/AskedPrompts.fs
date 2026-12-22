@@ -27,8 +27,7 @@ Way:
 Want:
 - Thing: to have, borrow, buy or trade for something of that person's.
 - Deed: that person does something for the party, or allows it.
-- Reward: what that person would pay the party for a job, or an offer to do a job for pay.
-- Price: only to know what that person charges, or wants in return.
+- Reward: what that person would pay for a job, or an offer to do a job for pay.
 - Owed: that person pays what they promised before.
 - Nothing: none of these.
 Thing: the id of the listed thing the party wants from that person, or none if it is not in the list."""
@@ -127,6 +126,30 @@ let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Fa
           yield $"The players now write (their side only): {input}"
           yield wanted world favour
           yield "Do you agree?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
+
+// ---------- Who would pay whom (section 15, #287) ----------
+
+let payerRule =
+    "You help run a D&D 5e storybook game. You read the player's words and say who would pay whom. You never decide whether anybody agrees."
+
+/// Asked before the person's own question about a reward: YES when they would pay the party, NO when the party would pay.
+let payerQuestion (world: World) (person: CharacterId) (input: string) (order: string list) =
+    let party = world.Party |> List.map (Slice.name world) |> String.concat ", "
+    let name = Slice.name world person
+
+    let options =
+        Map
+            [ "YES", $"{name} would pay the party, for something the party does"
+              "NO", $"the party would pay {name}, for something {name} does, has or allows" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"The party: {party}. {name} is not in the party."
+          yield $"If this came to a deal, is it {name} who would pay?"
           yield! QuestionPrompts.optionLines options order
           yield QuestionPrompts.oneWord order ]
     )

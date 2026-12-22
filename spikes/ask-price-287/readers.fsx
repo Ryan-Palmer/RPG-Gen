@@ -1,4 +1,4 @@
-/// #287 step 1: this build's reader alone (docs/design/npc-question.md section 14), on the price set 3 times and on every line of gifts,
+/// (Run on 0c8e056f~1, whose reader had the Price choice, and on v2.) /// #287 step 1: this build's reader alone (docs/design/npc-question.md section 14), on the price set 3 times and on every line of gifts,
 /// blind, blind3 and one saved talk run once. No turn is played and no person is asked. Needs Gemma loaded.
 ///   dotnet fsi spikes/ask-price-287/readers.fsx <out.tsv>
 /// A line of the output: set, id, repeat, person, way, want, thing, the question it leads to, the player's words.

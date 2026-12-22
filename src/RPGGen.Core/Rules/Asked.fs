@@ -21,8 +21,6 @@ type Want =
     | Thing
     | Deed
     | Reward
-    /// Only what they charge, or want in return.
-    | Price
     | Owed
     | Nothing
 
@@ -140,7 +138,6 @@ let ofReading
             |> Option.map (fun held -> Thing held.Id, names input held)
         | Want.Deed -> Some(Deed, true)
         | Want.Reward -> if debts.IsEmpty && not (selling ()) then Some(Reward, true) else None
-        | Want.Price
         | Want.Owed
         | Want.Nothing -> None
 
@@ -154,8 +151,8 @@ let ofReading
               Open = (way = Way.Asked)
               Named = named }
 
-/// The party only asks what this person charges (#287): the page is held to no promise from them, and the Resolver is told
-/// nothing. The Resolver writes a price as a reward they owe, with or without the reader.
+/// The party would pay this person, not they the party (#287): the page is held to no promise from them, and the Resolver
+/// is told nothing. The reader calls a price a reward, and the Resolver writes it as one with or without the reader.
 let priced (person: CharacterId) =
     { Ask =
         { Person = person

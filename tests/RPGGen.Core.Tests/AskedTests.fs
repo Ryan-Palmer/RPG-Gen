@@ -221,11 +221,7 @@ let tests =
               Expect.isNonEmpty (refused Asked.Favour.Reward (PromiseReward(tamId, 500, None, "a job"))) "no promise"
           }
 
-          test "a price question (#287): nobody is asked, and that person promises nothing" {
-              let reading way = Asked.ofReading beach [] "What do you charge?" tamId way Asked.Want.Price None
-              Expect.isNone (reading Asked.Way.Asked) "not put to him"
-              Expect.isNone (reading Asked.Way.Neither) "nor as a plain question"
-
+          test "a price question (#287): that person promises nothing" {
               let priced = denials (Some(Asked.priced tamId)) [ talk ]
               let promise = PromiseReward(tamId, 50, None, "a ride")
               let errors = rejected priced [ promise ]

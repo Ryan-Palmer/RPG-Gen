@@ -347,28 +347,40 @@ let turns =
               Expect.isFalse (requests.Head.Contains "THE PERSON ASKED HAS ANSWERED") "no note"
           }
 
-          testTask "a price question (#287): nobody is asked, the Resolver is not told, and the promise goes" {
-              let price = Json.serialize (reading Asked.Way.Neither Asked.Want.Price AskedPrompts.noThing)
-              let promise = PromiseReward(tamId, 50, None, "a trip in his boat")
+          testTask "who would pay whom (#287): asked before a reward, and the party paying means no promise" {
+              let play yes =
+                  let asker, requests = fake (Ok(reading Asked.Way.Asked Asked.Want.Reward AskedPrompts.noThing)) yes
 
-              let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
-                  turnSaying
-                      "What would you charge for a trip in your boat?"
-                      (fun () -> price)
-                      "YES"
-                      [ [ promise ]; [] ]
+                  task {
+                      let! outcome =
+                          AskPerson.askWith
+                              asker
+                              { world with Promises = [] }
+                              pages
+                              "What would you charge for a trip in your boat?"
+                              [ talk ]
+                              CancellationToken.None
 
-              let page = Expect.wantOk page "played"
-              Expect.equal page.Timings["personasked"] 0.0 "not asked"
-              Expect.isFalse (asked |> List.exists _.Contains("Do you agree?")) "no question"
-              Expect.isFalse (requests.Head.Contains "THE PERSON ASKED HAS ANSWERED") "no note"
+                      return outcome, requests |> Seq.filter _.Contains("Do you agree?") |> Seq.length
+                  }
 
-              Expect.exists
-                  (page.FirstRejected |> Option.defaultValue [] |> List.collect _.Errors)
-                  _.Contains("only asked what Old Tam charges")
-                  "the promise was rejected as a price (he owes a reward already, which rejects it too)"
+              let! (priced: AskPerson.Outcome), (agreed: int) = play 0.1
+              Expect.equal priced.Answer (Some(Asked.priced tamId)) "a price: he promises nothing"
+              Expect.equal agreed 0 "and he is not asked for a reward"
+              Expect.equal (AskedPrompts.resolverNote world priced.Answer) "" "the Resolver is not told"
 
-              Expect.isFalse (page.Events |> List.exists _.IsPromiseMade) "and none is made"
+              Expect.equal
+                  (priced.Calls |> List.map _.Agent)
+                  [ "asked"; "personcheck"; "personcheck" ]
+                  "two short calls"
+
+              let! (rewarded: AskPerson.Outcome), (agreed: int) = play 0.9
+              Expect.isTrue (rewarded.Answer |> Option.exists _.Yes) "a job: he may promise a reward"
+              Expect.equal agreed 2 "asked in both orders"
+
+              let! (doubtful: AskPerson.Outcome), (agreed: int) = play 0.5
+              Expect.isNone doubtful.Answer "a doubt holds the page to nothing"
+              Expect.equal agreed 2 "and he is asked as before"
           }
 
           testTask "a reader that throws leaves the turn as it was before #263" {
