@@ -115,9 +115,7 @@ let private put (asker: Asker) (world: World) (pages: Page list) (input: string)
 let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
     task {
         // Whom the players can see (#247): someone the arc made and no page has named cannot be asked.
-        let seen = PlayersView.world pages world
-
-        match Asked.offered seen actions with
+        match Asked.offered (PlayersView.world pages world) actions with
         | [] -> return nothing
         | people ->
             let schema =
@@ -125,11 +123,11 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                     [ yield! people |> List.map (_.Id >> Id.character); yield AskedPrompts.nobody ]
                     [ yield!
                           people
-                          |> List.collect (fun person -> Asked.holdings seen person.Id)
+                          |> List.collect (fun person -> Asked.holdings world person.Id)
                           |> List.map (_.Id >> Id.item)
                       yield AskedPrompts.noThing ]
 
-            let! reply, readCall = asker.Read schema (AskedPrompts.readerUser seen input people) ct
+            let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
             let reading = Result.toOption reply
 
             let ask =
@@ -140,7 +138,7 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                     |> Option.bind (fun person ->
                         let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
 
-                        Asked.ofReading seen person.Id reading.Way reading.Want thing))
+                        Asked.ofReading world person.Id reading.Way reading.Want thing))
 
             match ask with
             | None ->

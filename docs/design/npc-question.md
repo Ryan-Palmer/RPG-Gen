@@ -307,7 +307,9 @@ An independent review of ff15ddce found four faults. All four were real. No word
 4. **A reader call that threw ended the turn.** `Shared.tryJson` makes it an error, and a cancelled turn still stops. The
    target, attack and object-copy questions had the same gap and use it too.
 
-Also: a thing hidden from the players cannot be asked for (`Asked.holdings`), though its holder still knows they have it.
+Also: a thing tagged hidden cannot be asked for (`Asked.holdings`), though its holder still knows they have it. A thing the
+arc made that no page has named can still be: leaving those out also hid plain gear (Old Man Harl's club) and changed the
+reader's prompt on 81 rendered requests, so it was not kept.
 
 **Known limits.** After a yes, a promised reward of any size goes unasked (50,000 gp passed in review); #271's gold limit is
 to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no can be

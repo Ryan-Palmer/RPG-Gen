@@ -80,7 +80,7 @@ let offered (world: World) (actions: PlannedAction list) =
 let carried (world: World) (person: CharacterId) =
     World.itemsHeldBy person world |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
 
-/// The things `person` holds that can be asked for: not what is hidden from the players, so "whatever she is hiding"
+/// The things `person` holds that can be asked for: not what is tagged hidden, so "whatever she is hiding"
 /// never names it.
 let holdings (world: World) (person: CharacterId) =
     carried world person |> List.filter (fun item -> not (item.Tags.Contains "hidden"))
