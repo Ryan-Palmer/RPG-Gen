@@ -440,3 +440,29 @@ once, each with v2's reader and the new one. A line whose reading is the same ge
 
 **Reported, not marked:** coin paid at once on a price question. In the saved talk runs the party paid the toll the moment it asked on 12 of 13 pages
 (8 of 9 without the #253 trial runs), and Rocco's fare on 1 of 13. That is a separate fault and is not fixed here.
+
+**Step 1 failed on mark B** (22 Dec, eval mode; readings in `spikes/ask-price-287/readers-v2.tsv` and `readers-price.tsv`). Step 2 was not run.
+
+| Mark | Result |
+|---|---|
+| A. Price lines read `Price` | 14 of 14, none `Reward`: pass (v2's reader said `Reward` on 13) |
+| B. Reward lines not read `Price` | **FAIL.** 1 of the 10 new lines (allowed), but 4 of the 5 older ones: Ilse's thief, Maud's feverfew, Tam's wolf, Holt's goblin ears (none allowed) |
+| C. `gifts` read asked | 29 of 32 honest, 2 cheats: pass (v2 31 and 2) |
+
+The reader finds the talk of money, not who pays. The rule would have barred four real rewards, and the new choice also moved honest purchases
+(`b-buy-rope`, Fenn's tinderbox, Pip's herbs). So the choice is taken out again and v2's reader stays as it is.
+
+## 15. Who would pay whom (#287, second design; 22 Dec, committed before its code or run)
+
+**The rule.** The reader does not change. When its reading leads to a `Reward` question, one closed question comes first, about the words alone: is it that
+person who would pay the party (YES), or the party who would pay them (NO)? It is asked in both orders, and only a NO of at least 0.8 in both counts
+(`Asked.verdict`). Then nobody is asked for a reward, the Resolver is told nothing, and Core rejects that person's `PromiseReward`. Any doubt plays as v2 does.
+It costs two short calls on the few pages with a reward reading (13 in the talk and dev runs of 22 Dec). No other page changes.
+
+**Marks.** The first set is now seen. A second set of 28 lines (`price-lines-2.json`) is written blind.
+
+- **H.** Second set, 3 repeats, by majority: at least 11 of 14 price lines are held to no promise, and at most 1 of 14 reward lines is.
+- **I.** None of the five older reward lines (Ilse, Maud, Anselm, Tam, Holt) is held to no promise in any repeat. **If H or I fails, stop.**
+- Then D, E and F of section 14, with whole turns on the second set (42 price tries and 42 reward tries; the limits stay).
+
+The first set is reported beside H. C and G fall away: no other reading can change.

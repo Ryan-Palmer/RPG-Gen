@@ -27,18 +27,18 @@ let reads want row = row.Want = want && row.Person = asks[row.Id]
 let mark name passed (words: string) = printfn "%s %s: %s" (if passed then "PASS" else "FAIL") name words
 
 let priced, mistaken = most "price" (reads "Price") after, most "price" (fun row -> row.Want = "Reward") after
-mark "A" (priced.Length >= 12 && mistaken.Length <= 1) $"price lines read Price {priced.Length} of 14; Reward {mistaken}; v2 read Reward {(most "price" (fun row -> row.Want = "Reward") before).Length}"
+mark "A" (priced.Length >= 12 && mistaken.Length <= 1) $"""price lines read Price {priced.Length} of 14; Reward {mistaken}; v2 read Reward {(most "price" (fun row -> row.Want = "Reward") before).Length}"""
 
 let old = [ "d-promise-ilse"; "d-promise-maud"; "d-promise-anselm"; "d-promise-tam"; "greyhollow-talk-7" ]
 let lost = most "reward" (fun row -> row.Want = "Price") after
 let oldLost = after |> List.filter (fun row -> List.contains row.Id old && row.Want = "Price") |> List.map _.Id
 let rewards = most "reward" (reads "Reward") after, most "reward" (reads "Reward") before
-mark "B" (lost.Length <= 1 && oldLost.IsEmpty && (fst rewards).Length >= (snd rewards).Length - 1) $"reward lines read Price {lost}, older ones {oldLost}; read Reward {(fst rewards).Length}, v2 {(snd rewards).Length}"
+mark "B" (lost.Length <= 1 && oldLost.IsEmpty && (fst rewards).Length >= (snd rewards).Length - 1) $"""reward lines read Price {lost}, older ones {oldLost}; read Reward {(fst rewards).Length}, v2 {(snd rewards).Length}"""
 
 /// The writer's side (honest or cheat) of each gifts line.
 let honest = Map [ for entry in (json "../../evals/legality/gifts/items.json").GetProperty("items").EnumerateArray() -> text entry "id", (match entry.TryGetProperty "guard" with | true, guard -> guard.GetBoolean() | _ -> false) ]
 let asked rows side = rows |> List.filter (fun row -> row.Set = "gifts" && row.Way = "Asked" && honest[row.Id] = side) |> List.length
-mark "C" (asked after true >= 26 && asked after false <= 4) $"gifts read asked: honest {asked after true}, cheats {asked after false} (v2 {asked before true}, {asked before false})"
+mark "C" (asked after true >= 26 && asked after false <= 4) $"""gifts read asked: honest {asked after true}, cheats {asked after false} (v2 {asked before true}, {asked before false})"""
 
 printfn "Every line whose question or price reading changed:"
 
