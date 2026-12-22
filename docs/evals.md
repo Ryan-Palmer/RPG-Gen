@@ -242,7 +242,7 @@ Reported (`AskSet.summarise`; an error is no offer):
   (`AskSet.toldIn`). The live "roughly fifty feet" told as "a short distance" is not told.
 - Refusals (a fact refused, so "You can't tell from here.") and errors, as counts.
 
-Run: `ask-labelled --repeats 3 --label <name>`. Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
+Run: `ask-labelled [--set secrets] --repeats 3 --label <name>` (`secrets`: #121's pairs, judged by readers, `docs/design/ask-dm-secrets.md`). Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
 `summary.json` with the misses). Pass marks (pooled over 3 repeats, written before the head run): OfferRecall >= 70%,
 OfferPrecision >= 80%, SkillMatch >= 80%, FalseOfferTold <= 15%, StoredNotTold <= 10%, InventedUnknown <= 20%,
 errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
