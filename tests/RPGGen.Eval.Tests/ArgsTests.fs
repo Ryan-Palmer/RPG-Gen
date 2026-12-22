@@ -49,6 +49,7 @@ let documented =
       "resolver-labelled --set confirm --repeats 3 --label res-confirm"
       "resolver-labelled --set falls"
       "ask-labelled --repeats 3 --label ask"
+      "ask-labelled --set secrets --repeats 3 --label secrets"
       "moves --repeats 3"
       "moves --set blind --repeats 3 --label L"
       "moves --probe"
