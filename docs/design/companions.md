@@ -85,7 +85,8 @@ The story is over when every member is dead, companions included (`World.partyDe
   to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
 - **Fronts:** a revision may not make a member the owner of a front (`NewFrontOwner`).
 - **The DM screen:** that a companion question was asked at all says who may join, and by omission who owns a front.
-  So the calls and timings named `companion...` are left out unless the spoilers are on.
+  So the calls and timings named `companion...`, and the refusals that say so, are left out unless the spoilers are on.
+  The players' page carries no timings and no refusals at all.
 
 ## 6. Who decides, in play
 
@@ -120,7 +121,8 @@ page and the DM screen show them.
 - **When the answer itself moves or turns a companion** (`MoveCharacter`, `SetAttitude`), the op is held
   (`Mechanics.shapeMoves`): before this, the move took the whole party along and the attitude was refused, at the cost
   of a repair. They are then asked about, named or not. On a YES they part where the page ends and go where the answer
-  sent them; on a NO the op is dropped. Two limits: one who stays behind as the party moves on is left at the new place
+  sent them; on a NO the op is not carried out, and the page keeps it as refused ("the companion stays with the party"),
+  so a parting the question missed can be found. Two limits: one who stays behind as the party moves on is left at the new place
   if the answer does not say where they are, and an answer that moves only a companion, meaning the party, moves nobody. `StartFight` is hidden from the model
   today; before it is shown, a betrayal that starts a fight on its own page needs a rule (Core refuses a member as a foe,
   and nobody is asked about on such a page).

@@ -143,7 +143,7 @@ let private applied (rng: Rng) (resolved: Resolved) (group: Op list) =
             outcome.Accepted
             |> List.map (fun (op, _) ->
                 { Op = op
-                  Errors = [ "undone with the refused op beside it" ] })
+                  Errors = [ CompanionCheck.undone ] })
 
         { requested with
             Rejected = resolved.Rejected @ undone @ outcome.Rejected }
@@ -157,16 +157,17 @@ let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng)
 
         let asked = CompanionCheck.asked before resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
 
-        if asked.Joining.IsEmpty && asked.Parting.IsEmpty then
-            return resolved
-        else
-            let! partings = asked.Parting |> inOrder (parting engine held beat ct)
-            let! joinings = asked.Joining |> inOrder (joining engine resolved.World beat ct)
-            let answers = partings @ joinings
-            let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
+        let! partings = asked.Parting |> inOrder (parting engine held beat ct)
+        let! joinings = asked.Joining |> inOrder (joining engine resolved.World beat ct)
+        let answers = partings @ joinings
+        let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
+        let unsettled = CompanionCheck.unsettled settled.World settled.Rejected held
 
-            return
-                { settled with
-                    SettleCalls =
-                        settled.SettleCalls @ List.collect snd answers @ markers "companionasked" answers.Length }
+        return
+            { settled with
+                Resolution =
+                    { settled.Resolution with
+                        Ops = settled.Resolution.Ops @ List.map _.Op unsettled }
+                Rejected = settled.Rejected @ unsettled
+                SettleCalls = settled.SettleCalls @ List.collect snd answers @ markers "companionasked" answers.Length }
     }

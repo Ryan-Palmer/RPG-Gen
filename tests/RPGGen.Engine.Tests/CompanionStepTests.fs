@@ -190,7 +190,16 @@ let tests =
 
                   Expect.equal page.World.Characters[tam].Location place $"{word}: where Tam is"
                   Expect.equal (List.contains tam page.World.Party) (not gone) $"{word}: a member"
-                  Expect.isEmpty page.Rejected "nothing refused"
+
+                  Expect.equal
+                      (page.Rejected |> List.map _.Op)
+                      (if gone then [] else [ List.last ops ])
+                      $"{word}: a move nobody parted by is on the page as refused"
+
+                  Expect.contains
+                      (page.Resolution.Ops)
+                      (if gone then LeaveParty(tam, Indifferent) else List.last ops)
+                      $"{word}: with its op"
 
                   let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] page None 1.0
                   Expect.equal timings["companionheld"] 1.0 "counted as held"
@@ -207,6 +216,12 @@ let tests =
               let refusing, _ = fake "NO" 0.95 ""
               let _, page = answered refusing joinedWorld "Tam scowls." [ turn ]
               Expect.equal page.World.Characters[tam].Attitude Friendly "a NO keeps him as he was"
+
+              Expect.equal
+                  page.Rejected
+                  [ { Op = turn
+                      Errors = [ CompanionCheck.stayed ] } ]
+                  "and the page says so"
           }
 
           test "a refused joining is on the page, and nobody is moved by it" {

@@ -159,6 +159,23 @@ let pages =
                   let screen = DmScreen.ofPage spoilers Evolve.empty page (DmScreen.callsOf spoilers lines 3)
                   screen.Calls |> List.map _.Stage, screen.Timings |> Map.keys |> List.ofSeq
 
+              let tam = CharacterId "old-tam"
+              let turn, fact = SetAttitude(tam, Hostile), SetFact("tide", "out")
+
+              let refusing =
+                  { page with
+                      Requested = [ fact; turn; JoinParty(tam, "ranger") ]
+                      Rejected =
+                          [ { Op = turn
+                              Errors = [ CompanionCheck.stayed ] }
+                            { Op = JoinParty(tam, "ranger")
+                              Errors = [ "the party is full" ] } ] }
+
+              let hidden = DmScreen.ofPage false Evolve.empty refusing []
+              Expect.equal (hidden.Ops.Length, hidden.Rejected) (1, []) "nor a refusal that says so, nor its op"
+              let all = DmScreen.ofPage true Evolve.empty refusing []
+              Expect.equal (all.Ops.Length, all.Rejected.Length) (3, 2) "with spoilers, both"
+
               Expect.equal (shown false) ([ "interpret" ], [ "resolve" ]) "left out whole"
               let calls, timings = shown true
               Expect.equal (calls.Length, timings.Length) (3, 4) "with spoilers, all of it"

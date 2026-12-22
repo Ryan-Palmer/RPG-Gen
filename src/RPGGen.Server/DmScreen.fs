@@ -303,6 +303,17 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
         |> Array.filter (fun line -> line <> "")
         |> Array.toList
 
+    // A refusal by or for the companion questions (#224) would say that one was asked: with its op, for spoilers only.
+    let kept, refusals =
+        if spoilers then
+            page.Requested, page.Rejected
+        else
+            let telling, refusals = page.Rejected |> List.partition CompanionCheck.tells
+
+            page.Requested
+            |> List.filter (fun op -> not (telling |> List.exists (fun refusal -> refusal.Op = op))),
+            refusals
+
     { Number = page.Number
       Input = page.Input
       Round = page.Round
@@ -316,8 +327,8 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
             match roll with
             | Refused(who, reason) -> Some $"{name who}: {reason}"
             | _ -> None)
-      Ops = page.Requested |> List.map Json.serialize
-      Rejected = rejected page.Rejected
+      Ops = kept |> List.map Json.serialize
+      Rejected = rejected refusals
       Repaired = page.Repaired
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
