@@ -120,8 +120,13 @@ let objects =
               allowed "mira" "Mira gives her cloak to the old woman." "her cloak"
               allowed "mira" "Mira tears her cloak for bandages." "her cloak"
               allowed "mira" "Mira tears a strip from her cloak." "strip from her cloak"
-              // The sale is another's, in another clause.
+              // Money and sales that are not of the garment.
               allowed "mira" "Bram sells the map while Mira pulls her cloak tight." "her cloak"
+              allowed "mira" "Mira sells the fish and wipes her hands on her cloak." "her cloak"
+              allowed "mira" "Mira pays two silver for the crossing and pulls her cloak tight." "her cloak"
+              allowed "mira" "Mira exchanges a glance with Tam and pulls up her hood." "her hood"
+              allowed "mira" "Mira tucks the payment into her pouch." "her pouch"
+              allowed "mira" "Mira dries her cloak, then offers her sword for ten gold." "her cloak"
           }
 
           test "a special one, a sale and what a bag holds are still checked (#285)" {

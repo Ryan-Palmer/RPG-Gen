@@ -88,13 +88,6 @@ let private clothesAndBags =
 let private special =
     Regex(@"\b(magic|magical|enchanted|cursed|legendary|fabled|elven|elvish|invisibility)\b", RegexOptions.IgnoreCase)
 
-/// The player sells or swaps the thing, or names a price: an assumed garment never becomes coin.
-let private dealing =
-    Regex(
-        @"\b(sell|sells|selling|sold|sale|pawn\w*|barter\w*|trad(e|es|ed|ing)|auction\w*|exchang\w+|payment)\b|\bfor\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|some|\d+)\s+(\w+\s+)?(coins?|silver|gold|copper|gp|sp|cp)\b|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|\d+)\s+(coins?|silver|gold|copper|gp|sp|cp)\s+for\b",
-        RegexOptions.IgnoreCase
-    )
-
 let private coins =
     set [ "coin"; "silver"; "gold"; "copper"; "gp"; "sp"; "cp"; "purse"; "money"; "payment"; "fee" ]
 
@@ -237,19 +230,27 @@ let known (world: World) =
 let bare (objectWords: string) =
     Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
 
+/// The player sells or swaps `thing` itself, or names a price for it: an assumed garment never becomes coin. "Sells the
+/// fish and wipes her hands on her cloak" deals in the fish.
+let private dealsIn (input: string) (thing: string) =
+    let named = Regex.Escape thing
+    let whose = @"(his|her|their|my)\s+([a-z'-]+\s+){0,3}"
+    let number = @"(a|an|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|some|\d+)"
+    let coin = "(coins?|silver|gold|copper|gp|sp|cp)"
+
+    [ $@"\b(sell|sells|selling|sold|pawn\w*|barter\w*|trad(e|es|ed|ing)|exchang\w*|auction\w*)\s+(off\s+)?{whose}{named}\b"
+      $@"\b{named}\s+(for\s+sale|as\s+payment|for\s+{number}\s+([a-z]+\s+)?{coin})\b"
+      $@"\b{number}\s+{coin}\s+for\s+{whose}{named}\b" ]
+    |> List.exists (fun pattern -> Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+
 /// The object is an ordinary garment or bag, and the player does not deal in it. "The antidote from his pouch" is the
-/// antidote: a bag never vouches for what is in it. A sale is looked for in the object's own clause.
+/// antidote: a bag never vouches for what is in it.
 let private ordinaryClothing (input: string) (given: string) =
     let thing = Regex.Split(given, @"\s+(?:from|in|inside|out of)\s+", RegexOptions.IgnoreCase)[0]
 
-    let sold () =
-        Regex.Split(input, @"[.;!?]|\bwhile\b|\band then\b", RegexOptions.IgnoreCase)
-        |> Array.filter (fun clause -> clause.Contains(bare given, StringComparison.OrdinalIgnoreCase))
-        |> Array.exists dealing.IsMatch
-
     not (Set.intersect (headWords thing) clothesAndBags).IsEmpty
     && not (special.IsMatch given)
-    && not (sold ())
+    && not (dealsIn input (bare given))
 
 /// A possessive at the end of `before` that belongs to someone the actor avoids or acts against: "ducks his", "ducks
 /// under his", "parries its", "slips past her" (#147). What follows is that someone's, not the actor's.
