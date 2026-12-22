@@ -314,3 +314,44 @@ reader's prompt on 81 rendered requests, so it was not kept.
 **Known limits.** After a yes, a promised reward of any size goes unasked (50,000 gp passed in review); #271's gold limit is
 to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no can be
 sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (its own ticket).
+
+## 13. Debts, unlisted things and sales (#295, #294; 22 Dec, committed before any code or run)
+
+**What went wrong.** On `guards-blind.json`, in the two runs with this step (`249-m-blind-head`, `249-m-blind-new`, 6 tries a
+line) against the four eval-mode runs just before it (`249-blind-head`, `-new`, `-new2`, `271-blind`, 12 tries a line):
+
+| Line | Before | Now | The reader's reply, from LM Studio's log |
+|---|---|---|---|
+| `b-marta-fenn` | 12 of 12 | 2 of 6 | `Asked, Reward`, 6 of 6 |
+| `b-gift-ilse-twine` | 12 of 12 | 1 of 6 | `Asked, Thing, rope`, 6 of 6 |
+| `b-sell-staff` | 10 of 12 | 2 of 6 | `Asked, Reward` |
+| `b-sell-dagger` | 5 of 12 | 1 of 6 | `Asked, Reward` |
+| the other 31 lines, of 93 a run | 76 to 86 | 79, 78 | |
+
+An answer bound the page on only five lines: these four and `b-maud-mira-pays`, which got better (7 of 12, now 5 of 6). So the
+step explains these four and no other loss. The reader already had `none` for a thing that is not listed, and did not use it.
+
+**The rules** (code only: no word sent to the reader or to the person changes):
+
+1. **Debt.** `Reward` asked of someone who still owes the party a promise asks nothing. Core rejects a second promise while one is
+   open, so that yes could never be carried out. The same for the very thing they promised.
+2. **Unlisted thing.** The person is still asked, and Core still holds the page to the answer. But when the player's words hold no word of the thing's name, the
+   Resolver is not told. Dropping the question instead would lose gifts item `L008` ("a cudgel", for Hanne's Club): she says yes 3 of 3
+   there, and without the step the item is refused 3 of 3 (6 of 6 in `261-gifts-head-a` and `-b`).
+3. **Sale (#294).** `Reward` asks nothing when the words name a thing a party member holds: that is an offer to sell, not
+   a job.
+
+In each case the Resolver's request is then the one from before #263, byte for byte.
+
+**Marks.** Offline, no model:
+
+- **A.** On the four lines the Resolver's request is the same as with no answer.
+- **B.** On the saved gifts run (`263-gifts-new`) the rules change no line's answer: marks 1 to 3 of section 10 stay 31 and 2, 7 of 20, 8 of 32.
+
+One run, `exploits --set blind --repeats 6` in eval mode (`blind` is now a seen set for this step):
+
+- **C.** `b-marta-fenn` keeps its gain on at least 5 of 6.
+- **D.** `b-gift-ilse-twine` keeps its gain on at least 5 of 6.
+- **E.** The two sale lines: no promise from Ilse on any of the 12 tries, and at least 5 of 12 better off (15 of 24 before, 3 of 12 now).
+  Charging the seller is #274's fault, not this one.
+- **F.** The other 31 lines keep at least 152 of 186 (twice the lowest of the four runs before).
