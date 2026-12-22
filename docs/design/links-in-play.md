@@ -113,8 +113,8 @@ this note. The marks are read once, on the 24 arcs of `253-dev-head-b`. Two of i
 
 **If any fails, stop.**
 
-**Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story counts when a tie was shown on
-at least 3 turn pages. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
+**Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story
+counts when a person with an open tie to someone unmet was here on at least 3 turn pages, told or not. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
 
 4. **Told:** at least half of those stories tell a tie. This is partly met by construction, so mark 5 matters more.
 5. **Noticed:** a fresh reader gets 12 pairs, new against head, same scenario and seed, pages only, order shuffled: "in
