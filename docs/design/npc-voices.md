@@ -170,8 +170,12 @@ characters and clips of at most 20 s.
    before, 25.6 GB with the voice loaded, 27.0 GB at most with speech-to-text too. **A fault found and fixed: loudness.** The clips
    lay from -29 dBFS (guard) to -19 (smuggler), the narrator's reference at -27, and a cloned line keeps its clip's level.
    Now each clip is brought to the narrator's level once, when it is made, its peak at most -1 dBFS (`engine.at_level`): on
-   the eight clips, -26.8 to -26.3. The samples were made before this, and lines cloned from a levelled clip have not been
-   made. **Open, for Ryan:** do the voices suit their people, and is a person still recognisable after a reload
+   the eight clips, -26.8 to -26.3. **Remade with it, 22 Dec 06:24, play mode, nothing else on the GPU:** clips
+   within 0.5 dB of the narrator's reference, their lines from -30.5 to -22.2 dBFS. Again none refused or clipped. One line in 24
+   has a fault: the smuggler's long one ends with a stray sound after a 1.4 s pause. **Time:** the question takes a page
+   0.43 s (median of 13 talk pages, longest 0.53 s; `time.fsx`); a new voice 6.0 to 7.2 s, once a person (the first after
+   loading 14.1 s); a page with two voices 26.6 s for 33.0 s of sound (0.81), the narrator alone 30.5 s for 36.4 s (0.84); the first sound
+   after a park 1.3 s. GPU memory at most 26.4 GB. **Open, for Ryan:** do the voices suit their people, and is a person still recognisable after a reload
    (`page-after-park`)? Command (the sidecar with this branch's `voice/`; no Gemma needed):
    `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
