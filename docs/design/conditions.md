@@ -198,6 +198,7 @@ scene. On the same first dice, 40% of the soak's checks made with either would h
 ### Rule C is built, and Ryan said yes (22 Dec)
 
 Yes to both parts: outside a fight Frightened lasts at most 1 minute, and getting any condition again while it lasts never adds time.
+The question Ryan was shown did not give the mark 2 figure below.
 
 C passes marks 0, 1, 3 and 4 and **fails mark 2 by a little: 24.3% fewer checks, against 25%.** The mark stays. By the
 rule above, the choice was Ryan's.
@@ -227,5 +228,5 @@ a hero who had it before, against 281 today. Conditions with no cause on the pag
 ### Conditions with no cause (#281)
 
 #281 tried a question that drops a Poisoned or Frightened with no cause on the page. It is parked (22 Dec): it lost too many real ones
-(`docs/design/no-cause-conditions.md` on branch `claude/conditions-no-cause-281`). So false conditions are still given, and this rule limits how
+(`docs/design/no-cause-conditions.md`). So false conditions are still given, and this rule limits how
 long they last. Mark 2 stays missed.
