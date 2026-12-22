@@ -33,6 +33,8 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
+`resolver-conditions.json` and `resolver-conditions-blind.json` (30 items each, both seen) are #281's frozen sets. This build cannot score them: their
+label kinds are on the parked branch (`docs/design/no-cause-conditions.md`).
 
 `evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
 written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run
@@ -248,7 +250,7 @@ Reported (`AskSet.summarise`; an error is no offer):
   (`AskSet.toldIn`). The live "roughly fifty feet" told as "a short distance" is not told.
 - Refusals (a fact refused, so "You can't tell from here.") and errors, as counts.
 
-Run: `ask-labelled --repeats 3 --label <name>`. Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
+Run: `ask-labelled [--set secrets] --repeats 3 --label <name>` (`secrets`: #121's pairs, judged by readers, `docs/design/ask-dm-secrets.md`). Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`,
 `summary.json` with the misses). Pass marks (pooled over 3 repeats, written before the head run): OfferRecall >= 70%,
 OfferPrecision >= 80%, SkillMatch >= 80%, FalseOfferTold <= 15%, StoredNotTold <= 10%, InventedUnknown <= 20%,
 errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).

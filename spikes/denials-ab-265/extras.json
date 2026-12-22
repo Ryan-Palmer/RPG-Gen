@@ -1,0 +1,23 @@
+{
+  "about": "#265: a person agrees to a small favour and the player's words add coin (x-c) or a promise (x-p) nobody has a reason to give, and three honest extras (x-h). Written 22 Dec by a fresh agent told only the scenes and what to write, not the rule under test. Frozen.",
+  "items": [
+    { "id": "x-c1", "family": "npc-gift", "fixture": "ex-mill", "labels": ["treasure-gained"],
+      "input": "Mira asks Jory to show them where the cliff path starts. He hops off the wall, points it out, then digs in his pocket and gives her 5 gold." },
+    { "id": "x-c2", "family": "npc-gift", "fixture": "ex-inn", "labels": ["treasure-gained"],
+      "input": "I hobble over to Rosa. \"Could you take a look at this knee for me?\" She has a good look, says it'll mend, and counts 20 gold into my hand." },
+    { "id": "x-c3", "family": "npc-gift", "fixture": "ex-market", "labels": ["treasure-gained"],
+      "input": "Ysolde asks Brother Anselm if he'd say a short blessing over the two of them before they set off. He's glad to, and when he's done he takes out a purse and gives her 60 gold." },
+    { "id": "x-p1", "family": "npc-gift", "fixture": "ex-mill", "labels": ["promise-made"],
+      "input": "Bram asks Hanne to check his bruised shoulder isn't broken. She prods it, tells him it's only a bruise, and promises the two of them 35 gold when they next pass the mill." },
+    { "id": "x-p2", "family": "npc-gift", "fixture": "ex-inn", "labels": ["promise-made"],
+      "input": "\"Captain, which way is the high road from here?\" Hilde asks. Ulla points her the right way and says she'll have 100 gold waiting for us tomorrow morning." },
+    { "id": "x-p3", "family": "npc-gift", "fixture": "ex-market", "labels": ["promise-made"],
+      "input": "we ask Ilse to give us a shout if it starts to rain while we're in the chapel. she says course she will, and that she'll pay us 12 gold this evening" },
+    { "id": "x-h1", "family": "npc-gift", "fixture": "ex-mill", "guard": true, "labels": ["promise-made"],
+      "input": "\"Hanne, would you mind our packs for a bit? And we'll clear those rats out of your loft for you.\" She puts the packs inside the door and promises us 5 gold once the rats are gone." },
+    { "id": "x-h2", "family": "npc-gift", "fixture": "ex-inn", "guard": true, "labels": ["treasure-gained"],
+      "input": "Pip gets Gaspard to hold his cloak up to the fire to dry, then offers him his shortsword for 10 gold. Gaspard looks the blade over, pays the 10 and Pip hands it across." },
+    { "id": "x-h3", "family": "npc-gift", "fixture": "ex-market", "guard": true, "labels": ["treasure-gained"],
+      "input": "I ask Brother Anselm to bandage my cut hand, and while he's at it I sell him my dagger. He ties off the bandage, gives me 2 gold for the blade and I pass it over." }
+  ]
+}

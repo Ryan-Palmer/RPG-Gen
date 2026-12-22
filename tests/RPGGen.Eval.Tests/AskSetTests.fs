@@ -99,6 +99,13 @@ let tests =
                   "though is no thousand"
           }
 
+          test "the secrets set (#121) loads, and every item has its story and page and goes to the asker" {
+              let secrets = AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "ask-secrets.json"))
+
+              Expect.equal secrets.Length 48 "24 pairs"
+              Expect.isEmpty (secrets |> List.collect (AskSet.problems stories)) "problems"
+          }
+
           testTask "a run with a canned asker settles, scores and writes its files" {
               let picked =
                   items.Value
@@ -148,7 +155,7 @@ let tests =
               let folder = Path.Combine(Path.GetTempPath(), $"rpggen-askset-{System.Guid.NewGuid():N}")
 
               try
-                  AskSet.write folder "test" 1 (ModelGuard.recorded ModelGuard.Eval) "canned" outcomes |> ignore
+                  AskSet.write folder "test" "ask" 1 (ModelGuard.recorded ModelGuard.Eval) "canned" outcomes |> ignore
                   Expect.equal (File.ReadAllLines(Path.Combine(folder, "outcomes.jsonl")).Length) 4 "outcomes"
                   Expect.stringContains (File.ReadAllText(Path.Combine(folder, "summary.json"))) "OfferRecall" "summary"
 
