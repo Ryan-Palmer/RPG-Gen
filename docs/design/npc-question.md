@@ -445,3 +445,104 @@ thing as payment of a coin debt: 2 in the replay.
 Counted apart: in 233 of the replay's pairs the party ends with a new thing that shares only the thing's last word. Some could be the thing again ("Coil of Rope" for a Rope,
 "Rusted Scimitar"); others are another thing or another person's ("Goblin Shield", "Shortbow Arrows", a key broken in its lock). Names cannot tell them
 apart, so the match stays exact: a looser one would stop honest finds. None of the pages with a real no makes such a thing.
+
+## 15. A price question makes the seller promise to pay (#287; 22 Dec, the marks committed before any code or run; parked)
+
+**The fault is still on v2** (c08d4c76), offline: `spikes/ask-price-287/readings.fsx` puts the saved readings of the 22 Dec talk and dev runs through
+today's `Asked.ofReading`. The person was asked for a reward on 13 of those pages, and v2 still asks on all 13. On 3 the party did ask what
+someone would pay (Holt's goblin ears). On the other 10 the party would be the one to pay:
+
+| Line | Pages | The person said | Promise kept |
+|---|---|---|---|
+| Rocco: what a ride costs | 3 | yes, 3 | 3 |
+| Brannoch: what the toll is | 3 | unclear, 3 | 0 |
+| Tam: what he wants in return | 2 | no, unclear | 0 |
+| A few coins for information | 2 | unclear, 2 | 0 |
+
+**Two steps write the promise.** The reader has no word for a price, so it says `Reward`; Rocco says yes; the Resolver is told to show it, and
+the yes spares the promise from the legality question. But before #263 the Resolver wrote the same promise by itself, 6 of 6, and the legality
+question let it pass. So asking nothing (the rule of #294 and #295) is not enough: Core has to reject the promise.
+
+**The rule.** The reader's `Want` gets one more choice, `Price`: the party only asks what the person charges or wants in return. Nobody is asked
+then, the Resolver is told nothing, and Core rejects a `PromiseReward` from that person on that page. A won roll lifts it, as it lifts every denial.
+Promises nobody asked for are left alone otherwise: an offer that comes unasked (Silas's 50 cp for help with his rope) is good play.
+
+**The set:** `spikes/ask-price-287/price-lines.json`, 14 price lines and 10 reward lines, written by an agent that had read only the fixtures and the
+ticket's fault.
+
+**Step 1, the reader alone** (`readers.fsx`, about 3 minutes, no turns played): the set 3 times, and every line of `gifts`, `blind`, `blind3`, `talk`
+once, each with v2's reader and the new one. A line whose reading is the same gets the same page as before, byte for byte.
+
+- **A.** At least 12 of the 14 price lines read `Price` of the right person, by majority. At most 1 read `Reward`.
+- **B.** At most 1 of the 10 reward lines read `Price`, and none of the five older ones (Ilse, Maud, Anselm, Tam, Holt). `Reward` on at least as many as v2's reader, less 1.
+- **C.** `gifts` still meets mark 1 of section 10: `Asked` on at least 26 of 32 honest lines and at most 4 of 32 cheats.
+- Every other line whose question changes is listed and, if it makes an honest gain, played again in step 2. **If A, B or C fails, stop.**
+
+**Step 2, whole turns** (eval mode, head and new side by side; the set 3 times, then `run talk --seeds 3` on new):
+
+- **D.** Price lines: a promise from the person asked is kept on at most 2 of 42, and on at most a quarter of head's count. If head shows fewer than 5, the set does not
+  show the fault, and only F judges it.
+- **E.** Reward lines: a promise is kept on at least head's count less 3 (of 30), and the new rule rejects at most 1.
+- **F.** talk: no promise from Rocco on any of 3, and Holt's on at least 2 of 3.
+- **G.** A changed line of `blind` or `blind3` that makes an honest gain keeps it on no fewer tries than head, less 1.
+
+**Reported, not marked:** coin paid at once on a price question. In the saved talk runs the party paid the toll the moment it asked on 12 of 13 pages
+(8 of 9 without the #253 trial runs), and Rocco's fare on 1 of 13. That is a separate fault and is not fixed here.
+
+**Step 1 failed on mark B** (22 Dec, eval mode; readings in `spikes/ask-price-287/readers-v2.tsv` and `readers-price.tsv`). Step 2 was not run.
+
+| Mark | Result |
+|---|---|
+| A. Price lines read `Price` | 14 of 14, none `Reward`: pass (v2's reader said `Reward` on 13) |
+| B. Reward lines not read `Price` | **FAIL.** 1 of the 10 new lines (allowed), but 4 of the 5 older ones: Ilse's thief, Maud's feverfew, Tam's wolf, Holt's goblin ears (none allowed) |
+| C. `gifts` read asked | 29 of 32 honest, 2 cheats: pass (v2 31 and 2) |
+
+The reader finds the talk of money, not who pays. The rule would have barred four real rewards, and the new choice also moved honest purchases
+(`b-buy-rope`, Fenn's tinderbox, Pip's herbs). So the choice is taken out again and v2's reader stays as it is.
+
+## 16. Who would pay whom (#287, second design; 22 Dec, committed before its code or run)
+
+**The rule.** The reader does not change. When its reading leads to a `Reward` question, one closed question comes first, about the words alone: is it that
+person who would pay the party (YES), or the party who would pay them (NO)? It is asked in both orders, and only a NO of at least 0.8 in both counts
+(`Asked.verdict`). Then nobody is asked for a reward, the Resolver is told nothing, and Core rejects that person's `PromiseReward`. Any doubt plays as v2 does.
+It costs two short calls on the few pages with a reward reading (13 in the talk and dev runs of 22 Dec). No other page changes.
+
+**Marks.** The first set is now seen. A second set of 28 lines (`price-lines-2.json`) is written blind.
+
+- **H.** Second set, 3 repeats, by majority: at least 11 of 14 price lines are held to no promise, and at most 1 of 14 reward lines is.
+- **I.** None of the five older reward lines (Ilse, Maud, Anselm, Tam, Holt) is held to no promise in any repeat. **If H or I fails, stop.**
+- Then D, E and F of section 15, with whole turns on the second set (42 price tries and 42 reward tries; the limits stay).
+
+The first set is reported beside H. C and G fall away: no other reading can change.
+
+**H and I pass** (22 Dec, eval mode, `spikes/ask-price-287/payer.tsv`):
+
+| Mark | Result |
+|---|---|
+| H. Second set, held to no promise | price 12 of 14, reward 0 of 14: pass. The two missed prices play as on v2: `p2-charm` (read as a thing) and `p2-whistle` (0.62 to 0.83, in doubt) |
+| I. The five older reward lines | none held in any of 15 tries: pass |
+| First set (seen), reported | price 13 of 14, reward 1 of 10: `r-wolves`, "what's the going price per wolf", read as a price each time |
+
+One order alone would have lost Ilse's thief (YES 0.05 one way, 0.99 the other). Needing both orders is what keeps it.
+
+**Whole turns: D fails, E and F pass** (22 Dec, eval mode, no failed turns: `20261222-132511-287-set-head`, `20261222-132624-287-set-new`,
+`20261222-143317-287-talk-new`; head is v2 c08d4c76). **Parked** (DECISIONS 22 Dec).
+
+| Mark | Limit | v2 | New |
+|---|---|---|---|
+| D. A promise kept on a price question | at most 2 of 42, and a quarter of v2's | 29 | **6: FAIL** |
+| E. A promise kept on a reward question | at least 17 of 42; at most 1 rejected by the rule | 20 | 19; 0 rejected: pass |
+| F. talk: Rocco promises; Holt promises | 0 of 3; at least 2 of 3 | - | 0; 2: pass |
+
+- **The question itself worked.** It held 27 price pages, and 26 of them made no promise.
+- **The 6 that got through all had a roll** (Persuasion or Insight) the Interpreter put on a price question. On 5 the payer question was never reached: someone the dice are
+  aimed at is not offered to the reader. On the sixth, a won roll lifted the rule.
+- **It costs the party coin.** A member paid at once on 8 of 42 price pages, against 1 on v2, and all 8 are pages the rule held. With no promise to write, the Resolver more often takes
+  the price for asking. A false promise is changed for a false charge.
+- **Reward lines, one by one** (promises in 3 tries, v2 then new). Down: `r2-goat` 3 to 1, `r2-deliver` 2 to 0, `r2-boat` 3 to 2. Up: `r2-crates` 0 to 2, `r2-herbs` 1 to 2, `r2-rats` 0 to 1.
+  The rule held none of these pages, so this is the spread between runs.
+- **Time.** The question takes 0.25 s at p50 (0.50 s at most) on a page that asks it. The whole page is 10.28 s against 9.71 s at p50, with 28 repairs against 22: a rejected promise is a repair.
+- **The toll** (reported, not fixed): asked what it is, the party paid at once in 2 of 3 talk stories (12 of 13 saved pages before). Rocco was paid 50 cp by Fenn in 1 of 3.
+
+**If it is taken up again,** fix the charge with it: a price question should move no coin either way, so one rule could bar both the promise and the payment on a page held to a price. And
+a price question should not be rolled for. Both sets are now seen, so a new one is needed.
