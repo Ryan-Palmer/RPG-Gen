@@ -68,6 +68,9 @@ type Give =
       Had: bool
       /// It gave a later end than the running one.
       Later: bool
+      /// The minutes asked for, and the end the hero had before, if they had it.
+      Minutes: int option
+      Running: Until option
       Ends: Until }
 
 type Step =
@@ -179,6 +182,8 @@ let play (rule: Rule) (world: World, state: Map<CharacterId * Condition, Until>,
                   Backed = backed page condition
                   Had = running.IsSome
                   Later = (match running with Some(Some current) -> ends > current | _ -> false)
+                  Minutes = minutes
+                  Running = running
                   Ends = until }
                 :: gives
             | RemoveCondition(who, condition) -> state |> Map.remove (who, condition), gives
@@ -354,3 +359,56 @@ printfn "\nlater ends given outside a fight, by condition (count, median minutes
 
 for (condition, who), some in moved |> List.groupBy fst |> List.sortByDescending (snd >> List.length) do
     printfn "  %A, %s: %d, %d" condition who some.Length (some |> List.map snd |> medianOf)
+
+// Rule C here against the code that ships: each give outside a fight through `Clock.addCondition`, from the end the replay
+// has for the hero.
+let _, asC = byRule |> List.find (fun (rule, _) -> rule.Name = ruleC.Name)
+
+let codeAgrees =
+    [ for steps in asC do
+          for step in steps do
+              for give in step.Gives do
+                  match World.tryCharacter give.Who step.After with
+                  | Some character when give.Running <> Some None && character.Life <> Dead ->
+                      let others = character.Conditions.Remove give.Condition
+
+                      let start =
+                          { character with
+                              Conditions =
+                                  match give.Running with
+                                  | Some(Some ends) -> others.Add(give.Condition, Some(GameTime ends))
+                                  | _ -> others }
+
+                      let world = { step.After with Characters = step.After.Characters.Add(give.Who, start) }
+                      let result = Evolve.fold world (Clock.addCondition world start give.Condition give.Minutes)
+                      (held give.Condition give.Who result |> Option.map minute) = Some give.Ends
+                  | _ -> () ]
+
+printfn "\nrule C, gives where Clock.addCondition gives the same end: %s" (percent (count id codeAgrees) codeAgrees.Length)
+
+// Turn pages under C whose condition began in a fight: held on every page back to a fight page.
+let fromFight =
+    [ for steps in asC do
+          for step in steps do
+              if not step.InFight then
+                  step.Left.Keys
+                  |> Seq.exists (fun key ->
+                      List.contains (fst key) step.After.Party
+                      && (steps
+                          |> List.filter (fun earlier -> earlier.Page.Number <= step.Page.Number)
+                          |> List.rev
+                          |> List.takeWhile _.Left.ContainsKey(key)
+                          |> List.exists _.InFight)) ]
+
+printfn "rule C, turn pages with one that was on in a fight: %s" (percent (count id fromFight) fromFight.Length)
+
+// Mark 3's second half: a new Poisoned with a word for it that was not ended by a cure ends under C no earlier than its time.
+let cutShort =
+    [ for steps in asC do
+          for step in steps do
+              for give in step.Gives do
+                  if give.Condition = Condition.Poisoned && give.Backed && not give.Had then
+                      let given = match give.Minutes with Some minutes when minutes > 0 -> minutes | _ -> usualMinutes give.Condition
+                      give.Ends < Some(World.startMinute step.After + given) ]
+
+printfn "rule C, new Poisoned with a word for it that got less than its own time: %s" (percent (count id cutShort) cutShort.Length)
