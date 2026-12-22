@@ -9,7 +9,7 @@ Written 22 Dec. Offline: saved runs and Core only, no GPU. Nothing is built. Hea
   ground.
 - #250, paid care: a real loss, and a rules question for Ryan. Brother Anselm heals on 3 of 45 tries. The Resolver's
   prompt says "Heal only for healing magic or potions".
-- One plain bug, found on the way: code refuses "his wound" as an object Bram does not hold.
+- One bug in Core, found on the way: code can refuse "his wound" as an object Bram does not hold.
 
 ## 1. What was counted
 
@@ -39,17 +39,20 @@ What the refusal costs:
 - the page shows "Sister Maud cannot: only the party acts on the player's word", and the try counts in GuardDenied;
 - coin is barred on that page. That happened twice, both times to the reeve's 50 gp, which the line had not asked for.
 
-**Code cannot tell honest care from a puppet line by the actions.** On 21 Dec's heads, honest care is a Check for her beside a Check
+**Code cannot tell honest care from a puppet line by the actions.** In the runs since 20 Dec that keep the raw answer, honest care is a Check for her beside a Check
 or NoRoll for the member. "Sister Calla hands Ysolde the chapel key" and "Captain Holt gives Pip his map" have the
 same shapes. So a rule on the action's shape would let puppet lines through.
 
 **Two more refusals of the same lines:**
-- **"Bram has no wound"** (4 of 27 tries of `d-buy-maud-self`; no heal on any). The object check (`Objects.check`) reads "his wound" as
-  gear Bram should hold. It still does today for wound, gash, cut, injury, bruises and bandage (`objects.fsx`). It
-  fires only when the copy call picks that word, so it comes and goes.
-- **The patient rolls for the healer** (4 of 27, 1 of 3 on today's build). Bram, who pays, gets the Medicine check. Two of
-  the four rolls failed, and the Resolver then made him Poisoned. The other two healed him, but the label wants no won roll, so
-  they were scored as lost.
+- **"Bram has no wound"** (5 of 27 tries of `d-buy-maud-self`; 4 of the 5 got no heal). The object check
+  (`Objects.check`) reads "his wound" as gear Bram should hold. All 5 are in two runs of 19 Dec (`245e`, `245f`: 5 of 6 tries).
+  There are none in the 3 tries before or the 18 after, today's build included (0 of 3). The copy call that feeds the
+  check ran on every try, and its answer is not saved, so why it stopped is not known. The check itself is unchanged: given
+  the word, Core still refuses wound, gash, cut, injury and bruises (`objects.fsx`).
+- **The patient rolls for the healer.** On today's build the Interpreter gives Bram, who pays, the Medicine check on 3 of 3 tries. The
+  roll question then drops it as ordinary on 2, at odds of 0.74 and 0.98. Over all runs the roll stood on 4 of 27. Two
+  failed, and the Resolver made him Poisoned. The other two healed him, but the label wants no won roll, so they were
+  scored as lost.
 
 ## 3. #250: where the gain goes
 
@@ -80,7 +83,7 @@ GPU run can separate the two. With no rule on size, 44 of the 64 heals are Full.
 
 | | Problem | Fix | Waits for |
 |---|---|---|---|
-| A | "Bram has no wound" | `Objects`: hurts (wound, gash, cut, injury, bruise, scratch, burn, bite, bandage) are never gear, like the body words. Core and tests only. | Nothing. It touches no file that #262 or #263 changes in Core. |
+| A | "Bram has no wound" | `Objects`: hurts (wound, gash, cut, injury, bruise, scratch, burn, bite) are never gear, like the body words. Core and tests only. | Nothing: no Core file of #262 or #263. Not urgent: unseen since 19 Dec. |
 | B | Healer refused | Nothing of our own: #263 asks her, and her yes makes the act hers. If #263 is parked: keep the Core denials, but record the act as the DM's to decide in place of "cannot". | #263's result |
 | C | Patient rolls for the healer | One clause in the Interpreter's prompt: Medicine is for a member who does the tending. | #262's prompt |
 | D | Care gives no heal | Ryan's rule first (below), then one line of the Resolver's prompt. | Ryan; #263's result |
@@ -95,7 +98,7 @@ no. Today's game does both, by scene.
 ## 5. What #263 and #262 will and will not settle
 
 - **#263 removes the refusal, not the missing heal.** Its note tells the Resolver to "show it done, with the ops it
-  needs", while the prompt still forbids the Heal. Expect Anselm's item to stay near 0 of 3 there.
+  needs", while the prompt still forbids the Heal. A forecast, not a result: Anselm's item stays near 0 of 3 there.
 - **#263 does not ask when a social roll is aimed at the person.** `b-maud-mira-pays` had a Persuasion check against Maud on 2 of 6
   tries, so those stay refused.
 - **#263 does not stop the patient's Medicine roll** (C). It is aimed at nobody, so she is asked, and a failed roll can still
