@@ -260,5 +260,21 @@ Step 1 needs the new request but no change to the app. A fresh reader who is not
 mark 6's first part, and the word measure is reported beside it.
 
 **The rule for step 1,** set now: a request beats another if at least 7 more of its 24 arcs are new stories (about two
-standard deviations). The simplest request that the whole redesign does not beat is the one built, if it also beats
-today's. If nothing beats today's, stop.
+standard deviations). The simplest request that beats today's, and that the whole redesign does not beat, is the one
+built. If nothing beats today's, stop.
+
+**Step 1 as it runs** (committed before it; approved 22 Dec): `spikes/sequel-books-223/requests.fsx`, the six seen books,
+four of each request, 96 first calls with no retry, eval mode.
+
+| | The request |
+|---|---|
+| A | Today's |
+| B | A without the quoted throughline and ending question |
+| C | B, also without the facts, lore, tale and place tags, the heroes' aims and the order to tie an act to one |
+| D | The whole redesign: the world's genre, tone, magic and limits, the heroes' class and looks, code's picks (12 kinds of threat, 5 of stake, one thread by name), a new place |
+
+The first books' own kinds of threat are set by hand here, in the script. One fresh reader sees each first book's arc
+and its 16 new arcs, numbered in a shuffled order, and calls each a new story or the first one again: the same threat,
+cause or question under other words is the first one again; the same place or a shared theme alone is not. A borderline
+counts as the reader calls it. A failed call counts as not new. D can be told from the others by its new place, so the
+reader cannot be fully blind to it.
