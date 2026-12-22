@@ -27,20 +27,20 @@ let mainCheckout (gitFile: string) =
         |> Option.filter (fun folder -> Path.GetFileName folder = ".git")
         |> Option.bind (Path.GetDirectoryName >> Option.ofObj))
 
+/// The main checkout `repoRoot` belongs to: itself, unless it is a worktree.
+let checkout (repoRoot: string) =
+    let gitFile = Path.Combine(repoRoot, ".git")
+
+    if File.Exists gitFile then
+        mainCheckout (File.ReadAllText gitFile) |> Option.defaultValue repoRoot
+    else
+        repoRoot
+
 /// The folder runs are written to: `RPGGEN_RUNS`, else `evals/runs` of the main checkout, else of `repoRoot`.
 let folder (repoRoot: string) =
     match Environment.GetEnvironmentVariable "RPGGEN_RUNS" |> Option.ofObj with
     | Some path when path.Trim() <> "" -> path
-    | _ ->
-        let gitFile = Path.Combine(repoRoot, ".git")
-
-        let root =
-            if File.Exists gitFile then
-                mainCheckout (File.ReadAllText gitFile) |> Option.defaultValue repoRoot
-            else
-                repoRoot
-
-        Path.Combine(root, "evals", "runs")
+    | _ -> Path.Combine(checkout repoRoot, "evals", "runs")
 
 /// The local `evals/runs` of `repoRoot`, where runs made before #202 may still be.
 let private local (repoRoot: string) = Path.Combine(repoRoot, "evals", "runs")

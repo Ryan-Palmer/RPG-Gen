@@ -29,16 +29,15 @@ function evened(buffer) {
 /** One mood playing: its clips in turn, each begun before the last one ends, until it is told to leave. */
 class Track {
     context;
-    buffers;
-    began;
+    next;
     out;
     playing = [];
-    turn = 0;
     nextAt;
-    constructor(context, to, buffers, began) {
+    constructor(context, to, 
+    /** The next clip to play. */
+    next) {
         this.context = context;
-        this.buffers = buffers;
-        this.began = began;
+        this.next = next;
         this.out = context.createGain();
         this.out.connect(to);
         this.nextAt = context.currentTime + 0.05;
@@ -47,7 +46,7 @@ class Track {
         this.queue();
     }
     queue() {
-        const buffer = this.buffers[this.turn++ % this.buffers.length];
+        const buffer = this.next();
         const fade = Math.min(longestFade, buffer.duration / 4);
         const [from, end] = [this.nextAt, this.nextAt + buffer.duration];
         const level = this.context.createGain();
@@ -67,7 +66,6 @@ class Track {
         source.start(from);
         this.playing.push(source);
         this.nextAt = end - fade;
-        this.began();
     }
     leave() {
         const now = this.context.currentTime;
@@ -93,6 +91,8 @@ export class Music {
     /** Clips decoded so far, by address; only the playing mood's are kept (a minute of sound is some 20 MB). */
     decoded = new Map();
     clips = 0;
+    /** Clips begun for each mood, so a mood that comes back goes on with its next clip, not its first again. */
+    turns = new Map();
     /** `voice`: #voice, whose data-state and data-muted say whether the storyteller is heard. */
     constructor(voice) {
         this.voice = voice;
@@ -184,7 +184,12 @@ export class Music {
                 return;
             this.decoded = new Map([...this.decoded].filter(([url]) => urls.includes(url)));
             this.clips = 0;
-            this.track = new Track(context, duck, buffers, () => (this.root.dataset.clips = String(++this.clips)));
+            this.track = new Track(context, duck, () => {
+                const turn = this.turns.get(mood) ?? 0;
+                this.turns.set(mood, turn + 1);
+                this.root.dataset.clips = String(++this.clips);
+                return buffers[turn % buffers.length];
+            });
             this.root.dataset.mood = mood;
             this.setState("playing");
         }

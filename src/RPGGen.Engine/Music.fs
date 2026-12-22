@@ -80,9 +80,12 @@ type Made =
       Seconds: float
       PeakMiB: int }
 
-/// The highest GPU memory read (MiB) until `running` has finished, two readings a second.
+/// The highest GPU memory read (MiB) until `running` has finished, two readings a second. A reading over `limit` calls
+/// `stop`.
 let rec private peakWhile
     (gpuUsed: CancellationToken -> Task<Result<int, string>>)
+    (limit: int)
+    (stop: unit -> unit)
     (running: Task)
     (peak: int)
     (ct: CancellationToken)
@@ -91,29 +94,36 @@ let rec private peakWhile
         let! reading = gpuUsed ct
         let peak = reading |> Result.map (max peak) |> Result.defaultValue peak
 
+        if peak > limit then
+            stop ()
+
         if running.IsCompleted then
             return peak
         else
             let! _ = Task.WhenAny(running, Task.Delay 500)
-            return! peakWhile gpuUsed running peak ct
+            return! peakWhile gpuUsed limit stop running peak ct
     }
 
-/// Make one clip into `folder`, reading the GPU's memory twice a second meanwhile.
+/// Make one clip into `folder`, reading the GPU's memory twice a second meanwhile. A reading over `limit` MiB drops the
+/// clip at once (ComfyUI is told to interrupt it), and the answer is an Error.
 let make
     (client: Client)
     (gpuUsed: CancellationToken -> Task<Result<int, string>>)
+    (limit: int)
     (folder: string)
     (clip: Clip)
     (ct: CancellationToken)
     =
     task {
-        let running = Comfy.run client (graph clip) ct
+        use within = CancellationTokenSource.CreateLinkedTokenSource ct
+        let running = Comfy.run client (graph clip) within.Token
 
-        let! peak = peakWhile gpuUsed running 0 ct
+        let! peak = peakWhile gpuUsed limit within.Cancel running 0 ct
         let! made = running
 
         return
             made
+            |> Result.mapError (fun error -> if peak > limit then $"dropped at {peak} MiB, over {limit}" else error)
             |> Result.map (fun made ->
                 Store.writeWhole (Path.Combine(folder, fileName clip)) made.Bytes
 

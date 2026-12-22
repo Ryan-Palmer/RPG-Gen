@@ -82,4 +82,16 @@ let tests =
                         Some "grim", [ LongRestEnded(GameTime 600) ] ])
                   [ Calm; Battle; Battle; Triumph; Sorrow; Calm ]
                   "moods"
+          }
+
+          test "a death in a fight is mourned once the fight is over" {
+              let died = LifeChanged(CharacterId "bram", Dead)
+
+              Expect.equal
+                  (moods
+                      [ None, Fixture.openingEvents
+                        None, [ FightBegan fight; died ]
+                        None, [ FightEnded FightEnd.Won; died ] ])
+                  [ Calm; Battle; Sorrow ]
+                  "moods"
           } ]

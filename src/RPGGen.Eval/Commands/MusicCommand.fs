@@ -10,7 +10,7 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The normal-play target (PLAN): a clip that takes the card over it ends the run.
+/// The normal-play target (PLAN): a clip that takes the card over it is dropped, and the run ends.
 let private targetMiB = 30500
 
 /// Memory a clip may need on top of what is in use: the checkpoint (7.7 GB) and room to work. The first clip measures it.
@@ -40,7 +40,7 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
                     Error $"no mood '{word}' (moods: {known})")
 
 /// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. It does not start when the
-/// card has too little room, and stops after a clip that took it over the target.
+/// card has too little room, and stops at a clip that fails or goes over the target.
 let draw (folder: string) (clips: Music.Clip list) =
     task {
         let ct = CancellationToken.None
@@ -65,7 +65,7 @@ let draw (folder: string) (clips: Music.Clip list) =
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun clip ->
                     task {
-                        let! made = Music.make client Gpu.used folder clip ct
+                        let! made = Music.make client Gpu.used targetMiB folder clip ct
 
                         match made with
                         | Ok made -> printfn "%s: %.1f s, peak %d MiB" (Music.fileName clip) made.Seconds made.PeakMiB
@@ -73,9 +73,7 @@ let draw (folder: string) (clips: Music.Clip list) =
 
                         return made
                     })
-                |> TaskSeq.takeWhileInclusive (function
-                    | Ok made -> made.PeakMiB <= targetMiB
-                    | Error _ -> false)
+                |> TaskSeq.takeWhileInclusive Result.isOk
                 |> TaskSeq.toListAsync
 
             let! freed = Comfy.free client ct
@@ -93,16 +91,7 @@ let draw (folder: string) (clips: Music.Clip list) =
             | Error error, _
             | _, Error error -> eprintfn "ComfyUI did not free its memory: %s" error
 
-            let under =
-                outcomes
-                |> List.forall (function
-                    | Ok made -> made.PeakMiB <= targetMiB
-                    | Error _ -> false)
-
-            if not under then
-                eprintfn "stopped: a clip failed or went over %d MiB" targetMiB
-
-            return if under && Result.isOk after then 0 else 1
+            return if List.forall Result.isOk outcomes && Result.isOk after then 0 else 1
     }
 
 /// Write the workflow for one mood's first take, as ComfyUI's API JSON.
@@ -121,24 +110,42 @@ let graph (file: string) =
     printfn "%s" file
     0
 
-/// How often each mood is picked over a saved run's stories, and how often the music changes.
-let moods (run: string) =
-    match RescoreCommand.savedPages run with
+/// Each story's pages: an eval run's (one pages.jsonl), or those of a folder of story folders ("stories").
+let private storiesIn (folder: string) : Result<Page list list, string> =
+    if File.Exists(Path.Combine(folder, "pages.jsonl")) then
+        RescoreCommand.savedPages folder
+        |> Result.map (
+            List.groupBy (fun saved -> saved.Scenario, saved.Seed)
+            >> List.map (snd >> List.map _.Page >> List.sortBy _.Number)
+        )
+    else
+        let root = Store.StoriesRoot folder
+
+        Store.list root
+        |> List.choose (fun header ->
+            match Store.load root header.Id with
+            | Ok story -> Some story.Pages
+            | Error error ->
+                eprintfn "%s left out: %s" header.Id error
+                None)
+        |> Ok
+
+/// How often each mood is picked over saved stories, and how often the music changes.
+let moods (folder: string) =
+    match storiesIn folder with
     | Error error ->
         eprintfn "%s" error
         2
-    | Ok saved ->
-        let picked =
-            saved
-            |> List.groupBy (fun saved -> saved.Scenario, saved.Seed)
-            |> List.map (snd >> List.map _.Page >> List.sortBy _.Number >> MusicMoods.ofPages)
+    | Ok stories ->
+        let picked = stories |> List.map MusicMoods.ofPages
+        let pages = picked |> List.sumBy _.Length
 
         let changes =
             picked |> List.sumBy (List.pairwise >> List.filter (fun (one, next) -> one <> next) >> List.length)
 
-        printfn "%d stories, %d pages, %d changes" picked.Length saved.Length changes
+        printfn "%d stories, %d pages, %d changes" picked.Length pages changes
 
         for mood, count in picked |> List.concat |> List.countBy id |> List.sortByDescending snd do
-            printfn "%-8s %4d  %3.0f%%" (MusicMoods.key mood) count (100.0 * float count / float saved.Length)
+            printfn "%-8s %4d  %3.0f%%" (MusicMoods.key mood) count (100.0 * float count / float pages)
 
         0

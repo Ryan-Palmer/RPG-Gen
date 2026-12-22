@@ -39,14 +39,13 @@ function evened(buffer: AudioBuffer): number {
 class Track {
   private readonly out: GainNode;
   private playing: AudioBufferSourceNode[] = [];
-  private turn = 0;
   private nextAt: number;
 
   constructor(
     private readonly context: AudioContext,
     to: AudioNode,
-    private readonly buffers: AudioBuffer[],
-    private readonly began: () => void,
+    /** The next clip to play. */
+    private readonly next: () => AudioBuffer,
   ) {
     this.out = context.createGain();
     this.out.connect(to);
@@ -57,7 +56,7 @@ class Track {
   }
 
   private queue(): void {
-    const buffer = this.buffers[this.turn++ % this.buffers.length]!;
+    const buffer = this.next();
     const fade = Math.min(longestFade, buffer.duration / 4);
     const [from, end] = [this.nextAt, this.nextAt + buffer.duration];
     const level = this.context.createGain();
@@ -77,7 +76,6 @@ class Track {
     source.start(from);
     this.playing.push(source);
     this.nextAt = end - fade;
-    this.began();
   }
 
   leave(): void {
@@ -104,6 +102,8 @@ export class Music {
   /** Clips decoded so far, by address; only the playing mood's are kept (a minute of sound is some 20 MB). */
   private decoded = new Map<string, Promise<AudioBuffer>>();
   private clips = 0;
+  /** Clips begun for each mood, so a mood that comes back goes on with its next clip, not its first again. */
+  private readonly turns = new Map<string, number>();
 
   /** `voice`: #voice, whose data-state and data-muted say whether the storyteller is heard. */
   constructor(private readonly voice: HTMLElement) {
@@ -198,7 +198,12 @@ export class Music {
       if (!buffers.length) return;
       this.decoded = new Map([...this.decoded].filter(([url]) => urls.includes(url)));
       this.clips = 0;
-      this.track = new Track(context, duck, buffers, () => (this.root.dataset.clips = String(++this.clips)));
+      this.track = new Track(context, duck, () => {
+        const turn = this.turns.get(mood) ?? 0;
+        this.turns.set(mood, turn + 1);
+        this.root.dataset.clips = String(++this.clips);
+        return buffers[turn % buffers.length]!;
+      });
       this.root.dataset.mood = mood;
       this.setState("playing");
     } catch {

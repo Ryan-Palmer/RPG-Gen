@@ -3,6 +3,11 @@
 // Playwright cannot hear, so the player's state on #music is what is checked.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
+const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
 
 async function begin(request: APIRequestContext): Promise<string> {
   const begun = await request.post("/api/stories", { data: {} });
@@ -16,6 +21,7 @@ const moods = async (request: APIRequestContext, id: string) =>
 async function choose(page: Page, volume: string): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("group", { name: "Music" }).getByLabel(volume).check();
+  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, `music-${volume}.png`) });
   await page.keyboard.press("Escape");
 }
 

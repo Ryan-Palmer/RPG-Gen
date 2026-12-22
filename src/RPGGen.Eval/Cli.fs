@@ -224,7 +224,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "cassette"; "rekey" ], [ folder ] -> Ok(fun () -> MaintenanceCommand.rekey folder)
     // The music library (#47): draw needs ComfyUI; graph and moods need nothing.
     | [ "music"; "draw" ], [] ->
-        let folder = text "--out" |> Option.defaultValue (Path.Combine(Context.repoRoot, "music"))
+        // The main checkout's library, also from a worktree: the app plays it, and it outlives the session.
+        let folder =
+            text "--out" |> Option.defaultValue (Path.Combine(RunsRoot.checkout Context.repoRoot, "music"))
+
         let takes, seconds = count "--takes" 3, count "--seconds" 60
 
         MusicCommand.moodsOf (text "--moods")

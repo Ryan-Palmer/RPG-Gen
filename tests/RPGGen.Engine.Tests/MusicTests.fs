@@ -58,11 +58,35 @@ let tests =
 
               try
                   let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
-                  let! made = Music.make client (fun _ -> Task.FromResult(Ok 21000)) folder clip CancellationToken.None
+
+                  let! made =
+                      Music.make client (fun _ -> Task.FromResult(Ok 21000)) 30500 folder clip CancellationToken.None
+
                   let made: Music.Made = Expect.wantOk made "made"
                   Expect.equal made.PeakMiB 21000 "peak"
                   Expect.equal (File.ReadAllBytes(Path.Combine(folder, "calm-1.mp3"))) [| 1uy; 2uy |] "saved"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)
+          }
+
+          testTask "a clip that takes the card over the limit is interrupted, and nothing is saved" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+
+              let fake =
+                  new FakeComfy(fun (request: Seen) _ ->
+                      match request.Path with
+                      | "/prompt" -> 200, Encoding.UTF8.GetBytes """{"prompt_id":"p"}"""
+                      | _ -> 200, Encoding.UTF8.GetBytes "{}") // never finishes
+
+              let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
+
+              let! made =
+                  Music.make client (fun _ -> Task.FromResult(Ok 31000)) 30500 folder clip CancellationToken.None
+
+              Expect.equal made (Error "dropped at 31000 MiB, over 30500") "dropped"
+              Expect.isFalse (Directory.Exists folder) "nothing saved"
+
+              if fake.Seen |> List.exists (fun seen -> seen.Path = "/prompt") then
+                  Expect.isTrue (fake.Seen |> List.exists (fun seen -> seen.Path = "/interrupt")) "interrupted"
           } ]

@@ -103,8 +103,10 @@ let private ofFacts (after: World) (page: Page) : MusicMood option =
             | QuestEnded(_, Completed _) -> true
             | _ -> false)
 
-    if memberDied || World.partyDead after then Some Sorrow
+    // A fight keeps its music until it ends, whoever falls in it.
+    if World.partyDead after then Some Sorrow
     elif after.Combat.IsSome then Some Battle
+    elif memberDied then Some Sorrow
     elif won then Some Triumph
     elif happened _.IsLongRestEnded then Some Calm
     else None
