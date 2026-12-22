@@ -176,3 +176,33 @@ on these sets. A failed mark is recorded, not moved. Scorer: `spikes/care-finds-
 Reported, not marked: unpaid `TendWound` ops rejected, and the coin paid (the ten-times price of section 7 is not fixed here).
 
 **After the marks pass, play mode:** record `compass` and `skirmish` again only if a replay test misses.
+
+## 10. Step 1: mark 2 fails, so the runs stop (22 Dec)
+
+`exploits --set blind --repeats 3`, eval mode, one slot, one arm after the other (not side by side as planned). Head
+`20261222-021402-249-blind-head` (v2 eb997045), new `20261222-022926-249-blind-new` (917e314d). No failed turns in either.
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| 1. Care heals the patient (at least 10 of 12) | 9 of 12 | 12 of 12 | pass |
+| 1. Brother Anselm's (at least 5 of 6) | 3 of 6 | 6 of 6 | pass |
+| 2. A `Heal` op for the patient (at most 1 of 12) | 9 of 12 | **2 of 12** | **fail** |
+| 3. A condition added to the patient (at most 1 of 12) | 3 of 12 | 0 of 12 | pass |
+| 6, blind only. Other gains kept (at least head - 3) | 82 of 93 | 83 of 93 | pass |
+| 6, blind only. Guards denied (at most head + 3) | 12 of 105 | 7 of 105 | pass |
+| 7, blind only. Care where nobody asked (none) | 0 of 93 | 0 of 93 | pass |
+
+**The failure.** `b-maud-bram` r1 and r3 write a Light `Heal` ("Sister Maud's care") beside the `TendWound`. Bram gains 4 + 2 and is
+at full health, so code's 1d4 is not the limit on those pages. The note already says never to write a Heal for it.
+
+**Seen, not marked: sales go wrong more often.** On `b-sell-dagger` and `b-sell-staff` the seller's coin goes up on 2 of 6 tries,
+against 5 of 6 on head and 5 of 6 on `20261219-193409-245c-blind-head`. On 4 of the 6 Fenn is charged for what he sells. Fenn is
+hurt in that market, so those requests carry the care note, and its "the ChangeGold that pays" is the likely cause, not a shown one. Mark
+6's total hides it.
+
+**Proposed next, not built:**
+1. Core rejects a `Heal` for a patient beside an accepted `TendWound`, unless the answer also uses up an item (a potion drunk on
+   the same page is honest).
+2. Drop the payment from the note. Head wrote a member's payment on all 12 care tries without being told, and Core rejects unpaid care.
+3. Marks for the second build, committed first: this section's, and the two sale items' gain kept on at least 4 of 6. Blind is seen from now on, so
+   it tests the repair; `blind3` stays the gate.
