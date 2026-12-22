@@ -218,20 +218,22 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Quantity = 1
       Tags = Set.empty }
 
-/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras.
+/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
+/// player asked for looks as the player said (#222), whoever makes them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
+    let asked = StoryArc.askedLook world spec.Name
 
     let character =
         { Id = id
           Name = spec.Name
           Kind = NonPlayer
           Concept = spec.Concept
-          Visual = spec.Visual
-          Description = spec.Description
+          Visual = asked |> Option.defaultValue spec.Visual
+          Description = asked |> Option.defaultValue spec.Description
           Class = None
           Level = 1
           Xp = 0

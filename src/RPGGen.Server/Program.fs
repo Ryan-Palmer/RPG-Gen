@@ -35,6 +35,8 @@ type NewStoryRequest =
         /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
         /// reads as Hard (the rule before #154); the wizard always sends one.
         Difficulty: StoryDifficulty option
+        /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
+        Brief: QuestBrief option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -160,7 +162,8 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                 { Tale = None
                   World = None
                   Style = None
-                  Difficulty = None }
+                  Difficulty = None
+                  Brief = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -193,7 +196,21 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                     | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
                     | _ -> world
 
-                match Creation.opening written, preset with
+                let brief = request.Brief |> Option.map Brief.clean
+
+                let briefProblems =
+                    brief
+                    |> Option.map (fun brief ->
+                        Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
+                    |> Option.defaultValue []
+
+                let opening =
+                    match Creation.opening written, briefProblems with
+                    | Ok spec, [] -> Ok { spec with Brief = brief }
+                    | Ok _, problems -> Error problems
+                    | Error reasons, problems -> Error(reasons @ problems)
+
+                match opening, preset with
                 | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
                 | Error reasons, Ok _
                 | Ok _, Error reasons -> Error reasons
@@ -539,6 +556,8 @@ let endpoints (services: Services) =
           [ route "/api/stories" (createStory services)
             route "/api/stories/check" (checkBeginning services)
             route "/api/creation/roll" (Roll.roll services.Backend services.Pictures)
+            route "/api/creation/brief" (Briefs.write services.Backend services.Pictures)
+            route "/api/creation/brief/answer" (Briefs.answer services.Backend services.Pictures)
             routef "/api/stories/%s/commands/check" (Replies.storyId (Quill.check services.Stories))
             routef
                 "/api/stories/%s/ask"

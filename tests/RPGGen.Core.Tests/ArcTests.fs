@@ -403,7 +403,7 @@ let private playTests =
               // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
               Expect.equal secret.Clues.Length 2 "bound or anywhere only"
               let twoReached = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
-              Expect.isTrue (StoryArc.turnInReach 1 (arcOf twoReached)) "in reach"
+              Expect.isTrue (StoryArc.turnInReach twoReached 1 (arcOf twoReached)) "in reach"
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
           }
 

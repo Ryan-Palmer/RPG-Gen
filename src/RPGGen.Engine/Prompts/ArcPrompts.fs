@@ -28,6 +28,26 @@ let private partyLines (world: World) =
     |> List.choose (fun id -> World.tryCharacter id world)
     |> List.map (fun character -> $"- {character.Name}: {character.Concept}")
 
+/// What the player asked for in the quest builder (#222), at the end of the spine's request. Its people and places are
+/// put in the cast by code (StoryArc.ofSpine). Nothing with no brief, so the request is then as before.
+let private askedFor (world: World) =
+    match world.Brief with
+    | None -> []
+    | Some brief ->
+        [ yield ""
+          yield "WHAT THE PLAYERS ASKED FOR (build the story on it):"
+          yield $"- The idea: {brief.Premise}"
+          yield
+              $"- The main quest: {brief.MainQuest} The Throughline keeps this quest, and the Ending asks whether it is done."
+          yield
+              "- Already in the cast, so do not list them under Cast again. Give each a part in the story, and use these exact names in Present, Owner and Needs:"
+          yield! brief.People |> List.map (fun person -> $"  - {person.Name} (person): {person.Nature}")
+          yield!
+              brief.Places
+              |> List.map (fun place ->
+                  let safety = if place.Safe then "a safe place" else "a dangerous place"
+                  $"  - {place.Name} ({safety}): {place.About}") ]
+
 /// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
 /// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
 let spineUser (world: World) (pages: Page list) (start: Location) =
@@ -48,7 +68,8 @@ let spineUser (world: World) (pages: Page list) (start: Location) =
           yield
               "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
-              "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast." ]
+              "The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party. Tie at least one act to a party member's concept. Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
+          yield! askedFor world ]
 
 /// What a sequel's spine request has more than another's (#223, docs/design/sequel-books.md §5), at its end. The first
 /// book's story is in the world's lore already.
@@ -124,6 +145,13 @@ let arcText (arc: Arc) =
           yield "CAST:"
           yield! castLines arc ]
 
+let private countWord (count: int) =
+    match count with
+    | 2 -> "two"
+    | 3 -> "three"
+    | 5 -> "five"
+    | other -> string other
+
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
 let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
@@ -140,7 +168,7 @@ let detailUser (world: World) (pages: Page list) (arc: Arc) (act: Act) =
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              "- Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety as before); an empty list if none." ]
 

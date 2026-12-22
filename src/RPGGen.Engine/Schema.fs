@@ -611,11 +611,11 @@ let arcSpine =
     |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
     |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
 
-/// Call 2, one act's detail: three node beats and at most four new cast entries.
-let arcDetail =
+/// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
+let arcDetail (nodes: int) =
     forType<ArcDraft.Detail> Ids.Empty
-    |> sizeAt [ "Beats" ] StoryArc.nodes StoryArc.nodes
-    |> sizeAt [ "Cast" ] 0 4
+    |> sizeAt [ "Beats" ] nodes nodes
+    |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
@@ -686,6 +686,19 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
+
+// ---------- The quest builder (#222, docs/design/quest-builder.md) ----------
+
+/// The nearest fantasy form of an answer that does not fit.
+type BriefOffer = { Offer: string }
+
+let briefOffer = forType<BriefOffer> Ids.Empty
+
+/// The brief with its gaps filled (Brief.ofDraft checks it).
+let briefDraft =
+    forType<Brief.Draft> Ids.Empty
+    |> sizeAt [ "People" ] 1 Brief.maxPeople
+    |> sizeAt [ "Places" ] 1 Brief.maxPlaces
 
 // ---------- The person asked (#263, docs/design/npc-question.md section 3) ----------
 
