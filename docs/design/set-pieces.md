@@ -614,3 +614,24 @@ the act plain, more shapes for streets and waterfronts, or both.
 
 The lengths come from the blind run of section 11 and the second smoke run. Still owed after them: the `choir` recording (3 min, play mode), S (whole stories against head)
 and L (latency), whose lengths are to be worked out after P.
+
+### The coordinator's answers, and fresh marks (22 Dec, before the code and any run)
+
+- **"None of these" is a shape the model may choose.** The act is then a plain one. A story whose places suit no shape has no set piece.
+- **The choir's second bell goes.** In its place comes a wheel that must be held turned while the bell sounds: the two differ in kind. The new shape is `chapel`. The old
+  choir stays in the fixtures only, for the spent blind set of section 11, and the library no longer has it.
+- **A member's last act aimed at a part decides it.** Who climbs to the bell and then misses it has not rung it. The failed act is asked what it aimed at. A failed act still
+  raises no alarm.
+
+**Marks F, in place of F1 to F4** (F2 had not been run; it is not moved, the choice it judges is another one):
+
+| # | Mark |
+|---|---|
+| F1b | The answer is legal (a shape that code keeps, or none), after at most one retry: at least 22 of 24. The beat, shape and stat block are always from code's lists: 24 of 24 |
+| F2b | Where it picks a shape, the obstacle fits its place and story: at least 80%, one fresh reader |
+| F3b | Where it picks a shape, the names make sense where they stand: at least 80% |
+| F4b | The situation or a clue gives the solution away: none |
+| F5 | It picks a shape on at least 8 of 24 |
+
+**Marks for `chapel`:** A1 to A3 again, by a new reader, over all three shapes. Q: a blind set of its own, with section 10's ten marks. P1 to P5 of section 12 are read on it,
+with its scripts written again by an agent, as the old ones name the low bell. G1 to G3 are read on its bell and wheel.
