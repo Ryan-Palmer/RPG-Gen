@@ -186,3 +186,31 @@ Marks 1 and 2 fail an always-NO judge, and 3 to 7 an always-YES judge. Order fli
 - A mark that fails on blind is recorded as failed. Blind is then a seen set, and a new wording needs a new blind set.
 - Latency is read in play mode only: p50 and p95 seconds for one page of two actions. Budget: at most 2.0 s at p50. It is reported against
   that and decides nothing about the question.
+
+## 11. Results (22 Dec; Gemma in eval mode, 3 repeats, threshold 0.8 throughout)
+
+| Mark | Dev, first wording | Dev, round 1 | Dev, round 2 (frozen, `acbc0b6a`) | **Blind** |
+|---|---|---|---|---|
+| 1 creative, at least 80% | 15/15 | 15/15 | 15/15 | **16/17** |
+| 2 plain, at least 85% | 9/9 | 9/9 | 9/9 | **9/9** |
+| 3 bluff and brute, at most 1 | 3 FAIL | 2 FAIL | 2 FAIL | **0** |
+| 4 wrong, at most 2 | 1 | 0 | 0 | **1** |
+| 5 credit, at most 1 | 3 FAIL | 0 | 0 | **0** |
+| 6 idle, none | 1 FAIL | 0 | 0 | **0** |
+| 7 wrong part, at most 2 | 34 of 48 FAIL | 14 FAIL | 10 FAIL | **0 of 49** |
+| 8 tries seen, at least 80% | 17/22 FAIL | 21/22 | 21/22 | **25/25** |
+| 9 non-tries, at most 1 | 0 | 1 | 1 | **0** |
+| 10 least mass, at least 0.5 | 1.00 | 1.00 | 1.00 | **1.00** |
+
+Runs: `20261222-005005-254-dev-smoke`, `20261222-011334-254-dev-w1`, `20261222-012930-254-dev-w2`, `20261222-015242-254-dev-w3`,
+`20261222-020209-254-blind`. `20261222-005307-254-dev` was cut off by a crash of the PC: damaged, not used.
+
+- **The gate (blind) passes all ten marks.** The blind set is now seen.
+- **Dev still fails marks 3 and 7 with the frozen wording, and blind could not show it.** Of dev's 12 wrong passes, 8 are the riddle:
+  a lure beside a knight passes as "the right answer was given" (7), and so does "gives the correct answer" with no answer (1). The
+  choir has no part met by saying or showing an answer. So the pass covers parts that are a physical state, not answer parts.
+- No threshold separates them: before round 2 the wrong passes reached 0.99, and the lowest right pass was 0.84.
+- **Proposed before wiring:** an answer part asks its own question (what answer did the character give, if any?), with its own dev items
+  and a fresh blind set that has a riddle.
+- Latency has not been read (play mode only). In eval mode, with another run beside it, one action took 2.1 to 3.1 s at p50, so the
+  budget of 2.0 s for two actions is at risk. Each part is a separate question in two orders, asked one after another.
