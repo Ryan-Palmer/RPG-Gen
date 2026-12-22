@@ -254,3 +254,57 @@ the same frozen marks, so a pass is weaker evidence than a first try would be.
 The end note does better than the line in the instructions: the lasting features come back, and Elias carries the
 crate instead of straining. But the page's moment stays wherever it is the only thing the page says (Silas's face,
 Elara's arms), and this placement fails the frozen marks too. Prompt unchanged.
+
+## 7. A structured look for people (#258, redesign)
+
+Written 22 Dec, before any code or run. Two prompt lines failed (§6): the look is one free sentence, so when the page
+holds only an action, the action goes in it.
+
+### The choice
+
+| Option | For | Against |
+|---|---|---|
+| (a) The look written with the arc's cast, hidden until the reveal | Written before any page's moment | Its writer knows the role, so the look can leak it, and #243's protection (the writer is never told) is gone. The page is written without it and may contradict it. It changes the spine and detail schemas: `compass` and `skirmish` need a new recording. Stories already saved have no such look, so today's writer stays as a second path |
+| **(b) A structured look: closed choices and short fields, no field for an action** | Same writer, same protection, same moment; no turn, arc or cassette request changes; one event and one stored text as before | More is invented, so it may contradict the page (mark 2) |
+| Write it later, once a page describes the person | Uses only the story's words | Many are never described; the plain look stays |
+| Invent everyday features, by prompt | One line | Tried after the request: it does invent, and keeps the action (12/15) |
+
+**Chosen: (b), for people only.** Places and things had no fault: their request and schema stay byte for byte.
+
+### The design
+
+- Core `PersonLook`: `Who` (Woman, Man, Girl, Boy, Band, Creature), `People` (Human, Dwarf, ..., Other), `Age`, `Build`
+  as closed choices; `Hair`, `Clothes` and `Mark` as a few words, "none" allowed. Core writes the one line that is stored
+  (`PersonLook.text`), so `LookWritten`, the book, the portrait and saved stories do not change.
+- `Who` for the odd cases the saved runs show: several people under one name (a crew) are a Band; a thing that is no
+  people of the world (an animated suit of armour) is a Creature; a silhouette or a cry is written as an ordinary person.
+- `Mark` is one lasting feature the story's words give, else "none": a required mark is where a passing face would go.
+- **No field for what they carry.** On the saved pages nearly everything held when a person is named is the scene's (a
+  crate, a chest, a club, a wreck), and a portrait would keep it for good.
+- A person has their own instructions and request; the prose path for people goes. No switch.
+- A look already written stays as it is.
+
+### Marks (before any run)
+
+These are the marks of a new design. The counting rule for **momentary** is §6's, word for word. One clause of §6 does not
+carry over and is not claimed: the messenger's parchment (mark 2), since carried things are out by design. By that clause
+this design fails; it is said here so the change is seen.
+
+**Two sets.** *Gate*: the 24 people of `20261220-153034-232-dev-new` (13) and `20261221-192146-253-dev-new` (11), counted
+but not read, 2 repeats = 48 looks. Their head looks are the saved ones (same writer as head, one each = 24). *Old five*:
+§6's people, 3 repeats = 15 looks, against `20261221-184826-258-head`; a third try on seen people, so weak evidence by
+itself. The other dev runs since #243 were read while designing and are not used.
+
+1. **Momentary.** Gate: at most 9 of 48 (19%), and at least 40 points below head's share. Old five: §6's mark (at most 3
+   of 15, and at least 6 fewer than head).
+2. **True to the page.** Against what the page says of that person (sex, age, people, build, hair, clothes, a lasting
+   mark): old five 0 of 15 contradict it; gate at most 2 of 48. Where the page gives a lasting feature that a field can
+   hold, at least 80% of the gate's looks keep it.
+3. **Not thin.** Every look of a woman, man, girl or boy gives at least two of build, hair or face, clothes and mark.
+4. **No failures.** No failed call and nothing `PlayersView.lookWritten` refuses.
+5. **Odd cases.** A name the page uses for several people is a Band, and one it shows as no person is a Creature, in every
+   look.
+6. **Places and things** are not run: a test pins their request and schema to head's.
+
+Reported, not marked: how alike the invented looks are (the same hair or coat for everyone), scene words, and carried
+things.
