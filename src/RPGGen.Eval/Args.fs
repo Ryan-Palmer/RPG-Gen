@@ -89,7 +89,7 @@ let commands =
           [ "sales" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set blind|blind2] [--check] [--repeats N] [--label L]"
+          "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []

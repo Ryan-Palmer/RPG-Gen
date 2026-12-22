@@ -70,6 +70,11 @@ let tests =
 
               let! ops, _, _ = judge "PAY" line [ staff; ChangeGold(fenn, 50); ChangeGold(ilse, -50); coins 50 1 ]
               Expect.equal ops [ staff; ChangeGold(fenn, 50); ChangeGold(ilse, -50) ] "Ilse still pays"
+
+              let lore = AddLore "Ilse buys old wood."
+              let! ops, _, calls = judge "PAY" line [ lore; staff; ChangeGold(fenn, 50); lore; coins 50 1 ]
+              Expect.equal ops [ lore; staff; ChangeGold(fenn, 50); lore ] "only the coins go"
+              Expect.equal (agents calls) [ "coinsdropped", 1 ] "one dropped"
           }
 
           testTask "a seller charged beside coins of the same sum is paid it on a SELL (274-sale-plain-5, staff r1)" {

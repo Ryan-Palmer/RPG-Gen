@@ -41,7 +41,7 @@ let private inCoins (world: World) (input: string) (ops: Op list) =
 /// them all, so either may be the same sum; another sum may be a find, and is left.
 let once (world: World) (input: string) (ops: Op list) : Op list =
     match inCoins world input ops with
-    | Some(_, made, each, total, [ gain ]) when gain = each || gain = total -> ops |> List.except [ made ]
+    | Some(_, made, each, total, [ gain ]) when gain = each || gain = total -> ops |> List.filter (fun op -> op <> made)
     | _ -> ops
 
 /// The sale to ask about (`QuestionPrompts.saleQuestion`), and the answer if it is one: the coins go into the seller's
@@ -52,5 +52,5 @@ let asked (world: World) (input: string) (ops: Op list) : (Sales.Sale * Op list)
         let paid = ops |> List.map (fun op -> if op = made then ChangeGold(sale.Seller.Id, total) else op)
         Some(sale, paid)
     | Some(sale, made, each, total, [ charge ]) when -charge = each || -charge = total ->
-        Some(sale, ops |> List.except [ made ] |> Sales.turn)
+        Some(sale, ops |> List.filter (fun op -> op <> made) |> Sales.turn)
     | _ -> None

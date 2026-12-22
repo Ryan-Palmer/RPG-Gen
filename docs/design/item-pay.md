@@ -81,3 +81,20 @@ With the GPU, needing the coordinator's yes:
   new treasure, and a buyer with no coin (Ilse) has her half refused, which asks for a repair, as in #274.
 - Before the blind set's run, only the structure was checked (`sales --set coins --check`): all 30 lines are found. The lines are unread.
 - **Mark 4 passes:** the cassettes replay unchanged (Engine tests, 22 Dec).
+
+## 5. The GPU runs, ready to start (22 Dec, committed before either)
+
+About 7 minutes in all, in eval mode. `<exe>` is this branch's built `RPGGen.Eval.exe`.
+
+- **Mark 5, about 1 minute:** `<exe> sales --set coins --repeats 3 --label 282-coins`. A second reader, who saw only the shuffled lines, gave all 30 the same label as the
+  author. The set gives each line #274's scripted backwards sale, so it measures the question on this new kind of line and not `Pay.fs`.
+- **Mark 6, about 6 minutes:** `bash spikes/seller-pays-274/live.sh <exe> pay-282`, scored by `spikes/item-pay-282/live.fsx <runs> 274-sale-plain 274-pay-282`.
+  This is the only live test of the rule, and it is two lines seen since the start.
+- **Mark 6, made stricter before any run:** Fenn's purse up on at least **28** of 30, not 27. The scorer shows `274-sale-plain` already has 27, so 27 would have
+  shown nothing. The rest stands: charged at most 1 (3 before), paid twice at most 4 (8 before).
+
+**Known limits.**
+- "Coin by name" is a short word list: a name ending in coin(s), coinage, copper, silver, gold or piece(s) of them. It misses 3 of the 82 pays saved. A miss leaves the answer as written.
+- #271's branch lets any page that sells goods pass its limit. So converted coin is counted, but on a sale the limit does not act. That is #271's choice to make.
+- Finds are sometimes written twice too, in the purse and as coins (27 answers that hand nothing over). Not changed here.
+- Merging with #280's parked branch gives 5 small conflicts (`Sales.fs`, `Resolve.fs`, `NetMetrics.fs`, one test project file). With #271's branch, none.
