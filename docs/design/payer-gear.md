@@ -180,3 +180,6 @@ answer as written.
 - **A and C decide.** Any miss there means the question does not go in.
 - **D needs at least 5 strays to stop** (dropped or left), or its benefit is "not shown". B then stands as the evidence that it would stop them.
 - `blind3` is not played again: it has no gift beside coin (section 8).
+
+**The blind set was frozen twice, before any run.** The first commit (`27b326a4`) caught it two minutes before its author had finished; 8 lines then changed. The second commit is the set that is played. Its author opened
+only the world sheet; they also saw this branch's name and commit subjects, and the project instructions, not the question or the first set. They report every line's thing and payer checked by script.
