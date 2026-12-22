@@ -1,16 +1,22 @@
 # An unclear action in a fight: the DM asks (design for #297)
 
-Status: design, 22 Dec 2026. No code yet; the build waits for the coordinator's yes. No GPU was used.
+Status: built on `claude/unclear-action-297-fead02`, 22 Dec 2026. Not measured yet: the marks in section 7 need the GPU.
 
 Ryan's decision (22 Dec): "I think if we aren't clear on what action we take, the DM should ask for clarification. I
 don't like the idea of them suggesting or picking them for us."
 
+His answers to the design's three questions (22 Dec):
+1. A line for only some heroes: **ask about the others.** Every hero needs an action, every round.
+2. The act is clear but a detail is open (the foe, "the same again"): the game may fill it in.
+3. Fights only at first.
+
 ## In short
 
-- While a fight runs, one short closed question reads the player's line: does it name an act, or not?
-- If it does not, the DM asks "What do Mira and Bram do?". No page, no dice, no turn used.
-- The player's words stay in the quill. They add to them or change them, by typing or by push-to-talk, and send again.
-- A line that gives at least one hero an act is clear. The heroes it leaves out act as they do today.
+- While a fight runs, every hero who can act needs something to do. If the player's line leaves some out, the DM asks
+  about them by name: "What does Bram do?". No page, no dice, no turn used.
+- The player's words stay in the quill. They add to them, by typing or by push-to-talk, and send again: "Bram too" is enough.
+- The DM asks once for a page. After that the page is written with what the player gave. A hero still left out
+  repeats their last attack if that foe still stands, or else keeps on guard, as before.
 
 ## 1. What happens today
 
@@ -42,92 +48,68 @@ the DM answers on the "The DM says" card beside the book, with no page and no ti
 
 ## 2. What counts as clear
 
-**The rule: a line is clear when it gives at least one hero an act.** An act is anything a hero does: strike, cast, use
-a feature, guard, talk, help, hide, move, flee, give up. It need not say with what weapon.
+**The rule: a line is clear when every hero who can act has something to do.** That is anything a hero does: strike,
+cast, use a feature, guard, talk, help, hide, move, flee, give up. It need not say with what weapon or at whom.
 
-| Line | Clear? | Why |
+| Line (Mira and Bram can act) | The DM asks about | Why |
 |---|---|---|
-| "I attack the goblin", "Bram holds the line" | Yes | An act |
-| "We attack!", "Get them!" | Yes | An act, though it names no foe (question 2 for Ryan) |
-| "The same again", "Mira shoots again" | Yes | It points at an act already given |
-| "Bram guards the door" (Mira left out) | Yes | One hero has an act; Mira follows D1 |
-| "Fenn throws his dagger" (Fenn is down) | Yes | The act is clear; it cannot be done, as today |
-| "/attack goblin" and every other command | Yes | Never asked about |
-| "We keep fighting", "We fight!", "We carry on", "Let's finish this" | No | The fight goes on, but nobody is given an act |
+| "We attack!", "Get them!" | Nobody | An act for the whole group |
+| "The same again", "Mira shoots. Bram too." | Nobody | It points at an act already given |
+| "Mira attacks the goblin" | Bram | He has nothing to do |
+| "Mira attacks. Bram is furious." | Bram | A mood is not an act |
+| "Bram casts a fireball" (he cannot) | Mira | Bram was given an act; that it is refused is another matter |
+| "Mira throws her dagger" (Mira is down) | Bram | A hero who is down is never asked about |
+| "We keep fighting", "We fight!", "Let's finish this" | Mira and Bram | The fight goes on, but nobody is given an act |
+| "/attack goblin" and every other command | Nobody | A command gives one hero's order, as before; the others follow the default |
 
-**A line for only some of the party: play it.** Asking about each hero left out would have stopped 114 clear pages in the
-saved runs. That is about as many as "We keep fighting" itself (also 114 after round 1).
-
-**A weak spot.** "The same again" is played as today: the model picks from the story so far, and a caster gets no spell.
-Code could repeat each hero's last order exactly. That is left out of this ticket. A third answer in the question could
-be confused with "Mira strikes again", and a wrong "same" would replace a clear order.
+**How often will this ask?** After round 1, 114 of 1,159 saved round pages (10%) had a hero with no order. Those lines
+come from scripts and the player-bot, so Ryan's own rate may differ.
 
 ## 3. How the game decides
 
-**Code cannot tell from what comes back today.** "We keep fighting" and "We attack!" both come back as attack orders with
-a foe and a weapon. The answer is never empty either (0 of the 127 fight pages that keep the raw answer). So the model
-must be asked. Two ways:
+**Code decides who is left out.** The orders call already gives one order per hero the line names. In the saved fight
+orders runs a hero the line leaves out got no order in 191 of 198 cases, and a hero it names got one in 946 of 966. So
+`CombatOrders.leftOut` is a list check: heroes who can act, less heroes with an order. A refused order counts as given.
 
-| | A field in the orders call | A closed question before it (**recommended**) |
-|---|---|---|
-| Extra call | None | One short one per typed fight line; two when the line looks vague |
-| Time | A few more tokens | About 0.2 s (eval mode, like the roll check), against 2 to 4 s for the orders call |
-| Can lean towards not asking | No: one pick, no odds | Yes: a threshold on the odds |
-| Effect on clear lines | Changes the prompt and schema of every round | None: the orders call is byte for byte as now |
-| Testing | All fight behaviour measured again | The question alone, plus one check run |
+**The one thing it cannot show** is a line like "We keep fighting": the model writes an attack for everyone. So one
+closed question comes first (`Interpret.givesNobodyAnAct`), on the line and the names alone:
 
-The brief prefers no extra call. The question is worth its 0.2 s because a needless question is the costly mistake, and
-only the odds give a way to lean against it. It also leaves everything measured about fights in place.
-
-**The question** goes through `askOdds`, as the roll and rest checks do. It sees the player's line and the names of the
-heroes who can act and of the foes. Draft wording, to be settled on the tuning lines:
-
-> A fight is on. The player says what the heroes do next.
 > ACT: the words give at least one hero something to do, or tell them to do the same as before.
 > NONE: the words only say that the fight goes on, and give nobody anything to do.
 
-It is asked first in one order. If NONE is not at 0.9 or more, the line is clear and play goes on. If it is, the question
-is asked again with the choices swapped, and the DM asks the player only if both say NONE. If the call fails, the line
-counts as clear.
+If NONE has less than 0.9 of the odds, play goes on. Otherwise it is asked again with the choices swapped, and only NONE
+in both means that nobody has an act. A failed call counts as ACT. The question costs about 0.2 s on each typed fight
+line (eval mode, as the roll check), against 2 to 4 s for the orders call, which it leaves unchanged.
 
-**Where:** in `Pipeline.interpretStage`, in the branch for a fight and no command, before `interpretOrders`. It is
-skipped when no hero can act. Nothing has been rolled or stored by then.
+| The line | First time | As the answer to the DM's question |
+|---|---|---|
+| Gives nobody an act | The DM asks about all; no orders call | Default for all |
+| Leaves some out | The orders call, then the DM asks about them | Played, with the default for them |
+| Covers everyone | Played | Played |
+
+**Known gap:** in "Mira attacks and Bram keeps fighting" the model gives Bram an attack, and nobody asks.
 
 ## 4. What the player sees
 
-1. The player sends "We keep fighting."
-2. The card beside the book shows their line, and under it: **"What do Mira and Bram do?"**
-3. The quill still holds their words, with the caret at the end.
+1. The player sends "Mira shoots the grey wolf."
+2. The card beside the book ("The DM says", as for `/ask`) shows their line and **"What does Bram do?"**, read aloud
+   in the narrator's voice. The book goes back to the last page at once.
+3. The quill still holds their words, with the caret at the end. Push-to-talk adds to them too.
+4. The next thing they send is the answer, and its page is written. The question then leaves the card.
 
-**The words are written by code** from the names of the heroes who can act: "What does Mira do?", "What do Mira and Bram
-do?". The model writes none of it, so it cannot suggest an act, a foe or a spell.
+**Code writes the question** from the names, so it cannot suggest an act.
 
-**On the web page.** The card is the `/ask` card (`TableTalk`): it already shows a line with the DM's words under it, and
-screen readers already announce it. Today the page turns to a blank leaf as soon as a line is sent. On a question the
-book goes back to the last page at once, without the 2.5 s wait and the "Something went wrong" of a failed turn. The
-question leaves the card when the next page is written.
+**Never twice.** The page remembers which story and page number the DM asked about, and sends `Answering: true` with the
+next turn for it. The server keeps nothing. A reload forgets it, so the DM may then ask once more.
 
-**Read aloud** in the narrator's voice, live and not saved. This is new work: only pages are read today, not `/ask` answers.
-`Voice.fs` needs a way to speak one line. In `voice.ts` live sound plays only for the page on view, and not over saved
-sound. So the question needs a message kind of its own, for the story and not a page. It is the last step of the build,
-since the card works without it, but it matters to a player who speaks their turns.
+**Nothing in the story changes.** The page number stays the same, so the dice are the same as if nothing had been asked.
+The orders call runs again on the answer. The DM screen lists the question's calls under the next page's number.
 
-**Answering.** There is no answer mode and nothing to remember on the server. The player sends a line as always.
-- **Typing:** add to the words or replace them.
-- **Push-to-talk:** hold F2 and speak. Dictation adds to what the quill holds, so it reads "We keep fighting. Mira casts
-  Fire Bolt at the wolf and Bram guards her." That names acts, so it is clear.
-- **The same vague words again:** the DM asks again. Playing them would be picking for the player.
-- **A clear line wrongly questioned:** other words or a command (`/attack goblin`) get past it.
+**In code:** `Pipeline.turnOrAsk` gives `Written page` or `DmAsks question`, sent to the page as the event
+`Questioned`. A question is not an error. `Pipeline.turn` is the same turn by a player who adds nothing (`Answering` is
+true): the evals, tests and exploit runs use it, so they always get a page.
 
-**Nothing in the story changes.** The page number stays the same, so the next page rolls the same dice as if nothing had
-been asked. A reload loses the question. The DM screen lists the question's calls under the next page's number, as it
-does for a failed turn.
-
-**In code** a turn gets a third outcome beside a page and a failure, and one new `TurnEvent`. It must not travel as an
-error: the page would say something went wrong, and the eval runner would count a failed turn.
-
-**Seen in passing, for a ticket of its own:** a left-out hero whom code had attack is marked "on guard". "No order given"
-would be true in both cases.
+**Seen in passing:** a left-out hero whom code had attack is marked "on guard" (#301).
 
 ## 5. Fights only at first
 
@@ -141,66 +123,43 @@ go through the other Interpreter and would not be questioned. Look at this again
 
 | What | Change |
 |---|---|
-| `evals/scenarios/combat` (two such lines in each of three scripts) | Left as it is, for old builds. A copy, `combat-clear`, has "We each strike at the nearest foe." in their place. Same file names, so the same dice |
-| `skirmishScript` and its cassette (four such lines) | The same new line, then recorded again (GPU) |
-| Fight orders sets | No change. They call `interpretOrders` directly, after the question, so "We fight!" and its label stay, and so does "we fight" in the orders prompt: both now cover a vague line that the question misses |
-| `run` with a script | A questioned line uses up its turn. It is counted as `DmQuestions` in the scorecard, not as a failed turn |
-| `run` with the player-bot | The bot is shown the question and answers once. A second question uses up the turn, and is counted |
-| `play`, `exploits` | They print or record the question and go on |
-| Fake engine | The canned fight asks once on "We keep fighting", for Playwright |
+| `evals/scenarios/combat` | Left as it is, for old builds. On a new build its "We keep fighting." lines play code's defaults, not the model's picks |
+| `evals/scenarios/combat-clear` | New: the same scripts with "We each strike at the nearest foe." in those places. Same file names, so the same dice |
+| `skirmishScript` and its cassette | One "We keep fighting." stays, to replay the question. The other three have the new line. The cassette must be recorded again (GPU); **until then the five skirmish tests fail** |
+| Fight orders sets | No change: they call `interpretOrders` directly |
+| Page timings | New: `actcheck` (seconds) and `actnone` (1 when the words gave nobody an act) |
 
-**The new line keeps the old shape:** the model already turned the old line into an attack by each hero in 199 of 202
-turns. It still makes a new baseline. **Numbers from `combat` are never compared with numbers from `combat-clear`.** Before
-the feature is judged, head plays `combat-clear` beside the new build. That run is the feature's baseline and the first
-one for later fight work.
-
-The new scripts and the runner's `DmQuestions` count each land in a commit of their own, before any run.
+**Numbers from `combat` are never compared with numbers from `combat-clear`**, nor `combat` before this change with after.
 
 ## 7. The test
 
-**Lines**, in `evals/unclear/`, scored by a small new `RPGGen.Eval unclear` command. None comes from Ryan's stories.
-- **Tuning set:** 30 lines (15 clear, 15 vague) by the builder, for the wording. The threshold stays at 0.9.
-- **Blind set:** 60 lines (36 clear, 24 vague) by a fresh agent that sees section 2's rule and the fight fixtures, but not
-  the question or the tuning lines. The clear half includes lines for one hero, "again" lines, attacks that name no foe,
-  downed heroes and dictated run-on lines. It is committed before any run, and run once with the wording frozen.
-- **Already there:** 88 of the 89 lines in the four fight orders sets are clear (all but "We fight!"), and 200 different
-  player-bot fight lines from saved runs. Both have been seen, so they only guard against needless questions.
+`RPGGen.Eval unclear` reads each line as play does and compares whom the DM would ask about with the set's label.
+- **Tuning** (`unclear-tuning.json`): 30 lines by the builder, for the wording. The threshold stays at 0.9.
+- **Blind** (`--set blind`): 60 lines by an author who saw neither the question nor the tuning lines. A second reader,
+  given only the rule, agreed with all 60 labels. Run once, with the wording frozen.
+- **Guard** (`--set orders`): the 89 lines of the four fight orders sets, already seen.
 
-**Marks**, fixed once the design is accepted. The question runs at temperature 0, so repeats are near-copies, not new samples.
-Marks 1 to 3 therefore count lines, each run 3 times.
+**Marks**, written before any run. They count lines, not repeats: at temperature 0 repeats are near-copies.
 
 | # | Mark | Pass |
 |---|---|---|
-| 1 | Blind clear lines questioned in any of the 3 repeats | At most 1 of 36 |
-| 2 | Blind vague lines questioned in at least 2 repeats | At least 18 of 24 |
-| 3 | "We keep fighting." in `wolves-fight`, `wolves-down`, `goblins-fight` and `bandits-fight` | Questioned in every repeat of all 4 |
-| 4 | The 88 clear fight orders lines questioned, x 1 | 0 |
-| 5 | The 200 bot lines, x 1; every questioned one is read | At most 2 that are clear by section 2 |
-| 6 | `combat-clear`, 3 seeds, new build | 0 questions, 0 failed turns, 0 broken invariants |
-| 7 | Time added to a clear line, play mode, median of 30 | At most 0.3 s |
+| 1 | Blind, x 3: lines with a question about a hero the line covers, in any repeat | At most 2 of 42 |
+| 2 | Blind, x 3: `vague` lines where all heroes are asked about, in most repeats | At least 12 of 16 |
+| 3 | Blind, x 3: `some` and `down` lines where every hero left out is asked about, in most repeats | At least 12 of 14 |
+| 4 | Guard, x 1: lines read as giving nobody an act, other than "We fight!" (which should be) | 0 |
+| 5 | Guard, x 1: lines with a question about a covered hero, other than "We fight!" | At most 3 |
+| 6 | `combat-clear`, 3 seeds: pages with `actnone`, failed turns, broken invariants | 0 of each |
+| 7 | Seconds of the act question on the blind lines, play mode, median | At most 0.3 |
 
-Also reported, with no mark: the highest odds for NONE on any clear line, to show how much room the 0.9 leaves.
+If mark 1, 4, 5 or 6 fails, it does not ship. A new wording needs a new blind set. If only 2 or 3 fails, Ryan decides:
+the DM then misses some lines, which play as before. If only 7 fails, the coordinator decides.
 
-If mark 1, 3, 4, 5 or 6 fails, the feature does not ship. A new wording needs a new blind set. If only mark 2 fails, Ryan
-decides: the DM then misses vague lines, which play as they do today. If only mark 7 fails, the coordinator decides.
+**GPU: about 40 minutes, all in play mode** (estimated from 2 to 4 s an orders call): tuning 3 (two tries), blind 8,
+guard 5, `combat-clear` about 20, the skirmish recording 2. Head is not played beside it: the orders call is unchanged, and
+mark 6 needs no pair.
 
-**GPU: about 45 minutes**, asked for in advance:
-- The lines, tuning included: about 600 short questions, 5 minutes.
-- Head and new on `combat-clear`, side by side in eval mode: 32 minutes (what the #105 pair took).
-- The time check in play mode, the skirmish recording and two mode changes: about 8 minutes.
-
-**Without the GPU:** unit tests for the question's words (one, two and three heroes; one down) and for the odds rule. A
-pipeline test that a questioned line gives no page and no dice. Playwright for the card, the kept words and the next page.
-
-## 8. Questions for Ryan
-
-1. **A line that gives only some heroes something to do ("Bram guards the door"): play it, or ask about the others?**
-   Recommendation: play it. The others go on with their last attack or keep on guard, as now.
-2. **When the act is clear but a detail is open, may the game fill it in, as today?** "We attack!" does not say which foe.
-   "The same again" is not repeated exactly: the model reads it from the story so far. Recommendation: yes, play both. But
-   "We fight!" and "We keep fighting" name no act, so the DM asks.
-3. **Fights only at first?** Recommendation: yes. Outside a fight a vague line costs little, and questions would slow the
-   story.
+**Checked without the GPU:** who is left out and the question's words (Core), the event, the pen and the answer (Server),
+the voice, the eval's sets and score, and the card, kept words and next page (Playwright).
 
 ## Evidence
 

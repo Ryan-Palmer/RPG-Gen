@@ -1018,7 +1018,16 @@ Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`, `summary.json` with t
 Not built yet: the Resolver fight items (need `StartFight`, ticket 6). The tactics set was for the Tactician (5b), which
 foe AI in code (#100) replaced; its metric `TacticianFailures` was removed (#190).
 
+### Unclear lines (#297; sets and marks in `docs/design/unclear-action.md` section 7)
+
+`RPGGen.Eval unclear [--set blind|orders] --repeats 3 --label <name>`: whom the DM would ask about on one line in a fight,
+against the set's `asks`. `Needless`: lines with a question about a covered hero in any repeat. `Caught`: lines where every
+hero left out is asked about in most repeats. `--check` (no model) checks the set.
+
 ### Fight scenarios (stories)
+
+`evals/scenarios/combat-clear/` (#297) is the set for builds since 22 Dec: `combat` with "We each strike at the nearest
+foe." for "We keep fighting.", which now plays code's defaults. Never compare the two.
 
 `evals/scenarios/combat/` (3 scenarios, 10 lines each; beside dev, not in it): each opening gets two Hostile foes
 and a way to fall back from `setup` ops on page 0 (`Runner.withSetup`; a refused op fails the opening). Line 1
