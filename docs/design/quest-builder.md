@@ -24,7 +24,7 @@ keeps it as `World.Brief`. So it is there when a failed arc is asked for again, 
 |---|---|
 | The questions, their words and their order: world, main quest, people, places, scale | Code (`Brief.questions`) |
 | The scale | The player, by a button. No model call |
-| Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both; a call with no odds lets the answer pass; a call that cannot be made is told, and the player tries again or goes on |
+| Does this answer fit a fantasy world with the SRD's classes and gear? | Model: one yes/no question in both option orders, read from odds. It steers only on a clear NO in both; the answer to a follow-up is judged beside that follow-up. No odds in either order means the model did not answer: the player is told, and tries again or goes on |
 | The nearest fantasy form of an answer that does not fit | Model: one sentence. The player takes it, writes again, or leaves the question to the storyteller |
 | A follow-up | Model: one pick from the topic's three gaps, or none. Code words each gap's question and allows one follow-up a topic |
 | The brief, with every gap filled | Model: one constrained call. Code checks it and asks once more with the problems |
@@ -36,7 +36,8 @@ The gaps, by topic: World: `Power`, `Magic`, `Mood`. Quest: `Opponent`, `Stakes`
 ## 3. Skipping
 
 - **You decide** on any question ("surprise me" in the ticket) leaves that topic to the storyteller, with no model call.
-- **That is enough** ends the talk at any point.
+- **That is enough** ends the talk at any point; words typed by then are read first.
+- **Never mind the talk** drops it. The tale does not begin over a talk whose words no brief holds yet.
 - With no words given and no scale chosen there is no brief: the world is rolled as today.
 - The talk itself is a choice. The one-line "Surprise me" (#42) and the bare form work as before.
 

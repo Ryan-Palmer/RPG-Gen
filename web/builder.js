@@ -15,14 +15,15 @@ export function createTalk(offer, actions) {
     const show = (...parts) => now.replaceChildren(...parts.filter((part) => part !== null));
     const speech = (text) => el("p", { class: "talk-question", text });
     const remember = (question, words) => said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
-    /** Wait for a call with every button off; a failure is told, and the reader may try again or go on. */
+    /** Wait for a call with every button off, then take the step it gives; a failure is told, and the reader may try again or go on. */
     const waiting = async (what, work) => {
         const controls = Array.from(now.querySelectorAll("button, textarea"));
         controls.forEach((control) => (control.disabled = true));
         status.textContent = what;
         try {
-            await work();
+            const next = await work();
             status.textContent = "";
+            next();
         }
         catch (error) {
             status.textContent = `${error.message} Try again, or go on without it.`;
@@ -40,6 +41,8 @@ export function createTalk(offer, actions) {
             text: "The storyteller asks about the world, the quest, the people and the places. Answer what you like and leave the rest. At the end it fills the form below.",
         }), button("Talk it over with the storyteller", () => ask(0), true));
     };
+    /** Go back to before the talk, forgetting it. */
+    const never = () => button("Never mind the talk", start);
     /** Ask topic `index`, or one of its follow-ups; after the last topic, the scale. */
     const ask = (index, followUp, draft = "") => {
         if (index >= offer.Questions.length)
@@ -55,27 +58,28 @@ export function createTalk(offer, actions) {
             else
                 answers = [...answers, { Topic: topic, Words: text }];
         };
-        const leave = () => {
+        const leave = (next) => {
             remember(question, "(left to the storyteller)");
-            ask(index + 1);
+            next();
         };
-        const send = () => {
+        const onward = () => ask(index + 1);
+        /** Send the words; `enough`: they are the talk's last, so the brief follows and nothing more is asked. */
+        const send = (enough = false) => {
             const text = words.value.trim();
             if (!text)
-                return words.focus();
+                return enough ? finish() : words.focus();
+            const next = enough ? finish : onward;
             void waiting("The storyteller is thinking…", async () => {
                 const reply = await actions.answer(topic, text, followUp?.Gap);
-                if (reply.Offer)
-                    return offerInstead(text, reply.Offer);
+                const { Offer: nearest, FollowUp: more } = reply;
+                if (nearest)
+                    return () => offerInstead(text, nearest, next);
                 keep(text);
-                if (reply.FollowUp)
-                    ask(index, reply.FollowUp);
-                else
-                    ask(index + 1);
+                return more && !enough ? () => ask(index, more) : next;
             });
         };
-        const offerInstead = (text, nearest) => {
-            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), ask(index + 1)), true), button("Say it another way", () => ask(index, followUp, text)), button("You decide", leave)));
+        const offerInstead = (text, nearest, next) => {
+            show(speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"), el("p", { class: "talk-offer", text: nearest }), el("div", { class: "talk-actions" }, button("Use it", () => (keep(nearest), next()), true), button("Say it another way", () => ask(index, followUp, text)), button("You decide", () => leave(next)), never()));
             now.querySelector("button")?.focus();
         };
         words.addEventListener("keydown", (event) => {
@@ -84,7 +88,7 @@ export function createTalk(offer, actions) {
             event.preventDefault();
             send();
         });
-        show(speech(question), words, el("div", { class: "talk-actions" }, button("Answer", send, true), button("You decide", leave), button("That is enough", finish)));
+        show(speech(question), words, el("div", { class: "talk-actions" }, button("Answer", () => send(), true), button("You decide", () => leave(onward)), button("That is enough", () => send(true)), never()));
         words.focus();
     };
     const askScale = () => {
@@ -93,7 +97,7 @@ export function createTalk(offer, actions) {
             remember("How long a tale?", name);
             finish();
         };
-        show(speech("How long a tale?"), ...offer.Scales.map((choice) => el("div", { class: "talk-scale" }, button(choice.Name, choose(choice.Key, choice.Name)), el("span", { class: "wizard-hint", text: choice.About }))), el("div", { class: "talk-actions" }, button("You decide", finish)));
+        show(speech("How long a tale?"), ...offer.Scales.map((choice) => el("div", { class: "talk-scale" }, button(choice.Name, choose(choice.Key, choice.Name)), el("span", { class: "wizard-hint", text: choice.About }))), el("div", { class: "talk-actions" }, button("You decide", finish), never()));
         now.querySelector("button")?.focus();
     };
     const finish = () => {
@@ -102,14 +106,16 @@ export function createTalk(offer, actions) {
             status.textContent = "Nothing asked for: the tale is the storyteller's own.";
             return;
         }
-        show(el("div", { class: "talk-actions" }, button("Write it down", write, true), button("Go on without it", start)));
+        show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
         write();
     };
     const write = () => void waiting("The storyteller is writing it down…", async () => {
         const made = await actions.write({ Answers: answers, Scale: scale });
-        brief = made;
-        showBrief(made);
-        actions.written(made);
+        return () => {
+            brief = made;
+            showBrief(made);
+            actions.written(made);
+        };
     });
     const showBrief = (made) => {
         const entry = (name, about) => el("li", {}, el("strong", { text: name }), ` ${about}`);
@@ -117,5 +123,12 @@ export function createTalk(offer, actions) {
     };
     start();
     const root = el("fieldset", { class: "wizard-section talk" }, el("legend", {}, svg(icons.quill, "begin-icon"), "The tale you want"), said, now, status);
-    return { root, brief: () => brief };
+    const unfinished = () => {
+        const typed = now.querySelector("textarea")?.value.trim();
+        const talking = answers.length > 0 || scale !== undefined || Boolean(typed) || now.querySelector(".talk-offer") !== null;
+        return talking && !brief
+            ? "the end of your talk with the storyteller, so that nothing you said is lost: wait for it to be written down, choose “That is enough”, or choose “Never mind the talk”"
+            : undefined;
+    };
+    return { root, brief: () => brief, unfinished };
 }

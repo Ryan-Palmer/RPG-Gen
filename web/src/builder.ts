@@ -18,6 +18,8 @@ export interface Talk {
   root: HTMLElement;
   /** The brief to begin with, if the talk left one. */
   brief: () => QuestBrief | undefined;
+  /** Why the tale cannot begin yet: a talk with words in it that no brief holds. */
+  unfinished: () => string | undefined;
 }
 
 export function createTalk(offer: CreationView, actions: TalkActions): Talk {
@@ -39,14 +41,15 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   const remember = (question: string, words: string) =>
     said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
 
-  /** Wait for a call with every button off; a failure is told, and the reader may try again or go on. */
-  const waiting = async (what: string, work: () => Promise<void>) => {
+  /** Wait for a call with every button off, then take the step it gives; a failure is told, and the reader may try again or go on. */
+  const waiting = async (what: string, work: () => Promise<() => void>) => {
     const controls = Array.from(now.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>("button, textarea"));
     controls.forEach((control) => (control.disabled = true));
     status.textContent = what;
     try {
-      await work();
+      const next = await work();
       status.textContent = "";
+      next();
     } catch (error) {
       status.textContent = `${(error as Error).message} Try again, or go on without it.`;
       controls.forEach((control) => (control.disabled = false));
@@ -68,6 +71,9 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     );
   };
 
+  /** Go back to before the talk, forgetting it. */
+  const never = () => button("Never mind the talk", start);
+
   /** Ask topic `index`, or one of its follow-ups; after the last topic, the scale. */
   const ask = (index: number, followUp?: FollowUpView, draft = "") => {
     if (index >= offer.Questions.length) return askScale();
@@ -81,31 +87,35 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       if (followUp) answers = answers.map((answer) => (answer.Topic === topic ? { ...answer, FollowUp: [followUp.Gap, text] } : answer));
       else answers = [...answers, { Topic: topic, Words: text }];
     };
-    const leave = () => {
+    const leave = (next: () => void) => {
       remember(question, "(left to the storyteller)");
-      ask(index + 1);
+      next();
     };
-    const send = () => {
+    const onward = () => ask(index + 1);
+    /** Send the words; `enough`: they are the talk's last, so the brief follows and nothing more is asked. */
+    const send = (enough = false) => {
       const text = words.value.trim();
-      if (!text) return words.focus();
+      if (!text) return enough ? finish() : words.focus();
+      const next = enough ? finish : onward;
       void waiting("The storyteller is thinking…", async () => {
         const reply = await actions.answer(topic, text, followUp?.Gap);
-        if (reply.Offer) return offerInstead(text, reply.Offer);
+        const { Offer: nearest, FollowUp: more } = reply;
+        if (nearest) return () => offerInstead(text, nearest, next);
         keep(text);
-        if (reply.FollowUp) ask(index, reply.FollowUp);
-        else ask(index + 1);
+        return more && !enough ? () => ask(index, more) : next;
       });
     };
-    const offerInstead = (text: string, nearest: string) => {
+    const offerInstead = (text: string, nearest: string, next: () => void) => {
       show(
         speech("My tales are of swords and spells, and that would not fit one. The nearest I can tell is this:"),
         el("p", { class: "talk-offer", text: nearest }),
         el(
           "div",
           { class: "talk-actions" },
-          button("Use it", () => (keep(nearest), ask(index + 1)), true),
+          button("Use it", () => (keep(nearest), next()), true),
           button("Say it another way", () => ask(index, followUp, text)),
-          button("You decide", leave),
+          button("You decide", () => leave(next)),
+          never(),
         ),
       );
       now.querySelector("button")?.focus();
@@ -119,7 +129,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     show(
       speech(question),
       words,
-      el("div", { class: "talk-actions" }, button("Answer", send, true), button("You decide", leave), button("That is enough", finish)),
+      el("div", { class: "talk-actions" }, button("Answer", () => send(), true), button("You decide", () => leave(onward)), button("That is enough", () => send(true)), never()),
     );
     words.focus();
   };
@@ -135,7 +145,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       ...offer.Scales.map((choice) =>
         el("div", { class: "talk-scale" }, button(choice.Name, choose(choice.Key, choice.Name)), el("span", { class: "wizard-hint", text: choice.About })),
       ),
-      el("div", { class: "talk-actions" }, button("You decide", finish)),
+      el("div", { class: "talk-actions" }, button("You decide", finish), never()),
     );
     now.querySelector("button")?.focus();
   };
@@ -146,16 +156,18 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       status.textContent = "Nothing asked for: the tale is the storyteller's own.";
       return;
     }
-    show(el("div", { class: "talk-actions" }, button("Write it down", write, true), button("Go on without it", start)));
+    show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
     write();
   };
 
   const write = () =>
     void waiting("The storyteller is writing it down…", async () => {
       const made = await actions.write({ Answers: answers, Scale: scale });
-      brief = made;
-      showBrief(made);
-      actions.written(made);
+      return () => {
+        brief = made;
+        showBrief(made);
+        actions.written(made);
+      };
     });
 
   const showBrief = (made: QuestBrief) => {
@@ -185,5 +197,12 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     now,
     status,
   );
-  return { root, brief: () => brief };
+  const unfinished = () => {
+    const typed = now.querySelector("textarea")?.value.trim();
+    const talking = answers.length > 0 || scale !== undefined || Boolean(typed) || now.querySelector(".talk-offer") !== null;
+    return talking && !brief
+      ? "the end of your talk with the storyteller, so that nothing you said is lost: wait for it to be written down, choose “That is enough”, or choose “Never mind the talk”"
+      : undefined;
+  };
+  return { root, brief: () => brief, unfinished };
 }

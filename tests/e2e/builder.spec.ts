@@ -106,7 +106,11 @@ test.describe("the quest builder", () => {
     await press(page, "Talk it over");
     await say(page, "a cold coast");
     await expect(question(page)).toHaveText("Who holds the power there, and who wants it?");
+    // The answer typed when the reader has had enough is read too, and nothing more is asked.
+    await talk(page).locator("textarea").fill("a tide witch");
+    const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/brief");
     await press(page, "That is enough");
+    expect((await asked).postDataJSON()).toEqual({ Answers: [{ Topic: "World", Words: "a cold coast", FollowUp: ["Power", "a tide witch"] }] });
     await expect(talk(page).locator(".talk-brief")).toBeVisible();
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await press(page, "Leave it out");
@@ -123,6 +127,62 @@ test.describe("the quest builder", () => {
     await expect(talk(page).locator("textarea")).toHaveValue("a cold coast");
     await press(page, "Answer");
     await expect(question(page)).toHaveText("Who holds the power there, and who wants it?");
+  });
+
+  test("the tale does not begin over an unfinished talk, and the talk can be dropped", async ({ page }) => {
+    await openTalk(page);
+    await press(page, "Talk it over");
+    await talk(page).locator("textarea").fill("a cold coast");
+    await page.getByRole("button", { name: "Begin this tale" }).click();
+    const unfinished = page.locator(".wizard-errors li").filter({ hasText: "the end of your talk" });
+    await expect(unfinished).toHaveCount(1);
+    await expect(talk(page).locator("textarea")).toHaveValue("a cold coast");
+
+    // While the brief is being written down, too.
+    let write = () => {};
+    const held = new Promise<void>((resolve) => (write = resolve));
+    await page.route("**/api/creation/brief", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await press(page, "That is enough");
+    await expect(talk(page).locator(".talk-status")).toContainText("writing it down");
+    await page.getByRole("button", { name: "Begin this tale" }).click();
+    await expect(unfinished).toHaveCount(1);
+    write();
+    await expect(talk(page).locator(".talk-brief")).toBeVisible();
+
+    await press(page, "Talk again");
+    await talk(page).locator("textarea").fill("a warm coast");
+    await press(page, "Never mind the talk");
+    await page.getByRole("button", { name: "Begin this tale" }).click();
+    await expect(unfinished).toHaveCount(0);
+  });
+
+  test("a brief that comes while a world is being rolled gets its own world after it", async ({ page }) => {
+    await openTalk(page);
+    const lines: string[] = [];
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/creation/roll", async (route) => {
+      lines.push((route.request().postDataJSON() as { Line: string }).Line);
+      if (lines.length === 1) await held;
+      await route.continue();
+    });
+    await page.locator("[name=surprise]").fill("a heist");
+    await page.getByRole("button", { name: "Surprise me" }).click();
+    await press(page, "Talk it over");
+    await say(page, "a cold coast");
+    await press(page, "That is enough");
+    await expect(talk(page).locator(".talk-brief")).toBeVisible();
+    expect(lines).toEqual(["a heist"]);
+    release();
+    await expect.poll(() => lines).toEqual(["a heist", "A city of canals whose bells have all fallen silent."]);
+    await expect(page.locator(".surprise-status")).toContainText("Change anything");
+
+    // Another world asked for afterwards: the reader is told that the brief still goes with it.
+    await page.getByRole("button", { name: "Surprise me" }).click();
+    await expect(page.locator(".surprise-status")).toContainText("leave it out if it no longer fits");
   });
 
   test("a brief's person cannot be one of the party", async ({ page }) => {

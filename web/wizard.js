@@ -280,15 +280,17 @@ export function createWizard(offer, actions) {
             characters.splice(0, characters.length, ...cast);
         refresh();
     };
-    const roll = async (from) => {
-        if (surpriseButton.disabled)
-            return;
+    const rollNow = async (from) => {
         surpriseButton.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
         try {
             const rolled = await actions.roll(from);
             fill(rolled.World);
-            surpriseStatus.textContent = "Here is a world. Change anything you like, then begin.";
+            const asked = talk.brief();
+            surpriseStatus.textContent =
+                asked && asked.Premise !== from
+                    ? "Here is a world. The tale you asked for above still goes with it: leave it out if it no longer fits."
+                    : "Here is a world. Change anything you like, then begin.";
             // Core checks the form as it now stands (a rolled value the form cannot hold has fallen back).
             showReasons(await actions.check(current()));
         }
@@ -299,6 +301,9 @@ export function createWizard(offer, actions) {
             surpriseButton.disabled = false;
         }
     };
+    // One roll at a time: a brief that comes while a world is being rolled gets its own roll after it, never the other's.
+    let rolling = Promise.resolve();
+    const roll = (from) => (rolling = rolling.then(() => rollNow(from)));
     // The quest builder (#222): its brief's premise is the line the world is rolled from.
     const talk = createTalk(offer, { ...actions, written: (brief) => void roll(brief.Premise) });
     surpriseButton.addEventListener("click", () => void roll(surpriseLine.value));
@@ -306,7 +311,8 @@ export function createWizard(offer, actions) {
         if (event.key !== "Enter")
             return;
         event.preventDefault(); // not the form's submit
-        void roll(surpriseLine.value);
+        if (!surpriseButton.disabled)
+            void roll(surpriseLine.value);
     });
     const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
     const back = el("button", { type: "button", class: "wizard-back", text: "Back to the library" });
@@ -331,6 +337,9 @@ export function createWizard(offer, actions) {
     });
     form.addEventListener("submit", (event) => {
         event.preventDefault();
+        const unfinished = talk.unfinished();
+        if (unfinished)
+            return showReasons([unfinished]);
         submit.disabled = true;
         errors.hidden = true;
         void actions.begin(current()).then((reasons) => {
