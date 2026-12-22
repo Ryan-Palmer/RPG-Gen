@@ -54,6 +54,7 @@
     <Compile Include="RecruitTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
+    <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="SetPieceTests.fs" />

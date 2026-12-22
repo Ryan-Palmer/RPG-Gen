@@ -125,6 +125,22 @@ let tests =
               Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
           }
 
+          test "a person's look: closed choices, three short fields, and none for an action (#258)" {
+              let answer =
+                  """{"Who":"Boy","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"NoMark"}"""
+
+              let draft = Expect.wantOk (Json.deserialize<PersonLook.Draft> answer) "read"
+              Expect.equal (PersonLook.text draft) (Ok "A boy, slight, fair hair, a wool tunic.") "the stored line"
+
+              let schema = Schema.personLook
+              Expect.stringContains schema """"Who":{"type":"string","enum":["Woman","Man","Girl""" "a closed choice"
+
+              Expect.stringContains
+                  schema
+                  """"required":["Who","People","Kind","Age","Build","Hair","Clothes","Mark"]"""
+                  "these fields and no other"
+          }
+
           test "every stat-block key the Resolver prompt names is in the enum (#184)" {
               let named =
                   System.Text.RegularExpressions.Regex

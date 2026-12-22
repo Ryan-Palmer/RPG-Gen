@@ -332,19 +332,23 @@ let draft (calls: ArcWriter) (world: World) (pages: Page list) (start: LocationI
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
 /// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
-/// until the plot step writes its look (#243, LookStep).
+/// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
+/// writer, never told the role, gave a fog and a haunted armour the looks of party members.
 let private creation (entry: CastEntry) : Op =
-    match entry.Kind with
-    | CastPerson ->
+    let character look =
         CreateCharacter
             { Name = entry.Name
               Concept = entry.Role
-              Visual = PlayersView.publicLook
-              Description = PlayersView.publicLook
+              Visual = look
+              Description = look
               StatBlock = None
               Attitude = Indifferent
               Place = Place "here"
               Carrying = [] }
+
+    match entry.Kind with
+    | CastPerson -> character PlayersView.publicLook
+    | CastCreature -> character entry.Name
     | CastPlace ->
         CreateLocation
             { Name = entry.Name
@@ -392,7 +396,7 @@ let openingPeople (world: World) : Event list =
         let ops =
             arc.Opening.Present
             |> List.choose (fun key -> StoryArc.tryCast key arc)
-            |> List.filter (fun entry -> entry.Bound.IsNone && entry.Kind = CastPerson)
+            |> List.filter (fun entry -> entry.Bound.IsNone && StoryArc.canAct entry.Kind)
             |> List.map creation
 
         if ops.IsEmpty then

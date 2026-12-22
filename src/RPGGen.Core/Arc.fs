@@ -10,6 +10,7 @@ open System.Text.RegularExpressions
 module ArcDraft =
     type Kind =
         | Person
+        | Creature
         | Place
         | Thing
 
@@ -18,14 +19,15 @@ module ArcDraft =
         | Safe
         | Dangerous
 
+    /// Role before Kind: the choice follows what was just written (#258).
     type Cast =
         {
             Name: string
-            Kind: Kind
             Role: string
-            /// A person's aim; "" for none.
+            Kind: Kind
+            /// A person's or a creature's aim; "" for none.
             Wants: string
-            /// Places only; ignored for people and things.
+            /// Places only; ignored for the rest.
             Safety: Safety
         }
 
@@ -475,15 +477,25 @@ module StoryArc =
     /// The model's words as the arc keeps them.
     let private words (world: World) (cast: CastEntry list) (text: string) = unkey world cast (tidy text)
 
+    /// Is a cast entry of this kind someone who acts: a character in the world, who can want something and own a front?
+    let canAct (kind: CastKind) =
+        match kind with
+        | CastPerson
+        | CastCreature -> true
+        | CastPlace
+        | CastThing -> false
+
     let private castKindOf (kind: ArcDraft.Kind) =
         match kind with
         | ArcDraft.Person -> CastPerson
+        | ArcDraft.Creature -> CastCreature
         | ArcDraft.Place -> CastPlace
         | ArcDraft.Thing -> CastThing
 
     let private kindMatches (kind: CastKind) (entity: EntityRef) =
         match kind, entity with
         | CastPerson, Character _
+        | CastCreature, Character _
         | CastPlace, Location _
         | CastThing, Item _ -> true
         | _ -> false
@@ -491,7 +503,8 @@ module StoryArc =
     /// A non-player, place or thing already in the world with this name and kind: the entry is bound at once (§6).
     let private inWorld (world: World) (kind: CastKind) (name: string) =
         match kind with
-        | CastPerson ->
+        | CastPerson
+        | CastCreature ->
             world.Characters.Values
             |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameName character.Name name)
             |> Option.map (fun character -> Character character.Id)
@@ -554,8 +567,8 @@ module StoryArc =
                       Name = name
                       Role = tidy draft.Role
                       Wants =
-                        match kind, tidy draft.Wants with
-                        | CastPerson, wants when wants <> "" -> Some wants
+                        match tidy draft.Wants with
+                        | wants when canAct kind && wants <> "" -> Some wants
                         | _ -> None
                       Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe }
@@ -617,7 +630,7 @@ module StoryArc =
                     | owner when owner = "" || sameName owner nobody -> None, []
                     | owner ->
                         match cast |> List.tryFind (fun entry -> sameName entry.Name owner) with
-                        | Some entry when entry.Kind = CastPerson -> Some entry.Key, []
+                        | Some entry when canAct entry.Kind -> Some entry.Key, []
                         // A place or thing as owner (a curse, a relic): a danger that is no one's plan (step 1 spike,
                         // 17 Dec: 4 of 9 spines did this).
                         | Some _ -> None, []
@@ -674,12 +687,12 @@ module StoryArc =
                 (act, turn), problems)
             |> List.unzip
 
-        // Only people are present; a place or thing named there (the start place, often) is dropped (step 1 spike).
+        // Only those who act are present; a place or thing named there (the start place, often) is dropped (step 1 spike).
         let named, presentProblems = needsOf cast "the opening" spine.Opening.Present
 
         let present =
             named
-            |> List.filter (fun key -> cast |> List.exists (fun entry -> entry.Key = key && entry.Kind = CastPerson))
+            |> List.filter (fun key -> cast |> List.exists (fun entry -> entry.Key = key && canAct entry.Kind))
 
         let problems =
             castProblems
@@ -1402,7 +1415,8 @@ module StoryArc =
                         usable key
                         |> Option.orElse (
                             match tryCast key arc with
-                            | Some entry when entry.Kind <> CastPerson -> Some $"{entry.Name} is not a person"
+                            | Some entry when not (canAct entry.Kind) ->
+                                Some $"{entry.Name} is not a person or a creature"
                             // A companion was cast before they joined (#224).
                             | Some entry when
                                 world.Party |> List.exists (fun id -> entityOf entry = Some(Character id))

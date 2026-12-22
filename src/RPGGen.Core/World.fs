@@ -293,7 +293,10 @@ type CastKey = CastKey of string
 
 /// Not Person and Thing: Obstacle has those cases.
 type CastKind =
+    /// One of the world's peoples, or several of them under one name.
     | CastPerson
+    /// A being that acts and is no person (#258): a character in the world like a person, whose look is its name.
+    | CastCreature
     | CastPlace
     | CastThing
 
@@ -306,7 +309,7 @@ type CastEntry =
         Name: string
         /// One line: who or what they are to the story.
         Role: string
-        /// A person's aim.
+        /// A person's or a creature's aim.
         Wants: string option
         /// The world id and the page it was bound on.
         Bound: (EntityRef * int) option
