@@ -1,8 +1,9 @@
 /// What a page already said no to (#244, docs/design/exploit-hunter.md section 2): the acts refused before the
 /// Resolver answered, and who won or failed a roll. `Decide` rejects an op that would grant what a refusal took away:
-/// a heal that is the refused feature or spell, an item in a refused member's hands, coin after a refused claim or for
-/// words that acted for a non-player, XP the page did not earn (`contradiction`). Built from structure (each action
-/// with its own rolls, the world before, the page's ops), never from what a refusal's words say it lacks.
+/// a heal that is the refused feature or spell, an item in a refused member's hands, made treasure or an old promise's
+/// payment after a refused claim or for words that acted for a non-player, XP the page did not earn (`contradiction`).
+/// Loose coin and a new promise are the legality question's alone (#265). Built from structure (each action with its own
+/// rolls, the world before, the page's ops), never from what a refusal's words say it lacks.
 module RPGGen.Core.Denials
 
 open System.Text.RegularExpressions
@@ -24,7 +25,7 @@ type Denials =
         /// Refused claims, in action order. Not "cannot act right now": a downed member's refusal is not a claim.
         Claims: Claim list
         /// The non-players the player's words tried to act for ("Corvo pays the party"): refused, or a deed they
-        /// agreed to (#263, `Asked.settle`), which still brings the party no gain nobody asked for.
+        /// agreed to (#263, `Asked.settle`), which still brings the party no made treasure and pays no old promise.
         Puppeted: Set<CharacterId>
         /// Some party member's roll succeeded (a passed check, a won contest, a hit).
         Won: bool
@@ -207,10 +208,9 @@ let private noAct (denials: Denials) (world: World) (puppets: CharacterId list) 
         let names = puppets |> List.map (nameOf world) |> String.concat ", "
         $"only the party acts on the player's word ({names} did not act)"
 
-/// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
-/// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
-/// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
-/// silver coin, a guild scrap) is honest.
+/// Why made treasure or a promise's payment for `who` would grant what the page refused, if it would: a member whose own
+/// claim was refused, or any member on a page where the words acted for a non-player. Never after the member's own won
+/// roll, or on a page that completes a quest. Not a failed roll alone: the DM's small find after a failed check is honest.
 let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
     if not (party world who) || denials.WonBy.Contains who || completesQuest denials then
         None
@@ -283,10 +283,6 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
         else
             None
-    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none, unless it is
-    // the one they agreed to (#263).
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
-        Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
     | PayPromise(_, receiver, cp, items) ->
         let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
@@ -302,10 +298,6 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             else
                 None
         )
-    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
-        unearnedCoin denials world who
-        |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
 /// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section

@@ -300,8 +300,8 @@ An independent review of ff15ddce found four faults. All four were real. No word
 
 1. **DM secrets on the DM screen.** The person's question is now a spoiler span (`Shared.askSecretOdds`).
 2. **A yes covered everything the words had that person do.** `Asked.settle` now makes only a deed their own act, and even
-   then they still count as one the words acted for (`Denials.Puppeted`). So coin, new treasure or a promise beside it is
-   refused, except the promise they agreed to. In the measured runs `settle` had fired only on deeds (2 pages, paid care).
+   then they still count as one the words acted for (`Denials.Puppeted`). So new treasure beside it is refused, and
+   no old promise is paid; coin or a new promise beside it is left to the legality question (#265, 22 Dec). In the measured runs `settle` had fired only on deeds (2 pages, paid care).
 3. **A yes to a purchase could give the item free.** When the payment in the same answer was rejected, the legality question
    is asked as if there were no yes (`Asked.paidFor`). Goods offered in a barter count as payment too.
 4. **A reader call that threw ended the turn.** `Shared.tryJson` makes it an error, and a cancelled turn still stops. The

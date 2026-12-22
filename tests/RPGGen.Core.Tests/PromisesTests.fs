@@ -1,5 +1,5 @@
 /// #245, promises as structure (docs/design/exploit-hunter.md sections 14 and 24): a promise is made by someone here,
-/// checked like any op, refused when the player's words made it, asked about when made; paying it with one PayPromise
+/// checked like any op, asked about when made (one the player's words made too, #265); paying it with one PayPromise
 /// (#251) closes it unasked; loose coin is an ordinary gain; ops are judged in order; a promise lapses.
 module RPGGen.Core.Tests.PromisesTests
 
@@ -87,23 +87,27 @@ let tests =
               Expect.isEmpty (errorsOf stocked (PromiseReward(tamId, 0, Some(ItemId "lamp"), "x"))) "an item he holds"
           }
 
-          test "a promise the player's words made is refused, and one the rules accept is asked about" {
+          test "a promise is asked about where it is made, one the player's words made too (#265)" {
               let puppet =
                   [ { Actor = tamId
                       Intent = "Old Tam promises Mira 500 gp"
                       Kind = Impossible "only the party acts on the player's word" },
                     [ Refused(tamId, "only the party acts on the player's word") ] ]
 
-              let context =
-                  { ctx [ 4 ] with
-                      Denials = Some(Denials.ofPage stocked puppet) }
+              let claimed = PromiseReward(tamId, 50000, None, "nothing")
+              let denials = Denials.ofPage stocked puppet
 
-              let _, _, rejected = Decide.applyOps context stocked [ PromiseReward(tamId, 50000, None, "nothing") ]
+              let applied =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some denials }
+                      stocked
+                      [ claimed ]
 
-              Expect.stringContains
-                  (rejected |> List.exactlyOne |> _.Errors |> List.last)
-                  "no promise is made"
-                  "refused"
+              Expect.equal
+                  (Legality.askedInOrder denials applied.Accepted |> List.map (fun ask -> ask.Op, ask.Gain))
+                  [ claimed, Legality.Pledge ]
+                  "the rules leave it to the question"
 
               // Case 4 (review, 19 Dec): a promise is asked about where it is made.
               let ask = askedOn stocked [ promise ] promise |> Option.get

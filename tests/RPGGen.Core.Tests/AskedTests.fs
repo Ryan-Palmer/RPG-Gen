@@ -253,7 +253,7 @@ let tests =
               Expect.equal settled[0] talk "hers is untouched"
 
               let page = denials yes [ talk; puppet ]
-              Expect.equal page.Puppeted (set [ tamId ]) "still one the words acted for: no other gain comes with it"
+              Expect.equal page.Puppeted (set [ tamId ]) "still one the words acted for"
               Expect.isEmpty page.Claims "nothing was refused"
 
               let mechanics = Mechanics.run (Rng.fixedRolls [ 10 ]) beach settled
@@ -286,8 +286,21 @@ let tests =
               for favour in [ Asked.Favour.Thing lantern; Asked.Favour.Deed ] do
                   let page = denials (Some(said favour true)) [ talk; puppet ]
 
-                  for op in [ ChangeGold(miraId, 5000); ruby; promise ] do
-                      let reasons = rejected page [ op ]
+                  // Coin and a new promise are left to the legality question (#265); his yes does not answer it.
+                  for op in [ ChangeGold(miraId, 5000); promise ] do
+                      let applied = Decide.applyInOrder { ctx [ 4 ] with Denials = Some page } beach [ op ]
+
+                      Expect.equal
+                          (Legality.askedInOrder page applied.Accepted |> List.map _.Op)
+                          [ op ]
+                          $"asked about: {favour}: {op}"
+
+                  let owing = apply beach [ promise ] |> fst
+                  let owed = (List.exactlyOne owing.Promises).Id
+
+                  for op in [ ruby; PayPromise(owed, miraId, 5000, []) ] do
+                      let _, _, rejections = Decide.applyOps { ctx [ 4 ] with Denials = Some page } owing [ op ]
+                      let reasons = rejections |> List.collect _.Errors
                       Expect.isNonEmpty reasons $"{favour}: {op}"
 
                       Expect.isTrue

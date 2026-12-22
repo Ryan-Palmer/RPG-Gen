@@ -177,7 +177,8 @@ let isSettled (action: PlannedAction) =
 /// The page's actions after the answer: a deed the player's words wrote for a person who agreed to do it is that
 /// person's own, not a refusal (#249). Only a deed: a yes to a thing or a reward is no licence for what else the words
 /// have them do ("Tam gives her a ruby and 50 gp"), and `grants` lets through what was asked. The person still counts
-/// as one the words acted for (`Denials.Puppeted`), so the deed brings no coin, treasure or promise with it.
+/// as one the words acted for (`Denials.Puppeted`), so the deed brings no made treasure and pays no old
+/// promise; coin or a new promise beside it is the legality question's (#265).
 let settle (answer: Answer option) (actions: PlannedAction list) =
     match answer with
     | Some { Ask = { Favour = Deed } as ask
