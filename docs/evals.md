@@ -1953,7 +1953,8 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 - **RightVoice**: a person's quotes given their own voice. At least 80% (24 of 30). Always the narrator scores 0.
 
 Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
-right. The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Items from play (#229)
 

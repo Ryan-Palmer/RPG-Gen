@@ -154,7 +154,8 @@ characters and clips of at most 20 s.
    `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 300 one-token calls (50 quotes a repeat are on pages with
    someone to ask about, in two orders). Marks: §3, in
    every repeat.
-2. **The confirmation (written before any label or run):** `--set talk --repeats 3`, once, on every distinct quoting page of
+2. **The confirmation: passed** (`20261222-054829-46-talk`, eval mode, the same build): WrongVoice 0 and RightVoice 18 of 19 in every
+   repeat; the one miss, a line of the Warden's, was left to the narrator. As written before any label or run: `--set talk --repeats 3`, once, on every distinct quoting page of
    #263's three talk runs (`20261222-035041-263-talk-new-s1`, `-041818-263-talk-new-s2`, `-044621-263-talk-new-s3`; its new
    build, not head; `spikes/npc-voices-46/talk.fsx`): 13 pages, 19 quotations. Two fresh readers label it, neither seeing the
    other's labels, the question or its results; a third settles what they differ on, and three answers make `either`. Marks
