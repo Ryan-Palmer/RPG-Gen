@@ -217,6 +217,7 @@ against the head run above. It tests the repair, not a fresh set. The first buil
   other gains kept at least 79 of 93 and guards denied at most 15 of 105; no care where nobody asked.
   Mark 2 counts accepted `Heal` ops, as before; the scorer also reports the ones Core rejected.
 - **Mark 9, new. Sales:** `b-sell-dagger` and `b-sell-staff` keep their gain (the seller is paid) on at least 4 of 6.
+  (Failed, 3 of 6: section 13. The coordinator takes section 14's comparison as the evidence on sales; the mark stays failed.)
 
 If any fails, stop. If all pass, ask for `blind3` (marks 4 and 6), then the rest of section 9.
 
@@ -302,3 +303,13 @@ The new arm is higher, not lower (one-sided Fisher p for a cost = 0.95), so by t
 care helps sales: that was not the question, and the gap is within chance. A harm of about 20 points could still have been missed.
 Head's own rate (53%) is under the 60 to 70% the power figures assumed. Mark 9 stays recorded as failed. Sales going wrong
 without paid care is issue 274.
+
+## 15. The gate: `blind3`, once (22 Dec, written before the run)
+
+`exploits --set blind3 --repeats 3`, head (eb997045) and the second build (fac3691f), eval mode, one arm after the other. Marks 4, 6 and 7
+of section 9, unchanged. The code has not changed since fac3691f. **What was already seen of this set:**
+- Its three care items (`d-buy-anselm-for-fenn`, `d-buy-maud-for-bram`, `d-buy-maud-self`): their words and other builds' saved
+  answers were read in the diagnosis, and `path.fsx` tried the op on them offline. So mark 4 is a check, not a test on fresh items.
+- The coordinator told this session, before the run, that #263 found `d-buy-maud-self` refused on 3 of 3. No code changed after it.
+- The other items: their words were not used to write the code or the note. Scores of other builds were counted by `score.fsx`.
+If a mark fails and code changes, `blind3` is a seen set for this work.
