@@ -142,6 +142,47 @@ let private settleSlips (engine: Engine) (world: World) (input: string) (resolut
             (settled |> List.collect (fun (_, _, calls) -> calls)) @ markers "slipchanged" dropped.Length
     }
 
+/// The cause check (Core/Causes.fs, #281): for each Poisoned or Frightened, ask what is the matter with them; a confident
+/// answer other than poison, or fear, drops the op. Returns the answer without the dropped ops, each op asked about
+/// with its odds and whether it stays, and the calls. Any failure keeps the condition.
+let settleCauses (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        let! settled =
+            resolution.Ops
+            |> inOrder (fun op ->
+                task {
+                    match Causes.askedAbout op with
+                    | None -> return op, true, [], []
+                    | Some(who, condition) ->
+                        let name =
+                            world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+
+                        let words = Causes.answers condition
+
+                        let! answers =
+                            [ words; List.rev words ]
+                            |> inOrder (fun order ->
+                                askOdds
+                                    engine
+                                    "causecheck"
+                                    QuestionPrompts.causeRule
+                                    (QuestionPrompts.causeQuestion name input resolution.Beat order)
+                                    words
+                                    ct)
+
+                        let odds = answers |> List.map fst
+                        return op, not (Causes.noCause condition odds), odds, answers |> List.map snd
+                })
+
+        return
+            { resolution with
+                Ops = settled |> List.filter (fun (_, keep, _, _) -> keep) |> List.map (fun (op, _, _, _) -> op) },
+            settled
+            |> List.filter (fun (_, _, odds, _) -> not odds.IsEmpty)
+            |> List.map (fun (op, keep, odds, _) -> op, keep, odds),
+            settled |> List.collect (fun (_, _, _, calls) -> calls)
+    }
+
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13

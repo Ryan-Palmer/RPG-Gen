@@ -164,7 +164,7 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
 /// The item's page as the pipeline makes it: the mechanics, the round on a mid-fight fixture, and the words and actions
 /// the Resolver reads. A round's dice come from the item's first number as the story's seed (each fighter has a stream),
 /// and its words are the orders as played (`Commands.roundSaid`), never the player's.
-let private playedItem (rng: Rng) (world: World) (item: Item) =
+let playedItem (rng: Rng) (world: World) (item: Item) =
     let seed = item.Dice |> List.tryHead |> Option.defaultValue 1 |> uint64
 
     match Combat.playRoundWith None seed 4 world [] [] item.Actions with

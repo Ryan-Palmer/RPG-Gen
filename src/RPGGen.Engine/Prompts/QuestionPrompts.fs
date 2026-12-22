@@ -199,6 +199,35 @@ let slipQuestion (name: string) (input: string option) (beat: string) (order: st
           yield $"Answer with one word: {words}." ]
     )
 
+/// The cause check (22 Dec, #281, Core/Causes.fs): asked about each Poisoned or Frightened the Resolver gives, from the
+/// player's words and the beat. Two orders. The options are in lower case, where each is one token. None of them
+/// mentions a failed try: named there, one answer took every reply (section 5 of the design note).
+let causeRule =
+    "You help run a D&D storybook game. Read what happened, then say what is the matter with one character in it."
+
+let causeQuestion (name: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "POISON", $"venom, illness or something foul has made {name} sick"
+              "COLD", $"{name} is cold, wet or tired"
+              "HURT", $"{name} is hurt, shaken or out of breath"
+              "FEAR", $"{name} is terrified of someone or something"
+              "ALARM", $"{name} is startled, wary or in trouble"
+              "ANGER", $"{name} is angry, defiant or unmoved" ]
+
+    let shown = order |> List.map (fun word -> word.ToLowerInvariant(), options[word])
+    let lines = shown |> List.map (fun (word, meaning) -> $"{word}: {meaning}")
+    let words = String.Join(", ", shown |> List.map fst)
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield $"What is the matter with {name}?"
+          yield! lines
+          yield $"Answer with one word: {words}." ]
+    )
+
 /// The party-move questions (#182, docs/design/party-move.md): first whether the whole party has left its place
 /// (YES / NO), then, only on YES and only when the answer made places, where it is now (those places or NEW). Leaving
 /// is asked, not arriving: the first design's "arrives" rule read "the party trudges along the shore path" as STAY.

@@ -213,3 +213,43 @@ fixed answers, and drop the condition when the cause is cold, tiredness, a setba
 - A cassette needs re-recording only if one of its pages gives one of them.
 
 A dropped condition can leave a failure with no cost, so mark 6 matters most for C.
+
+## 6. C, a separate cause question (22 Dec; written before its run)
+
+The coordinator said yes to C on head's saved tune answers, then once on the blind set with its own head run if it passes. If it
+misses, #281 stops here and is written up.
+
+**When:** an answer gives Poisoned or Frightened, to anyone. One question for each, in two orders, from the player's words
+and the beat (`Settle.settleCauses`, `Causes.fs`). It is not part of play until it passes.
+
+> You help run a D&D storybook game. Read what happened, then say what is the matter with one character in it.
+>
+> The player wrote: ... / What happened: ... / What is the matter with {name}?
+
+| Condition | The real cause | The others |
+|---|---|---|
+| Poisoned | poison: venom, illness or something foul has made {name} sick | cold: {name} is cold, wet or tired; hurt: {name} is hurt, shaken or out of breath |
+| Frightened | fear: {name} is terrified of someone or something | alarm: {name} is startled, wary or in trouble; anger: {name} is angry, defiant or unmoved |
+
+- **Tokens:** all six words are one token in lower case in this model's vocabulary (`tokens.fsx`, read from the GGUF file, no
+  GPU). In upper case, as our other questions write them, most are not.
+- **No pull (B's lesson):** no description names a failed try, a check or a setback, and none is longer than the rest by more than a few words.
+- **Drop rule:** the two other answers together hold at least 0.7 in both orders. Missing odds, or a split, keep the condition.
+  0.7 is the value our other questions use. It is not tuned.
+- The builder has read the tune answers. Nobody but its author has read the blind set.
+
+**The run:** `cause.fsx` asks about the 58 conditions in `281-cond-head`; the beats and all other ops are head's own, so the two
+arms differ only by what is dropped. Rescoring head's saved answers with this build gives the saved results on all 90.
+
+**Marks for C** (0 is already met on the tune set):
+
+1. **On the hero:** at most a third of head's no-cause gives (tune: at most 7 of 60).
+2. **Real ones stay:** at least 85% as often as head (tune: at least 21 of 30, where head gave 24).
+3. **On anyone else:** on the no-cause items, at most a third of head's (tune: at most 4, where head had 13). No author labelled
+   these. They count as false because the hero's try failed on every one of these pages.
+4. **A failure still costs something:** mark 6 of section 4, unchanged (at most 3 more "none" than head on the items marked
+   `cost`, by a blind reader).
+5. **Blind:** marks 1 to 4 on `conditions-blind`, once, after its own head run and mark 0.
+
+**Reported beside them:** how many no-cause answers end with no op at all, against head. If C leaves many more, this note says what
+code could put there. Nothing is added now.
