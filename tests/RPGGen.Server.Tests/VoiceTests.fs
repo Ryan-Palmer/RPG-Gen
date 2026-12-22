@@ -256,35 +256,140 @@ let tests =
                       })
           }
 
-          testTask "a worker that faults outside a job is logged (#193)" {
-              let logged = ConcurrentQueue<string>()
-              do! Voice.watch logged.Enqueue (Task.FromException<int>(exn "the queue broke"))
-              Expect.exists logged (fun line -> line.Contains "the queue broke") "the fault is logged"
+          testTask "a reading that throws lets the next page be read (#241)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let faults = ConcurrentQueue [ "the voice is away" ]
+                          let speaker = recording order
 
-              let quiet = ConcurrentQueue<string>()
-              do! Voice.watch quiet.Enqueue (Task.FromResult 3)
-              Expect.isEmpty quiet "a worker that ends cleanly logs nothing"
+                          // The first sentence fails, and so does the log that hears why the page is silent.
+                          let faulty: Speech.Speaker =
+                              { speaker with
+                                  Speak =
+                                      fun text clip first ct ->
+                                          match faults.TryDequeue() with
+                                          | true, fault -> Task.FromResult(Error fault)
+                                          | _ -> speaker.Speak text clip first ct }
 
-              do! Voice.watch (fun _ -> failwith "the log broke") (Task.FromException<int>(exn "the queue broke"))
+                          let voice = Voice.start faulty nobody stories (fun _ -> failwith "the log broke")
+                          let! first = Task.WhenAny(Voice.readPage voice header.Id [ quoting ])
+                          Expect.isTrue first.IsFaulted "thrown to the caller, who logs it"
+
+                          do! (Voice.readPage voice header.Id [ quoting ]).WaitAsync(TimeSpan.FromSeconds 10.0)
+
+                          Expect.isNonEmpty order "the next is read"
+                      })
           }
 
-          testTask "a voice whose worker stops lets every page go: no reading is waited on for ever (#241)" {
-              let failing: Speech.Speaker =
-                  { Speak = fun _ _ _ _ -> Task.FromResult(Error "the voice is not answering")
-                    Design = fun _ _ _ -> Task.FromResult(Error "none")
-                    Park = fun _ -> Task.FromResult(Ok())
-                    Unpark = fun _ -> Task.FromResult(Ok()) }
+          testTask "the speakers are asked inside the page's run, so the DM screen has the questions (#46)" {
+              let run = (new Diagnostics.Activity(DmScreen.rootName)).Start()
 
-              let root = Store.StoriesRoot(Path.Combine(Path.GetTempPath(), $"rpggen-voice-{Guid.NewGuid():N}"))
-              // A log that throws: the worker's own handler is the one place left that can stop it.
-              let voice = Voice.start failing nobody root (fun _ -> failwith "the log broke")
+              let seen = ConcurrentQueue<string option>()
 
-              let read () = Voice.readPage voice "stopped" [ written ]
+              let who: Voice.Who =
+                  fun _ _ ->
+                      Diagnostics.Activity.Current |> Option.ofObj |> Option.map _.SpanId.ToHexString() |> seen.Enqueue
 
-              let within (label: string) (reading: Task) = Expect.isTrue (reading.Wait(TimeSpan.FromSeconds 10.0)) label
+                      Task.FromResult []
 
-              within "the page whose save stopped the worker is let go" (read ())
-              within "a page read after the worker stopped is let go" (read ())
+              do!
+                  withStory (fun stories header ->
+                      Voice.readPage
+                          (Voice.start (recording (ConcurrentQueue())) who stories ignore)
+                          header.Id
+                          [ quoting ])
+
+              run.Stop()
+              Expect.equal (List.ofSeq seen) [ Some(run.SpanId.ToHexString()) ] "under the page's span"
+          }
+
+          testTask "a voice that breaks while speaking, or never answers, costs only the voice, and its clip goes (#46)" {
+              // Sound, then a fault; or nothing until its deadline ends it.
+              let breaking =
+                  taskSeq {
+                      yield Array.zeroCreate<byte> 100
+                      failwith "the stream broke"
+                  }
+
+              let late =
+                  taskSeq {
+                      do! Task.FromCanceled(CancellationToken true)
+                      yield Array.zeroCreate<byte> 100
+                  }
+
+              for fault in [ breaking; late ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let order, tokens = ConcurrentQueue<string>(), ConcurrentQueue<CancellationToken>()
+                              let speaker = recording order
+
+                              let voice =
+                                  Voice.start
+                                      { speaker with
+                                          Speak =
+                                              fun text clip first ct ->
+                                                  tokens.Enqueue ct
+
+                                                  if clip.IsSome then
+                                                      order.Enqueue "tried"
+
+                                                      Task.FromResult(
+                                                          Ok
+                                                              { Speech.Speech.Rate = 48_000
+                                                                Speech.Speech.Pcm = fault }
+                                                      )
+                                                  else
+                                                      speaker.Speak text clip first ct }
+                                      (speaks keeper)
+                                      stories
+                                      ignore
+
+                              let twice =
+                                  { quoting with
+                                      Narration =
+                                          "The Keeper looks up. \"The bell is gone.\" He sits. \"Go home now.\"" }
+
+                              do! Voice.readPage voice header.Id [ twice ]
+                              let folder = Store.folder stories header.Id
+
+                              Expect.equal
+                                  (List.ofSeq order)
+                                  [ "design: A man, stooped, grey robe"
+                                    "say first: The Keeper looks up."
+                                    "tried"
+                                    "say: \"The bell is gone.\""
+                                    "say: He sits."
+                                    "say: \"Go home now.\"" ]
+                                  "the narrator says it, and is not tried again"
+
+                              Expect.equal
+                                  (tokens |> Seq.distinct |> Seq.length)
+                                  tokens.Count
+                                  "a deadline for each try"
+
+                              Expect.isFalse (File.Exists(Path.Combine(folder, Clips.path keeper))) "the clip is gone"
+                              let audio = File.ReadAllBytes(Path.Combine(folder, "voice", $"{twice.Number}.wav"))
+                              Expect.equal audio.Length (44 + 4 * 9_600) "nothing of the broken voice is kept"
+                          })
+          }
+
+          testTask "a speaker that is away costs no one their clip (#46)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let clip = Path.Combine(Store.folder stories header.Id, Clips.path keeper)
+                          Store.writeWhole clip [| 1uy |]
+
+                          let away: Speech.Speaker =
+                              { recording (ConcurrentQueue()) with
+                                  Speak = fun _ _ _ _ -> Task.FromResult(Error "the voice is not answering") }
+
+                          do! Voice.readPage (Voice.start away (speaks keeper) stories ignore) header.Id [ quoting ]
+                          Expect.isTrue (File.Exists clip) "kept"
+                      })
           }
 
           testTask "a person outside the party speaks in one voice, designed once from their look and kept (#46)" {

@@ -41,6 +41,15 @@ let tests =
               Expect.isNone (Clips.description (Some "A man") (person "Stranger" " ")) "no look"
           }
 
+          test "a fork or a tear-out keeps no clip of someone who has no look yet" {
+              let page look =
+                  { NotebookPromptTests.blank 0 with
+                      Events = [ CharacterCreated(person "Chapel Keeper" look) ] }
+
+              Expect.isTrue ((Clips.allPaths [ page "stooped" ]).Contains "clips/chapel-keeper.wav") "a look"
+              Expect.isEmpty (Clips.allPaths [ page PlayersView.publicLook ]) "the plain look"
+          }
+
           testTask "each quote is asked about in both orders, by number; nothing is asked with only the party there" {
               let mira, tam = person "Mira" "red hair", person "Tam" "old, bent"
               let page = "\"Go home,\" Tam says. \"Now.\""

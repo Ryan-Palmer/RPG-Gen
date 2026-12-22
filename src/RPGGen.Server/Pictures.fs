@@ -338,7 +338,7 @@ let pageThenPicture
 
                         do!
                             afterStored page "the reading" (fun () ->
-                                task { do! Voice.readPage engraver.Voice header.Id story.Pages })
+                                Voice.readPage engraver.Voice header.Id story.Pages)
 
                         // The chronicle entry, when one is due (#29): after the picture and the reading, so the
                         // chronicler never runs beside FLUX.3 or the voice.

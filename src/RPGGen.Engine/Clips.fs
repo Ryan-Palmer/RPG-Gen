@@ -21,10 +21,6 @@ let path (person: Character) =
 
     $"{folder}/{name}.wav"
 
-/// Every clip the people of these pages may have, made or not: what a fork copies and a tear-out keeps.
-let allPaths (pages: Page list) : Set<string> =
-    (Evolve.ofPages pages).Characters |> Map.values |> Seq.map path |> Set.ofSeq
-
 /// What a person's voice is designed from: their look, after "A man" or "A woman" when the page says which
 /// (Speakers.sounds). Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
 /// it is their secret role). None while they have no look, or still wear the plain one (#243): the narrator speaks for
@@ -38,3 +34,11 @@ let description (sounds: string option) (person: Character) : string option =
         match sounds with
         | Some who -> Some $"{who}, {look}"
         | None -> Some look
+
+/// Every clip the people of these pages may have, made or not: what a fork copies and a tear-out keeps. None for someone
+/// with no look to make one from (`description`): any clip of theirs came from a look on a page these do not have.
+let allPaths (pages: Page list) : Set<string> =
+    (Evolve.ofPages pages).Characters.Values
+    |> Seq.filter (description None >> Option.isSome)
+    |> Seq.map path
+    |> Set.ofSeq

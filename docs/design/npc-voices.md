@@ -69,9 +69,10 @@ Labelled by hand from a sheet that does not show what the rules say. The rules w
 (Corrected after the commit: it said 114 quotes and 31 of them an NPC's. There are 113, of which 3 are `either`, so 110
 are judged and 30 are an NPC's. The percentages did not change.)
 
-**Only 52 of the 110 judged quotes are ever asked about**: the rest are on pages with nobody but the party to ask about, or
+**Only 47 of the 110 judged quotes are ever asked about**: the rest are on pages with nobody but the party to ask about, or
 are no speech, and are the narrator's by rule. So 2 wrong is about 4% of the lines where a mistake is possible. The mark is
-not moved.
+not moved. (Corrected in review: it said 52, counted before the narrowing below and with the `either` quotes in it. The
+question is asked about 50 quotes, 3 of them `either`.)
 
 **One fix before any run:** the set keeps everyone the players could see, creatures that cannot talk and people of one
 name included (4 of its 89 pages, all labelled `narrator`). The command now narrows them as play does (`Speakers.talkers`).
@@ -86,10 +87,13 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
-- **From the look only** (`Visual`), with "A man" or "A woman" in front when the words after the quote, in its sentence,
-  say which (`Speakers.sounds`: `he`, `his voice`, `the man`; never `him` or `tells her`, which can be the listener). Read by
-  hand on the frozen set's 30 lines of a person: every answer it gives is right. Otherwise the look alone decides. Never the name (no voice is to sound like a real person), and never the concept (for arc-made people it is
-  their secret role).
+- **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
+  (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
+  and he sits` that is the listener, and a voice is made once. Otherwise the look alone decides. Never the name (no voice
+  is to sound like a real person), and never the concept (for arc-made people it is their secret role).
+- **One bounded try.** The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
+  too short for its words, because a bad clip would be kept. When the server gives up, the design stops, so the
+  narrator's next sentence or a park does not wait for it.
 - **Not yet** while an arc-made person still wears the plain look (#243): the narrator speaks for them until the plot
   step has written their look, or the frozen voice would fit nobody.
 - **Crowds:** people of one name share a voice (`Names.nameKey`: "Gondolier", "Gondolier 2").
@@ -100,7 +104,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 
 `clips/<name key>.wav` in the story folder: the voice is part of the story. Every clip says the same words
 (`Clips.words`), which must never change. A fork copies the
-clips of the people its pages have; a tear-out deletes those of people no longer in the story, as portraits are.
+clips of the people its pages have; a tear-out deletes those of people no longer in the story, or who have no look again.
 
 The server sends the clip with each line (`POST /speak` with `voice: {text, wav}`, base64, about 1 MB on loopback), so the
 sidecar reads no path outside `voice/data` and keeps nothing between runs. It keeps the encoded clips in memory until
@@ -115,10 +119,21 @@ exactly those of `Speech.sentences`, so the voice evals' WER keeps its reference
 The page is now cut after it is stored, not while it streams: the reading has waited for the picture since 10 Dec, so
 nothing was ever queued early. That removes the listening, dropping and forgetting code.
 
+The reading runs inside the page's own run, one page at a time, so the speaker questions are among the page's calls on the
+DM screen and in `calls.jsonl`. No queue and no worker: each part has a deadline, so no turn waits for ever.
+
+The sidecar's port can be reached by any web page, so `/speak`, `/design` and `/reference` accept `application/json` only
+(a browser asks before sending that across sites, and is never told yes), at most 3 MB, texts of at most 5,000
+characters and clips of at most 20 s.
+
 ## 7. Failure
 
-The narrator reads the line and the log says why when a person has no look yet, the design fails, or the sidecar refuses
-the clip. The next page tries again. When the question fails, or takes over 30 s for the page, the narrator reads it all.
+- **No voice for a person** (no look yet, or the design fails): the narrator reads their lines, the log says why, and the
+  next page tries again.
+- **A clip that fails while speaking**, or is too slow: the narrator says that line, with a deadline of its own, and that
+  person's other lines on the page. If the narrator could speak, the fault is the clip's, so it is deleted and the next
+  page makes a new one. If the narrator could not, the speaker is at fault and the clip is kept.
+- **The question fails**, or takes over 30 s for the page: the narrator reads it all.
 
 ## 8. Cost
 
@@ -130,8 +145,8 @@ the clip. The next page tries again. When the question fails, or takes over 30 s
 ## 9. Runs wanted (none made yet)
 
 1. **The question** (Gemma alone, play mode, no other model): `dotnet build src/RPGGen.Eval -o .run/eval-46`, then
-   `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 312 one-token calls (52 quotes a repeat are on pages with someone
-   to ask about, in two orders). Marks: §3, in
+   `.run/eval-46/RPGGen.Eval.exe speakers --repeats 3 --label 46-speakers`. 300 one-token calls (50 quotes a repeat are on pages with
+   someone to ask about, in two orders). Marks: §3, in
    every repeat. If they fail, NPC voices do not merge as they are.
 2. **The confirmation:** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
 3. **The voices** (the sidecar with this branch's `voice/`; no Gemma needed):
