@@ -43,6 +43,14 @@ type Arm =
     | Today
     | Panel
 
+/// The arms `--arm` names: one, so that each can run in a lane of its own, or both.
+let arms =
+    function
+    | None -> Ok [ Today; Panel ]
+    | Some "today" -> Ok [ Today ]
+    | Some "panel" -> Ok [ Panel ]
+    | Some other -> Error $"unknown arm '{other}' (today, panel)"
+
 type Option =
     {
         Kind: string

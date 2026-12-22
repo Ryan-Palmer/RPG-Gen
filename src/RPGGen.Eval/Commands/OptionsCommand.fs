@@ -87,8 +87,8 @@ let private panel engine (story: Store.Story) =
                     tried.Problem |> Option.map (fun problem -> $"{tried.Move.Kind}: {tried.Move.Words}", problem)))
     }
 
-/// `options [--set blind] [--write-only] --label L`.
-let run (set: string, folder: string) (writeOnly: bool) (label: string) =
+/// `options [--set blind] [--write-only] [--arm today|panel] --label L`.
+let run (set: string, folder: string) (writeOnly: bool) (arms: Arm list) (label: string) =
     task {
         use http = Cassette.httpClient Cassette.Live
         let engine = Shared.create http Llm.defaults
@@ -98,7 +98,7 @@ let run (set: string, folder: string) (writeOnly: bool) (label: string) =
         printfn "options %s, %d pages: %s" set (items set).Length runFolder
 
         let! outcomes =
-            List.allPairs (items set) [ Today; Panel ]
+            List.allPairs (items set) arms
             |> TaskSeq.ofList
             |> TaskSeq.mapAsync (fun (item, arm) ->
                 task {
@@ -170,8 +170,11 @@ let run (set: string, folder: string) (writeOnly: bool) (label: string) =
             JsonSerializer.Serialize(
                 {| Set = set
                    Settings = ModelGuard.recorded mode
-                   Today = summaryOf Today
-                   Panel = summaryOf Panel |},
+                   Arms =
+                    arms
+                    |> List.map (fun arm ->
+                        {| Arm = string arm
+                           Summary = summaryOf arm |}) |},
                 Runner.reportOptions
             )
 

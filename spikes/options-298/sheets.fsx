@@ -1,4 +1,4 @@
-// Run: build src/RPGGen.Eval, then `dotnet fsi spikes/options-298/sheets.fsx <run folder> <sheets folder> <key folder>`.
+// Run: build src/RPGGen.Eval, then `dotnet fsi spikes/options-298/sheets.fsx <run folder>[,<run folder>] <sheets folder> <key folder>`.
 // No model. The blind readers' sheets of a run with the controls mixed in (docs/design/options-panel.md section 7), and,
 // in another folder, the key. Prints counts only.
 #load "../refs.fsx"
@@ -17,7 +17,10 @@ let run, sheets, keys = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2], fsi.Comm
 [ sheets; keys ] |> List.iter (Directory.CreateDirectory >> ignore)
 
 let outcomes =
-    Jsonl.read<OptionSet.Outcome>(Path.Combine(run, "outcomes.jsonl")) |> Result.defaultWith failwith
+    run.Split ','
+    |> Array.toList
+    |> List.collect (fun folder ->
+        Jsonl.read<OptionSet.Outcome>(Path.Combine(folder, "outcomes.jsonl")) |> Result.defaultWith failwith)
 
 /// The items in an order no reader can guess: by the hash of a name with the run's.
 let shuffled (name: 'item -> string) (items: 'item list) =

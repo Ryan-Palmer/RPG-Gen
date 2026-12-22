@@ -127,13 +127,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
     | [ "options" ], [] ->
         // The options panel against today's suggested moves (#298): `--check` what each page can offer (no model).
-        OptionSet.setName (text "--set")
-        |> Result.map (fun set ->
-            if has "--check" then
-                fun () -> OptionsCommand.check set
-            else
-                let label = text "--label" |> Option.defaultValue "options"
-                fun () -> Context.wait (OptionsCommand.run set (has "--write-only") label))
+        match OptionSet.setName (text "--set"), OptionSet.arms (text "--arm") with
+        | Error problem, _
+        | _, Error problem -> Error problem
+        | Ok set, Ok _ when has "--check" -> Ok(fun () -> OptionsCommand.check set)
+        | Ok set, Ok arms ->
+            let label = text "--label" |> Option.defaultValue "options"
+            Ok(fun () -> Context.wait (OptionsCommand.run set (has "--write-only") arms label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with

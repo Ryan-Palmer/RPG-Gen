@@ -105,8 +105,8 @@ let commands =
       spec
           [ "options" ]
           []
-          [ set; "--check", Switch; "--write-only", Switch; label ]
-          "[--set blind] [--check | [--write-only] [--label L]]"
+          [ set; "--check", Switch; "--write-only", Switch; "--arm", Text; label ]
+          "[--set blind] [--check | [--write-only] [--arm today|panel] [--label L]]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
