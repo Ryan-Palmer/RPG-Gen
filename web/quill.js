@@ -225,19 +225,16 @@ export class Quill {
         const id = this.hooks.storyId();
         if (!id || this.checking)
             return;
+        // Only while it is checked: `play` also waits for the page's picture, when the next words may be sent.
         this.checking = true;
-        try {
-            const reason = await api.checkCommand(id, typed).catch((error) => error.message);
-            if (reason) {
-                this.say(reason);
-                this.input.focus();
-            }
-            else
-                await play(typed);
+        const reason = await api.checkCommand(id, typed).catch((error) => error.message);
+        this.checking = false;
+        if (reason) {
+            this.say(reason);
+            this.input.focus();
         }
-        finally {
-            this.checking = false;
-        }
+        else
+            await play(typed);
     }
     /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
     async ask(question) {
