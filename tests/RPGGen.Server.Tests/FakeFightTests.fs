@@ -241,6 +241,43 @@ let tests =
                   "no extra turn"
           }
 
+          test "a hero with no order is marked with what code had them do (#301)" {
+              let marks (story: Store.Story) (number: int) =
+                  (StoryView.ofStory story).Dice
+                  |> List.find (fun dice -> dice.Number = number)
+                  |> _.Order
+                  |> Option.defaultValue []
+                  |> List.choose (fun combatant -> combatant.Defaulted |> Option.map (fun did -> combatant.Name, did))
+
+              Expect.equal (marks fight 1) [ "Bram", "kept on guard" ] "no last attack to repeat"
+              Expect.equal (marks fight 2) [] "Mira was named, Bram went down"
+
+              let before = fight.Pages |> List.truncate 2
+
+              let repeated =
+                  match FakeFight.next (Evolve.ofPages before) 2 "Strike it down!" with
+                  | Some(Ok page) -> page
+                  | other -> failwith $"no round 2: {other}"
+
+              Expect.equal
+                  (marks
+                      { fight with
+                          Pages = before @ [ repeated ] }
+                      2)
+                  [ "Mira", "pressed the attack" ]
+                  "her last attack's foe still stood"
+
+              let lost =
+                  { page 1 with
+                      Rolls =
+                          (page 1).Rolls
+                          |> List.map (function
+                              | Unrolled who when who = bram -> Skipped(who, "stunned")
+                              | roll -> roll) }
+
+              Expect.equal (marks { fight with Pages = [ page 0; lost ] } 1) [] "a lost turn is no guard"
+          }
+
           test "the order of battle: names in initiative order, health in words, the defaulted marked" {
               let words (number: int) =
                   (dice number).Order
@@ -254,11 +291,6 @@ let tests =
                     "Scarred Wolf", "foe", "unhurt"
                     "Bram", "party", "hurt" ]
                   "round 1"
-
-              Expect.equal
-                  ((dice 1).Order |> Option.defaultValue [] |> List.filter _.Defaulted |> List.map _.Name)
-                  [ "Bram" ]
-                  "Bram defaulted"
 
               Expect.equal
                   (words 2 |> List.map (fun (name, _, health) -> name, health))
