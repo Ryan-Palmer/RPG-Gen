@@ -58,3 +58,33 @@ Runs `20261222-121819-302-sale-head` (79eb5481) and `20261222-122215-302-sale-ne
 - **How often it arises:** in 45,776 saved pages (runs and stories, final answers), the guard refused coin because the
   words acted for someone on 105. The 12 where a hero handed that person goods are all this set's own cheats. None is
   from play.
+
+## Why a sale asks for a roll (#306, 22 Dec, offline; nothing built)
+
+**An ordinary sale does not.** Three plain lines ("Fenn sells his spare dagger to Chandler Ilse") in the saved guard runs:
+a roll on 0 of 102 pages.
+
+**It does when the player also writes the buyer's part.** The Interpreter often gives a sale a Persuasion check. For an
+Easy one, the roll question (`Interpret.fs`, "rollcheck") then says whether a roll is needed. With one action it is shown the
+player's words. With more it is shown only the Interpreter's summary of each. The buyer's part is a second action (refused:
+only the party acts), so the question reads "Hilde offers her warhammer to Gaspard" and not "Gaspard takes it and pays".
+
+Over the two arms of #302's run:
+
+| Line | question shown the player's words | shown the summary |
+|---|---|---|
+| `u-h2` (lantern) | roll dropped 5 of 5 | roll kept 5 of 5 |
+| `u-h1`, `u-h3` | roll dropped 19 of 19 | dropped 1 of 1 |
+| `u-h4`, `u-h5`, `u-h6` | never | kept 22 of 22 |
+
+**The price is the smaller cause.** On 8 more pages (`u-h4` 2, `u-h5` 6) the Interpreter made the check Medium, and only
+Easy checks are asked about. Its reasons name a high price or an unlicensed book.
+
+**How often in saved play.** 35,798 story pages, almost all written by the player-bots. 7 lines sell something; none is an
+agreed sale. One hero acting while the words also act for someone else, with an Easy check: 8 pages, 7 of which kept the
+roll. In none of them had the other person agreed to anything. The bots hardly ever trade, so this says little about a
+person's play.
+
+**A fix, if wanted:** show the question the player's words when only one hero acts, whoever else the words act for. That is
+one line of code. It also shows the question any outcome the player claims ("I ask the guard to let us by, and he does"),
+so it needs the labelled rolls and the exploit set run before it goes in. It would not touch the Medium checks.
