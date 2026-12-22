@@ -15,6 +15,31 @@ let names = [ "Rope"; "Box"; "Sack"; "Attic"; "Rat"; "The Compass" ]
 
 let items (current: World) = (current.Items.Keys |> Seq.toList) @ [ ItemId "box"; ItemId "sack"; ItemId "ghost" ]
 
+/// The fixture world with an arc in which Old Tam may join the party (#224) and the wolf is cast but may not.
+let world =
+    let entry key name bound : CastEntry =
+        { Key = CastKey key
+          Kind = CastPerson
+          Name = name
+          Role = "the smuggler's eyes on the shore"
+          Wants = None
+          Bound = Some(Character(CharacterId bound), 0)
+          Safe = false }
+
+    { world with
+        Arc =
+            Some
+                { Throughline = ""
+                  Ending = ""
+                  Opening =
+                    { Place = CastKey "k1"
+                      Situation = ""
+                      Present = [] }
+                  Acts = []
+                  Beats = []
+                  Cast = [ entry "k1" "Old Tam" "old-tam"; entry "k2" "Wolf" "wolf" ]
+                  Closed = None } }
+
 let genOp (current: World) : Gen<Op> =
     let anyCharacter = Gen.elements characterIds
     let anyLocation = Gen.elements locationIds
@@ -127,7 +152,16 @@ let genOp (current: World) : Gen<Op> =
           Gen.map2 (fun character item -> Unequip(character, item)) anyCharacter anyItem
           Gen.map2 (fun character copper -> ChangeGold(character, copper)) anyCharacter (Gen.choose (-2000, 2000))
           Gen.map2 (fun target text -> UpdateDescription(target, text)) anyTarget (pick [ "changed"; "" ])
-          Gen.map2 (fun character amount -> SpendResource(character, "focus", amount)) anyCharacter small ]
+          Gen.map2 (fun character amount -> SpendResource(character, "focus", amount)) anyCharacter small
+          // Mostly the one who may join, so many runs hold a companion (#224).
+          Gen.map2
+              (fun character classKey -> JoinParty(character, classKey))
+              (Gen.frequency [ 4, Gen.constant (CharacterId "old-tam"); 1, anyCharacter ])
+              (pick [ "fighter"; "wizard"; "no-such-class" ])
+          Gen.map2
+              (fun character attitude -> LeaveParty(character, attitude))
+              (Gen.frequency [ 4, Gen.constant (CharacterId "old-tam"); 1, anyCharacter ])
+              (pick [ Hostile; Indifferent; Friendly ]) ]
 
 /// A sequence of ops generated step by step, so item ids include ones created along the way.
 let genOps =
@@ -184,6 +218,15 @@ let tests =
                           accepted + ops.Length - rejected.Length, total + ops.Length)
                       (0, 0)
 
+              let happened (chosen: Event -> bool) =
+                  samples
+                  |> Array.filter (fun (ops, seed) ->
+                      let _, events, _ = run (ops, seed)
+                      events |> List.exists chosen)
+                  |> Array.length
+
+              Expect.isGreaterThan (happened _.IsCompanionJoined) 10 "companions join (#224)"
+              Expect.isGreaterThan (happened _.IsCompanionLeft) 0 "and leave"
               let ratio = float accepted / float total
               Expect.isGreaterThan ratio 0.25 $"accepted {accepted}/{total}"
               Expect.isLessThan ratio 0.9 $"accepted {accepted}/{total}"
@@ -237,7 +280,7 @@ let tests =
                         Cast = None
                         FirstOps = None
                         FirstRejected = None
-                        Events = setupEvents
+                        Events = setupEvents @ [ ArcDrafted world.Arc.Value ]
                         Beat = ""
                         Summary = ""
                         Narration = ""

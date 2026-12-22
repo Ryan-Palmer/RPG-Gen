@@ -46,14 +46,16 @@ type Sketch =
 let private isMemberMove (world: World) (op: Op) =
     match op with
     | MoveCharacter(who, _) ->
-        world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
+        // Not a companion's own move (#224): that one is theirs alone (Mechanics.shapeMoves).
+        world.Characters.TryFind who
+        |> Option.exists (fun character -> character.Kind <> NonPlayer && character.Joined.IsNone)
     | _ -> false
 
 /// None when nothing is asked: in a fight; when the answer already moves the party (after Mechanics.shapeMoves, a
 /// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty that shapeMoves drops and
 /// no CreateLocation that is not entered and is joined to here or to nothing).
 let question (world: World) (ops: Op list) =
-    let shaped, dropped = Mechanics.shapeMoves world ops
+    let shaped, dropped, _ = Mechanics.shapeMoves world ops
 
     let lands =
         shaped

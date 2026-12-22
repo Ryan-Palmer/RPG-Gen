@@ -10,6 +10,13 @@ type Event =
     | LocationCreated of Location
     | ExitAdded of from: LocationId * exit: Exit
     | CharacterMoved of who: CharacterId * toward: LocationId
+    /// Someone joined the party as a full member (#224, Companions.fs): their finished sheet, which replaces the old one.
+    | CompanionJoined of Character
+    /// A companion left the party and is a non-player again (#224), with this attitude and the attack lines they fight
+    /// by as one.
+    | CompanionLeft of who: CharacterId * attitude: Attitude * attacks: AttackProfile list
+    /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
+    | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
     | ItemTransferred of item: ItemId * toward: Holder
     | ItemDestroyed of item: ItemId * reason: string // kept, tagged "destroyed", hidden from queries

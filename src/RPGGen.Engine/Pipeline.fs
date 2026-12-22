@@ -500,16 +500,21 @@ let private timingsStage
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
 
-/// Take a turn on a story. Returns the finished page (not yet stored).
-let turn
+/// Why a turn writes no page: the DM asks the player first (#224), or it failed.
+type private Unwritten =
+    | Asks of question: string * invites: CharacterId
+    | Broke of error: string
+
+let private writeTurn
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
-    (input: string)
+    (sent: PlayerTurn)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
-    =
+    : Tasks.Task<Result<Page, Unwritten>> =
     taskResult {
+        let input = sent.Input
         let total = Stopwatch.StartNew()
         let number = pages.Length
         use span = Telemetry.span "turn"
@@ -524,7 +529,7 @@ let turn
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said, interpreted =
-            interpretStage engine header before players view input span emit ct
+            interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
 
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
@@ -532,21 +537,29 @@ let turn
         let play = playStage header number before pages answers actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
-        // command's or a round's.
-        let! asked =
-            if play.IsSome || (Commands.ofInput players input).IsSome then
-                Threading.Tasks.Task.FromResult AskPerson.nothing
-            else
-                AskPerson.ask engine before pages input actions ct
+        // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
+        let! joining =
+            match Commands.recruit players input with
+            | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | Some ask -> JoinStep.ofCommand engine before pages ask ct
+            | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | None -> JoinStep.ofWords engine before pages sent actions ct
 
-        let actions = Asked.settle asked.Answer actions
-        let extraCalls = extraCalls @ asked.Calls
+        // Nothing is rolled yet, so the page written once the player has answered has the same dice.
+        do!
+            match joining.Asking with
+            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), who))
+            | _ -> Ok()
+
+        let actions, asked = joining.Actions, joining.Asked
         emit (Interpreted actions)
 
         // 2. Mechanics
         emit (Stage "rolling")
         let mechanics, rollText = mechanicsStage header answers rng before actions play
         emit (Rolled rollText)
+        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
+        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
@@ -564,6 +577,7 @@ let turn
             resolveWith
                 play
                 asked.Answer
+                joinAnswer
                 (Encounter.tierFor header.Difficulty)
                 engine
                 before
@@ -574,6 +588,17 @@ let turn
                 rng
                 emit
                 ct
+            |> TaskResult.mapError Broke
+
+        // Who joins the party or leaves it on this page (#224); never during a fight.
+        let! resolverStep =
+            match play with
+            | Some _ -> Threading.Tasks.Task.FromResult resolverStep
+            | None ->
+                let joined =
+                    joinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
+
+                CompanionStep.settleCompanions engine mechanics.World joined said rng resolverStep ct
 
         let answered, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
@@ -599,7 +624,13 @@ let turn
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
-            narrate engine (narrationRequest before after pages said resolution allEvents play) emit ct
+            narrate
+                engine
+                (narrationRequest before after pages said resolution allEvents play
+                 + CompanionPrompts.joinNote after joinAnswer)
+                emit
+                ct
+            |> TaskResult.mapError Broke
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -651,4 +682,43 @@ let turn
 
         emit (PageReady page)
         return page
+    }
+
+/// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
+/// (#224: whether they mean to ask someone into the party).
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        match! writeTurn engine header pages sent emit ct with
+        | Ok page -> return Ok(Written page)
+        | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
+        | Error(Broke error) -> return Error error
+    }
+
+/// A turn by a player who means what they type (the evals and tests): always a page, or an error.
+let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =
+    task {
+        let send sent = turnOrAsk engine header pages sent emit ct
+
+        let! first = send (PlayerTurn.first input)
+
+        let! turned =
+            match first with
+            | Ok(DmAsks(_, invites)) ->
+                send
+                    { Input = input
+                      Answering = true
+                      Invites = Some invites }
+            | written -> Threading.Tasks.Task.FromResult written
+
+        match turned with
+        | Ok(Written page) -> return Ok page
+        | Ok(DmAsks(question, _)) -> return Error $"the DM asked again: {question}"
+        | Error error -> return Error error
     }

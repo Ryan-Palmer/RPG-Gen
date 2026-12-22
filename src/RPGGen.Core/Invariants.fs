@@ -154,8 +154,27 @@ let check (before: World) (world: World) : string list =
           |> Seq.countBy id do
           if count > 1 then
               $"id {shared} names {count} things"
-      if not (List.isEmpty before.Party) && world.Party <> before.Party then
-          "the party changed"
+      // The party changes only by companions who join and leave (#224): the story's own characters stay, in order. (A
+      // world with no party yet is a story's setup.)
+      let own (world: World) =
+          world.Party |> List.filter (fun id -> world.Characters.TryFind id |> Option.forall _.Joined.IsNone)
+
+      if not (List.isEmpty before.Party) && own world <> own before then
+          "the party's own characters changed"
+
+      for id in before.Party do
+          match world.Characters.TryFind id with
+          | Some gone when not (List.contains id world.Party) && gone.Life = Down ->
+              $"{gone.Name} left the party while Down"
+          | _ -> ()
+
+      // The party is the player characters, no more and no fewer: every rule reads one or the other.
+      if List.distinct world.Party <> world.Party then
+          "someone is in the party twice"
+
+      for character in world.Characters.Values do
+          if (character.Kind = PlayerCharacter) <> List.contains character.Id world.Party then
+              $"{character.Name} is a {character.Kind}, but the party says otherwise"
       // A fight in progress (docs/combat-rounds.md §4). A combatant who left is no longer in the order.
       match world.Combat with
       | None -> ()
@@ -175,6 +194,7 @@ let check (before: World) (world: World) : string list =
           for shared, count in combat.Order |> List.countBy _.Id do
               if count > 1 then
                   $"{Id.character shared} is in the order of battle {count} times"
+
       yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a

@@ -42,8 +42,7 @@ let private castEntry key kind name bound : CastEntry =
       Wants = None
       Bound = bound
       Safe = false
-      Hub = None
-      MayJoin = false }
+      Hub = None }
 
 /// Two acts. Act 1's opened beat needs the party's place, so its line is due from the start; its turning point needs
 /// Netta Crane, who is not in the world.

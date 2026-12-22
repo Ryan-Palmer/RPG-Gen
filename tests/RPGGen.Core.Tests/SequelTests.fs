@@ -840,4 +840,35 @@ let tests =
                   next.Characters[CharacterId "netta-crane"].Concept
                   "someone the party knows from \"Mill Ford\""
                   "met: the role is gone"
+          }
+
+          test "a companion the arc made goes on as one, and may still leave (#224)" {
+              let netta = person "Netta Crane" world.PartyLocation
+
+              let joined =
+                  { netta with
+                      Kind = PlayerCharacter
+                      Joined = Some(GameTime 600)
+                      Brought = Some(Set.ofList [ ItemId "longbow" ])
+                      Attacks = []
+                      Concept = "a ranger who joined the party" }
+
+              let first, last =
+                  match closedBook [ CompanionJoined joined ] "Netta Crane walks with them." [] with
+                  | [ first; last ] -> first, last
+                  | _ -> failwith "two pages"
+
+              let sequel =
+                  sequelOf
+                      [ { first with
+                            Arced = Some [ CharacterCreated netta ] }
+                        last ]
+
+              let carried = sequel.World.Characters[netta.Id]
+              Expect.contains sequel.World.Party netta.Id "in the party"
+              Expect.equal (carried.Joined, carried.Brought) (joined.Joined, joined.Brought) "as a companion"
+              Expect.equal carried.Concept joined.Concept "known by the class, as before"
+              Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"
           } ]

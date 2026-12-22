@@ -18,8 +18,12 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-/// A turn's body; Input missing or null reads as None (a 400, like empty words).
-type TurnRequest = { Input: string option }
+/// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
+/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`).
+type TurnRequest =
+    { Input: string option
+      Answering: bool option
+      Invites: CharacterId option }
 
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
@@ -405,8 +409,8 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             ctx
         }
 
-/// The player's words from a turn's body, trimmed; an Error with the reason for a body that is not JSON with some words
-/// in Input, or words longer than `maxInput`.
+/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with
+/// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
         let! words =
@@ -417,7 +421,15 @@ let private turnInput (ctx: HttpContext) =
                     return
                         match box request with
                         | null -> None
-                        | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
+                        | _ ->
+                            request.Input
+                            |> Option.map _.Trim()
+                            |> Option.filter (fun input -> input <> "")
+                            |> Option.map (fun input ->
+                                { Input = input
+                                  Answering = request.Answering |> Option.defaultValue false
+                                  Invites = request.Invites }
+                                : Shared.PlayerTurn)
                 with _ ->
                     return None
             }
@@ -425,20 +437,20 @@ let private turnInput (ctx: HttpContext) =
         return
             match words with
             | None -> Error "say what the party does"
-            | Some words when words.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
-            | Some words -> Ok words
+            | Some sent when sent.Input.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
+            | Some sent -> Ok sent
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! input = turnInput ctx
+            let! sent = turnInput ctx
 
-            match input with
+            match sent with
             | Error reason -> return! problem 400 reason next ctx
             // A scribe only for a story on disk.
             | Ok _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
-            | Ok input ->
+            | Ok sent ->
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
@@ -462,12 +474,12 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                             do!
                                 Sse.streamWith ctx (fun emit show ->
                                     underScreen watched id story.Pages.Length show (fun () ->
-                                        Pictures.pageThenPicture
+                                        Pictures.turnThenPicture
                                             services.Pictures
                                             services.Stories
                                             story.Header
                                             story.Pages
-                                            (services.Backend.Turn story.Header story.Pages input)
+                                            (services.Backend.Turn story.Header story.Pages sent)
                                             (fun () -> Scribe.release scribe claim)
                                             (forPlayersAndScreen watched story.Pages emit show)
                                             ctx.RequestAborted))

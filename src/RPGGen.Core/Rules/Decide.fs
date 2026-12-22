@@ -262,7 +262,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Spells = None // no SRD stat block here casts spells
           Concentration = None
           Active = None
-          DeathSaves = None }
+          DeathSaves = None
+          Joined = None
+          Brought = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -983,6 +985,8 @@ let private decidePayPromise
                   $"{promiser.Name} is not here and able to pay"
                   world.Party |> List.contains taker.Id,
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
+                  // A promiser may have joined since (#224).
+                  taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   cp >= 0, "cp must not be negative"
                   cp > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1098,6 +1102,8 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
+    | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
+    | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =

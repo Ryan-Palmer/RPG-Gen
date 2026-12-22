@@ -31,6 +31,7 @@ let empty: World =
       Judged = Map.empty
       Hubs = Map.empty
       Promises = []
+      Refusals = Map.empty
       Brief = None
       Scale = None
       Hooks = []
@@ -190,6 +191,29 @@ let evolve (world: World) (event: Event) : World =
                 Exits = location.Exits @ [ exit ] })
     | CharacterMoved(who, toward) ->
         world |> updateCharacter who (fun character -> { character with Location = toward })
+    | CompanionJoined character ->
+        { world with
+            Characters = world.Characters.Add(character.Id, character)
+            Party = world.Party @ [ character.Id ] }
+    | CompanionLeft(who, attitude, attacks) ->
+        { world with
+            Party = world.Party |> List.filter ((<>) who)
+            Refusals =
+                world.Refusals.Add(
+                    who,
+                    { Attitude = attitude
+                      ActsEnded = World.turnsOfStory world }
+                ) }
+        |> updateCharacter who (fun character ->
+            { character with
+                Kind = NonPlayer
+                Joined = None
+                Brought = None
+                Attitude = attitude
+                Attacks = attacks })
+    | JoinRefused(who, refusal) ->
+        { world with
+            Refusals = world.Refusals.Add(who, refusal) }
     | PartyMoved(toward, members) ->
         let moved =
             members

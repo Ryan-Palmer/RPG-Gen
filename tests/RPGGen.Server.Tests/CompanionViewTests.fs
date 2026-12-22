@@ -1,0 +1,51 @@
+/// A companion in the story view (#224): marked on the Party tab with when they joined, their secret role shown
+/// nowhere, and one of the people again once they leave. Over the fake engine's events, which come from Core.
+module RPGGen.Server.Tests.CompanionViewTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private opening = Fixture.story.Pages.Head
+
+/// The pages so far, and one more holding what the fake engine makes of these words.
+let private turn words (pages: Page list) =
+    let page =
+        { opening with
+            Number = pages.Length
+            Events = FakeCompanion.events (Evolve.ofPages pages) words }
+
+    pages @ [ page ]
+
+let private viewOf pages = StoryView.ofStory { Fixture.story with Pages = pages }
+
+let private joined = [ opening ] |> turn "Wren joins us on the shingle"
+let private parted = joined |> turn "Wren parts from us at the headland"
+
+[<Tests>]
+let tests =
+    testList
+        "a companion in the view (#224)"
+        [ test "the party shows who joined and when, and marks nobody else" {
+              let party = (viewOf joined).Party
+              let marks = party |> List.map (fun view -> view.Name, view.Joined.IsSome)
+              Expect.equal (List.last marks) ("Wren", true) "Wren comes last, marked"
+              Expect.hasLength (marks |> List.filter snd) 1 "the story's own characters carry no mark"
+          }
+
+          test "their secret role reaches no part of the view" {
+              let json = System.Text.Json.JsonSerializer.Serialize(viewOf joined, Json.options)
+              Expect.isFalse (json.Contains "wrecker") "the arc's role for Wren stays with the DM"
+          }
+
+          test "one who parts is out of the party and among the people" {
+              let view = viewOf parted
+              Expect.isFalse (view.Party |> List.exists (fun view -> view.Name = "Wren")) "gone from the party"
+              Expect.isEmpty (Invariants.check (Evolve.ofPages joined) (Evolve.ofPages parted)) "the world holds"
+          }
+
+          test "other words, and a second joining, do nothing" {
+              Expect.isEmpty (FakeCompanion.events (Evolve.ofPages [ opening ]) "Mira looks at the sea") "no Wren"
+              Expect.isEmpty (FakeCompanion.events (Evolve.ofPages joined) "Wren joins us") "already here"
+          } ]

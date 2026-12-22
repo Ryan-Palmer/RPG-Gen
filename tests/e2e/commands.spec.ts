@@ -46,7 +46,7 @@ test.describe("slash commands in the quill", () => {
     await expect(options(page).filter({ hasText: "/rest short|long" })).toHaveCount(1);
     await expect(options(page).filter({ hasText: "/party" })).toHaveCount(1);
 
-    await quill(page).pressSequentially("re");
+    await quill(page).pressSequentially("res");
     await expect(options(page)).toHaveCount(1);
     await expect(options(page).first()).toHaveAttribute("aria-selected", "true");
     await quill(page).press("Tab");

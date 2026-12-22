@@ -59,6 +59,8 @@ let private timed =
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       keys "asked" None (Some "askedcheck") (Some "personasked") None
       keys "person" (Some "personasked") (Some "personcheck") (Some "personno") None
+      // Someone asked to join the party (#224): it fires when they come.
+      keys "join" (Some "joinasked") (Some "joincheck") (Some "joinyes") None
       keys "roll" (Some "rollasked") (Some "rollcheck") (Some "rollsettled") (Some "rollsettled")
       keys "rest" (Some "restasked") (Some "restcheck") None (Some "restadded")
       keys "noMagic" (Some "magicasked") (Some "magiccheck") (Some "magicrefused") (Some "magicrefused")
@@ -76,6 +78,7 @@ let private timed =
       keys "careTwice" None None (Some "caredropped") (Some "caredropped")
       keys "partyMove" None (Some "movecheck") None (Some "movemade")
       keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
+      keys "companion" (Some "companionasked") (Some "companioncheck") (Some "companionheld") (Some "companionstayed")
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       keys "cast" (Some "castasked") None None None
       keys "tiebreak" (Some "tiebreakasked") None None (Some "tiebreakoverturned")

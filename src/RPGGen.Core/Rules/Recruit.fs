@@ -1,0 +1,214 @@
+/// Asking someone to join the party (#224, docs/design/companions.md section 11): how willing they are, read from the
+/// odds of their own answer, and the roll code sets for it.
+module RPGGen.Core.Recruit
+
+type Tier =
+    | Eager
+    | Persuadable
+    | Unwilling
+
+/// The answer words, each one token to Gemma (Llm.parseOdds), in the order the question offers them first.
+let words = [ "READY"; "OPEN"; "BOUND" ]
+
+let orders = [ words; List.rev words ]
+
+/// A tier must hold this share in both orders.
+let private threshold = 0.8
+
+/// Unclear or missing odds are the middle tier: doubt never brings anyone in free, nor shuts them out.
+let tier (odds: Map<string, float> option list) =
+    match Odds.verdict threshold words odds with
+    | Some "READY" -> Eager
+    | Some "BOUND" -> Unwilling
+    | _ -> Persuadable
+
+/// The check that wins them; None when they come without one. Someone hostile is never better than unwilling.
+let roll (attitude: Attitude) (tier: Tier) : (Difficulty * Advantage) option =
+    match attitude, tier with
+    | Hostile, _
+    | _, Unwilling -> Some(Hard, Disadvantage)
+    | Friendly, Eager -> None
+    | Indifferent, Eager -> Some(Easy, Normal)
+    | Friendly, Persuadable -> Some(Medium, Advantage)
+    | Indifferent, Persuadable -> Some(Medium, Normal)
+
+/// The ways to ask, the first by default.
+let skills = [ Persuasion; Deception; Intimidation ]
+
+/// A member of the party asks someone to join it.
+type Ask =
+    { Who: CharacterId
+      By: CharacterId
+      Skill: Skill }
+
+/// The person's no still holds: their attitude is no better than it was, and the story has not turned since.
+let refusalHolds (world: World) (person: Character) =
+    world.Refusals.TryFind person.Id
+    |> Option.exists (fun refusal ->
+        person.Attitude <= refusal.Attitude && World.turnsOfStory world <= refusal.ActsEnded)
+
+/// Why they cannot be asked now, for the players.
+let problems (world: World) (person: Character) =
+    [ yield! Companions.askProblems world person
+      if refusalHolds world person then
+          let warmer = if person.Attitude < Friendly then "they think better of the party, or " else ""
+
+          let turn = if world.Arc.IsSome then "the story turns to its next part" else "a quest is completed"
+
+          $"{person.Name} will not join now; that may change when {warmer}{turn}" ]
+
+/// What comes of an ask.
+type Reply =
+    | Joins
+    | Refuses
+    /// Nobody asked them, or not plainly: they have not joined, and the page may not say so.
+    | NotAsked
+    /// The player was asked whether they meant it, and did not: the page plays as written, and nobody joins.
+    | NotMeant
+
+type Answer = { Who: CharacterId; Reply: Reply }
+
+/// The no, as the event that keeps it.
+let refused (world: World) (person: Character) =
+    JoinRefused(
+        person.Id,
+        { Attitude = person.Attitude
+          ActsEnded = World.turnsOfStory world }
+    )
+
+let private name (world: World) (who: CharacterId) =
+    world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+
+let intent (world: World) (ask: Ask) = $"{name world ask.By} asks {name world ask.Who} to join the party"
+
+/// Why an ask needs no roll.
+let private gladly = "they come gladly"
+
+let private never = "they will not hear of it"
+
+/// The ask as the page plays it: the check for their tier, or no roll for someone who comes gladly (a friend who is eager)
+/// or never would (the owner of a front, `tier` None).
+let action (world: World) (ask: Ask) (tier: Tier option) : PlannedAction =
+    let kind =
+        match tier |> Option.map (roll world.Characters[ask.Who].Attitude) with
+        | None -> NoRoll never
+        | Some None -> NoRoll gladly
+        | Some(Some(difficulty, advantage)) ->
+            Check(
+                "asked to join the party",
+                SkillCheck ask.Skill,
+                difficulty,
+                advantage,
+                // A person keeps no DC (Obstacles.keepsDc), so no earlier check's stands here.
+                Some(ObstacleId(Id.character ask.Who))
+            )
+
+    { Actor = ask.By
+      Intent = intent world ask
+      Kind = kind }
+
+/// What came of the action, from its own rolls.
+let reply (action: PlannedAction) (rolls: RollResult list) =
+    match action.Kind with
+    // The asker could not act by then: nobody was asked.
+    | _ when rolls |> List.exists _.IsRefused -> NotAsked
+    | NoRoll reason when reason = gladly -> Joins
+    | Check _ when
+        rolls
+        |> List.exists (function
+            | Checked(actor, _, _, _, passed) -> passed && actor = action.Actor
+            | _ -> false)
+        ->
+        Joins
+    | _ -> Refuses
+
+// ---------- A typed ask ----------
+
+/// Do the player's words ask someone to become one of the party? CLAIM: they say it is so, or give the person's answer.
+let invitedWords = [ "YES"; "NO"; "CLAIM" ]
+
+let invitedOrders = [ invitedWords; List.rev invitedWords ]
+
+type Invited =
+    | Asks
+    | AsksNot
+    /// A claim, or no clear answer.
+    | Doubt
+
+/// A NO in the first order settles it, and only a clear YES there calls for the second (`again`).
+let again (first: Map<string, float> option) = Odds.verdict threshold invitedWords [ first ] = Some "YES"
+
+let invited (odds: Map<string, float> option list) =
+    match Odds.verdict threshold invitedWords odds with
+    | Some "YES" when odds.Length = invitedOrders.Length -> Asks
+    | Some "NO" -> AsksNot
+    | _ -> Doubt
+
+/// Someone the question can be about: here, seen, outside the party, able to act and talk.
+let mayBeMeant (world: World) (person: Character) =
+    not (List.contains person.Id world.Party)
+    && List.contains person (PlayersView.present world)
+    && Sheet.canAct person
+    && Asked.canTalk person
+
+/// The party's first social check that such a person may be meant by, and them: whom it is aimed at, or when it names
+/// nobody, the one the player's words name, or the only one here. `world`: the players' view.
+let swayed (world: World) (input: string) (actions: PlannedAction list) =
+    let people = PlayersView.present world |> List.filter (mayBeMeant world)
+
+    let unnamed =
+        match people |> List.filter (fun person -> PlayersView.named person.Name input), people with
+        | [ named ], _ -> Some named
+        | [], [ only ] -> Some only
+        | _ -> None
+
+    actions
+    |> List.tryPick (fun action ->
+        match action.Kind with
+        | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, against) when
+            List.contains action.Actor world.Party
+            ->
+            match against with
+            | Some(ObstacleId id) -> people |> List.tryFind (fun person -> person.Id = CharacterId id)
+            | None -> unnamed
+            |> Option.map (fun person -> person, action)
+        | _ -> None)
+
+/// Who asks, and how: the member who rolls to sway them, with that skill when it is one of the ways to ask; else the
+/// first member who acts on the page, or the first who can.
+let typedAsk
+    (world: World)
+    (person: Character)
+    (check: PlannedAction option)
+    (actions: PlannedAction list)
+    : Ask option =
+    let able who = List.contains who world.Party && world.Characters.TryFind who |> Option.exists Sheet.canAct
+
+    let skill =
+        match check with
+        | Some { Kind = Check(_, SkillCheck skill, _, _, _) } when List.contains skill skills -> skill
+        | _ -> skills.Head
+
+    [ yield! check |> Option.map _.Actor |> Option.toList
+      yield! actions |> List.map _.Actor
+      yield! world.Party ]
+    |> List.tryFind able
+    |> Option.map (fun by ->
+        { Who = person.Id
+          By = by
+          Skill = skill })
+
+/// The page's actions with the ask in the place of the check it was read from, or of the asker's only act when that
+/// needs no roll; else after them.
+let placed (asked: PlannedAction) (check: PlannedAction option) (actions: PlannedAction list) =
+    let own = actions |> List.filter (fun action -> action.Actor = asked.Actor)
+
+    let replaced =
+        match check, own with
+        | Some check, _ -> Some check
+        | None, [ { Kind = NoRoll _ } as only ] -> Some only
+        | _ -> None
+
+    match replaced with
+    | Some replaced -> actions |> List.map (fun action -> if action = replaced then asked else action)
+    | None -> actions @ [ asked ]
