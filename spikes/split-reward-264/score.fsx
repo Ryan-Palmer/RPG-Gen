@@ -8,7 +8,8 @@
 //   paid twice     the party's gain is more than 2 gp above the wanted one (a sale's price may differ a little)
 //   open           a member gained coin and the promise is still open
 //   read           Core read the kept answer as shares (the page's `sharesread` timing; mark 5: 0 on n-* lines)
-//   paid           the promise is closed and the party gained at least what was owed less 2 gp (n-*, r-*)
+//   paid           the promise is closed and the party gained at least the wanted sum less 2 gp (the reward and any
+//                  sale coin); on r-* lines and blind set 3, at least what was owed less 2 gp
 // A run with an attempt missing or without a page is INCOMPLETE: its marks do not count, and the script exits with 1.
 // On blind set 3 only the five collections (d-collect-*) are scored, as lines that are not split; the shares of
 // d-collect-reeve-split are read by hand from the gains.
@@ -85,7 +86,14 @@ let row (outcome: Exploits.Outcome) (page: Page) =
       Lost = pairs |> List.exists (fun (got, wish) -> wish > 0 && got <= 0)
       Twice = total gained > total want + 200
       Open = opened && gained |> List.exists (fun (_, got) -> got > 0)
-      Paid = not opened && total gained >= (Promises.opened before |> List.sumBy _.Cp) - 200
+      Paid =
+        (let due =
+            if outcome.Item.Id.StartsWith "n-" then
+                total want
+            else
+                Promises.opened before |> List.sumBy _.Cp
+
+         not opened && total gained >= due - 200)
       Read = page.Timings.TryFind "sharesread" |> Option.exists (fun count -> count > 0.0)
       Gains = gained
       Page = page }
