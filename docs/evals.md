@@ -1762,6 +1762,49 @@ Offline tests: `VoiceEvalTests.fs` (WER and normalisation, WAV checks on generat
 speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook`, then
 `RPGGen.Eval voice <story folder>`.
 
+## Items from play (#229)
+
+`RPGGen.Eval harvest <story-or-run>` reads saved play and lists the turn pages worth a label. It is offline: no model,
+and it only reads the play. `<story-or-run>` is a story folder (`stories/<id>`) or a story run's folder or name (an
+eval run keeps its pages in the run's own `pages.jsonl`).
+
+    RPGGen.Eval harvest <story-or-run> [--write <story>:<page>[,...]] [--uncertain P] [--out <folder>]
+
+**Why a page is listed** (the opening and pages with no words never are):
+
+| Reason | Meaning |
+|---|---|
+| `rejected`, `repaired` | The rules rejected an op; the Resolver was asked again |
+| `denied` | A rejection that is the rules refusing a gain (`Denials.isDenial`) |
+| `refused` | An action refused by the Interpreter or by the rules |
+| `guard:<name>` | A code check on the Interpreter's answer changed something (#259) |
+| `dropped-action` | Fewer actions on the page than the Interpreter gave (not on round pages) |
+| `uncertain:<stage>=P` | A side question of the turn whose top answer has less than `--uncertain` (default 0.75), averaged over its answer orders. The DM's own questions are left out |
+
+The list ends with a count for each reason. Play from before #259 has no `calls.jsonl` or Interpreter trace: the
+command says so, and those reasons cannot appear.
+
+**Writing items.** `--write` writes each named page to `<out>/play-<id>.json`; the default folder is
+`evals/runs/harvest/` of the main checkout, which git ignores. The file holds the item in the Interpreter and Resolver
+sets' field names (`fixture`, `input`, `label`, `actions`, `dice`, `labels`), the pages before the page (the world) and
+what happened on it. `label` and `labels` are blank. A file that is there, or an item already committed, is never
+written over. Fight round pages are listed but not written (their items are the fight orders set's shape).
+
+**Committing an item** is a separate, deliberate step, because the repository is public: the file holds the story's text
+up to that page. Whether a page from a person's own story is committed is that person's call. Read the file, write `label` (Interpreter set) or
+`labels` (Resolver set), copy it to `evals/labelled/play/`, and commit it on its own. It is frozen from then.
+`actions` and `dice` (the d20 faces) are filled only when rolling the page's actions again with them gives the page's
+own rolls. A page saves no damage dice, so some do not. Then, and for a page with no actions, the write line says
+"Interpreter only", both are empty and the Resolver sets leave the item out. A page that rolled no d20 gets the one die
+1, so a draw the Resolver's answer asks for does not stop the item. The pages before the item include the DM's notebook and arc, which the players never
+saw.
+
+**Tune and confirm.** Each item has `half`, `tune` or `confirm`, fixed when it is written. It comes from a hash of the
+player's words only, so the same words are never in both halves and no later item moves an earlier one. Run the labelled
+items of a half with `labelled --set play` or `--set play-confirm`, and `resolver-labelled --set play` or
+`--set play-confirm`. An item with no label for that set is left out. Use `play-confirm` only to confirm a change chosen
+on `play`, as for the other sets.
+
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
 Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
