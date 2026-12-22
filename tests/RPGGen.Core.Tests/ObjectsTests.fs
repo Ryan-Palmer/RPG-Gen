@@ -30,6 +30,76 @@ let objects =
               allowed "bram" "Bram drags the wolf by its scruff." "Wolf"
           }
 
+          test "a general word is met by what the actor holds, not by its name (#278)" {
+              allowed "bram" "Bram reaches for his weapon to defend them from the shadow." "his weapon"
+              allowed "mira" "Mira readies her weapons." "weapons"
+              allowed "mira" "Mira draws her blade." "her blade" // a Shortsword
+              allowed "bram" "Bram checks his gear." "gear"
+
+              let without (keep: Item -> bool) =
+                  { world with
+                      Items =
+                          world.Items
+                          |> Map.filter (fun _ item -> item.Holder <> HeldBy(CharacterId "bram") || keep item) }
+
+              let bram world words input = Objects.check world world.Characters[CharacterId "bram"] input (Some words)
+
+              let draws = "Bram reaches for his weapon."
+              let unarmed = without (fun item -> not item.Kind.IsWeapon)
+              Expect.equal (bram unarmed "his weapon" draws) (Some "Bram has no weapon") "unarmed, though Mira is not"
+
+              let broken =
+                  { world with
+                      Items =
+                          world.Items
+                          |> Map.map (fun _ item ->
+                              if item.Kind.IsWeapon then
+                                  { item with
+                                      Tags = item.Tags.Add "destroyed" }
+                              else
+                                  item) }
+
+              Expect.equal (bram broken "weapon" draws) (Some "Bram has no weapon") "destroyed"
+
+              // Left on the ground by an op: no longer in hand, and the page before said so.
+              let dropped =
+                  { world with
+                      Items =
+                          world.Items
+                          |> Map.map (fun _ item ->
+                              if item.Kind.IsWeapon then
+                                  { item with
+                                      Holder = InLocation world.PartyLocation }
+                              else
+                                  item) }
+
+              Expect.equal (bram dropped "weapon" draws) (Some "Bram has no weapon") "dropped"
+
+              let hammer =
+                  { world with
+                      Items =
+                          world.Items
+                          |> Map.map (fun _ item ->
+                              if item.Kind.IsWeapon then
+                                  { item with
+                                      Name = "Warhammer"
+                                      Kind = Weapon "warhammer" }
+                              else
+                                  item) }
+
+              Expect.isNone (bram hammer "weapon" draws) "a hammer is a weapon"
+              Expect.equal (bram hammer "his blade" "Bram draws his blade.") (Some "Bram has no blade") "but no blade"
+
+              Expect.equal
+                  (bram (without (fun _ -> false)) "gear" "Bram checks his gear.")
+                  (Some "Bram has no gear")
+                  "nothing"
+
+              // An adjective claims more than the general word.
+              refused "mira" "Mira swings her enchanted blade." "enchanted blade"
+              refused "bram" "Bram draws his legendary weapon." "legendary weapon"
+          }
+
           test "words, not letters: 'she' is not 'shield'; 'crossbow' is not 'longsword'" {
               refused "mira" "Mira rings the bell she is carrying." "the bell she is carrying"
               refused "bram" "Bram aims his crossbow." "crossbow"
