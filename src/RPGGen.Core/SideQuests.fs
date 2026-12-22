@@ -395,8 +395,10 @@ module SideQuests =
             | SideReward -> [ SideQuestEnded(side.Key, Rewarded, page) ])
 
     /// What code does about the side quests after the last of `pages`, a turn page or not (§15.5), once its binds and its
-    /// reached beat are on it: a quest the page ended, then cast that is gone, then, after a turn page outside safe
-    /// places, the open beat brought to the party or the side quest left behind.
+    /// reached beat are on it: a quest the page ended, a hand-in who is dead, an obstacle or setback whose guardian fell
+    /// (it is behind the party: a fight's page is asked no beat question), then, after a turn page outside safe places,
+    /// the open beat brought to the party or the side quest left behind. Never a beat brought whose cast is gone: only
+    /// the Resolver knows whether a dead beast is the job done or a dead captive the job failed.
     let after (pages: Page list) : Event list =
         match List.tryLast pages with
         | None -> []
@@ -412,12 +414,9 @@ module SideQuests =
                 |> Map.ofList
 
             let broken (side: SideQuest) =
-                let ahead =
-                    side.Beats
-                    |> List.filter (fun beat ->
-                        beat.Reached.IsNone && (side.Returning.IsNone || beat.Part = SideReward))
+                side.Cast |> List.exists (fun entry -> Some entry.Key = side.HandIn && StoryArc.gone world entry)
 
-                ahead |> List.collect (needed side) |> List.exists (StoryArc.gone world)
+            let gone (side: SideQuest) (beat: SideBeat) = needed side beat |> List.exists (StoryArc.gone world)
 
             let closing =
                 openSides world
@@ -435,15 +434,27 @@ module SideQuests =
 
             let closed = Evolve.fold world closing
 
+            let passed =
+                World.sideRunning closed
+                |> Option.map (fun side ->
+                    side.Beats
+                    |> List.filter _.Reached.IsNone
+                    |> List.takeWhile (fun beat -> not beat.Part.IsSideClimax && gone side beat)
+                    |> List.map (fun beat -> SideBeatReached(side.Key, beat.Part, last.Number)))
+                |> Option.defaultValue []
+
+            let closing = closing @ passed
+            let closed = Evolve.fold closed passed
+
             match World.sideRunning closed with
-            | Some side when turnPage last && inPlay closed && not (StoryArc.isSafe closed) ->
+            | Some side when passed.IsEmpty && turnPage last && inPlay closed && not (StoryArc.isSafe closed) ->
                 let waited = idle pages
 
                 if waited >= leftAfter then
                     closing @ [ SideQuestEnded(side.Key, LeftBehind, last.Number) ]
                 else
                     match openBeat side, nextTurn closed with
-                    | Some beat, None when beat.Pushed.IsNone && waited >= pushAfter ->
+                    | Some beat, None when beat.Pushed.IsNone && waited >= pushAfter && not (gone side beat) ->
                         closing @ [ SideBeatPushed(side.Key, beat.Part, last.Number) ]
                     | _ -> closing
             | _ -> closing

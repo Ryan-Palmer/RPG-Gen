@@ -498,7 +498,7 @@ type SideEnd =
     | Rewarded
     /// A page ended its quest.
     | QuestOver
-    /// Someone or something a beat still to come needs is dead or destroyed.
+    /// Whom the party was to return to is dead.
     | Broken
     /// The party did nothing about it for too long.
     | LeftBehind

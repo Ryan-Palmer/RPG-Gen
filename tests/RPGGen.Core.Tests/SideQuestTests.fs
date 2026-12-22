@@ -396,7 +396,59 @@ let private playTests =
               Expect.isEmpty (SideQuests.after climaxToo) "the same page's climax counts once"
           }
 
-          test "it breaks when cast a beat to come needs is gone, not when it is done with" {
+          test
+              "a guardian killed in a fight is an obstacle behind the party; a dead quarry is never brought, nor breaks it" {
+              let wolf = world.Characters.Values |> Seq.find (fun who -> who.Name = "Wolf") |> _.Id
+
+              // The wolf is the obstacle (`climaxToo`: and what the climax needs).
+              let hunt climaxToo =
+                  { withHandIn with
+                      Cast =
+                          withHandIn.Cast
+                          |> List.map (fun entry ->
+                              if entry.Name = "Pell" then
+                                  { entry with
+                                      Bound = Some(Character wolf, 2) }
+                              else
+                                  entry)
+                      Beats =
+                          withHandIn.Beats
+                          |> List.map (fun beat ->
+                              if beat.Part.IsSideObstacle || (climaxToo && beat.Part.IsSideClimax) then
+                                  { beat with Needs = [ CastKey "s1k3" ] }
+                              else
+                                  { beat with
+                                      Needs = beat.Needs |> List.filter ((<>) (CastKey "s1k3")) }) }
+
+              let killed extra =
+                  { page 3 (LifeChanged(wolf, Dead) :: extra) with
+                      Round = Some 1 }
+
+              Expect.equal
+                  (SideQuests.after (story false false (hunt false) @ [ killed [] ]))
+                  [ SideBeatReached(withHandIn.Key, SideObstacle, 3) ]
+                  "past it, on a round page"
+
+              Expect.equal
+                  (SideQuests.after (
+                      story false false (hunt true) @ [ killed [ QuestEnded(withHandIn.Quest, Completed "x") ] ]
+                  ))
+                  [ SideQuestReturning(withHandIn.Key, 3) ]
+                  "the beast is dead and the quest done: the reward waits"
+
+              let past =
+                  { page 3 [ LifeChanged(wolf, Dead) ] with
+                      Arced =
+                          Some
+                              [ SideBeatReached(withHandIn.Key, SideObstacle, 3)
+                                SideBeatReached(withHandIn.Key, SideSetback, 3) ] }
+
+              Expect.isEmpty
+                  (SideQuests.after (story false false (hunt true) @ past :: quiet 4 8))
+                  "no dead beast is brought"
+          }
+
+          test "it breaks when whom the party returns to is dead" {
               let dies events =
                   SideQuests.after (story false false withHandIn @ [ page 3 (events @ [ LifeChanged(tam, Dead) ]) ])
 

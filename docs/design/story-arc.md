@@ -793,8 +793,13 @@ All by code (`SideQuestEnded` with one of these):
 |---|---|
 | `Rewarded` | The reward beat happened |
 | `QuestOver` | A page ended the tied quest. One exception: completed while it runs, with a hand-in to visit, counts as the climax, and the reward waits |
-| `Broken` | Someone or something that a beat still to come needs is dead or destroyed. There is no reviser for side quests |
+| `Broken` | Whom the party was to return to is dead |
 | `LeftBehind` | 12 pages outside safe places with nothing (above) |
+
+**Other cast that dies ends nothing.** The usual way to win a hunt is to kill the beast in a fight, and a fight's pages
+are asked no beat question. So an obstacle or setback whose cast is gone counts as happened, and the next beat opens. At
+the climax code cannot tell a slain beast (done) from a slain captive (failed): the Resolver's `CompleteQuest` or
+`FailQuest` says so. Until it does, the climax is never brought to the party, and the 12-page limit still holds.
 
 The quest itself stays in the log as it was: a side quest that breaks or is left behind becomes an ordinary quest, which
 the Resolver may still finish or fail. Code never writes a quest's outcome, since that is told on a page and carries XP.
@@ -822,7 +827,12 @@ Kept from the sketch: shapes, stakes, giver and hand-in, `TimeBound`, ties back 
 
 1. **Hooks in play:** the seeding call, the note's lines, the taken question. Frozen set of pages for the question.
 2. **The draft in play:** the call, its schema and checks, the note's lines, due cast, the beat question for side beats.
-   A spike as §11 step 1, then a story run.
+   A spike as §11 step 1, then a story run. Two points it must settle:
+   - *The plotter.* `ArcPrompts.plotLines` still leans it toward the main aim; while a side quest runs it must lean toward
+     the side beat.
+   - *The reward.* With a hand-in it is paid on a page that completes no quest, so the legality question (#245) may ask
+     about the coin or the item and refuse it. The likely fix is an open promise, made at the taking and paid by
+     `PayPromise`, whose terms the draft or the hook names.
 3. **`TimeBound`:** nothing sets it yet. A field in the spine's schema would change every story's request, so it is a
    yes/no question asked when the first side quest of an act is taken.
 4. **Ties back** (an extra route to a main beat, an ally, a companion's own quest) and **counts for each quest**: side

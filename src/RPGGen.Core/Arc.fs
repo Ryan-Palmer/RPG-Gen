@@ -354,7 +354,7 @@ module StoryArc =
         | ArcDraft.Place -> CastPlace
         | ArcDraft.Thing -> CastThing
 
-    let kindMatches (kind: CastKind) (entity: EntityRef) =
+    let private kindMatches (kind: CastKind) (entity: EntityRef) =
         match kind, entity with
         | CastPerson, Character _
         | CastPlace, Location _
