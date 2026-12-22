@@ -126,7 +126,7 @@ let private chapel =
             Part =
               part
                   "high"
-                  "the high bell is ringing aloud"
+                  "the high bell has rung aloud"
                   "The gate listens for this bell's own voice, and it is loose only while the bell sounds. The bell rings when it is swung or when something hard strikes it, by any means that reaches twelve feet up. The wall below it is rough enough to climb. A shout, a whistle or some other bell is not its voice."
                   "The bell sounds for anything that swings it or strikes it hard, and the gate is loose only until the note dies."
                   [ "A gust makes the high bell hum, and the gate rattles loose in its frame until the hum dies."
@@ -145,7 +145,7 @@ let private chapel =
             Part =
               part
                   "wheel"
-                  "the iron wheel is held turned"
+                  "the iron wheel has been held turned"
                   "The wheel lifts the gate, but only while the bell sounds. Strong arms, a lever, a rope or a person's whole weight will turn it. It springs back when let go. A jam, a knot or a hung weight counts as holding it at that moment, but the wheel throws out whatever is left in it within a few breaths, so it never stays turned for later."
                   "The wheel gives way to weight as well as strength, but it soon throws off whatever is left in it, and it lifts the gate only while the bell sounds."
                   [ "The wheel shakes, spits a splinter of old pole from between its spokes, and springs back to rest."

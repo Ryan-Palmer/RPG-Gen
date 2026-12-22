@@ -651,3 +651,13 @@ few paces deep, and `chapel` no longer says that the weed shrinks from an unlit 
 - `chapel`'s note does not say that the lamp stays lit when a cover held by hand goes away. Code keeps it lit.
 - `draught`: a carried light and chimes held still by hand do nothing, with no clue beforehand.
 - Beating the guard opens the way in every shape, which the scene explains only in `draught`.
+
+**Before the runs:**
+
+- `chapel`'s bell and wheel are told as things that have happened ("has rung aloud", "has been held turned"). As states of the moment they would be told as still so on later pages,
+  when the lamp is lit last. The words were changed before its blind set was run; every label of the set reads the same under both.
+- The builder had read the places of the 24 stories of run F before writing the words of "none of these". A first draft of those words named markets, alleys and landings; it was
+  replaced, before any run, by a line that names no place. The marks are read with that in mind.
+- The aimed-act rule asks one more question about a failed act where its member's own good act met a part. It can also take a part away from a good act wrongly. Run P counts the
+  pages where that happens, and the reader sees them.
+- Run Q now has three sets, 2,988 calls: about 13 minutes, not 8.
