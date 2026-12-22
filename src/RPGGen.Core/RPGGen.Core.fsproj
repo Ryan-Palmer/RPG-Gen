@@ -26,6 +26,8 @@
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="PersonLook.fs" />
+    <Compile Include="Links.fs" />
+    <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Checks.fs" />
