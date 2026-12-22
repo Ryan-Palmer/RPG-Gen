@@ -9,6 +9,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { createWizard } from "./wizard.js";
 import { Voice } from "./voice.js";
+import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
@@ -31,6 +32,8 @@ const panel = byId("panel");
 const panelBody = byId("panel-body");
 // The narration read aloud (#14): live as it is spoken, and again from its saved audio.
 const voice = new Voice(byId("voice"), byId("voice-mute"), byId("voice-replay"));
+// Music for the mood of the page on view (#47), if the reader turned it on.
+const music = new Music(byId("voice"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
@@ -141,6 +144,7 @@ function updateControls() {
 function voiceFollows(play = false) {
     const id = state.view?.Header.Id;
     const page = state.pages[state.index];
+    music.show(state.view?.Moods[state.index]);
     if (id && page)
         voice.show(id, page.Number, page.Audio, play);
 }
