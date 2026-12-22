@@ -1,6 +1,6 @@
 /// A member's own goods sold (#274, docs/design/sale-direction.md): the Resolver often writes a sale backwards (the
 /// seller's `ChangeGold` below 0, the buyer's above). Its ops alone look the same as an honest payment beside a
-/// handover, so a side question (QuestionPrompts.saleQuestion: SELL, PAY or UNCLEAR, from the player's words, two option
+/// handover, so a side question (QuestionPrompts.saleQuestion: SELL, PAY, TRADE or UNCLEAR, from the player's words, two option
 /// orders) asks which it is, only when an answer has that shape, and a clear SELL turns the coin round.
 module RPGGen.Core.Sales
 
@@ -58,7 +58,8 @@ let asked (world: World) (input: string) (ops: Op list) : Sale list =
     |> List.distinctBy _.Item.Id
     |> List.filter (fun sale -> charged ops sale.Seller.Id && not (buysToo world ops sale.Seller.Id))
 
-let answers = [ "SELL"; "PAY"; "UNCLEAR" ]
+/// TRADE (part exchange) and UNCLEAR leave the answer as written, as PAY does.
+let answers = [ "SELL"; "PAY"; "TRADE"; "UNCLEAR" ]
 
 /// SELL in every order, by the rulings' threshold. Missing odds are no answer.
 let isSale (odds: Map<string, float> option list) = Odds.allAtLeast Rulings.answerThreshold answers "SELL" odds

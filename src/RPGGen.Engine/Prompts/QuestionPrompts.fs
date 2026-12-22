@@ -437,7 +437,9 @@ let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
             [ "SELL",
               $"the party sells the {item} to {buyer}, or offers it for a price: the only coin is what {buyer} would pay the party"
               "PAY",
-              $"the party pays {buyer} coin, or offers to, and the {item} goes with it or is only handed over (towards the price of something the party buys, as a gift, or to be worked on or kept)"
+              $"the party pays {buyer} coin, or offers to, even if the {item} is handed over too (to be worked on or kept, or as a gift)"
+              "TRADE",
+              $"the {item} goes towards something the party gets from {buyer} in return, with or without coin on top"
               "UNCLEAR",
               $"neither: the {item} is not for sale, or no coin is meant to change hands, or the words do not say" ]
 

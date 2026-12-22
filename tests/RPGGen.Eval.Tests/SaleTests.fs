@@ -111,7 +111,7 @@ let tests =
                   [ "salecheck", 2; "saleasked", 1; "saleturned", 1 ]
                   "counted in the page timings"
 
-              for word in [ "PAY"; "UNCLEAR"; "BANANA" ] do
+              for word in [ "PAY"; "TRADE"; "UNCLEAR"; "BANANA" ] do
                   let! left, _, calls = judge word line sellerPaid
                   Expect.equal left sellerPaid $"{word}: as written"
 

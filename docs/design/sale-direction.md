@@ -144,3 +144,15 @@ payment or a neither line is wrong if turned in *any* repeat.
 
 **Proposed, not built:** a fourth choice, TRADE (the thing goes towards something the party buys), which leaves the answer as written. It needs one more
 tuning round, so the coordinator's yes; the blind set and marks 2 and 3 stay as they are.
+
+## 10. A fourth choice, TRADE (22 Dec, committed before its run)
+
+The coordinator allowed one more tuning round, the last. TRADE: the thing goes towards something the party gets in return, with or without coin.
+Code leaves a TRADE answer exactly as written (tested). PAY goes back to its round 1 wording.
+
+- **Tokens** (read from the model file's vocabulary): SELL, PAY and TRADE are each one token. UNCLEAR is read by its first piece, UNC, as in both rounds.
+  The four share no first piece. (#224's TOLD splits as TO.)
+- **Mark:** 0 of 33 payments turned and at least 32 of 36 sales caught. Sales where TRADE leads in either order are counted: that is its cost. If it passes, the
+  blind set runs once (section 8, mark 2). If any payment is turned, this stops for good.
+- **What the blind set cannot show:** by its author's count it holds no part exchange, and 4 swaps with no coin. So a blind pass says TRADE does not harm the rest. It
+  does not show that TRADE catches part exchange on new wording: the 4 tuning lines are the only evidence, and TRADE was made for them.
