@@ -113,3 +113,7 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
+    | FactionFounded of Faction
+    /// A link's record after a change, and why it changed.
+    | LinkChanged of record: LinkRecord * cause: LinkCause

@@ -194,10 +194,24 @@ let private carried (title: string) (pages: Page list) : World =
                     promise.Open
                     && kept.Contains(Character promise.From)
                     && promise.Item |> Option.forall (fun item -> kept.Contains(Item item))
-                    && tells promise.For) }
+                    && tells promise.For)
+            Factions = world.Factions }
+
+    // Without the finished arc's secrets, and what was left out: a link with an end missing from the new world.
+    let links =
+        world.Links
+        |> List.filter (fun record -> (Links.faults next record.Link).IsEmpty)
+        |> List.map (fun record ->
+            { record with
+                KnownBy = record.KnownBy |> Set.filter next.Characters.ContainsKey
+                Supposed =
+                    record.Supposed
+                    |> Set.filter (fun pair ->
+                        next.Characters.ContainsKey pair.Holder && next.Characters.ContainsKey pair.Other) })
 
     // What was in effect may have counted in a member's Armour Class.
     { next with
+        Links = links
         Characters =
             next.Characters
             |> Map.map (fun _ character ->
@@ -233,6 +247,8 @@ let private making (redescribed: Set<CharacterId>) (world: World) : Event list =
       yield! world.Lore |> List.map LoreAdded
       yield! world.Promises |> List.map PromiseMade
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
+      yield! world.Factions.Values |> Seq.map FactionFounded
+      yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
       yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
       yield WeatherSet world.Weather ]

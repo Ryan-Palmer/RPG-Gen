@@ -19,6 +19,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Facts, lore, weather | Yes. |
 | Quests | Open ones. Finished ones are in the first book's story. |
 | Promises | Open ones. |
+| Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
 | The first book's story | One line of lore: the latest chronicle entry's whole story, then the later pages' summaries. |
 | Portraits | Each person's latest look, as their first portrait in the new book. |

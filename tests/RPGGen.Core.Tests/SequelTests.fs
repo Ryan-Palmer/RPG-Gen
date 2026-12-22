@@ -184,6 +184,40 @@ let tests =
               Expect.equal (Invariants.check Evolve.empty next) [] "invariants"
           }
 
+          test "the web of links goes on, with who knows of each, but not a link to someone left out" {
+              let node name = Node.Entity(Character(CharacterId name))
+
+              let link kind from toward =
+                  { From = from
+                    Kind = kind
+                    To = toward }
+
+              let guild =
+                  { Id = FactionId "ferry-guild"
+                    Name = "Ferry Guild" }
+
+              let record (link: Link) knownBy =
+                  { Link = link
+                    Holds = true
+                    KnownBy = knownBy |> List.map CharacterId |> Set.ofList
+                    Supposed = Set.empty }
+
+              let member' = link LinkKind.MemberOf (node "old-tam") (Node.Faction guild.Id)
+              let feud = link LinkKind.HostileTo (node "old-tam") (node "oriel-vane")
+
+              let made =
+                  [ CharacterCreated(person "Oriel Vane" world.PartyLocation)
+                    FactionFounded guild
+                    LinkChanged(record member' [ "old-tam"; "mira"; "oriel-vane" ], LinkCause.Made)
+                    LinkChanged(record feud [ "old-tam" ], LinkCause.Made) ]
+
+              let sequel = sequelOf (closedBook [] "" made)
+              Expect.equal sequel.World.Links [ record member' [ "old-tam"; "mira" ] ] "one link, known by those kept"
+              Expect.isTrue (sequel.World.Factions.ContainsKey guild.Id) "the guild"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"
+          }
+
           test "what the arc made and no page named is left out; one who was named goes on without the secret role" {
               let here = world.PartyLocation
 
