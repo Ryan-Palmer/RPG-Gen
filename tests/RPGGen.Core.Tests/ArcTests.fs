@@ -477,6 +477,46 @@ let private pageAt number events =
         Events = events
         Narration = $"page {number}" }
 
+let private clueTests =
+    testList
+        "the clue that comes to the party (#288)"
+        [ test "after two turn pages with none of the aim's found; never in a safe place, nor just after a find" {
+              let start = arcWorld ()
+              let notebook = StoryArc.feed start false start.Notebook
+              let arc, detailed = drafted ()
+
+              let opening =
+                  { pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ]) with
+                      Plotted = Some notebook }
+
+              let pages = opening :: [ pageAt 1 []; pageAt 2 [] ]
+              Expect.isNone (StoryArc.forcedClue (List.truncate 2 pages)) "one page"
+              let _, clue = Expect.wantSome (StoryArc.forcedClue pages) "two pages"
+              Expect.isNone clue.FoundOn "unfound"
+              let safe = opening :: [ pageAt 1 []; pageAt 2 [ PlaceJudged(here, true) ] ]
+              Expect.isNone (StoryArc.forcedClue safe) "safe place"
+
+              let found =
+                  { notebook with
+                      Secrets =
+                          notebook.Secrets
+                          |> List.map (fun secret ->
+                              { secret with
+                                  Clues =
+                                      secret.Clues
+                                      |> List.mapi (fun index held ->
+                                          if index = 0 then { held with FoundOn = Some 2 } else held) }) }
+
+              let after =
+                  opening
+                  :: [ pageAt 1 []
+                       { pageAt 2 [] with
+                           Plotted = Some found }
+                       pageAt 3 [] ]
+
+              Expect.isNone (StoryArc.forcedClue after) "one page since the find"
+          } ]
+
 let private safeTests =
     testList
         "safe places"
@@ -859,4 +899,4 @@ let private keyTests =
                   "named"
           } ]
 
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
+let tests = testList "story arc" [ spineTests; playTests; clueTests; safeTests; editTests; keyTests ]

@@ -156,7 +156,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 else
                     task {
                         // What the Resolver was shown when it wrote the page: the world before it.
-                        let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+                        let earlier = List.truncate (pages.Length - 1) pages
+                        let shown = Evolve.ofPages earlier
 
                         let! sceneAnswered =
                             match before.Scene with
@@ -168,8 +169,13 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     (NotebookPrompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
+                        // The clues on offer, and the one that came to the party (#288).
+                        let asked =
+                            Notebook.cluesOnOffer shown last.Number @ Option.toList (StoryArc.forcedClue earlier)
+                            |> List.distinctBy fst
+
                         let! found =
-                            Notebook.cluesOnOffer shown last.Number
+                            asked
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =

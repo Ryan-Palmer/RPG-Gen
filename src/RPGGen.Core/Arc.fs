@@ -995,6 +995,45 @@ module StoryArc =
         |> List.filter (fun (_, _, side) -> not side)
         |> List.length
 
+    /// Turn pages outside safe places with none of the aim's clues found, after which one comes to the party (#288).
+    let clueDue = 2
+
+    /// The clue that comes to the party on the page after `pages`, however their action goes (#288): the aim's first
+    /// unfound clue, one they can reach where there is one. Only while its secret is unearned, after `clueDue` turn
+    /// pages outside safe places (a side quest's do not count) with none of it found. Never in a safe place or during a
+    /// side quest. Code decides; the clue check still says whether the page gave it.
+    let forcedClue (pages: Page list) : (Notebook.ClueRef * Clue) option =
+        let world = Evolve.ofPages pages
+
+        match aim world with
+        | Some beat when beat.Opened.IsNone && not (waits world) ->
+            world.Notebook.Secrets
+            |> List.indexed
+            |> List.tryFind (fun (_, secret) -> secret.Truth = beat.Lead)
+            |> Option.bind (fun (secretIndex, secret) ->
+                let without =
+                    pressing pages
+                    |> List.rev
+                    |> List.takeWhile (fun (page, _, _) ->
+                        secret.Clues |> List.forall (fun clue -> clue.FoundOn <> Some page.Number))
+                    |> List.filter (fun (_, _, side) -> not side)
+                    |> List.length
+
+                if without < clueDue || Notebook.earned secret then
+                    None
+                else
+                    let unfound = secret.Clues |> List.indexed |> List.filter (fun (_, clue) -> clue.FoundOn.IsNone)
+
+                    unfound
+                    |> List.tryFind (fun (_, clue) -> Notebook.reachable world clue.Site)
+                    |> Option.orElse (List.tryHead unfound)
+                    |> Option.map (fun (clueIndex, clue) ->
+                        ({ Secret = secretIndex
+                           Clue = clueIndex }
+                        : Notebook.ClueRef),
+                        clue))
+        | _ -> None
+
     /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
     /// opened beats waited at a place the party never went, and the drift push at twice `driftAfter` never came
     /// within 24 pages). The proactive node of node-based design (§2), triggered by code.

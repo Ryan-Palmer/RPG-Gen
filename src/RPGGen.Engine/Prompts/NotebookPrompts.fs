@@ -247,8 +247,21 @@ let notebookNote (world: World) (pages: Page list) =
                 | Complication None ->
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 
+        // The clue that comes to the party on this page (#288): said once, not also as on offer.
+        let forced = StoryArc.forcedClue pages
+
+        let coming =
+            match forced with
+            | None -> []
+            | Some(_, clue) ->
+                [ "THE PARTY COMES BY THIS ON THIS PAGE, however their action goes (on a failed roll it comes at a cost). Say plainly in the beat what the party learns:"
+                  $"- {clue.Text}" ]
+
         let clues =
-            match Notebook.cluesOnOffer world number with
+            match
+                Notebook.cluesOnOffer world number
+                |> List.filter (fun (place, _) -> forced |> Option.forall (fun (due, _) -> due <> place))
+            with
             | [] -> []
             | offered ->
                 "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"
@@ -268,7 +281,7 @@ let notebookNote (world: World) (pages: Page list) =
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ clues @ earned @ wants @ arcLines with
+        match sceneLines @ pending @ coming @ clues @ earned @ wants @ arcLines with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
