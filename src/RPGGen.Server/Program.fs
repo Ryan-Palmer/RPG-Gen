@@ -352,12 +352,7 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                               Difficulty = earlier.Header.Difficulty
                               Follows = Some { Story = id; Book = book } }
                             (fun header ->
-                                Store.carryPortraits
-                                    (eprintfn "Store: %s")
-                                    services.Stories
-                                    earlier
-                                    header
-                                    sequel.Setup)
+                                Store.carryPeople (eprintfn "Store: %s") services.Stories earlier header sequel.Setup)
                             next
                             ctx
         }
@@ -434,7 +429,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
-/// After a tear-out, the torn page's picture and audio and the portraits of characters and looks it made go too (its
+/// After a tear-out, the torn page's picture and audio and the portraits and voices of characters and looks it made go too (its
 /// lines in pictures.jsonl and voice.jsonl went with the page, Store.tearOut), so a page or character made again under
 /// the same number or id gets its own picture. A file that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =
@@ -461,7 +456,8 @@ let private pruneAfterTearOut (services: Services) (id: string) =
 
         // Its lines in pictures.jsonl and voice.jsonl went with the page (Store.tearOut, #240).
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
-          tornAudio () ]
+          tornAudio ()
+          Voice.pruneClips services.Stories story ]
         |> List.iter (function
             | Ok() -> ()
             | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")
@@ -680,21 +676,22 @@ let main args =
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
 
-    // The backend and the plot step (#30).
+    // The backend, the plot step (#30) and who speaks a page's quotes (#46).
     let plots calls = Plots.recorder calls stories (eprintfn "Notebook: %s")
 
-    let written, plotter =
+    let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls = Backend.live ()
-            backend, plots calls
+            let backend, calls, who = Backend.live ()
+            backend, plots calls, who
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
-                FakeEngine.closing stories (plots FakeEngine.plotter)
+                FakeEngine.closing stories (plots FakeEngine.plotter),
+                Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
     let pictures =
@@ -732,10 +729,10 @@ let main args =
 
             // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
             let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
-            Voice.start (Speech.sidecar http address) stories (eprintfn "Voice: %s")
+            Voice.start (Speech.sidecar http address) who stories (eprintfn "Voice: %s")
         | FakeVoice ->
             printfn "Voice: a fake tone for each sentence (no GPU)."
-            Voice.start (Voice.fake settings.FakePace) stories (eprintfn "Voice: %s")
+            Voice.start (Voice.fake settings.FakePace) who stories (eprintfn "Voice: %s")
 
     // Push-to-talk (#45): the same sidecar as the voice hears the reader; `--voice off` turns both off.
     let ears =

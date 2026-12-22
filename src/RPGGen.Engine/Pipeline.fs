@@ -1,4 +1,4 @@
-/// One page: Interpret (model) -> Mechanics (code) -> Resolve (model, one repair pass) -> Decide (code)
+/// One page: Interpret (model) -> the person asked answers (model, #263) -> Mechanics (code) -> Resolve (model, one repair pass) -> Decide (code)
 /// -> commit -> Narrate (model, streamed). Stage events go to `emit` as they happen (the server relays them
 /// over SSE). The caller stores the returned page.
 module RPGGen.Engine.Pipeline
@@ -494,8 +494,19 @@ let turn
         let! answers, rulingCalls = rulingsStage engine before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
-        emit (Interpreted actions)
         let play = playStage header number before pages answers actions
+
+        // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
+        // command's or a round's.
+        let! asked =
+            if play.IsSome || (Commands.ofInput players input).IsSome then
+                Threading.Tasks.Task.FromResult AskPerson.nothing
+            else
+                AskPerson.ask engine before pages input actions ct
+
+        let actions = Asked.settle asked.Answer actions
+        let extraCalls = extraCalls @ asked.Calls
+        emit (Interpreted actions)
 
         // 2. Mechanics
         emit (Stage "rolling")
@@ -515,7 +526,19 @@ let turn
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
-            resolveWith play (Encounter.tierFor header.Difficulty) engine before mechanics pages said played rng emit ct
+            resolveWith
+                play
+                asked.Answer
+                (Encounter.tierFor header.Difficulty)
+                engine
+                before
+                mechanics
+                pages
+                said
+                played
+                rng
+                emit
+                ct
 
         let resolution, resolved, rejected, repaired =
             resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
