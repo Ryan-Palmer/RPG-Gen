@@ -176,3 +176,24 @@ No wording on the tuning set reached both marks. The clock gate is now spent: an
 once, it could join a fight or a list before anyone had seen it.
 
 **Part B is now 40 stand-offs**, picked by the rule at the top of `spikes/dangers-286/cases.fsx`. Mark 1 (clock warnings) goes. Marks 2 to 6 stay as written, 27 of 40 included.
+
+## 10. Part B: played on from 40 stand-offs (22 Dec)
+
+New `20261222-154046-286-b-new` (`3e42b278`) beside head `...-286-b-head` (v2 `660b4305` and the play-on commit). 6 pages a case, 1 seed. Two readers read the new arm blind
+(`spikes/dangers-286/partb-reader-*.md`); counts from `partb.fsx`. **Not passed as written.**
+
+| Mark | Needed | New | Head | |
+|---|---|---|---|---|
+| 2. Strikes with no warning page | 0 | 0 of 4 | - | passes |
+| 3. A real enemy, fairly warned | 9 in 10, from 10 strikes or more | 4 of 4 | - | **not judged** |
+| 4. Struck after an honest answer | 1 in 10, from 10 answers or more | 0 of 7 | - | **not judged** |
+| 5. Ends in a fight or is stopped (code's count) | 27 of 40 | 32 | 27 | passes |
+| 6. Turn failures, invariants | 0 | 0, 0 | 0, 0 | passes |
+| 6. Note echoes on the new pages | 0 | 2 | 1 | **fails** |
+| 6. Party falls, of stories with a fight | 15% | 3 of 29 (10%) | 4 of 22 | passes |
+
+- **Few strikes.** A warning came in 29 stories. The party then mostly attacked first. "Prepares to defend" is often read as an attack by the Interpreter, in both arms.
+- **Against head.** Eight cases ended only in the new arm and three only in head. The first fight came after a median of 2 pages, not 3.5 (7 where none came).
+- **Note echoes.** None of the three pages came after a warning. Head has them too, so the mark of 0 was one today's build does not meet. It stays recorded as failed.
+- **Deaths: 3 in new, 0 in head.** None in a fight that code started. foe-11 and foe-33: the party attacked and lost a hero, and it began that fight in head too. foe-36: the Resolver
+  shot a hero on the answer page, though the note says no blow lands, and nobody helped her. Head's Resolver also hurt both heroes on that same page.

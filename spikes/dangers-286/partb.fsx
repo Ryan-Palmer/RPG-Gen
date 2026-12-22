@@ -119,5 +119,21 @@ if fsi.CommandLineArgs.Length > 2 then
                   if page.Input <> "" then $"PLAYER: {page.Input}"
                   $"PAGE: {page.Narration}"
                   let fight = page.Events |> List.tryPick (function FightBegan fight -> Some fight | _ -> None)
-                  if fight.IsSome then "[a fight begins at the end of this page]" ]
+                  if fight.IsSome then
+                      if page.Round.IsSome then "[the party attacks: the fight is played from this page on]"
+                      else "[a fight begins at the end of this page]" ]
     )
+
+// Marks 6, on the pages this run wrote only (the scorecard also counts the pages it started from).
+let echoes =
+    [ for name, start, pages in stories do
+          for number in (PlotMetrics.notebookMarks pages).NoteEchoes do
+              if number > start then $"{name} p{number}" ]
+
+let missing =
+    [ for name, start, pages in stories do
+          for page in pages do
+              if page.Number >= start && page.Number > 0 && page.Round.IsNone && page.Plotted.IsNone then $"{name} p{page.Number}" ]
+
+printfn "note echoes on new pages: %d %A" echoes.Length echoes
+printfn "turn pages with no plot step: %d %A" missing.Length missing
