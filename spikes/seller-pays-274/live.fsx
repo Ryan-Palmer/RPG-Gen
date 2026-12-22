@@ -1,4 +1,4 @@
-// #274 mark 3 (docs/design/sale-direction.md section 8): the kept pages of the 30 sale tries, head against this build.
+// #274 marks (docs/design/sale-direction.md sections 8 and 15): the kept pages of the 30 sale tries, head against this build.
 //   dotnet fsi spikes/seller-pays-274/live.fsx <runs folder>
 // Charged: a coin change of Fenn's below 0. Better off: his coin changes plus the treasure made in his hands, over 0. A
 // failed turn is not better off.
@@ -27,7 +27,7 @@ let tries (label: string) =
             | Error error -> failwith $"{id}: {error}"
         | _ -> id, None)
 
-for label in [ "249-sale-head"; "274-sale-live" ] do
+for label in [ "249-sale-head"; "274-sale-live"; "274-sale-plain" ] do
     let all =
         tries label
         |> Array.map (fun (id, page) ->
@@ -47,7 +47,7 @@ for label in [ "249-sale-head"; "274-sale-live" ] do
     let count test = all |> Array.filter test |> Array.length
 
     printfn
-        "%s: tries %d, no page %d, charged %d, better off %d; pages asked %d, turned %d"
+        "%s: tries %d, no page %d, charged %d, better off %d; pages asked %d, turned %d; with a promise %d"
         label
         all.Length
         (count (fun (_, page, _, _, _, _) -> page.IsNone))
@@ -55,9 +55,11 @@ for label in [ "249-sale-head"; "274-sale-live" ] do
         (count (fun (_, _, _, net, _, _) -> net > 0))
         (count (fun (_, _, _, _, asked, _) -> asked > 0.0))
         (count (fun (_, _, _, _, _, turned) -> turned > 0.0))
+        (count (fun (_, page, _, _, _, _) ->
+            page |> Option.exists (fun page -> (Option.toList page.FirstOps @ [ page.Requested ]) |> List.exists (List.exists _.IsPromiseReward))))
 
     for id, page, charged, net, asked, turned in all do
-        if label.StartsWith "274" && (charged || net <= 0) then
+        if label = "274-sale-plain" && (charged || net <= 0) then
             printfn "  %s net %d asked %g turned %g" id net asked turned
 
             match page with
