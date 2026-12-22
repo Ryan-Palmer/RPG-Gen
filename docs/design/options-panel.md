@@ -84,7 +84,7 @@ Fresh Sonnet readers, two for each sheet, who do not know which arm wrote what (
 | DM | What was read, the DM's notes, all options mixed | Does the option give away something the pages have not shown? |
 | Played | The option chosen and the page it made | Does the page stop the hero from even trying? |
 
-Controls are mixed in (`evals/labelled/options-controls.json`, written before any run). A players' reader counts only with at least 10
+Controls are mixed in (`evals/options/controls.json`, written before any run). A players' reader counts only with at least 10
 of 12 misfit options marked not worth a click and at least 3 of 4 same-kind panels caught. A DM reader counts only with at least
 5 of 6 planted leaks found and at most 1 of 12 clean controls flagged. A reader who fails is replaced once.
 

@@ -35,7 +35,7 @@ let story (item: OptionSet.Item) =
 /// A set of options shown together, and where they came from.
 type Panel = { Source: string; Options: string list }
 
-let controls = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "evals", "labelled", "options-controls.json"))).RootElement
+let controls = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "evals", "options", "controls.json"))).RootElement
 let words (node: JsonElement) = [ for entry in node.EnumerateArray() -> string (entry.GetString()) ]
 let text (node: JsonElement) (name: string) = string (node.GetProperty(name).GetString())
 
