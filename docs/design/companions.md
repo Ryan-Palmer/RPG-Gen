@@ -165,7 +165,7 @@ before. Undo and fork need nothing: both events are on the page that made them.
 3. The frozen set of beats and the marks, committed before the questions are worded.
 4. The questions, and the eval command that scores them.
 
-All four were built and run (22 Dec). The joining question failed and is deleted; the parting questions passed (§10).
+All four were built and run (22 Dec). The joining question failed and is deleted; the parting questions passed (§10), but not yet in play.
 5. The player's choice (§11), if Ryan wants it.
 
 ## 10. The set and the marks (22 Dec, before the questions were worded)
@@ -285,7 +285,10 @@ The second scratch try (`20261222-032929-224-scratch2`) read the same 8 of 10 ri
 
 Joining fails its gate, and this was the last attempt. Nobody was brought in wrongly; joinings were missed, three of the
 four on pages that show the choice by deeds with no speech (3 of 5 such pages missed). Parting meets every mark of both
-sets. The play and class sets were not run. The blind set is spent for the joining question.
+sets. The blind set is spent for the joining question. The class set was not run.
+
+**Ordinary pages, partings alone** (22 Dec, `20261222-034718-224-play`): passed. False partings 0 of 420, no page's YES
+above 0.4, answer mass at least 0.995; 0.12 s a question (median, eval mode). The 26 joining items are no longer asked.
 
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
