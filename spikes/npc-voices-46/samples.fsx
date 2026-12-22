@@ -87,15 +87,21 @@ let lines =
       "middling", "\"Mind your own business, and mind the tide while you are at it.\""
       "long", "\"They moved it with such haste, as if the saints themselves were weeping. I saw a dark boat, and a man who never looked up. Do not ask me for his name.\"" ]
 
+/// A refused design (it ran on, stopped early or was silent) is reported, and that person has no lines.
 let designed =
     voices
-    |> List.map (fun (name, sounds, look) ->
+    |> List.choose (fun (name, sounds, look) ->
         let description = $"""{sounds |> Option.map (fun who -> who + ", ") |> Option.defaultValue ""}{look}"""
         let clock = Stopwatch.StartNew()
-        let wav = done' (speaker.Design description Clips.words CancellationToken.None) |> wanted
-        File.WriteAllBytes(Path.Combine(folder, $"{name}-clip.wav"), wav)
-        printfn "%s: designed in %.1f s; %s" name clock.Elapsed.TotalSeconds (heard wav Clips.words)
-        name, ({ Text = Clips.words; Wav = wav }: Speech.Clip))
+
+        match done' (speaker.Design description Clips.words CancellationToken.None) with
+        | Error error ->
+            printfn "%s: REFUSED after %.1f s: %s" name clock.Elapsed.TotalSeconds error
+            None
+        | Ok wav ->
+            File.WriteAllBytes(Path.Combine(folder, $"{name}-clip.wav"), wav)
+            printfn "%s: designed in %.1f s; %s" name clock.Elapsed.TotalSeconds (heard wav Clips.words)
+            Some(name, ({ Text = Clips.words; Wav = wav }: Speech.Clip)))
     |> Map.ofList
 
 printfn "after designing: %s" (memory ())
@@ -111,7 +117,10 @@ let page =
 
 let quotes = Speakers.quotes page
 let speaking = [ "keeper"; "keeper"; "keeper"; "innkeeper"; "innkeeper" ]
-let mixed = List.zip quotes (speaking |> List.map (fun name -> designed[name]))
+
+let mixed =
+    List.zip quotes speaking
+    |> List.choose (fun (quote, name) -> designed.TryFind name |> Option.map (fun clip -> quote, clip))
 
 save "page-narrator-only" page (Speech.lines [] page)
 save "page-with-voices" page (Speech.lines mixed page)
