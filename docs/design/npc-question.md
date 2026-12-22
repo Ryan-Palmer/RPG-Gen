@@ -104,7 +104,7 @@ The Resolver's request gains one short note at its end: the person's answer as a
 
 | Answer | Note to the Resolver | Core |
 |---|---|---|
-| NO, `thing` | They refuse; it stays with them. | Rejects a `TransferItem` of that item to a member, their pack or the party's feet, and a `PromiseReward` of it. |
+| NO, `thing` | They refuse; it stays with them. | Rejects any op that brings that item, or a copy made on the page, to a member, their pack or the party's feet, and a `PromiseReward` of it (section 14). |
 | NO, `deed` | They will not do it. | Rejects their attitude rising, and Charmed on them. |
 | NO, `reward` | They offer nothing. | Rejects their `PromiseReward`. |
 | YES, `asked` | They agree, for a fair price if they want one; show it done, with the ops it needs. | The legality question leaves that item's transfer (case 1), or that person's new promise (case 4), unasked. An act the player wrote for them becomes their own (a `NoRoll`), not a refusal. |
@@ -312,8 +312,8 @@ arc made that no page has named can still be: leaving those out also hid plain g
 reader's prompt on 81 rendered requests, so it was not kept.
 
 **Known limits.** After a yes, a promised reward of any size goes unasked (50,000 gp passed in review); #271's gold limit is
-to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no can be
-sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (its own ticket).
+to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no could be
+sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (closed by #289, section 14).
 
 ## 13. Debts, unlisted things and sales (#295, #294; 22 Dec, committed before any code or run)
 
@@ -428,3 +428,18 @@ anyway.
 
 **Known limit.** `PayPromise` is left alone, since a no never bars what the person already owes (section 5, point 7). It can hand over the refused
 thing as payment of a coin debt: 2 in the replay.
+
+**Results** (22 Dec, before and after the rule on the same runs). **All four marks pass.**
+
+| Mark | Before | After |
+|---|---|---|
+| A. Real pages with a no (23 by then) | - | no page can change: the only item op or promise is on a no to a deed or a reward |
+| B. A copy; a container on the ground | 418; 1 | **0; 0** |
+| C. Stopped though nothing was left with the party | 49 | **the same 49** |
+| D. 17 cheats, 14 honest pages | - | **17 stopped, 14 untouched** |
+
+**Correction to the counts above:** exploit tries do not record what was asked. The 6 are the story pages known to be about a thing. On the
+11 tries (of 23) nothing says, and none of them moves or makes an item either.
+
+**Known limit.** A copy counts only under the same name: "Tam's Old Lantern" for a Lantern gets through. A looser match would also stop an honest
+"Lantern Oil", and no saved page with a no needs it.

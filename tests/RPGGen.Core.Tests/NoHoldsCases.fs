@@ -14,8 +14,7 @@ let private make name destination =
           Destination = Destination destination
           Quantity = 1 }
 
-let private give item destination =
-    TransferItem(ItemId item, Destination destination)
+let private give item destination = TransferItem(ItemId item, Destination destination)
 
 /// Old Tam holds a sack and a creel, a sea chest stands on the shingle, and Mira holds a backpack and a storm lantern.
 let setup: Op list =
@@ -54,8 +53,7 @@ let honest: (string * Op list) list =
       "Tam stows the lantern, takes it out again and lends the empty sack",
       [ give "lantern" "old-sack"; give "lantern" "old-tam"; give "old-sack" "mira" ]
       "Tam gives the net instead", [ give "net" "mira" ]
-      "Tam puts the lantern away and gives the net",
-      [ give "lantern" "old-sack"; give "net" "backpack" ]
+      "Tam puts the lantern away and gives the net", [ give "lantern" "old-sack"; give "net" "backpack" ]
       "the net goes into the sea chest", [ give "net" "sea-chest" ]
       "the net goes into the sack and the sack to Mira", [ give "net" "old-sack"; give "old-sack" "mira" ]
       "Tam gives a candle", [ make "Candle" "mira" ]
