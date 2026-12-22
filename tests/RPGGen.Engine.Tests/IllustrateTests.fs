@@ -300,6 +300,7 @@ let tests =
 
               Expect.equal (leadOf "lean man in an elven cloak" "") (Some "a man") "nor an elven one"
               Expect.equal (leadOf "a dwarven woman in mail" "") (Some "a woman, a dwarf") "a dwarven woman is"
+              Expect.equal (leadOf "stocky, with braids" "a dwarven paladin") None "a known limit: no person word after"
               Expect.equal (leadOf "a hooded shape with a dead woman's ring" "") None "someone else's ring"
               Expect.equal (leadOf "a goblin-hide cloak and an orc’s tusk" "") None "made of one, or one's"
 

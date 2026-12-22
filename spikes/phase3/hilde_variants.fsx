@@ -82,8 +82,8 @@ let rec draw (jobs: (string * string * string) list) =
             File.WriteAllText(Path.Combine(out, $"{name}--{story}.txt"), picture.Prompt)
             printfn "%s %s: %.1f s, peak %d MiB" story name made.Seconds peak
 
-            // 30.5 GB.
-            if peak > 31232 then
+            // 30.5 GB, as dev.ps1 counts it.
+            if peak > 30500 then
                 printfn "over 30.5 GB, stopping: %d not drawn" rest.Length
             else
                 draw rest

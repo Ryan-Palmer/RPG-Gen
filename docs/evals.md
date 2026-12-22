@@ -1756,9 +1756,9 @@ picture to keep the braids of the beard-locks but no moustache, so "braided aubu
 judge was skipped and the reworded lead taken out. **Four rewordings of her `Visual`, portraits only** (22 Dec, no
 marks: Ryan chooses; `spikes/phase3/hilde_variants.fsx`, run `20261222-003143-hilde-variants`, `sheet.png`; peak
 26,653 MiB). Each was drawn with the seeds of the two portraits above. By Claude's eye all 8 read as a woman, and
-none drew a beard: "jaw braids" and "sideburn braids" came out as braids of the hair. Claude's pick: "stocky dwarf
-woman with a smooth-cheeked woman's face, braided auburn sideburns, ...". The sample and the frozen set are unchanged
-until Ryan picks.
+none drew a beard: "jaw braids" and "sideburn braids" came out as braids of the hair. Claude's pick: D, "stocky dwarf
+woman with long auburn hair in two thick braids, ...", because its words are what was drawn (each phrase of a `Visual`
+is also a judge question). The sample and the frozen set are unchanged until Ryan picks.
 
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
