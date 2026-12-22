@@ -86,6 +86,11 @@ let commands =
           [ set; "--probe", Switch; repeats; label ]
           "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
       spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
+      spec
+          [ "invite" ]
+          []
+          [ set; "--people", Switch; "--pages", Switch; repeats; label ]
+          "[--set blind] [--pages [--people]] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
       spec
           [ "sales" ]

@@ -20,6 +20,8 @@ type Outcome =
         /// The page's actions, with the ask among them.
         Actions: PlannedAction list
         Asking: Asking
+        /// The odds of the question about typed words, in the orders it was asked; none when it was not.
+        Invited: Map<string, float> option list
         /// The person asked for something else (#263), when nobody was asked to join.
         Asked: AskPerson.Outcome
         /// The calls, then the counts as markers (`joinasked`, `joinoutside`).
@@ -30,6 +32,7 @@ type Outcome =
 let nothing (actions: PlannedAction list) =
     { Actions = actions
       Asking = Nobody
+      Invited = []
       Asked = AskPerson.nothing
       Calls = [] }
 
@@ -74,10 +77,10 @@ let private invited (engine: Engine) (world: World) (input: string) (person: Cha
         let! first, call = put Recruit.invitedOrders.Head
 
         if not (Recruit.again first) then
-            return Recruit.invited [ first ], [ call ]
+            return [ first ], [ call ]
         else
             let! second, again = put (List.last Recruit.invitedOrders)
-            return Recruit.invited [ first; second ], [ call; again ]
+            return [ first; second ], [ call; again ]
     }
 
 /// Typed words: who is asked for what (#263), and whether that is to join the party. The question follows a social check
@@ -98,20 +101,21 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (input: string) (
                 |> Option.filter (Recruit.mayBeMeant players)
                 |> Option.map (fun person -> person, None)
 
-        let asPlayed (calls: Llm.CallRecord list) =
+        let asPlayed odds (calls: Llm.CallRecord list) =
             task {
                 let! asked = AskPerson.answerWith asker world pages input read ct
 
                 return
                     { nothing (Asked.settle asked.Answer actions) with
                         Asked = asked
+                        Invited = odds
                         Calls = calls }
             }
 
         match meant with
-        | None -> return! asPlayed []
+        | None -> return! asPlayed [] []
         | Some(person, check) ->
-            let! verdict, calls = invited engine players input person ct
+            let! odds, calls = invited engine players input person ct
             // The person is not asked for the deed as well: a yes to it would read as a yes to joining.
             let unasked = { read with Ask = None }
 
@@ -119,10 +123,11 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (input: string) (
                 { nothing actions with
                     Asking = Outside person.Id
                     Asked = unasked
+                    Invited = odds
                     Calls = calls @ [ marker "joinoutside" ] }
 
-            match verdict, Recruit.typedAsk world person check actions with
-            | Recruit.AsksNot, _ -> return! asPlayed calls
+            match Recruit.invited odds, Recruit.typedAsk world person check actions with
+            | Recruit.AsksNot, _ -> return! asPlayed odds calls
             | Recruit.Doubt, _
             | _, None -> return outside actions
             // They cannot join now, or their no still holds: no roll can change that.
@@ -140,6 +145,7 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (input: string) (
                     { nothing (Recruit.placed action check actions) with
                         Asking = Asks(ask, action)
                         Asked = unasked
+                        Invited = odds
                         Calls = calls @ tierCalls }
     }
 

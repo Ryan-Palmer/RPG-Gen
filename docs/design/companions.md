@@ -45,9 +45,9 @@ made, so nothing is told or counted as news. The kit follows as `ItemCreated` an
 
 Core refuses anyone unless all of these hold:
 
-- A cast person of the arc, bound to them, with `MayJoin`. The player cannot recruit just anyone by saying so.
+- Anyone who can talk, asked by the party (§11). A won roll or a glad yes is what brings them in, never the player's word.
 - Not the owner of the front of an act that has not ended. The villain does not join.
-- Here, alive, able to act, not hidden, not Hostile.
+- Here, alive, able to act, not hidden. Someone Hostile can be won over; joining makes them Friendly.
 - No fight is on, and there is room.
 
 ## 4. How they leave
@@ -90,8 +90,8 @@ The story is over when every member is dead, companions included (`World.partyDe
 
 ## 6. Who decides, in play
 
-**Joining: nothing yet.** A question on the page's beat failed its gate and was deleted (§10). A player's choice is
-designed in §11. Until then nobody can join in play, so nobody can part.
+**Joining: the party asks, and the dice answer** (§11), before the page is written. A question on the page's beat failed its
+gate and was deleted (§10).
 
 **Parting: a narrow question on the page's beat, not a Resolver op.** The ticket expected the Resolver's schema to
 change. A focused question is better here:
@@ -127,10 +127,6 @@ The class pick (one of the 12, one small JSON call, `CompanionStep.calling`) is 
   today; before it is shown, a betrayal that starts a fight on its own page needs a rule (Core refuses a member as a foe,
   and nobody is asked about on such a page).
 - Any failure, missing odds or a split changes nothing.
-
-**`MayJoin`** is set by code: true for every person the arc's writer casts, false for a place, a thing, and someone a
-revision only refers to. §3's front rule keeps the villains out. Stories begun before this have it false, so nobody
-can join in them.
 
 **Cost.** One one-word call for each companion a page names; a second order only when the first is a clear YES, and two
 more calls when someone leaves. Four companions, all named, cost about 0.4 s.
@@ -314,7 +310,8 @@ the dice decide. No model judges whether anyone joined.
 - A button beside each person here who can talk and act, whom the party has met and a page has named, and the command
   `/recruit Holt`. Not in a fight, nor when the party is full. Hostile people can be asked too.
 - The player picks how: Persuasion (the default), Deception or Intimidation. The selected member rolls.
-- The arc's `MayJoin` flag no longer decides anything and goes. §3's other rules stay, except that Hostile no longer bars.
+- The arc's `MayJoin` flag is gone. §3's other rules stay, except that Hostile no longer bars.
+- By name: `/recruit Holt with deception by Bram`. The button is on the person's card in the Bestiary, and sends that command.
 
 ### Who picks the tier
 
@@ -359,6 +356,9 @@ follows either: do the player's words ask this person to become one of the party
 | CLAIM (the words say they have joined, or that they agree), or unclear | Nobody is asked. The Resolver is told as a fact that this person has not joined the party and does not agree to here. |
 
 So a doubt never ends in a promise to join. While a no holds, a typed ask gets the same fact, and no roll.
+
+**Who the question is about.** The person the check is aimed at. When the check is aimed at nobody ("Come with us!"), the one the
+words name, or the only one there. Otherwise the person the reader names for a deed.
 
 **Why not a new choice in #263's reader.** It would change the reader's request on every page with someone present, so
 all of #263's measured marks would have to be run again. This way its request stays byte-identical.

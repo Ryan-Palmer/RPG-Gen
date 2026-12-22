@@ -224,6 +224,21 @@ is a seen set, reported only), `--set scratch` for trying a wording (10 pages, n
 `companions --set play --repeats 1` for false answers on ordinary pages (446 items of a saved run),
 `companions --set class --repeats 2` for the class play picks (16 people).
 
+### 1b5. Asking someone to join (#224; written 22 Dec, before any question was worded)
+
+The label rules are in each set file; the marks and results are in `docs/design/companions.md` section 11.
+
+- `RPGGen.Eval recruit --repeats 2` for wording: how willing each of 18 people is (eager, could be convinced, very
+  unwilling). `--set blind` is the gate (36 people, opened once). `--set people` is 60 real people with no labels: how
+  many are ever eager.
+- `RPGGen.Eval invite --repeats 2` for wording: does play read a typed line as an ask to join (20 lines). `--set blind`
+  is the gate (40 lines).
+- `invite --pages [--set blind]` plays a full page for each ask and claim. `invite --pages --people` plays 24 pages of real
+  people asked by the command, half won and half lost by their dice. Both write `reading.md`, which does not
+  say what came of the ask, for whoever reads the pages.
+
+Page timings: `joincheck` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
+
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
 `evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page

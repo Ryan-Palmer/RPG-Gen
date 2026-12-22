@@ -59,6 +59,8 @@ let private timed =
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       keys "asked" None (Some "askedcheck") (Some "personasked") None
       keys "person" (Some "personasked") (Some "personcheck") (Some "personno") None
+      // Someone asked to join the party (#224): it fires when they come.
+      keys "join" (Some "joinasked") (Some "joincheck") (Some "joinyes") None
       keys "roll" (Some "rollasked") (Some "rollcheck") (Some "rollsettled") (Some "rollsettled")
       keys "rest" (Some "restasked") (Some "restcheck") None (Some "restadded")
       keys "noMagic" (Some "magicasked") (Some "magiccheck") (Some "magicrefused") (Some "magicrefused")

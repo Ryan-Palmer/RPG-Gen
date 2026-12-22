@@ -145,7 +145,6 @@ type CastEntry =
       Wants: string option             // a person's aim
       Bound: (EntityRef * int) option  // the world id and the page it was bound on
       Safe: bool                       // places only: the arc writer's choice (§7, safe places)
-      MayJoin: bool                    // people only: may become a companion (the companions ticket; unused before it)
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.

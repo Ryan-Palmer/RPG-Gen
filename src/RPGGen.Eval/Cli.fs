@@ -84,6 +84,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         RecruitSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (RecruitCommand.run set repeats label))
+    | [ "invite" ], [] ->
+        // Typed asks to join (#224); `--pages`: the full pages, `--people`: of real people asked by the command.
+        let label = text "--label" |> Option.defaultValue "invite"
+
+        InviteSet.setName (text "--set")
+        |> Result.bind (fun set ->
+            match has "--pages", has "--people" with
+            | true, people ->
+                Ok(fun () -> Context.wait (InviteCommand.pages (if people then None else Some set) label))
+            | false, true -> Error "--people needs --pages"
+            | false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
     | [ "companions" ], [] ->
         // Who joins the party or leaves it (#224).
         let repeats = count "--repeats" 2
