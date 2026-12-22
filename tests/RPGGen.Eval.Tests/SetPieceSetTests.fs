@@ -46,7 +46,34 @@ let private failed (outcomes: SetPieceSet.Outcome list) =
 let tests =
     testList
         "set-piece sets (#254)"
-        [ test "both sets are well formed, and dev is the knights, blind the choir" {
+        [ test "every shape's set is well formed, and is that shape's" {
+              for name in SetPieceSet.sets |> List.except [ "dev"; "blind" ] do
+                  let set = (load name).Value
+                  Expect.isEmpty (SetPieceSet.problems set) name
+                  Expect.equal set.Piece name "its set piece"
+                  Expect.isEmpty (failed (judged set byLabel)) $"{name}: a judge that answers by the labels"
+          }
+
+          test "the shapes' scenarios start at their set piece with their gear (#275)" {
+              let folder = System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "shapes")
+              let scenarios = Runner.loadScenarios folder
+              Expect.equal scenarios.Length 6 "two solving and one bluffing for each of two"
+
+              for scenario in scenarios do
+                  let shape = Expect.wantSome scenario.SetPiece scenario.Name
+
+                  let start =
+                      Expect.wantOk
+                          (SetPieceSet.openingPage shape Samples.openings[scenario.Opening]
+                           |> Result.bind (Runner.withSetup scenario.Setup))
+                          scenario.Name
+
+                  let _, piece = Expect.wantSome (StoryArc.facing (Evolve.ofPages [ start ])) $"{scenario.Name}: faced"
+
+                  Expect.equal piece.Shape (Some shape) "that shape"
+          }
+
+          test "the first two sets are well formed, and dev is the knights, blind the choir" {
               for set, piece in [ dev.Value, "knights"; blind.Value, "choir" ] do
                   Expect.isEmpty (SetPieceSet.problems set) piece
                   Expect.equal set.Piece piece "its set piece"

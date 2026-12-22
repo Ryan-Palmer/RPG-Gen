@@ -1,0 +1,28 @@
+{
+  "opening": "bell",
+  "setPiece": "thorns",
+  "setup": [
+    {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Mace","Description":"","Category":"Weapon","SrdKey":"mace","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
+  ],
+  "script": [
+    "Ysolde tears the dead creeper away from both of the stone queen's eyes, while Fenn packs thick mud into the crack in the basin.",
+    "Fenn rips a strip from his cloak, wads it tightly into the cracked basin and lets the spring fill it.",
+    "Fenn draws his longsword and carefully cuts down whatever creeper still hangs across the statue's face, until both eyes are bare.",
+    "Ysolde tips the loose basin until its crack is on the high side and wedges it there with stones, and Fenn lights his torch to burn any creeper off the queen's eyes.",
+    "Ysolde scrapes the carved eyes clean with her dagger, first the left and then the right, so that no scrap of creeper covers them.",
+    "Ysolde rams a corner of her bedroll hard into the split in the stone bowl, then waits by the spring for a pool to gather.",
+    "Fenn pulls the last dry strands off the queen's brow with his bare hands as Ysolde presses fresh wet earth over every leak in the basin."
+  ]
+}

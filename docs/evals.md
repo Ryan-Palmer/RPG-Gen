@@ -168,8 +168,10 @@ Set pieces in play (#275; marks in its section 12):
   and `blunder` should wake the guard.
 - `RPGGen.Eval setpieces story <run>` (no model; any story run): what became of each story's set piece, the questions' seconds, and
   `shut-pages.md`, the pages a reader needs for mark P4.
-- `RPGGen.Eval setpieces draft <run>[,<run>...] [--take 24] --label <name>`: the drafting call on saved first acts, once each; `drafts.md` is the
-  readers' sheet.
+- `RPGGen.Eval run shapes --seeds 3 --label <name>`: two solving scripts and a bluffing one for each later shape (`evals/scenarios/shapes/`).
+- `RPGGen.Eval setpieces fit <run>[,<run>...] [--take 24] --label <name>`: the choice of a hand-made shape on saved first acts, once each; `fits.md` is
+  the readers' sheet (marks F).
+- `RPGGen.Eval setpieces --set thorns|draught`: a blind set for each later shape (64 items, by an agent who saw only the shape and the guide), run once.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 

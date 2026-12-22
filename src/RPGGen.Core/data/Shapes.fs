@@ -249,7 +249,7 @@ let private draught =
               part
                   "light"
                   "the brightest light in the {setting} is on the side of the arch away from the gate"
-                  "The {guard} is drawn to the brightest light that stands still, and the gate rises as it leaves. The {feature} can be dragged, doused or smothered. With it out, the small lamp across the arch is brightest. A big fire there outshines it, but one torch does not. A light carried in the hand draws nothing until set down. Darkness on both sides does not help."
+                  "The {guard} is drawn to the brightest light that stands still, and the gate rises as it leaves. The {feature} can be dragged, doused or smothered. With it out, the small lamp across the arch is brightest. A big fire on that side outshines the {feature}, but one torch does not. A light carried in the hand draws nothing until set down. Darkness on both sides does not help."
                   "The {guard} belongs wherever the light is strongest, and the gate stays down while the {guard} is near it."
                   [ "When the {feature} burns low for a moment, the gatebound {guard} turns toward the small lamp."
                     "The floor is worn smooth as far as the glow of the {feature} reaches, and is rough beyond it." ]

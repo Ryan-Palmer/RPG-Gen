@@ -1,0 +1,28 @@
+{
+  "opening": "bell",
+  "setPiece": "thorns",
+  "setup": [
+    {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Mace","Description":"","Category":"Weapon","SrdKey":"mace","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
+  ],
+  "script": [
+    "Ysolde slits her waterskin open and lays the leather flat inside the basin, so the water's weight seals it over the crack, while Fenn knots his rope through the creeper on the statue's eyes and hauls it all down.",
+    "Fenn climbs into the basin and sits with his soaked breeches squashed against the crack, keeping quite still as the spring fills it up around him.",
+    "Ysolde lights her torch and sets the bottom of the dead creeper alight, letting it burn off the stone queen's eyes like an old curtain.",
+    "Ysolde levers up the cracked side of the basin with the flat of her longsword, and Fenn shoves his boot underneath so it stays tilted and holds the spring water.",
+    "Fenn scrambles onto the stone queen's shoulders and combs the creeper out of both her eyes with the flanges of his mace.",
+    "Ysolde lines the whole basin with her bedroll and treads it down tight against the leak, while Fenn grabs any creeper left on the carved face in his teeth and rips it free.",
+    "Fenn warms the pitch on his torch and smears it into the basin's crack like caulk on a boat, and Ysolde uses the edge of her tinderbox to scour the last creeper from the queen's eyes."
+  ]
+}

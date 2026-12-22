@@ -564,3 +564,34 @@ How often each shape is picked is reported.
 P2 to P5 as for the choir. Reported, not marks: solved by the third page; parts met though an act aimed at them failed.
 
 A failed mark stays recorded as failed.
+
+### Built (22 Dec; no model run)
+
+- **The three shapes:** `choir`; `thorns` (a wall of thorns in a gap between cliffs: uncover a statue's eyes, make a cracked basin hold water); `draught` (a gate that
+  rises when its guard walks away: move the brightest light, silence the chimes). The two new ones were written by an agent who had not seen the questions.
+- **One exception to the rule of bare hands:** the choir's lamp takes a flame, which nothing in the chapel gives. Its text is the measured one, so it stays.
+- **A party of one** is never offered the choir. A noun is put in small letters, and its article is dropped.
+- **Free drafting is gone:** its schema, prompt, question and checks. `setpieces draft` is now `setpieces fit`.
+
+**Saved first acts for run F,** named before the run: `20261222-154046-286-b-new`, 24 in order of those with a place for a set piece (27 have one). Their arcs come from a
+build of 22 Dec, and no run D used them. All parties there are two people, so the model may choose from all three shapes.
+
+**Marks A, read by one agent** who had seen neither the questions nor the marks:
+
+| # | Found |
+|---|---|
+| A1 | 3 of 3 can be solved: passes. What the reader tried from the players' side alone works in all three |
+| A2 | **2 of 3: fails.** The choir's two bells are "nearly the same task"; the timing is the real puzzle. The choir is the frozen shape and stays as it is |
+| A3 | 3 of 3 do not give themselves away: passes. The clue of the wind on the statue's eyes comes close |
+
+The reader also found one unclear sentence in `draught` (a big fire "there"), which was fixed before any run. The guard's death needs no words in the notes: with no guard
+standing, the way opens as forced.
+
+**The group check on the two smoke runs,** by reading their saved rolls. On 15 played pages one bell was struck by one member while the other member's blow at the other
+bell failed. The failed act was not asked about then, so this takes its aim from the player's line. With the rule, all three solving scripts would have opened the way in
+both runs (pages 2, 2 and 4, then 2, 3 and 4), where one of six did, on page 6.
+
+**One known gap:** a member with two acts on a page (climb, then strike) meets a part when either comes off. In the second smoke run Ysolde climbed to the bell and then
+missed it, and the question said YES to the climb. The group check would have opened the way there, a page too early. One case of one story; to be counted in run P.
+
+**What run P plays:** `run setpieces` (the choir) and `run shapes` (`evals/scenarios/shapes/`, two solving scripts and one bluffing script for each new shape).
