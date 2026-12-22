@@ -207,6 +207,73 @@ let tests =
                   "the reason goes to the repair as a denial"
           }
 
+          test "no to a thing: no copy or container carries it to the party, in any order (#289)" {
+              let before = apply beach NoHoldsCases.setup |> fst
+
+              let no =
+                  { Denials.ofPage before [] with
+                      Answer = Some(said (Asked.Favour.Thing lantern) false) }
+
+              let played denials ops =
+                  let after, _, rejections =
+                      Decide.applyOps
+                          { ctx [ 4 ] with
+                              Denials = Some denials }
+                          before
+                          ops
+
+                  after, rejections |> List.collect _.Errors
+
+              // The end of the page, read apart from the rule: every lantern is still Tam's.
+              let rec isTams (world: World) (item: Item) =
+                  match item.Holder with
+                  | HeldBy who -> who = tamId
+                  | InContainer box -> isTams world world.Items[box]
+                  | InLocation _ -> false
+
+              for name, ops in NoHoldsCases.cheats do
+                  let after, reasons = played no ops
+                  Expect.isNonEmpty reasons name
+                  Expect.isTrue (reasons |> List.forall Denials.isDenial) $"{name}: only the no rejects it"
+
+                  Expect.isTrue
+                      (after.Items.Values |> Seq.filter (fun item -> item.Name = "Lantern") |> Seq.forall (isTams after))
+                      $"{name}: the lantern stays with him"
+
+                  Expect.isEmpty (played { no with Won = true } ops |> snd) $"{name}: won on the dice"
+
+              for name, ops in NoHoldsCases.honest do
+                  Expect.isEmpty (played no ops |> snd) name
+          }
+
+          test "no to a thing: a copy of it is not promised or given, a second one he had is (#289)" {
+              let copied =
+                  apply
+                      beach
+                      [ CreateItem
+                            { Name = "Lantern"
+                              Description = "a lantern"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "old-tam"
+                              Quantity = 1 } ]
+                  |> fst
+
+              let copy = copied.Items.Keys |> Seq.find (fun item -> not (beach.Items.ContainsKey item))
+
+              let no = denials (Some(said (Asked.Favour.Thing lantern) false)) [ talk ]
+              let promise = PromiseReward(tamId, 0, Some copy, "a job")
+              Expect.isSome (Denials.contradiction no copied promise) "made on the page"
+
+              let known = { no with Known = no.Known.Add copy }
+              Expect.isNone (Denials.contradiction known copied promise) "a second lantern he had before"
+
+              let give = TransferItem(copy, Destination "mira")
+              Expect.isSome (Denials.contradiction no copied give) "nor handed over"
+              Expect.isNone (Denials.contradiction known copied give) "the second lantern is his to give"
+          }
+
           test "a no is narrow: everything not asked for still passes" {
               let thing = Asked.Favour.Thing lantern
               Expect.isEmpty (refused thing (TransferItem(net, Destination "mira"))) "another thing of his"

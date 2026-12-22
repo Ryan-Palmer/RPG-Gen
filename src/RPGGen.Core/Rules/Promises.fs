@@ -29,12 +29,23 @@ let lapses (world: World) =
     |> List.filter (fun promise -> promise.Open && lapsed world promise)
     |> List.map (fun promise -> PromiseLapsed promise.Id)
 
+/// A sale: a member hands goods to someone outside the party other than a paying promiser (goods handed to the
+/// promiser are the proof the reward is for, #257).
+let sells (world: World) (promisers: CharacterId list) (op: Op) =
+    let inParty who = world.Party |> List.contains who
+
+    match op with
+    | TransferItem(item, Destination target) ->
+        (Denials.holderOf world Set.empty (Id.item item) |> Option.exists inParty)
+        && (Denials.holderOf world Set.empty target
+            |> Option.exists (fun taker -> not (inParty taker || List.contains taker promisers)))
+    | _ -> false
+
 /// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
 /// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
 /// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
-/// ups taken in answer order, or by a sale (a member hands goods to someone outside the party other
-/// than a paying promiser: goods handed to the promiser are the proof the reward is for, #257); an item a paying
+/// ups taken in answer order, or by a sale (`sells`); an item a paying
 /// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
@@ -61,15 +72,7 @@ let duplicates (accepted: (int * Op * World) list) =
             | ChangeGold(who, cp) when cp < 0 && party world who -> -cp
             | _ -> 0)
 
-    let sale =
-        accepted
-        |> List.exists (fun (_, op, world) ->
-            match op with
-            | TransferItem(item, Destination target) ->
-                (Denials.holderOf world Set.empty (Id.item item) |> Option.exists (party world))
-                && (Denials.holderOf world Set.empty target
-                    |> Option.exists (fun taker -> not (party world taker || List.contains taker promisers)))
-            | _ -> false)
+    let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
 
     let again =
         "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
