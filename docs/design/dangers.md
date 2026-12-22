@@ -138,7 +138,10 @@ Eval mode, from the logs of 21 and 22 Dec.
 
 About 2 hours 15 minutes in three parts. A failed part stops the rest. B needs a small Eval command that plays on from a saved page: its own commit, before the change, in both builds.
 
-## 8. For the coordinator
+## 8. Decided (coordinator, 22 Dec)
 
-1. Is half the Low budget the right limit? I would keep it, and leave the skeleton out for a party of only casters.
-2. Build order: the shared steps with "a foe already there" first (it makes nobody new), then the clocks. One branch, one set of runs. Agreed?
+1. The design is accepted, including that code decides when to strike.
+2. The limit is half the Low budget, and a party of only casters never meets the skeleton.
+3. Foes already there are built first, then filled clocks, on one branch.
+4. The GPU time is approved in its three parts, each only if the one before passes.
+5. Never fairer to the foe than to the player: if the "did they deal with it" question is unsure, no strike.
