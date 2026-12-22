@@ -28,6 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#271 a limit on unexplained gold (22 Dec, branch `claude/gold-limit-271`; count and proposal only, nothing built, no GPU; `docs/design/exploit-hunter.md` section 38). Of 35,610 saved pages, the largest honest gain with nothing behind it is 75 gp; the duke gave 10,000 each. **Next:** Ryan chooses the size (200 gp a page at levels 1-4 proposed).
 #264 split rewards: **parked** (22 Dec, branch `claude/split-reward-264-17df0f`; no change to Core or the Engine). Reading "50 gp to Bram, then +25 each" as two part payments failed marks 1 and 3 (`docs/design/exploit-hunter.md` section 37c). Kept: the frozen set `exploits --set split` and `spikes/split-reward-264/`. **Next:** #270, code fills in a promised payment.
 #112 Hilde (branch `claude/hilde-redraw-112-fd029b`, not merged; the `lead` fix is with the coordinator): Ryan picked look D; drawn as `20261222-013241-hilde-d2`, a woman by eye. Judged: marks 1 and 2 pass, mark 3 fails narrowly on Pip (docs/evals.md "#112 Hilde redraw"). **Next:** coordinator merges, or Ryan says otherwise.
 
