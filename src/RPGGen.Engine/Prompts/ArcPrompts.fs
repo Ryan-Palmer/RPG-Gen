@@ -141,7 +141,7 @@ let private kindWords (kind: LinkKind) =
     | LinkKind.SiblingOf -> "they are brothers or sisters"
     | LinkKind.SpouseOf -> "they are married"
     | LinkKind.RelativeOf -> "they are other family"
-    | LinkKind.Serves -> "From works for To or takes To's orders"
+    | LinkKind.Serves -> "From works for To: To gives the orders, From obeys. The one with less power is From"
     | LinkKind.MemberOf
     | LinkKind.Leads
     | LinkKind.BasedAt
@@ -155,11 +155,11 @@ let tiesUser (arc: Arc) =
           yield arcText arc
           yield ""
           yield
-              $"WRITE NOW: who already knows whom, before the party meets any of them. Ties: at most {Ties.most}, between two different people of this cast. Give only ties that both people's roles and aims allow; an empty list is a good answer."
+              $"WRITE NOW: who already knows whom, before the party meets any of them. Ties: at most {Ties.most}, between two different people of this cast. Look first for the plain ties people have: family, an employer, an old friend, an old quarrel. Give only ties that both people's roles and aims allow, and none for a pair that would not know each other."
           yield "Kind, read from From to To:"
           yield! Ties.kinds |> List.map (fun kind -> $"- {kind}: {kindWords kind}")
           yield
-              "Telling: Open if either of them would say it to a stranger who asks, and hearing it early gives away none of the beats and turning points above. Otherwise Secret." ]
+              "Telling: Open for a tie that neighbours know or that either of them would mention to a stranger, as most ties are. Secret only for a tie that one of them hides, or that gives away a beat or turning point above." ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with

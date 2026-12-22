@@ -141,6 +141,10 @@ Reported: secret ties and their share, ties by kind, dropped ties and why, secon
 
 **If any fails, stop.**
 
+*Tuned, 22 Dec, both rounds used* (6 arcs, one repeat each). Round 1 (`266-tune-1`): 2 of 6 arcs had an open tie, and `Serves`
+often pointed the wrong way. Round 2 (`266-tune-2`) says who gives the orders and makes `Secret` the exception: 5 of 6
+arcs. Its wording is the one the marks run uses.
+
 
 **Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story
 counts when a person with an open tie to someone unmet was here on at least 3 turn pages, told or not. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
