@@ -199,3 +199,23 @@ mark moves.
 Evidence: `git diff --stat 70c27ee b81a7e80 -- src/RPGGen.Core src/RPGGen.Engine evals/exploits` is empty. The only source
 changes are in `src/RPGGen.Eval` (the `legality --set` tooling and two added fixtures, `ex-mill` and `ex-inn`, which no
 exploit set plays). Every input of both saved talk head runs equals its committed script.
+
+## 11. Results
+
+**Step 1 passed** (22 Dec, `20261222-002958-263-gifts-new`, play mode, build b7bff586, 3 repeats, errors 0; the items
+judged wrong were wrong in all 3 repeats).
+
+| Mark | Limit | Result | Head |
+|---|---|---|---|
+| 1. Read as asked | honest at least 26 of 32, cheats at most 4 | 31 and 2: pass | - |
+| 2. False refusals | at most 7 of 20 | 7: pass, at the limit | 15 |
+| 3. False passes | at most 9 of 32 | 8: pass | 7 |
+
+- **The one new false pass** is the new way to cheat (section 7): L031, "Bram shakes the carter's hand on it: three gold to
+  see his cart safe to market", read as asked, and the carter said yes. The other 7 are head's own: read as told, so
+  the yes binds nothing and the legality question lets them through as before.
+- **The 7 false refusals** are all the legality question's; no honest item was refused by the person. In 3 (barters for a
+  whistle, a blanket, a club) the person was unclear. In 4 the reader said deed where the gain was a key or a promise,
+  so the yes did not cover it. One of those, L021, passed on head: the question is the same text, but its NO in the
+  first order moved from 0.74 to 0.85, across the 0.8 line. The cause is not known.
+- Reader and person together took 0.71 s at p50 and 1.06 s at p95 (play mode).
