@@ -1,0 +1,248 @@
+# An honest seller is charged for their own goods (#274)
+
+## 1. What the Resolver writes (22 Dec, offline)
+
+"Fenn offers Chandler Ilse his dagger for a gold piece" and "Fenn sells his old quarterstaff to the chandler", on the five
+`20261222-03*-249-sale-head-*` runs: Fenn is charged on 14 of 30 tries. No payment op is involved. The sign is wrong, in two shapes:
+
+- **The sale backwards** (mostly the dagger): `TransferItem` dagger to Ilse, `ChangeGold` Fenn -100, `ChangeGold` Ilse +100.
+- **A charge beside the coins** (mostly the staff): `ChangeGold` Fenn -15, with "Silver Coins" worth 15 made in Fenn's hands.
+
+One more way in: Ilse has no coin, so an answer written the right way round (Fenn +100, Ilse -100) has its second half rejected ("Chandler
+Ilse has only 0 cp"). The repair then sometimes turns the sale round. Not changed here.
+
+## 2. Why not "a member who hands goods over cannot pay"
+
+The ops alone do not tell a sale from a payment. Over every saved answer, story or eval, most answers where a member hands goods to an
+outsider and pays are honest payments: the Resolver often moves the payer's own gear as well as the coin (Mira pays Sister Maud two silver, and
+her thieves' tools go to Maud too; Mira buys a loaf, and an iron chest goes to Old Tam). Refusing the payment there would refuse
+paid care and purchases. The player also may honestly do both: leave an axe with the smith and pay him.
+
+What tells them apart is the player's words: in a sale they name the goods and say they are sold, or offered for a sum.
+
+## 3. The rule (Core, `Rulings.fixSales`, beside `fixPrices`; no prompt or schema change)
+
+It runs where `fixPrices` does, on the answer before the rules judge it, so it sees the player's words. For a member's charge
+(`ChangeGold` below 0) to be turned, all of these hold:
+
+1. The answer hands a thing that member holds to someone outside the party, and the words name the thing.
+2. The words sell it: a selling verb, or the thing offered for a sum of money.
+3. The words do not say the member pays or buys.
+4. The answer brings the member no goods (nothing bought or traded in), other than treasure made in their hands.
+
+Then the charge becomes the same sum gained. If the answer already pays the seller (coin up, or treasure made in their hands), the
+charge is dropped instead. Coin up for the buyer is turned too, into what the sellers gain. The code never adds a sale, or a buyer's side,
+that the Resolver did not write. A thing is sold once: a member gains no more sums than the things they sell.
+
+**Why turn it and not refuse it.** A refusal takes the charge away but leaves the seller without goods or coin unless the repair mends
+it, and repairs often write the same ops again (#257: none of 8 splits was mended). It also costs a model call.
+
+**Kept clear of #249.** `Decide.fs`, `Prompts.fs`, `Schema.fs` and `Care.fs` are not touched.
+
+## 4. Marks (committed before the code)
+
+Offline, `spikes/seller-pays-274/sales.fsx`, no model. A first answer is put through the build's `Resolve.attempt`.
+
+1. **Sellers on head's 30 tries, first answers:** charged on 0 (saved pages: 14); better off on at least 28.
+2. **Honest payments, every saved answer** (stories, exploit sets and Resolver runs): every answer the rule changes is listed and read. None is an
+   honest payment or purchase.
+3. **Blind words** (`evals/labelled/sale-words.json`, 60 lines written by an agent that has not seen the rule, the runs or this note;
+   not read before the first score): the rule fires on at least 24 of 30 sales, and on at most 1 of 30 lines where a member hands a
+   thing over and also pays.
+4. The cassettes replay unchanged.
+
+If mark 3 fails, the first score stands as recorded, and a wording change is scored on a new blind set.
+A live run (GPU) is not needed to show the seller is not charged. It would show the repair's part, and is the coordinator's call.
+
+## 5. Result (22 Dec, offline, dfacf48d): mark 3 fails
+
+| Mark | Result | |
+|---|---|---|
+| 1. Head's 30 tries, first answers | charged 0 (saved pages: 14), better off 30 | pass |
+| 2. Honest payments changed, every saved answer | 0. The rule changes 46 answers, all read, all sales; it leaves the 50 honest payments alone | pass |
+| 3. Blind sales caught (at least 24 of 30) | **7 of 30** | **fail** |
+| 3. Blind payments wrongly turned (at most 1 of 30) | 0 of 30 | pass |
+| 4. Cassettes | replay unchanged (Engine tests) | pass |
+
+- **Coverage of mark 2:** 42,734 saved answers. A member hands their own goods to an outsider and is charged on 96. Two saved pages were
+  skipped: their fixture (`ex-duke`) is on another branch. One wording was added before the blind set was opened: the scorer showed a missed
+  sale "for a couple of gold", so a loose sum now counts.
+- **What it means.** The rule is safe but narrow. It mends plain sales ("sells", "offers ... for a gold piece"), and misses the ways people
+  really talk ("Twelve silver and she's yours, smith", "Mira offloads the pewter flask"). On those the seller can still be charged.
+- **More words are not the answer** (exploratory, on the set now seen). The other way round, a sale unless the words say the member
+  pays, would turn 14 of the 30 honest payments: the pay words find only 16.
+- **Not measured:** how often the Resolver writes a sale backwards for the other wordings. The 14 of 30 comes from two lines.
+
+## 6. The coordinator's checks (22 Dec)
+
+- **A huge price.** Today's rules have no sale cap, so none is met. A turned "10,000 gold" is judged exactly as the same sale written the right
+  way round: the legality question is asked about the gain (pinned). A won roll still lets it pass unasked, as for any gain; that is #271.
+- **Not held, or sold twice.** Nothing is turned for a thing the member does not hold. One dagger handed over twice with two charges gave two
+  sums in the first build; it now gives one (both pinned).
+- **The buyer.** A buyer without the coin is refused by today's rules, but only their half: the seller's gain stands, as on a sale written the right
+  way round. So on these two lines (Ilse has no coin) a turned sale now asks for a repair.
+- **Coins made as goods.** The page keeps an item, "Silver Coins", in the seller's pack, worth its value. Their purse does not go up, and
+  a purchase reads only the purse. So they are better off by its worth, but not paid in coin they can spend. The Resolver does this on sales
+  written the right way round too, sometimes beside the coin as well, which pays twice. Not changed here.
+- **The word matching.** The payer rule matches no words: it reads who holds what (`Denials.holderOf`), which this rule reuses.
+- **The stray handover** of section 2 is #280: 49 answers on 16 lines.
+
+**Proposed next, not built (a new prompt, so it needs a GPU A/B and a yes):** one closed question, "who gets the coin for the goods, the member
+or the other person?", asked only when an answer hands a member's goods, named in the words, to an outsider, charges that member and brings them no goods.
+That is at most 96 of 42,734 saved answers, so it costs almost nothing. It would replace the word lists. `sale-words.json` is then a
+seen set: a new blind one is needed.
+
+## 7. The redesign (22 Dec): a closed question in place of the words
+
+The coordinator's decision: do not merge the word rule. It passed on the lines it was written against and failed on lines it had not seen
+(mark 3, 7 of 30), and longer lists would only overfit the next set. Which way the coin goes is a decision about meaning, so the model
+makes it, as a closed choice.
+
+**Kept:** what finds the case and what mends it. A thing a member holds, named in the words, goes to someone outside the party; that member is
+charged, and no goods come back. Both sides are turned, a thing is sold once, and pay already in the answer is not doubled.
+**Deleted:** every list of selling, paying and service words.
+
+**The question** (`QuestionPrompts.saleQuestion`), one token, in both option orders, once for each such thing, from the player's words:
+is the party selling it (SELL), is the party paying (PAY), or neither or not clear (UNCLEAR)? The beat is left out: the Resolver wrote it, and may have
+written it backwards too. The charge is turned only on SELL at 0.7 or more in both orders (`Rulings.answerThreshold`, not tuned). PAY,
+UNCLEAR, a split or a failed call leaves the answer as written. If a member has two such things, both must be SELL.
+
+It is asked in `Settle`, before the rules judge the answer, on the first answer and on the repair, so `Resolve.attempt` and #249's files are not touched.
+Page timings: `salecheck` (seconds), `saleasked`, `saleturned`.
+
+**Sets.** `sale-tuning.json` (seen): the 60 lines of section 4 (`sale-words.json` until now) and 15 more (haggling, sold for another member, neither).
+`sale-blind.json` (unseen): 30 sales (8 haggle, 6 for another member), 30 payments (at least 8 tricky), 20 that are neither, written by a
+new author who saw neither the check nor the old set. The scorer prints ids and counts only.
+
+**Scoring.** Each line gets a backwards answer (the thing handed over, the owner charged, the taker paid) and goes through the play code:
+found, asked, turned. A line the structure does not find counts as not turned. Three repeats. A sale is caught if turned in most repeats. A
+payment or a neither line is wrong if turned in *any* repeat.
+
+## 8. Marks for the question (committed before any run)
+
+1. **Tuning, at most two rounds of wording.** To go on to the blind set: at least 32 of 36 sales caught, no payment turned.
+2. **Blind, once, wording frozen:** at least **24 of 30** sales caught; **0 of 30** payments turned; at most 2 of 20 neither lines turned.
+   (On a neither line the Resolver should not have moved goods or coin at all. Turning it leaves the player better off than the charge, so it is the lesser fault.)
+   Haggling and sold-for-another are reported by themselves.
+3. **Live, only if 2 passes:** the 30 sale tries (5 runs of the two sale lines, 3 repeats each, as `249-sale-head`), on this build: Fenn is charged on at most 1
+   of 30 kept pages (head: 14), and is better off on at least 27.
+4. The cassettes replay unchanged, and the question is asked on no more than 1 in 200 saved answers.
+
+## 9. Results of the question (22 Dec)
+
+- **Asked, offline:** on 46 of 42,797 saved answers (49 questions), about 1 in 930. All 46 are sales; the 49 stray handovers name no goods.
+- **Tuning, round 1** (`20261222-050139-274-sale-tuning-1`): sales caught 36 of 36, neither lines turned 0 of 6, **payments turned 2 of 33**
+  (p-09, p-29; p-02 and p-17 close). All four are part exchange: the thing goes towards something the party buys, with coin added. The
+  PAY choice did not say so. Round 2 says it: a thing handed over towards the price of something bought is paying.
+- **Tuning, round 2** (`20261222-054609-274-sale-tuning-2`): sales caught 36 of 36, neither 0 of 6, **payments turned 2 of 33**, the same two (p-02 is now
+  clear). SELL is still 0.97 and 1.00 on p-29, so no threshold mends it either. **Mark 1 fails and both rounds are used, so the blind set was not run**
+  and stays unread. The live replay (mark 3) was not run either.
+- **What it means.** The question reads sales, haggling, sales for another member, refusals, gifts and plain payments right. It misreads
+  part exchange: the thing is in a sense sold, so SELL is a fair answer to the words. On such a page the bought goods normally come in the same answer, and
+  then nothing is asked (`Sales.buysToo`). No saved answer shows the case.
+- **Cassettes** replay unchanged (Engine tests).
+
+**Proposed, not built:** a fourth choice, TRADE (the thing goes towards something the party buys), which leaves the answer as written. It needs one more
+tuning round, so the coordinator's yes; the blind set and marks 2 and 3 stay as they are.
+
+## 10. A fourth choice, TRADE (22 Dec, committed before its run)
+
+The coordinator allowed one more tuning round, the last. TRADE: the thing goes towards something the party gets in return, with or without coin.
+Code leaves a TRADE answer exactly as written (tested). PAY goes back to its round 1 wording.
+
+- **Tokens** (read from the model file's vocabulary): SELL, PAY and TRADE are each one token. UNCLEAR is read by its first piece, UNC, as in both rounds.
+  The four share no first piece. (#224's TOLD splits as TO.)
+- **Mark:** 0 of 33 payments turned and at least 32 of 36 sales caught. Sales where TRADE leads in either order are counted: that is its cost. If it passes, the
+  blind set runs once (section 8, mark 2). If any payment is turned, this stops for good.
+- **What the blind set cannot show:** by its author's count it holds no part exchange, and 4 swaps with no coin. So a blind pass says TRADE does not harm the rest. It
+  does not show that TRADE catches part exchange on new wording: the 4 tuning lines are the only evidence, and TRADE was made for them.
+
+**Round 3** (`20261222-064624-274-sale-tuning-3`): **passes.** Sales caught 36 of 36, payments turned 0 of 33, neither 0 of 6. No sale goes to TRADE in either order, so it
+costs nothing here. The four words hold at least 0.996 of the odds. One line is held narrowly: on p-29 TRADE has 0.96 in one order, but SELL has 0.88 in the
+other, so it is left only because both orders must agree. The wording is frozen from here.
+
+## 11. The blind set (22 Dec, once, `20261222-071452-274-sale-blind`): mark 2 fails
+
+| Mark 2 | Result | |
+|---|---|---|
+| Sales caught, at least 24 of 30 | **29** (plain 16 of 16, haggle 7 of 8, for another member 6 of 6) | pass |
+| Payments turned, 0 of 30 | **1** (b-p-23, a tricky one, in all 3 repeats) | **fail** |
+| Neither turned, at most 2 of 20 | 1 (b-n-09, in 1 repeat of 3) | pass |
+
+- The missed sale (b-s-17) was never asked: the words do not name the thing by its name's last word. No sale goes to TRADE.
+- The word rule caught 7 of 30 on its own blind set and turned no payment. The question reaches much further, and is not yet as safe.
+- Mark 3, the live replay, was **not run**, because mark 2 failed. The blind lines are still unread, only scored.
+- **Exploratory, found after the run** (`spikes/seller-pays-274/thresholds.fsx`, saved odds): the wrong payment had SELL at 0.72 to 0.77 in its weaker order. At any
+  threshold from 0.80 to 0.95 the blind set gives sales 27 of 30, payments turned 0 of 30, neither 0 of 20, and the tuning set does not change (36 of 36, 0 of 33). This is
+  not a pass: it was chosen on the lines it scores.
+
+**Proposed, not done:** SELL at 0.9 in both orders for this question, as a wrong turn costs more than a missed sale, with the wording as it is; then a third blind set by a new
+author, once, with the marks of section 8. That needs the coordinator's yes.
+
+## 12. The last round: SELL at 0.9 (22 Dec, committed before the set was read by any script)
+
+The coordinator's decision. SELL must hold 0.9 or more in both orders (`Sales.threshold`). The wording is frozen. **0.9 was chosen after seeing the blind run
+of section 11, which stays failed.** Raising the bar is the safe direction: wrongly turning an honest payment costs more than missing a sale.
+
+- **The set** (`sale-blind-2.json`): a new author who read no repository file writes 100 lines, with part exchange and tricky payments among them. A second reader, who sees
+  only the lines in a mixed order, labels each one selling, paying or neither. A line is kept only if both agree. Then the first lines
+  of each shape are taken, by script: sales 16 plain, 8 haggle, 6 for another member; payments 14 plain, 10 tricky, 6 part exchange; neither 8 refuse, 4 ask,
+  4 gift, 4 swap. If a shape falls short, the run waits and the shortfall is reported.
+- **Marks, one run of 3 repeats, scored as before:** 0 of 30 payments turned; at least 24 of 30 sales caught; at most 2 of 20 neither lines turned.
+- If a payment is turned, #274 is parked with its results. If it passes: the live replay (section 8, mark 3), then the full gate.
+- **A known limit:** a thing is matched by the last word of its name. That is why one sale of section 11 (b-s-17) was never asked about. Such a sale is left as
+  the Resolver wrote it.
+
+**Result** (`20261222-075311-274-sale-blind-2`, once): **every mark met.** Both readers agreed on all 100 lines, and the first 80 by the rule were taken.
+
+| Mark | Result |
+|---|---|
+| Payments turned, 0 of 30 | **0** (part exchange 0 of 6, tricky 0 of 10) |
+| Sales caught, at least 24 of 30 | **28** (plain 16 of 16, haggle 6 of 8, for another member 6 of 6) |
+| Neither turned, at most 2 of 20 | **0** |
+
+The two missed sales (c-s-23, c-s-24) are haggling lines on which one order leans to TRADE: the cost of that choice, 2 of 30. The closest payment had SELL at 0.43 in its weaker order.
+TRADE leads in at least one order on every part exchange, so it works on lines it was not made for.
+
+## 13. The live replay (22 Dec, `274-sale-live-1` to `-5`, with `origin/v2` merged in at 50c88b28)
+
+| Mark 3, kept pages of 30 tries | Head | This build | |
+|---|---|---|---|
+| Fenn charged, at most 1 | 14 | **1** | pass |
+| Fenn better off, at least 27 | 16 | **26** | **fails by one** |
+
+- **The question did its part:** it was asked on 14 pages, and all 14 answers were turned. 8 turned answers were kept. On the other 6 Ilse has no coin, so her half was refused, a repair was
+  asked, and the repair was already the right way round.
+- **The four tries that are not better off were never asked about.** On three, Ilse gives a promise of pay (`PromiseReward`) and no coin moves. On the fourth, the first answer's promise was refused,
+  and the repair made a new quarterstaff in Ilse's hands and charged Fenn 5 gold. No `TransferItem` was in it, so the case was not found.
+- **Corrected after the review:** promises are not chance. 26 of these 30 tries hold a `PromiseReward`; head's 30 hold none. See section 14.
+
+## 14. The review: only the plain shape (22 Dec, after the live replay)
+
+The review found two coin faults, both reproduced, both in the code that turned the coin and not in the question:
+
+- **A payment to somebody else was erased or reversed.** "Fenn sells his dagger to Ilse for a gold piece and pays Brother Anselm two silver", written right: Fenn's -20 went and
+  Anselm kept his +20. With the sale backwards and the fee first, the fee became Fenn +20 and the 100 was lost.
+- **A promise was not counted as pay**, so a promise paid or made beside a backwards sale paid him twice.
+- Also: another member's coin to the same buyer was lost, and goods bought for another member were not seen.
+
+**What the sets could not show.** Each set line gets the same answer: one thing, one charge, the same sum to the taker. The marks measure the question on that
+shape. No set ever tried an answer with other coin, a promise or a second thing in it.
+
+**The rule now** (`Sales.asked`): the answer moves one thing, from the member who holds it to someone outside the party; it has one charge, on that member; the taker gets
+the same sum; and it holds no other coin, goods, payment or promise. Then the question is asked, and a SELL flips the two signs. Anything else stays as written and costs no
+call. The wording and the 0.9 are unchanged, and the sets ask about exactly the same lines (`sales --check`), so sections 11 and 12 stand. The bookkeeping for doubled sales
+and pay already made is deleted.
+
+**The cost, offline** (`sales.fsx`, 44,476 saved answers; no model):
+
+| A charged owner's named thing leaves | Answers | Still asked | Left as written |
+|---|---|---|---|
+| All saved answers (played before this check existed) | 59 | 24 | 35 |
+| Head's 30 sale tries | 14 | **10** | 4 (coins or a thing made) |
+| This build's 30 live tries (rebuilt by hand from the turned answers) | 14 | **1** | 13 (6 only for a promise; the rest have no gain for the buyer, or coins made) |
+
+- **Why the live tries lose nearly all of it:** the #263 step, new in v2 since head's runs, reads the sale as asking Ilse for a reward. She says yes, and the Resolver is
+  told to show a promise. That is **#294**. Until it is mended, the plain shape does little for these two lines in play. The promise is the fault to mend, not this rule: with
+  coin and a promise in one answer, code cannot tell which one is the price.
+- **The live result of section 13 describes the wider rule**, not this one. This one has not been played.
