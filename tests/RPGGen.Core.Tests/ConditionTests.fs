@@ -319,23 +319,49 @@ let private durationTests =
               Expect.isFalse (endless.Contains Poisoned) "only Prone and Petrified have no clock"
           }
 
-          test "a re-add keeps the later end and never removes an expiry" {
-              let ends (current: World) = expiry bramId Frightened current
-              let first, _ = apply world [ AddCondition(bramId, Frightened, Some 5) ]
-              Expect.equal (ends first) (Some(Some(GameTime(start + 5)))) "five minutes"
+          test "outside a fight a re-add leaves the end where it is (#277)" {
+              let first, _ = apply world [ AddCondition(bramId, Poisoned, Some 5) ]
+              Expect.equal (expiry bramId Poisoned first) (Some(Some(GameTime(start + 5)))) "five minutes"
 
-              for minutes in [ None; Some 0; Some 2 ] do
-                  let again, events = apply first [ AddCondition(bramId, Frightened, minutes) ]
-
-                  Expect.equal
-                      (ends again)
-                      (Some(Some(GameTime(start + 5))))
-                      $"a shorter re-add ({minutes}) changes nothing"
-
+              for minutes in [ None; Some 0; Some 2; Some 10 ] do
+                  let again, events = apply first [ AddCondition(bramId, Poisoned, minutes) ]
+                  Expect.equal (expiry bramId Poisoned again) (Some(Some(GameTime(start + 5)))) $"{minutes}: no change"
                   Expect.isEmpty events "and is no event"
 
-              let longer, _ = apply first [ AddCondition(bramId, Frightened, Some 10) ]
-              Expect.equal (ends longer) (Some(Some(GameTime(start + 10)))) "a longer one extends it"
+              let over = Evolve.fold first (Clock.passTime first (5 * 60))
+              Expect.isNone (expiry bramId Poisoned over) "it ends at its own time"
+              let anew, _ = apply over [ AddCondition(bramId, Poisoned, Some 10) ]
+              Expect.equal (expiry bramId Poisoned anew) (Some(Some(GameTime(start + 15)))) "then a new one is new"
+          }
+
+          test "outside a fight Frightened lasts a minute at most; Poisoned as long as it is given (#277)" {
+              for minutes in [ None; Some 0; Some 1; Some 10; Some 60 ] do
+                  let after, _ = apply world [ AddCondition(bramId, Frightened, minutes) ]
+
+                  Expect.equal
+                      (expiry bramId Frightened after)
+                      (Some(Some(GameTime(start + 1))))
+                      $"Frightened {minutes}"
+
+              let poisoned, _ = apply world [ AddCondition(bramId, Poisoned, Some 480) ]
+              Expect.equal (expiry bramId Poisoned poisoned) (Some(Some(GameTime(start + 480)))) "eight hours"
+          }
+
+          test
+              "a Frightened given in the fight's last round keeps its time; one given after the fight ended does not (#277)" {
+              // Won, routed or lost: the fight closes after the page's ops, so the condition was given in it.
+              let frightened, _ = apply fight [ AddCondition(bramId, Frightened, Some 10) ]
+              Expect.equal (timerOf bramId Frightened frightened) (Some 101) "ten minutes of rounds"
+              let _, won = win frightened
+              // One round played: 6 seconds, rounded up to a minute; 100 rounds left are ten minutes.
+              Expect.equal (expiry bramId Frightened won) (Some(Some(GameTime(start + 11)))) "carried whole"
+              let again, _ = apply won [ AddCondition(bramId, Frightened, Some 60) ]
+              Expect.equal (expiry bramId Frightened again) (expiry bramId Frightened won) "and not moved after it"
+
+              // Surrendered or fled: the fight has ended before the page's ops.
+              let yielded = Evolve.fold fight (Clock.endFight fight FightEnd.Surrendered)
+              let after, _ = apply yielded [ AddCondition(bramId, Frightened, Some 10) ]
+              Expect.equal (expiry bramId Frightened after) (Some(Some(GameTime(start + 2)))) "a minute, from 17:41"
           }
 
           test "in a fight a re-add keeps the later timer" {

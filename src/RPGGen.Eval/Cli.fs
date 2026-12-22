@@ -79,7 +79,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "ask-labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label" |> Option.defaultValue "ask"
-        Ok(fun () -> Context.wait (AskCommand.run repeats label))
+
+        AskSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (AskCommand.run set repeats label))
     | [ "moves" ], [] ->
         // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
         let probing = has "--probe"
