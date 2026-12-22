@@ -1,6 +1,6 @@
 # Links in play: the first use of the relationship graph (#266)
 
-Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, in v2 since
+Design of 22 Dec. Go-ahead in stages, same day: the players' view rule (built), the ties call alone, then stop. It builds on #226 (`story-arc.md` section 14, in v2 since
 b788ee53).
 
 **The first use: someone the party meets knows someone the party has not met yet, and can say so.** Old Man Kael works
@@ -99,6 +99,11 @@ there at once. So for people the arc places after a page, only the words of late
 This changes the view in stories with no ties too. So before the build, a replay on saved runs (no model, like
 `spikes/spoilers-239/gaps-replay.fsx`) counts the pages whose view changes, and each kind of change is read.
 
+*Built and replayed, 22 Dec* (`spikes/links-in-play/heard-replay.fsx`, every saved run with an arc but the crashed one):
+34 runs, 5,847 turn pages, 65 people placed after a page, **0 pages changed**. Today nobody is heard of before the arc
+places them. A control that writes each name into the page before shows that the replay can see it: 75, 24 and 36 pages
+change on three of the runs. Things and places keep the old rule.
+
 **What this does not stop:** the Resolver already reads an arc person's role as their `Concept`. If the role itself
 gives the secret away, it can still leak, as it can today.
 
@@ -111,15 +116,26 @@ new are separate builds, with no switch.
 that name the other person. It only finds pages to read, since a one-word match is often wrong. A reader then marks each
 page: does it tell the reader of this tie?
 
-**Step 1, the writer alone, on saved arcs** (one call each). Wording is tuned on `arc-long-new`, whose casts were read for
-this note. The marks are read once, on the 24 arcs of `253-dev-head-b`. Two of its casts were partly seen (both
-`compass-woods`, seeds 2 and 3), so they are left out.
+**Step 1, the writer alone, on saved arcs** (frozen 22 Dec with this section, before any prompt was written). Each arc in
+`evals/ties` is as the arc writer left it with act 1 in detail, before the opening: the moment play would ask.
 
-1. At least 3 in 4 of the arcs with two or more cast people get an open tie.
-2. A fresh reader: at least 8 in 10 ties fit both people's roles.
-3. The same reader: at most 1 in 10 open ties gives away a beat or a turning point.
+- `tune.jsonl`: the 6 arcs of `arc-long-new`. Wording is tried here only, in at most two rounds.
+- `marks.jsonl`: 22 arcs of `253-dev-head-b` (all have two or more cast people). Run once, 3 repeats, 66 calls.
+  `compass-woods` 2 and 3 are left out: their casts were partly read for this design. Whoever words the prompt does not
+  read this file.
+
+What counts is a tie after code's checks. A failed call counts as an arc with no tie.
+
+1. **There is one to tell.** At least 17 of the 22 arcs have an open tie in at least 2 of the 3 repeats.
+2. **Ties fit.** A fresh reader sees each arc and its ties from repeat 1, without `Telling`: "do both people's roles and
+   aims allow this tie, in this direction?" Yes on at least 8 in 10.
+3. **Open ties are safe to tell.** The same reader, on the open ties, told nothing of the marks: "if the party heard this
+   when they first met either person, would it give away a beat or a turning point?" Yes on at most 1 in 10.
+
+Reported: secret ties and their share, ties by kind, dropped ties and why, seconds (p50, p95).
 
 **If any fails, stop.**
+
 
 **Step 2, stories:** `run long --seeds 2` and `run dev --seeds 3`, for head-a, head-b and new. A story
 counts when a person with an open tie to someone unmet was here on at least 3 turn pages, told or not. With fewer than 6 such stories the run decides nothing, and more seeds are needed.
