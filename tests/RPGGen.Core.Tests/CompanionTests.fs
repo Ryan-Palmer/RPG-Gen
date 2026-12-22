@@ -362,4 +362,35 @@ let tests =
                             { world with
                                 Party = world.Party @ [ tam ] })
                         "one without the other"
-                } ] ]
+                } ]
+
+          test "a companion who knows a link joins and leaves, and the web stays whole (#226)" {
+              let ask (current: World) request =
+                  Evolve.fold current (Expect.wantOk (Links.change current request) "the request is taken")
+
+              let person id = Node.Entity(Character(CharacterId id))
+              let guild = Node.Faction(FactionId "the-quiet-hand")
+
+              let serves: Link =
+                  { From = person "old-tam"
+                    Kind = LinkKind.Serves
+                    To = guild }
+
+              // From before he joined: whom he serves, which only he knows.
+              let before =
+                  [ Links.Request.Found "The Quiet Hand"; Links.Request.Make(serves, []) ] |> List.fold ask world
+
+              let joined, _ = joinTam "ranger" before
+              Expect.isEmpty (Links.broken joined) "joined"
+              Expect.equal joined.Links before.Links "joining rewrites no record"
+
+              // As a member he tells Mira, so the party knows.
+              let told = ask joined (Links.Request.Tell(serves, tam, [ CharacterId "mira" ], []))
+              Expect.isEmpty (Links.broken told) "told"
+
+              for attitude in [ Friendly; Indifferent; Hostile ] do
+                  let left, _ = leaveTam attitude told
+                  Expect.isEmpty (Links.broken left) $"left {attitude}"
+                  Expect.equal left.Links told.Links "leaving rewrites no record"
+                  Expect.isEmpty (Invariants.check told left) $"invariants, left {attitude}"
+          } ]
