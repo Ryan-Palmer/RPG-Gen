@@ -154,37 +154,29 @@ let private askSale (engine: Engine) (input: string) (sale: Sales.Sale) ct =
             Sales.answers
             ct)
 
-/// The sale check (Core/Sales.fs, #274): when the answer charges a member whose own named goods go to someone outside the
-/// party, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. Anything
-/// else, or any failure, leaves the answer as written. Returns the ops, the things asked about with their odds, and
-/// the calls. Public for the sale sets (Eval SaleSet), so they measure this code.
-let judgeSales (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+/// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
+/// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. Anything
+/// else, or any failure, leaves the answer as written. Returns the ops, the odds in each order when asked, and the
+/// calls. Public for the sale sets (Eval SaleSet), so they measure this code.
+let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     task {
-        let! judged =
-            Sales.asked world input ops
-            |> inOrder (fun sale ->
-                task {
-                    let! answers = askSale engine input sale ct
-                    return sale, answers |> List.map fst, answers |> List.map snd
-                })
+        match Sales.asked world input ops with
+        | None -> return ops, None, []
+        | Some sale ->
+            let! answers = askSale engine input sale ct
+            let odds = answers |> List.map fst
+            let sold = Sales.isSale odds
 
-        let sold = judged |> List.map (fun (sale, odds, _) -> sale, Sales.isSale odds) |> Sales.agreed
-
-        // Counted in the page timings: asked, and turned.
-        let calls =
-            (judged |> List.collect (fun (_, _, calls) -> calls))
-            @ markers "saleasked" judged.Length
-            @ markers "saleturned" sold.Length
-
-        return
-            (if sold.IsEmpty then ops else Sales.turn world sold ops),
-            (judged |> List.map (fun (sale, odds, _) -> sale, odds)),
-            calls
+            // Counted in the page timings: asked, and turned.
+            return
+                (if sold then Sales.turn ops else ops),
+                Some odds,
+                (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
 
-let private settleSales (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+let private settleSale (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
     task {
-        let! ops, _, calls = judgeSales engine world input resolution.Ops ct
+        let! ops, _, calls = judgeSale engine world input resolution.Ops ct
         return { resolution with Ops = ops }, calls
     }
 
@@ -310,7 +302,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        let! afterSales, saleCalls = settleSales engine world input afterSlips ct
+        let! afterSales, saleCalls = settleSale engine world input afterSlips ct
         let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSales ct
         return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ saleCalls @ moveCalls
     }

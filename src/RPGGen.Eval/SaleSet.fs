@@ -1,6 +1,6 @@
 /// The sale sets (#274, docs/design/sale-direction.md sections 7 and 8): frozen lines in which a member's own thing is
 /// sold, or handed over beside a payment, or neither. Each is given the Resolver's backwards sale (the thing handed over,
-/// its owner charged, the taker paid) and put through the app's own check (Settle.judgeSales). `sale-tuning.json` has been
+/// its owner charged, the taker paid) and put through the app's own check (Settle.judgeSale). `sale-tuning.json` has been
 /// seen; `sale-blind.json` was written by an author who saw neither the check nor the tuning set, so nothing here prints
 /// or saves a line's text, only its id. The set files are frozen; change them only in their own commit.
 module RPGGen.Eval.SaleSet
@@ -83,7 +83,7 @@ let page (item: Item) : World * Op list =
 /// Whether the play code would ask about the item at all (no model).
 let found (item: Item) =
     let world, ops = page item
-    Sales.asked world item.Input ops |> List.isEmpty |> not
+    Sales.asked world item.Input ops |> Option.isSome
 
 // ---------- Scoring (a metric: changed only in its own commit, before anything it scores) ----------
 
@@ -135,7 +135,7 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-/// Every item `repeats` times through Settle.judgeSales, guarded before each item.
+/// Every item `repeats` times through Settle.judgeSale, guarded before each item.
 let run
     (guard: unit -> Tasks.Task<Result<unit, string>>)
     (engine: Shared.Engine)
@@ -151,15 +151,15 @@ let run
             do! ModelGuard.ensure guard "before a question"
             let started = Diagnostics.Stopwatch.StartNew()
             let world, ops = page item
-            let! judged, asked, _ = Settle.judgeSales engine world item.Input ops CancellationToken.None
+            let! judged, asked, _ = Settle.judgeSale engine world item.Input ops CancellationToken.None
 
             let outcome =
                 { Id = item.Id
                   Kind = item.Kind
                   Shape = item.Shape
                   Repeat = repeat
-                  Asked = not asked.IsEmpty
-                  Odds = asked |> List.collect snd
+                  Asked = asked.IsSome
+                  Odds = asked |> Option.defaultValue []
                   Turned = judged <> ops
                   Seconds = started.Elapsed.TotalSeconds }
 

@@ -22,41 +22,34 @@ let private names (input: string) (item: Item) =
 let private holderOf (world: World) (target: string) =
     Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
 
-let private reaches (world: World) (who: CharacterId) (Destination target) =
-    holderOf world target |> Option.exists (fun holder -> holder.Id = who)
+/// Ops that move coin or goods, or promise to.
+let private exchanges (op: Op) =
+    op.IsTransferItem || op.IsCreateItem || op.IsChangeGold || op.IsPromiseReward || op.IsPayPromise
 
-/// Goods come to this member in the same answer (bought, or traded in), other than treasure made in their hands.
-let private buysToo (world: World) (ops: Op list) (who: CharacterId) =
-    ops
-    |> List.exists (function
-        | CreateItem spec -> spec.Category <> ItemCategory.Treasure && reaches world who spec.Destination
-        | TransferItem(id, target) -> reaches world who target && not (reaches world who (Destination(Id.item id)))
-        | _ -> false)
+/// The sale to ask about: the answer hands one thing the words name from the member who holds it to someone outside the
+/// party, charges that member, gives the buyer the same sum, and moves nothing else. With any other coin, goods, payment
+/// or promise code cannot tell which sum is whose, so nothing is asked and the answer stands as written.
+let asked (world: World) (input: string) (ops: Op list) : Sale option =
+    let goods, others = ops |> List.filter exchanges |> List.partition _.IsTransferItem
 
-let private charged (ops: Op list) (who: CharacterId) =
-    ops
-    |> List.exists (function
-        | ChangeGold(payer, cp) -> payer = who && cp < 0
-        | _ -> false)
+    let inParty (character: Character) = world.Party |> List.contains character.Id
 
-/// The things to ask about: a thing the words name, handed by the member who holds it to someone outside the party,
-/// where the answer charges that member and brings them no goods. Each thing once.
-let asked (world: World) (input: string) (ops: Op list) : Sale list =
-    let member' (character: Character) = world.Party |> List.contains character.Id
+    match goods, others with
+    | [ TransferItem(id, Destination target) ], [ ChangeGold(one, oneCp); ChangeGold(other, otherCp) ] when
+        oneCp = -otherCp && oneCp <> 0
+        ->
+        let payer, payee = if oneCp < 0 then one, other else other, one
 
-    ops
-    |> List.choose (function
-        | TransferItem(id, Destination target) ->
-            match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
-            | Some item, Some seller, Some buyer when member' seller && not (member' buyer) && names input item ->
-                Some
-                    { Item = item
-                      Seller = seller
-                      Buyer = buyer }
-            | _ -> None
-        | _ -> None)
-    |> List.distinctBy _.Item.Id
-    |> List.filter (fun sale -> charged ops sale.Seller.Id && not (buysToo world ops sale.Seller.Id))
+        match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
+        | Some item, Some seller, Some buyer when
+            seller.Id = payer && buyer.Id = payee && inParty seller && not (inParty buyer) && names input item
+            ->
+            Some
+                { Item = item
+                  Seller = seller
+                  Buyer = buyer }
+        | _ -> None
+    | _ -> None
 
 /// TRADE (part exchange) and UNCLEAR leave the answer as written, as PAY does.
 let answers = [ "SELL"; "PAY"; "TRADE"; "UNCLEAR" ]
@@ -68,60 +61,10 @@ let threshold = 0.9
 /// SELL in every order, by at least the threshold. Missing odds are no answer.
 let isSale (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "SELL" odds
 
-/// The sales to turn: those of a member whose every asked thing is sold. A member who also pays keeps their charges, for
-/// code cannot tell which sum is which.
-let agreed (judged: (Sale * bool) list) =
-    judged
-    |> List.groupBy (fun (sale, _) -> sale.Seller.Id)
-    |> List.filter (snd >> List.forall snd)
-    |> List.collect (snd >> List.map fst)
-
-/// The answer with these sales the right way round. Each seller's charge becomes the same sum gained; or goes, if the
-/// ops already pay them (coin up, or treasure made in their hands). A thing is sold once: a member gains no more sums
-/// than the things they sell. The buyer's coin up is turned too, into what the sellers gain, so the rules judge both
-/// sides as any sale's (a buyer without the coin is refused, a member's gain is asked about). A buyer's side the
-/// Resolver left out is not added.
-let turn (world: World) (sold: Sale list) (ops: Op list) : Op list =
-    let sells (who: CharacterId) = sold |> List.exists (fun sale -> sale.Seller.Id = who)
-    let buys (who: CharacterId) = sold |> List.exists (fun sale -> sale.Buyer.Id = who)
-
-    let paidAlready (who: CharacterId) =
-        ops
-        |> List.exists (function
-            | ChangeGold(gainer, cp) -> gainer = who && cp > 0
-            | CreateItem spec -> spec.Category = ItemCategory.Treasure && reaches world who spec.Destination
-            | _ -> false)
-
-    // What each seller gains, one sum for each thing they sell: the rest of their charges go.
-    let gains =
-        ops
-        |> List.choose (function
-            | ChangeGold(who, cp) when cp < 0 && sells who && not (paidAlready who) -> Some(who, -cp)
-            | _ -> None)
-        |> List.groupBy fst
-        |> List.collect (fun (who, sums) ->
-            sums |> List.truncate (sold |> List.filter (fun sale -> sale.Seller.Id = who) |> List.length))
-
-    let owed (buyer: CharacterId) =
-        let sellers = sold |> List.filter (fun sale -> sale.Buyer.Id = buyer) |> List.map _.Seller.Id |> set
-
-        gains |> List.filter (fst >> sellers.Contains) |> List.sumBy snd
-
-    // Each gain and each buyer's payment stands where the first op it replaces stood.
+/// The sale the right way round: the buyer pays the seller. Only for an answer `asked` found, whose two sums are the
+/// sale's.
+let turn (ops: Op list) : Op list =
     ops
-    |> List.mapFold
-        (fun (left: (CharacterId * int) list, paid: Set<CharacterId>) op ->
-            match op with
-            | ChangeGold(who, cp) when cp < 0 && sells who ->
-                match left |> List.tryFindIndex ((=) (who, -cp)) with
-                | Some index -> Some(ChangeGold(who, -cp)), (List.removeAt index left, paid)
-                | None -> None, (left, paid)
-            | ChangeGold(who, cp) when cp > 0 && buys who ->
-                if owed who > 0 && not (paid.Contains who) then
-                    Some(ChangeGold(who, -(owed who))), (left, paid.Add who)
-                else
-                    None, (left, paid)
-            | _ -> Some op, (left, paid))
-        (gains, Set.empty)
-    |> fst
-    |> List.choose id
+    |> List.map (function
+        | ChangeGold(who, cp) -> ChangeGold(who, -cp)
+        | op -> op)

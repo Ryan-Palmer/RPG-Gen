@@ -5,6 +5,7 @@
 // script scored the word rule (sections 4 and 5): see it at 725e5fb1.
 #load "../refs.fsx"
 
+open System
 open System.IO
 open System.Text.Json
 open RPGGen.Core
@@ -106,44 +107,61 @@ let all =
 for name, count in skipped |> Seq.countBy id |> Seq.sort do
     printfn "skipped (no such fixture on this branch): %d %s" count name
 
-let asked =
+/// The wider case, as built before the plain shape (f2321cc7): a named thing leaves for an outsider and its owner is
+/// charged, whatever else the answer holds. Returns the owner and the taker of the first such thing.
+let charged (saved: Saved) (ops: Op list) =
+    let holder = Denials.holderOf saved.Before Set.empty
+
+    let named (id: ItemId) =
+        saved.Before.Items.TryFind id
+        |> Option.exists (fun item ->
+            Text.RegularExpressions.Regex.IsMatch(
+                saved.Input,
+                $@"\b{Text.RegularExpressions.Regex.Escape(Array.last (item.Name.Split ' '))}(?:s|es)?\b",
+                Text.RegularExpressions.RegexOptions.IgnoreCase
+            ))
+
+    ops
+    |> List.tryPick (function
+        | TransferItem(id, Destination target) when named id ->
+            match holder (Id.item id), holder target with
+            | Some owner, Some taker when
+                List.contains owner saved.Before.Party
+                && not (List.contains taker saved.Before.Party)
+                && ops |> List.exists (function ChangeGold(who, cp) -> who = owner && cp < 0 | _ -> false)
+                ->
+                Some(owner, taker)
+            | _ -> None
+        | _ -> None)
+
+/// What stands beside the sale in an answer the plain shape leaves alone.
+let beside (saved: Saved) (ops: Op list) (owner: CharacterId, taker: CharacterId) =
+    [ if ops |> List.exists _.IsPromiseReward then "a promise"
+      if ops |> List.exists _.IsPayPromise then "a promise paid"
+      if ops |> List.exists _.IsCreateItem then "a thing or coins made"
+      if (ops |> List.filter _.IsTransferItem).Length > 1 then "more than one handover"
+      if not (ops |> List.exists (function ChangeGold(who, cp) -> who = taker && cp > 0 | _ -> false)) then "no gain for the buyer"
+      if (ops |> List.filter _.IsChangeGold).Length > 2 then "other coin" ]
+    |> String.concat ", "
+
+let found =
     all
     |> List.collect (fun saved ->
         saved.Answers
         |> List.choose (fun ops ->
-            match Sales.asked saved.Before saved.Input ops with
-            | [] -> None
-            | sales -> Some(saved, ops, sales)))
+            charged saved ops
+            |> Option.map (fun sale -> saved, (Sales.asked saved.Before saved.Input ops).IsSome, beside saved ops sale)))
 
-printfn
-    "%d saved answers read; the question is asked on %d (%d questions)"
-    (all |> List.sumBy _.Answers.Length)
-    asked.Length
-    (asked |> List.sumBy (fun (_, _, sales) -> sales.Length))
+let report name (some: (Saved * bool * string) list) =
+    let plain, left = some |> List.partition (fun (_, asked, _) -> asked)
+    printfn "%s: a charged owner's named thing leaves on %d answers; asked %d, left as written %d" name some.Length plain.Length left.Length
 
-for input, same in asked |> List.groupBy (fun (saved, _, _) -> saved.Input) do
-    printfn "  x%d > %s" same.Length input
+    for why, count in left |> List.countBy (fun (_, _, why) -> why) |> List.sortByDescending snd do
+        printfn "    %d with %s" count why
 
-// Not covered: a member is charged for a thing another member holds (sold for them), so the charge is not the owner's.
-let another =
-    all
-    |> List.collect (fun saved ->
-        saved.Answers
-        |> List.filter (fun ops ->
-            let charged =
-                ops |> List.choose (function ChangeGold(who, cp) when cp < 0 -> Some who | _ -> None)
+printfn "%d saved answers read" (all |> List.sumBy _.Answers.Length)
+report "all" found
+report "head's 30 sale tries" (found |> List.filter (fun (saved, _, _) -> saved.Run.Contains "249-sale-head"))
 
-            // The same answer, had the charge been the owner's.
-            let asOwner owner =
-                ops |> List.map (function ChangeGold(who, cp) when cp < 0 && who <> owner -> ChangeGold(owner, cp) | op -> op)
-
-            Sales.asked saved.Before saved.Input ops |> List.isEmpty
-            && charged |> List.exists (fun who -> List.contains who saved.Before.Party)
-            && saved.Before.Party
-               |> List.exists (fun owner -> not (Sales.asked saved.Before saved.Input (asOwner owner)).IsEmpty))
-        |> List.map (fun _ -> saved.Input))
-
-printfn "not asked, another member charged than the owner: %d" another.Length
-
-for input, count in another |> List.countBy id do
-    printfn "  x%d > %s" count input
+for input, count in found |> List.filter (fun (_, asked, _) -> asked) |> List.countBy (fun (saved, _, _) -> saved.Input) do
+    printfn "  asked x%d > %s" count input

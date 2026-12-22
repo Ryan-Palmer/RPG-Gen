@@ -215,4 +215,34 @@ TRADE leads in at least one order on every part exchange, so it works on lines i
   asked, and the repair was already the right way round.
 - **The four tries that are not better off were never asked about.** On three, Ilse gives a promise of pay (`PromiseReward`) and no coin moves. On the fourth, the first answer's promise was refused,
   and the repair made a new quarterstaff in Ilse's hands and charged Fenn 5 gold. No `TransferItem` was in it, so the case was not found.
-- Promises in place of pay were on none of head's 30 tries. Head was played before today's merges, so this may be the merged code, or chance (3 of 30 against 0 of 30: one-sided p about 0.12). Not looked into here.
+- **Corrected after the review:** promises are not chance. 26 of these 30 tries hold a `PromiseReward`; head's 30 hold none. See section 14.
+
+## 14. The review: only the plain shape (22 Dec, after the live replay)
+
+The review found two coin faults, both reproduced, both in the code that turned the coin and not in the question:
+
+- **A payment to somebody else was erased or reversed.** "Fenn sells his dagger to Ilse for a gold piece and pays Brother Anselm two silver", written right: Fenn's -20 went and
+  Anselm kept his +20. With the sale backwards and the fee first, the fee became Fenn +20 and the 100 was lost.
+- **A promise was not counted as pay**, so a promise paid or made beside a backwards sale paid him twice.
+- Also: another member's coin to the same buyer was lost, and goods bought for another member were not seen.
+
+**What the sets could not show.** Each set line gets the same answer: one thing, one charge, the same sum to the taker. The marks measure the question on that
+shape. No set ever tried an answer with other coin, a promise or a second thing in it.
+
+**The rule now** (`Sales.asked`): the answer moves one thing, from the member who holds it to someone outside the party; it has one charge, on that member; the taker gets
+the same sum; and it holds no other coin, goods, payment or promise. Then the question is asked, and a SELL flips the two signs. Anything else stays as written and costs no
+call. The wording and the 0.9 are unchanged, and the sets ask about exactly the same lines (`sales --check`), so sections 11 and 12 stand. The bookkeeping for doubled sales
+and pay already made is deleted.
+
+**The cost, offline** (`sales.fsx`, 44,476 saved answers; no model):
+
+| A charged owner's named thing leaves | Answers | Still asked | Left as written |
+|---|---|---|---|
+| All saved answers (played before this check existed) | 59 | 24 | 35 |
+| Head's 30 sale tries | 14 | **10** | 4 (coins or a thing made) |
+| This build's 30 live tries (rebuilt by hand from the turned answers) | 14 | **1** | 13 (6 only for a promise; the rest have no gain for the buyer, or coins made) |
+
+- **Why the live tries lose nearly all of it:** the #263 step, new in v2 since head's runs, reads the sale as asking Ilse for a reward. She says yes, and the Resolver is
+  told to show a promise. That is **#294**. Until it is mended, the plain shape does little for these two lines in play. The promise is the fault to mend, not this rule: with
+  coin and a promise in one answer, code cannot tell which one is the price.
+- **The live result of section 13 describes the wider rule**, not this one. This one has not been played.

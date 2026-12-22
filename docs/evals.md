@@ -162,7 +162,7 @@ section 10.
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
-neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSales`). `--check` counts the lines it would ask about
+neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
 only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. Marks: `docs/design/sale-direction.md` section 8.
 

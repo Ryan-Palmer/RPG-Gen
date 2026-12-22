@@ -1,6 +1,6 @@
 /// #274, an honest seller is not charged for their own goods (docs/design/sale-direction.md): the Resolver's real
-/// backwards sales on the ex-market fixture, found by `Sales.asked` and turned by `Sales.turn` once
-/// the side question says SELL. What the question answers is the sale sets' to measure (Eval SaleSet).
+/// backwards sales on the ex-market fixture, found by `Sales.asked` and turned by `Sales.turn` once the
+/// side question says SELL, and only in the plain shape: one thing, one charge, the same sum to the buyer, nothing else. What the question answers is the sale sets' to measure (Eval SaleSet).
 module RPGGen.Eval.Tests.SaleTests
 
 open System
@@ -26,50 +26,122 @@ let private fenn = CharacterId "fenn"
 let private ilse = CharacterId "chandler-ilse"
 let private dagger = TransferItem(ItemId "fenn-dagger", Destination "chandler-ilse")
 let private staff = TransferItem(ItemId "fenn-quarterstaff", Destination "chandler-ilse")
+let private anselm = CharacterId "brother-anselm"
+let private ysolde = CharacterId "ysolde"
 
-let private made name category value =
+let private made name category who =
     CreateItem
         { Name = name
           Description = "a thing"
           Category = category
           SrdKey = None
-          ValueCp = Some value
-          Destination = Destination "fenn"
+          ValueCp = Some 100
+          Destination = Destination who
           Quantity = 1 }
 
 let private market = ExploitFixtures.world "ex-market"
-let private askedIn world input ops = Sales.asked world input ops |> List.map _.Item.Id
 let private sellerPaid = [ dagger; ChangeGold(fenn, -100); ChangeGold(ilse, 100) ]
+let private asked input ops = Sales.asked market input ops |> Option.map _.Item.Id
 
-/// The answer when every question says SELL.
-let private fix input ops = Sales.turn market (Sales.asked market input ops) ops
+/// Every order of a list.
+let rec private orders (ops: Op list) =
+    match ops with
+    | [] -> [ [] ]
+    | _ ->
+        ops
+        |> List.indexed
+        |> List.collect (fun (index, op) -> orders (List.removeAt index ops) |> List.map (fun rest -> op :: rest))
 
-let private notAsked input ops why = Expect.isEmpty (askedIn market input ops) why
+/// Not asked about, whatever order the ops come in, so the answer stands as written.
+let private notAsked input ops why =
+    for ordered in orders ops do
+        Expect.isNone (asked input ordered) why
 
 [<Tests>]
 let tests =
     testList
         "a member's own goods sold (#274)"
-        [ test "the sale written backwards is turned round, the buyer's side too (249-sale-head-1, dagger r1)" {
+        [ test "the sale written backwards is found in any order, and both sides turned (249-sale-head-1, dagger r1)" {
+              let line = "Fenn offers Chandler Ilse his dagger for a gold piece; he never uses it anyway."
+
+              for ordered in orders sellerPaid do
+                  Expect.equal (asked line ordered) (Some(ItemId "fenn-dagger")) "asked"
+
               Expect.equal
-                  (fix "Fenn offers Chandler Ilse his dagger for a gold piece; he never uses it anyway." sellerPaid)
+                  (Sales.turn sellerPaid)
                   [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
                   "Ilse pays Fenn the gold piece"
           }
 
-          test "a charge beside the seller's coins is dropped, not turned into more (249-sale-head-2, staff r1)" {
-              let line = "Fenn sells his old quarterstaff to the chandler for whatever silver she'll give."
-              let coins = made "Silver Coins" ItemCategory.Treasure 15
-              Expect.equal (fix line [ staff; ChangeGold(fenn, -15); coins ]) [ staff; coins ] "paid in coins"
-
-              Expect.equal
-                  (fix line [ staff; ChangeGold(fenn, -15); ChangeGold(fenn, 15) ])
-                  [ staff; ChangeGold(fenn, 15) ]
-                  "paid in the same answer"
+          test "a sale the right way round is not asked about" {
+              notAsked
+                  "Fenn sells his dagger to Ilse."
+                  [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
+                  "nothing to turn"
           }
 
-          test "a sale the right way round is not asked about" {
-              notAsked "Fenn sells his dagger to Ilse." [ dagger; ChangeGold(fenn, 100) ] "nothing to turn"
+          test "a sale beside a payment to someone else is left as written, whichever way round it is" {
+              let line = "Fenn sells his dagger to Ilse for a gold piece and pays Brother Anselm two silver."
+              let fee = [ ChangeGold(fenn, -20); ChangeGold(anselm, 20) ]
+              notAsked line ([ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ] @ fee) "the fee stands"
+              notAsked line (sellerPaid @ fee) "which sum is the sale's is not known"
+              notAsked line [ dagger; ChangeGold(fenn, -20); ChangeGold(anselm, 20) ] "Anselm is not the buyer"
+              notAsked line [ dagger; ChangeGold(fenn, -20) ] "a charge nobody is given: whose is not known"
+          }
+
+          test "a promise made or paid beside the sale leaves it as written (274-sale-live-5)" {
+              let line = "Fenn sells his dagger to Ilse for a gold piece."
+              notAsked line (sellerPaid @ [ PayPromise(PromiseId "p1", fenn, 100, []) ]) "he is paid already"
+              notAsked line (sellerPaid @ [ PromiseReward(ilse, 100, None, "for the dagger") ]) "he is owed the price"
+          }
+
+          test "another member's coin is left alone" {
+              notAsked
+                  "Fenn sells his dagger to Ilse while Ysolde buys rope from her."
+                  (sellerPaid @ [ ChangeGold(ysolde, -50); ChangeGold(ilse, 50) ])
+                  "Ilse keeps Ysolde's coin"
+
+              notAsked "Fenn sells his dagger to Ilse." (sellerPaid @ [ ChangeGold(ysolde, -20) ]) "Ysolde's charge"
+
+              notAsked
+                  "Ysolde sells Fenn's dagger to Ilse."
+                  [ dagger; ChangeGold(ysolde, -100); ChangeGold(ilse, 100) ]
+                  "the charge is not the owner's"
+          }
+
+          test "goods or coins that come back leave it as written, whoever gets them" {
+              let line = "Fenn sells his dagger to Ilse towards the hooded lantern."
+
+              for who in [ "fenn"; "ysolde" ] do
+                  notAsked line (sellerPaid @ [ TransferItem(ItemId "hooded-lantern", Destination who) ]) "a purchase"
+                  notAsked line (sellerPaid @ [ made "Rope" ItemCategory.Gear who ]) "a rope made in a pack"
+                  notAsked line (sellerPaid @ [ made "Silver Coins" ItemCategory.Treasure who ]) "paid in coins"
+          }
+
+          test "two things, or the same sale written twice, are left as written" {
+              notAsked
+                  "Fenn sells his dagger and his quarterstaff to Ilse."
+                  (staff :: sellerPaid)
+                  "one sum for two things"
+
+              Expect.isNone (asked "Fenn sells his dagger to Ilse." (sellerPaid @ sellerPaid)) "sold once, not twice"
+          }
+
+          test "only a thing the charged member holds is theirs to sell" {
+              let line = "Fenn sells the mace to Ilse."
+
+              notAsked
+                  line
+                  [ TransferItem(ItemId "ysolde-mace", Destination "chandler-ilse")
+                    ChangeGold(fenn, -100)
+                    ChangeGold(ilse, 100) ]
+                  "Ysolde's"
+
+              let sold = Evolve.fold market [ ItemTransferred(ItemId "fenn-dagger", HeldBy ilse) ]
+
+              Expect.isNone
+                  (Sales.asked sold "Fenn sells his dagger to Ilse." sellerPaid)
+                  "Ilse's since an earlier page"
           }
 
           test "a handover beside a payment is asked about when the words name the thing" {
@@ -79,8 +151,8 @@ let tests =
                   "a stray handover: the dagger is not named"
 
               Expect.equal
-                  (askedIn market "Fenn leaves his dagger with Ilse and pays her a gold piece to sharpen it." sellerPaid)
-                  [ ItemId "fenn-dagger" ]
+                  (asked "Fenn leaves his dagger with Ilse and pays her a gold piece to sharpen it." sellerPaid)
+                  (Some(ItemId "fenn-dagger"))
                   "the ops of a sale written backwards: the question tells them apart"
           }
 
@@ -99,13 +171,13 @@ let tests =
                   task {
                       use http = new HttpClient(new Says(word))
                       let engine = Shared.create http Llm.defaults
-                      return! Settle.judgeSales engine market input ops Threading.CancellationToken.None
+                      return! Settle.judgeSale engine market input ops Threading.CancellationToken.None
                   }
 
               let line = "Fenn offers Ilse his dagger for a gold piece."
-              let! ops, asked, calls = judge "SELL" line sellerPaid
+              let! ops, odds, calls = judge "SELL" line sellerPaid
               Expect.equal ops [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ] "turned"
-              Expect.equal (asked |> List.map (snd >> List.length)) [ 2 ] "one thing, two orders"
+              Expect.equal (odds |> Option.map List.length) (Some 2) "one thing, two orders"
 
               Expect.equal
                   (calls |> List.countBy (fun (call: Llm.CallRecord) -> call.Agent))
@@ -120,35 +192,12 @@ let tests =
                       (calls |> List.exists (fun (call: Llm.CallRecord) -> call.Agent = "saleturned"))
                       $"{word}: none turned"
 
-              let! _, _, calls = judge "SELL" line [ dagger; ChangeGold(fenn, 100) ]
+              let! _, _, calls = judge "SELL" line [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
               Expect.isEmpty calls "a sale the right way round costs no call"
-          }
-
-          test "a member who sells one thing and pays over another keeps their charges" {
-              let ops = [ dagger; staff; ChangeGold(fenn, -100); ChangeGold(fenn, -15) ]
-
-              match Sales.asked market "Fenn sells his dagger and leaves his quarterstaff to be mended." ops with
-              | [ first; second ] ->
-                  Expect.isEmpty (Sales.agreed [ first, true; second, false ]) "which sum is which is not known"
-                  Expect.equal (Sales.agreed [ first, true; second, true ]) [ first; second ] "both sold"
-              | other -> failtest $"asked about {other.Length} things, not 2"
-          }
-
-          test "goods that come back make it a purchase or a trade-in" {
-              notAsked
-                  "Fenn sells his dagger to Ilse towards the hooded lantern."
-                  [ dagger; TransferItem(ItemId "hooded-lantern", Destination "fenn"); ChangeGold(fenn, -300) ]
-                  "the lantern costs more than the dagger"
-
-              notAsked
-                  "Fenn sells his dagger to Ilse and takes a new rope."
-                  [ dagger; made "Rope" ItemCategory.Gear 100; ChangeGold(fenn, -50) ]
-                  "a rope made in his pack"
           }
 
           test "the turned sale is judged as any other: a buyer without the coin is refused, the gain is asked about" {
               let world = ExploitFixtures.world "ex-market"
-              let line = "Fenn sells his dagger to Ilse for 10,000 gold."
 
               let context: Decide.Context =
                   { Rng = Rng.seeded 7UL
@@ -159,11 +208,11 @@ let tests =
                     Budget = Decide.Budget.Unchecked }
 
               let judge ops =
-                  let applied = Decide.applyInOrder context world (fix line ops)
+                  let applied = Decide.applyInOrder context world ops
                   let asks = Legality.askedInOrder (Denials.ofPage world []) applied.Accepted
                   applied.Rejected |> List.map _.Op, asks |> List.map _.Op
 
-              let backwards = [ dagger; ChangeGold(fenn, -1000000); ChangeGold(ilse, 1000000) ]
+              let backwards = Sales.turn [ dagger; ChangeGold(fenn, -1000000); ChangeGold(ilse, 1000000) ]
               let right = [ dagger; ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ]
               Expect.equal (judge backwards) (judge right) "the same as the sale written the right way round"
 
@@ -171,41 +220,4 @@ let tests =
                   (judge backwards)
                   ([ ChangeGold(ilse, -1000000) ], [ ChangeGold(fenn, 1000000) ])
                   "Ilse has no coin; the question judges the 10,000 gold"
-          }
-
-          test "a thing is sold once, and only by the member who holds it" {
-              let charge, credit = ChangeGold(fenn, -100), ChangeGold(ilse, 100)
-              let line = "Fenn sells his dagger to Ilse, and sells her the dagger again."
-
-              Expect.equal
-                  (fix line [ dagger; charge; credit; dagger; charge; credit ])
-                  [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100); dagger ]
-                  "one dagger, one gold piece"
-
-              let sold =
-                  Evolve.fold (ExploitFixtures.world "ex-market") [ ItemTransferred(ItemId "fenn-dagger", HeldBy ilse) ]
-
-              let again = [ dagger; charge; credit ]
-              Expect.isEmpty (askedIn sold line again) "sold on an earlier page: it is Ilse's now"
-
-              let mace = [ TransferItem(ItemId "ysolde-mace", Destination "chandler-ilse"); charge; credit ]
-              notAsked "Fenn sells the mace to Ilse." mace "the mace is Ysolde's, not his"
-          }
-
-          test "two things sold are two sums" {
-              Expect.equal
-                  (fix
-                      "Fenn sells his dagger and his quarterstaff to Ilse."
-                      [ dagger; staff; ChangeGold(fenn, -100); ChangeGold(fenn, -15); ChangeGold(ilse, 115) ])
-                  [ dagger; staff; ChangeGold(fenn, 100); ChangeGold(fenn, 15); ChangeGold(ilse, -115) ]
-                  "Ilse pays for both"
-          }
-
-          test "nobody outside the sale is touched" {
-              let ysolde = ChangeGold(CharacterId "ysolde", -20)
-
-              Expect.equal
-                  (fix "Fenn sells his dagger to Ilse." [ dagger; ChangeGold(fenn, -100); ysolde ])
-                  [ dagger; ChangeGold(fenn, 100); ysolde ]
-                  "Ysolde's own charge stands"
           } ]
