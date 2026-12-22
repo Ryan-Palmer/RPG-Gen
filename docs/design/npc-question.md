@@ -63,7 +63,9 @@ Asked with `firstWordOdds`, in both option orders, at temperature 0. The answer 
 
 - who they are: name, concept, description, attitude, and what they hold. Never their coin: Core does not track an
   ordinary person's money (it reads 0 cp, the likely source of #253's empty purses);
-- what they want: their agenda, and their aim in the arc (`Wants`). Not their secret role;
+- what they want: their agenda, and their aim in the arc (`Wants`). For a person the arc made, the concept above is their
+  secret role (corrected in review, 22 Dec: this note first said it was not sent). People know their own secrets, and only
+  YES or NO comes back. So the question is a spoiler on the DM screen;
 - any promise they still owe the party (`Promises.opened`), in plain words;
 - what they saw: the summaries of up to 3 earlier pages they were present for, then the newest such page as it was read.
   The prices, wares and promises of a scene are often only in its narration;
@@ -291,3 +293,22 @@ over the six step 3 runs is byte-identical between the measured build (4bc46e40)
 call of this step** (the message of commit 3b5be236 says otherwise, and is wrong). In the new `skirmish` no page names Old Man
 Harl, so the players cannot see him and he is not offered to the reader; in the old one a page had named him. The step's calls
 are covered by `AskPersonTests` with a stand-in for the model, and by the eval runs above, not by a replay.
+
+## 12. Review fixes (22 Dec)
+
+An independent review of ff15ddce found four faults. All four were real. No wording sent to the reader or the person changed.
+
+1. **DM secrets on the DM screen.** The person's question is now a spoiler span (`Shared.askSecretOdds`).
+2. **A yes covered everything the words had that person do.** `Asked.settle` now makes only a deed their own act, and even
+   then they still count as one the words acted for (`Denials.Puppeted`). So coin, new treasure or a promise beside it is
+   refused, except the promise they agreed to. In the measured runs `settle` had fired only on deeds (2 pages, paid care).
+3. **A yes to a purchase could give the item free.** When the payment in the same answer was rejected, the legality question
+   is asked as if there were no yes (`Asked.paidFor`). Goods offered in a barter count as payment too.
+4. **A reader call that threw ended the turn.** `Shared.tryJson` makes it an error, and a cancelled turn still stops. The
+   target, attack and object-copy questions had the same gap and use it too.
+
+Also: a thing hidden from the players cannot be asked for (`Asked.holdings`), though its holder still knows they have it.
+
+**Known limits.** After a yes, a promised reward of any size goes unasked (50,000 gp passed in review); #271's gold limit is
+to cap it. If the Resolver writes no payment at all, nothing is rejected, so a yes still lets the item go. A no can be
+sidestepped by a new copy of the item, or by leaving it in a chest at the party's feet (its own ticket).

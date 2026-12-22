@@ -65,7 +65,7 @@ let view (world: World) (pages: Page list) (person: Character) : AskedPrompts.Vi
     let latest = List.tryLast present
 
     { Person = person
-      Holds = Asked.holdings world person.Id
+      Holds = Asked.carried world person.Id
       Wants = Option.toList (world.Notebook.Agendas.TryFind person.Id) @ Option.toList aim
       Owes = Promises.opened world |> List.filter (fun promise -> promise.From = person.Id)
       Seen =
@@ -91,7 +91,7 @@ let asker (engine: Engine) =
         fun schema request ct ->
             task {
                 use span = Telemetry.span "asked"
-                let! reply, _, call = Llm.runJson<Reading> engine.Asked "AskedReply" schema request ct
+                let! reply, call = tryJson<Reading> engine.Asked "AskedReply" schema request ct
 
                 match reply with
                 | Ok reading -> span.Tag("rpggen.asked", Json.serialize reading)
@@ -99,7 +99,8 @@ let asker (engine: Engine) =
 
                 return reply, call
             }
-      Answer = fun rule question ct -> askOdds engine "personcheck" rule question Asked.words ct }
+      // Their agenda, their aim in the arc and an arc person's role are in the question: the DM's secrets.
+      Answer = fun rule question ct -> askSecretOdds engine "personcheck" rule question Asked.words ct }
 
 /// The person's answer to one question, in both orders.
 let private put (asker: Asker) (world: World) (pages: Page list) (input: string) (ask: Asked.Ask) ct =
@@ -114,7 +115,9 @@ let private put (asker: Asker) (world: World) (pages: Page list) (input: string)
 let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
     task {
         // Whom the players can see (#247): someone the arc made and no page has named cannot be asked.
-        match Asked.offered (PlayersView.world pages world) actions with
+        let seen = PlayersView.world pages world
+
+        match Asked.offered seen actions with
         | [] -> return nothing
         | people ->
             let schema =
@@ -122,11 +125,11 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                     [ yield! people |> List.map (_.Id >> Id.character); yield AskedPrompts.nobody ]
                     [ yield!
                           people
-                          |> List.collect (fun person -> Asked.holdings world person.Id)
+                          |> List.collect (fun person -> Asked.holdings seen person.Id)
                           |> List.map (_.Id >> Id.item)
                       yield AskedPrompts.noThing ]
 
-            let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
+            let! reply, readCall = asker.Read schema (AskedPrompts.readerUser seen input people) ct
             let reading = Result.toOption reply
 
             let ask =
@@ -137,7 +140,7 @@ let askWith (asker: Asker) (world: World) (pages: Page list) (input: string) (ac
                     |> Option.bind (fun person ->
                         let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
 
-                        Asked.ofReading world person.Id reading.Way reading.Want thing))
+                        Asked.ofReading seen person.Id reading.Way reading.Want thing))
 
             match ask with
             | None ->

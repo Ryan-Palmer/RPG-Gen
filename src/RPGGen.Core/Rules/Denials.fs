@@ -23,7 +23,8 @@ type Denials =
     {
         /// Refused claims, in action order. Not "cannot act right now": a downed member's refusal is not a claim.
         Claims: Claim list
-        /// The non-players the player's words tried to act for ("Corvo pays the party"), refused.
+        /// The non-players the player's words tried to act for ("Corvo pays the party"): refused, or a deed they
+        /// agreed to (#263, `Asked.settle`), which still brings the party no gain nobody asked for.
         Puppeted: Set<CharacterId>
         /// Some party member's roll succeeded (a passed check, a won contest, a hit).
         Won: bool
@@ -115,8 +116,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
 
     { Claims = claims
       Puppeted =
-        claims
-        |> List.map _.Actor
+        (claims |> List.map _.Actor)
+        @ (played |> List.map fst |> List.filter Asked.isSettled |> List.map _.Actor)
         |> List.filter (fun id -> not (before.Party |> List.contains id))
         |> Set.ofList
       Won = partyWon before rolls
@@ -197,6 +198,15 @@ let private completesQuest (denials: Denials) =
         | CompleteQuest(quest, _) -> denials.Open.Contains quest
         | _ -> false)
 
+/// Why these people the words acted for bring no gain: they did not act, or they agreed to less (#263).
+let private noAct (denials: Denials) (world: World) (puppets: CharacterId list) =
+    match denials.Answer with
+    | Some { Ask = ask; Yes = true } when List.contains ask.Person puppets ->
+        $"{nameOf world ask.Person} agreed only to what was asked"
+    | _ ->
+        let names = puppets |> List.map (nameOf world) |> String.concat ", "
+        $"only the party acts on the player's word ({names} did not act)"
+
 /// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
 /// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
 /// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
@@ -208,9 +218,7 @@ let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
         match refusedClaim denials who with
         | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
         | None when not denials.Puppeted.IsEmpty ->
-            let puppets = denials.Puppeted |> Set.toList |> List.map (nameOf world) |> String.concat ", "
-
-            Some $"only the party acts on the player's word ({puppets} did not act) and no roll of theirs was won"
+            Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won"
         | None -> None
 
 /// An item ending in `holder`'s hands, made on this page (created, or handed over after it was made): the refused
@@ -275,10 +283,10 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             Some "a party roll failed on this page and none was won: no XP is awarded; leave the AwardXp out"
         else
             None
-    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none.
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who ->
-        Some
-            $"only the party acts on the player's word ({nameOf world who} did not act): no promise is made; leave the PromiseReward out"
+    // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none, unless it is
+    // the one they agreed to (#263).
+    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
+        Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
     | PayPromise(_, receiver, cp, items) ->
         let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)

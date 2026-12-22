@@ -76,9 +76,14 @@ let offered (world: World) (actions: PlannedAction list) =
             && not (List.contains person.Id aimed)
             && (puppets.IsEmpty || List.contains person.Id puppets))
 
-/// The things `person` holds that can be asked for.
-let holdings (world: World) (person: CharacterId) =
+/// Everything `person` holds, as they know it themselves.
+let carried (world: World) (person: CharacterId) =
     World.itemsHeldBy person world |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
+
+/// The things `person` holds that can be asked for: not what is hidden from the players, so "whatever she is hiding"
+/// never names it.
+let holdings (world: World) (person: CharacterId) =
+    carried world person |> List.filter (fun item -> not (item.Tags.Contains "hidden"))
 
 /// The question the reader's answer calls for, if any: nobody, a plain question, a promise to collect (the Resolver pays
 /// it, section 5), or a thing the person does not hold in Core asks nothing.
@@ -119,16 +124,27 @@ let answer (ask: Ask) (said: bool option) =
     |> Option.filter (fun yes -> ask.Open || not yes)
     |> Option.map (fun yes -> { Ask = ask; Yes = yes })
 
-/// The page's actions after the answer: an act the player's words wrote for a person who agreed to it is that person's
-/// own, not a refusal (#249).
+/// Why a deed the person agreed to plays with no roll.
+let private agreed = "they agreed to it"
+
+/// An act `settle` made the person's own.
+let isSettled (action: PlannedAction) =
+    match action.Kind with
+    | NoRoll reason -> reason = agreed
+    | _ -> false
+
+/// The page's actions after the answer: a deed the player's words wrote for a person who agreed to do it is that
+/// person's own, not a refusal (#249). Only a deed: a yes to a thing or a reward is no licence for what else the words
+/// have them do ("Tam gives her a ruby and 50 gp"), and `grants` lets through what was asked. The person still counts
+/// as one the words acted for (`Denials.Puppeted`), so the deed brings no coin, treasure or promise with it.
 let settle (answer: Answer option) (actions: PlannedAction list) =
     match answer with
-    | Some { Ask = ask; Yes = true } ->
+    | Some { Ask = { Favour = Deed } as ask
+             Yes = true } ->
         actions
         |> List.map (fun action ->
             if action.Actor = ask.Person && action.Kind.IsImpossible then
-                { action with
-                    Kind = NoRoll "they agreed to it" }
+                { action with Kind = NoRoll agreed }
             else
                 action)
     | _ -> actions
@@ -144,3 +160,17 @@ let grants (answer: Answer option) (op: Op) =
         | PromiseReward(who, _, _, _), Reward -> who = ask.Person
         | _ -> false
     | _ -> false
+
+/// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
+/// the party gives for it was rejected (coin a member does not have, goods handed to the person), since the person
+/// agreed for a fair price and nobody paid it.
+let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
+    answer
+    |> Option.filter (fun answer ->
+        rejected
+        |> List.exists (fun op ->
+            match op with
+            | ChangeGold(who, cp) -> cp < 0 && List.contains who world.Party
+            | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
+            | _ -> false)
+        |> not)

@@ -2,10 +2,14 @@
 /// and the note the Resolver gets (docs/design/npc-question.md).
 module RPGGen.Engine.Tests.AskPersonTests
 
+open System
 open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Microsoft.Extensions.AI
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -184,4 +188,163 @@ let tests =
               Expect.stringContains (note thing true) "Old Tam agrees to let the party have the Fishing Knife" "yes"
               Expect.stringContains (note Asked.Favour.Deed true) "agrees to do what the party asks" "a deed"
               Expect.stringContains (note Asked.Favour.Reward false) "refuses to offer a reward" "a reward"
+          } ]
+
+// ---------- Whole turns, with every model call a stand-in ----------
+
+/// A chat client that answers from `replies` in order (the last one again after that) and keeps each request's text.
+type private Scripted(replies: (unit -> string) list) =
+    let requests = ConcurrentQueue<string>()
+    member _.Requests = List.ofSeq requests
+
+    interface IChatClient with
+        member _.GetResponseAsync(messages, _, _) =
+            let index = min requests.Count (replies.Length - 1)
+            requests.Enqueue(messages |> Seq.map _.Text |> String.concat "\n")
+            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, replies[index]())))
+
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+/// The odds calls: the person says `word`, for certain; every other question gets no odds.
+type private Odds(word: string) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            asked.Enqueue body
+
+            if body.Contains "Do you agree?" then
+                let token =
+                    $"""{{"token":"{word}","logprob":0.0,"top_logprobs":[{{"token":"{word}","logprob":0.0}}]}}"""
+
+                let reply =
+                    $"""{{"choices":[{{"index":0,"message":{{"role":"assistant","content":"{word}"}},"logprobs":{{"content":[{token}]}}}}]}}"""
+
+                return new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(reply))
+            else
+                return new HttpResponseMessage(HttpStatusCode.NotFound, Content = new StringContent "no odds")
+        }
+
+let private resolution ops : Resolution =
+    { Beat = "beat"
+      Time = Moments 6
+      Ops = ops
+      Illustration = { Shot = "shot"; Mood = "mood" }
+      Summary = "summary" }
+
+let private giveKnife = TransferItem(knife.Id, Destination(Id.character world.Party.Head))
+
+/// "May I have the knife?" played as a turn: the reader's reply, the person's word, and the Resolver's answers.
+let private turn
+    (reader: unit -> string)
+    (word: string)
+    (answers: Op list list)
+    : Task<Result<Page, string> * string list * string list> =
+    task {
+        let odds = new Odds(word)
+        let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+
+        let agent name (client: IChatClient) = Llm.agent client name "" 0.0f
+        let resolver = new Scripted(answers |> List.map (fun ops () -> Json.serialize (resolution ops)))
+
+        let engine =
+            { engine with
+                Notebook = false
+                Interpreter = agent "interpreter" (new Scripted([ fun () -> Json.serialize { Actions = [ talk ] } ]))
+                Asked = agent "asked" (new Scripted([ reader ]))
+                Resolver = agent "resolver" resolver
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+
+        let! page =
+            Pipeline.turn engine PipelineTests.header pages "May I have the knife?" ignore CancellationToken.None
+
+        return page, resolver.Requests, odds.Asked
+    }
+
+let private asksKnife () = Json.serialize (reading Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id))
+
+let private holder (page: Page) = (Evolve.ofPages (pages @ [ page ])).Items[knife.Id].Holder
+
+[<Tests>]
+let turns =
+    testList
+        "the person asked, in a turn (#263)"
+        [ testTask "a yes: the Resolver is told, and the gift stands" {
+              let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
+                  turn asksKnife "YES" [ [ giveKnife ] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal page.Timings["personyes"] 1.0 "counted"
+              Expect.equal requests.Length 1 "no repair"
+              Expect.stringContains requests.Head "Old Tam agrees to let the party have the Fishing Knife" "told"
+              Expect.equal (holder page) (HeldBy world.Party.Head) "hers now"
+
+              Expect.isFalse
+                  (asked |> List.exists _.Contains("which Old Tam holds"))
+                  "the legality question does not ask again"
+          }
+
+          testTask "a no holds through the repair" {
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  turn asksKnife "NO" [ [ giveKnife ]; [ giveKnife; SetFact("tide", "out") ] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal requests.Length 2 "the answer and its repair"
+
+              for request in requests do
+                  Expect.stringContains request "Old Tam refuses. The Fishing Knife stays with them." "both are told"
+
+              Expect.isTrue page.Repaired "repaired"
+              Expect.equal (holder page) (HeldBy tamId) "still his"
+          }
+
+          testTask "a reader that throws leaves the turn as it was before #263" {
+              let! (page: Result<Page, string>), (requests: string list), (asked: string list) =
+                  turn (fun () -> raise (HttpRequestException "LM Studio went away")) "NO" [ [] ]
+
+              let page = Expect.wantOk page "the turn goes on"
+              Expect.equal page.Timings["personasked"] 0.0 "nobody was asked"
+              Expect.isFalse (requests.Head.Contains "THE PERSON ASKED") "no note"
+              Expect.isFalse (asked |> List.exists _.Contains("Do you agree?")) "no question"
+          }
+
+          testTask "a call the page can do without: a throw is an error, a cancelled turn still stops" {
+              let cancel = new CancellationTokenSource()
+
+              let throwing (error: exn) = Llm.agent (new Scripted([ fun () -> raise error ])) "asked" "" 0.0f
+
+              let! (result: Result<int, string>), (call: Llm.CallRecord) =
+                  Shared.tryJson<int> (throwing (HttpRequestException "gone")) "Count" "{}" "prompt" cancel.Token
+
+              Expect.equal result (Error "gone") "an error"
+              Expect.equal call.Agent "asked" "counted under its own name"
+
+              cancel.Cancel()
+
+              let! stopped =
+                  task {
+                      try
+                          let! _ =
+                              Shared.tryJson<int>
+                                  (throwing (OperationCanceledException()))
+                                  "Count"
+                                  "{}"
+                                  "prompt"
+                                  cancel.Token
+
+                          return false
+                      with :? OperationCanceledException ->
+                          return true
+                  }
+
+              Expect.isTrue stopped "cancelled"
           } ]

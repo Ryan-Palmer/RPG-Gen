@@ -261,8 +261,8 @@ let checkObjects
                     use copySpan = Telemetry.span "objects"
                     let schema = copierSchema ids
 
-                    let! copyResult, _, copyCall =
-                        Llm.runJson<CopiedObjects>
+                    let! copyResult, copyCall =
+                        tryJson<CopiedObjects>
                             engine.ObjectCopier
                             "CopiedObjects"
                             schema
@@ -371,8 +371,8 @@ let private askTarget (engine: Engine) (world: World) (input: string) (action: P
                     { Schema.Ids.Empty with
                         Obstacles = ids @ [ Obstacles.noTarget ] }
 
-            let! result, _, call =
-                Llm.runJson<TargetReply>
+            let! result, call =
+                tryJson<TargetReply>
                     engine.Targeter
                     "TargetReply"
                     schema
@@ -429,8 +429,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                         AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
                         Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
 
-            let! result, _, call =
-                Llm.runJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+            let! result, call =
+                tryJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
 
             match result with
             | Ok reply ->

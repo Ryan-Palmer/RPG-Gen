@@ -271,12 +271,17 @@ let judgedWith
         match context.Denials with
         | None -> return applied, context, [], []
         | Some denials ->
+            // A yes for a fair price settles nothing when the price was rejected (#263): the question is asked.
+            let asking =
+                { denials with
+                    Answer = Asked.paidFor mechanics.World (applied.Rejected |> List.map _.Op) denials.Answer }
+
             let! refused, checks, calls =
-                askLegality odds mechanics.World pages input mechanics.Rolls denials applied.Accepted ct
+                askLegality odds mechanics.World pages input mechanics.Rolls asking applied.Accepted ct
 
             // Only what the question asked and let pass is judged for the repair (review, 19 Dec).
             let judgedDenials =
-                denials |> Denials.withJudged (Legality.passed denials applied.Accepted (List.map fst refused))
+                denials |> Denials.withJudged (Legality.passed asking applied.Accepted (List.map fst refused))
 
             if refused.IsEmpty then
                 return

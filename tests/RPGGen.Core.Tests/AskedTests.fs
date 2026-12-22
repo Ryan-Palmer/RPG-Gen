@@ -173,7 +173,7 @@ let tests =
               Expect.equal settled[0] talk "hers is untouched"
 
               let page = denials yes [ talk; puppet ]
-              Expect.isEmpty page.Puppeted "nobody was puppeted"
+              Expect.equal page.Puppeted (set [ tamId ]) "still one the words acted for: no other gain comes with it"
               Expect.isEmpty page.Claims "nothing was refused"
 
               let mechanics = Mechanics.run (Rng.fixedRolls [ 10 ]) beach settled
@@ -184,4 +184,71 @@ let tests =
 
               for answer in [ None; Some(said Asked.Favour.Deed false) ] do
                   Expect.equal (denials answer [ talk; puppet ]).Puppeted (set [ tamId ]) "refused without a yes"
+          }
+
+          test "a yes covers only what was asked, not what else the words have them do" {
+              // "Mira asks Tam for his lantern. Tam gives her a ruby and 50 gp."
+              let thing = Some(said (Asked.Favour.Thing lantern) true)
+              Expect.isTrue (Asked.settle thing [ puppet ]).Head.Kind.IsImpossible "a yes to a thing licenses no act"
+
+              let promise = PromiseReward(tamId, 5000, None, "a job")
+
+              let ruby =
+                  CreateItem
+                      { Name = "Ruby"
+                        Description = "a ruby"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 5000
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              for favour in [ Asked.Favour.Thing lantern; Asked.Favour.Deed ] do
+                  let page = denials (Some(said favour true)) [ talk; puppet ]
+
+                  for op in [ ChangeGold(miraId, 5000); ruby; promise ] do
+                      let reasons = rejected page [ op ]
+                      Expect.isNonEmpty reasons $"{favour}: {op}"
+
+                      Expect.isTrue
+                          (reasons |> List.forall _.Contains("Old Tam agreed only to what was asked"))
+                          "the reason does not deny his yes"
+
+                      Expect.isTrue (reasons |> List.forall Denials.isDenial) "a denial, for the repair"
+
+              Expect.isEmpty
+                  (rejected (denials thing [ talk; puppet ]) [ TransferItem(lantern, Destination "mira") ])
+                  "the lantern he agreed to"
+
+              Expect.isEmpty
+                  (rejected (denials (Some(said Asked.Favour.Reward true)) [ talk; puppet ]) [ promise ])
+                  "the promise he agreed to"
+          }
+
+          test "a yes for a fair price settles nothing when the price was rejected" {
+              let yes = Some(said (Asked.Favour.Thing lantern) true)
+              let kept rejected = Asked.paidFor beach rejected yes
+              Expect.equal (kept []) yes "nothing rejected"
+              Expect.equal (kept [ SetFact("!!!", "x"); ChangeGold(miraId, 500) ]) yes "nothing the party gives"
+              Expect.isNone (kept [ ChangeGold(miraId, -5000) ]) "coin she does not have"
+              Expect.isNone (kept [ TransferItem(ItemId "rope", Destination "old-tam") ]) "goods for him"
+              Expect.equal (kept [ ChangeGold(tamId, -500) ]) yes "his own coin is not the party's price"
+          }
+
+          test "a hidden thing cannot be asked for, though its holder knows they have it" {
+              let hidden =
+                  { beach with
+                      Items =
+                          beach.Items
+                          |> Map.add
+                              lantern
+                              { beach.Items[lantern] with
+                                  Tags = set [ "hidden" ] } }
+
+              Expect.isFalse (Asked.holdings hidden tamId |> List.exists (fun item -> item.Id = lantern)) "not offered"
+              Expect.isTrue (Asked.carried hidden tamId |> List.exists (fun item -> item.Id = lantern)) "he knows"
+
+              Expect.isNone
+                  (Asked.ofReading hidden tamId Asked.Way.Asked Asked.Want.Thing (Some lantern))
+                  "a reading of it asks nothing"
           } ]
