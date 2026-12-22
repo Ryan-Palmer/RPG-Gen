@@ -275,3 +275,7 @@ errors 0).
 - Mark 11: in `bell-talk` seed 2 the key had already changed hands on page 3 (head's seed 2 also), so that page tests nothing.
 - Coin and an item in one promise: 0 of 6 in talk, 0 in dev. The `d-promise-tam` fault did not show in play.
 - Seen on head too: a price question to the gondolier becomes his promise to pay the party, in 3 of 3 seeds in every arm.
+
+**Mark 12, set 22 Dec before its run.** A fair timing pair, since mark 10 compared runs with different neighbours. Play
+mode, nothing else on the GPU, one after the other: `run dev --seeds 1` on the head build (b81a7e80), then on the new build
+(4bc46e40). **Whole-page p50 on new at most head + 0.5 s.** Mark 10 stays failed.
