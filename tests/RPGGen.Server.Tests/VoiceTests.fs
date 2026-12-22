@@ -374,6 +374,21 @@ let tests =
                       })
           }
 
+          testTask "after a tear-out only the clips of people still in the story are kept (#46)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let story = Expect.wantOk (Store.load stories header.Id) "loads"
+                          let person = story.World.Characters.Values |> Seq.head
+                          let file name = Path.Combine(Store.folder stories header.Id, name)
+                          Store.writeWhole (file (Clips.path person)) [| 1uy |]
+                          Store.writeWhole (file "clips/a-stranger.wav") [| 1uy |]
+                          Expect.isOk (Voice.pruneClips stories story) "pruned"
+                          Expect.isTrue (File.Exists(file (Clips.path person))) "a person of the story"
+                          Expect.isFalse (File.Exists(file "clips/a-stranger.wav")) "nobody else"
+                      })
+          }
+
           testTask "a park that never answers does not hold up the picture" {
               let stalled: Speech.Speaker =
                   { Speak =

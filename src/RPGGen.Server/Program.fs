@@ -397,26 +397,10 @@ let private pruneAfterTearOut (services: Services) (id: string) =
             with error ->
                 Error $"the torn-out page's audio could not be deleted ({error.Message})"
 
-        // The voices (#46) of people no longer in the story.
-        let strayClips () =
-            try
-                let folder = Store.folder services.Stories id
-                let clips = Path.Combine(folder, Clips.folder)
-                let kept = Clips.allPaths story.Pages
-
-                if Directory.Exists clips then
-                    for file in Directory.GetFiles(clips, "*.wav") do
-                        if not (kept.Contains $"{Clips.folder}/{Path.GetFileName file}") then
-                            File.Delete file
-
-                Ok()
-            with error ->
-                Error $"a voice could not be deleted ({error.Message})"
-
         // Its lines in pictures.jsonl and voice.jsonl went with the page (Store.tearOut, #240).
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
           tornAudio ()
-          strayClips () ]
+          Voice.pruneClips services.Stories story ]
         |> List.iter (function
             | Ok() -> ()
             | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")

@@ -77,7 +77,10 @@ let voices =
       "innkeeper", Some "A woman", "A broad, red-cheeked woman of fifty with flour on her sleeves and a loud laugh."
       "scholar", Some "A woman", "A thin young woman in an ink-stained robe, blinking behind round spectacles."
       "smuggler", Some "A man", "A man with a jagged scar across his nose and a heavy leather coat."
-      "goblin", None, "A small green goblin with ragged ears, yellow teeth and a coat of stolen buttons." ]
+      "goblin", None, "A small green goblin with ragged ears, yellow teeth and a coat of stolen buttons."
+      // Two looks as play really writes them: one that is mostly scene, and one that does not say man or woman.
+      "passenger", Some "A man", "A slumped figure in a gondola, draped in heavy, dark clothing that obscures their frame against the low seat. The person remains motionless in the shadows of the vessel, head bowed amidst the damp wood and velvet cushions."
+      "sexton", None, "a weathered face with deep wrinkles and a stained apron" ]
 
 let lines =
     [ "short", "\"Who goes there?\""

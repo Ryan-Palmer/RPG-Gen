@@ -69,6 +69,14 @@ Labelled by hand from a sheet that does not show what the rules say. The rules w
 (Corrected after the commit: it said 114 quotes and 31 of them an NPC's. There are 113, of which 3 are `either`, so 110
 are judged and 30 are an NPC's. The percentages did not change.)
 
+**Only 52 of the 110 judged quotes are ever asked about**: the rest are on pages with nobody but the party to ask about, or
+are no speech, and are the narrator's by rule. So 2 wrong is about 4% of the lines where a mistake is possible. The mark is
+not moved.
+
+**One fix before any run:** the set keeps everyone the players could see, creatures that cannot talk and people of one
+name included (4 of its 89 pages, all labelled `narrator`). The command now narrows them as play does (`Speakers.talkers`).
+The set file did not change.
+
 A line wrongly left to the narrator is only plain. A line in the wrong person's voice is a fault, so mark 1 is the gate.
 
 **Limit.** The dev pages hold few conversations. A fresh head `run talk` is the confirmation: #263 plays one
@@ -79,7 +87,8 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
 - **From the look only** (`Visual`), with "A man" or "A woman" in front when the words after the quote, in its sentence,
-  call the speaker he or she (`Speakers.sounds`). Otherwise the look alone decides. Never the name (no voice is to sound like a real person), and never the concept (for arc-made people it is
+  say which (`Speakers.sounds`: `he`, `his voice`, `the man`; never `him` or `tells her`, which can be the listener). Read by
+  hand on the frozen set's 30 lines of a person: every answer it gives is right. Otherwise the look alone decides. Never the name (no voice is to sound like a real person), and never the concept (for arc-made people it is
   their secret role).
 - **Not yet** while an arc-made person still wears the plain look (#243): the narrator speaks for them until the plot
   step has written their look, or the frozen voice would fit nobody.
@@ -126,9 +135,11 @@ the clip. The next page tries again. When the question fails, or takes over 30 s
    every repeat. If they fail, NPC voices do not merge as they are.
 2. **The confirmation:** the same with `--set talk` on the fresh talk run's quotes, once they are labelled.
 3. **The voices** (the sidecar with this branch's `voice/`; no Gemma needed):
-   `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Six designed voices with three lines each, and one page read
+   `dotnet fsi spikes/npc-voices-46/samples.fsx .run/46-samples`. Eight designed voices with three lines each, and one page read
    by the narrator alone, with two voices, and again after a park. It prints design time, first sound, real-time factor,
-   words heard and GPU memory. Ryan listens: is each a person, does it fit the look, is it the same voice on every line?
+   words heard and GPU memory. A designed clip whose words heard include its description has read the description aloud: a
+   fault. **The sidecar on 8766 must run this branch's `voice/`** (this worktree's `voice` as `--app-dir`, with the main checkout's
+   venv); an older sidecar already running is stopped only by whoever started it. Ryan listens: is each a person, does it fit the look, is it the same voice on every line?
 
 ## 10. Follow-ups
 

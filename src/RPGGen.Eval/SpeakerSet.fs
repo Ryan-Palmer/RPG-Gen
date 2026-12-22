@@ -10,7 +10,7 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// One page: its people (Speakers.people), and for each quotation, in order (Speakers.quotations: a word
+/// One page: everyone the players could see (asked about as play does, Speakers.talkers), and for each quotation, in order (Speakers.quotations: a word
 /// quoted for its own sake too), a person's id, "narrator" (nobody outside the
 /// party, or nobody known) or "either" (not judged).
 type Item =
@@ -61,7 +61,13 @@ let run
     TaskSeq.ofList (List.allPairs [ 1..repeats ] items)
     |> TaskSeq.mapAsync (fun (repeat, item: Item) ->
         task {
-            let! asked = SideQuestions.askSpeakers odds item.Party item.People item.Narration CancellationToken.None
+            let! asked =
+                SideQuestions.askSpeakers
+                    odds
+                    item.Party
+                    (Speakers.talkers item.People)
+                    item.Narration
+                    CancellationToken.None
 
             return
                 List.zip (Speakers.quotations item.Narration) item.Speakers

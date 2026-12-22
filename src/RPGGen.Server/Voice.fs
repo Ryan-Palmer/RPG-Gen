@@ -245,6 +245,21 @@ let private clipOf
                     return Ok(clip wav)
     }
 
+/// Delete the voices of people no longer in the story (after a tear-out, #46), so someone new of that name gets their own.
+let pruneClips (root: Store.StoriesRoot) (story: Store.Story) : Result<unit, string> =
+    try
+        let clips = Path.Combine(Store.folder root story.Header.Id, Clips.folder)
+        let kept = Clips.allPaths story.Pages
+
+        if Directory.Exists clips then
+            for file in Directory.GetFiles(clips, "*.wav") do
+                if not (kept.Contains $"{Clips.folder}/{Path.GetFileName file}") then
+                    File.Delete file
+
+        Ok()
+    with error ->
+        Error $"a voice could not be deleted ({error.Message})"
+
 /// The page cut into sentences, each with the clip it is spoken in (None: the narrator). Whatever fails here, the
 /// narrator reads the lines it could not give a voice to, and `log` hears why.
 let private linesOf voice speaker (who: Who) root (log: string -> unit) story (pages: Page list) =
@@ -257,12 +272,15 @@ let private linesOf voice speaker (who: Who) root (log: string -> unit) story (p
 
             let! clips =
                 spoken
-                |> List.distinctBy (snd >> Clips.path)
+                |> List.groupBy (snd >> Clips.path)
                 |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun (quote, person) ->
+                |> TaskSeq.mapAsync (fun (path, lines) ->
                     task {
-                        match! clipOf voice speaker root story (Speakers.sounds narration quote) person with
-                        | Ok clip -> return Some(Clips.path person, clip)
+                        let person = snd lines.Head
+                        let sounds = lines |> List.tryPick (fst >> Speakers.sounds narration)
+
+                        match! clipOf voice speaker root story sounds person with
+                        | Ok clip -> return Some(path, clip)
                         | Error error ->
                             log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"
                             return None

@@ -35,6 +35,19 @@ let tests =
                   "the sure paragraph only"
           }
 
+          test "beasts do not talk, and people of one name count once" {
+              let wolf =
+                  { person "Grey Wolf" with
+                      StatBlock = Some "wolf" }
+
+              let first = person "Smuggler"
+
+              Expect.equal
+                  (Speakers.talkers [ wolf; first; person "Smuggler 2"; person "Tam" ] |> List.map _.Name)
+                  [ "Smuggler"; "Tam" ]
+                  "who can be asked about"
+          }
+
           test "the answer words are numbers, then 0; nothing is asked with only the party there, or a crowd over nine" {
               let party = [ CharacterId "mira" ]
               let mira, tam = person "Mira", person "Tam"
@@ -67,4 +80,8 @@ let tests =
               Expect.equal (sounds "\"Go.\" She turns.") (Some "A woman") "she"
               Expect.isNone (sounds "\"Go.\" the Warden grunts. He turns.") "the next sentence"
               Expect.isNone (sounds "\"Go.\"") "nothing after"
+              Expect.equal (sounds "\"Go.\" the man calls.") (Some "A man") "the man"
+              Expect.equal (sounds "\"Go,\" says the Warden, her voice low.") (Some "A woman") "her voice"
+              Expect.isNone (sounds "\"Go,\" the Warden tells her.") "the listener"
+              Expect.isNone (sounds "\"Go,\" the Warden tells the man, taking his sleeve.") "the listener's sleeve"
           } ]
