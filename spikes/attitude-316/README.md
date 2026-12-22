@@ -1,0 +1,48 @@
+# #316: the attitude word as a look
+
+## Baseline (no model, 22 Dec)
+
+`dotnet fsi spikes/attitude-316/count.fsx <evals/runs>`: 38,513 distinct prose pages, each folded with the real Core.
+"Look" is the word used of a face, eyes, voice or bearing (the pattern is in `count.fsx`).
+
+| Attitude | Look, with such a person present | Look, with none | Any use, with / with none |
+|---|---|---|---|
+| Indifferent | 105/6376 = 1.65% | 116/32137 = 0.36% | 4.55% / 1.74% |
+| Friendly | 1/1705 = 0.06% | 11/36808 = 0.03% | 0.23% / 0.11% |
+| Hostile | 14/11545 = 0.12% | 30/26968 = 0.11% | 0.34% / 0.29% |
+
+- Only Indifferent leaks. Friendly and Hostile stay as they are.
+- Per run (63 runs of 40 such pages or more): median 1.0%, 90th 4.2%, highest 6.5%.
+- Sequel openings (`20261222-142622-223-gate`): 4 of 11 with such a person, 0 of 7 without. The count finds the four of the ticket.
+- The Resolver also writes the word into the beat (2.42% of such pages). Its narrations then use it as a look
+  29/154 = 18.8%, against 76/6222 = 1.22%. So 76 of the 105 came from the storyteller's own request.
+- "is already <attitude>" rejections in saved pages: 0. "X is now Indifferent toward the party" (a fact line): 0 of 49.
+
+## Choice
+
+Leave the word out, in the storyteller's request only.
+
+- Out, not explained: any phrase for it is a new thing to copy. Friendly and Hostile are still said, so no word means neither.
+- "Does not know the party yet" (the ticket) is wrong for a foe who yielded and for a companion who parted.
+- Storyteller only: the Interpreter and Resolver keep the word, because they set attitudes by it. Their prompts do not change.
+- Not changed: the Resolver's beat. It can still carry the word.
+
+## Run
+
+`replay.fsx`: the storyteller's request rebuilt from saved pages, sent once with today's slice (head) and once with the new
+one (new). Same pages, same facts, same beat. Gemma, eval mode, two calls at a time.
+
+- Openings: the 11 gate openings with an Indifferent person, 5 times each (55 per arm).
+- Pages: 80 saved turn pages, not fight rounds, that used the word as a look with such a person present, a fixed shuffle.
+  They are picked on the outcome, so only head against new means anything, not either against the baseline.
+
+## Marks (committed before the run)
+
+1. The run counts only if head shows the look on 8 or more of its 135 pages.
+2. **Pass**: new shows the look on at most half as many pages as head, over all 135.
+3. **Behaviour**: a reader who does not know the arm reads 30 pairs and marks each page where an Indifferent person acts as
+   an ally or attacks or threatens. New may have at most 3 more such pages than head.
+4. Reported, no mark: any use of the word; openings and pages apart; pages with and without the word in the beat;
+   "impassive", "aloof", "detached", "uninterested" as a look, per arm.
+
+A failed mark is recorded here and not moved.
