@@ -641,52 +641,103 @@ how characters feel about each other (Hilde distrusts the mayor), kinship, who s
 which secret, or which clue points to which place or person. Fronts, the Three Clue Rule and node-based design are
 all graphs, and the arc (§4) holds part of one already: routes point to beats, beats need cast.
 
-**Core data: a typed link.** Its kind is chosen from a closed union, never written as prose (Ryan's "choices, not
-prose").
+**Built (#226, 21 Dec; Core only).** `Core/Links.fs` decides changes, `Core/Graph.fs` answers questions, and the
+types are in `World.fs`. Nothing in play writes or reads links yet. No prompt or schema changed.
 
 ```fsharp
-type FactionId = FactionId of string          // a faction is a node with a name, made by an op like a place
+type Node = Entity of EntityRef | Faction of FactionId | Secret of BeatKey   // a secret is an arc beat's lead
 
-type Node =
-    | Entity of EntityRef                    // a character, item, place or quest
-    | Faction of FactionId
-    | Secret of SecretKey                    // an arc beat's lead or a notebook secret, by key (new: notebook
-                                             // secrets have no key today; code would give each one, as for beats)
+type LinkKind =                     // no case has a field, so it can become a schema enum as it is
+    | FriendlyTo | HostileTo        // person to person, both outside the party
+    | ParentOf | SiblingOf | SpouseOf | RelativeOf
+    | Serves                        // person to person or faction
+    | MemberOf | Leads              // person to faction
+    | BasedAt                       // person or faction to place (a home, a seat)
+    | Concerns                      // secret to anyone or anything
 
-type Kin = Parent | Child | Sibling | Spouse | OtherKin
+type Link = { From: Node; Kind: LinkKind; To: Node }        // a claim, true or not; its own key
 
-type LinkKind =
-    | Feels of Attitude                      // character to character; toward the whole party stays Character.Attitude
-    | KinOf of Kin                           // character to character
-    | Serves                                 // character to character or faction
-    | MemberOf                               // character to faction
-    | Leads                                  // character to faction
-    | Knows                                  // character to secret
-    | ClueTo                                 // person, place or thing to any node
+type Supposed = { Holder: CharacterId; Other: CharacterId } // Holder thinks Other takes it as true
 
-type Link = { From: Node; Kind: LinkKind; To: Node; Known: bool; Since: int }   // Known: told on a page
+type LinkRecord = { Link: Link; Holds: bool; KnownBy: Set<CharacterId>; Supposed: Set<Supposed> }
 ```
 
-- **Ops and events.** New ops `SetLink` and `EndLink`, and new events `LinkSet` and `LinkEnded`. `Decide` checks them
-  as it checks every op: both nodes exist, no link from a node to itself, the kind fits the two nodes (`Kin` only
-  between characters, `MemberOf` only to a faction, `Knows` only to a secret), and one live link for each from, kind
-  case and to. A new `Feels` replaces the old one between the same two; an ended link stays in the log.
-- **Known or hidden.** A link that the arc writer makes (Oriel serves the guild) is hidden. A link that a page's own
-  ops make is known. A Resolver `SetLink` that matches a hidden link marks it known. Players'-view prompts, the
-  Narrator and `StoryView` see known links only; hidden links reach the Resolver only through the notebook's
-  existing reveal rules. Leak tests as for the arc (§9).
-- **A projection, not a store.** `World` gains the live links, folded from the events like everything else, so the
-  graph is rebuilt on load and follows tear-out and fork. `Graph.fs` (Core, pure) builds an index from the world
-  when asked and answers two queries: the nodes within N links of a node, and a shortest path between two nodes. No
-  database, no new service, no install. Clue links are not stored twice: the arc's routes and the notebook's clues
-  are added to the index as derived `ClueTo` links.
+- **Who knows what** (Ryan, 18 Dec). `KnownBy` holds everyone who takes the link as true. `Supposed` is the second
+  level, and the types allow no third. Falsehood is worked out, never stored: a link that does not hold but has a
+  knower is a lie or old news, and a missing `Supposed` pair means "thinks they do not know", which may be wrong. A
+  liar is in `Supposed` but not in `KnownBy`: they know that the listener believes it.
+- **The party** (changed 22 Dec, for companions, #224). Each person's mind is their own, party members too. What one
+  member hears or finds out, every member of the party at that moment learns (`Links.sharing`). "The party" is
+  `world.Party` when reading, so no record changes when a companion joins or leaves. They bring what they knew, and
+  they keep what they heard. Members can disagree: a companion knows what they hid before they joined, and can tell it.
+- **Requests** (`Links.Request`), each checked by `Links.change`:
+
+| Request | Effect |
+|---|---|
+| `Found name` | A new faction. Its id is unique across all kinds of id |
+| `Make(link, openly)` | It holds. `openly` know it, and know that the others know. The person it starts from always knows it, except for kinship (a lost child may not know) |
+| `End link` | It no longer holds. The person it starts from knows (except for kinship); everyone else goes on believing it |
+| `Tell(link, by, hearers, overheard)` | True or not. Both groups believe it, except the person the link starts from: nobody can be told what they feel or whom they serve, and a party member denies a false claim to the party. Speaker and hearers know that they all know. An eavesdropper knows that they know, and they do not know about the eavesdropper. All must be up (not down or dead) and in one place |
+| `FindOut(who, link)` | They learn whether it holds |
+
+- **Checks.** Both ends exist and differ, and the kind fits them. A sibling, spouse or relative link is the same link
+  both ways round. One person has one feeling for another, a pair has one kinship, a person has one home and a faction
+  one seat. A new one displaces the old one, and nobody believes both. `Invariants.check` covers all of this.
+- **Events.** `FactionFounded` and `LinkChanged(record, cause)`. The event carries the whole record after the change,
+  so the fold only copies it in. The cause (made, ended, told, found out) keeps who told whom in the log.
+  A link that gives way to a rival has its own cause, `Displaced by`, whether it held or was only believed.
+- **Old logs** load as before. The world is folded and never stored, an old log has none of these events, and no stored
+  record gained a field, so `LogVersion` stays. The web follows tear-out and fork.
+- **Questions** (`Graph`). A view is a list of links: `truth`, `believedBy who`, `supposedOf holder other`,
+  or `secretFrom holder other` (what they know and think the other does not). Each takes a list of people: one person,
+  or `world.Party`. `touching`,
+  `within steps` and `path` work on any view and walk links both ways. So "what does X know about Y" is
+  `touching y (believedBy [ x ] world)`. The order of answers is fixed.
+- **Hidden or known.** There is no `Known` flag. The players' view starts from `believedBy world.Party`. It is not ready
+  to show as it is: names that `PlayersView` still hides and `Secret` keys must be left out, and so must what a companion
+  has not told. It must also never say which links are false: `truth` is for the DM.
+
+**Changed from the 17 Dec sketch, and why.**
+
+- No `SetLink` and `EndLink` ops yet. Nothing may ask a model for them in this ticket, and a new `Op` touches every
+  match on ops. The Resolver ticket adds them and passes them to `Links.change`.
+- `Knows` is gone: every link has knowers. To know a secret about Oriel is to know the link "a1 concerns Oriel".
+- `Feels of Attitude` is `FriendlyTo` and `HostileTo`. Indifferent is no link.
+- No `Since`: the page that holds the event says when.
+
+**Left out.**
+
+- Notebook secrets that are not arc beats: they have no key, and giving them one changes a stored record.
+- `ClueTo` links from the arc's routes: set pieces (#254) are changing that code, and no question needs them yet.
+- What an NPC wants to hide or show, and doubt. A caller leaves out of `hearers` anyone who does not believe it. The
+  NPC's choice to tell, hide or lie belongs with #263.
+- New feelings to or from a party member (a companion keeps those from before they joined): `Character.Attitude` holds the first, and the players decide the second.
+- News: a link change does not count as progress in `Pacing.substantive`. The ticket that first writes links in play
+  decides this.
+
+**Later tickets.** Each is its own change with its own eval.
+
+1. *The arc writer* gives its cast links and factions. Core turns them into `Make` requests with nobody told, in the
+   page's `Arced` events, once both ends are bound. The reviser gets `within 2` of a dead front owner to pick a new one.
+2. *The prompt slice* lists `believedBy world.Party` links that touch the people present, capped at a few lines. A name that
+   `PlayersView` still hides must be left out. The Resolver also needs the truth behind a lie it plays: decide there
+   what it may see.
+3. *The NPC question* (#263) gets that person's own `believedBy`, and `secretFrom` them to the party. Its answer
+   becomes a `Tell` (true or a lie).
+4. *Writers in play*: the Resolver's ops, or a narrow question ("On this page, did <A> tell <B> that ...?").
+   A refusal can give the truth away. "The link holds already" and "they know that already" depend on what is true, so
+   a model that speaks for the players' side must not read them in a repair.
+5. *Sequels* (#223). A `Secret` is a beat key of this book's arc. A new book has a new arc, so its carry-over must drop
+   or rekey `Secret` links, or `Invariants.check` fails (or, worse, the key names another beat).
+6. *The DM screen* (#225) draws the web behind the spoiler toggle, with lies marked. Until then a link event reads
+   "the DM's web of links changes".
 
 **Uses.**
 
 - **The arc.** Fronts (an owner who leads a faction, people who serve them), factions, routes as `ClueTo` links,
   and later the companions' bonds. The reviser can ask "who else is linked to the dead owner?" to pick a new one.
 - **The prompt slice** (`Engine/Prompts/Slice.fs`). Today the slice lists who and what is present. With the graph
-  it also lists the known links of the people present, and the people and places one or two links away, capped at
+  it also lists the party's links of the people present, and the people and places one or two links away, capped at
   a few lines, so the Resolver knows that the mayor's clerk is Hilde's brother when only the clerk is in the scene.
 - **The DM screen** (#225) can draw the graph later, hidden links behind the spoiler toggle.
 
@@ -695,9 +746,9 @@ type Link = { From: Node; Kind: LinkKind; To: Node; Known: bool; Since: int }   
 | Writer | What |
 |---|---|
 | The arc writer | Its cast's links, hidden, checked by code with the arc (§6) |
-| The Resolver | Only through `SetLink` and `EndLink`, with node enums of what is present and the kind union, checked by `Decide` |
+| The Resolver | Later, through ops of its own, with node enums of what is present and the kind enum, checked by `Links.change` |
 | A narrow yes/no question | Where a judgement is needed, for example "On this page, did <A> turn against <B>?", asked only when both are present and linked |
-| Code | Nothing of its own: it derives clue links and checks the rest |
+| Code | Nothing of its own: it checks every request |
 
 **Eval, written before any build.**
 

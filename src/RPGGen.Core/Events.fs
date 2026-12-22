@@ -115,3 +115,7 @@ type Event =
     | ArcRevised of cause: Revision * page: int
     /// What the player asked for in the quest builder (#222), among the opening page's setup events.
     | BriefGiven of QuestBrief
+    // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
+    | FactionFounded of Faction
+    /// A link's record after a change, and why it changed.
+    | LinkChanged of record: LinkRecord * cause: LinkCause

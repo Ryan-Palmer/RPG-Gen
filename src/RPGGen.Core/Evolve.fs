@@ -30,7 +30,9 @@ let empty: World =
       Arc = None
       Judged = Map.empty
       Promises = []
-      Brief = None }
+      Brief = None
+      Factions = Map.empty
+      Links = [] }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -460,6 +462,18 @@ let evolve (world: World) (event: Event) : World =
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | ArcRevised _ -> world
     | BriefGiven brief -> { world with Brief = Some brief }
+    | FactionFounded faction ->
+        { world with
+            Factions = world.Factions.Add(faction.Id, faction) }
+    | LinkChanged(record, _) ->
+        let same (held: LinkRecord) = held.Link = record.Link
+
+        { world with
+            Links =
+                if world.Links |> List.exists same then
+                    world.Links |> List.map (fun held -> if same held then record else held)
+                else
+                    world.Links @ [ record ] }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
