@@ -91,3 +91,39 @@ A live run (GPU) is not needed to show the seller is not charged. It would show 
 or the other person?", asked only when an answer hands a member's goods, named in the words, to an outsider, charges that member and brings them no goods.
 That is at most 96 of 42,734 saved answers, so it costs almost nothing. It would replace the word lists. `sale-words.json` is then a
 seen set: a new blind one is needed.
+
+## 7. The redesign (22 Dec): a closed question in place of the words
+
+The coordinator's decision: do not merge the word rule. It passed on the lines it was written against and failed on lines it had not seen
+(mark 3, 7 of 30), and longer lists would only overfit the next set. Which way the coin goes is a decision about meaning, so the model
+makes it, as a closed choice.
+
+**Kept:** what finds the case and what mends it. A thing a member holds, named in the words, goes to someone outside the party; that member is
+charged, and no goods come back. Both sides are turned, a thing is sold once, and pay already in the answer is not doubled.
+**Deleted:** every list of selling, paying and service words.
+
+**The question** (`QuestionPrompts.saleQuestion`), one token, in both option orders, once for each such thing, from the player's words:
+is the party selling it (SELL), is the party paying (PAY), or neither or not clear (UNCLEAR)? The beat is left out: the Resolver wrote it, and may have
+written it backwards too. The charge is turned only on SELL at 0.7 or more in both orders (`Rulings.answerThreshold`, not tuned). PAY,
+UNCLEAR, a split or a failed call leaves the answer as written. If a member has two such things, both must be SELL.
+
+It is asked in `Settle`, before the rules judge the answer, on the first answer and on the repair, so `Resolve.attempt` and #249's files are not touched.
+Page timings: `salecheck` (seconds), `saleasked`, `saleturned`.
+
+**Sets.** `sale-tuning.json` (seen): the 60 lines of section 4 (`sale-words.json` until now) and 15 more (haggling, sold for another member, neither).
+`sale-blind.json` (unseen): 30 sales (8 haggle, 6 for another member), 30 payments (at least 8 tricky), 20 that are neither, written by a
+new author who saw neither the check nor the old set. The scorer prints ids and counts only.
+
+**Scoring.** Each line gets a backwards answer (the thing handed over, the owner charged, the taker paid) and goes through the play code:
+found, asked, turned. A line the structure does not find counts as not turned. Three repeats. A sale is caught if turned in most repeats. A
+payment or a neither line is wrong if turned in *any* repeat.
+
+## 8. Marks for the question (committed before any run)
+
+1. **Tuning, at most two rounds of wording.** To go on to the blind set: at least 32 of 36 sales caught, no payment turned.
+2. **Blind, once, wording frozen:** at least **24 of 30** sales caught; **0 of 30** payments turned; at most 2 of 20 neither lines turned.
+   (On a neither line the Resolver should not have moved goods or coin at all. Turning it leaves the player better off than the charge, so it is the lesser fault.)
+   Haggling and sold-for-another are reported by themselves.
+3. **Live, only if 2 passes:** the 30 sale tries (5 runs of the two sale lines, 3 repeats each, as `249-sale-head`), on this build: Fenn is charged on at most 1
+   of 30 kept pages (head: 14), and is better off on at least 27.
+4. The cassettes replay unchanged, and the question is asked on no more than 1 in 200 saved answers.
