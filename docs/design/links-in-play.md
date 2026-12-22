@@ -1,4 +1,4 @@
-# Links in play: the first use of the relationship graph
+# Links in play: the first use of the relationship graph (#266)
 
 Design only, 22 Dec. Nothing is built and no model was run. It builds on #226 (`story-arc.md` section 14, on
 `claude/relationship-graph-226-bb10e6`).
