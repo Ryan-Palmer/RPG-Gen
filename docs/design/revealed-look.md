@@ -590,3 +590,4 @@ and that agreement, and chose to merge with the miss. The mark stays as it was a
 **What the fault is (Ryan, 22 Dec: "Genders don't have to be binary anyway").** "Person" is not wrong in itself. The only fault
 is a look that disagrees with how the story speaks of someone: a character the story calls "they" is right as a person. In
 these three the story says "his" or "her". The mark's result stays 3 of 96, accepted.
+#310 is about such a disagreement, and #311 would give every character their own pronouns, which would cover it.
