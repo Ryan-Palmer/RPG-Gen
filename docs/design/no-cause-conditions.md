@@ -253,3 +253,18 @@ arms differ only by what is dropped. Rescoring head's saved answers with this bu
 
 **Reported beside them:** how many no-cause answers end with no op at all, against head. If C leaves many more, this note says what
 code could put there. Nothing is added now.
+
+### Results
+
+**Tune: passed** (`281-cond-c` on `281-cond-head`, 0571ce91).
+
+| | Head | C | Mark |
+|---|---|---|---|
+| 1. No cause, on the hero | 21 of 60 | 1 of 60 | at most 7: met |
+| 2. Real ones given | 24 of 30 | 24 of 30 | at least 21: met |
+| 3. No cause, on anyone else | 13 | 3 | at most 4: met |
+| 4. Costly failures with no cost ("none") | 2 of 36 | 2 of 36 | at most 5: met |
+| Reported: cost held by an op / told only | 29 / 5 | 21 / 13 | |
+| Reported: no-cause answers with no op at all | 11 of 60 | 20 of 60 | |
+
+The two orders took 0.18 to 0.45 s together.
