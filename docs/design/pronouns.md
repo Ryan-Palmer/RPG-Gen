@@ -77,7 +77,8 @@ Offline, no model:
 Live, head against this build:
 
 5. **The page.** A lone "they" hero, 3 seeds of 8 turns, nobody else in the opening. Pages that call the hero he or she: at most 1
-   of 24. Counted by reading, every page with he, she, him, her, his or hers in it.
+   of 24. Counted by reading, every page with he, she, him, her, his or hers in it. The story is `evals/scenarios/lone` (written
+   22 Dec, before any live run).
 6. **The Interpreter set** (`labelled --repeats 3`): every mark of `docs/evals.md` met, and no worse than head beyond head's spread.
 7. **The Resolver set** (`resolver-labelled --repeats 3`): the same.
 8. **People made in play.** In the stories of mark 5 and one `run talk`: everyone made has pronouns, and the pages agree with

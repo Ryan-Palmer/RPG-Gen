@@ -242,7 +242,7 @@ let chronicleStep
 let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
     { LogVersion = Store.currentLogVersion
       Id = $"{scenario.Name}-s{seed}"
-      Title = Samples.openings[scenario.Opening].Bible.Title
+      Title = Samples.scenarioOpenings[scenario.Opening].Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
       Seed = Rng.scenarioSeed scenario.Name seed
@@ -274,7 +274,7 @@ let playOne
     (log: string -> unit)
     =
     task {
-        let opening = Samples.openings[scenario.Opening]
+        let opening = Samples.scenarioOpenings[scenario.Opening]
         let header = header difficulty scenario seed
 
         let ignoreEvent (_: Shared.TurnEvent) = ()

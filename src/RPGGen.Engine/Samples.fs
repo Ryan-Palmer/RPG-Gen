@@ -240,6 +240,20 @@ let greyhollow: Setup.OpeningSpec =
 
 let openings = Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]
 
+/// The compass beach with one hero alone, who is they (#311): nobody else for a "they" to mean.
+let lone: Setup.OpeningSpec =
+    { compass with
+        Party =
+            [ { compass.Party.Head with
+                  Name = "Wren"
+                  Pronouns = Some Pronouns.They
+                  Concept = "a quick, wary human rogue who owes the thieves' guild of Saltmarsh"
+                  Visual =
+                      "lean and freckled, short copper-red hair, green hooded cloak, brown leather jerkin, dagger at the belt" } ] }
+
+/// Every opening a scenario may name.
+let scenarioOpenings = openings |> Map.add "lone" lone
+
 /// The smoke-test script (recorded as the `compass` cassette; changing it needs a re-record).
 let smokeScript =
     [ "Mira looks around the beach for a way up to the cave, and Bram keeps an eye on the woods."
