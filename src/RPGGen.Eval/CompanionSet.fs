@@ -1,7 +1,7 @@
 /// The companions sets (#224, docs/design/companions.md section 10): frozen pages on which a person might join the party
 /// or a companion might leave it, each with the outcome the beat shows. `companions.json` was written and labelled
-/// before the questions were worded; `companions-blind.json` by an agent that never saw them (`companions-class.json`,
-/// the people whose class play picks, by the same one);
+/// before the questions were worded; `companions-blind.json` by agents that never saw them (`companions-class.json`,
+/// the people whose class play picks, by one of those);
 /// `companions-play.json` holds every page of a saved run on which nobody joins or parts. The set files and the
 /// scoring here change only in their own commits.
 module RPGGen.Eval.CompanionSet

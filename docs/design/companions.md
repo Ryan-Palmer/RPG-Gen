@@ -121,7 +121,9 @@ page and the DM screen show them.
   (`Mechanics.shapeMoves`): before this, the move took the whole party along and the attitude was refused, at the cost
   of a repair. They are then asked about, named or not. On a YES they part where the page ends and go where the answer
   sent them; on a NO the op is dropped. Two limits: one who stays behind as the party moves on is left at the new place
-  if the answer does not say where they are, and an answer that moves only a companion, meaning the party, moves nobody.
+  if the answer does not say where they are, and an answer that moves only a companion, meaning the party, moves nobody. `StartFight` is hidden from the model
+  today; before it is shown, a betrayal that starts a fight on its own page needs a rule (Core refuses a member as a foe,
+  and nobody is asked about on such a page).
 - Any failure, missing odds or a split changes nothing.
 
 **`MayJoin`** is set by code: true for every person the arc's writer casts, false for a place, a thing, and someone a
@@ -171,10 +173,11 @@ label rules are in each file. A second labeller, blind to the labels, agreed on 
 and all 48 of the blind one.
 
 Before any run, a review found 4 blind items that nearly copied one of the first set, and a check of every pair found 14
-more, and 3 doubtful ones. All 21 were replaced (22 Dec) by the same blind writer, with the same labels; a second labeller
-agreed on all of them.
+more, and 3 doubtful ones. All 21 were replaced (22 Dec), keeping the labels, by new writers who saw neither the
+questions nor the sets, only the label rules and a list of situations not to use again. Their items were checked for
+copies too (4 were written again), and a second labeller, blind to the labels, agreed on all 21.
 
-`companions-class.json` (16 people, the same writer) scores the class play picks: the classes a fair player would accept
+`companions-class.json` (16 people, by one of those writers) scores the class play picks: the classes a fair player would accept
 are listed for each.
 
 The beat is written after the player's line, so it can echo a claim ("With Holt sworn to them, as Hilde tells it...",
