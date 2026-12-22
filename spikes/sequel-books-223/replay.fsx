@@ -5,6 +5,7 @@
 // Printed: the size of the sequel's spine request. No model.
 // Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/sequel-books-223/replay.fsx <run folder> [<run folder> ...]
 #load "../refs.fsx"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Server.dll"
 
 open RPGGen.Core
 open RPGGen.Engine
@@ -19,6 +20,7 @@ type Row =
       KeptHidden: int // of them, kept because something known needs them
       Leaks: string list // an unmet name in the carried facts, lore, quests or promises
       Told: string list // an unmet name on the new book's DM screen or in its story view
+      Control: int // unmet names the DM screen shows with its toggle on: what the check above can find
       LeftOut: string list // what the players know, not carried
       Tale: int
       Spine: int }
@@ -94,7 +96,6 @@ let private replay (story: string) (pages: Page list) : Row option =
                   Follows = None }
               Pages = [ opening ] }
 
-        // Names the players know too ("Kaelen" the ferryman, beside an unmet Kaelen) are no leak.
         let everything =
             [ yield! finished.Characters.Keys |> Seq.map EntityRef.Character
               yield! finished.Items.Keys |> Seq.map EntityRef.Item
@@ -111,6 +112,20 @@ let private replay (story: string) (pages: Page list) : Row option =
             |> Seq.map EntityRef.Item
             |> Set.ofSeq
 
+        // What the players know by the same name, or read in a party member's own concept, is no leak.
+        let ownWords =
+            [ yield! known |> List.map name
+              yield! worn |> Seq.map name
+              yield! finished.Party |> List.map (fun id -> finished.Characters[id].Concept) ]
+
+        let secrets =
+            unmet - worn
+            |> Seq.filter kept
+            |> Seq.map name
+            |> Seq.filter (fun secret -> not (ownWords |> List.exists _.Contains(secret)))
+            |> Seq.toList
+
+        let spoiled = Json.serialize (DmScreen.ofStory true book [])
         let before = Invariants.check Evolve.empty finished |> Set.ofList
 
         Some
@@ -124,12 +139,8 @@ let private replay (story: string) (pages: Page list) : Row option =
                 |> Seq.map name
                 |> Seq.filter (fun name -> texts |> List.exists (PlayersView.named name))
                 |> Seq.toList
-              Told =
-                unmet - worn
-                |> Seq.map name
-                |> Seq.filter (fun secret -> not (known |> List.exists (fun other -> (name other).Contains secret)))
-                |> Seq.filter shown.Contains
-                |> Seq.toList
+              Told = secrets |> List.filter shown.Contains
+              Control = secrets |> List.filter spoiled.Contains |> List.length
               LeftOut = known |> List.filter (kept >> not) |> List.map name
               Tale = (world.Lore |> List.filter _.StartsWith("In the earlier book") |> List.sumBy _.Length)
               Spine = (ArcPrompts.spineUser world [] start + ArcPrompts.sequelSpine sequel).Length }
@@ -150,7 +161,7 @@ for row in rows do
 let most (size: Row -> int) = rows |> List.map size |> List.max
 
 printfn
-    $"stories {rows.Length}, fold differs {rows |> List.filter (_.Folds >> not) |> List.length}, new invariant breaks {rows |> List.filter (_.Broken.IsEmpty >> not) |> List.length}, carried texts leak {rows |> List.filter (_.Leaks.IsEmpty >> not) |> List.length}, screen or view tells {rows |> List.filter (_.Told.IsEmpty >> not) |> List.length}, known left out {rows |> List.filter (_.LeftOut.IsEmpty >> not) |> List.length}"
+    $"stories {rows.Length}, fold differs {rows |> List.filter (_.Folds >> not) |> List.length}, new invariant breaks {rows |> List.filter (_.Broken.IsEmpty >> not) |> List.length}, carried texts leak {rows |> List.filter (_.Leaks.IsEmpty >> not) |> List.length}, screen or view tells {rows |> List.filter (_.Told.IsEmpty >> not) |> List.length} (with the toggle on, {rows |> List.sumBy _.Control} names), known left out {rows |> List.filter (_.LeftOut.IsEmpty >> not) |> List.length}"
 
 printfn
     $"unmet arc-made {rows |> List.sumBy _.Unmet}, of them kept hidden {rows |> List.sumBy _.KeptHidden}; longest tale {most _.Tale} characters, longest spine request {most _.Spine} characters"
