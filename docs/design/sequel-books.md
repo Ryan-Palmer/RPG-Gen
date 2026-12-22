@@ -451,3 +451,34 @@ times. The heroes stand and watch, and "rhythmic" is on 10 of 12 pages.
 the new one ("is this the same story under other words?"); a YES drafts the plan once more. The first book still never
 shapes the plan: the planner sees none of it. It can be measured before it is built in, on the 124 plans fresh readers have
 already labelled (96 in step 1, 16 in the trial, 12 here). It then needs a gate on six more new books.
+
+### The same story again? (committed before the run)
+
+Measured before anything is built in: one yes/no question is shown the first book's plan and the new one, in both option
+orders by log odds, and a YES in both at a threshold would send the plan back for one more draft. The planner still sees
+nothing of the first book.
+
+**The set** (`spikes/sequel-books-223/same-story.json`, 124 plans with fresh readers' verdicts): the throughline, the ending
+question, and each act's question and front, which every run kept for both books. Split by first book, so no book is in both:
+
+| Part | Plans | Retellings | New stories |
+|---|---|---|---|
+| Tuning: step 1's books 1 to 3 | 48 | 34 | 14 |
+| Held back: step 1's books 4 to 6, the magic rule's trial, the gate | 76 | 31 | 45 |
+| Of the held back, those planned from code's picks, as the app does now | 40 | 6 | 34 |
+
+**The wording** is chosen on the tuning books alone, by rule, from the three written in `same-story.fsx` (`retells`, `reader`,
+`struggle`) and thresholds from 0.05 to 0.95: of those that send back at most 35% of new stories, the one that catches most
+retellings; then the one that sends back fewest; then the higher threshold. Under 80% caught there, it stops and the books
+held back are not asked about. Otherwise the chosen one alone is asked about them, once.
+
+| # | Mark, on the plans held back | Pass |
+|---|---|---|
+| S1 | Retellings caught | 25 of 31 |
+| S2 | Of them, those planned from code's picks | 4 of 6 |
+| S3 | New stories wrongly sent back | at most 15 of 45 |
+
+S2 is the one closest to use, and small. S3 is loose since a wrong YES costs one draft, about 15 s: when built in, the redraft
+is asked the same question and kept only if its odds of a YES are lower, so a good plan is not lost to a worse one. The
+wordings were written by the session that has read the verdicts of all 124, so the split guards the choice, not the ideas.
+All three pass: build it in, then a gate on six new books. One fails: stop.
