@@ -47,6 +47,7 @@
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
+    <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
@@ -72,6 +73,7 @@
     <Compile Include="NetMetricsTests.fs" />
     <Compile Include="MusicCommandTests.fs" />
     <Compile Include="HarvestTests.fs" />
+    <Compile Include="SideQuestPlayTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

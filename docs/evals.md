@@ -33,6 +33,8 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
+`resolver-conditions.json` and `resolver-conditions-blind.json` (30 items each, both seen) are #281's frozen sets. This build cannot score them: their
+label kinds are on the parked branch (`docs/design/no-cause-conditions.md`).
 
 `evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
 written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run
@@ -164,7 +166,7 @@ section 10.
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
-only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. Marks: `docs/design/sale-direction.md` section 8.
+only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. `sale-coins.json` (`--set coins`, #282) was run once, on 22 Dec, and passed: a thing handed over with coins about. Marks: `docs/design/sale-direction.md` section 8.
 
 ### 1b3. Exploit set (#228; written 18 Dec, before any run)
 

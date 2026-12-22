@@ -174,6 +174,22 @@ let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
         )
     | [] -> pages
 
+let private sideBeat key reached : Beat =
+    { Key = BeatKey key
+      Act = 0
+      What = "w"
+      Lead = "l"
+      Turn = false
+      Needs = [ CastKey "s1k1" ]
+      Routes =
+        [ { Text = "t"
+            Via = Some(CastKey "s1k1") }
+          { Text = "u"; Via = None } ]
+      Opened = None
+      Pushed = None
+      Reached = reached
+      Lost = None }
+
 let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
 
 [<Tests>]
@@ -418,12 +434,7 @@ let tests =
 
               Expect.isTrue (pushes idle) "sixteen idle pages push"
 
-              let sideBeat: SideBeat =
-                  { What = "w"
-                    Lead = "l"
-                    Needs = []
-                    Reached = None }
-
+              // Nothing of it is here: its cast is empty.
               let side: SideQuest =
                   { Key = SideKey "s1"
                     Hook = HookKey "h1"
@@ -432,24 +443,15 @@ let tests =
                     Stakes = { Who = CastKey "s1k1"; Loses = "x" }
                     HandIn = None
                     Cast = []
-                    Obstacle = sideBeat
-                    Setback = sideBeat
-                    Climax = sideBeat
-                    Reward = sideBeat
+                    Beats = [ sideBeat "s1b1" None ]
                     Drafted = 17
                     Stage = SideRunning }
 
-              let during = idle @ [ at 17 [ SideQuestDrafted side ]; at 18 [] ]
-              Expect.equal (StoryArc.drift during) (2 * StoryArc.driftAfter + 1) "page 18 adds nothing"
-              Expect.isFalse (pushes during) "not while it is in play"
+              let during = idle @ [ at 17 (SideQuests.drafted side 17); at 18 [] ]
+              Expect.isFalse (pushes during) "not while it is served"
 
-              // Page 16's push was held back: the count is past sixteen when the side quest is over.
-              let over =
-                  during
-                  @ [ { at 19 [] with
-                          Arced = Some [ SideQuestEnded(side.Key, LeftBehind, 19) ] }
-                      at 20 [] ]
-
+              // Page 16's push was held back: the count is past sixteen when the main story is served again.
+              let over = during @ [ at 19 [ QuestServed(None, 19) ]; at 20 [] ]
               Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
               Expect.isTrue (pushes over) "the push still comes"
 
@@ -467,12 +469,6 @@ let tests =
           }
 
           test "the side-quest events survive the log (#227)" {
-              let sideBeat reached : SideBeat =
-                  { What = "w"
-                    Lead = "l"
-                    Needs = [ CastKey "s1k1" ]
-                    Reached = reached }
-
               let key = SideKey "s1"
 
               let side handIn stage : SideQuest =
@@ -483,10 +479,7 @@ let tests =
                     Stakes = { Who = CastKey "s1k1"; Loses = "x" }
                     HandIn = handIn
                     Cast = []
-                    Obstacle = sideBeat (Some 3)
-                    Setback = sideBeat None
-                    Climax = sideBeat None
-                    Reward = sideBeat None
+                    Beats = [ sideBeat "s1b1" (Some 3); sideBeat "s1b2" None ]
                     Drafted = 2
                     Stage = stage }
 
@@ -506,8 +499,8 @@ let tests =
                     SideQuestDrafted(side None SideRunning)
                     SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
                     SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
-                    SideCastBound(key, CastKey "s1k1", Character person, 3)
-                    SideBeatReached(key, SideClimax, 4)
+                    QuestServed(Some key, 2)
+                    QuestServed(None, 3)
                     SideQuestReturning(key, 4)
                     SideQuestEnded(key, Rewarded, 5) ]
 
