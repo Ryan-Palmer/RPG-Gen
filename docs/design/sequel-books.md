@@ -278,3 +278,26 @@ and its 16 new arcs, numbered in a shuffled order, and calls each a new story or
 cause or question under other words is the first one again; the same place or a shared theme alone is not. A borderline
 counts as the reader calls it. A failed call counts as not new. D can be told from the others by its new place, so the
 reader cannot be fully blind to it.
+
+**Step 1's result, 22 Dec: the whole redesign (D) is the one to build** (`20261222-065418-223-step1`, eval mode, 96 calls,
+none failed, about 10 s each). New stories, of 24 each:
+
+| Request | New | Borderlines all counted as the first story | Borderlines all counted as new |
+|---|---|---|---|
+| A, today's | 6 | 2 | 14 |
+| B, no quoted lines | 3 | 1 | 6 |
+| C, also without what pages wrote and the old aims | 5 | 3 | 8 |
+| D, the whole redesign | **21** | 14 | 24 |
+
+D beats today's by 15, and by at least 10 when the borderlines go either way (the rule asks for 7). It writes a new
+story in 3 or 4 of 4 for every book. B and C do not beat today's, so neither the quoted lines nor the old facts and aims
+are the cause on their own. The run does not say which part of D does it: its short request, code's picks and the new
+place were only tried together.
+
+**To handle when it is built,** seen in D's 24 plans:
+
+- 6 stories start at a place called "Oakhaven", and 2 more at a place with that word in its name.
+- The returning person is not always named exactly ("Rocco" for "Gondolier Rocco"), so an exact match would make him
+  twice. Code should put the thread in the cast itself.
+- One plan names a dead man of the first book, "The Black Tide", in its cast.
+- 5 of the 24 have a front that wants nothing (allowed).
