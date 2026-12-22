@@ -287,8 +287,9 @@ holds only an action, the action goes in it.
 ### Marks (before any run)
 
 These are the marks of a new design. The counting rule for **momentary** is §6's, word for word. One clause of §6 does not
-carry over and is not claimed: the messenger's parchment (mark 2), since carried things are out by design. By that clause
-this design fails; it is said here so the change is seen.
+carry over and is not claimed: the messenger's parchment (mark 2), since carried things are out by design. **This is a
+design change, made before any run, and not a pass on the old mark 2:** by that clause this design fails, whatever the
+runs below show (coordinator, 22 Dec: accepted as a design change).
 
 **Two sets.** *Gate*: the 24 people of `20261220-153034-232-dev-new` (13) and `20261221-192146-253-dev-new` (11), counted
 but not read, 2 repeats = 48 looks an arm. *Old five*: §6's people, 3 repeats = 15 looks an arm; a third try on seen
