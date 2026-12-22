@@ -148,6 +148,32 @@ let tests =
                       let lost = Set.filter kept unmet - secret - worn - Set.singleton (Location next.PartyLocation)
                       Expect.isEmpty lost "a kept secret is still one")
 
+          test "the length asked for goes on from book to book, and nothing else of the brief (#222)" {
+              let brief: QuestBrief =
+                  { Premise = "A cold coast."
+                    MainQuest = "Find the lost bell."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let next = sequelOf (closedBook [ BriefGiven brief ] "" [])
+
+              let after =
+                  match closedBook [] "" [] with
+                  | first :: rest -> sequelOf ({ first with Events = next.Setup } :: rest)
+                  | [] -> failtest "no pages"
+
+              for sequel in [ next; after ] do
+                  let opened = Evolve.fold Evolve.empty sequel.Setup
+                  Expect.equal opened sequel.World "through the log"
+                  Expect.equal (StoryArc.nodesOf opened) 5 "as long"
+                  Expect.isNone opened.Brief "not what was asked for"
+
+              Expect.isFalse
+                  ((sequelOf (closedBook [] "" [])).Setup |> List.exists _.IsScaleKept)
+                  "no length asked for: the events are as before"
+          }
+
           test "no book follows an open one, nor one whose party is dead" {
               let opened = [ { blank with Events = setupEvents } ]
               Expect.isError (Sequel.ofBook "Mill Ford" opened) "open"

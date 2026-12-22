@@ -208,6 +208,44 @@ test.describe("the quest builder", () => {
     await expect(page.locator(".surprise-status")).toContainText("Change anything you like");
   });
 
+  test("the talk may be left while an answer or the brief is waited for, and a late reply changes nothing", async ({ page }) => {
+    await openTalk(page);
+    for (const [path, words] of [
+      ["answer", "We live on a spaceship"],
+      ["brief", "a cold coast"],
+    ]) {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      const pattern = path === "answer" ? "**/api/creation/brief/answer" : "**/api/creation/brief";
+      const gone = page.waitForEvent("requestfailed", (request) => request.url().endsWith(pattern.slice(2)));
+      await page.route(pattern, async (route) => {
+        await held;
+        await route.continue().catch(() => {}); // dropped by the page meanwhile
+      });
+      await press(page, "Talk it over");
+      if (path === "answer") await say(page, words);
+      else {
+        await say(page, words);
+        await press(page, "That is enough");
+      }
+      await expect(talk(page).locator(".talk-status")).toContainText("The storyteller is");
+      await press(page, "Never mind the talk");
+      await gone;
+      release();
+      // Back at the start, and it stays there: nothing said, nothing asked, no failure told.
+      await page.waitForTimeout(500);
+      await expect(talk(page).getByRole("button", { name: "Talk it over" })).toBeVisible();
+      await expect(talk(page).locator(".talk-said li")).toHaveCount(0);
+      await expect(talk(page).locator(".talk-question, .talk-offer, .talk-brief")).toHaveCount(0);
+      await expect(talk(page).locator(".talk-status")).toBeEmpty();
+      await page.unroute(pattern);
+    }
+    // A new talk hears nothing of the old ones.
+    await press(page, "Talk it over");
+    await say(page, "a cold coast");
+    await expect(talk(page).locator(".talk-words")).toHaveText(["a cold coast"]);
+  });
+
   test("a brief's person cannot be one of the party", async ({ page }) => {
     await openTalk(page);
     await press(page, "Talk it over");

@@ -31,6 +31,7 @@ let empty: World =
       Judged = Map.empty
       Promises = []
       Brief = None
+      Scale = None
       Hooks = []
       Seeded = Map.empty
       Sides = []
@@ -486,7 +487,11 @@ let evolve (world: World) (event: Event) : World =
                     Bound = Some(entity, page) })
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
-    | BriefGiven brief -> { world with Brief = Some brief }
+    | BriefGiven brief ->
+        { world with
+            Brief = Some brief
+            Scale = Some brief.Scale }
+    | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | SecretsCarried _ -> world
     | HooksSeeded(place, page, hooks) ->

@@ -133,20 +133,21 @@ export async function rollWorld(line, signal) {
         throw await failure(response);
     return (await response.json());
 }
-async function postTalk(path, body) {
+async function postTalk(path, body, signal) {
     const response = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal,
     });
     if (!response.ok)
         throw await failure(response);
     return (await response.json());
 }
-/** One answer of the quest builder's talk, read by the storyteller. */
-export const answerTopic = (topic, words) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words });
-/** The whole talk's brief. */
-export const writeBrief = (talk) => postTalk("/api/creation/brief", talk);
+/** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
+export const answerTopic = (topic, words, signal) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words }, signal);
+/** The whole talk's brief. `signal` aborts it. */
+export const writeBrief = (talk, signal) => postTalk("/api/creation/brief", talk, signal);
 export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });

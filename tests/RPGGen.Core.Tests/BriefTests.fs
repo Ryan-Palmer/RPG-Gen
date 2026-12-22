@@ -140,6 +140,42 @@ let tests =
               Expect.isFalse (StoryArc.askedFor world arc.Cast[0]) "the start place was not"
           }
 
+          test "someone the player asked for looks as the player said, whoever makes them; anyone else as before" {
+              let made world name =
+                  let _, events =
+                      apply
+                          world
+                          [ CreateCharacter
+                                { Name = name
+                                  Concept = "the maker's concept"
+                                  Visual = "the maker's look"
+                                  Description = "the maker's words"
+                                  StatBlock = None
+                                  Attitude = Indifferent
+                                  Place = Place "here"
+                                  Carrying = [] } ]
+
+                  events
+                  |> List.pick (fun event ->
+                      match event with
+                      | CharacterCreated character -> Some(character.Visual, character.Description, character.Concept)
+                      | _ -> None)
+
+              let words = "a one-armed dwarf smith with a red beard, who is really the thief"
+
+              let asked =
+                  worldWith (
+                      Some
+                          { brief with
+                              People = [ { Name = "Oriel"; Nature = words + "." } ] }
+                  )
+
+              let plain = "the maker's look", "the maker's words", "the maker's concept"
+              Expect.equal (made asked "ORIEL") (words, words, "the maker's concept") "word for word, whole"
+              Expect.equal (made asked "Pell") plain "not asked for"
+              Expect.equal (made (worldWith None) "Oriel") plain "no brief"
+          }
+
           test "the scale sets an act's node beats and how many open the turning point" {
               for scale, nodes in
                   [ None, 3; Some StoryScale.Short, 2; Some StoryScale.Full, 3; Some StoryScale.Campaign, 5 ] do

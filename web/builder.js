@@ -4,6 +4,8 @@ export function createTalk(offer, actions) {
     let answers = [];
     let scale;
     let brief;
+    /** The call being waited for; leaving the talk stops it. */
+    let call;
     const said = el("ol", { class: "talk-said" });
     const now = el("div", { class: "talk-now" });
     const status = el("p", { class: "wizard-hint talk-status", role: "status" });
@@ -19,21 +21,27 @@ export function createTalk(offer, actions) {
     };
     const speech = (text) => el("p", { class: "talk-question", text });
     const remember = (question, words) => said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
-    /** Wait for a call with every button off, then take the step it gives; a failure is told, and the reader may try again or go on. */
+    /** Wait for a call with every button off but the one that leaves, then take the step it gives; a failure is told, and the
+     *  reader may try again or go on. A talk left meanwhile hears nothing of it. */
     const waiting = async (what, work) => {
-        const controls = Array.from(now.querySelectorAll("button, textarea"));
+        const { signal } = (call = new AbortController());
+        const controls = Array.from(now.querySelectorAll("button:not(.talk-leave), textarea"));
         controls.forEach((control) => (control.disabled = true));
         status.textContent = what;
         try {
-            const next = await work();
-            next();
+            const next = await work(signal);
+            if (!signal.aborted)
+                next();
         }
         catch (error) {
+            if (signal.aborted)
+                return;
             status.textContent = `${error.message} Try again, or go on without it.`;
             controls.forEach((control) => (control.disabled = false));
         }
     };
     const start = () => {
+        call?.abort();
         answers = [];
         scale = undefined;
         brief = undefined;
@@ -44,7 +52,11 @@ export function createTalk(offer, actions) {
         }), button("Talk it over with the storyteller", () => ask(0), true));
     };
     /** Go back to before the talk, forgetting it. */
-    const never = () => button("Never mind the talk", start);
+    const never = () => {
+        const leave = button("Never mind the talk", start);
+        leave.classList.add("talk-leave");
+        return leave;
+    };
     /** Ask topic `index`; after the last topic, the scale. */
     const ask = (index, draft = "") => {
         if (index >= offer.Questions.length)
@@ -67,12 +79,9 @@ export function createTalk(offer, actions) {
             if (!text)
                 return enough ? finish() : words.focus();
             const next = enough ? finish : onward;
-            void waiting("The storyteller is thinking…", async () => {
-                const { Offer: nearest } = await actions.answer(topic, text);
-                if (nearest)
-                    return () => offerInstead(text, nearest, next);
-                keep(text);
-                return next;
+            void waiting("The storyteller is thinking…", async (signal) => {
+                const { Offer: nearest } = await actions.answer(topic, text, signal);
+                return nearest ? () => offerInstead(text, nearest, next) : () => (keep(text), next());
             });
         };
         const offerInstead = (text, nearest, next) => {
@@ -106,8 +115,8 @@ export function createTalk(offer, actions) {
         show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
         write();
     };
-    const write = () => void waiting("The storyteller is writing it down…", async () => {
-        const made = await actions.write({ Answers: answers, Scale: scale });
+    const write = () => void waiting("The storyteller is writing it down…", async (signal) => {
+        const made = await actions.write({ Answers: answers, Scale: scale }, signal);
         return () => {
             brief = made;
             showBrief(made);

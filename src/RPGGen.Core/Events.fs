@@ -115,6 +115,8 @@ type Event =
     | ArcRevised of cause: Revision * page: int
     /// What the player asked for in the quest builder (#222), among the opening page's setup events.
     | BriefGiven of QuestBrief
+    /// On a sequel's page 0: the length the earlier book was asked to be (#222), all that goes on of its brief.
+    | ScaleKept of StoryScale
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list

@@ -6,10 +6,10 @@ import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface TalkActions {
-  /** Read one answer. Throws with the reason. */
-  answer: (topic: string, words: string) => Promise<TopicReply>;
-  /** The whole talk's brief. Throws with the reason. */
-  write: (talk: BriefTalk) => Promise<QuestBrief>;
+  /** Read one answer. Throws with the reason, or when `signal` stops it. */
+  answer: (topic: string, words: string, signal: AbortSignal) => Promise<TopicReply>;
+  /** The whole talk's brief. Throws as `answer` does. */
+  write: (talk: BriefTalk, signal: AbortSignal) => Promise<QuestBrief>;
   /** Roll a world from the brief: it fills the wizard's form. */
   rollFrom: (brief: QuestBrief) => void;
 }
@@ -26,6 +26,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   let answers: TalkAnswer[] = [];
   let scale: StoryScale | undefined;
   let brief: QuestBrief | undefined;
+  /** The call being waited for; leaving the talk stops it. */
+  let call: AbortController | undefined;
 
   const said = el("ol", { class: "talk-said" });
   const now = el("div", { class: "talk-now" });
@@ -45,21 +47,25 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   const remember = (question: string, words: string) =>
     said.append(el("li", {}, el("span", { class: "talk-asked", text: question }), " ", el("span", { class: "talk-words", text: words })));
 
-  /** Wait for a call with every button off, then take the step it gives; a failure is told, and the reader may try again or go on. */
-  const waiting = async (what: string, work: () => Promise<() => void>) => {
-    const controls = Array.from(now.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>("button, textarea"));
+  /** Wait for a call with every button off but the one that leaves, then take the step it gives; a failure is told, and the
+   *  reader may try again or go on. A talk left meanwhile hears nothing of it. */
+  const waiting = async (what: string, work: (signal: AbortSignal) => Promise<() => void>) => {
+    const { signal } = (call = new AbortController());
+    const controls = Array.from(now.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>("button:not(.talk-leave), textarea"));
     controls.forEach((control) => (control.disabled = true));
     status.textContent = what;
     try {
-      const next = await work();
-      next();
+      const next = await work(signal);
+      if (!signal.aborted) next();
     } catch (error) {
+      if (signal.aborted) return;
       status.textContent = `${(error as Error).message} Try again, or go on without it.`;
       controls.forEach((control) => (control.disabled = false));
     }
   };
 
   const start = () => {
+    call?.abort();
     answers = [];
     scale = undefined;
     brief = undefined;
@@ -74,7 +80,11 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   };
 
   /** Go back to before the talk, forgetting it. */
-  const never = () => button("Never mind the talk", start);
+  const never = () => {
+    const leave = button("Never mind the talk", start);
+    leave.classList.add("talk-leave");
+    return leave;
+  };
 
   /** Ask topic `index`; after the last topic, the scale. */
   const ask = (index: number, draft = "") => {
@@ -97,11 +107,9 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       const text = words.value.trim();
       if (!text) return enough ? finish() : words.focus();
       const next = enough ? finish : onward;
-      void waiting("The storyteller is thinking…", async () => {
-        const { Offer: nearest } = await actions.answer(topic, text);
-        if (nearest) return () => offerInstead(text, nearest, next);
-        keep(text);
-        return next;
+      void waiting("The storyteller is thinking…", async (signal) => {
+        const { Offer: nearest } = await actions.answer(topic, text, signal);
+        return nearest ? () => offerInstead(text, nearest, next) : () => (keep(text), next());
       });
     };
     const offerInstead = (text: string, nearest: string, next: () => void) => {
@@ -161,8 +169,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   };
 
   const write = () =>
-    void waiting("The storyteller is writing it down…", async () => {
-      const made = await actions.write({ Answers: answers, Scale: scale });
+    void waiting("The storyteller is writing it down…", async (signal) => {
+      const made = await actions.write({ Answers: answers, Scale: scale }, signal);
       return () => {
         brief = made;
         showBrief(made);

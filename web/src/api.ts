@@ -679,22 +679,23 @@ export async function rollWorld(line: string, signal?: AbortSignal): Promise<Rol
   return (await response.json()) as RolledWorld;
 }
 
-async function postTalk<Reply>(path: string, body: unknown): Promise<Reply> {
+async function postTalk<Reply>(path: string, body: unknown, signal: AbortSignal): Promise<Reply> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   if (!response.ok) throw await failure(response);
   return (await response.json()) as Reply;
 }
 
-/** One answer of the quest builder's talk, read by the storyteller. */
-export const answerTopic = (topic: string, words: string) =>
-  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words });
+/** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
+export const answerTopic = (topic: string, words: string, signal: AbortSignal) =>
+  postTalk<TopicReply>("/api/creation/brief/answer", { Topic: topic, Words: words }, signal);
 
-/** The whole talk's brief. */
-export const writeBrief = (talk: BriefTalk) => postTalk<QuestBrief>("/api/creation/brief", talk);
+/** The whole talk's brief. `signal` aborts it. */
+export const writeBrief = (talk: BriefTalk, signal: AbortSignal) => postTalk<QuestBrief>("/api/creation/brief", talk, signal);
 
 // ---------- The quill's slash commands (#89; Core.Commands) ----------
 

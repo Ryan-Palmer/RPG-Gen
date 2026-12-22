@@ -124,6 +124,62 @@ let tests =
               Expect.stringContains (ArcPrompts.detailUser world [] arc arc.Acts.Head) "five node beats" "campaign"
           }
 
+          test
+              "someone asked for has the player's words as their look, at the opening or later, and no look is written over it" {
+              let words = "a one-armed dwarf smith with a red beard"
+
+              for present in [ [ "Netta Crane" ]; [] ] do
+                  let start =
+                      worldOf
+                          { Samples.compass with
+                              Brief =
+                                  Some
+                                      { brief with
+                                          People =
+                                              [ { Name = "Netta Crane"
+                                                  Nature = words + "." } ]
+                                          Scale = StoryScale.Full } } // the fake writer details three beats
+
+                  let writer =
+                      (ArcStepTests.fakeWriter
+                          [ { ArcStepTests.spine with
+                                Opening =
+                                    { ArcStepTests.spine.Opening with
+                                        Present = present } } ])
+                          .Writer
+
+                  let draft = ArcStep.draft writer start [] start.PartyLocation 0 CancellationToken.None
+
+                  let events, _ = Expect.wantOk (draft.GetAwaiter().GetResult()) "drafted"
+                  let opened = Evolve.fold start events
+                  let people = ArcStep.openingPeople opened
+                  Expect.equal (people.IsEmpty) (present.IsEmpty) "made at the opening only when there"
+                  let after = Evolve.fold opened people
+                  let sited = ArcStep.siteRoutes after 0
+                  let world = Evolve.fold after sited
+
+                  let netta = world.Characters.Values |> Seq.find (fun character -> character.Name = "Netta Crane")
+
+                  Expect.equal (netta.Visual, netta.Description) (words, words) "the player's words"
+
+                  let page: Page =
+                      { NotebookPromptTests.blank 0 with
+                          Events = events @ people @ sited
+                          Narration = "Netta Crane looks up." }
+
+                  let seen = PlayersView.seen [ page ] "" world
+                  Expect.stringContains (Slice.playersSlice seen [ page ]) words "the page writer reads them"
+
+                  Expect.stringContains
+                      (Illustrate.portraitPrompt "ink" netta)
+                      (words.Substring 2)
+                      "the picture is drawn from them"
+
+                  Expect.isFalse
+                      (PlayersView.plain [ page ] world |> List.contains (EntityRef.Character netta.Id))
+                      "no look is asked for"
+          }
+
           testTask "NO in both orders steers, and gets an offer; anything less goes on" {
               let! (reading: BriefStep.Reading), (asked: string list) =
                   readWith [ Some 0.9; Some 0.85 ] " a ship\n of the void "

@@ -749,6 +749,8 @@ type World =
         Promises: Promise list
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
+        Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.

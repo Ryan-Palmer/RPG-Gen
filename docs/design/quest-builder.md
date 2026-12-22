@@ -53,6 +53,10 @@ What the arc adds (secrets, fronts, turning points) is never shown.
 - **Cast:** code puts the brief's people and places in the arc's cast, as it does the start place. The model never has to
   copy them. They are kept even when act 1 does not use them. A person or place with a party member's name is refused
   before the story begins.
+- **Looks:** a person asked for looks as the player said, in the brief's own words, whoever makes them (`Decide.newNpc`).
+  Their look is written once and the look writer (#258) is not asked, so hair or clothes the player did not mention stay
+  unsaid. Places still start as their name until the look step (#243).
+- **A sequel** (#223) keeps the length (`ScaleKept`) and nothing else of the brief.
 - **The spine's request** ends with what the players asked for, and asks for the main quest as the throughline. Code
   does not enforce the throughline; mark 9 measures it.
 - **Scale** sets the node beats of each act, and how many must be reached before the turning point:

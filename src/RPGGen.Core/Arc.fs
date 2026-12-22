@@ -149,9 +149,9 @@ module StoryArc =
     /// Acts in a story.
     let actCount = 3
 
-    /// Node beats in a detailed act, by the scale the player asked for (#222). No brief: as `Full`.
+    /// Node beats in a detailed act, by the scale the player asked for (#222). None asked for: as `Full`.
     let nodesOf (world: World) =
-        match world.Brief |> Option.map _.Scale with
+        match world.Scale with
         | Some StoryScale.Short -> 2
         | None
         | Some StoryScale.Full -> 3
@@ -524,6 +524,12 @@ module StoryArc =
     /// The player asked for this cast entry (#222): it stays in the cast even while nothing uses it.
     let askedFor (world: World) (entry: CastEntry) =
         asked world |> List.exists (fun draft -> sameName draft.Name entry.Name)
+
+    /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
+    let askedLook (world: World) (name: string) : string option =
+        world.Brief
+        |> Option.bind (fun brief -> brief.People |> List.tryFind (fun person -> sameName person.Name name))
+        |> Option.map _.Nature.TrimEnd('.')
 
     let keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
