@@ -67,7 +67,7 @@ let private world =
     | Ok events -> Evolve.fold Evolve.empty events
     | Error errors -> failwithf "%A" errors
 
-let private context () : Decide.Context =
+let context () : Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
       AttackedThisPage = Set.empty
       Denials = None
@@ -78,7 +78,7 @@ let private context () : Decide.Context =
 let private answer ops = { resolution with Ops = ops }
 
 /// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
-let private attempt context (world: World) (rested: bool) raw =
+let attempt context (world: World) (rested: bool) raw =
     let mechanics: Mechanics.Outcome =
         { World = world
           Rolls = []

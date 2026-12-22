@@ -68,7 +68,7 @@ let tests =
               let! (pages: Page list), _ = playAll ()
 
               Expect.equal
-                  (pages |> List.sumBy (fun page -> page.Timings.TryFind "companionasked" |> Option.defaultValue 0.0))
+                  (pages.Tail |> List.sumBy (fun page -> page.Timings["companionasked"]))
                   0.0
                   "re-record compass once one is asked"
           }

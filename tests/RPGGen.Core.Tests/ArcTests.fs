@@ -571,6 +571,16 @@ let private editTests =
               Expect.isTrue (refused (AddBeat(beat "a3" bound)) (Drift 8)) "AddBeat mid-act"
               Expect.isFalse (refused (RewordBeat(BeatKey "a3", "The ledger burns.")) (Drift 8)) "a waiting beat"
               Expect.isFalse (refused (MoveBeat(BeatKey "a3", 2)) (Drift 8)) "to a later act"
+              Expect.isFalse (refused (NewFrontOwner(1, Some oriel)) (Drift 8)) "a person may take a front on"
+
+              let joined =
+                  { bound with
+                      Party = bound.Party @ [ tam ] }
+
+              Expect.isTrue
+                  (StoryArc.refusal joined (Drift 8) (NewFrontOwner(1, Some oriel)) |> Option.isSome)
+                  "but not a companion, whatever the arc calls them (#224)"
+
               let ended = Evolve.fold bound [ ActEnded(1, 9); ActBegan(2, 9) ]
 
               Expect.isTrue

@@ -951,6 +951,8 @@ let private decidePayPromise
                   $"{promiser.Name} is not here and able to pay"
                   world.Party |> List.contains taker.Id,
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
+                  // A promiser may have joined since (#224).
+                  taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   cp >= 0, "cp must not be negative"
                   cp > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"

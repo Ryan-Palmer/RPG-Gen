@@ -75,15 +75,42 @@ let private fake (word: string) (odds: float) (json: string) =
 
     Shared.create (new HttpClient(handler)) Llm.defaults, asked
 
+let private settled engine (before: World) (input: string) (resolved: Resolve.Resolved) =
+    (CompanionStep.settleCompanions engine before input (Rng.fixedRolls [ 4 ]) resolved CancellationToken.None).Result
+
 let private settle engine (start: World) (input: string) (beat: string) =
-    let resolved =
+    settled
+        engine
+        start
+        input
         { ResolveTests.resolved None with
             World = start
             Resolution =
                 { ResolveTests.resolution with
                     Beat = beat } }
 
-    (CompanionStep.settleCompanions engine start input (Rng.fixedRolls [ 4 ]) resolved CancellationToken.None).Result
+/// The page of a Resolver's own answer, applied as play applies it, then the companion step.
+let private answered engine (start: World) (beat: string) (ops: Op list) =
+    let first =
+        ResolveTests.attempt
+            (ResolveTests.context ())
+            start
+            false
+            { ResolveTests.resolution with
+                Beat = beat
+                Ops = ops }
+
+    Expect.isEmpty first.Rejected "no repair is asked for"
+
+    first,
+    settled
+        engine
+        start
+        ""
+        { ResolveTests.resolved None with
+            World = first.World
+            Resolution = first.Resolution
+            ShapeDropped = first.ShapeDropped }
 
 let private joinedWorld =
     let engine, _ = fake "YES" 0.95 """{"Class":"Ranger"}"""
@@ -139,5 +166,113 @@ let tests =
           test "a NO keeps the companion" {
               let engine, asked = fake "NO" 0.95 ""
               Expect.equal (settle engine joinedWorld "" "Tam grumbles.").World joinedWorld "stays"
-              Expect.equal asked.Count 2 "both orders"
+              Expect.equal asked.Count 1 "one order settles a NO"
+          }
+
+          test "the answer's own move of a parting companion moves them alone" {
+              let ops =
+                  [ CreateLocation
+                        { Name = "The Village"
+                          Description = "Low houses."
+                          Visual = "low houses"
+                          ConnectTo = Some(Place "here")
+                          WayThere = ""
+                          WayBack = ""
+                          PartyEntersNow = false }
+                    MoveCharacter(tam, Place "the-village") ]
+
+              for word, gone in [ "YES", true; "NO", false ] do
+                  let engine, _ = fake word 0.95 ""
+                  let first, page = answered engine joinedWorld "Tam turns for home." ops
+                  Expect.equal first.World.PartyLocation joinedWorld.PartyLocation "the party is not dragged along"
+                  Expect.equal page.World.PartyLocation joinedWorld.PartyLocation "nor after the question"
+
+                  let place = if gone then LocationId "the-village" else joinedWorld.PartyLocation
+
+                  Expect.equal page.World.Characters[tam].Location place $"{word}: where Tam is"
+                  Expect.equal (List.contains tam page.World.Party) (not gone) $"{word}: a member"
+                  Expect.isEmpty page.Rejected "nothing refused"
+          }
+
+          test "a betrayal the answer writes costs no repair, and the question settles it, named or not" {
+              let engine, asked = fake "YES" 0.95 ""
+              let turn = SetAttitude(tam, Hostile)
+              let _, page = answered engine joinedWorld "The old man draws a knife on them." [ turn ]
+              Expect.isGreaterThan asked.Count 0 "asked about"
+              Expect.isFalse (List.contains tam page.World.Party) "gone"
+
+              let refusing, _ = fake "NO" 0.95 ""
+              let _, page = answered refusing joinedWorld "Tam scowls." [ turn ]
+              Expect.equal page.World.Characters[tam].Attitude Friendly "a NO keeps him as he was"
+          }
+
+          test "a refused joining is on the page, and nobody is moved by it" {
+              // Tam and Hob both say yes, with room for one.
+              let hob = CharacterId "hob"
+
+              let crowded =
+                  let copy name =
+                      { world.Characters[world.Party.Head] with
+                          Id = CharacterId name
+                          Name = name
+                          Equipped = Set.empty }
+
+                  let full =
+                      Evolve.fold
+                          world
+                          [ for index in world.Party.Length + 1 .. Companions.maxLiving - 1 do
+                                CharacterCreated(copy $"extra-{index}")
+                            CharacterCreated
+                                { world.Characters[tam] with
+                                    Id = hob
+                                    Name = "Hob" } ]
+
+                  { full with
+                      Arc =
+                          full.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      @ [ { arc.Cast.Head with
+                                              Key = CastKey "k2"
+                                              Name = "Hob"
+                                              Bound = Some(EntityRef.Character hob, 0) } ] }) }
+
+              let moved =
+                  let road =
+                      { crowded.Locations[crowded.PartyLocation] with
+                          Id = LocationId "road"
+                          Name = "The Road" }
+
+                  Evolve.fold crowded [ LocationCreated road; PartyMoved(road.Id, crowded.Party) ]
+
+              let engine, _ = fake "YES" 0.95 """{"Class":"Ranger"}"""
+
+              let page =
+                  settled
+                      engine
+                      crowded
+                      ""
+                      { ResolveTests.resolved None with
+                          World = moved
+                          Resolution =
+                              { ResolveTests.resolution with
+                                  Beat = "Tam and Hob walk with them." } }
+
+              let joined, left = [ tam; hob ] |> List.partition (fun who -> List.contains who page.World.Party)
+              Expect.equal (joined.Length, left.Length) (1, 1) "room for one"
+
+              Expect.equal page.World.Characters[left.Head].Location crowded.PartyLocation "the other is where he was"
+
+              Expect.hasLength page.Rejected 2 "the move and the joining, both on the page"
+              Expect.isTrue (page.Rejected |> List.exists _.Op.IsJoinParty) "the joining"
+              Expect.isTrue (page.Rejected |> List.forall (_.Errors >> List.isEmpty >> not)) "with reasons"
+
+              Expect.equal
+                  (page.Rejected |> List.forall (fun rejection -> List.contains rejection.Op page.Resolution.Ops))
+                  true
+                  "requested, as any rejected op is"
+
+              Expect.equal (Evolve.fold moved page.Events) page.World "the events make the world"
           } ]

@@ -126,7 +126,7 @@ let tests =
                     Expect.equal (after.Name, after.Visual) (before.Name, before.Visual) "the same person"
                 }
 
-                test "what they held stays theirs, and what they promised the party lapses" {
+                test "what they held stays theirs, and what they promised the party is still owed" {
                     let promised, _ =
                         apply
                             world
@@ -140,10 +140,23 @@ let tests =
                                     Quantity = 1 }
                               PromiseReward(tam, 500, None, "finding the bell") ]
 
-                    let after, events = joinTam "fighter" promised
+                    let after, _ = joinTam "fighter" promised
                     Expect.equal after.Items[ItemId "ferry-pole"].Holder (HeldBy tam) "his pole"
-                    Expect.isTrue (events |> List.exists _.IsPromiseLapsed) "the party does not owe itself"
-                    Expect.isEmpty (Promises.opened after) "nothing owed"
+                    let owed = Expect.wantSome (Promises.opened after |> List.tryHead) "still owed"
+
+                    Expect.stringContains
+                        (refusal after (PayPromise(owed.Id, tam, 500, [])))
+                        "to themselves"
+                        "he cannot pocket it"
+
+                    let paid, _ = apply after [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
+                    Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "paid as usual"
+                    Expect.isEmpty (Promises.opened paid) "once"
+
+                    Expect.stringContains
+                        (refusal after (PromiseReward(tam, 500, None, "nothing")))
+                        "does not promise itself"
+                        "and he promises no more while he is one of them"
                 } ]
 
           testList
@@ -256,6 +269,13 @@ let tests =
                         |> change (CharacterId "bram") (fun who -> { who with Life = Dead })
 
                     refused "nobody else" alone
+
+                    let left =
+                        joined
+                        |> change (CharacterId "mira") (fun who -> { who with Life = Dead })
+                        |> change (CharacterId "bram") (fun who -> { who with Life = Down })
+
+                    refused "nobody else" left
                     Expect.isFalse (World.partyDead alone) "and the story goes on with him"
                 } ]
 

@@ -1204,6 +1204,11 @@ module StoryArc =
                         |> Option.orElse (
                             match tryCast key arc with
                             | Some entry when entry.Kind <> CastPerson -> Some $"{entry.Name} is not a person"
+                            // A companion was cast before they joined (#224).
+                            | Some entry when
+                                world.Party |> List.exists (fun id -> entityOf entry = Some(Character id))
+                                ->
+                                Some $"{entry.Name} is a party member"
                             | _ -> None
                         ))
             | AddRoute(beat, route) ->

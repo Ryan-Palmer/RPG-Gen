@@ -144,6 +144,24 @@ let pages =
                   "the dashboard's span"
 
               Expect.isEmpty (DmScreen.callsOf false lines 9) "no calls, none shown"
+          }
+
+          test "that a companion question was asked is a spoiler: no call and no timing of it (#224)" {
+              let lines =
+                  [ line 3 "new" "interpret" 10; line 3 "new" "companioncheck" 20; line 3 "new" "companionclass" 30 ]
+
+              let page =
+                  { Fixture.story.Pages.Head with
+                      Timings =
+                          Map [ "resolve", 2.0; "companioncheck", 0.4; "companionasked", 1.0; "companionjoined", 0.0 ] }
+
+              let shown spoilers =
+                  let screen = DmScreen.ofPage spoilers Evolve.empty page (DmScreen.callsOf spoilers lines 3)
+                  screen.Calls |> List.map _.Stage, screen.Timings |> Map.keys |> List.ofSeq
+
+              Expect.equal (shown false) ([ "interpret" ], [ "resolve" ]) "left out whole"
+              let calls, timings = shown true
+              Expect.equal (calls.Length, timings.Length) (3, 4) "with spoilers, all of it"
           } ]
 
 /// The listener is process-wide: these run one at a time.
@@ -176,12 +194,21 @@ let recording =
                                           use clue = Telemetry.span "cluecheck"
                                           clue.Tag("rpggen.question", "Did they find the lamp oil receipt?")
 
+                                      do
+                                          use _ = Telemetry.span "companioncheck"
+                                          ()
+
                                       return 42
                                   })
 
                           Expect.equal answer 42 "the work's result"
                           let lines = Store.recordedCalls stories "spans"
-                          Expect.equal (lines |> List.map _.Stage) [ "cluecheck"; "rulingcheck" ] "as they stopped"
+
+                          Expect.equal
+                              (lines |> List.map _.Stage)
+                              [ "cluecheck"; "companioncheck"; "rulingcheck" ]
+                              "as they stopped"
+
                           Expect.all lines (fun line -> line.Number = 9) "against the page"
                           let ruling = lines |> List.find (fun line -> line.Stage = "rulingcheck")
                           Expect.equal ruling.Odds (Some "YES 0.20, NO 0.80") "its odds"
@@ -189,7 +216,12 @@ let recording =
                           Expect.equal ruling.Trace ruling.Run "one trace"
 
                           let live = List.ofSeq heard
-                          Expect.equal (live |> List.map _.Stage) [ "cluecheck"; "rulingcheck" ] "heard live"
+
+                          Expect.equal
+                              (live |> List.map _.Stage)
+                              [ "cluecheck"; "rulingcheck" ]
+                              "heard live, but for the companion question (#224)"
+
                           Expect.equal live[0].Question None "a spoiler is never sent live"
                       })
           }

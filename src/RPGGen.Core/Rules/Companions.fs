@@ -55,8 +55,8 @@ let leaveProblems (world: World) (person: Character) : string list =
           "nobody leaves the party during a fight"
       if person.Life <> Alive then
           $"{person.Name} is down or dead, and stays with the party"
-      if living world |> List.forall (fun member' -> member'.Id = person.Id) then
-          "nobody else in the party is alive" ]
+      if not (living world |> List.exists (fun member' -> member'.Id <> person.Id && Sheet.canAct member')) then
+          "nobody else in the party can act" ]
 
 /// The people who may join now, and the companions who may leave now.
 let joinable (world: World) = World.present world |> List.filter (joinProblems world >> List.isEmpty)
@@ -106,8 +106,8 @@ let private raisedTo (level: int) (world: World) (sheet: Character) =
 
         raised.Characters[sheet.Id]
 
-/// The person joins the party (§2): their finished sheet at the party's level, their kit if they never had a class, and
-/// their open promises lapsed. `classKey` is read only for someone with no class yet.
+/// The person joins the party (§2): their finished sheet at the party's level, and their kit if they never had a class.
+/// What they promised the party stays owed: they pay it as they would have (PayPromise). `classKey` is read only for someone with no class yet.
 let join (world: World) (classKey: string) (person: Character) : Checked<Event list> =
     result {
         do!
@@ -155,11 +155,7 @@ let join (world: World) (classKey: string) (person: Character) : Checked<Event l
 
         return
             [ CompanionJoined { joined with ArmorClass = armorClass }
-              yield! kit |> List.filter (fun event -> not event.IsArmorClassSet)
-              // The party does not owe itself.
-              for promise in world.Promises do
-                  if promise.Open && promise.From = person.Id then
-                      PromiseLapsed promise.Id ]
+              yield! kit |> List.filter (fun event -> not event.IsArmorClassSet) ]
     }
 
 /// The attack lines a companion fights by as a non-player (foes strike by `Attacks`): one for each kind of weapon they

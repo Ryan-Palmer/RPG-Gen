@@ -13,9 +13,12 @@ let private threshold = 0.8
 /// YES in every order, by at least the threshold. Any missing odds, or a split, is no.
 let isYes (odds: Map<string, float> option list) = Odds.allAtLeast threshold yesNo "YES" odds
 
-/// The attitude they part with: the terms every order gives most of the odds, else Indifferent.
+/// The terms every order gives most of the odds; None when they are unclear.
+let partingTerms (odds: Map<string, float> option list) = Odds.verdict 0.5 terms odds
+
+/// The attitude they part with: Indifferent when the terms are unclear.
 let partingAttitude (odds: Map<string, float> option list) =
-    match Odds.verdict 0.5 terms odds with
+    match partingTerms odds with
     | Some "FRIEND" -> Friendly
     | Some "ENEMY" -> Hostile
     | _ -> Indifferent
@@ -46,13 +49,22 @@ type Asked =
 
 /// Whom to ask about on a page that is not a fight's: the people it names who may join now, and the companions it
 /// names who may leave. `text`: the player's line and the beat (a beat may say only "the captain"); being named only
-/// means being asked about, and the question reads the beat alone. `before`: the world the page's answer started from, `after`: the world after it. Someone the
-/// party left where it stood still counts as here: "come with us" and the setting off are often one page.
-let asked (before: World) (after: World) (ops: Op list) (text: string) : Asked =
+/// means being asked about, and the question reads the beat alone. A companion the answer moved or turned (`held`:
+/// Mechanics.shapeMoves) is asked about too, named or not. `before`: the world the page's answer started from,
+/// `after`: the world after it. Someone the party left where it stood still counts as here: "come with us" and the
+/// setting off are often one page.
+let asked (before: World) (after: World) (ops: Op list) (held: Op list) (text: string) : Asked =
     if ops |> List.exists _.IsStartFight then
         { Joining = []; Parting = [] }
     else
         let named (character: Character) = PlayersView.named character.Name text
+
+        let isHeld (character: Character) =
+            held
+            |> List.exists (function
+                | MoveCharacter(who, _)
+                | SetAttitude(who, _) -> who = character.Id
+                | _ -> false)
 
         let alongside =
             { after with
@@ -66,7 +78,7 @@ let asked (before: World) (after: World) (ops: Op list) (text: string) : Asked =
                             character) }
 
         { Joining = Companions.joinable alongside |> List.filter named
-          Parting = Companions.leavable after |> List.filter named }
+          Parting = Companions.leavable after |> List.filter (fun member' -> named member' || isHeld member') }
 
 /// The ops that bring someone in: after the party first, if it has moved on without them.
 let joinOps (after: World) (classKey: string) (person: Character) =
@@ -74,9 +86,14 @@ let joinOps (after: World) (classKey: string) (person: Character) =
           MoveCharacter(person.Id, Place(Id.location after.PartyLocation))
       JoinParty(person.Id, classKey) ]
 
-/// The ops that see someone off. When the party moved on this page they stay where it set out from, unless they have
-/// turned on it.
-let leaveOps (before: World) (after: World) (attitude: Attitude) (person: Character) =
+/// The ops that see someone off, each applied on its own: they part where the page ends, then go where the Resolver's
+/// answer sent them, if it did (`held`). Should Core refuse the move, they have parted all the same.
+let leaveOps (held: Op list) (attitude: Attitude) (person: Character) =
     [ LeaveParty(person.Id, attitude)
-      if attitude <> Hostile && before.PartyLocation <> after.PartyLocation then
-          MoveCharacter(person.Id, Place(Id.location before.PartyLocation)) ]
+      yield!
+          held
+          |> List.filter (function
+              | MoveCharacter(who, _) -> who = person.Id
+              | _ -> false)
+          |> List.tryLast
+          |> Option.toList ]

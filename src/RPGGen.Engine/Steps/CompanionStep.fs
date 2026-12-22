@@ -1,6 +1,7 @@
 /// Joining and parting (#224, docs/design/companions.md section 6): after a page's answer is kept, each person the
-/// page names who may join, and each companion it names who may leave, is asked about from the beat. Code writes the ops and
-/// Core judges them. Any failure, missing odds or a split changes nothing.
+/// page names who may join, and each companion who may leave and whom it names (or the answer moved or turned), is asked
+/// about from the beat. Code writes the ops and Core judges them; a refusal is on the page like any other. Any failure,
+/// missing odds or a split changes nothing.
 module RPGGen.Engine.CompanionStep
 
 open System
@@ -31,11 +32,25 @@ let private askEach
               Calls = List.map snd answers }
     }
 
-let askJoined (engine: Engine) (name: string) (beat: string) ct =
-    askEach engine QuestionPrompts.yesNoOrders CompanionCheck.yesNo (CompanionPrompts.joined name beat) ct
+/// A YES must be clear in every order, so the second order is asked only when the first is a clear YES.
+let private askYes (engine: Engine) (question: string list -> string) ct =
+    task {
+        let first, others = QuestionPrompts.yesNoOrders |> List.splitAt 1
+        let! opened = askEach engine first CompanionCheck.yesNo question ct
 
-let askParted (engine: Engine) (name: string) (beat: string) ct =
-    askEach engine QuestionPrompts.yesNoOrders CompanionCheck.yesNo (CompanionPrompts.parted name beat) ct
+        if not (CompanionCheck.isYes opened.Odds) then
+            return opened
+        else
+            let! confirmed = askEach engine others CompanionCheck.yesNo question ct
+
+            return
+                { Odds = opened.Odds @ confirmed.Odds
+                  Calls = opened.Calls @ confirmed.Calls }
+    }
+
+let askJoined (engine: Engine) (name: string) (beat: string) ct = askYes engine (CompanionPrompts.joined name beat) ct
+
+let askParted (engine: Engine) (name: string) (beat: string) ct = askYes engine (CompanionPrompts.parted name beat) ct
 
 let askTerms (engine: Engine) (name: string) (beat: string) ct =
     askEach
@@ -46,7 +61,7 @@ let askTerms (engine: Engine) (name: string) (beat: string) ct =
         ct
 
 /// The class for someone who has none yet; None when the call fails.
-let private calling (engine: Engine) (person: Character) (beat: string) ct =
+let calling (engine: Engine) (person: Character) (beat: string) ct =
     task {
         try
             let! result, _, call =
@@ -65,6 +80,7 @@ let private calling (engine: Engine) (person: Character) (beat: string) ct =
         | _ -> return None, []
     }
 
+/// What one person's answers change: ops in groups, each kept whole or not at all, and the calls.
 let private joining (engine: Engine) (after: World) (beat: string) ct (person: Character) =
     task {
         let! answer = askJoined engine person.Name beat ct
@@ -79,12 +95,13 @@ let private joining (engine: Engine) (after: World) (beat: string) ct (person: C
 
             return
                 classKey
+                // In together: nobody is moved by a joining that Core refuses.
                 |> Option.map (fun key -> CompanionCheck.joinOps after key person)
-                |> Option.defaultValue [],
+                |> Option.toList,
                 answer.Calls @ calls
     }
 
-let private parting (engine: Engine) (before: World) (after: World) (beat: string) ct (person: Character) =
+let private parting (engine: Engine) (held: Op list) (beat: string) ct (person: Character) =
     task {
         let! answer = askParted engine person.Name beat ct
 
@@ -94,12 +111,14 @@ let private parting (engine: Engine) (before: World) (after: World) (beat: strin
             let! terms = askTerms engine person.Name beat ct
 
             return
-                CompanionCheck.leaveOps before after (CompanionCheck.partingAttitude terms.Odds) person,
+                CompanionCheck.leaveOps held (CompanionCheck.partingAttitude terms.Odds) person
+                |> List.map List.singleton,
                 answer.Calls @ terms.Calls
     }
 
-/// The answer with the ops Core accepted, last, as the Resolver's own accepted ops are.
-let private applied (rng: Rng) (resolved: Resolved) (ops: Op list) =
+/// The answer with one group of ops, last. A refused op undoes its whole group, and the page records every op of it as
+/// rejected, with the reasons.
+let private applied (rng: Rng) (resolved: Resolved) (group: Op list) =
     let context: Decide.Context =
         { Rng = rng
           AttackedThisPage = Set.empty
@@ -108,29 +127,44 @@ let private applied (rng: Rng) (resolved: Resolved) (ops: Op list) =
           Budget = Decide.Budget.Unchecked
           Denials = None }
 
-    let outcome = Decide.applyInOrder context resolved.World ops
+    let outcome = Decide.applyInOrder context resolved.World group
 
-    { resolved with
-        World = outcome.World
-        Events = resolved.Events @ outcome.Events
-        Resolution =
-            { resolved.Resolution with
-                Ops = resolved.Resolution.Ops @ List.map fst outcome.Accepted } }
+    let requested =
+        { resolved with
+            Resolution =
+                { resolved.Resolution with
+                    Ops = resolved.Resolution.Ops @ group } }
+
+    if outcome.Rejected.IsEmpty then
+        { requested with
+            World = outcome.World
+            Events = resolved.Events @ outcome.Events }
+    else
+        let undone =
+            outcome.Accepted
+            |> List.map (fun (op, _) ->
+                { Op = op
+                  Errors = [ "undone with the refused op beside it" ] })
+
+        { requested with
+            Rejected = resolved.Rejected @ undone @ outcome.Rejected }
 
 /// The page's joinings and partings, on a page that is not a round page. `before`: the world the Resolver answered.
 let settleCompanions (engine: Engine) (before: World) (input: string) (rng: Rng) (resolved: Resolved) ct =
     task {
         let beat = resolved.Resolution.Beat
 
-        let asked = CompanionCheck.asked before resolved.World resolved.Resolution.Ops $"{input}\n{beat}"
+        let held = resolved.ShapeDropped
+
+        let asked = CompanionCheck.asked before resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
 
         if asked.Joining.IsEmpty && asked.Parting.IsEmpty then
             return resolved
         else
-            let! partings = asked.Parting |> inOrder (parting engine before resolved.World beat ct)
+            let! partings = asked.Parting |> inOrder (parting engine held beat ct)
             let! joinings = asked.Joining |> inOrder (joining engine resolved.World beat ct)
             let answers = partings @ joinings
-            let settled = applied rng resolved (List.collect fst answers)
+            let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
             let had = resolved.Events.Length
 
             let count (isIt: Event -> bool) = settled.Events |> List.skip had |> List.filter isIt |> List.length

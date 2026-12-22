@@ -24,26 +24,26 @@ let tests =
     testList
         "companion check (#224)"
         [ test "someone who may join is asked about only when the page names them" {
-              let asked text = CompanionCheck.asked world world [] text
+              let asked text = CompanionCheck.asked world world [] [] text
               Expect.equal (names (asked "Tam nods and picks up his nets.").Joining) [ "Old Tam" ] "named"
               Expect.isEmpty (asked "The tide turns.").Joining "not named"
               Expect.isEmpty (asked "Tam waves to Mira and Bram.").Parting "nobody of the story's own may leave"
           }
 
           test "a companion is asked about parting, never about joining" {
-              let asked = CompanionCheck.asked joined joined [] "Tam shoulders his pack."
+              let asked = CompanionCheck.asked joined joined [] [] "Tam shoulders his pack."
               Expect.isEmpty asked.Joining "in already"
               Expect.equal (names asked.Parting) [ "Old Tam" ] "may leave"
           }
 
           test "nobody is asked about on a page that starts a fight" {
-              let asked = CompanionCheck.asked world world [ StartFight([ tam ], false, "") ] "Tam draws a knife."
+              let asked = CompanionCheck.asked world world [ StartFight([ tam ], false, "") ] [] "Tam draws a knife."
               Expect.isEmpty asked.Joining "nobody"
           }
 
           test "someone the party has just left behind can still come along, and is brought after it" {
               let moved = elsewhere world
-              let asked = CompanionCheck.asked world moved [] "Tam falls in beside them."
+              let asked = CompanionCheck.asked world moved [] [] "Tam falls in beside them."
               Expect.equal (names asked.Joining) [ "Old Tam" ] "asked about"
               let after, _ = apply moved (CompanionCheck.joinOps moved "ranger" asked.Joining.Head)
               Expect.equal after.Characters[tam].Location moved.PartyLocation "with the party"
@@ -53,18 +53,44 @@ let tests =
 
           test "someone who was elsewhere all along is not asked about" {
               let away = elsewhere world
-              Expect.isEmpty (CompanionCheck.asked away away [] "They speak of Tam.").Joining "not here"
+              Expect.isEmpty (CompanionCheck.asked away away [] [] "They speak of Tam.").Joining "not here"
           }
 
-          test "who parts as the party moves on stays behind; who turns on it is where it is" {
+          test "a companion the answer moved or turned is asked about, named or not" {
+              for held in [ MoveCharacter(tam, Place "here"); SetAttitude(tam, Hostile) ] do
+                  let asked = CompanionCheck.asked joined joined [] [ held ] "The captain laughs."
+                  Expect.equal (names asked.Parting) [ "Old Tam" ] $"{held}"
+          }
+
+          test "who parts is left where the page ends, or goes where the answer sent them" {
               let moved = elsewhere joined
               let person = moved.Characters[tam]
-              let after attitude = apply moved (CompanionCheck.leaveOps joined moved attitude person) |> fst
-              let friend, enemy = after Friendly, after Hostile
-              Expect.equal friend.Characters[tam].Location joined.PartyLocation "stayed"
-              Expect.equal enemy.Characters[tam].Location moved.PartyLocation "here"
-              Expect.equal enemy.Characters[tam].Attitude Hostile "a foe"
-              Expect.isEmpty (Invariants.check moved friend) "invariants"
+              let back = MoveCharacter(tam, Place(Id.location joined.PartyLocation))
+
+              let after held attitude = apply moved (CompanionCheck.leaveOps held attitude person) |> fst
+
+              for attitude in [ Friendly; Hostile ] do
+                  Expect.equal (after [] attitude).Characters[tam].Location moved.PartyLocation "where the page ends"
+                  let sent = after [ SetAttitude(tam, Hostile); back ] attitude
+                  Expect.equal sent.Characters[tam].Location joined.PartyLocation "where the answer sent him"
+                  Expect.equal sent.PartyLocation moved.PartyLocation "alone"
+                  Expect.equal sent.Characters[tam].Attitude attitude "on the terms the question gave"
+                  Expect.isEmpty (Invariants.check moved sent) "invariants"
+          }
+
+          test "an op that moves or turns a companion is held back, and never moves the party" {
+              let toward = (elsewhere joined).PartyLocation
+              let move who = MoveCharacter(who, Place(Id.location toward))
+              let turn = SetAttitude(tam, Hostile)
+              let kept, held = Mechanics.shapeMoves joined [ move tam; turn; AddLore "a tale" ]
+              Expect.equal kept [ AddLore "a tale" ] "the rest stands"
+              Expect.equal (held |> List.map _.Op) [ move tam; turn ] "both held"
+
+              let kept, _ = Mechanics.shapeMoves joined [ move tam; move (CharacterId "mira") ]
+              Expect.equal kept [ MoveParty toward ] "a move of the story's own is still the party's"
+
+              let kept, held = Mechanics.shapeMoves world [ move tam; turn ]
+              Expect.equal (kept, held) ([ move tam; turn ], []) "not a companion: as before"
           }
 
           test "only a YES clear in both orders counts" {
@@ -82,6 +108,7 @@ let tests =
               Expect.equal (CompanionCheck.partingAttitude [ friend; friend ]) Friendly "friend"
               Expect.equal (CompanionCheck.partingAttitude [ friend; enemy ]) Indifferent "a split"
               Expect.equal (CompanionCheck.partingAttitude [ None; friend ]) Indifferent "no odds"
+              Expect.isNone (CompanionCheck.partingTerms [ friend; enemy ]) "and an eval can tell unclear from STRANGER"
           }
 
           test "every calling is an SRD class, and every SRD class is a calling" {

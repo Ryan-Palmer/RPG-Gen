@@ -27,6 +27,12 @@ let traceLink (trace: string) (span: string) =
 let spoilerStages =
     set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck"; "arc"; "arccheck"; "beatcheck"; "safecheck" ]
 
+/// The companion questions (#224): that one was asked at all says the arc lets a person on the page join (and one never
+/// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
+let private companionStage (name: string) = name.StartsWith "companion"
+
+let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (companionStage line.Stage)
+
 /// The root span of a page's run, and its tags.
 let rootName = "page"
 let private storyTag = "rpggen.screen.story"
@@ -281,6 +287,7 @@ let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
         runs
         |> List.maxBy (List.map _.Started >> List.max)
         |> List.sortBy _.Started
+        |> List.filter (shows spoilers)
         |> List.map (call spoilers)
 
 /// Page `page` on the screen, after the world `before` it, with its calls. What the page makes for the DM's arc (the
@@ -331,7 +338,7 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
               Rejected = rejected aside.Rejected })
       Beat = page.Beat
       Summary = page.Summary
-      Timings = page.Timings
+      Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (companionStage name))
       Calls = calls }
 
 /// Every page of a story on the screen, oldest first, each with its latest run's calls; and the latest run after them
@@ -614,7 +621,7 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
                         safely log $"story {story}, page {number}: a call arrived after the writer closed"
 
                     match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
-                    | true, watch -> watch (call false line)
+                    | true, watch when shows false line -> watch (call false line)
                     | _ -> ()
         with error ->
             safely log $"a call was not recorded ({error.Message})"
