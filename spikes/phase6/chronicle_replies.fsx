@@ -97,7 +97,7 @@ let firsts (group: (int * Page list * Schema.ChronicleReply) list) =
 
 printfn "first attempts among them: %d kept, %d still over" (firsts kept) (firsts over)
 
-for name, group in [ "kept under the new limit", kept; "still over, code writes", over ] do
+for name, group in [ "within the limit", kept; "still over, code writes", over ] do
     if not group.IsEmpty then
         let chars = lengths group
 

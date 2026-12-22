@@ -253,23 +253,6 @@ let tests =
                   if one.Number > told then
                       Expect.contains lines $"{one.Number}. {one.Summary}" $"page {one.Number} in the slice"
 
-          test "a long story's entry may be longer: up to 60% of one line per page (#269)" {
-              let story =
-                  pages 40
-                  |> List.map (fun one ->
-                      { one with
-                          Summary = String('x', 115) + "." })
-
-              let reply (length: int) : Schema.ChronicleReply =
-                  { ThesePages = "They walked."
-                    WholeStory = String('y', length) }
-
-              // 40 lines of about 121 characters: 60% is over 2,800.
-              Expect.isOk (TablePrompts.tidyChronicle story (reply 2800)) "kept"
-              Expect.isError (TablePrompts.tidyChronicle story (reply 3000)) "over 60%"
-              Expect.isError (TablePrompts.tidyChronicle (List.take 16 story) (reply 1601)) "short stories keep 1,600"
-          }
-
           test "code's entry is the last whole story, then every summary since, nothing cut (#269)" {
               let story = pages 16 |> chronicled 7 0
               let entry = TablePrompts.foldedChronicle story (Some "They met Tam.")
