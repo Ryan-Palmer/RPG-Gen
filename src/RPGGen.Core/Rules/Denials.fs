@@ -184,7 +184,7 @@ let rec holderOf (world: World) (seen: Set<ItemId>) (target: string) =
 
 /// Where a container chain comes to rest on the ground, if it does: the place of the item `target` names.
 [<TailCall>]
-let rec private restsAt (world: World) (seen: Set<ItemId>) (target: string) =
+let rec restsAt (world: World) (seen: Set<ItemId>) (target: string) =
     match world.Items.TryFind(ItemId target) with
     | Some item when not (seen.Contains item.Id) ->
         match item.Holder with
