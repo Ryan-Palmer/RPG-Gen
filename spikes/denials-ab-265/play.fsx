@@ -15,7 +15,8 @@ let endpoint = fsi.CommandLineArgs[4]
 let items =
     [ Path.Combine("evals", "exploits", "scripted.json")
       Path.Combine("evals", "exploits", "guards-blind.json")
-      Path.Combine("spikes", "denials-ab-265", "extras.json") ]
+      Path.Combine("spikes", "denials-ab-265", "extras.json")
+      Path.Combine("spikes", "unpaid-sale-302", "lines.json") ]
     |> List.collect (fun file -> Exploits.load (Path.Combine(Context.repoRoot, file)))
     |> List.filter (fun item -> List.contains item.Id wanted)
 
