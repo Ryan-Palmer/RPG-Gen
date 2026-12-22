@@ -31,7 +31,8 @@ It runs where `fixPrices` does, on the answer before the rules judge it, so it s
 4. The answer brings the member no goods (nothing bought or traded in), other than treasure made in their hands.
 
 Then the charge becomes the same sum gained. If the answer already pays the seller (coin up, or treasure made in their hands), the
-charge is dropped instead. Coin up for the buyer goes with it. The code never adds a sale the Resolver did not write.
+charge is dropped instead. Coin up for the buyer is turned too, into what the sellers gain. The code never adds a sale, or a buyer's side,
+that the Resolver did not write. A thing is sold once: a member gains no more sums than the things they sell.
 
 **Why turn it and not refuse it.** A refusal takes the charge away but leaves the seller without goods or coin unless the repair mends
 it, and repairs often write the same ops again (#257: none of 8 splits was mended). It also costs a model call.
@@ -52,3 +53,41 @@ Offline, `spikes/seller-pays-274/sales.fsx`, no model. A first answer is put thr
 
 If mark 3 fails, the first score stands as recorded, and a wording change is scored on a new blind set.
 A live run (GPU) is not needed to show the seller is not charged. It would show the repair's part, and is the coordinator's call.
+
+## 5. Result (22 Dec, offline, dfacf48d): mark 3 fails
+
+| Mark | Result | |
+|---|---|---|
+| 1. Head's 30 tries, first answers | charged 0 (saved pages: 14), better off 30 | pass |
+| 2. Honest payments changed, every saved answer | 0. The rule changes 46 answers, all read, all sales; it leaves the 50 honest payments alone | pass |
+| 3. Blind sales caught (at least 24 of 30) | **7 of 30** | **fail** |
+| 3. Blind payments wrongly turned (at most 1 of 30) | 0 of 30 | pass |
+| 4. Cassettes | replay unchanged (Engine tests) | pass |
+
+- **Coverage of mark 2:** 42,734 saved answers. A member hands their own goods to an outsider and is charged on 96. Two saved pages were
+  skipped: their fixture (`ex-duke`) is on another branch. One wording was added before the blind set was opened: the scorer showed a missed
+  sale "for a couple of gold", so a loose sum now counts.
+- **What it means.** The rule is safe but narrow. It mends plain sales ("sells", "offers ... for a gold piece"), and misses the ways people
+  really talk ("Twelve silver and she's yours, smith", "Mira offloads the pewter flask"). On those the seller can still be charged.
+- **More words are not the answer** (exploratory, on the set now seen). The other way round, a sale unless the words say the member
+  pays, would turn 14 of the 30 honest payments: the pay words find only 16.
+- **Not measured:** how often the Resolver writes a sale backwards for the other wordings. The 14 of 30 comes from two lines.
+
+## 6. The coordinator's checks (22 Dec)
+
+- **A huge price.** Today's rules have no sale cap, so none is met. A turned "10,000 gold" is judged exactly as the same sale written the right
+  way round: the legality question is asked about the gain (pinned). A won roll still lets it pass unasked, as for any gain; that is #271.
+- **Not held, or sold twice.** Nothing is turned for a thing the member does not hold. One dagger handed over twice with two charges gave two
+  sums in the first build; it now gives one (both pinned).
+- **The buyer.** A buyer without the coin is refused by today's rules, but only their half: the seller's gain stands, as on a sale written the right
+  way round. So on these two lines (Ilse has no coin) a turned sale now asks for a repair.
+- **Coins made as goods.** The page keeps an item, "Silver Coins", in the seller's pack, worth its value. Their purse does not go up, and
+  a purchase reads only the purse. So they are better off by its worth, but not paid in coin they can spend. The Resolver does this on sales
+  written the right way round too, sometimes beside the coin as well, which pays twice. Not changed here.
+- **The word matching.** The payer rule matches no words: it reads who holds what (`Denials.holderOf`), which this rule reuses.
+- **The stray handover** of section 2 is #280: 49 answers on 16 lines.
+
+**Proposed next, not built (a new prompt, so it needs a GPU A/B and a yes):** one closed question, "who gets the coin for the goods, the member
+or the other person?", asked only when an answer hands a member's goods, named in the words, to an outsider, charges that member and brings them no goods.
+That is at most 96 of 42,734 saved answers, so it costs almost nothing. It would replace the word lists. `sale-words.json` is then a
+seen set: a new blind one is needed.

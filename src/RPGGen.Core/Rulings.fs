@@ -458,8 +458,10 @@ let private names (input: string) (item: Item) =
 /// A member who sells their own goods is not charged for them (#274): the Resolver often writes the sale backwards
 /// (the seller's `ChangeGold` below 0, the buyer's above). When the player's words sell a thing the member holds, the
 /// ops hand it to someone outside the party and bring the member no goods, the member's charge becomes the same sum
-/// gained; or goes, if the ops already pay them (coin up, or treasure made in their hands). The buyer's coin up goes
-/// with it. Returns the ops and the charges it changed (as the Resolver wrote them).
+/// gained; or goes, if the ops already pay them (coin up, or treasure made in their hands). A thing is sold once: a
+/// member gains no more sums than the things they sell. The buyer's coin up is turned too, into what the sellers gain,
+/// so the rules judge both sides as any sale's (a buyer without the coin is refused, a member's gain is asked about).
+/// A buyer's side the Resolver left out is not added. Returns the ops and the charges it changed (as the Resolver wrote them).
 let fixSales (world: World) (input: string) (ops: Op list) =
     let holder = Denials.holderOf world Set.empty
     let member' (who: CharacterId) = world.Party |> List.contains who
@@ -471,9 +473,10 @@ let fixSales (world: World) (input: string) (ops: Op list) =
                 | TransferItem(id, Destination target) ->
                     match holder (Id.item id), holder target, world.Items.TryFind id with
                     | Some seller, Some buyer, Some item when member' seller && not (member' buyer) && names input item ->
-                        Some(seller, buyer)
+                        Some(id, seller, buyer)
                     | _ -> None
                 | _ -> None)
+            |> List.distinctBy (fun (id, _, _) -> id)
         else
             []
 
@@ -495,26 +498,53 @@ let fixSales (world: World) (input: string) (ops: Op list) =
 
     let turned (op: Op) =
         match op with
-        | ChangeGold(who, cp) -> cp < 0 && List.exists (fst >> (=) who) sales && not (buysToo who)
+        | ChangeGold(who, cp) -> cp < 0 && List.exists (fun (_, seller, _) -> seller = who) sales && not (buysToo who)
         | _ -> false
+
+    let soldBy (who: CharacterId) = sales |> List.filter (fun (_, seller, _) -> seller = who)
 
     match ops |> List.filter turned with
     | [] -> ops, []
     | charges ->
-        let sellers =
+        // What each seller gains, one sum for each thing they sell: the rest of their charges go.
+        let gains =
             charges
             |> List.choose (function
-                | ChangeGold(who, _) -> Some who
+                | ChangeGold(who, cp) when not (paidAlready who) -> Some(who, -cp)
                 | _ -> None)
+            |> List.groupBy fst
+            |> List.collect (fun (who, sums) -> sums |> List.truncate (soldBy who).Length)
 
-        let buyers = sales |> List.filter (fun (seller, _) -> List.contains seller sellers) |> List.map snd
+        let buyers =
+            sales
+            |> List.filter (fun (_, seller, _) -> List.exists (fst >> (=) seller) gains)
+            |> List.map (fun (_, seller, buyer) -> buyer, seller)
+            |> List.distinct
 
+        let owed (buyer: CharacterId) =
+            buyers
+            |> List.filter (fst >> (=) buyer)
+            |> List.collect (fun (_, seller) -> gains |> List.filter (fst >> (=) seller))
+            |> List.sumBy snd
+
+        // Each gain and each buyer's payment stands where the first op it replaces stood.
         ops
-        |> List.choose (fun op ->
-            match op with
-            | ChangeGold(who, cp) when turned op -> if paidAlready who then None else Some(ChangeGold(who, -cp))
-            | ChangeGold(who, cp) when cp > 0 && List.contains who buyers -> None
-            | _ -> Some op),
+        |> List.mapFold
+            (fun (left: (CharacterId * int) list, paid: CharacterId list) op ->
+                match op with
+                | ChangeGold(who, cp) when turned op ->
+                    match left |> List.tryFindIndex ((=) (who, -cp)) with
+                    | Some index -> Some(ChangeGold(who, -cp)), (List.removeAt index left, paid)
+                    | None -> None, (left, paid)
+                | ChangeGold(who, cp) when cp > 0 && List.exists (fun (_, _, buyer) -> buyer = who) sales ->
+                    if owed who > 0 && not (List.contains who paid) then
+                        Some(ChangeGold(who, -(owed who))), (left, who :: paid)
+                    else
+                        None, (left, paid)
+                | _ -> Some op, (left, paid))
+            (gains, [])
+        |> fst
+        |> List.choose id,
         charges
 
 // ---------- foes overcome without a fight ----------
