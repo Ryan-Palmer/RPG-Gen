@@ -934,9 +934,10 @@ let mayFollow root (id: string) =
         File.Exists path && tryReadText path |> Option.exists _.Contains($"\"{nameof BookClosed}\""))
     && (load root id |> Result.exists (fun story -> Sequel.mayFollow story.World))
 
-/// Copy each person's first look from a closed book into its sequel (#223): the one the carried world describes. One not
-/// drawn is left out: it is drawn when it is needed. A copy that fails costs only the portrait; it is told to `log`.
-let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
+/// Copy the people of a closed book into its sequel (#223): the portrait of each one's first look, the one the carried
+/// world describes, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
+/// left out: it is made when it is needed. A copy that fails costs only that file; it is told to `log`.
+let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
     let made =
         setup
         |> List.choose (fun event ->
@@ -954,3 +955,9 @@ let carryPortraits (log: string -> unit) root (earlier: Story) (sequel: StoryHea
 
             if copied.IsNone then
                 log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"
+
+    for clip in Clips.carried earlier.Pages setup do
+        let copied = tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) clip) clip
+
+        if copied.IsNone then
+            log $"story '{sequel.Id}': the voice {clip} could not be copied"

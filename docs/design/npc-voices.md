@@ -105,6 +105,8 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 `clips/<name key>.wav` in the story folder: the voice is part of the story. Every clip says the same words
 (`Clips.words`), which must never change. A fork copies the
 clips of the people its pages have; a tear-out deletes those of people no longer in the story, or who have no look again.
+A sequel keeps a person's clip if they still have the look it was made from. That look is read from the log: if the people of
+that name ever had two looks, the clip could be of either and stays behind.
 
 The server sends the clip with each line (`POST /speak` with `voice: {text, wav}`, base64, about 1 MB on loopback), so the
 sidecar reads no path outside `voice/data` and keeps nothing between runs. It keeps the encoded clips in memory until

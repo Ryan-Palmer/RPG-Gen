@@ -42,3 +42,23 @@ let allPaths (pages: Page list) : Set<string> =
     |> Seq.filter (description None >> Option.isSome)
     |> Seq.map path
     |> Set.ofSeq
+
+/// Every clip `events` may have made, each with the looks it may be of: more than one when its people changed, or when
+/// two of one name share it.
+let private looksOf (events: Event list) : Map<string, Set<string>> =
+    events
+    |> List.scan (fun world event -> Evolve.fold world [ event ]) Evolve.empty
+    |> List.collect (fun world -> List.ofSeq world.Characters.Values)
+    |> List.choose (fun person -> description None person |> Option.map (fun look -> path person, look))
+    |> List.groupBy fst
+    |> List.map (fun (path, found) -> path, found |> List.map snd |> Set.ofList)
+    |> Map.ofList
+
+/// The clips a sequel keeps (#223): of each person its page 0 makes who still has the one look their clip was made from.
+let carried (earlier: Page list) (setup: Event list) : Set<string> =
+    let before = earlier |> List.collect Evolve.pageEvents |> looksOf
+
+    looksOf setup
+    |> Map.filter (fun path looks -> looks.Count = 1 && before.TryFind path = Some looks)
+    |> Map.keys
+    |> Set.ofSeq

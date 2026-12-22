@@ -352,7 +352,7 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                               Difficulty = earlier.Header.Difficulty
                               Follows = Some { Story = id; Book = book } }
                             (fun header ->
-                                Store.carryPortraits
+                                Store.carryPeople
                                     (eprintfn "Store: %s")
                                     services.Stories
                                     earlier
