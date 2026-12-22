@@ -78,4 +78,16 @@ has the arc (7 beats; 2 pushes; 3 pages with a brought beat's line, none hit), s
 3. Turn failures 0 and invariants 0.
 4. A fresh reader of 20 forced pages: at least 16 keep the player's action in the story.
 
+**Noise floor, measured on 22 Dec** (`20261222-080325-288-head1`, `20261222-092249-288-head2`, built at `2d60405f`,
+source as `ade5b4eb`):
+
+| Count | head1 | head2 |
+|---|---|---|
+| Beats reached / acts ended | 2 / 0 | 4 / 0 |
+| Brought-line pages where the beat happened | 1 of 31 | 0 of 12 |
+| Beat happened on other lines | 1 of 3 | 4 of 29 |
+| Turn failures / invariants | 0 / 0 | 1 / 0 (player-bot wrote nothing) |
+
+So clue mark 2 means **more than 6 beats** (the better head's 4 plus the gap of 2).
+
 "Most cooperative stories of 60 turns end act 1" (#288's done-when) needs a 60-turn run after that, about 2 hours.
