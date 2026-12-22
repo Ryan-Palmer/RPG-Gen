@@ -76,15 +76,26 @@ looking-skill check by **anyone** on the page, so a page can be filed by another
   (two readers); 9 had only the general place.
 - **Tried and dropped:** offering every unfound clue of the secret. 28 of the 45 had another, and it fitted on 4.
 
-**Proposed change (design only): draft clues the party can find out for themselves.** In the routes prompt and the
-plotter's: a clue is what the party would see, hear or find at its spot; if it is someone's words, that person is at the
-spot. Never a rumour, a report or a paper the party would first have to come by. The clue stays earned. Marks, to fix
-before any run; a drafting probe, no play, a few minutes of GPU:
+**The change (`claude/act-one-288-clues`): draft clues the party can find out for themselves.** In the routes prompt and
+the plotter's: a clue is what the party can see, hear or find where it is, or be told by someone who is there when they
+ask; never something said or written by someone who is not there. The clue stays earned.
 
-1. A blind reader finds at most 1 clue in 10 told by someone who is not there, and fewer than in the head drafts.
-2. Drafts refused by code's checks are no more than in the head.
+**Marks of the drafting check (fixed before any run).** Both wordings draft from the same 12 saved stories
+(`288-head1`, `288-head2`): act 1's routes and an opening's notebook plan (`draft.fsx`), one call each, head build
+`629da618` against the change, eval mode. A fresh reader judges the clues shuffled, without knowing the wording.
 
-Whether more clues are then found in play needs long runs after it (about 75 minutes for two new heads and an arm).
+1. **Findable.** A clue is findable when the party can learn it by looking, listening or searching where it is, or by
+   asking someone who is there. In the new wording at least 9 in 10 are findable, and the share that are not is at
+   most half the head's.
+2. **Clear.** The share naming one concrete thing a reader can picture is not more than 5 points below the head's.
+3. **Tied.** The share that points toward its truth or beat without stating it is not more than 5 points below the
+   head's.
+4. **Varied.** The share of secrets and beats whose clues send the party to do or look at different things is not
+   more than 10 points below the head's.
+5. Drafts refused by code's checks are no more than in the head.
+
+If it passes: long runs, head against new (two new heads and one arm, as v2 has moved), judged for clues found per
+offer page and beats reached, with marks fixed before them.
 
 Of 527 long-story act 1 pages that waited for a clue:
 

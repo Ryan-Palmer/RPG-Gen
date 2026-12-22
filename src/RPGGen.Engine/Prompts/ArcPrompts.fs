@@ -15,7 +15,7 @@ let arcWriter =
       ""
       "- A beat is one concrete thing that happens or is learned, small enough to happen on one page, in one place, with the people it names. It is a situation the party can arrive at, never a deed of the party."
       "- A lead is what the party learns that points them to a beat: one sentence."
-      "- A route is one clue to a beat: what the party could see, hear, find or be told, and where. It points toward the beat and never states it."
+      "- A route is one clue to a beat: what the party can see, hear or find for themselves where it is, or be told by someone who is there when they ask, and where. Never something said or written by someone who is not there. It points toward the beat and never states it."
       "- A front is someone who wants something and the steps they take if nobody stops them; the last step is the outcome the party would want to prevent."
       "- The cast is the people, places and things the beats need, each with an exact name and one line saying who or what they are to the story. A party member is never in the cast."
       ""
@@ -154,7 +154,7 @@ let routesUser (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
           yield "WRITE NOW: three routes for each of these beats:"
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
           yield
-              "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
+              "Each route: Text, one sentence saying what the party can see, hear or find for themselves at its Via, or be told by someone who is there when they ask, that points toward the beat without stating it; never something said or written by someone who is not there. Via, the cast name where the clue is, or anywhere for a sign the party can notice for themselves wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
