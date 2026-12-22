@@ -718,10 +718,6 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
 
-/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
-export const beginSequel = (id: string, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
-  streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, {}, onEvent, onOpen);
-
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {
   let hash = 0x811c9dc5;
