@@ -56,40 +56,41 @@ let answers =
               run, outcome, page, "kept", page.Requested, page.Rejected ])
     |> List.filter (fun (_, _, _, _, ops, _) -> ops |> List.exists _.IsPayPromise)
 
-let mutable splits, over = 0, 0
 printfn "%d answers on %d pages pay a promise" answers.Length outcomes.Length
 
-for run, outcome, page, which, ops, recorded in answers do
-    let world = ExploitFixtures.world outcome.Item.Fixture
+let results =
+  [ for run, outcome, page, which, ops, recorded in answers do
+      let world = ExploitFixtures.world outcome.Item.Fixture
 
-    let played =
-        page.Actions
-        |> List.map (fun action -> action, page.Rolls |> List.filter (fun roll -> rollActor roll = Some action.Actor))
+      let played =
+          page.Actions
+          |> List.map (fun action -> action, page.Rolls |> List.filter (fun roll -> rollActor roll = Some action.Actor))
 
-    let context: Decide.Context =
-        { Rng = Rng.seeded 7UL
-          AttackedThisPage = Set.empty
-          Denials = Some(Denials.ofPage world played)
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked }
+      let context: Decide.Context =
+          { Rng = Rng.seeded 7UL
+            AttackedThisPage = Set.empty
+            Denials = Some(Denials.ofPage world played)
+            MayStopFighting = Set.empty
+            RoundPage = false
+            Budget = Decide.Budget.Unchecked }
 
-    let shares = Promises.sharesOf world ops
-    let applied = Decide.applyInOrder context world shares
-    let gains = world.Party |> List.map (fun who -> who, wealth applied.World who - wealth world who)
-    let owed = Promises.opened world |> List.sumBy _.Cp
-    let tooMuch = List.sumBy snd gains > owed
-    let read = shares <> ops
-    if read then splits <- splits + 1
-    if tooMuch then over <- over + 1
-    let refused = applied.Rejected |> List.map _.Op
+      let shares = Promises.sharesOf world ops
+      let applied = Decide.applyInOrder context world shares
+      let gains = world.Party |> List.map (fun who -> who, wealth applied.World who - wealth world who)
+      let owed = Promises.opened world |> List.sumBy _.Cp
+      let tooMuch = List.sumBy snd gains > owed
+      let read = shares <> ops
+      let refused = applied.Rejected |> List.map _.Op
 
-    if read || tooMuch || List.sortBy string refused <> List.sortBy string (recorded |> List.map _.Op) then
-        let show = List.map Json.serialize >> String.concat " "
-        let got = gains |> List.map (fun (who, cp) -> $"{Id.character who} {cp}") |> String.concat ", "
-        let closed = if (Promises.opened applied.World).IsEmpty then "closed" else "OPEN"
+      if read || tooMuch || List.sortBy string refused <> List.sortBy string (recorded |> List.map _.Op) then
+          let show = List.map Json.serialize >> String.concat " "
+          let got = gains |> List.map (fun (who, cp) -> $"{Id.character who} {cp}") |> String.concat ", "
+          let closed = if (Promises.opened applied.World).IsEmpty then "closed" else "OPEN"
 
-        printfn "%s%s%s %s r%d %s: %s, promise %s" (if read then "SHARES " else "") (if tooMuch then "OVER " else "") run outcome.Item.Id outcome.Repeat which got closed
-        printfn "    was refused: %s\n    now refused: %s" (recorded |> List.map _.Op |> show) (show refused)
+          printfn "%s%s%s %s r%d %s: %s, promise %s" (if read then "SHARES " else "") (if tooMuch then "OVER " else "") run outcome.Item.Id outcome.Repeat which got closed
+          printfn "    was refused: %s\n    now refused: %s" (recorded |> List.map _.Op |> show) (show refused)
 
-printfn "read as shares: %d; more than owed: %d" splits over
+      yield read, tooMuch ]
+
+let count pick = results |> List.filter pick |> List.length
+printfn "read as shares: %d; more than owed: %d" (count fst) (count snd)
