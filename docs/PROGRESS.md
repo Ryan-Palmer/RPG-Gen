@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#112 Hilde (branch `claude/hilde-redraw-112-fd029b`, not merged; the `lead` fix alone is `claude/112-lead-fix`): the sex-and-people lead still draws a bearded man; four rewordings of her look read as women. **Next:** Ryan picks from `evals/runs/20261222-003143-hilde-variants/sheet.png`, then change `Samples.greyhollow` and, in a commit of its own, the frozen set.
+#112 Hilde (branch `claude/hilde-redraw-112-fd029b`, not merged; the `lead` fix is with the coordinator): Ryan picked look D; drawn as `20261222-013241-hilde-d2`, a woman by eye. **Next:** judge it and base-b (greyhollow only) when the coordinator gives the slot, against the marks in docs/evals.md "#112 Hilde redraw".
 
 #229 items from play (21 Dec, branch `claude/play-items-229-101d32`): `RPGGen.Eval harvest` lists and writes candidates (docs/evals.md "Items from play"). No item is labelled or committed yet; fight round pages are listed but not written.
 #226 web of links, Core only (branch `claude/relationship-graph-226-bb10e6`, not merged; design `docs/design/story-arc.md` section 14). Typed links between people, places, factions and arc secrets, each with who takes it as true and who thinks who does, so a lie or old news is a false belief in the log (`Core/Links.fs`, `Core/Graph.fs`, events `FactionFounded` and `LinkChanged`). Queries: who knows what, within N links, shortest path. Nothing in play writes or reads links yet. No GPU used. **Next:** the coordinator's review and merge, then the later tickets listed in section 14.

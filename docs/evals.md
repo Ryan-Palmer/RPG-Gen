@@ -1769,6 +1769,10 @@ so "braided auburn beard-locks" is asked nowhere now and "long auburn hair in tw
 warhammer and shield are mark 3's. The planted faults (`evals/images/faults.json`) and Ryan's labels on base-a keep
 the old words: they belong to pictures already drawn.
 
+**Marked draw (22 Dec, `20261222-013241-hilde-d2`, 26 pages; peak 26,634 MiB).** An earlier `-005316-hilde-d` was cut
+off by a blue screen and is not used. Mark 2 passes by Claude's eye: both portraits read as a woman, no page that shows
+her face has a beard, and Pip is still a young man. Ryan's eye decides. Marks 1 and 3 wait for the judge.
+
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
 `RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
