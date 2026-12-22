@@ -374,6 +374,10 @@ and judges each alone by the gate's mark 6. Marks, on the arm without the rule:
 The other arm's count of new stories is reported beside it: if it is as high, the rule was not the cause. All pass: the
 request is frozen and the gate runs. One fails: stop.
 
+**Result, `20261222-131810-223-magic`: all pass.** P1 8 of 8, P2 8 of 8, P3 0 against 0. The other arm had 7 of 8 new, so
+the count alone does not show that the rule was the cause; but 5 of its 8 verdicts were close calls, each for the runes or
+the dead coming back, and none of the 8 without it was. The request is frozen at `dff3f715`.
+
 ### The gate: its books and marks (committed before any run of the built version)
 
 No saved story has ended yet (0 of 554), so the app writes each book's last page: its acts are marked as ended, and one
