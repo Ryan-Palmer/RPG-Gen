@@ -24,7 +24,8 @@ let private world =
           Role = "a wrecker"
           Wants = None
           Bound = Some(EntityRef.Character tam, 0)
-          Safe = false }
+          Safe = false
+          Hub = None }
 
     { here with
         Arc =

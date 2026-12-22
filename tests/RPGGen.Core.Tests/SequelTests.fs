@@ -517,7 +517,8 @@ let tests =
                     Kind = kind
                     Role = "somebody"
                     Wants = ""
-                    Safety = ArcDraft.Dangerous }
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub }
 
               let act owner needs : ArcDraft.Act =
                   { Question = "Will it hold?"

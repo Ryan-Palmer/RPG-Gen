@@ -24,7 +24,8 @@ let world =
           Role = "the smuggler's eyes on the shore"
           Wants = None
           Bound = Some(Character(CharacterId bound), 0)
-          Safe = false }
+          Safe = false
+          Hub = None }
 
     { world with
         Arc =
