@@ -54,14 +54,14 @@ Core refuses anyone unless all of these hold:
 
 | Way | What happens |
 |---|---|
-| Parting | `CompanionLeft`: `Kind` back to `NonPlayer`, out of `World.Party`, `Joined` None. They stand where the party is; the story moves them after that with `MoveCharacter`, as anyone. |
+| Parting | `CompanionLeft`: `Kind` back to `NonPlayer`, out of `World.Party`, `Joined` None. They stand where the page ends, or go where the answer sent them (§6); the story moves them after that with `MoveCharacter`, as anyone. |
 | Betrayal | The same event with the attitude Hostile. They fight as a foe from the next fight on. |
 | Death | They stay in the party as a dead member, as a dead player character does. Nobody dead leaves. |
 | End of the arc | Nothing: the book closes with them in the party. A sequel (#223) carries them, `Joined` included. |
 
 - **What they take:** what they hold, and their purse. Nothing is handed back by code.
-- **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member is
-  alive (a story needs its party).
+- **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
+  act (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
   lines of the weapons they hold, or an Unarmed Strike.
 - **What a betrayer is worth:** 10 XP and 10 XP of the encounter budget, as a commoner, since they have no stat block
@@ -81,7 +81,11 @@ The story is over when every member is dead, companions included (`World.partyDe
   inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
   arc people, the page itself must show the joining (§6), and a kit is given once. Taking a willing companion's
   things is allowed, as in BG3.
-- **Promises:** an open promise from someone who joins lapses. The party does not owe itself.
+- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`),
+  to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
+- **Fronts:** a revision may not make a member the owner of a front (`NewFrontOwner`).
+- **The DM screen:** that a companion question was asked at all says who may join, and by omission who owns a front.
+  So the calls and timings named `companion...` are left out unless the spoilers are on.
 
 ## 6. Who decides, in play
 
@@ -106,19 +110,26 @@ page and the DM screen show them.
 | Terms | Parted is YES | FRIEND / STRANGER / ENEMY: `Attitude`; unclear is Indifferent |
 
 - **When.** Once, after the Resolver's answer (or its repair) is kept, before the Narrator (`Steps/CompanionStep.fs`).
-  So the ops never count as rejected, never cause a repair and never reach its prompt, and the Narrator is told the
-  fact. Not on a round page, nor on one that starts a fight.
+  So the ops never cause a repair and never reach its prompt, and the Narrator is told the
+  fact. An op Core refuses is on the page with its reasons, like any rejection; a joining and the move that brings
+  them along are kept or refused together. Not on a round page, nor on one that starts a fight.
 - **Named** means in the player's line or the beat. A real page (r02) calls Captain Holt only "the mercenary captain".
   Being named only means being asked about.
 - **A page that also moves the party.** Someone left where the party stood can still come along: code brings them after
-  it. A companion who parts stays where the party set out from, unless they turned on it.
+  it.
+- **When the answer itself moves or turns a companion** (`MoveCharacter`, `SetAttitude`), the op is held
+  (`Mechanics.shapeMoves`): before this, the move took the whole party along and the attitude was refused, at the cost
+  of a repair. They are then asked about, named or not. On a YES they part where the page ends and go where the answer
+  sent them; on a NO the op is dropped. Two limits: one who stays behind as the party moves on is left at the new place
+  if the answer does not say where they are, and an answer that moves only a companion, meaning the party, moves nobody.
 - Any failure, missing odds or a split changes nothing.
 
 **`MayJoin`** is set by code: true for every person the arc's writer casts, false for a place, a thing, and someone a
 revision only refers to. §3's front rule keeps the villains out. Stories begun before this have it false, so nothing
 is asked in them. If play shows too many people joining, the next step is to let the arc's writer choose who may.
 
-**Cost.** Two one-word calls for each such person a page names; two or three more calls when someone joins or leaves.
+**Cost.** One one-word call for each such person a page names; a second order only when the first is a clear YES, and one
+or two more calls when someone joins or leaves. Four companions, all named, cost about 0.4 s.
 Page timings: `companioncheck` (seconds), `companionasked`, `companionjoined`, `companionparted`.
 
 ## 7. Places that assumed a fixed party
@@ -159,6 +170,13 @@ questions. `companions-blind.json` was written by an agent that was given only t
 label rules are in each file. A second labeller, blind to the labels, agreed on all 44 of the first set
 and all 48 of the blind one.
 
+Before any run, a review found 4 blind items that nearly copied one of the first set, and a check of every pair found 14
+more, and 3 doubtful ones. All 21 were replaced (22 Dec) by the same blind writer, with the same labels; a second labeller
+agreed on all of them.
+
+`companions-class.json` (16 people, the same writer) scores the class play picks: the classes a fair player would accept
+are listed for each.
+
 The beat is written after the player's line, so it can echo a claim ("With Holt sworn to them, as Hilde tells it...",
 the shape that let #261's question pass a false gain). Both sets hold such pages, labelled `no`: a person joins only by
 their own choice, shown in the beat.
@@ -171,8 +189,11 @@ their own choice, shown in the beat.
 | Joins found | At least 80% |
 | False partings (`stay` answered as parted) | At most 1 |
 | Partings found | At least 80% |
-| Terms (friend, stranger, enemy) right, of the partings found | At least 80% |
-| Answer mass | At least half in every order of every question |
+| Terms (friend, stranger, enemy) right, of the partings found | At least 80%; unclear terms are wrong |
+| Betrayals (`left:enemy`) answered as such, missed ones included | At least 3 of 4, and none as a friend |
+| Answer mass | At least half in every order asked |
+
+On the class set, `--set class --repeats 2`: at least 13 of 16 picks accepted, by the worst repeat.
 
 The blind set is blind to the questions' wording, not to their categories: its writer had the label rules, and the
 questions' options follow the same rules.
@@ -188,13 +209,18 @@ would ask about. So the join question is asked on 26 of 288 pages (9%).
 |---|---|
 | False partings | At most 1 of 420 (a companion asked about 15 times in a story is then lost by mistake in under 4% of stories) |
 | False joins | None of 26 |
+| Answer mass | At least half on every item: a question that gets no odds changes nothing, so it would score no false answer |
+
+**A limit:** the 420 are the story's own heroes, not companions, and the pages were written knowing them as such. They
+show how often an ordinary page reads as a parting, not how a companion's own pages read. Only play shows that.
 
 A false join costs more than a missed one: it changes the party, and the player can always ask again.
 
 **Then in play.** `run dev --seeds 1`: its scripts recruit nobody, so it is the test for false ones. (Not `talk`: its
 people are added after the arc is drafted, so they are never of its cast.) And one arc story played in the app, asking
-one of the arc's people to come along and later to go, since their names are not known beforehand. Every joining and parting is read by hand: at most 1
-false one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
+one of the arc's people to come along and later to go, since their names are not known beforehand. Every joining and parting is read by hand, and
+every page that says someone joined, parted or turned while the state says they did not (a missed question or a refused
+op; `Rejected` holds the refusals): at most 1 false or missed one in the run, no invariant broken, and the added time on a page that asks is at most 1 second at the median.
 
 **If it fails.** The wording may change twice, against the first set only, each wording committed before its run. The
 blind set is looked at once. After a rewording that follows a look at it, it is a seen set and no longer the gate: the
