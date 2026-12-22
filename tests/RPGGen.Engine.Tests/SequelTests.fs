@@ -138,6 +138,67 @@ let tests =
                   "the opening breaks no invariant"
           }
 
+          testTask "one the players never met is shown to the storyteller when the new arc's opening brings them in" {
+              // Netta is the finished arc's, named by no page; the ledger the page speaks of keeps her in the world.
+              let made =
+                  { book[1] with
+                      Events = []
+                      Narration = "They speak of the Tide Book."
+                      Arced =
+                          Some(
+                              book[1].Events
+                              @ [ ItemCreated
+                                      { (Seq.head world.Items.Values) with
+                                          Id = ItemId "tide-book"
+                                          Name = "Tide Book"
+                                          Holder = HeldBy netta.Id } ]
+                              @ closing
+                          ) }
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; made ]) "a sequel"
+
+              Expect.isTrue
+                  (PlayersView.unrevealed [ { blank 0 with Events = sequel.Setup } ] "" sequel.World
+                   |> Set.contains (EntityRef.Character netta.Id))
+                  "a secret of the first book"
+
+              let! (page: Page), (_: string), (heard: string) =
+                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+
+              Expect.stringContains heard "Netta Crane" "shown"
+              let opened = Evolve.ofPages [ page ]
+              Expect.equal opened.Characters[netta.Id].Location opened.PartyLocation "brought here"
+
+              // As for a first book's opening people: known once the page's words name them.
+              let named =
+                  { page with
+                      Narration = "Netta Crane waits." }
+
+              let unknown page =
+                  PlayersView.unrevealed [ page ] "" opened |> Set.contains (EntityRef.Character netta.Id)
+
+              Expect.isTrue (unknown page) "the page did not name her"
+              Expect.isFalse (unknown named) "the page named her"
+          }
+
+          testTask "someone hidden, at the start already, is hidden no more when the opening has them present" {
+              let hidden =
+                  { book[1] with
+                      Events =
+                          book[1].Events
+                          @ [ CharacterMoved(netta.Id, world.PartyLocation)
+                              TagSet(EntityRef.Character netta.Id, "hidden") ] }
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; hidden ]) "a sequel"
+              Expect.isTrue (sequel.World.Characters[netta.Id].Tags.Contains "hidden") "carried as she was"
+
+              let! (page: Page), (_: string), (_: string) =
+                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+
+              let opened = Evolve.ofPages [ page ]
+              Expect.isFalse (opened.Characters[netta.Id].Tags.Contains "hidden") "seen"
+          }
+
           testTask "a first book's opening says nothing of an earlier one" {
               let! (_: Page), (spine: string), (heard: string) =
                   open' (fun writer engine ->

@@ -41,11 +41,81 @@ let private post (stories: Store.StoriesRoot) (id: string) =
         return context.Response.StatusCode, string context.Response.Headers["X-Story-Id"], text
     }
 
+/// The first book closed with an unmet person who holds a known ledger, and an unmet place that leads to a known one.
+let private secretBook =
+    let world = Fixture.story.World
+    let last = List.last canned
+    let here = world.PartyLocation
+
+    let oriel: Character =
+        { world.Characters[world.Party.Head] with
+            Id = CharacterId "oriel-vane"
+            Name = "Oriel Vane"
+            Kind = NonPlayer
+            Equipped = Set.empty }
+
+    let ledger: Item =
+        { Seq.head world.Items.Values with
+            Id = ItemId "salt-ledger"
+            Name = "Salt Ledger"
+            Holder = HeldBy oriel.Id }
+
+    let vault: Location =
+        { world.Locations[here] with
+            Id = LocationId "drowned-vault"
+            Name = "Drowned Vault"
+            Exits = [] }
+
+    let made =
+        [ LocationCreated vault
+          CharacterCreated { oriel with Location = vault.Id }
+          ItemCreated ledger
+          ExitAdded(
+              here,
+              { To = vault.Id
+                Label = "a stair under the tide"
+                Tags = Set.empty }
+          ) ]
+
+    let closing = (FakeEngine.finishedArc, last.Number + 1)
+
+    canned
+    @ [ { last with
+            Number = last.Number + 1
+            Events = []
+            Narration = "They speak of the Salt Ledger."
+            Arced = Some(made @ [ ArcDrafted(fst closing); BookClosed(snd closing) ]) } ]
+
 [<Tests>]
 let tests =
     testList
         "sequel"
-        [ testTask "a sequel is refused while the book is open, then begins with its party, style and difficulty" {
+        [ test "neither the DM screen nor the story view names what the players never met; the toggle shows it" {
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" secretBook) "a sequel"
+
+              let story: Store.Story =
+                  { Header = Fixture.story.Header
+                    Pages = [ FakeEngine.sequelOpening canned sequel ] }
+
+              Expect.isTrue
+                  (sequel.World.Characters.ContainsKey(CharacterId "oriel-vane"))
+                  "kept: the ledger needs them"
+
+              let screen spoilers = Json.serialize (DmScreen.ofStory spoilers story [])
+              let view = Json.serialize (StoryView.ofStory story)
+
+              for name in [ "Oriel Vane"; "Drowned Vault"; "Salt Ledger is made (to" ] do
+                  Expect.isFalse ((screen false).Contains name) $"screen: {name}"
+                  Expect.isFalse (view.Contains name) $"view: {name}"
+
+              for id in [ "oriel-vane"; "drowned-vault" ] do
+                  Expect.isFalse ((screen false).Contains id) $"screen: {id}"
+                  Expect.isFalse (view.Contains id) $"view: {id}"
+
+              Expect.stringContains (screen true) "Oriel Vane" "behind the toggle"
+          }
+
+          testTask "a sequel is refused while the book is open, then begins with its party, style and difficulty" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-sequel-api-{Guid.NewGuid():N}")
               let stories = Store.StoriesRoot root
 

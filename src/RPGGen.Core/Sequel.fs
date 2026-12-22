@@ -2,6 +2,7 @@
 /// the new story's page 0 makes the carried world from nothing with ordinary events, so the fold is the state.
 module RPGGen.Core.Sequel
 
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
 /// What a new book begins from.
@@ -23,7 +24,8 @@ let mayFollow (world: World) = StoryArc.closed world && not (World.partyDead wor
 let private maxSummaries = 12
 
 /// The finished book in short, from what the players have read: the latest chronicle entry's whole story (#29), then
-/// the summaries of the pages after it.
+/// the summaries of the pages after it. One line for each sentence of the first and each of the second, so a line that
+/// must be left out for a name in it (`PlayersView.namesHidden`) takes only itself.
 let private tale (pages: Page list) =
     let chronicled =
         pages
@@ -37,9 +39,11 @@ let private tale (pages: Page list) =
         |> List.filter (fun page -> page.Number > after && page.Summary.Trim() <> "")
         |> List.map _.Summary.Trim()
 
-    (chronicled |> Option.map snd |> Option.toList)
+    (chronicled
+     |> Option.map (fun (_, story) -> Regex.Split(story.Trim(), @"(?<=[.!?]""?)\s+") |> Array.toList)
+     |> Option.defaultValue []
+     |> List.filter (fun sentence -> sentence <> ""))
     @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
-    |> String.concat " "
 
 /// What an entity cannot be without: a person's place and what they wear or wield, a thing's holder.
 let private needs (world: World) (entity: EntityRef) =
@@ -99,10 +103,10 @@ let private rested (character: Character) =
 /// About a week later, at 08:00.
 let private nextMorning (clock: GameTime) = GameTime((World.minutes clock / 1440 + 7) * 1440 + 8 * 60)
 
-/// The world the next book finds after `pages`, the pages of the book `title`.
-let private carried (title: string) (pages: Page list) : World =
+/// The world the next book finds after `pages`, the pages of the book `title`; and of it, what the finished arc made and
+/// no page named, kept because something known needs it.
+let private carried (title: string) (pages: Page list) : World * Set<EntityRef> =
     let world = Evolve.ofPages pages
-    // Tagged hidden here: what the arc made that no page named, and the ways to it.
     let seen = PlayersView.seen pages "" world
     let unnamed = PlayersView.unrevealed pages "" world
 
@@ -138,10 +142,9 @@ let private carried (title: string) (pages: Page list) : World =
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
             Concept =
-                if seen.ArcMade.Contains(Character character.Id) then
-                    $"someone the party knows from \"{title}\""
-                else
-                    character.Concept }
+                if unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
+                elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""
+                else character.Concept }
 
     let place (location: Location) =
         { location with
@@ -161,15 +164,12 @@ let private carried (title: string) (pages: Page list) : World =
         { Evolve.empty with
             Bible = world.Bible
             Characters =
-                seen.World.Characters
+                world.Characters
                 |> Map.filter (fun id _ -> kept.Contains(Character id))
                 |> Map.map (fun _ character -> person character)
-            Items =
-                seen.World.Items
-                |> Map.filter (fun id _ -> kept.Contains(Item id))
-                |> Map.map (fun id item -> if worn.Contains id then world.Items[id] else item)
+            Items = world.Items |> Map.filter (fun id _ -> kept.Contains(Item id))
             Locations =
-                seen.World.Locations
+                world.Locations
                 |> Map.filter (fun id _ -> kept.Contains(Location id))
                 |> Map.map (fun _ location -> place location)
             Quests =
@@ -183,7 +183,9 @@ let private carried (title: string) (pages: Page list) : World =
                 |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
             PartyLocation = world.PartyLocation
             Facts = world.Facts |> Map.filter (fun key value -> tells $"{key} {value}")
-            Lore = (world.Lore |> List.filter tells) @ [ $"In the earlier book \"{title}\": {tale pages}" ]
+            Lore =
+                world.Lore @ (tale pages |> List.map (fun line -> $"In the earlier book \"{title}\": {line}"))
+                |> List.filter tells
             Clock = clock
             LastLongRest = Some clock
             Weather = world.Weather
@@ -192,8 +194,8 @@ let private carried (title: string) (pages: Page list) : World =
                 world.Promises
                 |> List.filter (fun promise ->
                     promise.Open
-                    && kept.Contains(Character promise.From)
-                    && promise.Item |> Option.forall (fun item -> kept.Contains(Item item))
+                    && not (unmet.Contains(Character promise.From))
+                    && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions }
 
@@ -219,17 +221,19 @@ let private carried (title: string) (pages: Page list) : World =
                     { character with
                         ArmorClass = Sheet.armorClass next character }
                 else
-                    character) }
+                    character) },
+    Set.intersect unmet kept
 
 /// The events that make `world` from nothing. `redescribed`: the people a page of the first book described anew; the
-/// same description said again keeps the look they are drawn with (Portraits).
-let private making (redescribed: Set<CharacterId>) (world: World) : Event list =
+/// same description said again keeps the look they are drawn with (Portraits). `secrets`: what the players do not know.
+let private making (redescribed: Set<CharacterId>) (secrets: Set<EntityRef>) (world: World) : Event list =
     let party, others =
         world.Characters.Values
         |> Seq.toList
         |> List.partition (fun character -> character.Kind = PlayerCharacter)
 
     [ yield StoryBegan(world.Bible, world.PartyLocation)
+      yield SecretsCarried(Set.toList secrets)
       yield! world.Locations.Values |> Seq.map LocationCreated
       // In sheet order: each one made joins the end of the party.
       yield!
@@ -271,11 +275,11 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 | _ -> None)
             |> Set.ofList
 
-        let world = carried title pages
+        let world, secrets = carried title pages
 
         return
             { World = world
-              Setup = making redescribed world
+              Setup = making redescribed secrets world
               Throughline = arc.Throughline
               Ending = arc.Ending }
     }

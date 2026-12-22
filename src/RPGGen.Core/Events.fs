@@ -113,6 +113,9 @@ type Event =
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as
     /// answered and the gap between revisions starts.
     | ArcRevised of cause: Revision * page: int
+    /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
+    /// until a page of this book names it (PlayersView).
+    | SecretsCarried of secrets: EntityRef list
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

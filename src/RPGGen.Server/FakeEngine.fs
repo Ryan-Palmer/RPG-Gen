@@ -147,7 +147,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
 let closes (input: string) = input.Contains("happily ever after", StringComparison.OrdinalIgnoreCase)
 
 /// A story arc that has run its course, so the fake engine can close a book. Its words are never shown to the reader.
-let private finishedArc: Arc =
+let finishedArc: Arc =
     { Throughline = "The fake engine's throughline: the lamp oil was sold."
       Ending = "The fake engine's ending question: is the lamp lit again?"
       Opening =

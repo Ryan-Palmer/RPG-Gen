@@ -365,18 +365,23 @@ let private creation (entry: CastEntry) : Op =
               Quantity = 1 }
 
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
-/// the story starts.
+/// the story starts, and no longer hidden.
 let private openingArrivals (world: World) (arc: Arc) : Event list =
     arc.Opening.Present
     |> List.choose (fun key -> StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf)
     |> List.distinct
-    |> List.choose (fun entity ->
+    |> List.collect (fun entity ->
         match entity with
         | Character id ->
-            World.tryCharacter id world
-            |> Option.filter (fun who -> who.Life = Alive && who.Location <> world.PartyLocation)
-            |> Option.map (fun _ -> CharacterMoved(id, world.PartyLocation))
-        | _ -> None)
+            [ match World.tryCharacter id world with
+              | Some who when who.Life = Alive ->
+                  if who.Location <> world.PartyLocation then
+                      CharacterMoved(id, world.PartyLocation)
+
+                  if who.Tags.Contains "hidden" then
+                      TagRemoved(entity, "hidden")
+              | _ -> () ]
+        | _ -> [])
 
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
 /// setup's. Cast people already in the world are only brought there.

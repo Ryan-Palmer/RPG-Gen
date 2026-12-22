@@ -90,6 +90,62 @@ let tests =
                       Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
                       Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants")
 
+          testPropertyWithConfig
+              PropertyTests.config
+              "with all of it made by the arc and some of it named: exact, whole, and the unnamed still unknown"
+              (fun (ops: Op list, seed: int) ->
+                  let _, events, _ = PropertyTests.run (ops, seed)
+
+                  let made =
+                      events
+                      |> List.choose (fun event ->
+                          match event with
+                          | CharacterCreated character -> Some(Character character.Id, character.Name)
+                          | ItemCreated item -> Some(Item item.Id, item.Name)
+                          | LocationCreated place -> Some(Location place.Id, place.Name)
+                          | _ -> None)
+
+                  let told =
+                      made
+                      |> List.indexed
+                      |> List.filter (fun (index, _) -> (index + seed) % 2 = 0)
+                      |> List.map (snd >> snd)
+
+                  let pages = closedBook [] (String.concat ", " told) events
+                  let finished = Evolve.ofPages pages
+
+                  match Sequel.ofBook "Mill Ford" pages with
+                  | Error _ -> Expect.isFalse (Sequel.mayFollow finished) "only when none may follow"
+                  | Ok sequel ->
+                      let next = sequel.World
+                      Expect.equal (Evolve.fold Evolve.empty sequel.Setup) next "fold is state"
+                      Expect.isEmpty (Invariants.check Evolve.empty next) "invariants"
+
+                      let kept entity =
+                          match entity with
+                          | Character id -> next.Characters.ContainsKey id
+                          | Item id -> next.Items.ContainsKey id
+                          | Location id -> next.Locations.ContainsKey id
+                          | Quest _ -> true
+
+                      let unmet = PlayersView.unrevealed pages "" finished
+                      let known = made |> List.map fst |> List.filter (unmet.Contains >> not)
+                      Expect.isEmpty (known |> List.filter (kept >> not)) "nothing the players know is left out"
+
+                      let secret = PlayersView.unrevealed [ { blank with Events = sequel.Setup } ] "" next
+
+                      // What the known wear is known with them.
+                      let worn =
+                          next.Characters.Values
+                          |> Seq.filter (fun person -> not (secret.Contains(Character person.Id)))
+                          |> Seq.collect _.Equipped
+                          |> Seq.map Item
+                          |> Set.ofSeq
+
+                      // Nor is where the party stands: here its moves are among the arc's events, in play the page's own.
+                      let lost = Set.filter kept unmet - secret - worn - Set.singleton (Location next.PartyLocation)
+                      Expect.isEmpty lost "a kept secret is still one")
+
           test "no book follows an open one, nor one whose party is dead" {
               let opened = [ { blank with Events = setupEvents } ]
               Expect.isError (Sequel.ofBook "Mill Ford" opened) "open"
@@ -126,14 +182,15 @@ let tests =
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
           }
 
-          test "the finished book's arc and notebook stay behind; its story is one line of lore" {
+          test "the finished book's arc and notebook stay behind; its story is told in lines of lore" {
               let sequel = sequelOf (closedBook [] "" [])
               Expect.isNone sequel.World.Arc "no arc"
 
               Expect.equal
-                  (List.last sequel.World.Lore)
-                  "In the earlier book \"Mill Ford\": They came to the cliff. They found the ferry."
-                  "told"
+                  sequel.World.Lore
+                  [ "In the earlier book \"Mill Ford\": They came to the cliff."
+                    "In the earlier book \"Mill Ford\": They found the ferry." ]
+                  "told, a line for each page"
 
               Expect.equal (sequel.Throughline, sequel.Ending) (arc.Throughline, arc.Ending) "for the arc writer"
 
@@ -155,7 +212,7 @@ let tests =
           }
 
           test
-              "a known person keeps the weapon no page named; an unmet holder of a known thing is kept hidden, and never told of" {
+              "a known person keeps the weapon no page named; an unmet holder of a known thing stays a secret until this book names them" {
               let here = world.PartyLocation
 
               let thing name holder : Item =
@@ -175,11 +232,22 @@ let tests =
                     ItemCreated(thing "Salt Ledger" (HeldBy(CharacterId "oriel-vane")))
                     FactSet("vane", "Oriel Vane did it") ]
 
-              let next = (sequelOf (closedBook [] "Netta Crane speaks of the Salt Ledger." made)).World
+              let sequel = sequelOf (closedBook [] "Netta Crane speaks of the Salt Ledger." made)
+              let next = sequel.World
 
               Expect.equal next.Items[club.Id].Holder club.Holder "the club"
-              Expect.isFalse (next.Items[club.Id].Tags.Contains "hidden") "seen on her"
-              Expect.isTrue (next.Characters[CharacterId "oriel-vane"].Tags.Contains "hidden") "kept hidden"
+              let oriel = CharacterId "oriel-vane"
+              let opening = { blank with Events = sequel.Setup }
+              let shows pages id = PlayersView.showsCharacter (PlayersView.seen pages "" next) id
+              Expect.isTrue (PlayersView.showsItem (PlayersView.seen [ opening ] "" next) club.Id) "seen on her"
+              Expect.isFalse (shows [ opening ] oriel) "still a secret"
+
+              let named =
+                  { blank with
+                      Number = 1
+                      Narration = "Oriel Vane steps out of the fog." }
+
+              Expect.isTrue (shows [ opening; named ] oriel) "until a page of this book names them"
               Expect.isFalse (next.Facts.ContainsKey "vane") "not told of"
               Expect.equal (Invariants.check Evolve.empty next) [] "invariants"
           }

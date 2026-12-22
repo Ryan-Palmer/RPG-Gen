@@ -21,7 +21,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | Promises | Open ones. |
 | Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
 | Places judged safe or not | Yes, so the safe-place question is not asked again. |
-| The first book's story | One line of lore: the latest chronicle entry's whole story, then the later pages' summaries. |
+| The first book's story | Lore: the latest chronicle entry's whole story, one line for each sentence, then one for each later page's summary. A line that names an arc's secret is left out alone. |
 | Portraits | Each person's latest look, as their first portrait in the new book. |
 | Art style, difficulty | Yes (the header). |
 
@@ -30,7 +30,8 @@ page pictures, audio and the cover.
 
 **What the arc made and no page named** (`PlayersView.unrevealed`) is dropped, with every fact, line of lore, quest
 or note that names it: it was the finished arc's secret. If something known depends on it (a known letter held by a
-person nobody met), it is kept and tagged hidden. What a known person wears or wields is known with them. A person the arc made has the arc's secret role as their Concept
+person nobody met), it is kept, and page 0 lists it as a secret (§4): the players do not see it until a page of the new
+book names it, as for the new arc's own people. What a known person wears or wields is known with them. A person the arc made has the arc's secret role as their Concept
 (#238). In the new book the Concept says only that the party knows them from the first book.
 
 **Visited places start again.** Places, Chapters and the map count a visit in this book only. A hidden way the party
@@ -47,7 +48,10 @@ week makes this fair: a long rest removes one level of Exhaustion.
 Page 0's own events make the carried world from nothing: `StoryBegan`, `LocationCreated`, `CharacterCreated` (the
 party first), `ItemCreated`, then quests, facts, lore, promises, judged places, the clock and the weather. These cases
 copy whole records, so `Evolve.fold Evolve.empty setup` is the carried world, exactly. A property test checks this on
-generated worlds. There is no new event and no new field on `World`. A snapshot event was turned down: the world is
+generated worlds. One new event, `SecretsCarried`, lists what page 0 makes that the players do not know; it changes
+nothing in the world, which has no new field. `PlayersView` treats what it lists as made by the arc. The DM screen shows
+the arc's neutral line for every page 0 event that names a secret, someone tagged hidden or a place with only hidden
+ways, unless its spoiler toggle is on. A snapshot event was turned down: the world is
 never stored, and a snapshot would make its shape a log format.
 
 The header gains `Follows` (the first book's id and this book's number). A missing field reads as None.
@@ -61,7 +65,8 @@ story, in the lore. Only a sequel's spine request has more lines at its end:
 - who is dead;
 - people and places of the first book may be cast again, by their exact names.
 
-A person the arc puts in the opening who is already in the world is moved to where the story starts. The Narrator's
+A person the arc puts in the opening who is already in the world is moved to where the story starts, and is no longer
+tagged hidden. The Narrator's
 opening request gains one sentence: a new book about a party the reader knows, a week later. Every other request is
 unchanged, so the cassettes replay.
 
@@ -76,6 +81,12 @@ still tells it the first book's story.
 `POST /api/stories/<id>/sequel` streams the opening as `POST /api/stories` does. It answers 409 when the book cannot be
 followed.
 
-## 7. Needs a live check
+## 7. Known limits, left as they are
+
+- Two tabs that press "Begin the next book" at the same time make two sequels. Neither changes the first book.
+- The library reads each story's log to know whether it has closed, and loads the closed ones whole, so many closed
+  books make it slower to open.
+
+## 8. Needs a live check
 
 The model calls on a carried world: the spine (is it a new story, does it use known people?) and the opening page.

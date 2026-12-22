@@ -131,6 +131,7 @@ let substantive (event: Event) =
     | CastBound _
     | ArcEdited _
     | ArcRevised _
+    | SecretsCarried _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _

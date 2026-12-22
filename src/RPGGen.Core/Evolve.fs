@@ -459,7 +459,8 @@ let evolve (world: World) (event: Event) : World =
                     Bound = Some(entity, page) })
         )
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
-    | ArcRevised _ -> world
+    | ArcRevised _
+    | SecretsCarried _ -> world
     | FactionFounded faction ->
         { world with
             Factions = world.Factions.Add(faction.Id, faction) }

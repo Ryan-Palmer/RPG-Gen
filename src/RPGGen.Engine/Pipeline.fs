@@ -160,11 +160,18 @@ let private openingFrom
         // The storyteller sees the opening as the players will (#239): the opening's people are here and shown (named
         // as the words that will name them), never their arc role; nothing else the arc made.
         let shownPeople =
-            people
-            |> List.choose (fun event ->
-                match event with
-                | CharacterCreated character -> Some character.Name
-                | _ -> None)
+            [ for event in people do
+                  match event with
+                  | CharacterCreated character -> character.Name
+                  | _ -> ()
+              // Those of a sequel's opening who were in the world already (#223).
+              match world.Arc with
+              | Some arc ->
+                  for key in arc.Opening.Present do
+                      match StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf with
+                      | Some(EntityRef.Character id) -> world.Characters[id].Name
+                      | _ -> ()
+              | None -> () ]
 
         let seen = PlayersView.seen [ draft ] (String.concat "\n" shownPeople) world
 
