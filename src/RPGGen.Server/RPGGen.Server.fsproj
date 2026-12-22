@@ -23,6 +23,7 @@
     <Compile Include="Suggest.fs" />
     <Compile Include="Questions.fs" />
     <Compile Include="Roll.fs" />
+    <Compile Include="Briefs.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

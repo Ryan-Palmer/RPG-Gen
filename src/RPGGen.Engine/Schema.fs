@@ -673,3 +673,24 @@ let arcRevision (ids: ReviseIds) =
     |> keep "Moves" ids.Beats
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
+
+// ---------- The quest builder (#222, docs/design/quest-builder.md) ----------
+
+/// The nearest fantasy form of an answer that does not fit.
+type BriefOffer = { Offer: string }
+
+let briefOffer = forType<BriefOffer> Ids.Empty
+
+/// The follow-up to ask: a gap of the topic, or "None".
+type BriefAsk = { Ask: string }
+
+let noGap = "None"
+
+let briefAsk (gaps: Brief.Gap list) =
+    forType<BriefAsk> Ids.Empty |> enumAt [ "Ask" ] ((gaps |> List.map string) @ [ noGap ])
+
+/// The brief with its gaps filled (Brief.ofDraft checks it).
+let briefDraft =
+    forType<Brief.Draft> Ids.Empty
+    |> sizeAt [ "People" ] 1 Brief.maxPeople
+    |> sizeAt [ "Places" ] 1 Brief.maxPlaces

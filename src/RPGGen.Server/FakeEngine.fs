@@ -192,6 +192,47 @@ let chronicle: Schema.ChronicleReply =
       WholeStory =
         "The party woke at the cliff foot, took up the search for the lost compass and followed its trail along the shore." }
 
+/// The fake storyteller's brief (#222): the same every time.
+let brief: Brief.Draft =
+    { Premise = "A city of canals whose bells have all fallen silent."
+      MainQuest = "Find who is stealing the city's bells."
+      People =
+        [ { Name = "Oriel Vane"
+            Nature = "A fence with lovely manners and quick fingers." }
+          { Name = "Mother Sabine"
+            Nature = "A blind abbess who hears every rumour first." } ]
+      Places =
+        [ { Name = "The Split Oar"
+            About = "An inn where nobody asks questions."
+            Safe = true }
+          { Name = "Tallow Quay"
+            About = "A row of foundries that work only at night."
+            Safe = false } ] }
+
+/// What the fake storyteller offers in place of a spaceship.
+let voidShip = "A ship that sails the dark between the stars, steered by a mage at its helm."
+
+/// The fake quest builder: an answer with a spaceship in it does not fit; any other is asked its topic's first follow-up.
+let builder (pause: CancellationToken -> Task) : BriefStep.Builder =
+    { Fits =
+        fun question cancel ->
+            task {
+                do! pause cancel
+                let fits = not ((question []).Contains("spaceship", StringComparison.OrdinalIgnoreCase))
+
+                let odds = if fits then Map [ "YES", 0.98; "NO", 0.02 ] else Map [ "YES", 0.03; "NO", 0.97 ]
+
+                return [ Some odds; Some odds ]
+            }
+      Offer = fun _ _ -> Task.FromResult(Ok { Offer = voidShip })
+      Ask = fun gaps _ _ -> Task.FromResult(Ok { Ask = string gaps.Head })
+      Write =
+        fun _ cancel ->
+            task {
+                do! pause cancel
+                return Ok brief
+            } }
+
 /// A fake backend over canned pages, before chapter titles (see `create`).
 let private plain (title: string) (canned: Page list) (pace: float) : Backend =
     let pause (milliseconds: int) (cancel: CancellationToken) =
@@ -303,6 +344,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 do! pause pauses.Resolve cancel
                 return Ok(rollWorld prompt)
             }
+      Builder = builder (pause pauses.Interpret)
       Chronicle =
         fun _ cancel ->
             task {

@@ -63,6 +63,8 @@ type Engine =
         /// The story arc's writer and reviser (#211): before the opening, at act breaks and on code's revision
         /// triggers; never part of a turn's own calls.
         ArcWriter: Llm.Agent
+        /// The storyteller of the quest builder (#222), before a story begins.
+        QuestBuilder: Llm.Agent
         /// The look writer (#243): the look of what the arc made, from what the players may know; in the plot step.
         Describer: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
@@ -91,6 +93,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Chronicler = Llm.agent client "chronicler" TablePrompts.chronicler 0.0f
       Plotter = Llm.agent client "plotter" NotebookPrompts.plotter 0.8f
       ArcWriter = Llm.agent client "arcwriter" ArcPrompts.arcWriter 0.8f
+      QuestBuilder = Llm.agent client "questbuilder" BriefPrompts.questBuilder 0.7f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
       Http = http
       Settings = settings

@@ -73,7 +73,7 @@ let writer (engine: Engine) : ArcWriter =
             span.Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let private twice
+let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
     (prompt: string)

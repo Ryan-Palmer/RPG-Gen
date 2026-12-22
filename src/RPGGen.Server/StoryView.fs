@@ -789,6 +789,15 @@ type DifficultyView =
       Name: string
       About: string }
 
+/// A question of the quest builder (#222).
+type QuestionView =
+    { Topic: Brief.Topic; Question: string }
+
+type ScaleView =
+    { Key: StoryScale
+      Name: string
+      About: string }
+
 /// Everything the wizard's page offers, from Core: the page holds no rules of its own.
 type CreationView =
     {
@@ -801,6 +810,10 @@ type CreationView =
         Difficulties: DifficultyView list
         /// The difficulty the wizard starts on (#154): Normal.
         Difficulty: StoryDifficulty
+        /// The quest builder's questions (#222), in the order they are asked, then its scales.
+        Questions: QuestionView list
+        Scales: ScaleView list
+        MaxAnswer: int
         MaxParty: int
         MaxTitle: int
         MaxName: int
@@ -857,6 +870,22 @@ let creation: CreationView =
             Name = "Hard"
             About = "Dangerous foes: the SRD's High encounter budget." } ]
       Difficulty = StoryDifficulty.Normal
+      Questions =
+        Brief.topics
+        |> List.map (fun topic ->
+            { Topic = topic
+              Question = Brief.question topic })
+      Scales =
+        [ { Key = StoryScale.Short
+            Name = "A short tale"
+            About = "Fewer turns before each act comes to its point." }
+          { Key = StoryScale.Full
+            Name = "A full book"
+            About = "The usual length." }
+          { Key = StoryScale.Campaign
+            Name = "A long campaign"
+            About = "Many more turns before each act comes to its point." } ]
+      MaxAnswer = Brief.maxWords
       MaxParty = Creation.maxParty
       MaxTitle = Creation.maxTitle
       MaxName = Creation.maxName
