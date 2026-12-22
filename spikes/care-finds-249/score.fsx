@@ -93,6 +93,11 @@ let score (name: string) =
     count "7 other pages with an accepted TendWound" (fun (_, page) -> accepted page |> List.exists isTend) others
     let tends = played |> List.collect (fun (_, page) -> page.Rejected |> List.filter (fun rejection -> isTend rejection.Op))
     printfn "  reported: TendWound ops rejected %d %A" tends.Length (tends |> List.collect _.Errors |> List.countBy id)
+    let gained (outcome, page: Page) =
+        page.Events |> List.sumBy (function Healed(who, amount, _) when who = patient outcome -> amount | _ -> 0)
+
+    printfn "  reported: hit points gained per care page     %A" (caring |> List.map gained |> List.countBy id |> List.sort)
+    printfn "  reported: accepted TendWound ops per care page %A" (caring |> List.map (fun (_, page) -> accepted page |> List.filter isTend |> List.length) |> List.countBy id |> List.sort)
     printfn "  reported: turns with no page (failed) %d" (outcomes.Length - played.Length)
 
 let stories (name: string) =
