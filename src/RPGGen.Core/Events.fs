@@ -120,6 +120,18 @@ type Event =
     | AlarmRaised of beat: BeatKey * page: int
     /// The way is open.
     | SetPieceWon of beat: BeatKey * way: Puzzle.Way * page: int
+    // Side quests (#227, docs/design/story-arc.md §15). SideQuests.fs decides each before it is made.
+    /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
+    /// asked about again in this act.
+    | HooksSeeded of place: LocationId * page: int * hooks: Hook list
+    /// The party took a job on: the quest it is.
+    | HookTaken of hook: HookKey * quest: QuestId * page: int
+    | SideQuestDrafted of SideQuest
+    | SideCastBound of side: SideKey * cast: CastKey * entity: EntityRef * page: int
+    | SideBeatReached of side: SideKey * part: SidePart * page: int
+    /// The job is settled, and only the way back to the hand-in is left: the main arc moves again.
+    | SideQuestReturning of side: SideKey * page: int
+    | SideQuestEnded of side: SideKey * how: SideEnd * page: int
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

@@ -43,6 +43,7 @@
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="MusicTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

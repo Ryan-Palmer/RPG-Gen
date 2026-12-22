@@ -65,6 +65,7 @@ export class Voice {
       this.listening = (event as CustomEvent<boolean>).detail;
       this.setVolume();
     });
+    muteButton.disabled = false; // it needs only the script (#268)
     this.setState("idle");
     this.connect();
   }

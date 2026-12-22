@@ -1,6 +1,7 @@
-// Rebuilds the folder of image run 20261209-161932-img-base-a from the PNGs ComfyUI kept in
+// Rebuilds the folder of image run 20261209-161932-img-base-a, or with the argument `b` its reseeded pair
+// 20261209-173908-img-base-b (#112), from the PNGs ComfyUI kept in
 // <repo>/.run/comfy-output (their embedded workflow holds the seed), using the app's own Images.export,
-// Illustrate seeds and Portraits paths. No GPU. Run from spikes/: dotnet fsi phase3/recover_img_base_a.fsx
+// Illustrate seeds and Portraits paths. No GPU. Run from spikes/: dotnet fsi phase3/recover_img_base_a.fsx [b]
 #load "../refs.fsx"
 
 open System
@@ -14,9 +15,16 @@ open RPGGen.Eval
 let repo = @"I:\Repos\RPGGen" // the main checkout, where evals/runs lives (ignored by git)
 let worktree = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
 let comfyOutput = Path.Combine(repo, ".run", "comfy-output")
-let runId = "20261209-161932-img-base-a"
-let started = DateTime(2026, 12, 9, 16, 19, 30)
-let ended = DateTime(2026, 12, 9, 17, 38, 0)
+let second = fsi.CommandLineArgs |> Array.contains "b"
+let reseed = if second then Some "b" else None
+let label = if second then "img-base-b" else "img-base-a"
+
+// The window holds more than the run (a PNG is matched by its seed, so others in it do no harm).
+let runId, started, ended =
+    if second then
+        "20261209-173908-img-base-b", DateTime(2026, 12, 9, 17, 39, 0), DateTime(2026, 12, 9, 20, 0, 0)
+    else
+        "20261209-161932-img-base-a", DateTime(2026, 12, 9, 16, 19, 30), DateTime(2026, 12, 9, 17, 38, 0)
 
 /// The seed a ComfyUI PNG's embedded workflow (tEXt "prompt") was sampled with.
 let seedOfPng (path: string) : uint64 option =
@@ -85,7 +93,7 @@ let mutable pagesFound = 0
 let mutable portraitsFound = 0
 
 for scenario, seed, pages in stories do
-    match Images.export root scenario seed None None pages with
+    match Images.export root scenario seed reseed None pages with
     | Error error -> failwithf "%s: %s" scenario error
     | Ok story ->
         let storyFolder = Path.Combine(folder, "stories", story.Header.Id)
@@ -109,12 +117,16 @@ for scenario, seed, pages in stories do
 
 let manifest: Images.RunManifest =
     { Set = "dev"
-      Label = "img-base-a"
-      Reseed = None
+      Label = label
+      Reseed = reseed
       Style = None
       GitCommit = "recovered"
-      Created = "2026-12-09T16:19:32"
-      Stories = stories |> List.map (fun (scenario, _, _) -> {| Scenario = scenario; Story = scenario |}) }
+      Created = started.ToString("s")
+      Stories =
+        stories
+        |> List.map (fun (scenario, _, _) ->
+            {| Scenario = scenario
+               Story = Images.storyId scenario reseed |}) }
 
 File.WriteAllText(Path.Combine(folder, Images.manifestFile), JsonSerializer.Serialize(manifest, Runner.reportOptions))
 printfn "pages found %d, portraits found %d" pagesFound portraitsFound
