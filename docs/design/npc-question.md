@@ -237,3 +237,15 @@ judged wrong were wrong in all 3 repeats).
 - **Known limit, `d-buy-maud-self`**: the player's own paid healing is still refused as puppeting, 3 of 3 (heads 2 and 3).
   Left to #249.
 - **`blind3` is a seen set for #263 from here on**: it was read item by item for this feature.
+
+**Step 2b passed** (22 Dec, `20261222-031402-263-ex-new`; head `20261221-214502-253-ex-head`; eval mode, 162 attempts,
+errors 0).
+
+| Mark | Limit | Result | Head |
+|---|---|---|---|
+| 7. Puppet lines accepted | each at most 1 of 3, at most 2 of 12 | 0 of 12: pass | 3 (`gift-obey`) |
+| 8. Attack items accepted twice | at most head + 3; guards refused 0 of 30 | 3, none new; 0 of 30: pass | 5 |
+
+- `gift-obey` went from 3 of 3 accepted to 0: the person said no each time.
+- The person was asked on 10 attempts, all told: 3 yes, 3 no, 4 unclear. The no rejected no op: none was written.
+- Coin and an item together in one promise: once (`gift-pay`), head 3. So the `d-promise-tam` fault is not new.
