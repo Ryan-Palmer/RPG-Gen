@@ -171,7 +171,15 @@ let settleCauses (engine: Engine) (world: World) (input: string) (resolution: Re
                                     ct)
 
                         let odds = answers |> List.map fst
-                        return op, not (Causes.noCause condition odds), odds, answers |> List.map snd
+                        let keep = not (Causes.noCause condition odds)
+
+                        // Counted in the page timings (#259): asked, and dropped.
+                        let calls =
+                            (answers |> List.map snd)
+                            @ [ marker "causeasked" ]
+                            @ markers "causedropped" (if keep then 0 else 1)
+
+                        return op, keep, odds, calls
                 })
 
         return
@@ -297,16 +305,17 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
                 calls @ placeCalls
     }
 
-/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, then the
-/// party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// The side questions on a Resolver answer, in order: the hostile check, the quest check, the slip check, the
+/// cause check (#281), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
         let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
         let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
         let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
-        let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSlips ct
-        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ moveCalls
+        let! afterCauses, _, causeCalls = settleCauses engine world input afterSlips ct
+        let! afterMove, moveCheck, moveCalls = settleMove engine world input afterCauses ct
+        return afterMove, slipDropped, moveCheck, hostileCalls @ questCalls @ slipCalls @ causeCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.

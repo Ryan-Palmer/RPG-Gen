@@ -197,6 +197,7 @@ let run
                         return!
                             Resolve.resolveWith
                                 round
+                                None
                                 Encounter.defaultTier
                                 engine
                                 world

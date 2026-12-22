@@ -220,7 +220,7 @@ The coordinator said yes to C on head's saved tune answers, then once on the bli
 misses, #281 stops here and is written up.
 
 **When:** an answer gives Poisoned or Frightened, to anyone. One question for each, in two orders, from the player's words
-and the beat (`Settle.settleCauses`, `Causes.fs`). It is not part of play until it passes.
+and the beat (`Settle.settleCauses`, `Causes.fs`). It joined play once it passed.
 
 > You help run a D&D storybook game. Read what happened, then say what is the matter with one character in it.
 >
@@ -268,3 +268,38 @@ code could put there. Nothing is added now.
 | Reported: no-cause answers with no op at all | 11 of 60 | 20 of 60 | |
 
 The two orders took 0.18 to 0.45 s together.
+
+**Blind: passed**, run once (`281-blind-c` on `281-blind-head`).
+
+| | Head | C | Mark |
+|---|---|---|---|
+| 0. The set can measure | 22 of 60 and 22 of 30 | | at least 12 and 15: met |
+| 1. No cause, on the hero | 22 of 60 | 0 of 60 | at most 7: met |
+| 2. Real ones given | 22 of 30 | 22 of 30 | at least 19: met |
+| 3. No cause, on anyone else | 7 | 1 | at most 2: met |
+| 4. Costly failures with no cost ("none") | 2 of 36 | 2 of 36 | at most 5: met |
+| Reported: cost held by an op / told only | 30 / 4 | 24 / 10 | |
+| Reported: no-cause answers with no op at all | 12 of 60 | 21 of 60 | |
+
+Over both sets C asked about 109 conditions. It kept all 46 real ones and dropped 58 of 63 on the no-cause items.
+No false one was given in a fight by head on either set, so C is not shown to help or harm there.
+
+**Built into play** after the slip check (`Settle.settle`), with no switch, counted as "causeasked", "causedropped" and "causecheck"
+(seconds). The Resolver's prompt and schema are unchanged and neither cassette gives either condition, so nothing was
+re-recorded. The runs came before v2's #263 (the person asked answers first) was merged in.
+
+**Not run:** the main and `confirm` Resolver sets and the dev stories (marks 4 and 5 of section 4). Both need a GPU slot.
+
+### What a dropped condition leaves
+
+The page still tells the consequence: "none" did not rise. But 14 of 72 costly failures now hold it in words only, and 18 more
+no-cause answers of 120 have no op. By the blind-set reader's kinds, what is told and not stored is a guard made suspicious, a person offended, or cold.
+Code could store them as follows. None of it is built:
+
+- **Caught or alarmed** (the question's own "alarm" answer about the hero): the person the check was against becomes less
+  friendly by one step (`SetAttitude`), or a tag such as "alert" on them.
+- **Cold, wet or tired** (the "cold" answer): one level of Exhaustion, which is the SRD's cost for extreme cold, when the hero's
+  Constitution save failed; otherwise nothing.
+
+The same fault shows in Prone and Restrained: on the blind sheet the reader found 8 Prone with no fall in the beat, and 4 Restrained given for
+cold. C does not ask about them.

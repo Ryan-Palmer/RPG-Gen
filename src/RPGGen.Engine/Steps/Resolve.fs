@@ -537,7 +537,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
 /// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged"
+/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged", "causeasked"/"causedropped" (and "causecheck" seconds, #281)
 /// (asked: both passes; demoted, held and changed: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
 /// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
 /// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
@@ -608,6 +608,10 @@ let pageTimings
           "slipcheck",
           resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
           "slipdropped", float resolved.SlipDropped.Length
+          "causecheck",
+          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "causecheck") |> List.sumBy _.Seconds
+          "causeasked", settled "causeasked"
+          "causedropped", kept "causedropped"
           "hostileasked", settled "hostileasked"
           "hostiledemoted", kept "hostiledemoted"
           "questasked", settled "questasked"

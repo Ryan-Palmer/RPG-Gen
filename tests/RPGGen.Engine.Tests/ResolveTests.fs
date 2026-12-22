@@ -407,6 +407,8 @@ let tests =
                                 Shared.marker "hostiledemoted"
                                 Shared.marker "slipasked"
                                 Shared.marker "slipchanged"
+                                Shared.marker "causeasked"
+                                Shared.marker "causedropped"
                                 Shared.marker "hostileasked"
                                 Shared.marker "hostiledemoted"
                                 Shared.marker "questasked" ]
@@ -438,6 +440,8 @@ let tests =
                     "questheld", 0.0
                     "slipasked", 1.0
                     "slipchanged", 0.0
+                    "causeasked", 1.0
+                    "causedropped", 0.0
                     "legalshadow", 3.0 ]
 
               for key, value in expected do

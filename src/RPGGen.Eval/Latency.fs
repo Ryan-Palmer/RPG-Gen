@@ -24,6 +24,7 @@ let sideQuestions =
       "hostilecheck"
       "questcheck"
       "slipcheck"
+      "causecheck"
       "targets"
       "askedcheck"
       "personcheck"
