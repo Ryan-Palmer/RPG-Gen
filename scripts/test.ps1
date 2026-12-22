@@ -112,6 +112,8 @@ try {
         if ($code -eq 0 -and $build.Code -eq 0) {
             $firstPort = [int]($env:RPGGEN_E2E_PORT ?? 5081)
             $env:RPGGEN_E2E_BUILT = '1'
+            # Node looks upwards for it: a worktree uses the main checkout's node_modules.
+            $playwright = & node -p "require.resolve('@playwright/test/cli')"
             $groups = 1..$E2EGroups | ForEach-Object -ThrottleLimit $E2EGroups -Parallel {
                 $port = $using:firstPort + 100 * ($_ - 1)
                 $start = [Diagnostics.ProcessStartInfo]::new('node')
@@ -120,7 +122,7 @@ try {
                 $start.RedirectStandardError = $true
                 $start.StandardOutputEncoding = [Text.Encoding]::UTF8
                 $start.Environment['RPGGEN_E2E_PORT'] = "$port"
-                foreach ($argument in 'node_modules/@playwright/test/cli.js', 'test', '-c', 'tests/e2e/playwright.config.ts',
+                foreach ($argument in $using:playwright, 'test', '-c', 'tests/e2e/playwright.config.ts',
                     "--shard=$_/$($using:E2EGroups)", "--output=tests/e2e/test-results/$port") { $start.ArgumentList.Add($argument) }
                 $process = [Diagnostics.Process]::Start($start)
                 $errors = $process.StandardError.ReadToEndAsync()
