@@ -88,12 +88,20 @@ let private conditionSpan (condition: Condition) =
     | Restrained
     | Unconscious -> Some(Spells.Minutes 1)
 
+/// The most minutes a condition given outside a fight can last (#277, docs/design/conditions.md §8); None: as long as
+/// the model says. Frightened: the SRD's usual minute.
+let private longestMinutes (condition: Condition) =
+    match condition with
+    | Frightened -> Some 1
+    | _ -> None
+
 /// The events of the Resolver's AddCondition (#138, docs/design/conditions.md §2): every condition gets an end that
 /// code owns. Positive minutes are kept; with none (null, 0 or less) the condition lasts its `conditionSpan`. In a
 /// fight the duration is a round timer (§8.3, #103: 10 rounds a minute, ending after round `current + rounds`, with
 /// no minute expiry while it runs; `endFight` carries it to the clock); outside one a minute expiry, rounded up part
-/// way through a minute so it never ends early (#1). A re-add keeps the later end: it never shortens a condition
-/// or removes its expiry, and one a Concentration spell holds stays the spell's. Without a clock: Prone (it ends on
+/// way through a minute so it never ends early (#1), and no longer than `longestMinutes`. A re-add never shortens a
+/// condition or removes its expiry: in a fight it keeps the later end, outside one the end it has (#277). One a
+/// Concentration spell holds stays the spell's. Without a clock: Prone (it ends on
 /// the next act, #87; its minutes are ignored, #5), Petrified, and a downed character's Unconscious and Prone (#82,
 /// #94: healing ends those, so a timed one is accepted with no expiry rather than refused).
 let addCondition (world: World) (character: Character) (condition: Condition) (minutes: int option) =
@@ -138,11 +146,12 @@ let addCondition (world: World) (character: Character) (condition: Condition) (m
                         Condition = condition
                         EndsAfterRound = ends } ]
         | Some span, None ->
-            let ends = World.startMinute world + Spellcasting.minutesOf span
-
             match running with
-            | Some(Some(GameTime at)) when at >= ends -> []
-            | _ -> [ ConditionAdded(id, condition, Some(GameTime ends)) ]
+            | Some(Some _) -> []
+            | _ ->
+                let given = Spellcasting.minutesOf span
+                let minutes = longestMinutes condition |> Option.fold min given
+                [ ConditionAdded(id, condition, Some(GameTime(World.startMinute world + minutes))) ]
 
     events
     // SRD 5.2.1 Unconscious: "You have the Incapacitated and Prone conditions"; Prone stays after (#88).
