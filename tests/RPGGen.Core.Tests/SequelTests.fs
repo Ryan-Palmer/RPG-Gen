@@ -163,6 +163,11 @@ let tests =
                   | first :: rest -> sequelOf ({ first with Events = next.Setup } :: rest)
                   | [] -> failtest "no pages"
 
+              for scale in [ StoryScale.Short; StoryScale.Full; StoryScale.Campaign ] do
+                  let asked = BriefGiven { brief with Scale = scale }
+                  let opened = Evolve.fold Evolve.empty (sequelOf (closedBook [ asked ] "" [])).Setup
+                  Expect.equal opened.Scale (Some scale) "the length asked for"
+
               for sequel in [ next; after ] do
                   let opened = Evolve.fold Evolve.empty sequel.Setup
                   Expect.equal opened sequel.World "through the log"
@@ -321,7 +326,7 @@ let tests =
                         Visual = "a town" }
 
                   { blank with
-                      Events = (Sequel.startingAt start sequel).Setup @ [ ThreatPicked threat ] }
+                      Events = (Sequel.startingAt start sequel).Setup @ [ SequelBegan(threat, [], "") ] }
 
               // One more each time, as a player who is never content would begin them.
               let picked =
@@ -342,6 +347,85 @@ let tests =
 
               Expect.isOk (Sequel.choosePlace 0UL sequel [ offer ]) "free"
               Expect.isError (Sequel.choosePlace 0UL others [ offer ]) "taken"
+          }
+
+          test "what code wrote about the last book names nothing of this one" {
+              let ledger =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId "drowned-ledger"
+                      Name = "The Drowned Ledger"
+                      Holder = InLocation(LocationId "bell-cellar") }
+
+              let cellar =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "bell-cellar"
+                      Name = "Bell Cellar"
+                      Exits = [] }
+
+              let recall = "A week had gone by since the events of \"The Drowned Bell\"."
+
+              let pages kept rest =
+                  [ { blank with
+                        Events = setupEvents @ kept
+                        Narration = $"{recall}\n\n{rest}" }
+                    { blank with
+                        Number = 1
+                        Arced = Some [ ItemCreated ledger; LocationCreated cellar ] } ]
+
+              let unknown pages = PlayersView.unrevealed pages "" (Evolve.ofPages pages)
+              let began = [ SequelBegan("a sickness", [], recall) ]
+              let made = set [ Item ledger.Id; Location cellar.Id ]
+              Expect.equal (unknown (pages began "They came to an inn.")) made "both unmet"
+
+              Expect.equal
+                  (unknown (pages began "They came to an inn, and a cellar under it, the Bell Cellar."))
+                  (set [ Item ledger.Id ])
+                  "the storyteller's own words do name it"
+
+              Expect.isEmpty (unknown (pages [] "They came to an inn.")) "without the event, as any page's words"
+          }
+
+          test "the kinds of threat of every earlier book are ruled out, while a kind is left" {
+              let threats = Sequel.threats
+
+              let after threat earlier =
+                  match closedBook [] "" [] with
+                  | first :: rest ->
+                      sequelOf (
+                          { first with
+                              Events = first.Events @ [ SequelBegan(threat, earlier, "") ] }
+                          :: rest
+                      )
+                  | [] -> failtest "no pages"
+
+              let picked old sequel = [ for seed in 0UL .. 59UL -> (Sequel.pick seed old sequel).Threat ] |> Set.ofList
+
+              let third = after threats[5] [ threats[0]; threats[1] ]
+
+              Expect.equal
+                  (picked [ threats[6] ] third)
+                  (Set.ofList (List.except [ threats[0]; threats[1]; threats[5]; threats[6] ] threats))
+                  "the finished book's, picked and found, and those before it"
+
+              Expect.equal
+                  (Sequel.pick 1UL [ threats[6] ] third).Earlier
+                  [ threats[5]; threats[6]; threats[0]; threats[1] ]
+                  "all kept for the next, newest first"
+
+              Expect.equal
+                  (picked [] (after threats[5] (List.except [ threats[5] ] threats)))
+                  (Set.ofList (List.except [ threats[5] ] threats))
+                  "none left: only the finished book's own"
+          }
+
+          test "an inn of code's own is never one a book has had" {
+              let first = sequelOf (closedBook [] "" [])
+              let inn = Sequel.wayside first
+              let begun = Sequel.startingAt inn first
+              Expect.notEqual (Sequel.wayside begun).Name inn.Name "the book after it"
+
+              let beside = Sequel.besides [ { blank with Events = begun.Setup } ] first
+              Expect.notEqual (Sequel.wayside beside).Name inn.Name "another after the same book"
           }
 
           test "one thing comes back: an owed promise first, else a quest, else someone known, never a secret or a foe" {
@@ -424,6 +508,7 @@ let tests =
 
               let picks: Sequel.Picks =
                   { Threat = "a sickness"
+                    Earlier = []
                     Stake = "one person's life"
                     Thread = Some(Sequel.Person(rocco, "whom the party has met")) }
 
@@ -456,7 +541,7 @@ let tests =
                         Present = present }
                     Acts = [ act "Rocco" [ "The Gondolier Rocco"; "Sister Ash" ]; act "Rocco" []; act "nobody" [] ] }
 
-              let world = (Sequel.startingAt Sequel.wayside sequel).World
+              let world = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
               let oldTam = world.Characters[tam].Name
 
               let drafted =
@@ -666,7 +751,7 @@ let tests =
                   $"A week had gone by since the events of \"Mill Ford\". {fallen.Name} had not lived to see them end, and lay buried at {finished.Locations[fallen.Location].Name}."
                   "code tells of it"
 
-              let begun = (Sequel.startingAt Sequel.wayside sequel).World
+              let begun = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
               Expect.notEqual begun.Characters[wolf].Location begun.PartyLocation "a week's travel from the wolf"
               Expect.notEqual begun.Weather world.Weather "and other weather"
 

@@ -175,15 +175,20 @@ let lastPage (canned: Page list) (number: int) (input: string) : Page =
 
 /// A sequel's canned opening (#223): the carried world, and the party at the wayside inn.
 let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
-    let sequel = Sequel.startingAt Sequel.wayside sequel
+    let sequel = Sequel.startingAt (Sequel.wayside sequel) sequel
     let party = sequel.World.Party |> List.map (fun id -> sequel.World.Characters[id].Name) |> Names.joinAnd
 
     let place = sequel.World.Locations[sequel.World.PartyLocation].Name
 
+    let picks = Sequel.pick 0UL [] sequel
+    let recall = Sequel.recall sequel
+
     { canned.Head with
-        Events = sequel.Setup @ (sequel.Tale |> List.map LoreAdded)
+        Events =
+            sequel.Setup
+            @ SequelBegan(picks.Threat, picks.Earlier, recall) :: (sequel.Tale |> List.map LoreAdded)
         Summary = $"The new book began at {place} with {party}."
-        Narration = $"{Sequel.recall sequel}\n\n{party} came rested to {place}, and a new story was about to find them." }
+        Narration = $"{recall}\n\n{party} came rested to {place}, and a new story was about to find them." }
 
 /// The fake engine's suggested moves (#43): the same three every time, so Playwright can find them.
 let suggestions: Schema.Suggestions =

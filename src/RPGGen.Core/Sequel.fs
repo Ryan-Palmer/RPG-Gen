@@ -59,6 +59,8 @@ type Sequel =
         /// The finished book in short, a line of lore each. Page 0 adds them after its words are written, so the later
         /// pages know them and nothing that shapes the new story does (§9).
         Tale: string list
+        /// The kinds of threat code knows the books so far had, newest first: the finished one's own, then those before it.
+        Known: string list
         /// The other books already begun after this one: the new one is told apart from them too.
         Others: Begun list
     }
@@ -316,6 +318,14 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     Set.intersect unmet kept,
     earlier @ (tale pages |> List.map (fun line -> $"{taleOf}{title}\": {line}")) |> List.filter tells
 
+/// What page 0 of a sequel says was picked for it: its kind of threat, and the kinds the books before it had.
+let private pickedOn (opening: Page) =
+    opening.Events
+    |> List.tryPick (fun event ->
+        match event with
+        | SequelBegan(threat, earlier, _) -> Some(threat, earlier)
+        | _ -> None)
+
 /// The next book after the closed book `title`, or why there is none.
 let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
     result {
@@ -339,6 +349,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                     let who = finished.Characters[id]
                     who.Name, finished.Locations[who.Location].Name)
               Tale = tale
+              Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }
     }
 
@@ -363,12 +374,7 @@ let besides (openings: Page list) (sequel: Sequel) : Sequel =
     let begun (opening: Page) =
         let world = Evolve.ofPages [ opening ]
 
-        { Threat =
-            opening.Events
-            |> List.tryPick (fun event ->
-                match event with
-                | ThreatPicked threat -> Some threat
-                | _ -> None)
+        { Threat = pickedOn opening |> Option.map fst
           Place = World.tryLocation world.PartyLocation world |> Option.map _.Name |> Option.defaultValue "" }
 
     { sequel with
@@ -403,9 +409,13 @@ type Thread =
     | Errand of Quest
 
 type Picks =
-    { Threat: string
-      Stake: string
-      Thread: Thread option }
+    {
+        Threat: string
+        Stake: string
+        Thread: Thread option
+        /// The kinds of threat the books before had, newest first, for the books after this one.
+        Earlier: string list
+    }
 
 /// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first.
 let private threadOf (sequel: Sequel) : Thread option =
@@ -443,19 +453,22 @@ let private threadOf (sequel: Sequel) : Thread option =
 /// Kinds that make much the same story: after a curse, a rite to raise the dead is no new one.
 let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
 
-/// The new story's picks, by its seed. `old`: the finished book's kinds of threat, none of them picked again, nor one
-/// alike, nor that of another book begun after the same one while any other kind is left.
-let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
-    let old =
-        old
-        @ (alike |> List.filter (fun kinds -> old |> List.exists kinds.Contains) |> List.collect Set.toList)
+/// `kinds`, and those alike to one of them.
+let private withAlike (kinds: string list) =
+    kinds
+    @ (alike |> List.filter (fun group -> kinds |> List.exists group.Contains) |> List.collect Set.toList)
 
+/// The new story's picks, by its seed. `old`: the finished book's kinds of threat, as the questions found them. None of them
+/// is picked again, nor one alike, nor that of a book before it or of another begun after the same one. When no kind is
+/// left, the books before the finished one count no more, then the others.
+let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
+    // The first of the known is the finished book's own.
+    let old = old @ List.truncate 1 sequel.Known
     let others = sequel.Others |> List.choose _.Threat
 
     let kinds =
-        [ threats |> List.except old |> List.except others
-          threats |> List.except old
-          threats |> List.except others ]
+        [ withAlike (old @ sequel.Known) @ others; withAlike old @ others; withAlike old; others ]
+        |> List.map (fun ruledOut -> List.except ruledOut threats)
         |> List.tryFind (List.isEmpty >> not)
         |> Option.defaultValue threats
 
@@ -463,7 +476,8 @@ let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
 
     { Threat = kinds[int (seed % count)]
       Stake = stakes[int (seed / count % uint64 stakes.Length)]
-      Thread = threadOf sequel }
+      Thread = threadOf sequel
+      Earlier = List.distinct (List.truncate 1 sequel.Known @ old @ sequel.Known) }
 
 /// Names the model gives a place in every world (step 1: 8 of 24 stories began in an "Oakhaven").
 let private stockWords = set [ "oakhaven" ]
@@ -472,39 +486,48 @@ let private stockWords = set [ "oakhaven" ]
 let private tellingWords (name: string) =
     StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
 
-/// Where the new story starts, of the places offered: one with words, that shares none in its name with anybody or any
-/// place of the earlier books nor has a stock name; nor in the name of a place another book after the same one starts at.
-/// Which one, by the seed.
-let choosePlace
-    (seed: uint64)
-    (sequel: Sequel)
-    (offered: ArcDraft.NewPlace list)
-    : Result<ArcDraft.NewPlace, string list> =
-    let world = sequel.World
-
+/// Whether a place's name shares no word with anybody or any place of the earlier books, nor with a place another book
+/// after the same one starts at, and is no stock one.
+let private unheard (sequel: Sequel) : ArcDraft.NewPlace -> bool =
     let heard =
-        [ yield! world.Locations.Values |> Seq.map _.Name
-          yield! world.Characters.Values |> Seq.map _.Name
+        [ yield! sequel.World.Locations.Values |> Seq.map _.Name
+          yield! sequel.World.Characters.Values |> Seq.map _.Name
           yield! sequel.Others |> List.map _.Place ]
         |> List.map tellingWords
         |> Set.unionMany
         |> Set.union stockWords
 
+    fun place -> (Set.intersect heard (tellingWords place.Name)).IsEmpty
+
+/// Where the new story starts, of the places offered: one with words and a name of its own (`unheard`). Which one, by the
+/// seed.
+let choosePlace
+    (seed: uint64)
+    (sequel: Sequel)
+    (offered: ArcDraft.NewPlace list)
+    : Result<ArcDraft.NewPlace, string list> =
+    let isNew = unheard sequel
+
     let fits (place: ArcDraft.NewPlace) =
         Slug.ofName place.Name <> ""
         && place.Description.Trim() <> ""
         && place.Visual.Trim() <> ""
-        && (Set.intersect heard (tellingWords place.Name)).IsEmpty
+        && isNew place
 
     match offered |> List.filter fits with
     | [] -> Error [ "every place needs a name of its own, unlike the others in this world, a description and a look" ]
     | places -> Ok places[int (seed % uint64 places.Length)]
 
-/// Where it starts when no offered place would do.
-let wayside: ArcDraft.NewPlace =
-    { Name = "The Wayside Inn"
-      Description = "An old inn where two roads cross, full of travellers and their news."
-      Visual = "a long low timber inn at a crossroads, lamplight in its windows, carts in the yard" }
+let private inns: ArcDraft.NewPlace list =
+    [ "The Wayside Inn"; "The Halfway House"; "The Milestone Inn"; "The Waggoner's Rest" ]
+    |> List.map (fun name ->
+        { Name = name
+          Description = "An old inn where two roads cross, full of travellers and their news."
+          Visual = "a long low timber inn at a crossroads, lamplight in its windows, carts in the yard" })
+
+/// Where it starts when no offered place would do: the first inn whose name no book has had yet.
+let wayside (sequel: Sequel) : ArcDraft.NewPlace =
+    inns |> List.tryFind (unheard sequel) |> Option.defaultValue inns.Head
 
 /// The weather a new book may open in: it is a week later and somewhere else. Each fits any place, under the ground too.
 let private weathers =

@@ -80,7 +80,7 @@ type private Following =
         Picks: Sequel.Picks
         /// The words code writes above the storyteller's.
         Recall: string
-        /// Added to page 0 after it is written: the kind of threat picked, and the earlier books' tale.
+        /// Added to page 0 after it is written: what was picked, and the earlier books' tale.
         Told: Event list
     }
 
@@ -255,10 +255,12 @@ let sequelWith
         emit (Stage "planning")
         let! picks, sequel = ArcStep.beginSequel writer seed sequel ct
 
+        let recall = Sequel.recall sequel
+
         let following =
             { Picks = picks
-              Recall = Sequel.recall sequel
-              Told = ThreatPicked picks.Threat :: List.map LoreAdded sequel.Tale }
+              Recall = recall
+              Told = SequelBegan(picks.Threat, picks.Earlier, recall) :: List.map LoreAdded sequel.Tale }
 
         let held = ArcStep.holding picks sequel writer
         return! openingFrom (Some held) engine sequel.Setup (Some following) emit ct

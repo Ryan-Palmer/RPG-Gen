@@ -54,7 +54,7 @@ let outcomes =
     [ for line in drafts do
           let carried = books[line.Book]
           let picks = Sequel.pick 1UL [] carried
-          let sequel = Sequel.startingAt Sequel.wayside carried
+          let sequel = Sequel.startingAt (Sequel.wayside carried) carried
           let world = sequel.World
           let draft = line.Draft.Value
           let held = Sequel.heldSpine picks sequel draft

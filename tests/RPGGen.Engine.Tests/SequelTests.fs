@@ -160,6 +160,15 @@ let tests =
 
               Expect.isTrue (page.Narration.StartsWith(Sequel.recall sequel + "\n\n")) "code's words come first"
               Expect.stringContains page.Narration "A new tale begins." "then the storyteller's"
+
+              Expect.exists
+                  page.Events
+                  (fun event ->
+                      match event with
+                      | SequelBegan(_, _, recall) -> recall = Sequel.recall sequel
+                      | _ -> false)
+                  "and are kept apart"
+
               Expect.stringContains page.Summary "Glasswater" "later pages read the right place"
 
               Expect.exists opened.Lore (fun line -> line.Contains "They burned the mill.") "later pages know the tale"
@@ -219,7 +228,7 @@ let tests =
 
               let opened = Evolve.ofPages [ Expect.wantOk outcome "opened" ]
               Expect.stringContains (planned asked |> List.head |> snd) "The threat is a sickness." "the one left"
-              Expect.equal opened.Locations[opened.PartyLocation].Name Sequel.wayside.Name "the inn"
+              Expect.equal opened.Locations[opened.PartyLocation].Name (Sequel.wayside sequel).Name "the inn"
           }
 
           testTask "a sequel with no arc is not begun: a later draft would be told the first book" {
@@ -297,7 +306,7 @@ let tests =
                   page.Events
                   |> List.pick (fun event ->
                       match event with
-                      | ThreatPicked threat -> Some threat
+                      | SequelBegan(threat, _, _) -> Some threat
                       | _ -> None)
 
               let startOf (page: Page) =

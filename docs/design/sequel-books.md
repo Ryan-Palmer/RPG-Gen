@@ -210,8 +210,8 @@ closed by hand in mid-story, so "it settled this question" was false and the mys
    - *where it starts:* a new place about a week's travel away. The model names and describes it.
 3. **The arc writer gets a request of its own** in place of the world's state: the world's genre, tone, magic and limits; each
    hero's name, class and looks; the picks. No facts, no tale, no secrets, no quoted arc, no hero's old aim, and no
-   order to tie an act to one. This holds for every call before the opening page (the shape, act 1 and its routes), and for
-   the call that asks for the arc again after a failed one; page 0 records the picks for it.
+   order to tie an act to one. This holds for every call before the opening page (the shape, act 1 and its routes).
+   There is no second chance after it: a sequel whose shape fails twice is not begun.
 4. **Code checks the draft exactly:** act 1's front belongs to someone new; nobody and nothing of the first book is in
    the cast but the thread (such an entry is dropped, as a party member is).
 5. **The first page gets the new place, the party and the thread,** with no tale and no facts. Code writes the one line of
@@ -301,13 +301,13 @@ and the player may reword a hero's line that is out of date when the next book s
 
 | Part | How |
 |---|---|
-| Kinds of threat of the finished book | One yes/no question for each of the 12, in both option orders; YES in both (0.5) rules it out |
+| Kinds of threat of the finished book | One yes/no question for each of the 12, in both option orders; a YES in either (0.5) rules it out, and so does being a kind that code picked for it or that a book before it had |
 | The picks | By the story's seed: a kind that is left, one of 5 stakes. One thread: an owed promise, else an open quest, else someone known, a friend first; never a secret or a foe |
-| The new place | A call of its own offers six (name, description, look). Code drops any whose name shares a word with a known person or place, or is a stock one ("Oakhaven"), and picks by the seed. Two failures: "The Wayside Inn" |
+| The new place | A call of its own offers six (name, description, look). Code drops any whose name shares a word with a known person or place, or is a stock one ("Oakhaven"), and picks by the seed. Two failures: an inn of code's own ("The Wayside Inn", or another name once a book has had that one) |
 | The one who comes back | Code casts them by the exact name and has them there as the book opens. A short form ("Rocco") or an added "The" is the same person |
 | Anyone or anything else of the earlier books in a draft | Dropped from the cast. Act 1's front cannot belong to the one who comes back |
 | The arc's shape, act 1, its routes | Told the world's genre and rules, the heroes' class and looks, the place and the picks |
-| The first page | Code writes the recall at its top: a week, who died and where they lie. The storyteller sees the new place, who is there, and the thread. The tale joins page 0 after the page is written |
+| The first page | Code writes the recall at its top: a week, who died and where they lie. The storyteller sees the new place, who is there, and the thread. The tale joins page 0 after the page is written, with `SequelBegan`: the kind of threat, the earlier books' kinds, and the recall's words. `PlayersView` does not read those words as naming anything of the new book (the gate's build did: in 4 of its 12 openings a new name that shared a word with the old title or a grave counted as met, now in none) |
 
 It differs from request D of step 1 in three ways, none measured yet: the place comes from its own call, the one who comes
 back is said to be there as the book opens, and act 1 and its routes are asked for in the same short way.
@@ -512,10 +512,11 @@ feel like a repeat and that the check for repeats was not reliable enough. The p
 books were begun after it. `Store.sequels` finds those by their headers' `Follows` (forks left out), and `Sequel.besides` tells
 the new one apart from them:
 
-- **The threat** is of a kind none of them had. Page 0 records it (`ThreatPicked`). When no such kind is left, one the
-  closed book did not have comes first, then one the others did not have.
-- **The place** shares no telling word with the names of the places they start at. (If no offered place will do, twice, the book starts at
-  the Wayside Inn that code keeps for that, and two books could then share it.)
+- **The threat** is of a kind none of them had. Page 0 records it (`SequelBegan`), with those of the
+  books before, which are ruled out too. When no kind is left, the books before the closed one count no more, then the
+  others begun after it. A book begun before this was recorded has no kind to rule out.
+- **The place** shares no telling word with the names of the places they start at. If no offered place will do, twice, the book
+  starts at one of four inns that code keeps for that, the first whose name no book has had.
 - **The title** says which it is: "Mill Ford, book 2, tale 2".
 - **The stake** is drawn again and may be the same one. **The old thread** is always the same one, as it is the
   most pressing thing the closed book left.

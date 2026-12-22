@@ -391,10 +391,10 @@ let beginSequel (calls: ArcWriter) (seed: uint64) (sequel: Sequel.Sequel) (ct: C
                 (ArcPrompts.newPlacesUser sequel.World)
                 ct
 
-        span.Tag("rpggen.old_threats", String.concat "; " old)
+        span.Tag("rpggen.old_threats", String.concat "; " picks.Earlier)
         span.Tag("rpggen.picks", $"{picks.Threat}; {picks.Stake}")
         place |> Result.mapError (fun problem -> span.Tag("rpggen.place_problem", problem)) |> ignore
-        return picks, Sequel.startingAt (place |> Result.defaultValue Sequel.wayside) sequel
+        return picks, Sequel.startingAt (place |> Result.defaultWith (fun _ -> Sequel.wayside sequel)) sequel
     }
 
 /// `calls` with every draft held to a sequel's picks (Sequel.heldSpine, heldDetail).

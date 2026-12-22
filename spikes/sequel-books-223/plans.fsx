@@ -70,9 +70,9 @@ let books = stories |> List.map (fun story -> story, bookOf story)
 if label = "dry" then
     for name, sequel in books do
         let picks = Sequel.pick 1UL [] sequel
-        let world = (Sequel.startingAt Sequel.wayside sequel).World
+        let world = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
         let line (world: World) = (ArcPrompts.sequelAbout picks world).Split('\n')[0]
-        printfn "%s\n  without: %s\n  with:    %s" name (line world) (line (withMagic (Sequel.startingAt Sequel.wayside sequel)).World)
+        printfn "%s\n  without: %s\n  with:    %s" name (line world) (line (withMagic (Sequel.startingAt (Sequel.wayside sequel) sequel)).World)
 else
     let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
     let repoRoot = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))

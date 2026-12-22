@@ -163,7 +163,7 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
-    | ThreatPicked _ -> "the DM settles what the new book is about"
+    | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"

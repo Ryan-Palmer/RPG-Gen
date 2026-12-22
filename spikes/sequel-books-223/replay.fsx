@@ -45,7 +45,7 @@ let private replay (story: string) (pages: Page list) : Row option =
         None
     | Ok carried ->
         let picks = Sequel.pick 1UL [] carried
-        let sequel = Sequel.startingAt Sequel.wayside carried
+        let sequel = Sequel.startingAt (Sequel.wayside carried) carried
         let world = sequel.World
         let unmet = PlayersView.unrevealed pages "" finished
 
