@@ -49,7 +49,7 @@ Timed conditions are not at fault. A 5-minute Frightened that stays 12 pages is 
 - Minutes the model gives are kept as they are (a night in a cell: 480).
 - One round outside a fight is one minute on the clock (a round rounds up, as for spell conditions).
 
-**A re-add keeps the later end.** A second `AddCondition` for a condition the character has never shortens it and
+**A re-add keeps the later end** (in a fight; outside one it leaves the end alone since #277, §8). A second `AddCondition` for a condition the character has never shortens it and
 never removes its expiry. A condition a Concentration spell holds stays the spell's.
 
 ## 3. Fights (#142; replaces the fight-end lines of docs/combat-rounds.md §8.3)
@@ -161,7 +161,7 @@ the same over all runs since 11 Dec, when §2's rule was in.
 
 A is built if marks 0 to 4 pass. If mark 1 or 2 fails, the choice goes back to Ryan with the numbers.
 
-### Result (22 Dec): rule A fails marks 1 and 2, so nothing is built
+### Result (22 Dec): rule A fails marks 1 and 2
 
 `dotnet fsi spikes/conditions-277/replay.fsx arc-soak soak32-compass` is the 25 stories the marks name (1,378 turn
 pages; a 26th soak story was finished after the ticket and has neither condition). All runs since 11 Dec: 1,800
@@ -194,3 +194,22 @@ soak, Poisoned 10 of 35 and Frightened 21 of 35; all runs, 140 of 449 and 848 of
 
 The replay cannot show how a story would have gone on, and it does not show that ending a condition frees a stuck
 scene. On the same first dice, 40% of the soak's checks made with either would have passed, against 16% as rolled.
+
+### Rule C is built, and waits for Ryan
+
+C passes marks 0, 1, 3 and 4 and **fails mark 2 by a little: 24.3% fewer checks, against 25%.** The mark stays. By the
+rule above, the choice is Ryan's; the branch is built so they can say yes or no, and does not merge before that.
+
+- **Outside a fight, a condition with an end keeps that end.** Once it is over, a new one is new. This covers every
+  condition and everyone. In all runs since 11 Dec today's rule gave 1,217 later ends outside a fight; 1,093 were a
+  hero's Poisoned or Frightened, then Frightened on others 38, Restrained 29, Stunned 23.
+- **Outside a fight, Frightened lasts at most 1 minute** (`Clock.longestMinutes`: one line, and its test in
+  `ConditionTests`). Poisoned keeps the time the model gives.
+- **In a fight nothing changes.** Won, routed or lost, a fight closes after the page's ops. So a Frightened given on
+  its last page was given in the fight: it keeps the model's time, and what is left goes to the clock whole (10
+  minutes stay 10). Afterwards no re-add moves it. When the foes surrender or the party flees, the fight is over before the
+  ops, so the 1-minute limit applies.
+- A Frightened that a spell gives keeps the spell's time.
+
+**Not shown:** that stories move on. C also makes the Resolver's repeats matter more: in all runs, 1,056 new gives go to
+a hero who had it before, against 281 today. Conditions with no cause on the page are #281.
