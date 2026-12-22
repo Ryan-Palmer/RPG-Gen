@@ -38,10 +38,43 @@ let private healed events =
         | Healed(who, amount, _) -> Some(who, amount)
         | _ -> None)
 
+/// The one TendWound refused, with its reason; a charge refused beside it is the care's (`Care.unearned`).
 let private refusedWith (words: string) (rejected: (Op * string) list) =
-    match rejected with
+    match rejected |> List.filter (fun (op, _) -> not op.IsChangeGold) with
     | [ TendWound _, why ] -> Expect.stringContains why words "the reason"
     | other -> failtestf "expected the TendWound rejected, got %A" other
+
+/// The events and the refused ops of a page where Old Tam said no to a deed.
+let private afterNo ops (before: World) =
+    let ask: Asked.Ask =
+        { Person = tamId
+          Favour = Asked.Favour.Deed
+          Open = true
+          Named = true }
+
+    let context =
+        { ctx [ 2; 2; 2; 2 ] with
+            Denials =
+                Some
+                    { Denials.ofPage before [] with
+                        Answer = Asked.answer ask (Some false) } }
+
+    let _, events, rejected = Decide.applyOps context before ops
+    events, rejected |> List.map _.Op
+
+let private charged events =
+    events
+    |> List.sumBy (function
+        | GoldChanged(who, cp) when who = miraId -> cp
+        | _ -> 0)
+
+let private down (scene: World) =
+    scene
+    |> change bramId (fun bram ->
+        { bram with
+            Hp = { bram.Hp with Current = 0 }
+            Life = Down
+            Conditions = bram.Conditions.Add(Unconscious, None).Add(Prone, None) })
 
 [<Tests>]
 let tests =
@@ -105,6 +138,77 @@ let tests =
               Expect.equal (answered (CharacterId "someone-else") false) ([ bramId, 2 ], []) "another person's no"
           }
 
+          test "care refused is not paid for, whoever refused it; the healer's coin goes with it" {
+              let toTam = ChangeGold(tamId, 20)
+
+              for ops in
+                  [ [ pay; tend ]
+                    [ tend; pay ]
+                    [ pay; toTam; tend ]
+                    [ pay; tend; SetFact("tam", "shakes his head") ] ] do
+                  let events, _ = hurtBram |> afterNo ops
+                  Expect.isFalse (events |> List.exists _.IsGoldChanged) $"%A{ops}"
+
+              let events, rejected = world |> page 2 [] [ pay; tend ]
+              Expect.isEmpty events "Bram is not hurt"
+              Expect.equal (rejected |> List.map fst |> List.length) 2 "the care and its charge"
+          }
+
+          test "an honest payment beside refused care stands" {
+              let rope = hurtBram.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy tamId)
+
+              for name, more in
+                  [ "goods", [ TransferItem(rope.Id, Destination "mira") ]
+                    "a second charge", [ ChangeGold(bramId, -5) ]
+                    "coin to somebody else", [ ChangeGold(bramId, 5) ]
+                    "a move", [ MoveParty(LocationId "ledge-cave") ]
+                    "another heal", [ Heal(bramId, "a healing word", Light) ] ] do
+                  let events, rejected = hurtBram |> afterNo ([ pay ] @ more @ [ tend ])
+                  Expect.equal (charged events) -20 name
+                  Expect.equal rejected [ tend ] $"{name}: only the care"
+
+              let events, _ = hurtBram |> afterNo [ pay ]
+              Expect.equal (charged events) -20 "a charge with no care in the answer"
+          }
+
+          test "care one member gets and another is refused is still paid for" {
+              let events, rejected = hurtBram |> page 2 [] [ pay; tend; TendWound(HealerId "old-tam", miraId) ]
+              Expect.equal (healed events) [ bramId, 2 ] "Bram"
+              Expect.equal (charged events) -20 "paid"
+              Expect.equal (List.length rejected) 1 "Mira is not hurt"
+          }
+
+          test "a repair that drops refused care may not keep its charge" {
+              let repair ops =
+                  let context =
+                      { ctx [ 2; 2 ] with
+                          Denials =
+                              Some
+                                  { Denials.ofPage hurtBram [] with
+                                      CareRefused = set [ tamId ] } }
+
+                  let _, events, _ = Decide.applyOps context hurtBram ops
+                  charged events, healed events
+
+              Expect.equal (repair [ pay ]) (0, []) "the charge alone"
+              Expect.equal (repair [ pay; tend ]) (-20, [ bramId, 2 ]) "care put right is paid and given"
+          }
+
+          test "after the healer's no, a Heal in their name heals nobody and costs nothing" {
+              let heal reason = Heal(bramId, reason, Full)
+              let events, rejected = hurtBram |> afterNo [ pay; heal "Old Tam's care" ]
+              Expect.isEmpty events "nothing"
+              Expect.equal rejected [ pay; heal "Old Tam's care" ] "both"
+
+              let events, rejected = hurtBram |> afterNo [ heal "a prayer to the dawn" ]
+              Expect.isEmpty rejected "a heal that does not name him"
+              Expect.isNonEmpty (healed events) "healed"
+
+              let potion = hurtBram.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy bramId)
+              let _, rejected = hurtBram |> afterNo [ DestroyItem(potion.Id, "drunk"); heal "Old Tam's tonic" ]
+              Expect.isEmpty rejected "an item used up"
+          }
+
           test "nobody pays: no care" {
               hurtBram |> page 2 [] [ tend ] |> snd |> refusedWith "no party member pays"
               hurtBram |> page 2 [] [ ChangeGold(miraId, 20); tend ] |> snd |> refusedWith "no party member pays"
@@ -141,6 +245,14 @@ let tests =
 
           test "a Heal beside the paid care of the same patient is the care again; a potion used up is not" {
               let again = Heal(bramId, "Old Tam's care", Light)
+
+              let all = Heal(bramId, "Old Tam's care", Full)
+
+              // A full Heal first closes the wound, and the care would find nobody hurt.
+              for ops in [ [ all; tend; pay ]; [ pay; all; tend ] ] do
+                  let events, rejected = hurtBram |> page 1 [] ops
+                  Expect.equal (healed events) [ bramId, 1 ] "the care alone"
+                  Expect.equal (rejected |> List.map fst) [ all ] "the full Heal"
 
               for ops in [ [ pay; tend; again ]; [ again; tend; pay ] ] do
                   let events, rejected = hurtBram |> page 1 [] ops
@@ -180,6 +292,11 @@ let tests =
                     (fun tam ->
                         { tam with
                             Conditions = tam.Conditions.Add(Unconscious, None) })
+                    "hidden",
+                    (fun tam ->
+                        { tam with
+                            Tags = tam.Tags.Add "hidden" })
+                    "a beast", (fun tam -> { tam with StatBlock = Some "wolf" })
                     "elsewhere",
                     (fun tam ->
                         { tam with
@@ -188,7 +305,7 @@ let tests =
                   Expect.isFalse (Care.healers scene |> List.exists (fun person -> person.Id = tamId)) name
           }
 
-          test "who may be tended: a hurt member who is awake; an unhurt party offers no healer" {
+          test "who may be tended: a hurt member; an unhurt party offers no healer" {
               Expect.isEmpty (Care.healers world) "nobody is hurt"
               world |> page 2 [] [ pay; tend ] |> snd |> refusedWith "Bram is not a hurt party member"
 
@@ -197,14 +314,24 @@ let tests =
               |> snd
               |> refusedWith "Mira is not"
 
-              let down =
-                  hurtBram
-                  |> change bramId (fun bram ->
-                      { bram with
-                          Hp = { bram.Hp with Current = 0 }
-                          Life = Down })
+              let dead = down hurtBram |> change bramId (fun bram -> { bram with Life = Dead })
+              Expect.isEmpty (Care.healers dead) "nobody tends the dead"
+              dead |> page 2 [] [ pay; tend ] |> snd |> refusedWith "Bram is not a hurt party member"
+          }
 
-              down |> page 2 [] [ pay; tend ] |> snd |> refusedWith "Bram is not a hurt party member"
+          test "a member who is down comes round with the die's hit points" {
+              let scene = down hurtBram
+              Expect.isNonEmpty (Care.healers scene) "offered"
+
+              let context =
+                  { ctx [ 3 ] with
+                      Denials = Some(Denials.ofPage scene []) }
+
+              let after, events, rejected = Decide.applyOps context scene [ pay; tend ]
+              Expect.isEmpty rejected "accepted"
+              Expect.equal (healed events) [ bramId, 3 ] "the die"
+              Expect.equal after.Characters[bramId].Life Alive "awake"
+              Expect.isFalse (after.Characters[bramId].Conditions.ContainsKey Unconscious) "not unconscious"
           }
 
           test "no care on a round page" {

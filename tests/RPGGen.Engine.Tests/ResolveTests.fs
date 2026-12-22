@@ -346,6 +346,49 @@ let tests =
               Expect.stringContains (Prompts.careNote scene) "Old Tam [old-tam]" "the note names him"
           }
 
+          test
+              "care refused costs nothing: neither the first answer nor a repair that only drops the care charges (#250)" {
+              let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Gold
+
+              let scene =
+                  let here = withTam false
+                  let bram = here.Characters[CharacterId "bram"]
+
+                  { here with
+                      Characters =
+                          here.Characters.Add(
+                              bram.Id,
+                              { bram with
+                                  Hp = { bram.Hp with Current = 3 } }
+                          ) }
+
+              let no: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Deed
+                        Open = true
+                        Named = true }
+                    Yes = false }
+
+              let context =
+                  { context () with
+                      Denials =
+                          Some
+                              { Denials.ofPage scene [] with
+                                  Answer = Some no } }
+
+              let pay, tend = ChangeGold(mira, -20), TendWound(HealerId "old-tam", CharacterId "bram")
+              let odds, _ = legalOdds 0.0
+              let first, repairContext, _, _ = judge odds scene context (answer [ pay; tend ])
+              Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
+
+              for name, ops in [ "drops both", []; "drops only the care", [ pay ]; "the same again", [ pay; tend ] ] do
+                  let repair = attempt repairContext scene false (answer ops)
+                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
+          }
+
           test "a yes to a purchase whose payment was rejected is asked about like any gift (#263)" {
               let mira = CharacterId "mira"
               let tam = CharacterId "old-tam"

@@ -273,6 +273,15 @@ let judgedWith
     (applied: Attempt)
     ct
     =
+    // A repair that drops refused care may not keep its charge (#250).
+    let withCareRefused (attempt: Attempt) (denials: Denials.Denials) =
+        { context with
+            Denials =
+                Some
+                    { denials with
+                        CareRefused =
+                            Care.refused denials mechanics.World attempt.Resolution.Ops (List.map fst attempt.Accepted) } }
+
     task {
         match context.Denials with
         | None -> return applied, context, [], []
@@ -290,18 +299,20 @@ let judgedWith
                 denials |> Denials.withJudged (Legality.passed asking applied.Accepted (List.map fst refused))
 
             if refused.IsEmpty then
-                return
-                    applied,
-                    { context with
-                        Denials = Some judgedDenials },
-                    checks,
-                    calls
+                return applied, withCareRefused applied judgedDenials, checks, calls
             else
-                let context =
-                    { context with
-                        Denials = Some(Denials.withQuestioned refused judgedDenials) }
+                let questioned = Denials.withQuestioned refused judgedDenials
 
-                return attempt context before mechanics input raw, context, checks, calls
+                let again =
+                    attempt
+                        { context with
+                            Denials = Some questioned }
+                        before
+                        mechanics
+                        input
+                        raw
+
+                return again, withCareRefused again questioned, checks, calls
     }
 
 /// `judgedWith` against the engine's model.

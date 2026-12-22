@@ -32,7 +32,6 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
-    <Compile Include="Care.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
@@ -46,6 +45,7 @@
     <Compile Include="Rules/Asked.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Care.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/CastSpell.fs" />

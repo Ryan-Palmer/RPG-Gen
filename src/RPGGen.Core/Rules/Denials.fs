@@ -50,6 +50,9 @@ type Denials =
         Judged: Op list
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
+        /// The healers whose paid care the page's first answer was refused (#250, `Care.refused`): a repair that drops
+        /// the care may not keep its charge.
+        CareRefused: Set<CharacterId>
     }
 
 /// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
@@ -145,7 +148,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Ops = []
       Questioned = []
       Judged = []
-      Answer = None }
+      Answer = None
+      CareRefused = Set.empty }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -310,7 +314,7 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
 
 /// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
 /// 6), or None. Narrow: only what was asked for. Yields to a won party roll, as every denial does.
-let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
+let refusedByPerson (denials: Denials) (world: World) (op: Op) =
     match denials.Answer with
     | Some { Ask = ask; Yes = false } when not denials.Won ->
         let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
@@ -340,6 +344,13 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
             refused "they are not charmed" "AddCondition"
         | Asked.Favour.Deed, TendWound(healer, _) when Id.ofHealer healer = ask.Person ->
             refused "they tend no wound" "TendWound"
+        // Their care under another name (#250): a heal that names them, unless an item is used up for it.
+        | Asked.Favour.Deed, Heal(who, reason, _) when
+            party world who
+            && Cues.namesSomeone (nameOf world ask.Person) (Id.character ask.Person) reason
+            && not (denials.Ops |> List.exists _.IsDestroyItem)
+            ->
+            refused "they tend no wound" "Heal"
         | _ -> None
     | _ -> None
 

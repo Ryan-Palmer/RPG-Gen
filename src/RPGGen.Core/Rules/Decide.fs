@@ -1181,12 +1181,14 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
     accepted
 
-/// Reject the duplicates of a payment (`Promises.duplicates`) and the care nobody paid for (`Care.uncovered`) found in `passed` (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
+/// Reject the duplicates of a payment (`Promises.duplicates`), the care nobody paid for (`Care.uncovered`) and the
+/// charge for care nobody gave (`Care.unearned`) found in `accepted` (one pass with `forced` already rejected) and apply
+/// the answer again, until a pass finds none new. Ends: each round rejects at least one more of the answer's ops. A forced rejection
 /// is never lifted, even if a later pass rejects the PayPromise that made the op a duplicate; the repair is then asked
 /// for the whole answer again.
 [<TailCall>]
 let rec private withoutDuplicates
+    (denials: Denials.Denials)
     (ctx: Context)
     (world: World)
     (ops: Op list)
@@ -1194,7 +1196,9 @@ let rec private withoutDuplicates
     (applied: Applied, accepted)
     =
     match
-        Promises.duplicates accepted @ Care.uncovered accepted
+        Promises.duplicates accepted
+        @ Care.uncovered denials ops accepted
+        @ Care.unearned denials world ops accepted
         |> List.filter (fun (index, _) -> not (forced.ContainsKey index))
     with
     | [] -> applied
@@ -1202,18 +1206,18 @@ let rec private withoutDuplicates
         let forced =
             again |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
 
-        withoutDuplicates ctx world ops forced (applyPass ctx world ops forced)
+        withoutDuplicates denials ctx world ops forced (applyPass ctx world ops forced)
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
-/// (`Promises.duplicates`, #251), or care not paid for or given twice (`Care.uncovered`, #250), is rejected by position, and the answer applied again without it, until no new
-/// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
+/// (`Promises.duplicates`, #251), care not paid for or given twice (`Care.uncovered`, #250), or a charge for care not
+/// given (`Care.unearned`), is rejected by position, and the answer applied again without it, until none new appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
     match ctx.Denials with
-    | Some _ -> withoutDuplicates ctx world ops Map.empty (applied, accepted)
+    | Some denials -> withoutDuplicates denials ctx world ops Map.empty (applied, accepted)
     | None -> applied
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.

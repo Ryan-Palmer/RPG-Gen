@@ -498,3 +498,22 @@ drops both. Reproduced in a test through `Resolve.judgedWith` and `better`: Mira
 
 **Known limits, left:** any coin a member pays counts as the price, however small; so does coin handed between members; and payment in goods
 pays for no care.
+
+### Built, and the marks
+
+`Care.unearned` rejects the charge (and the same coin in the healer's hands); `Denials.CareRefused` carries the refusal to the repair.
+`Asked.company` is the one rule for whom the party can deal with, for #263's question and for healers.
+
+| Mark | Result |
+|---|---|
+| a. Care refused charges nobody, after `better` | pass: the repair may drop both, only the care, or neither |
+| b. An honest payment beside refused care stands | pass: goods, a second charge, coin to somebody else, a move, another heal |
+| c. Saved care answers that change | none of 57 (`review.fsx`) |
+| d. Care items paid and healed | 7 of 7 with no answer or a yes; after a no, nobody is charged |
+| e. The care note on saved worlds | the same on all 630; no saved world has a member down outside a fight |
+| f. Cassettes | both replay, not recorded again |
+
+So the runs of sections 15 to 19 stand. **Not seen in a run:** a no to care, and a member who is down. Both are tested without the model only.
+
+**More known limits:** care refused beside any other accepted heal in the answer still charges, since the coin may have been for that heal;
+so does care refused beside two charges. A lone charge beside refused care is read as its price, whatever the words said it was for.
