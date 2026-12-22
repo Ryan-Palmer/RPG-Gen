@@ -473,7 +473,8 @@ let private tellingWords (name: string) =
     StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
 
 /// Where the new story starts, of the places offered: one with words, that shares none in its name with anybody or any
-/// place of the earlier books nor has a stock name; nor in the name of a place another book after the same one starts at. Which one, by the seed.
+/// place of the earlier books nor has a stock name; nor in the name of a place another book after the same one starts at.
+/// Which one, by the seed.
 let choosePlace
     (seed: uint64)
     (sequel: Sequel)

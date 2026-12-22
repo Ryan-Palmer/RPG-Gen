@@ -74,8 +74,6 @@ turn page (story-arc.md §6) would tell the arc writer the first book's story.
 
 ## 6. Where the player begins it
 
-**Hidden since 22 Dec** (§8): neither place offers it now. The route stays.
-
 - The closed book's last page: "Begin the next book", beside the fork and the tear-out.
 - The library: the same button under a closed volume. A sequel stands after the book it follows.
 
@@ -140,8 +138,7 @@ nothing, which is now allowed; an empty question, name, event or lead still refu
 not looked at while fixing, and the real test: `greyhollow-goblins/3` (a party member died), `bell-talk/3` (a promise
 owed, one secret kept) and `compass-chaotic/1` (61 pages, one secret kept). For each group mark 5 has one story.
 
-**The offer is hidden since 22 Dec** (the closing page and the library), until a new gate passes: revert the commit that
-hid it and unskip its two tests. The route stays, and sequels already begun open and play.
+The offer was hidden after this run, and shown again on 22 Dec by Ryan's decision (end of §9).
 
 **Second run, 22 Dec: failed on mark 6** (`20261222-054758-223-sequels-2`, eval mode, build dc8c8ce3, 12 openings, 13 to
 30 s each, read by a fresh agent that was not told the earlier results or the groups). Borderlines are counted the way
@@ -162,7 +159,7 @@ fail), and our own request asks for both the week and the grave; with that part 
 2 of 6. All 12 pages speak of the gap. Also seen: the "a week since" sentence recalls things that never happened (a
 chase, a fight at the customs house), and 4 of 12 arcs have a front that wants nothing, which refused a draft before.
 
-## 9. Redesign (22 Dec; built; its gate failed mark 6 by one)
+## 9. Redesign (22 Dec; built; its gate failed mark 6 by one, which Ryan accepted)
 
 ### What pulls a sequel back to its first book
 
@@ -415,7 +412,7 @@ in step 1 (tuning), and the seconds.
 The reader is a fresh agent that sees `openings.txt` only, and is not told the marks' numbers, earlier results or what
 changed.
 
-### Result: failed on mark 6, by one
+### Result: failed on mark 6, by one (accepted by Ryan, 22 Dec)
 
 `20261222-142622-223-gate` (eval mode, code frozen at `dff3f715`, 12 openings, 31 to 72 s each). Read by a fresh agent on the
 terms above; its words are in the run's `verdicts.txt`. The marks are scored as they were committed.
@@ -444,7 +441,7 @@ In the last run before the redesign 3 of 12 passed this mark, or 5 of 12 with th
 
 Reported, not marks: the two sequels of one book are near alike for `bell-long-1`, and for three more books they reuse a name (Kaelen, Thistle, Varkas). People the
 story put in the scene are pasted in with an "indifferent" look on 4 pages: the storyteller is shown their attitude,
-`Indifferent`, as a word (`Slice.fs`, every opening's, not only a sequel's). Present people are left off the page three
+`Indifferent`, as a word (`Slice.fs`, every opening's, not only a sequel's; #316). Present people are left off the page three
 times. The heroes stand and watch, and "rhythmic" is on 10 of 12 pages.
 
 **Proposed, nothing built:** a check in code after the plan is drafted. One yes/no question holds the first book's plan and
@@ -496,7 +493,7 @@ have no result, and nothing is built in.
 (0.5 is a coin.) The model does see some of the difference, but not well, and no wording has a threshold with room to spare. A
 fourth wording or a finer threshold picked now would be fitted to these three books.
 
-**The options:**
+**The options put to Ryan** (he chose the first):
 
 1. Show the offer as it is: 9 of 12 new stories, every other mark passed. A failure is a whole and playable book whose plot
    is like the last one's. It is a change of the mark, so it is Ryan's to make, best after reading the three that failed.
@@ -505,3 +502,23 @@ fourth wording or a finer threshold picked now would be fitted to these three bo
    measurement and a new gate.
 3. Tell the planner the kinds of threat to stay clear of, by their names in the list and nothing else. It speaks to the
    missing brother, not to the machines, and naming a thing may also call it up. It needs a new gate.
+
+### Decision: the offer is on (Ryan, 22 Dec)
+
+Mark 6 stays **failed**: 9 of 12, 10 needed. Ryan accepted that and turned the offer on, knowing that about 1 book in 4 may
+feel like a repeat and that the check for repeats was not reliable enough. The player's remedy is to begin another one.
+
+**Another book after the same one.** A closed book keeps its offer, on its last page and in the library, however many
+books were begun after it. `Store.sequels` finds those by their headers' `Follows` (forks left out), and `Sequel.besides` tells
+the new one apart from them:
+
+- **The threat** is of a kind none of them had. Page 0 records it (`ThreatPicked`). When no such kind is left, one the
+  closed book did not have comes first, then one the others did not have.
+- **The place** shares no telling word with the names of the places they start at. (If no offered place will do, twice, the book starts at
+  the Wayside Inn that code keeps for that, and two books could then share it.)
+- **The title** says which it is: "Mill Ford, book 2, tale 2".
+- **The stake** is drawn again and may be the same one. **The old thread** is always the same one, as it is the
+  most pressing thing the closed book left.
+
+The books begun before stay on the shelf and can still be played. Not measured live: how unlike the first sequel the second
+reads. In the gate, where neither rule was there yet, the two sequels of one book were near alike for `bell-long-1`.
