@@ -26,7 +26,7 @@ let writer (engine: Engine) : Writer =
                     let! result, _, _ =
                         Llm.runJson<PersonLook.Draft> engine.PersonDescriber "personlook" Schema.personLook prompt ct
 
-                    return result |> Result.map PersonLook.text |> Result.mapError firstLine
+                    return result |> Result.bind PersonLook.text |> Result.mapError firstLine
                 | CastPlace
                 | CastThing ->
                     let! result, _, _ = Llm.runJson<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct

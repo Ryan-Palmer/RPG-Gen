@@ -273,11 +273,18 @@ holds only an action, the action goes in it.
 
 ### The design
 
-- Core `PersonLook`: `Who` (Woman, Man, Girl, Boy, Band, Creature), `People` (Human, Dwarf, ..., Other), `Age`, `Build`
-  as closed choices; `Hair`, `Clothes` and `Mark` as a few words, "none" allowed. Core writes the one line that is stored
+- Core `PersonLook`: `Who` (Woman, Man, Girl, Boy, Person, Band, Creature), `People` (Human, Dwarf, ..., Other), `Age`,
+  `Build` as closed choices, every list written out in the request; `Kind`, `Hair`, `Clothes` and `Mark` as a few words,
+  "none" allowed. Core writes the one line that is stored
   (`PersonLook.text`), so `LookWritten`, the book, the portrait and saved stories do not change.
 - `Who` for the odd cases the saved runs show: several people under one name (a crew) are a Band; a thing that is no
-  people of the world (an animated suit of armour) is a Creature; a silhouette or a cry is written as an ordinary person.
+  people of the world (an animated suit of armour) is a Creature; a silhouette or a cry is written as an ordinary person,
+  and `Person` is the answer when the words do not give the sex.
+- `Kind` says what a Creature, or a people not on the list, is (a wolf, a tabaxi). Core refuses such a look without it, and
+  the writer is asked again.
+- The free fields can still hold a moment: a short one ("hair whipping as she runs") fits. The fields ask for lasting
+  things and there is none to ask what happens, which makes a moment unlikely, not impossible; mark 1 measures it. Core
+  drops the parts of a field that say there is nothing, and what goes past 12 words.
 - `Mark` is one lasting feature the story's words give, else "none": a required mark is where a passing face would go.
 - **No field for what they carry.** On the saved pages nearly everything held when a person is named is the scene's (a
   crate, a chest, a club, a wreck), and a portrait would keep it for good.

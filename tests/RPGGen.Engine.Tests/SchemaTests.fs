@@ -125,19 +125,19 @@ let tests =
               Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
           }
 
-          test "a person's look: closed choices, three short fields, and none for an action (#258)" {
+          test "a person's look: closed choices, four short fields, and none for an action (#258)" {
               let answer =
-                  """{"Who":"Boy","People":"Human","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"none"}"""
+                  """{"Who":"Boy","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"none"}"""
 
               let draft = Expect.wantOk (Json.deserialize<PersonLook.Draft> answer) "read"
-              Expect.equal (PersonLook.text draft) "A boy, slight, fair hair, a wool tunic." "the stored line"
+              Expect.equal (PersonLook.text draft) (Ok "A boy, slight, fair hair, a wool tunic.") "the stored line"
 
               let schema = Schema.personLook
               Expect.stringContains schema """"Who":{"type":"string","enum":["Woman","Man","Girl""" "a closed choice"
 
               Expect.stringContains
                   schema
-                  """"required":["Who","People","Age","Build","Hair","Clothes","Mark"]"""
+                  """"required":["Who","People","Kind","Age","Build","Hair","Clothes","Mark"]"""
                   "these fields and no other"
           }
 

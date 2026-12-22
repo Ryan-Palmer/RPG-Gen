@@ -347,6 +347,62 @@ let tests =
                   "no lead: the prompt is as before"
           }
 
+          test "a structured look (#258): who leads the picture, and what they wear never says who they are" {
+              let draft: PersonLook.Draft =
+                  { Who = PersonLook.Who.Man
+                    People = PersonLook.People.Human
+                    Kind = "none"
+                    Age = PersonLook.Age.Old
+                    Build = PersonLook.Build.Slight
+                    Hair = "white hair"
+                    Clothes = "an elven cloak, a dead woman's boots"
+                    Mark = "none" }
+
+              let drawn draft = npc "stranger" "Stranger" (Expect.wantOk (PersonLook.text draft) "a look")
+
+              let tabaxi =
+                  { draft with
+                      Who = PersonLook.Who.Person
+                      People = PersonLook.People.Other
+                      Kind = "tabaxi" }
+
+              let wolf =
+                  { tabaxi with
+                      Who = PersonLook.Who.Creature
+                      Kind = "grey wolf"
+                      Hair = "none"
+                      Clothes = "none" }
+
+              Expect.equal (lead (drawn draft)) (Some "a man") "an elven cloak is no elf, a woman's boots no woman"
+
+              Expect.equal
+                  (lead (
+                      drawn
+                          { draft with
+                              People = PersonLook.People.Dwarf }
+                  ))
+                  (Some "a man, a dwarf")
+                  "his people beside him, whatever the cloak"
+
+              Expect.isNone (lead (drawn tabaxi)) "no sex known, and a people the lead has no word for"
+              Expect.isNone (lead (drawn wolf)) "no person"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn draft))
+                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. Style:"
+                  "his portrait"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn tabaxi))
+                  "Stranger, An old tabaxi person, slight,"
+                  "a tabaxi, not a human"
+
+              Expect.stringContains
+                  (portraitPrompt engraving (drawn wolf))
+                  "Stranger, A grey wolf, slight. Style:"
+                  "a wolf, not a creature"
+          }
+
           test "prompt text is pinned: every sample's party, three NPCs, a page and a cover (#112)" {
               let greyhollow = openedFrom Samples.greyhollow
               let bell = openedFrom Samples.drownedBell

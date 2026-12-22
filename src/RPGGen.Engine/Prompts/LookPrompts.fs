@@ -35,17 +35,25 @@ let private kindWord (kind: CastKind) =
     | CastPlace -> "place"
     | CastThing -> "thing"
 
+/// The names of a closed choice's cases, as the schema lists them, so the request always shows the whole list.
+let private choices<'Choice> =
+    Microsoft.FSharp.Reflection.FSharpType.GetUnionCases typeof<'Choice>
+    |> Array.map _.Name
+    |> String.concat ", "
+
 /// What to write: a place's or a thing's one look, or a person's fields.
 let private writeNow (kind: CastKind) =
     match kind with
     | CastPerson ->
         [ "WRITE NOW: how this person looks on any day."
-          "- Who: Woman, Man, Girl or Boy; Band if the name is several people together; Creature if it is no person at all."
-          "- People: Human unless the story's words say another; Other if it is none of these."
-          "- Age, and Build."
-          "- Hair: its colour and cut, and any beard, in a few words; none if there is none to see."
-          "- Clothes: what they usually wear, in a few words."
-          "- Mark: one lasting feature of their face or body that the story's words give, in a few words; none if the words give none." ]
+          $"- Who: one of {choices<PersonLook.Who>}. Person if the story's words do not say whether it is a man or a woman; Band if the name is several people together; Creature if it is no person at all."
+          $"- People: one of {choices<PersonLook.People>}. Human unless the story's words say another; Other if they name a people not in this list."
+          "- Kind: for a Creature or an Other people, what it is, in one to three words; else none."
+          $"- Age: one of {choices<PersonLook.Age>}."
+          $"- Build: one of {choices<PersonLook.Build>}."
+          "- Hair: its colour and cut, and any beard, in at most eight words; else none."
+          "- Clothes: what they usually wear, in at most eight words; else none."
+          "- Mark: one lasting feature of their face or body that the story's words give, in at most eight words; else none." ]
     | CastPlace
     | CastThing -> [ $"WRITE NOW: Look: how the {kindWord kind} looks, in one or two sentences." ]
 

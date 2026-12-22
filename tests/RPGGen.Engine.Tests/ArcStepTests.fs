@@ -738,29 +738,40 @@ let lookTests =
               Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastPerson)) "a person asked"
               Expect.isTrue (kinds |> Seq.exists (fun (kind, _) -> kind = CastThing)) "a thing asked"
 
+              // Every choice the schema offers is written out in the request, not picked blind.
+              let personPrompt = kinds |> Seq.find (fun (kind, _) -> kind = CastPerson) |> snd
+
+              for choices in
+                  [ "one of Woman, Man, Girl, Boy, Person, Band, Creature."
+                    "one of Human, Dwarf, Elf, HalfElf, Halfling, Gnome, Orc, HalfOrc, Goblin, Hobgoblin, Kobold, Dragonborn, Tiefling, Goliath, Other."
+                    "one of Young, MiddleAged, Old."
+                    "one of Small, Slight, Tall, Sturdy, Stout, Average." ] do
+                  Expect.stringContains personPrompt choices "the whole list"
+
               // Pinned: the looks of places and things were measured with this request and schema (§6, §7 mark 6).
               let bible =
                   { world.Bible with
                       Genre = "Low fantasy."
                       Tone = "Grim." }
 
-              Expect.equal
-                  (LookPrompts.user
-                      bible
-                      { Kind = CastPlace
-                        Name = "Gull Tower"
-                        Words = [ " Gull Tower leans. " ] })
-                  (String.concat
-                      "\n"
-                      [ "THE WORLD: Low fantasy.. Grim."
-                        ""
-                        "THE PLACE: Gull Tower"
-                        ""
-                        "THE STORY'S WORDS ABOUT IT:"
-                        "- Gull Tower leans."
-                        ""
-                        "WRITE NOW: Look: how the place looks, in one or two sentences." ])
-                  "a place's request"
+              for kind, heading, word in [ CastPlace, "PLACE", "place"; CastThing, "THING", "thing" ] do
+                  Expect.equal
+                      (LookPrompts.user
+                          bible
+                          { Kind = kind
+                            Name = "Gull Tower"
+                            Words = [ " Gull Tower leans. " ] })
+                      (String.concat
+                          "\n"
+                          [ "THE WORLD: Low fantasy.. Grim."
+                            ""
+                            $"THE {heading}: Gull Tower"
+                            ""
+                            "THE STORY'S WORDS ABOUT IT:"
+                            "- Gull Tower leans."
+                            ""
+                            $"WRITE NOW: Look: how the {word} looks, in one or two sentences." ])
+                      $"a {word}'s request"
 
               Expect.equal
                   Schema.look
