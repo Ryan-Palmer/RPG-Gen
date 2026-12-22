@@ -1,0 +1,558 @@
+{
+  "items": [
+    {
+      "Key": "choose-01",
+      "Situation": "sit-03",
+      "Jobs": [
+        {
+          "Title": "The Lamplighter's Round",
+          "Goal": "Find out why the street lamps of Upper Venning go out one by one each night, and put it right.",
+          "Holder": "The Lantern Guildhall"
+        },
+        {
+          "Title": "Unpaid Dues",
+          "Goal": "Collect the yearly fee from three guild members in the town who are behind with it, and bring the money to Hesper.",
+          "Holder": "Hesper Lowe"
+        },
+        {
+          "Title": "The Bog Crossbow",
+          "Goal": "Find the old crossbow that Torvald left in a hunters' hut on the bog, and bring it back to him.",
+          "Holder": "Torvald Grice"
+        }
+      ],
+      "Input": "We'll get Torvald his weapon back from that hut. Chasing people for fees isn't our style, and someone else can fret about the lamps.",
+      "Takes": [
+        "The Bog Crossbow"
+      ],
+      "Why": "names the giver and subject, refuses the others"
+    },
+    {
+      "Key": "choose-02",
+      "Situation": "sit-03",
+      "Jobs": [
+        {
+          "Title": "The Lamplighter's Round",
+          "Goal": "Find out why the street lamps of Upper Venning go out one by one each night, and put it right.",
+          "Holder": "The Lantern Guildhall"
+        },
+        {
+          "Title": "Bats in the Bell House",
+          "Goal": "Drive the giant bats out of the old bell house above the town, so that Torvald can store his gear there.",
+          "Holder": "Torvald Grice"
+        }
+      ],
+      "Input": "Suppose we did the lamps, Hesper. Would we be out in the street all night? Sunniva has her prayers at dawn. I'm not saying yes yet, just asking.",
+      "Takes": [],
+      "Why": "a question with an open no-yet"
+    },
+    {
+      "Key": "choose-03",
+      "Situation": "sit-01",
+      "Jobs": [
+        {
+          "Title": "The Favourite's Bridle",
+          "Goal": "Find the enchanted bridle stolen from the fair's champion mare and return it before the final race.",
+          "Holder": "Goodwin Tansley"
+        },
+        {
+          "Title": "Barrels Gone Astray",
+          "Goal": "Fetch back the six barrels of ale that a carter left at the rival inn by mistake, and see them into Isbel's cellar.",
+          "Holder": "Isbel Crook"
+        }
+      ],
+      "Input": "Dob ducks into the champion mare's stall and goes over the straw and the door latch for any sign of whoever robbed her.",
+      "Takes": [
+        "The Favourite's Bridle"
+      ],
+      "Why": "simply starts on it"
+    },
+    {
+      "Key": "choose-04",
+      "Situation": "sit-05",
+      "Jobs": [
+        {
+          "Title": "A Plea in Green Ink",
+          "Goal": "Bring the writer's grandmother safely along the washed-out valley path to the shrine for the blessing day.",
+          "Holder": "Saint Averil's Shrine"
+        },
+        {
+          "Title": "Bees in the Belfry",
+          "Goal": "Move the swarm out of the shrine's bell tower without killing it, so that the bell can be rung again.",
+          "Holder": "Sister Philomena"
+        }
+      ],
+      "Input": "how far is it to the old lady's house, and are they the stinging kind of bees or the magic kind??",
+      "Takes": [],
+      "Why": "only asks about both"
+    },
+    {
+      "Key": "choose-05",
+      "Situation": "sit-08",
+      "Jobs": [
+        {
+          "Title": "The Reed Cup",
+          "Goal": "Carry the village's harvest cup by boat to Marlock Weir before the rival village's crew arrives with theirs.",
+          "Holder": "Hob's Landing"
+        },
+        {
+          "Title": "The Sunken Anchor",
+          "Goal": "Raise Delia's lost anchor from the deep pool below the lock and bring it back to her barge.",
+          "Holder": "Delia Sparrowhawk"
+        },
+        {
+          "Title": "A Fiddle Restrung",
+          "Goal": "Buy a set of gut strings from the chandler at Osier Bridge and bring them to Fitch before the harvest dance.",
+          "Holder": "Uncle Fitch"
+        }
+      ],
+      "Input": "second one pls. Hildrun's already got her boots off to go diving lol",
+      "Takes": [
+        "The Sunken Anchor"
+      ],
+      "Why": "place in the list, and the diving"
+    },
+    {
+      "Key": "choose-06",
+      "Situation": "sit-09",
+      "Jobs": [
+        {
+          "Title": "Forty Casks of Red",
+          "Goal": "Discover what became of forty wine casks that vanished from a sealed warehouse, and tell Ottoline who took them.",
+          "Holder": "Ottoline Vey"
+        },
+        {
+          "Title": "The Weeping Window",
+          "Goal": "Find out why water runs from the inn's stained glass every night, and put a stop to it.",
+          "Holder": "Barnard Pim"
+        }
+      ],
+      "Input": "Both, obviously. Gorm can't abide lost wine and I can't abide a mystery puddle. We'll start with Ottoline's warehouse, then see to Barnard's glass.",
+      "Takes": [
+        "Forty Casks of Red",
+        "The Weeping Window"
+      ],
+      "Why": "plainly both, in an order"
+    },
+    {
+      "Key": "choose-07",
+      "Situation": "sit-06",
+      "Jobs": [
+        {
+          "Title": "The Partner's Vault",
+          "Goal": "Take back Master Ferrow's own design book from the vault of his former partner, without harm to anybody.",
+          "Holder": "Master Lucian Ferrow"
+        },
+        {
+          "Title": "The Midnight Key",
+          "Goal": "Find out who has had a copy made of the night key to the gates, and bring the copy to the warden.",
+          "Holder": "Dame Rosamund Keel"
+        },
+        {
+          "Title": "Cat on the Kiln",
+          "Goal": "Get the glassblower's frightened cat down from the kiln chimney and carry it home.",
+          "Holder": "Tib"
+        }
+      ],
+      "Input": "Bertrand gives a great laugh. \"All good honest work, friends, and we'll certainly do one of them! Give us till supper to settle on which.\"",
+      "Takes": [],
+      "Why": "one of them, but not yet chosen"
+    },
+    {
+      "Key": "choose-08",
+      "Situation": "sit-02",
+      "Jobs": [
+        {
+          "Title": "Crutches for the Ward",
+          "Goal": "Fetch the dozen crutches that the carpenter on the north pier has finished, and bring them to the hospital.",
+          "Holder": "Brother Hew"
+        },
+        {
+          "Title": "The Smokehouse Quarrel",
+          "Goal": "Settle the quarrel between Nan Whelk and the Turnstone family over the eastern pier so that both can work again.",
+          "Holder": "Nan Whelk"
+        },
+        {
+          "Title": "The Missing Figurehead",
+          "Goal": "Find who sawed the carved lady from the bow of the captain's ship, and bring the carving back.",
+          "Holder": "Captain Oriel Dace"
+        }
+      ],
+      "Input": "\"Captain, nobody cuts the lady off a ship and strolls away whistling,\" says Liriel. \"We'll find her for you. Show me the bow, I want to see the saw marks.\"",
+      "Takes": [
+        "The Missing Figurehead"
+      ],
+      "Why": "promises the giver and begins"
+    },
+    {
+      "Key": "choose-09",
+      "Situation": "sit-10",
+      "Jobs": [
+        {
+          "Title": "The Shearing Moon",
+          "Goal": "Protect the village flock and its shepherds from hill raiders until the shearing is done.",
+          "Holder": "Headwoman Sigrun Ply"
+        },
+        {
+          "Title": "The Last Verse",
+          "Goal": "Find the old shepherdess who still knows the lost ending of a border ballad, and write it down for Marguerite.",
+          "Holder": "Marguerite Sable"
+        }
+      ],
+      "Input": "Nyssa bows to the headwoman. \"Forgive us, but we cannot stand guard over your sheep. The scholar shall have the end of her ballad, though. We will go and find the old singer today.\"",
+      "Takes": [
+        "The Last Verse"
+      ],
+      "Why": "refuses one giver, promises the other"
+    },
+    {
+      "Key": "choose-10",
+      "Situation": "sit-07",
+      "Jobs": [
+        {
+          "Title": "The Orchard Thief",
+          "Goal": "Catch the thief who camps in the hedges and robs Widow Dunn's orchard every night, and bring him to the constable.",
+          "Holder": "Widow Hepzibah Dunn"
+        },
+        {
+          "Title": "Boots for the Choir",
+          "Goal": "Deliver nine pairs of mended boots to the chapel at Long Yarrow before the singing on Sunday.",
+          "Holder": "Constable Alwyn Rook"
+        }
+      ],
+      "Input": "Sorry, no and no. Tamsel tells them both, politely, that they'll have to ask somebody else.",
+      "Takes": [],
+      "Why": "refuses both"
+    },
+    {
+      "Key": "choose-11",
+      "Situation": "sit-04",
+      "Jobs": [
+        {
+          "Title": "Geese Over the Wall",
+          "Goal": "Round up the eleven geese that got out of the yard in the storm, and bring them all home.",
+          "Holder": "Gwenda Marsh"
+        },
+        {
+          "Title": "Antlers on the Moor",
+          "Goal": "Hunt down the great pale stag that has scattered Cadoc's cattle, and bring him proof that the herd is safe.",
+          "Holder": "Cadoc Brill"
+        },
+        {
+          "Title": "The Fallen Milestones",
+          "Goal": "Set the toppled marker stones along the drove road upright again so that travellers can find their way.",
+          "Holder": "Plover's Rest"
+        }
+      ],
+      "Input": "ok goose time. Ruark stomps out into the wet with a sack of corn, calling \"here goosey goosey\"",
+      "Takes": [
+        "Geese Over the Wall"
+      ],
+      "Why": "starts on it, names the subject"
+    },
+    {
+      "Key": "choose-12",
+      "Situation": "sit-01",
+      "Jobs": [
+        {
+          "Title": "The Crooked Dice",
+          "Goal": "Catch the gambler who is cheating guests at the Wheel Inn with loaded dice, and hand him to the fair wardens.",
+          "Holder": "Isbel Crook"
+        },
+        {
+          "Title": "Chalk and Boundary Stones",
+          "Goal": "Copy the marks on the four old stones round the village and bring the copies to Padrig.",
+          "Holder": "Padrig Lunn"
+        },
+        {
+          "Title": "Lanterns on the Green",
+          "Goal": "Hang the fifty paper lanterns round the green before the fair's last night.",
+          "Holder": "Tarrow Cross"
+        }
+      ],
+      "Input": "Elsbeth has no wish to sit in a taproom watching gamblers. She begs some paper from Padrig and walks out to the nearest of his old stones.",
+      "Takes": [
+        "Chalk and Boundary Stones"
+      ],
+      "Why": "starts on it, passes over another"
+    },
+    {
+      "Key": "choose-13",
+      "Situation": "sit-03",
+      "Jobs": [
+        {
+          "Title": "The Loft Ghost",
+          "Goal": "Find out what moans above the guild's sleeping loft at night, and make it stop.",
+          "Holder": "The Lantern Guildhall"
+        },
+        {
+          "Title": "Ink from Nether Venning",
+          "Goal": "Fetch a bottle of iron ink from the stationer in Nether Venning for Mirabel's work.",
+          "Holder": "Mirabel Fitch"
+        },
+        {
+          "Title": "A Hound for Torvald",
+          "Goal": "Bring Torvald's old hunting dog back from the farm where he left it.",
+          "Holder": "Torvald Grice"
+        }
+      ],
+      "Input": "What does the haunting one pay? Ten silver to get moaned at all night is an insult. Make it thirty and then maybe we can talk.",
+      "Takes": [],
+      "Why": "bargains, agrees to nothing"
+    },
+    {
+      "Key": "choose-14",
+      "Situation": "sit-04",
+      "Jobs": [
+        {
+          "Title": "Peat for the Winter",
+          "Goal": "Cut a cartload of peat at the north bank and bring it to the inn's shed.",
+          "Holder": "Gwenda Marsh"
+        },
+        {
+          "Title": "The Strayed Calves",
+          "Goal": "Find the six calves lost in the gullies above the inn, and bring them back to Cadoc.",
+          "Holder": "Cadoc Brill"
+        }
+      ],
+      "Input": "Easy. We'll cut Gwenda's peat in the morning and go up the gullies for Cadoc's little ones after lunch. Shake on it, the pair of you!",
+      "Takes": [
+        "Peat for the Winter",
+        "The Strayed Calves"
+      ],
+      "Why": "both, one after the other"
+    },
+    {
+      "Key": "choose-15",
+      "Situation": "sit-06",
+      "Jobs": [
+        {
+          "Title": "The Singing Anvil",
+          "Goal": "Find out why the anvil at Harl's forge rings by itself every night, and quiet it.",
+          "Holder": "Coppergate"
+        },
+        {
+          "Title": "The Partner's Vault",
+          "Goal": "Take back Master Ferrow's own design book from the vault of his former partner, without harm to anybody.",
+          "Holder": "Master Lucian Ferrow"
+        }
+      ],
+      "Input": "not the jeweller thing, vespers given up burglary (mostly). well do the other one",
+      "Takes": [
+        "The Singing Anvil"
+      ],
+      "Why": "the other one, by refusing the rest"
+    },
+    {
+      "Key": "choose-16",
+      "Situation": "sit-08",
+      "Jobs": [
+        {
+          "Title": "The Reed Cup",
+          "Goal": "Carry the village's harvest cup by boat to Marlock Weir before the rival village's crew arrives with theirs.",
+          "Holder": "Hob's Landing"
+        },
+        {
+          "Title": "Eels in the Lock",
+          "Goal": "Clear the giant eels out of the lock chamber so that the gates will close again.",
+          "Holder": "Lockkeeper Ansgar Moy"
+        }
+      ],
+      "Input": "Cosmo beams at the lockkeeper. \"My dear fellow, your eels have my deepest sympathy, truly. Ask us again tomorrow when we've slept on it.\"",
+      "Takes": [],
+      "Why": "warm delay, no yes"
+    },
+    {
+      "Key": "choose-17",
+      "Situation": "sit-08",
+      "Jobs": [
+        {
+          "Title": "The Reed Cup",
+          "Goal": "Carry the village's harvest cup by boat to Marlock Weir before the rival village's crew arrives with theirs.",
+          "Holder": "Hob's Landing"
+        },
+        {
+          "Title": "The Unlit Barge",
+          "Goal": "Find out who slips a dark boat through the lock at night without paying the toll, and tell Ansgar.",
+          "Holder": "Lockkeeper Ansgar Moy"
+        },
+        {
+          "Title": "Racing Red",
+          "Goal": "Fetch two pots of red paint from the dyer upriver so that Delia can repaint her barge.",
+          "Holder": "Delia Sparrowhawk"
+        }
+      ],
+      "Input": "Hildrun reckons the cup would be more fun but the toll dodger sounds more useful. What do you think, Cosmo? And how long would we have for the cup?",
+      "Takes": [],
+      "Why": "compares, asks, does not choose"
+    },
+    {
+      "Key": "choose-18",
+      "Situation": "sit-05",
+      "Jobs": [
+        {
+          "Title": "Firewood for the Kitchen",
+          "Goal": "Cut and stack enough wood to keep the pilgrims' kitchen going for a week.",
+          "Holder": "Sister Philomena"
+        },
+        {
+          "Title": "The Widow's Letter",
+          "Goal": "Carry a letter from Joren to the widow of his old comrade in the village of Dunmere.",
+          "Holder": "Joren Tack"
+        },
+        {
+          "Title": "A Plea in Green Ink",
+          "Goal": "Bring the writer's grandmother safely along the washed-out valley path to the shrine for the blessing day.",
+          "Holder": "Saint Averil's Shrine"
+        }
+      ],
+      "Input": "Skarn folds up the note from the box and tucks it in his belt. \"Get your cloak, Amabel. We're off down the valley to fetch somebody's gran.\"",
+      "Takes": [
+        "A Plea in Green Ink"
+      ],
+      "Why": "sets off, names the subject"
+    },
+    {
+      "Key": "choose-19",
+      "Situation": "sit-09",
+      "Jobs": [
+        {
+          "Title": "The Cook's Secrets",
+          "Goal": "Find out who has been stealing recipes from the inn's kitchen, and tell Barnard the name.",
+          "Holder": "Barnard Pim"
+        },
+        {
+          "Title": "Forty Casks of Red",
+          "Goal": "Discover what became of forty wine casks that vanished from a sealed warehouse, and tell Ottoline who took them.",
+          "Holder": "Ottoline Vey"
+        },
+        {
+          "Title": "A Duel at Dawn",
+          "Goal": "Make peace between two merchants' sons before they fight each other in the morning.",
+          "Holder": "The Gilded Newt"
+        }
+      ],
+      "Input": "The wine would probably pay better, but Gorm's god would never forgive him. Tell Barnard we'll catch whoever's pinching his recipes.",
+      "Takes": [
+        "The Cook's Secrets"
+      ],
+      "Why": "by giver and subject, passes over another"
+    },
+    {
+      "Key": "choose-20",
+      "Situation": "sit-02",
+      "Jobs": [
+        {
+          "Title": "Oil for the Lamps",
+          "Goal": "Bring four jars of lamp oil from the stores on the west pier to the fish market before dark.",
+          "Holder": "Saltmere"
+        },
+        {
+          "Title": "The Runaway Patient",
+          "Goal": "Find the feverish sailor who has wandered out of the hospital, and bring him back to his bed.",
+          "Holder": "Brother Hew"
+        }
+      ],
+      "Input": "Kaveth grips the rope rail with both hands and grumbles that whoever invented bridges ought to be made to live on one. Is there anywhere here that sells ginger?",
+      "Takes": [],
+      "Why": "unrelated to either"
+    },
+    {
+      "Key": "choose-21",
+      "Situation": "sit-10",
+      "Jobs": [
+        {
+          "Title": "The Sergeant's Medal",
+          "Goal": "Recover the medal that Ezra dropped down the old well, and give it back to him.",
+          "Holder": "Ezra Coldwell"
+        },
+        {
+          "Title": "Rust on the Gate",
+          "Goal": "Free the rusted hinges of the fort's gate so that it can be shut again.",
+          "Holder": "Fort Kindly"
+        },
+        {
+          "Title": "The Shearing Moon",
+          "Goal": "Protect the village flock and its shepherds from hill raiders until the shearing is done.",
+          "Holder": "Headwoman Sigrun Ply"
+        }
+      ],
+      "Input": "Hinges can wait and so can the well. Raiders won't. Headwoman, Idris and the mule will stand first watch over your flock tonight.",
+      "Takes": [
+        "The Shearing Moon"
+      ],
+      "Why": "puts off two, begins the third"
+    },
+    {
+      "Key": "choose-22",
+      "Situation": "sit-07",
+      "Jobs": [
+        {
+          "Title": "Trouble at the Pond",
+          "Goal": "Find out what is taking the ducks from the village pond at night, and stop it.",
+          "Holder": "Little Yarrow"
+        },
+        {
+          "Title": "The Cider Press Screw",
+          "Goal": "Fetch the new iron screw for the widow's press from the smith at Ashby, and bring it back by Saturday.",
+          "Holder": "Widow Hepzibah Dunn"
+        },
+        {
+          "Title": "The Blue Cow",
+          "Goal": "Find out who painted the constable's cow blue, and tell him the name.",
+          "Holder": "Constable Alwyn Rook"
+        }
+      ],
+      "Input": "lol who paints a cow?? no thanks to that. We'll go to the smith for Widow Dunn. Oh, and has anyone actually seen what's eating the ducks?",
+      "Takes": [
+        "The Cider Press Screw"
+      ],
+      "Why": "takes one, refuses one, asks about one"
+    },
+    {
+      "Key": "choose-23",
+      "Situation": "sit-01",
+      "Jobs": [
+        {
+          "Title": "The Favourite's Bridle",
+          "Goal": "Find the enchanted bridle stolen from the fair's champion mare and return it before the final race.",
+          "Holder": "Goodwin Tansley"
+        },
+        {
+          "Title": "The Lost Spectacles",
+          "Goal": "Find the reading glasses that Padrig mislaid somewhere at the fair, and return them to him.",
+          "Holder": "Padrig Lunn"
+        }
+      ],
+      "Input": "Poor old Padrig, blind as a mole! I do feel for him, but we're not spending the day hunting for eyeglasses, and the horse business isn't for us either.",
+      "Takes": [],
+      "Why": "sympathy, but refuses both"
+    },
+    {
+      "Key": "choose-24",
+      "Situation": "sit-06",
+      "Jobs": [
+        {
+          "Title": "The Flag on the Spire",
+          "Goal": "Bring down the banner that rival apprentices tied to the top of the guildhall, and give it to Tib.",
+          "Holder": "Tib"
+        },
+        {
+          "Title": "False Weights",
+          "Goal": "Find out which market stall is cheating its customers on the scales, and tell the warden.",
+          "Holder": "Dame Rosamund Keel"
+        },
+        {
+          "Title": "The Partner's Vault",
+          "Goal": "Take back Master Ferrow's own design book from the vault of his former partner, without harm to anybody.",
+          "Holder": "Master Lucian Ferrow"
+        }
+      ],
+      "Input": "Vesper will climb up and get Tib's banner, and Bertrand will go round the stalls testing scales for the warden. Master Ferrow will have to find somebody else, sorry.",
+      "Takes": [
+        "The Flag on the Spire",
+        "False Weights"
+      ],
+      "Why": "two of three, refuses the third"
+    }
+  ]
+}

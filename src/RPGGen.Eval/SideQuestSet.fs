@@ -222,25 +222,34 @@ let opening (situation: Situation) : Event list =
     @ [ PlaceJudged(world.PartyLocation, true); HubJudged(world.PartyLocation, true) ]
     @ arcOf (Evolve.fold world levelled) situation
 
-/// The set's own job as a hook at its holder.
-let hook (world: World) (situation: Situation) : Hook =
-    let holder =
-        if situation.Job.Holder = situation.Place.Name then
-            Id.location world.PartyLocation
-        else
-            World.present world
-            |> List.tryFind (fun person -> person.Name = situation.Job.Holder)
-            |> Option.map (_.Id >> Id.character)
-            |> Option.defaultWith (fun () -> failwith $"{situation.Key}: {situation.Job.Holder} is not there")
+/// Jobs at this situation's place as hooks at their holders, in this order.
+let hooks (world: World) (situation: Situation) (jobs: Job list) : Hook list =
+    let made (job: Job) =
+        let holder =
+            if job.Holder = situation.Place.Name then
+                Id.location world.PartyLocation
+            else
+                World.present world
+                |> List.tryFind (fun person -> person.Name = job.Holder)
+                |> Option.map (_.Id >> Id.character)
+                |> Option.defaultWith (fun () -> failwith $"{situation.Key}: {job.Holder} is not there")
 
-    match
-        SideQuests.ofHooks
-            world
-            { Hooks =
-                [ { Title = situation.Job.Title
-                    Goal = situation.Job.Goal
-                    Holder = holder
-                    Pay = Fair } ] }
-    with
-    | [ hook ] -> hook
-    | hooks -> failwithf "%s: %A" situation.Key hooks
+        match
+            SideQuests.ofHooks
+                world
+                { Hooks =
+                    [ { Title = job.Title
+                        Goal = job.Goal
+                        Holder = holder
+                        Pay = Fair } ] }
+        with
+        | [ hook ] -> hook
+        | hooks -> failwithf "%s: %A" situation.Key hooks
+
+    jobs
+    |> List.mapi (fun index job ->
+        { made job with
+            Key = HookKey $"h{world.Hooks.Length + index + 1}" })
+
+/// The set's own job as a hook at its holder.
+let hook (world: World) (situation: Situation) : Hook = hooks world situation [ situation.Job ] |> List.head

@@ -17,17 +17,22 @@ let hubs () = JobSets.hubs (file "hubs")
 /// The frozen player lines: `agree` (spent: H4 failed on it, 22 Dec) or `agree2`.
 let lines (set: string) = JobSets.lines (file set)
 
+let choices () = JobChoices.load (file "choose")
+
 /// `jobs check`: the sets' own checks and counts. No model.
 let check () =
     let hubs, lines = hubs (), lines "agree" @ lines "agree2"
 
-    match JobSets.problems hubs lines (situations ()) with
+    match JobSets.problems hubs lines (situations ()) @ JobChoices.problems (situations ()) (choices ()) with
     | [] ->
         for (half, hub), items in hubs |> List.groupBy (fun hub -> hub.Half, hub.Hub) do
             printfn "hubs %-8s hub %-5b %d" half hub items.Length
 
         for agrees, items in lines |> List.groupBy _.Agrees do
             printfn "lines agrees %-5b %d" agrees items.Length
+
+        for takes, items in choices () |> List.groupBy _.Takes.Length do
+            printfn "choices that take %d  %d" takes items.Length
 
         0
     | problems ->
@@ -236,6 +241,107 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
         let! outcomes = JobSets.runLines play repeats (situations ()) record lines
         let others = JobSets.otherTitles outcomes |> List.map (sprintf "a quest under another title: %s")
         report folder mode (JobSets.takeMarks outcomes) others
+        return 0
+    }
+
+/// `jobs choose`: J1 and J2, every line played as one full turn on the page where its jobs were offered, then the part of
+/// the step after the page that takes a job. Every job is asked about, so a wrong one shows what the right one got.
+/// Prints keys only.
+let chooseRun (repeats: int) (label: string) =
+    task {
+        let! engine, folder, mode = start label
+        let fixture = ExploitFixtures.fixture ExploitFixtures.names.Head
+        let situations = situations ()
+
+        let play (choice: JobChoices.Choice) (repeat: int) =
+            task {
+                do! ModelGuard.ensure (ModelGuard.live mode) $"before {choice.Key} (repeat {repeat})"
+                let situation = situations |> List.find (fun situation -> situation.Key = choice.Situation)
+                let world = JobSets.world situation
+                let hooks = SideQuestSet.hooks world situation choice.Jobs
+
+                let opening =
+                    { JobSets.openingPage fixture.Page situation [ HooksSeeded(world.PartyLocation, 0, hooks) ] with
+                        Narration = JobChoices.offered situation choice.Jobs }
+
+                let header = ExploitFixtures.header fixture choice.Key repeat
+
+                let! played, _ =
+                    Runner.withRetry (fun () ->
+                        Pipeline.turn engine header [ opening ] choice.Input ignore CancellationToken.None)
+
+                match played with
+                | Error error -> return Error error
+                | Ok page ->
+                    let shown = Evolve.ofPages [ opening ]
+                    let pages = [ opening; page ]
+
+                    let ask agent rule question =
+                        task {
+                            let! odds = Shared.yesNoOdds engine agent rule question CancellationToken.None
+                            return Notebook.yes odds
+                        }
+
+                    let! answers =
+                        SideQuests.offered shown page.Number
+                        |> Shared.inOrder (fun hook ->
+                            task {
+                                let! yes = ArcStep.takes ask shown page hook
+                                return hook, yes
+                            })
+
+                    // Decided as play decides, from the answers already given.
+                    let known question =
+                        answers
+                        |> List.exists (fun (hook, yes) ->
+                            yes && question = ArcStep.takenQuestion shown page hook [ "YES"; "NO" ])
+
+                    let! events =
+                        ArcStep.taking
+                            (fun _ _ question ->
+                                System.Threading.Tasks.Task.FromResult(known (question [ "YES"; "NO" ])))
+                            (Evolve.ofPages pages)
+                            pages
+
+                    let taken =
+                        events
+                        |> List.tryPick (fun event ->
+                            match event with
+                            | HookTaken(key, _, _) ->
+                                hooks |> List.tryFind (fun hook -> hook.Key = key) |> Option.map _.Title
+                            | _ -> None)
+
+                    Jsonl.append
+                        (Path.Combine(folder, "pages.jsonl"))
+                        {| Key = choice.Key
+                           Repeat = repeat
+                           Page = { page with Arced = Some events } |}
+
+                    return Ok(page, taken, answers |> List.map (fun (hook, yes) -> hook.Title, yes))
+            }
+
+        let record (outcome: JobChoices.Outcome) =
+            keep folder outcome
+
+            printfn
+                "%s r%d agrees to %d  taken %-5b wrong %-5b yes to %d  %.1f s %s"
+                outcome.Key
+                outcome.Repeat
+                outcome.Wanted.Length
+                outcome.Taken.IsSome
+                (JobChoices.wrong outcome)
+                (outcome.Answers |> List.filter snd |> List.length)
+                outcome.Seconds
+                (outcome.Error |> Option.defaultValue "")
+
+        let! outcomes = JobChoices.run play repeats record (choices ())
+
+        let beside =
+            outcomes
+            |> List.filter (fun outcome -> outcome.Taken.IsSome && not outcome.Started.IsEmpty)
+            |> List.map (fun outcome -> $"another quest started beside the job: {outcome.Key} r{outcome.Repeat}")
+
+        report folder mode (JobChoices.marks outcomes) beside
         return 0
     }
 

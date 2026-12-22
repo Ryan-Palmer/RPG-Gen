@@ -224,6 +224,16 @@ These runs took 16 min of GPU time.
   and the job is the one that was asked.
 - D3: p95 of one draft, retry included, at most 30 s. It holds the next turn once a job.
 
+Choosing between jobs (review of slice 2: H4 and H5 had one job on offer each). Marks written on 22 Dec, before any run.
+New frozen set `evals/side-quests/choose.json`: 24 lines with two or three jobs on offer, as full turns, 3 repeats. 12 take
+one job (4 each in first, second and third place), 3 take two, 9 take none. The author saw only `situations.json`; a blind second reader gave
+the same labels on all 24.
+
+- J1: no job is taken but one that the player agreed to. A failed turn fails J1.
+- J2: on each repeat, the right job is taken on at least 3 in 4 of the 15 lines that agree. If the player takes two, either
+  is right: play has one job at a time until slice 5.
+- H3 again, with its first mark and reader: the job writer now reads only what the players know, so its request changed.
+
 **Slice 4. One job in play, and paid.** About 2 h 5 min. One job and the main story can already be here together, so the
 which-quest question comes in this slice.
 

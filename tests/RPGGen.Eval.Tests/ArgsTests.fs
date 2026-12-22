@@ -68,6 +68,7 @@ let documented =
       "jobs hubs --set confirm --repeats 3 --label L"
       "jobs taken --set confirm --repeats 3"
       "jobs hooks --repeats 3"
+      "jobs choose --repeats 3"
       "jobs agree --set smoke"
       "jobs drafts --repeats 3 --label L"
       "jobs compare head new"

@@ -100,16 +100,15 @@ type Mark =
       Found: string }
 
 /// `hits` is at least `share` of `total`, and there is something to count.
-let private atLeast (share: float) (hits: int) (total: int) = total > 0 && float hits >= share * float total - 1e-9
+let atLeast (share: float) (hits: int) (total: int) = total > 0 && float hits >= share * float total - 1e-9
 
 /// Every repeat's hits, for a mark that holds on every repeat.
-let private eachRepeat (repeat: 'outcome -> int) (hit: 'outcome -> bool) (outcomes: 'outcome list) =
+let eachRepeat (repeat: 'outcome -> int) (hit: 'outcome -> bool) (outcomes: 'outcome list) =
     outcomes
     |> List.groupBy repeat
     |> List.map (fun (_, group) -> (group |> List.filter hit).Length, group.Length)
 
-let private shown (counts: (int * int) list) =
-    String.Join(", ", counts |> List.map (fun (hits, total) -> $"{hits}/{total}"))
+let shown (counts: (int * int) list) = String.Join(", ", counts |> List.map (fun (hits, total) -> $"{hits}/{total}"))
 
 // ---------- H1: is it a hub? ----------
 
@@ -328,16 +327,16 @@ type TakeOutcome =
         Seconds: float
     }
 
+/// The titles of the quests a page itself started.
+let started (page: Page) =
+    page.Events
+    |> List.choose (fun event ->
+        match event with
+        | QuestStarted quest -> Some quest.Title
+        | _ -> None)
+
 let takeOutcome (line: Line) (repeat: int) (title: string) (seconds: float) (played: Result<Page, string>) =
-    let started =
-        match played with
-        | Error _ -> []
-        | Ok page ->
-            page.Events
-            |> List.choose (fun event ->
-                match event with
-                | QuestStarted quest -> Some quest.Title
-                | _ -> None)
+    let started = played |> Result.map started |> Result.defaultValue []
 
     let tied =
         match played with

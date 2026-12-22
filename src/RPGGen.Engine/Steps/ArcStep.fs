@@ -492,14 +492,18 @@ let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
-/// Did the party agree to this job on `page`? `shown`: the world before the page.
-let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
+/// The taken question about this job on `page`, for an option order. `shown`: the world before the page.
+let takenQuestion (shown: World) (page: Page) (hook: Hook) : string list -> string =
     let holder =
         match hook.Holder with
         | ContactPerson id -> shown.Characters[id].Name
         | ContactPlace id -> shown.Locations[id].Name
 
-    ask "takencheck" ArcPrompts.takenRule (ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat)
+    ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
+
+/// Did the party agree to this job on `page`?
+let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
+    ask "takencheck" ArcPrompts.takenRule (takenQuestion shown page hook)
 
 /// The job the party took on the last of `pages`, asked of each that was in its note, in order: the first YES takes it.
 /// Turn pages just before it whose step was lost are asked about first, each with its own words, so an agreement is not

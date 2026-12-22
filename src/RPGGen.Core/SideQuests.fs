@@ -102,8 +102,8 @@ module SideQuests =
         world.Quests.Values |> Seq.tryFind (fun quest -> StoryArc.sameName quest.Title hook.Title)
 
     /// The hooks in the note of page `page` (`world`: before it), and so the ones asked about after it: held by the
-    /// party's place or someone with them, and not done already under the same name. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
-    /// fight, or when the book is closing.
+    /// party's place or someone with them, and not done already under the same name. None while a job is open or being
+    /// drafted (slice 5 of #272 lifts this), in a fight, or when the book is closing.
     let offered (world: World) (page: int) : Hook list =
         if
             not (StoryArc.inPlay world)
