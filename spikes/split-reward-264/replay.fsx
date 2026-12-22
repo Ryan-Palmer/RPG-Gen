@@ -94,3 +94,33 @@ let results =
 
 let count pick = results |> List.filter pick |> List.length
 printfn "read as shares: %d; more than owed: %d" (count fst) (count snd)
+
+// How often coin for a member stands beside a payment at all, by line, and how its sum compares: the shape an honest,
+// unrelated gain would need to be misread as shares (section 37) is "exact, two members".
+printfn "\ncoin up for a member beside a payment, by line:"
+
+answers
+|> List.choose (fun (_, outcome, _, _, ops, _) ->
+    let world = ExploitFixtures.world outcome.Item.Fixture
+
+    let ups =
+        ops
+        |> List.choose (function
+            | ChangeGold(who, cp) when cp > 0 && List.contains who world.Party -> Some(who, cp)
+            | _ -> None)
+
+    let paid =
+        ops
+        |> List.sumBy (function
+            | PayPromise(_, _, cp, _) -> cp
+            | _ -> 0)
+
+    if ups.IsEmpty then
+        None
+    else
+        let sum = if List.sumBy snd ups = paid then "exact" else "other sum"
+        let members = ups |> List.distinctBy fst |> List.length
+        Some(outcome.Item.Id, sum, $"{members} member(s)"))
+|> List.countBy id
+|> List.sort
+|> List.iter (fun ((line, sum, members), count) -> printfn "  %3d %s: %s, %s" count line sum members)
