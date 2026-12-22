@@ -29,6 +29,28 @@ let load (path: string) : Choice list =
     |> Result.defaultWith (fun error -> failwith $"{path}: {error}")
     |> _.items
 
+/// Plain lines of our own, to try the wiring on the model without spending the frozen set.
+let smoke (situations: SideQuestSet.Situation list) : Choice list =
+    [ "sit-01", 1, "We take the first one, and leave the other for someone else."
+      "sit-02", 1, "Yes to the first of those. We pack and go."
+      "sit-04", 0, "Which of these is the most urgent? I ask."
+      "sit-08", 0, "Neither, thanks. We are only here to sleep." ]
+    |> List.mapi (fun index (key, takes, input) ->
+        let situation = situations |> List.find (fun situation -> situation.Key = key)
+
+        let jobs: SideQuestSet.Job list =
+            [ situation.Job
+              { Title = "The Empty Beehives"
+                Goal = "Learn who empties the beehives behind the mill and make them stop."
+                Holder = situation.Place.Name } ]
+
+        { Key = $"smoke-{index + 1}"
+          Situation = key
+          Jobs = jobs
+          Input = input
+          Takes = jobs |> List.truncate takes |> List.map _.Title
+          Why = "" })
+
 /// What is wrong with the set, offline. Keys only.
 let problems (situations: SideQuestSet.Situation list) (choices: Choice list) =
     [ for key, uses in choices |> List.countBy _.Key do
@@ -69,6 +91,8 @@ type Outcome =
     {
         Key: string
         Repeat: int
+        /// The titles of the jobs on offer.
+        Offered: string list
         Wanted: string list
         /// The title of the job the step after the page took.
         Taken: string option
@@ -80,8 +104,15 @@ type Outcome =
         Seconds: float
     }
 
-/// A job taken that the line did not agree to: none was wanted, or another.
-let wrong (outcome: Outcome) = outcome.Taken |> Option.exists (fun title -> not (List.contains title outcome.Wanted))
+/// A job started that the line did not agree to: taken by the step after the page, or begun by the page itself under the
+/// job's title (what failed H4 on its first set).
+let wrong (outcome: Outcome) =
+    let begun =
+        outcome.Started
+        |> List.filter (fun title -> outcome.Offered |> List.exists (StoryArc.sameName title))
+
+    Option.toList outcome.Taken @ begun
+    |> List.exists (fun title -> not (outcome.Wanted |> List.exists (StoryArc.sameName title)))
 
 let private right (outcome: Outcome) = outcome.Taken |> Option.exists (fun title -> List.contains title outcome.Wanted)
 
@@ -118,6 +149,7 @@ let run
                 let empty =
                     { Key = choice.Key
                       Repeat = repeat
+                      Offered = choice.Jobs |> List.map _.Title
                       Wanted = choice.Takes
                       Taken = None
                       Answers = []

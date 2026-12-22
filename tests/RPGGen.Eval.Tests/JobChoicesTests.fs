@@ -13,6 +13,7 @@ let private template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
 let private outcome repeat wanted taken : JobChoices.Outcome =
     { Key = "line"
       Repeat = repeat
+      Offered = [ "A"; "B" ]
       Wanted = wanted
       Taken = taken
       Answers = []
@@ -75,6 +76,22 @@ let tests =
 
               Expect.isFalse (JobChoices.marks (failed :: good)).Head.Passed "a failed turn"
               Expect.isFalse (JobChoices.marks []).Head.Passed "nothing played"
+          }
+
+          test "J1 fails when the page itself starts a job nobody agreed to, and not on another errand" {
+              let begun wanted taken titles =
+                  JobChoices.wrong
+                      { outcome 1 wanted taken with
+                          Started = titles }
+
+              Expect.isTrue (begun [] None [ "a." ]) "under the job's title, whatever the case and marks"
+              Expect.isTrue (begun [ "A" ] (Some "A") [ "B" ]) "the other job beside the right one"
+              Expect.isFalse (begun [ "A" ] None [ "A" ]) "the one agreed to"
+              Expect.isFalse (begun [] None [ "Paint the boat" ]) "an errand of its own"
+          }
+
+          test "our own smoke lines are sound" {
+              Expect.equal (JobChoices.problems situations.Value (JobChoices.smoke situations.Value)) [] "no problems"
           }
 
           test "J2 needs the right job on 3 in 4 lines of every repeat; either of two will do" {

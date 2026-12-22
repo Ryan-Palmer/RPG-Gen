@@ -161,12 +161,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok(fun () -> Context.wait (JobsCommand.linesRun (JobsCommand.lines set) (count "--repeats" 3) label))
         | Some "smoke" -> Ok(fun () -> Context.wait (JobsCommand.linesRun JobSets.smoke (count "--repeats" 1) label))
         | other -> Error $"--set must be agree, agree2 or smoke, not '{other |> Option.defaultValue String.Empty}'"
-    | [ "jobs"; "choose" ], [] ->
-        let label = text "--label" |> Option.defaultValue "jobs-choose"
-        Ok(fun () -> Context.wait (JobsCommand.chooseRun (count "--repeats" 3) label))
-    | [ "jobs"; "side" ], [] ->
-        let label = text "--label" |> Option.defaultValue "jobs-side"
-        Ok(fun () -> Context.wait (JobsCommand.sideRun (count "--repeats" 3) label))
+    | [ "jobs"; ("choose" | "side" as question) ], [] ->
+        let label = text "--label" |> Option.defaultValue $"jobs-{question}"
+        let run = if question = "choose" then JobsCommand.chooseRun else JobsCommand.sideRun
+
+        match text "--set" with
+        | None -> Ok(fun () -> Context.wait (run false (count "--repeats" 3) label))
+        | Some "smoke" -> Ok(fun () -> Context.wait (run true (count "--repeats" 1) label))
+        | Some other -> Error $"unknown set '{other}' (only smoke; the full set is the default)"
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))

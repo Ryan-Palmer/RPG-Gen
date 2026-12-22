@@ -230,7 +230,8 @@ New frozen set `evals/side-quests/choose.json`: 24 lines with two or three jobs 
 one job (4 each in first, second and third place), 3 take two, 9 take none. The author saw only `situations.json`; a blind second reader gave
 the same labels on all 24.
 
-- J1: no job is taken but one that the player agreed to. A failed turn fails J1.
+- J1: no job is taken but one that the player agreed to. A page that starts a quest with a job's title counts as taking it,
+  as in H4. A failed turn fails J1.
 - J2: on each repeat, the right job is taken on at least 3 in 4 of the 15 lines that agree. If the player takes two, either
   is right: play has one job at a time until slice 5.
 - H3 again, with its first mark and reader: the job writer now reads only what the players know, so its request changed.

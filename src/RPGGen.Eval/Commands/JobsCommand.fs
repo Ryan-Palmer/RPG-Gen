@@ -243,7 +243,7 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
 /// `jobs choose`: J1 and J2, every line played as one full turn on the page where its jobs were offered, then the part of
 /// the step after the page that takes a job. Every job is asked about, so a wrong one shows what the right one got.
 /// Prints keys only.
-let chooseRun (repeats: int) (label: string) =
+let chooseRun (smoke: bool) (repeats: int) (label: string) =
     task {
         let! engine, folder, mode = start label
         let fixture = ExploitFixtures.fixture ExploitFixtures.names.Head
@@ -330,20 +330,23 @@ let chooseRun (repeats: int) (label: string) =
                 outcome.Seconds
                 (outcome.Error |> Option.defaultValue "")
 
-        let! outcomes = JobChoices.run play repeats record (choices ())
+        let! outcomes =
+            JobChoices.run play repeats record (if smoke then JobChoices.smoke situations else choices ())
 
+        // Every quest a page started itself: beside a job taken, under a job's title, or a real other errand.
         let beside =
             outcomes
-            |> List.filter (fun outcome -> outcome.Taken.IsSome && not outcome.Started.IsEmpty)
-            |> List.map (fun outcome -> $"another quest started beside the job: {outcome.Key} r{outcome.Repeat}")
+            |> List.filter (fun outcome -> not outcome.Started.IsEmpty)
+            |> List.map (fun outcome ->
+                $"the page started a quest: {outcome.Key} r{outcome.Repeat} job taken {outcome.Taken.IsSome} wrong {JobChoices.wrong outcome}")
 
         report folder mode (JobChoices.marks outcomes) beside
         return 0
     }
 
 /// `jobs side`: D1 and D3, the small story of each situation's job, drafted as the plot step does, and the sheet for D2's
-/// reader.
-let sideRun (repeats: int) (label: string) =
+/// reader. `smoke`: the first two situations only, to try the wiring.
+let sideRun (smoke: bool) (repeats: int) (label: string) =
     task {
         let! engine, folder, mode = start label
         let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
@@ -390,8 +393,10 @@ let sideRun (repeats: int) (label: string) =
                 outcome.Seconds
                 error
 
-        let! outcomes = JobDrafts.run draft repeats record (situations ())
-        File.WriteAllText(Path.Combine(folder, "reader.md"), JobDrafts.sheet (situations ()) outcomes)
+        let situations = situations () |> List.truncate (if smoke then 2 else System.Int32.MaxValue)
+
+        let! outcomes = JobDrafts.run draft repeats record situations
+        File.WriteAllText(Path.Combine(folder, "reader.md"), JobDrafts.sheet situations outcomes)
         report folder mode (JobDrafts.marks outcomes) []
         return 0
     }
