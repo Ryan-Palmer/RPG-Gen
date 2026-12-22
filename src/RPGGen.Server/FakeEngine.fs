@@ -39,11 +39,16 @@ let private askRuling () =
         span.Tag("rpggen.question", question)
         span.Tag("rpggen.odds", odds)
 
-/// The DM's question (#297) for a turn whose words are "keep fighting" while the canned fight runs.
-let private asksInstead (world: World) (input: string) =
+/// The DM's question (#297) while the canned fight runs: for a turn whose words are "keep fighting", and for a command
+/// that leaves a hero out, as in the real pipeline.
+let private asksInstead (world: World) (players: World) (input: string) =
     world.Combat
-    |> Option.filter (fun _ -> input.Contains("keep fighting", StringComparison.OrdinalIgnoreCase))
-    |> Option.map (fun fight -> CombatOrders.leftOut world fight [])
+    |> Option.map (fun fight ->
+        match Commands.ofInput players input with
+        | Some(Ok actions) -> CombatOrders.leftOutByCommand world fight actions
+        | None when input.Contains("keep fighting", StringComparison.OrdinalIgnoreCase) ->
+            CombatOrders.leftOut world fight []
+        | _ -> [])
     |> Option.filter (List.isEmpty >> not)
     |> Option.map (CombatOrders.question world)
 
@@ -365,13 +370,17 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Commands.ofInput (PlayersView.world pages world) input with
-                | Some(Error reason) -> return Error reason
-                | None when not sent.Answering && (asksInstead world input).IsSome ->
+                let players = PlayersView.world pages world
+
+                let question = if sent.Answering then None else asksInstead world players input
+
+                match Commands.ofInput players input, question with
+                | Some(Error reason), _ -> return Error reason
+                | _, Some question ->
                     emit (Shared.Stage "interpreting")
                     do! pause pauses.Interpret cancel
-                    return Ok(Shared.DmAsks (asksInstead world input).Value)
-                | command ->
+                    return Ok(Shared.DmAsks question)
+                | command, None ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
                     match FakeFight.next world pages.Length input with

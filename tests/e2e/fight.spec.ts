@@ -71,6 +71,22 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(page.locator("#input")).toHaveValue("");
 });
 
+test("a command that leaves a hero out: the DM asks about them, and an order after a semicolon answers (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  await page.locator("#input").pressSequentially("/attack grey");
+  await page.locator("#input").press("Enter"); // accept "Grey Wolf"
+  await page.locator("#input").press("Enter"); // send it
+  await expect(page.locator("#table-talk .dm-asks .table-talk-answer")).toHaveText("What does Bram do?");
+  await expect(page.locator("#quill-note")).toContainText("after a semicolon");
+  await expect(page.locator("#input")).toHaveValue(/^\/attack Grey Wolf/);
+  await page.locator("#input").pressSequentially("; bram: /dodge");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(0);
+});
+
 test("a fight on the page: Round N, the order of battle, dice by turn, foe seals, and no 0 seal", async ({ page, request }) => {
   const id = await newStory(request);
   await page.goto(`/#/${id}`);

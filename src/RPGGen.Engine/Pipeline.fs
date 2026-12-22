@@ -257,7 +257,8 @@ type private Unwritten =
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
 /// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that leave a
 /// hero with nothing to do stop the turn with the DM's question (#297), unless it was asked already: then code's
-/// defaults play for those left out (`CombatOrders.withDefaults`). A command gives one hero's order and is never asked about.
+/// defaults play for those left out (`CombatOrders.withDefaults`). A command
+/// that leaves a hero out is asked about too: its line can hold an order for each (`/attack wolf; bram: /dodge`).
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
 /// answer with its checks' verdicts (#259; None for a command).
@@ -311,8 +312,17 @@ let private interpretStage
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 
         parsed
-        |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
         |> Result.mapError Broke
+        |> Result.bind (fun actions ->
+            let leftOut =
+                match before.Combat with
+                | Some fight when not answering -> CombatOrders.leftOutByCommand before fight actions
+                | _ -> []
+
+            if leftOut.IsEmpty then
+                Ok(actions, commandCall, [], Commands.said actions, None)
+            else
+                Error(Asks(CombatOrders.question before leftOut)))
         |> Threading.Tasks.Task.FromResult
 
 /// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.

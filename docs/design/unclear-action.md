@@ -60,7 +60,8 @@ cast, use a feature, guard, talk, help, hide, move, flee, give up. It need not s
 | "Bram casts a fireball" (he cannot) | Mira | Bram was given an act; that it is refused is another matter |
 | "Mira throws her dagger" (Mira is down) | Bram | A hero who is down is never asked about |
 | "We keep fighting", "We fight!", "Let's finish this" | Mira and Bram | The fight goes on, but nobody is given an act |
-| "/attack goblin" and every other command | Nobody | A command gives one hero's order, as before; the others follow the default |
+| "/attack goblin" | Bram | A command gives one hero's order. The rest go on the same line: `/attack goblin; bram: /dodge` |
+| "/flee", "/yield" | Nobody | The whole party's |
 
 **How often will this ask?** After round 1, 114 of 1,159 saved round pages (10%) had a hero with no order. Those lines
 come from scripts and the player-bot, so Ryan's own rate may differ.
@@ -89,6 +90,9 @@ line (eval mode, as the roll check), against 2 to 4 s for the orders call, which
 
 **A feature used beside the action counts.** On "Korga rages" the DM does not ask what else Korga does: the player gave
 him something to do. Code's default plays his action, as before.
+
+**The line that starts a fight** is not asked about: it goes through the reader used outside fights, and heroes with no
+order follow the default in round 1. Both this and the feature rule stay as they are (coordinator, 22 Dec).
 
 **Known gaps:**
 - In "Mira attacks and Bram keeps fighting" the model gives Bram an attack, and nobody asks.

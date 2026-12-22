@@ -128,6 +128,16 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
+              let leftOut input =
+                  CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)
+
+              Expect.equal (leftOut "/attack wolf") [ bram ] "Bram has none"
+              Expect.isEmpty (leftOut "/attack wolf; bram: /dodge") "one each"
+              Expect.isEmpty (leftOut "/yield") "everyone yields"
+              Expect.isEmpty (leftOut $"/flee {(Commands.exits fight).Head.Label}") "everyone flees"
+          }
+
           test "fight commands are refused outside a fight" {
               for verb in [ "/dodge"; "/flee up"; "/yield" ] do
                   match Commands.ofInput world verb with

@@ -78,6 +78,13 @@ let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
 
     world.Party |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
 
+/// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
+let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
+    if orders |> List.exists (fun order -> order.Kind.IsFlee || order.Kind.IsYield) then
+        []
+    else
+        leftOut world combat orders
+
 /// The DM's question about them, in code's words: names only, so it suggests nothing.
 let question (world: World) (who: CharacterId list) =
     let verb = if who.Length = 1 then "does" else "do"
