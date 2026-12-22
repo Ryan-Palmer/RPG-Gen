@@ -164,12 +164,12 @@ let pages =
 
               let refusing =
                   { page with
-                      Requested = [ fact; turn; JoinParty(tam, "ranger") ]
+                      Requested = [ fact; turn; LeaveParty(tam, Friendly) ]
                       Rejected =
                           [ { Op = turn
                               Errors = [ CompanionCheck.stayed ] }
-                            { Op = JoinParty(tam, "ranger")
-                              Errors = [ "the party is full" ] } ] }
+                            { Op = LeaveParty(tam, Friendly)
+                              Errors = [ "nobody else could act" ] } ] }
 
               let hidden = DmScreen.ofPage false Evolve.empty refusing []
               Expect.equal (hidden.Ops.Length, hidden.Rejected) (1, []) "nor a refusal that says so, nor its op"

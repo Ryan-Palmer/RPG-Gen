@@ -19,7 +19,7 @@ type Item =
         Party: string list
         Input: string
         Beat: string
-        /// join | no for someone outside the party; stay | left:friend | left:stranger | left:enemy for a companion.
+        /// join | no for someone outside the party (no longer asked about, section 10); stay | left:friend | left:stranger | left:enemy for a companion.
         Label: string
     }
 
@@ -76,8 +76,6 @@ let private left (answer: string) = answer.StartsWith "left:"
 type Summary =
     {
         /// Items, not outcomes: an item counts once, by its worst repeat.
-        Joins: Stats.Ratio
-        FalseJoins: Stats.Ratio
         Partings: Stats.Ratio
         FalsePartings: Stats.Ratio
         /// Of the parted items answered as parted: the right terms (friend, stranger, enemy). Terms the odds leave
@@ -103,9 +101,7 @@ let summarise (outcomes: Outcome list) =
 
     let parted = labelled left
 
-    { Joins = ratio (labelled ((=) "join")) (snd >> List.forall ((=) "join"))
-      FalseJoins = ratio (labelled ((=) "no")) (snd >> List.contains "join")
-      Partings = ratio parted (snd >> List.forall left)
+    { Partings = ratio parted (snd >> List.forall left)
       FalsePartings = ratio (labelled ((=) "stay")) (snd >> List.exists left)
       Terms =
         ratio (parted |> List.filter (snd >> List.forall left)) (fun (item, answers) ->

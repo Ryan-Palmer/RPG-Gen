@@ -15,27 +15,22 @@ let private answer (engine: Shared.Engine) (item: CompanionSet.Item) =
     task {
         let ct = CancellationToken.None
 
-        if not item.Companion then
-            let! joined = CompanionStep.askJoined engine item.Party item.Who item.Beat ct
-            let text = if CompanionCheck.isYes CompanionCheck.joinWords joined.Odds then "join" else "no"
-            return text, MoveSet.leastMass CompanionCheck.joinWords joined.Odds, joined.Odds
+        let! parted = CompanionStep.askParted engine item.Party item.Who item.Beat ct
+        let mass = MoveSet.leastMass CompanionCheck.yesNo parted.Odds
+
+        if not (CompanionCheck.isYes parted.Odds) then
+            return "stay", mass, parted.Odds
         else
-            let! parted = CompanionStep.askParted engine item.Party item.Who item.Beat ct
-            let mass = MoveSet.leastMass CompanionCheck.yesNo parted.Odds
+            let! terms = CompanionStep.askTerms engine item.Party item.Who item.Beat ct
 
-            if not (CompanionCheck.isYes CompanionCheck.yesNo parted.Odds) then
-                return "stay", mass, parted.Odds
-            else
-                let! terms = CompanionStep.askTerms engine item.Party item.Who item.Beat ct
+            // Play reads unclear terms as a stranger's; here they earn no credit.
+            let text =
+                CompanionCheck.partingTerms terms.Odds
+                |> Option.map _.ToLowerInvariant()
+                |> Option.defaultValue "unclear"
+                |> fun terms -> $"left:{terms}"
 
-                // Play reads unclear terms as a stranger's; here they earn no credit.
-                let text =
-                    CompanionCheck.partingTerms terms.Odds
-                    |> Option.map _.ToLowerInvariant()
-                    |> Option.defaultValue "unclear"
-                    |> fun terms -> $"left:{terms}"
-
-                return text, min mass (MoveSet.leastMass CompanionCheck.terms terms.Odds), parted.Odds @ terms.Odds
+            return text, min mass (MoveSet.leastMass CompanionCheck.terms terms.Odds), parted.Odds @ terms.Odds
     }
 
 /// `companions --set class`: the class play picks for each person who joins, against the classes a fair player accepts.
@@ -99,9 +94,11 @@ let private runClasses (repeats: int) (label: string) =
 
 let private runPages (set: string) (repeats: int) (label: string) =
     task {
-        let items = CompanionSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
+        let all = CompanionSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
+        // Play asks about companions only: the joining items stay in the files, for the record.
+        let items = all |> List.filter _.Companion
 
-        match items |> List.collect CompanionSet.problems with
+        match all |> List.collect CompanionSet.problems with
         | _ :: _ as problems ->
             problems |> List.iter (eprintfn "%s")
             return 2
@@ -158,9 +155,7 @@ let private runPages (set: string) (repeats: int) (label: string) =
                    Settings = ModelGuard.recorded mode
                    Summary = summary
                    Readable =
-                    {| Joins = Stats.format summary.Joins
-                       FalseJoins = Stats.format summary.FalseJoins
-                       Partings = Stats.format summary.Partings
+                    {| Partings = Stats.format summary.Partings
                        FalsePartings = Stats.format summary.FalsePartings
                        Terms = Stats.format summary.Terms
                        Betrayals = Stats.format summary.Betrayals

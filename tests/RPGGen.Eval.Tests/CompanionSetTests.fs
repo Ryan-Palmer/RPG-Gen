@@ -89,23 +89,15 @@ let tests =
           }
 
           test "an item counts once, by its worst repeat" {
-              let joins, no = item "a" false "join", item "b" false "no"
               let friend, stay = item "c" true "left:friend", item "d" true "stay"
 
               let summary =
                   CompanionSet.summarise
-                      [ outcome joins "join"
-                        outcome joins "no"
-                        outcome no "no"
-                        outcome no "join"
-                        outcome friend "left:enemy"
-                        outcome stay "stay" ]
+                      [ outcome friend "left:friend"; outcome friend "left:enemy"; outcome stay "stay" ]
 
               let hits (ratio: Stats.Ratio) = ratio.Hits, ratio.Of
-              Expect.equal (hits summary.Joins) (0, 1) "one repeat missed the joining"
-              Expect.equal (hits summary.FalseJoins) (1, 1) "one repeat joined"
               Expect.equal (hits summary.Partings) (1, 1) "parted"
-              Expect.equal (hits summary.Terms) (0, 1) "on the wrong terms"
+              Expect.equal (hits summary.Terms) (0, 1) "on the wrong terms in one repeat"
               Expect.equal (hits summary.FalsePartings) (0, 1) "stayed"
-              Expect.hasLength summary.Wrong 3 "the three wrong items are listed"
+              Expect.hasLength summary.Wrong 1 "the wrong item is listed"
           } ]

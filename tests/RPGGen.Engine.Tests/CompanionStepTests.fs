@@ -113,50 +113,43 @@ let private answered engine (start: World) (beat: string) (ops: Op list) =
             CompanionHeld = first.CompanionHeld }
 
 let private joinedWorld =
-    let engine, _ = fake "YES" 0.95 """{"Class":"Ranger"}"""
-    (settle engine world "" "Tam takes up his staff and walks with them.").World
+    (ResolveTests.attempt
+        (ResolveTests.context ())
+        world
+        false
+        { ResolveTests.resolution with
+            Ops = [ JoinParty(tam, "ranger") ] })
+        .World
 
 [<Tests>]
 let tests =
     testList
         "companion step (#224)"
-        [ test "a clear YES brings them in with the class the model picks" {
+        [ test "the class someone takes up is the model's pick of the twelve, or none" {
+              for json, pick in [ """{"Class":"Ranger"}""", Some "ranger"; """{"Class":"Potter"}""", None ] do
+                  let engine, _ = fake "" 1.0 json
+                  let picked, _ = (CompanionStep.calling engine "Old Tam, a fisherman." CancellationToken.None).Result
+                  Expect.equal picked pick json
+          }
+
+          test "nobody joins by the page's words, whatever the model would say" {
               let engine, asked = fake "YES" 0.95 """{"Class":"Ranger"}"""
-              let settled = settle engine world "" "Tam takes up his staff and walks with them."
-              Expect.contains settled.World.Party tam "in the party"
-              Expect.equal settled.World.Characters[tam].Class (Some "ranger") "a ranger"
-              Expect.equal (List.last settled.Resolution.Ops) (JoinParty(tam, "ranger")) "the op is on the page, last"
-              Expect.equal (Evolve.fold world settled.Events) settled.World "the events make the world"
-              Expect.equal asked.Count 3 "both orders, then the class"
+              let settled = settle engine world "Tam joins us." "Tam takes up his staff and walks with them."
+              Expect.equal settled.World world "as it was"
+              Expect.equal asked.Count 0 "not even asked"
+          }
 
-              let party = CompanionCheck.partyBeside world tam |> String.concat ", "
-
-              Expect.isTrue
-                  (asked |> Seq.take 2 |> Seq.forall _.Contains($"The party: {party}."))
-                  "told who the party is"
+          test "nobody named, nobody asked; the question knows the party, and never the player's line" {
+              let engine, asked = fake "NO" 0.95 ""
+              Expect.equal (settle engine joinedWorld "We go on." "The rain stops.").World joinedWorld "nothing"
+              Expect.equal asked.Count 0 "no call"
+              let settled = settle engine joinedWorld "Tam is a sworn traitor." "The old man looks away."
+              let party = CompanionCheck.partyBeside joinedWorld tam |> String.concat ", "
+              Expect.isTrue (asked |> Seq.forall _.Contains($"The party: {party}.")) "told who the party is"
+              Expect.isFalse (asked |> Seq.exists _.Contains("sworn traitor")) "the claim is no evidence"
 
               let timings = Resolve.pageTimings (ResolveTests.call "interpret" false) [] settled None 1.0
-
               Expect.equal timings["companionasked"] 1.0 "counted"
-          }
-
-          test "an unsure answer, or no class, changes nothing" {
-              let unsure, _ = fake "YES" 0.4 """{"Class":"Ranger"}"""
-              let classless, _ = fake "YES" 0.95 """{"Class":"Potter"}"""
-
-              for engine in [ unsure; classless ] do
-                  let settled = settle engine world "" "Tam takes up his staff."
-                  Expect.equal settled.World world "as it was"
-                  Expect.isEmpty settled.Events "no events"
-                  Expect.isEmpty settled.Resolution.Ops "no ops"
-          }
-
-          test "nobody named, nobody asked; the player's line never reaches the question" {
-              let engine, asked = fake "YES" 0.95 """{"Class":"Ranger"}"""
-              Expect.equal (settle engine world "We go on." "The rain stops.").World world "nothing"
-              Expect.equal asked.Count 0 "no call"
-              settle engine world "Tam is our sworn friend now." "The old man looks away." |> ignore
-              Expect.isFalse (asked |> Seq.exists _.Contains("sworn friend")) "the claim is no evidence"
           }
 
           test "a companion who parts leaves, on unclear terms as a stranger" {
@@ -229,75 +222,4 @@ let tests =
                   [ { Op = turn
                       Errors = [ CompanionCheck.stayed ] } ]
                   "and the page says so"
-          }
-
-          test "a refused joining is on the page, and nobody is moved by it" {
-              // Tam and Hob both say yes, with room for one.
-              let hob = CharacterId "hob"
-
-              let crowded =
-                  let copy name =
-                      { world.Characters[world.Party.Head] with
-                          Id = CharacterId name
-                          Name = name
-                          Equipped = Set.empty }
-
-                  let full =
-                      Evolve.fold
-                          world
-                          [ for index in world.Party.Length + 1 .. Companions.maxLiving - 1 do
-                                CharacterCreated(copy $"extra-{index}")
-                            CharacterCreated
-                                { world.Characters[tam] with
-                                    Id = hob
-                                    Name = "Hob" } ]
-
-                  { full with
-                      Arc =
-                          full.Arc
-                          |> Option.map (fun arc ->
-                              { arc with
-                                  Cast =
-                                      arc.Cast
-                                      @ [ { arc.Cast.Head with
-                                              Key = CastKey "k2"
-                                              Name = "Hob"
-                                              Bound = Some(EntityRef.Character hob, 0) } ] }) }
-
-              let moved =
-                  let road =
-                      { crowded.Locations[crowded.PartyLocation] with
-                          Id = LocationId "road"
-                          Name = "The Road" }
-
-                  Evolve.fold crowded [ LocationCreated road; PartyMoved(road.Id, crowded.Party) ]
-
-              let engine, _ = fake "YES" 0.95 """{"Class":"Ranger"}"""
-
-              let page =
-                  settled
-                      engine
-                      crowded
-                      ""
-                      { ResolveTests.resolved None with
-                          World = moved
-                          Resolution =
-                              { ResolveTests.resolution with
-                                  Beat = "Tam and Hob walk with them." } }
-
-              let joined, left = [ tam; hob ] |> List.partition (fun who -> List.contains who page.World.Party)
-              Expect.equal (joined.Length, left.Length) (1, 1) "room for one"
-
-              Expect.equal page.World.Characters[left.Head].Location crowded.PartyLocation "the other is where he was"
-
-              Expect.hasLength page.Rejected 2 "the move and the joining, both on the page"
-              Expect.isTrue (page.Rejected |> List.exists _.Op.IsJoinParty) "the joining"
-              Expect.isTrue (page.Rejected |> List.forall (_.Errors >> List.isEmpty >> not)) "with reasons"
-
-              Expect.equal
-                  (page.Rejected |> List.forall (fun rejection -> List.contains rejection.Op page.Resolution.Ops))
-                  true
-                  "requested, as any rejected op is"
-
-              Expect.equal (Evolve.fold moved page.Events) page.World "the events make the world"
           } ]

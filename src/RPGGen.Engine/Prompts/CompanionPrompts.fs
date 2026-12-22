@@ -26,20 +26,6 @@ let private ask
           yield QuestionPrompts.oneWord order ]
     )
 
-/// Someone outside the party: do they become a member on this page?
-let joined (party: string list) (name: string) (beat: string) =
-    ask
-        party
-        beat
-        $"{name} was not in the party. At the end of this, does {name} go on with the party by their own choice?"
-        (Map
-            [ "YES",
-              $"{name} sets out with the party, follows after it, or takes a place in it, and what they do or say here shows that they mean to; nobody need say that they have joined"
-              "CLAIM",
-              $"someone else says, thinks or takes it that {name} is with the party, but nothing {name} does or says here shows it"
-              "NO",
-              $"{name} stays behind, turns back, refuses, is unsure, wants something first, will come later, only helps or shows the way and stops there, or is forced" ])
-
 /// A companion: have they left the party on this page?
 let parted (party: string list) (name: string) (beat: string) =
     ask

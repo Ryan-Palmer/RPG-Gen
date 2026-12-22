@@ -49,7 +49,24 @@ let items =
                       |> List.choose after.Characters.TryFind
                       |> List.filter (fun member' -> member'.Life = Alive && PlayersView.named member'.Name text)
 
-                  let joining = (CompanionCheck.asked start after page.Requested [] text).Joining
+                  // Whom the joining question, since deleted, would have been asked about.
+                  let alongside =
+                      { after with
+                          Characters =
+                              after.Characters
+                              |> Map.map (fun _ person ->
+                                  if person.Kind = NonPlayer && person.Location = start.PartyLocation then
+                                      { person with
+                                          Location = after.PartyLocation }
+                                  else
+                                      person) }
+
+                  let joining =
+                      if page.Requested |> List.exists _.IsStartFight then
+                          []
+                      else
+                          Companions.joinable alongside
+                          |> List.filter (fun person -> PlayersView.named person.Name text)
 
                   for who, companion, label in
                       [ for member' in members -> member', true, "stay"

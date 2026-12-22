@@ -23,43 +23,24 @@ let private elsewhere (current: World) =
 let tests =
     testList
         "companion check (#224)"
-        [ test "someone who may join is asked about only when the page names them" {
-              let asked text = CompanionCheck.asked world world [] [] text
-              Expect.equal (names (asked "Tam nods and picks up his nets.").Joining) [ "Old Tam" ] "named"
-              Expect.isEmpty (asked "The tide turns.").Joining "not named"
-              Expect.isEmpty (asked "Tam waves to Mira and Bram.").Parting "nobody of the story's own may leave"
-          }
-
-          test "a companion is asked about parting, never about joining" {
-              let asked = CompanionCheck.asked joined joined [] [] "Tam shoulders his pack."
-              Expect.isEmpty asked.Joining "in already"
-              Expect.equal (names asked.Parting) [ "Old Tam" ] "may leave"
+        [ test "a companion the page names is asked about; nobody else is" {
+              let asked current text = CompanionCheck.asked current [] [] text
+              Expect.equal (names (asked joined "Tam shoulders his pack.")) [ "Old Tam" ] "named"
+              Expect.isEmpty (asked joined "The tide turns.") "not named"
+              Expect.isEmpty (asked joined "Mira waves to Bram.") "nobody of the story's own may leave"
+              Expect.isEmpty (asked world "Tam nods and picks up his nets.") "nor is someone outside the party"
           }
 
           test "nobody is asked about on a page that starts a fight" {
-              let asked = CompanionCheck.asked world world [ StartFight([ tam ], false, "") ] [] "Tam draws a knife."
-              Expect.isEmpty asked.Joining "nobody"
-          }
-
-          test "someone the party has just left behind can still come along, and is brought after it" {
-              let moved = elsewhere world
-              let asked = CompanionCheck.asked world moved [] [] "Tam falls in beside them."
-              Expect.equal (names asked.Joining) [ "Old Tam" ] "asked about"
-              let after, _ = apply moved (CompanionCheck.joinOps moved "ranger" asked.Joining.Head)
-              Expect.equal after.Characters[tam].Location moved.PartyLocation "with the party"
-              Expect.contains after.Party tam "in it"
-              Expect.isEmpty (Invariants.check moved after) "invariants"
-          }
-
-          test "someone who was elsewhere all along is not asked about" {
-              let away = elsewhere world
-              Expect.isEmpty (CompanionCheck.asked away away [] [] "They speak of Tam.").Joining "not here"
+              Expect.isEmpty
+                  (CompanionCheck.asked joined [ StartFight([ tam ], false, "") ] [] "Tam draws a knife.")
+                  "nobody"
           }
 
           test "a companion the answer moved or turned is asked about, named or not" {
               for held in [ MoveCharacter(tam, Place "here"); SetAttitude(tam, Hostile) ] do
-                  let asked = CompanionCheck.asked joined joined [] [ held ] "The captain laughs."
-                  Expect.equal (names asked.Parting) [ "Old Tam" ] $"{held}"
+                  let asked = CompanionCheck.asked joined [] [ held ] "The captain laughs."
+                  Expect.equal (names asked) [ "Old Tam" ] $"{held}"
           }
 
           test "who parts is left where the page ends, or goes where the answer sent them" {
@@ -107,14 +88,11 @@ let tests =
 
           test "only a YES clear in both orders counts" {
               let yes, unsure = odds [ "YES", 0.9; "NO", 0.05 ], odds [ "YES", 0.6; "NO", 0.4 ]
-              Expect.isTrue (CompanionCheck.isYes CompanionCheck.yesNo [ yes; yes ]) "clear"
-              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo [ yes; unsure ]) "a split"
-              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo [ yes; None ]) "no odds"
-              Expect.isFalse (CompanionCheck.isYes CompanionCheck.yesNo []) "not asked"
+              Expect.isTrue (CompanionCheck.isYes [ yes; yes ]) "clear"
+              Expect.isFalse (CompanionCheck.isYes [ yes; unsure ]) "a split"
+              Expect.isFalse (CompanionCheck.isYes [ yes; None ]) "no odds"
+              Expect.isFalse (CompanionCheck.isYes []) "not asked"
 
-              // A claim takes its share from YES.
-              let told = odds [ "YES", 0.6; "CLAIM", 0.4; "NO", 0.0 ]
-              Expect.isFalse (CompanionCheck.isYes CompanionCheck.joinWords [ told; told ]) "others only say so"
           }
 
           test "the terms of a parting, Indifferent when they are unclear" {
