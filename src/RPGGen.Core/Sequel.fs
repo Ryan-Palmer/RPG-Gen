@@ -81,14 +81,16 @@ let private entityName (world: World) (entity: EntityRef) =
     | Location id -> World.tryLocation id world |> Option.map _.Name
     | Quest id -> World.tryQuest id world |> Option.map _.Title
 
-/// Everyone as they were first seen: what a page said of them later ("prone in the mud") was that moment's.
+/// Everyone as they were first seen, or by the look written for them since (#243), which lasts. What a page said of them
+/// later ("prone in the mud") was that moment's, also where the written look kept a page's words.
 let private firstLooks (pages: Page list) =
     pages
     |> List.collect Evolve.pageEvents
-    |> List.filter (fun event ->
+    |> List.choose (fun event ->
         match event with
-        | DescriptionUpdated(Character _, _) -> false
-        | _ -> true)
+        | DescriptionUpdated(Character _, _) -> None
+        | LookWritten(Character id, visual, _) -> Some(LookWritten(Character id, visual, visual))
+        | _ -> Some event)
     |> Evolve.fold Evolve.empty
     |> _.Characters
     |> Map.map (fun _ character -> character.Description)

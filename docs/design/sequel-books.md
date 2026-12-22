@@ -44,7 +44,7 @@ Dice and pools, and no condition, Exhaustion, Concentration or running feature. 
 week makes this fair: a long rest removes one level of Exhaustion.
 
 What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is
-described as they were first seen. A lasting change, such as a scar, is lost with it; the lore may still tell of it. The
+described as they were first seen, or by the look written for them since (#243, `LookWritten`), which lasts. The
 dead are described as buried, and the opening page's request leaves them out. A hostile person who stood where the party
 is has gone to a known place that a way leads to, if there is one; the new arc's opening may still bring them back.
 
@@ -89,6 +89,9 @@ followed.
 ## 7. Known limits, left as they are
 
 - Two tabs that press "Begin the next book" at the same time make two sequels. Neither changes the first book.
+- A lasting change that only a page's description tells, such as a scar or a lost hand, is not carried: the log records it
+  exactly as it records "soaked and shivering" (`DescriptionUpdated`), so code cannot tell them apart. The lore may still
+  tell of it. The portrait goes back to the first one with it; the frozen look (`Visual`) is the same in both books.
 - The library reads each story's log to know whether it has closed, and loads the closed ones whole, so many closed
   books make it slower to open.
 
