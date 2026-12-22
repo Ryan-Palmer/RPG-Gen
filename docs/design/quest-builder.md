@@ -177,6 +177,10 @@ Reported only: Either answers steered, first-try passes, seconds p50 and p95 for
 14. **A sequel keeps the length** through the log (`Evolve.fold Evolve.empty Setup`), and a sequel of that sequel too. It
     keeps nothing else of the brief. A book with no brief has a sequel with the same events as before.
 
+**Results (22 Dec): all three pass.** 12: `BriefTests.fs` in Core and Engine; the portrait and the page picture are read as
+the app draws them, after #258's `roleless`. 13: `builder.spec.ts`. 14: `SequelTests.fs`. Breaking the look or the length
+in Core makes the tests of 12 and 14 fail.
+
 A line that mixes looks with a secret ("a smith who is really the thief") is used whole. The player wrote or accepted it
 and it is on their screen, so nothing leaks; but the page writer reads it, and may tell it before the story would. No rule in
 code can split such a line without a list of words: of 339 lines the briefs' runs wrote, 61 have a word like "secret",
