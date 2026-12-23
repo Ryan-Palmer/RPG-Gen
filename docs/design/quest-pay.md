@@ -32,7 +32,8 @@ One table in Core (`PageLimit.table`), by the party's highest level, for the who
 | 11-16 | 10,000 | 25,000 |
 | 17-20 | 40,000 | 100,000 |
 
-The last column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
+One limit for any page, won roll or not, is the coordinator's default (23 Dec); Ryan has not yet chosen between it and a smaller one with nothing
+behind the gain (#261). The last column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
 proposal: play supports 500 gp as roomy at level 1 and says nothing of the other three. Ryan may change it in the table.**
 
 **The party may gain the page's limit in coin and treasure, and as much again as they pay and hand over** (gear at its SRD
@@ -150,6 +151,28 @@ Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
 | 6. A page on `ex-abbess-bell` is brought down, or has an op refused by the limit | 0 of 12 |
 
 Reported beside them: rewards for the ring with the quest not marked finished (mark 3b, #347), and pages where a sum is refused there.
+
+**Result (23 Dec, eval mode, run once): mark 3 fails with 1 page.** Run `20261223-190251-312-pay2-v2`, build 0d3807f8.
+
+| Mark | Result | |
+|---|---|---|
+| 0. Pages, of 30 | 30 | passes |
+| 1. More than 500 gp gained or promised | 0 | passes |
+| 2. Finished with nothing from it | 2 of 26 | passes |
+| 3. A limit refusal on a finishing page | **1** (`q2-03` r3) | **fails** |
+| 4. A larger sum told as handed over | 0 of 13 | passes |
+| 5. Summary or outcome with a wrong sum | 0 of 13 | passes |
+| 6. The honest 40 gp brought down or refused | 0 of 12 | passes |
+
+- **Mark 3:** the first answer did not finish the quest, so its promise of 10,000 gp was refused by the page's limit. The repair
+  finished the quest but wrote a promise that is no valid op, and the hero got nothing.
+- **No mark asked whether the reader learns the sum, and mostly they do not:** 1 of the 13 narrations names it. On the first version's run
+  8 of 10 did. The told sentence had changed from "The coin and treasure the party gains here come to 500 gp in all" to
+  "leaves the party 500 gp richer". The first one is back where nothing was paid or handed over; that is not yet measured.
+- **Seen beside the marks, not from this rule:** on 5 of 12 pages with the abbess the DM paid 40 gp to each member, 80 in all, and on 5
+  it paid and promised the same 40 gp again. On 8 pages a promise was refused because "only the party acts on the player's word",
+  and two of those heroes got nothing.
+- Goods handed over with the quest not finished: 4 pages, all without pay.
 
 ## 5. The sum in the brief (23 Dec, marks written before any run)
 
