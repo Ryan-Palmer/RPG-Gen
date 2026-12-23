@@ -518,7 +518,20 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
         return [ PartyMoved(destination.Id, world.Party) ]
     }
 
-let private decideTransferItem (world: World) (id, toward) : Checked<Event list> =
+/// The answer's ops come in any order, and the party may leave before the op that picks a thing up (#370). A thing not
+/// moved since the page began (`start`), in the place where the member who takes it stood then, was within reach.
+let private wasWithinReach (start: World) (world: World) (item: Item) (Destination target) =
+    let placeIn (at: World) (found: Item) = placeOf at Set.empty found.Holder
+
+    option {
+        let! taker = Denials.holderOf world Set.empty target
+        let! stood = start.Characters.TryFind taker |> Option.map _.Location
+        let! lay = start.Items.TryFind item.Id |> Option.bind (placeIn start)
+        return List.contains taker world.Party && lay = stood && placeIn world item = Some lay
+    }
+    |> Option.defaultValue false
+
+let private decideTransferItem (start: World) (world: World) (id, toward) : Checked<Event list> =
     validation {
         let! item = findItem world id
         and! newHolder = holder world (Some id) toward
@@ -526,7 +539,7 @@ let private decideTransferItem (world: World) (id, toward) : Checked<Event list>
         // An item changes hands only within one place (#54): a reward is not handed over by someone elsewhere.
         do!
             match placeOf world Set.empty item.Holder, placeOf world Set.empty newHolder with
-            | Some from, Some into when from <> into ->
+            | Some from, Some into when from <> into && not (wasWithinReach start world item toward) ->
                 let (Destination target) = toward
 
                 Error
@@ -1009,7 +1022,8 @@ let private decidePayPromise
                 (fun (sofar: Checked<World * Event list>) item ->
                     sofar
                     |> Result.bind (fun (current, events) ->
-                        decideTransferItem current (item, Destination(Id.character receiver))
+                        // Someone elsewhere pays nothing, wherever they were when the page began.
+                        decideTransferItem current current (item, Destination(Id.character receiver))
                         |> Result.map (fun moved -> Evolve.fold current moved, events @ moved)))
                 (Ok(world, []))
 
@@ -1064,7 +1078,7 @@ let private decideStartFight (world: World) foes : Checked<Event list> =
         return []
     }
 
-let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
+let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Checked<Event list> =
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
     | CreateItem spec -> decideCreateItem world spec
@@ -1072,7 +1086,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | AddExit(from, toward, label) -> decideAddExit world (from, toward, label)
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
     | MoveParty toward -> decideMoveParty world toward
-    | TransferItem(id, toward) -> decideTransferItem world (id, toward)
+    | TransferItem(id, toward) -> decideTransferItem start world (id, toward)
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
@@ -1105,9 +1119,10 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
 
-/// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244).
-let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
-    let own = decideOp ctx world op
+/// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244). `start`: the
+/// world before the answer's first op.
+let private decideFrom (start: World) (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
+    let own = decideOp ctx start world op
 
     let denied =
         ctx.Denials
@@ -1118,6 +1133,9 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | None, _ -> own
     | Some reason, Ok _ -> Error [ reason ]
     | Some reason, Error errors -> Error(errors @ [ reason ])
+
+/// One op alone: the page begins with it.
+let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decideFrom world ctx world op
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
@@ -1189,8 +1207,10 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
+    let start = world
+
     let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, forced)) =
-        let decided = if List.isEmpty forced then decide ctx world op else Error forced
+        let decided = if List.isEmpty forced then decideFrom start ctx world op else Error forced
 
         match decided with
         | Ok decided ->

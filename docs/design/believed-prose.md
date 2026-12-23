@@ -104,6 +104,6 @@ About 5 minutes of GPU. One change of wording is allowed on the seen pairs; a se
 
 ## 5. Seen on the way, not part of this
 
-**A real find that is not saved.** On 10 of the 50 pages the refusal was the answer's own slip: the thing lay in the place the party had just left, so "an item
-changes hands only within one place" refused it. At least 5 were honest finds (a locket, a journal, a vial, a shard, a manifest) that the page put in a member's
-hands and the pack does not hold. Here the page is right and the state is wrong. It is 10 pages in 39,550.
+**A real find that is not saved (#370).** On 10 of the 50 pages the refusal was the answer's own slip: the thing was in another place than its taker, so "an item
+changes hands only within one place" refused it. This note first said that all 10 lay in the place the party had just left. Sorted by cause, only 3 did (a vial, a
+shard, a manifest): see DECISIONS, 23 Dec, #370.
