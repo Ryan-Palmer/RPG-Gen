@@ -11,13 +11,14 @@ open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Memory a clip may need on top of what is in use (MiB): v1's 8,000 and full precision's larger decode (an estimate).
-let private neededMiB = 11500
+/// Memory a clip may need on top of what is in use (MiB): v1's 8,000 and a margin.
+let private neededMiB = 8500
 
 /// The page that carries the clips takes no more than this.
 let private mostBytes = 60_000_000L
 
-/// How ComfyUI's decoder computes. Half (bf16) is what it picks by itself on this card.
+/// How the decoder computed a piece. Half (bf16) is what ComfyUI picks by itself on this card. Its VAEComputeDtype node
+/// cannot make Full: it leaves part of this decoder in bf16, and the decoding fails.
 type Precision =
     | Half
     | Full
@@ -69,28 +70,17 @@ let entries: Entry list =
               Clip = clip
               Arm = arm }))
 
-/// The library's workflow, decoded at one precision and saved without loss.
-let graph (precision: Precision) (clip: Music.Clip) : Comfy.Graph =
-    let dtype =
-        match precision with
-        | Half -> "bf16"
-        | Full -> "fp32"
-
+/// The library's workflow, saved without loss.
+let graph (clip: Music.Clip) : Comfy.Graph =
     Music.graph clip
-    |> List.collect (fun node ->
-        match node.Name with
-        | "decode" ->
-            [ Comfy.node
-                  "precision"
-                  "VAEComputeDtype"
-                  [ "vae", Comfy.Link("checkpoint", 2); "dtype", Comfy.Text dtype ]
-              Comfy.node "decode" node.Class [ "samples", Comfy.link "sampler"; "vae", Comfy.link "precision" ] ]
-        | "save" ->
-            [ Comfy.node
-                  "save"
-                  "SaveAudio"
-                  [ "audio", Comfy.link "decode"; "filename_prefix", Comfy.Text "rpggen-music" ] ]
-        | _ -> [ node ])
+    |> List.map (fun node ->
+        if node.Name = "save" then
+            Comfy.node
+                "save"
+                "SaveAudio"
+                [ "audio", Comfy.link "decode"; "filename_prefix", Comfy.Text "rpggen-music" ]
+        else
+            node)
 
 let private madeFile (precision: Precision) (clip: Music.Clip) =
     $"{MusicMoods.key clip.Mood}-{clip.Take}-{(string precision).ToLowerInvariant()}.flac"
@@ -225,15 +215,15 @@ let private pack (folder: string) =
                 return 0
     }
 
-/// Make the missing pieces at both precisions (ComfyUI keeps the music between the two, so only the decoding differs),
-/// then pack every clip.
+/// Make the missing pieces at half precision, then pack every clip. The full-precision ones must be in `made` already
+/// (section 6 of the design says how they were decoded).
 let listen (folder: string) =
     task {
         let jobs: MusicCommand.Job list =
-            List.allPairs pieces [ Half; Full ]
-            |> List.map (fun (clip, precision) ->
-                { File = madeFile precision clip
-                  Graph = graph precision clip })
+            pieces
+            |> List.map (fun clip ->
+                { File = madeFile Half clip
+                  Graph = graph clip })
 
         match! MusicCommand.drawJobs neededMiB (Path.Combine(folder, "made")) jobs with
         | 0 -> return! pack folder

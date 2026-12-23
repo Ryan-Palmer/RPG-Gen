@@ -73,7 +73,7 @@ Measured on the CPU, from saved clips and the decoders alone:
 | Suspect | Finding |
 |---|---|
 | MP3 | **The test made it worse.** Its clips were encoded twice (ComfyUI's V0, then 192 kbit/s). Error under the music at 8-16 kHz: 7 to 10 dB, against 12 to 16 dB for V0 alone, which is what the app plays |
-| Decoder precision | **Large for v1.** ComfyUI decodes it in bf16. Rounding each layer to bf16 gives an error only 8 to 19 dB under the music, in every band. XL is decoded in fp16, which is finer: 20 dB or more under up to 12 kHz even at bf16 |
+| Decoder precision | **Large for v1.** ComfyUI decodes it in bf16. Rounding each layer to bf16 gives an error only 8 to 19 dB under the music, in every band. The four pieces of the sound test, really decoded both ways, differ more: 5 to 9 dB under the music in most bands, at the same level. Part of that is phase, which may not be heard. XL is decoded in fp16, which is finer: 20 dB or more under up to 12 kHz even at bf16 |
 | Stereo | **Bad on one speaker.** v1 decodes left and right apart, so their phases do not agree: a mono input comes back with a side channel 5 to 10 dB under the middle. Played from one speaker, about 20% of v1's loud sound loses 6 dB or more. Three of eight XL clips measured lose 8 to 14 dB of their highs |
 | Clipping | No. No v1 sample passes full scale; a few in some XL clips do |
 | The model | v1's decoder is told nothing above 16 kHz and invents the rest. Not fixable here |
@@ -83,7 +83,9 @@ Ryan listened on headphones or stereo, so the one-speaker fault did not spoil th
 
 ### The sound test
 
-`RPGGen.Eval music listen` makes four pieces (Calm 5, Mystery 5, Peril 1, Battle 5) at both precisions from one seed, so that only the sound differs, and packs 16 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published. It needs ComfyUI and up to 11,500 MiB on top of what is in use.
+Four pieces (Calm 5, Mystery 5, Peril 1, Battle 5), each decoded at both precisions from one saved latent, so that only the sound differs. `RPGGen.Eval music listen` packs them as 16 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published.
+
+**Made on 23 December.** ComfyUI made each piece and decoded it at bf16, as the library's clips are (about 5 seconds each, peak 11.1 GB in all). Its `VAEComputeDtype` node cannot decode v1 at fp32: it leaves the vocoder's weight-normalised layers in bf16 and stops with an error. So the same latents were decoded at fp32 on the CPU with ComfyUI's own decoder code (about 40 seconds each). The decoder has no randomness. The rule was not changed.
 
 | Arm | Sound |
 |---|---|
@@ -100,6 +102,8 @@ Ryan listened on headphones or stereo, so the one-speaker fault did not spoil th
 4. If it does not, the sound is the model's own: the library stays, and the sampler is the next thing to try.
 
 Twice is reported and decides nothing. A fifth version, one channel on both sides, was dropped before the run: on headphones it can only sound flatter. Four pieces is little evidence: this finds a large difference only.
+
+If Lossless wins, the library needs fp32 without that node: ComfyUI started with `--fp32-vae` (not tried yet), or the same decoding on the CPU.
 
 When it is decided, delete `music listen`.
 

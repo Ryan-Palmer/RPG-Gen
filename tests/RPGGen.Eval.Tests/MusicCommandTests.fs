@@ -44,14 +44,10 @@ let tests =
               Expect.isGreaterThan firsts.Length 1 "letters"
           }
 
-          test "the sound test's two workflows differ in the decoder's precision alone, and save without loss" {
-              let sent precision = Comfy.toApi (MusicListenCommand.graph precision MusicListenCommand.entries.Head.Clip)
-
-              let half, full = sent MusicListenCommand.Half, sent MusicListenCommand.Full
-              Expect.equal (half.Replace("bf16", "fp32")) full "one word"
-              Expect.stringContains full "\"dtype\":\"fp32\"" "full precision"
-              Expect.stringContains full "\"SaveAudio\"" "lossless"
-              Expect.isFalse (full.Contains "MP3") "no MP3"
+          test "the sound test's workflow saves without loss" {
+              let sent = Comfy.toApi (MusicListenCommand.graph MusicListenCommand.entries.Head.Clip)
+              Expect.stringContains sent "\"SaveAudio\"" "lossless"
+              Expect.isFalse (sent.Contains "MP3") "no MP3"
           }
 
           test "every clip is brought to the quietest, a little lower" {
