@@ -298,7 +298,21 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   if (state.panel === "library") closePanel();
   else renderPanel();
   updateControls();
+  void awaitPlate(id);
   return true;
+}
+
+/** The latest page of a story just opened may have its plate being drawn still, for a turn this tab no longer hears (it
+ *  was reloaded, #341): look again for a minute, and show the plate once it is there. */
+async function awaitPlate(id: string): Promise<void> {
+  const number = latest();
+  for (let look = 0; look < 20; look++) {
+    if (state.pages[number]?.Image) return;
+    await new Promise((resolve) => window.setTimeout(resolve, 3000));
+    if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number) return;
+    const view = await api.getStory(id).catch(() => undefined);
+    if (view?.Pages[number]?.Image) return void (await refresh(id).catch(() => undefined));
+  }
 }
 
 /** Fork the open story at `page` and open the new story there (Journal: "Tell it another way from here"). */
