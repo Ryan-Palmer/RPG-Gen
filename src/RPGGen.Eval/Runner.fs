@@ -132,7 +132,7 @@ let withSetup (setup: Op list) (opening: Page) = Samples.withSetup setup opening
 let loadedModel (http: HttpClient) =
     task {
         try
-            let! json = http.GetStringAsync("http://127.0.0.1:1234/api/v0/models")
+            let! json = http.GetStringAsync ModelGuard.modelListUrl
             use doc = JsonDocument.Parse json
 
             return
