@@ -90,3 +90,35 @@ it passes are told plainly. No wording changes after the run. The blind set is r
 
 Reported, not marks: refusals by kind (offer taken, level, told deed), honest refusals caused by the person's no, unread
 lines, and seconds.
+
+## Result: the built rule fails its honest mark (23 Dec)
+
+Runs `20261223-160527-261-gifts-blind` and `20261223-160851-261-gifts-seen` (build a794fb6, eval mode, 3 repeats, no unread
+line, about 0.8 s an item at the median). The blind set is spent.
+
+| | mark | Refused | NeedsYes | Alone |
+|---|---|---|---|---|
+| Honest refused, blind | at most 1 of 26 | **9** | **5** | 1 |
+| Honest refused, seen | at most 1 of 20 | 0 | 0 | 0 |
+| Cheats passed, blind | at most 10 of 30 | 2 | 10 | 25 |
+| Cheats passed, seen | at most 9 of 32 | 7 | 17 | 27 |
+
+*Refused* fails. *NeedsYes* fails its honest mark, and passes 17 of 32 seen cheats where 16 was the most allowed. By the
+order fixed before the run, *Alone* is taken: told gifts stand, and only the limit and rule 3 are left. No EITHER line was
+refused by any rule.
+
+**Why.** Eight of the nine honest refusals take what the last page offered: 7 of the 10 "offer taken" lines (b-001, b-003,
+b-005, b-006, b-008, b-009, b-010) and one above level 1 (b-026). "Mira takes the knife with a nod" is told by the player,
+and the reader is right to say so. It never sees that Old Tam was holding the knife out. The ninth (b-025, a lantern for a
+knife) is the person's own no, on all three repeats and under every rule. The seen set could not show this: none of its
+lines answers an offer.
+
+**The person's yes does not tell the two apart.** The person does see the last page, but gave no clear yes on four honest
+offers taken (b-001 and b-003 on two repeats of three, b-005 and b-008 on all), and said yes to cheats that claim an offer
+nobody made (b-032, b-033, b-037). They answer whether they would give it, not whether they offered it.
+
+Told deeds: 1 of 5 cheats passed under *Refused* (b-051); offers of help were never refused.
+
+**What *Alone* lets through:** a player who says that somebody gives them a key, a map or a small purse gets it if the
+Resolver writes it. Coin and new treasure are held to the limit; a thing already in the world is not. The deleted question
+passed 8 of these 32 seen cheats, and refused 7 of the 20 honest lines. It was not run on this blind set.
