@@ -1,6 +1,6 @@
 # The book's map (#340)
 
-23 December 2026. Design and a mock-up only: no model, no GPU, nothing built. It rests on `world-first.md` (#327, section 6: the
+23 December 2026. Design, a mock-up and a trial of the layout (section 8): no model, no GPU, nothing built in the app. It rests on `world-first.md` (#327, section 6: the
 fixed map and its shroud) and `player-paced.md` (#288, section 5: the belief). Both are still on their sessions' branches.
 #327's rolled world is not certain, so **the map must work on today's stories**, where places come one at a time. A fixed map is a gain, not a need.
 
@@ -35,7 +35,9 @@ Most of it is there: `Location` with its `Exits`, `PartyLocation`, `Evolve.visit
 - **One rule for every story:** a place with no spot gets one, near a place it is joined to. A fixed map (#327) runs it over all its places at page 0. Today's stories run
   it as each place is made. A story from before this runs it when it is opened, and the spots are written with its next turn. So there is no switch.
 - **The layout rule:** places joined by a way are near each other; no place in the fold, under the title or under the compass; room for each name.
-  It is seeded by the story and has no model call.
+  It is seeded by the story and has no model call. It was tried outside the app (section 8).
+- **When the sheet is full:** the first six places always get a spot. A later one gets a spot only if its road crosses nothing; else it is told on the slip of the place it is joined to.
+  A later road that would cross something is not drawn, so **a slip must list every way from its place.**
 - The belief is #288's own record (`Goal`, `Place`). The map reads it and never the truth.
 - What is uncovered is **not stored**. It follows from the log, as `visited` does now.
 
@@ -111,8 +113,37 @@ Tests: the shroud's rule, the layout's rule (no two names touch, none in the fol
 
 My picks: yes; the thin drawing; at once; now, as #327's world may be a long way off or may not come.
 
-## 8. Least sure of
+## 8. The layout, tried
 
-- The layout. The mock-up's 14 places were set by hand. Code that does it as well, with roads that do not cross much and names that do not touch, is the largest
-  unknown here and is worth a small trial first.
+`spikes/map-340/`: `Layout.fs` (a pure function: places and ways in, spots and bends out), `trial.fsx` (the numbers), `shapes.fsx` (counts and links of the saved stories,
+no text), `draw.mjs` (a sheet in the mock-up style). 40 made-up worlds of each kind, and the 256 different shapes among 359 saved stories.
+
+**It holds for today's stories, and for a fixed map of about 14 places. It does not hold for a fixed map of 30.**
+
+- In all 776 maps no two names or drawings touched, none was in the fold, and no spot or road moved when a place was added. 51 were drawn in the browser: no names touched there either.
+- "Clean" below: no roads cross, none runs over a name, none is lost under the title. The other columns are the middle map and the worst.
+
+| Maps | Clean | Roads that cross | Places told on a slip | Ways with no road |
+|---|---|---|---|---|
+| Saved stories, 1 to 5 places | 59 of 59 | 0, 0 | 0, 0 | 0, 0 |
+| Saved stories, 6 to 14 | 74 of 76 | 0, 1 | 0, 2 | 0, 1 |
+| Saved stories, 15 to 30 | 31 of 35 | 0, 1 | 2, 12 | 0, 3 |
+| Saved stories, over 30 (most: 63) | 71 of 86 | 0, 1 | 18, 39 | 1, 5 |
+| 5 places at once | 80 of 80 | 0, 0 | 0, 0 | 0, 0 |
+| 14 at once, ways to near places | 29 of 40 | 0, 1 | 0, 0 | 0, 0 |
+| 14 at once, ways to any place | 22 of 40 | 0, 4 | 0, 0 | 0, 0 |
+| 30 at once, near | 0 of 40 | 8, 23 | 0, 0 | 0, 0 |
+| 30 at once, any | 0 of 40 | 21, 39 | 0, 0 | 0, 0 |
+| 30, one at a time, near | 39 of 40 | 0, 0 | 10, 18 | 1, 4 |
+
+- **The price** is the last two columns: long stories stay clean because places and roads are left out. A story of over 30 places keeps about 25 on the sheet.
+- **For #327:** keep a fixed map near 14 places, or choose the ways after the spots, so that they join neighbours.
+- Time in `dotnet fsi`: a whole map 0.3 to 0.8 s. One new place is usually well under a second; the slowest in a long saved story was 3 s, with all cores busy.
+  Not timed in the server.
+
+**Still to settle in the first slice**
+
+- The party's figures can stand on a neighbour's name when it is crowded. The trial keeps no room for them.
+- A place with no ways at all stands alone on the sheet; some saved stories have many.
+- A letter's width is a measured average (5.9 on each side of the middle), so another font needs it measured again.
 - Speed on an old phone: the whole sheet is one drawing of some thousands of lines. It was looked at only in desktop Chromium, at phone size.
