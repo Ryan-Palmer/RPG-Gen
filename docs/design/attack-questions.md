@@ -46,6 +46,8 @@ here (companions marked) and the actor's weapons. It never sees the state slice.
 Then the named-target check (`Targets.refuseAbsent`, #132) runs again on the actions. Before the question, a forced
 self-target passes that check whenever the words name the attacker ("Mira stabs the goblin lookout", with no lookout
 here). The question may move such an attack onto someone the words do not name, and the second check refuses it.
+The second run was removed on 23 Dec (#326): it never fired, and in 34 of 34 saved forced self-targets, 6 of them on
+this line, the question answered NOBODY. If it ever chose a hostile creature in view instead, that attack would now play.
 
 Code also refuses a self-target outright (`Mechanics.act`: "Mira has no one here to attack"). The question never
 offers the actor, so this is the backstop for a failed call.
@@ -60,7 +62,8 @@ stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.f
    another question could tell scenery from someone absent. So the gull is still refused, now with a true reason.
    Letting a scenery attack happen with no roll needs its own question ("scenery or someone absent?") and its own
    labelled items: a follow-up ticket. **Ryan, 11 Dec: "Keep it for now."** NOBODY stays a refusal; scenery attacks
-   are a later ticket, not #180 (DECISIONS 11 Dec).
+   are a later ticket, not #180 (DECISIONS 11 Dec). **#314 (23 Dec) is that ticket:** after a NOBODY one more question
+   asks whether the blow is meant for a thing (`blow-at-thing.md`).
 2. **IMPROVISED with nothing held is an Unarmed Strike.** A stone picked up is no item, and the stored `weapon` is an
    item id or none. Its numbers differ from the SRD's: 1 + Strength with proficiency, not 1d4 + Strength without.
    Fixing this needs a stored form for an improvised weapon.

@@ -80,7 +80,7 @@ let tests =
 
           test "a reply in the schema's shape reads back" {
               let reply =
-                  """{"Title":"T","Genre":"G","Tone":"","Magic":"","Limits":"","ArtStyle":"a woodcut","Place":"Gull Steps","PlaceDescription":"D","PlaceLooks":"L","Weather":"","StartHour":21,"Party":[{"Name":"Nell","Concept":"c","Looks":"l","Class":"rogue","Array":{"Str":12,"Dex":15,"Con":13,"Int":14,"Wis":10,"Cha":8},"Plus2":"Dexterity","Plus1":"Intelligence","Skills":["Stealth","SleightOfHand","Acrobatics","Perception"],"Expertise":["Stealth","SleightOfHand"]}]}"""
+                  """{"Title":"T","Genre":"G","Tone":"","Magic":"","Limits":"","ArtStyle":"a woodcut","Place":"Gull Steps","PlaceDescription":"D","PlaceLooks":"L","Weather":"","StartHour":21,"Party":[{"Name":"Nell","Pronouns":"They","Concept":"c","Looks":"l","Class":"rogue","Array":{"Str":12,"Dex":15,"Con":13,"Int":14,"Wis":10,"Cha":8},"Plus2":"Dexterity","Plus1":"Intelligence","Skills":["Stealth","SleightOfHand","Acrobatics","Perception"],"Expertise":["Stealth","SleightOfHand"]}]}"""
 
               match Json.deserialize<Creation.WorldChoice> reply with
               | Ok choice ->

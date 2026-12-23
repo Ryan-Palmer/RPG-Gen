@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261222-055251-263-time-head",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 6
+}

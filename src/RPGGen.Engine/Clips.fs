@@ -21,9 +21,22 @@ let path (person: Character) =
 
     $"{folder}/{name}.wav"
 
-/// What a person's voice is designed from: their look, after "A man" or "A woman" when the page says which
-/// (Speakers.sounds). Never the name (no voice is to sound like a real person) nor the concept (for an arc-made person
-/// it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
+/// Who a voice belongs to, said before the look, which rarely says it and never for "they" (#311); only the voice's kind for
+/// someone who may be no person, or several (`Portraits.personNoun`). Nothing for an "it": the look says what it is. In a
+/// log before #311, what the page says (`sounds`, Speakers.sounds).
+let private speaker (sounds: string option) (person: Character) =
+    match person.Pronouns, (Portraits.personNoun person).IsSome with
+    | Some Pronouns.She, true -> Some "A woman"
+    | Some Pronouns.She, false -> Some "A female voice"
+    | Some Pronouns.He, true -> Some "A man"
+    | Some Pronouns.He, false -> Some "A male voice"
+    | Some Pronouns.They, true -> Some "A person with an androgynous voice"
+    | Some Pronouns.They, false -> Some "An androgynous voice"
+    | Some Pronouns.It, _ -> None
+    | None, _ -> sounds
+
+/// What a person's voice is designed from: who speaks (`speaker`), then their look. Never the name (no voice is to sound
+/// like a real person) nor the concept (for an arc-made person it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
 /// (an arc's creature, #258): the narrator speaks for them, since a frozen voice made from it would fit nobody.
 let description (sounds: string option) (person: Character) : string option =
     let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
@@ -31,9 +44,7 @@ let description (sounds: string option) (person: Character) : string option =
     if look = "" || look = PlayersView.publicLook || person.Visual = person.Name then
         None
     else
-        match sounds with
-        | Some who -> Some $"{who}, {look}"
-        | None -> Some look
+        speaker sounds person |> Option.toList |> (fun who -> who @ [ look ]) |> String.concat ", " |> Some
 
 /// Every clip the people of these pages may have, made or not: what a fork copies and a tear-out keeps. None for someone
 /// with no look to make one from (`description`): any clip of theirs came from a look on a page these do not have.

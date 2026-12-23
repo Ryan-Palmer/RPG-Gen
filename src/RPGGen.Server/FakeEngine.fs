@@ -56,7 +56,8 @@ let arc (page: int) (here: LocationId) : Arc =
           Wants = wants
           Bound = bound
           Safe = false
-          Hub = None }
+          Hub = None
+          Pronouns = None }
 
     let beat key act what turn opened reached : Beat =
         { Key = BeatKey key
@@ -259,6 +260,7 @@ let rolledWorld: Creation.WorldChoice =
       StartHour = 21
       Party =
         [ { Name = "Nell Vane"
+            Pronouns = Some Pronouns.She
             Concept = "a cat burglar who never takes the same roof twice"
             Looks = "a wiry young woman, short red hair, a dark green coat, soft boots, a coil of silk rope"
             Class = "rogue"
@@ -268,6 +270,7 @@ let rolledWorld: Creation.WorldChoice =
             Skills = [ Stealth; SleightOfHand; Acrobatics; Perception ]
             Expertise = [ Stealth; SleightOfHand ] }
           { Name = "Aldo"
+            Pronouns = Some Pronouns.He
             Concept = "a forger of contracts who swears his ink is honest"
             Looks = "a plump old man, bald, round spectacles, an ink-stained purple robe, a satchel of papers"
             Class = "wizard"
@@ -277,6 +280,7 @@ let rolledWorld: Creation.WorldChoice =
             Skills = [ Arcana; History ]
             Expertise = [] }
           { Name = "Brisa"
+            Pronouns = Some Pronouns.She
             Concept = "a gondolier and duellist who owes the house a favour"
             Looks = "a tall woman with a black braid, a striped shirt, a long blue sash, a slim sword at her hip"
             Class = "fighter"
@@ -309,8 +313,10 @@ let brief: Brief.Draft =
       MainQuest = "Find who is stealing the city's bells."
       People =
         [ { Name = "Oriel Vane"
+            Pronouns = Some Pronouns.They
             Nature = "A fence with lovely manners and quick fingers." }
           { Name = "Mother Sabine"
+            Pronouns = Some Pronouns.She
             Nature = "A blind abbess who hears every rumour first." } ]
       Places =
         [ { Name = "The Split Oar"
@@ -383,8 +389,11 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 let page =
                     match beginning with
                     | NextBook(sequel, _) -> sequelOpening canned sequel
-                    | FromTale _
-                    | Written _ -> canned.Head
+                    | FromTale _ -> canned.Head
+                    // The canned words, over the world and party that were written.
+                    | Written(spec, _) ->
+                        { canned.Head with
+                            Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
 
                 return!
                     narrate

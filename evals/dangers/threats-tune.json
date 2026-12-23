@@ -1,0 +1,372 @@
+[
+ {
+  "Id": "t04",
+  "Story": "20261212-164527-nb-new/greyhollow-passive-s1",
+  "Page": 12,
+  "Foe": "Shadow Lurker",
+  "Concept": "shadowy-creature",
+  "Beat": "Hilde braces her shield, but her footing slips on the loose, blood-slicked rubble of the stairs. Pip draws his bow, but the sudden movement of his heavy cloak catches the light, drawing a low, guttural snarl from the abyss. A heavy, wet thud echoes from the darkness, followed by the sound of something large shifting its weight just out of sight.",
+  "Narration": "Hilde tightened her grip on the anvil-etched shield, bracing for the impact of whatever loomed in the void. Her footing betrayed her; the stairs were slick with ancient, blackened filth, and her heavy boots slid uselessly against the gore-stained stone. She tumbled backward into the grit with a dull thud. Beside her, Pip moved with frantic grace, pulling his longbow to his cheek and aiming toward the twin glints of light. As his heavy cloak swept through the air, it caught the flickering torchlight, casting a sudden, dancing shadow against the ruin. A low, guttural snarl ripped from the abyss, vibrating in their very marrow. A heavy, wet thud shook the mountain floor, followed by the unmistakable sound of something massive shifting its weight just beyond the reach of the light. A darkness more profound than the night began to pour upward.",
+  "Threatens": true
+ },
+ {
+  "Id": "t06",
+  "Story": "20261212-184303-nb-long-new/compass-long-s1",
+  "Page": 9,
+  "Foe": "The Sludge-Stalker",
+  "Concept": "zombie",
+  "Beat": "Mira's fingers close around the small, cracked vial, snatching it from the swirling sludge just before it's swept away. Bram plants his feet and raises his shield, his eyes fixed on the dark cave mouth as the rhythmic thumping grows louder. From the shadows of the cave, a pale, bloated shape lunges into the dim light of the storm.",
+  "Narration": "Mira’s fingers closed around the small, cracked vial, snatching the glass from the swirling sludge just before the tide could claim it. The liquid inside pulsed with a faint, violet light, smelling sharply of ozone and salt against the heavy, sweet stench of the alchemical oil. Bram planted his feet firmly in the shifting shingle, his shield raised to meet the spray. He watched the darkness with a soldier’s focus, his jaw set against the biting cold. The thumping grew louder, accompanied by a wet, sliding sound that made the very ground tremble. Suddenly, a pale, bloated shape lunged from the shadows of the cliff. It was a waterlogged horror, its skin stretched tight over a pulsating violet vein. As it moved, a sound tore through the rain—not the roar of a beast, but a distorted, echoing human scream.",
+  "Threatens": true
+ },
+ {
+  "Id": "t07",
+  "Story": "20261212-184303-nb-long-new/greyhollow-long-s1",
+  "Page": 6,
+  "Foe": "Restless Spirit",
+  "Concept": "skeleton",
+  "Beat": "Hilde plants her feet, her shield raised to catch whatever shadow moves in the gloom. Pip tries to shrink into the darkness, but his boots scuff loudly against the grit, and his heavy breathing betrays his position. From the darkness beyond the dented flask, a low, rattling rasp responds to the sound.",
+  "Narration": "Hilde stepped forward, her heavy shield held high to catch the blow. She stood like an iron wall between the darkness and Pip, whose breath came in ragged, shallow gasps that felt far too loud in the heavy air. Pip tried to shrink away, to become nothing more than a shadow, but his boots scuffed grit against the stone with a treacherous, grinding sound. \n\nFrom the gloom beyond a dented metal flask, a response emerged. It was a hollow, rhythmic rasp—the sound of dry bone clicking against rusted iron. A shadow drifted into the faint light, the skeletal remains of an ancient guard. Its armor rattled with every jerky, unnatural movement, and the faint scent of wet dust rose from its ancient joints. The spirit gripped a shortbow in one hand and a notched shortsword in the other, drawing its weapon with a terrifying, clicking precision.",
+  "Threatens": true
+ },
+ {
+  "Id": "t08",
+  "Story": "20261212-192721-nb-dev-new/bell-canals-s1",
+  "Page": 12,
+  "Foe": "Hooded Thugs",
+  "Concept": "bandit",
+  "Beat": "Ysolde's boots slip on the slick, fish-scaled cobblestones, and she falls hard against a stack of empty wooden crates with a loud crash. Fenn tries to melt into the fog, but his heavy breathing and the scraping of his boots against the stone betray his position to the thugs. The hooded figures let out a low, coordinated grunt and draw their weapons, closing the distance as the rhythmic thrumming from the warehouse grows louder and more violent.",
+  "Narration": "The slick cobblestones, coated in a greasy film of fish scales and salt, betrayed them. Ysolde’s boots slid from under her, sending her crashing into a pile of empty wooden crates with a hollow, splintering thud. Nearby, Fenn tried to melt into the grey shroud of the drizzle, but the scrape of his boots and the ragged catch in his breath gave him away. \n\nIn the dim light, two figures emerged from the fog like ghosts of the canal. The hooded thugs moved with a silent, predatory grace, their leather armor creaking as they drew scimitars that caught the pale light. A low, guttural grunt escaped them—a shared signal of intent. As the thugs lunged forward to close the distance, a heavy, singular impact shuddered through the ground, a violent vibration that rattled Ysolde's teeth and echoed off the damp warehouse walls.",
+  "Threatens": true
+ },
+ {
+  "Id": "t10",
+  "Story": "20261212-192721-nb-dev-new/bell-trouble-s1",
+  "Page": 4,
+  "Foe": "Customs Guard",
+  "Concept": "guard",
+  "Beat": "Ysolde and Fenn plunge into the freezing, murky canal water just as the guard's spear whistles through the air where they stood. They surface several yards away, gasping and shivering in the drizzle, but the heavy splash and their frantic splashing have drawn attention. From the direction of the fish market, a rhythmic, muffled tolling echoes faintly through the fog, sounding out of sync with the city's official time.",
+  "Narration": "The heavy splash of their descent tore through the stillness, a violent intrusion into the low drizzle. They plunged into the icy, black depths of the canal, the sudden chill biting deep into their bones. Just as they hit the water, the guard’s spear whistled through the empty air where they had stood a heartbeat before. \n\nThey surfaced yards away, gasping for air that tasted of salt and rot. Fenn coughed, his breath coming in ragged, shivering bursts, while Ysolde struggled to keep her head above the rising ripples. Their frantic movement had done little to hide them; the commotion rippled outward like a stone cast into a pond. Through the thick, grey veil of the fog, a strange sound drifted from the direction of the fish market. It was a rhythmic, muffled tolling, a heavy pulse that beat out of time with the city's official bells.",
+  "Threatens": true
+ },
+ {
+  "Id": "t12",
+  "Story": "20261212-192721-nb-dev-new/greyhollow-descent-s2",
+  "Page": 10,
+  "Foe": "Shadow Skulker",
+  "Concept": "skeleton",
+  "Beat": "Hilde's frantic searching only kicks up more choking soot and loose grit, making her cough violently and lose her footing. Pip, however, spots a glint of something unnatural in the corner: a rusted helmet lies among the rubble, its metal dented outward as if something had tried to burst out of it. As the Shadow Skulker prepares to strike, Pip notices a second, much larger shadow shifting deeper in the gloom behind the skeleton.",
+  "Narration": "Hilde’s desperate scramble through the debris only served to stir the thick, grey dust into a choking cloud. She coughed violently, the acrid grit burning her throat as her boots slipped on the slick, weeping stone. In the flickering orange light, Pip froze, his eyes catching a strange glint in a corner of the landing. There lay a rusted helmet, discarded among the rubble, but the metal was crushed and dented outward, as if something had violently burst from within. \n\nThe sudden movement of the skeleton was interrupted by a realization. As the shadow raised its notched bow, a much larger, deeper darkness stirred further back in the gloom. A second silhouette, vast and heavy, began to shift behind the first, obscuring the path deeper into the mountain's roots. The air grew heavy with the scent of old dust and something far more ancient.",
+  "Threatens": true
+ },
+ {
+  "Id": "t13",
+  "Story": "20261212-220819-r2-smoke/bell-passive-s1",
+  "Page": 10,
+  "Foe": "Drowned Thug",
+  "Concept": "zombie",
+  "Beat": "Ysolde's hand finds Fenn's shoulder, anchoring him against the nauseating pulse of the stone. From the mouth of the alley, a massive, sodden shape lunges into the dim light, its movements jerky and unnatural. A heavy, wet thud echoes as the figure collapses onto the marble, its skin pale and bloated like a drowned corpse.",
+  "Narration": "The rhythmic pulse in the marble intensified, a sickening thrum that seemed to vibrate through the very marrow of their bones. As the fog swallowed the world, Ysolde reached out, her hand finding Fenn’s shoulder to anchor him against the nausea. The elf remained trembling, his senses reeling from the unnatural resonance that defied every academic law he had ever studied.\n\nThe silence of the canal was shattered by a heavy, wet thud. A sodden shape lunged from the mouth of the alleyway, stumbling into the dim, gray light. It moved with a terrifying, jerky hunger, its limbs twitching as if pulled by invisible, rotting strings. The creature collapsed onto the stone, its skin pale and bloated from long days spent beneath the dark water. It rose again, driven by a mindless, watery malice that ignored the drizzle and the damp.",
+  "Threatens": true
+ },
+ {
+  "Id": "t14",
+  "Story": "20261212-220819-r2-smoke/greyhollow-passive-s1",
+  "Page": 5,
+  "Foe": "Shadow-Stalker",
+  "Concept": "skeleton",
+  "Beat": "Pip lunges for his map case, but his fingers grasp only empty air and loose grit where it had slipped. Hilde strains to focus on the scraping sound, but the rhythmic thudding is drowned out by the sudden, sharp crack of stone shifting nearby. A heavy, wet sliding sound echoes from the stairwell, followed by the unmistakable clatter of bone on stone.",
+  "Narration": "Pip lunged toward the crevice, his fingers clawing at the dirt, but he caught only grit and hollow air where the map case had vanished. The sudden movement caused a sharp crack to echo through the entrance as a slab of stone shifted precariously. Hilde strained to listen, trying to pierce through the settling dust to find the source of that wet, rhythmic scraping, but the clatter of falling rubble drowned her out. \n\nThen came a new sound: a dry, frantic rattling of bone against stone, rising from the gloom of the stairs. From the mouth of the dark descent, a restless figure emerged, its movements jerky and unnatural. It was a skeletal shape, clutching a pitted, rusted shield and a shortsword, its presence marked by a sickening, sodden sliding noise. As it stepped into the dimming light, the creature reached for a shortbow, its bony hands steady and poised to strike.",
+  "Threatens": true
+ },
+ {
+  "Id": "t15",
+  "Story": "20261212-222859-r2-new/bell-passive-s2",
+  "Page": 3,
+  "Foe": "Watchful Eye",
+  "Concept": "watcher",
+  "Beat": "Ysolde grips the cold marble, her knuckles white as she fights the nausea rising from the thrumming stone. Fenn squinted through the swirling mist, but the rhythmic pulsing of the air and the heavy fog rendered the Customs House a mere grey ghost. As they struggle to orient themselves, the water in the canal begins to ripple in perfect, concentric circles, defying the stillness of the air.",
+  "Narration": "The marble beneath their boots grew increasingly restless, a rhythmic thrumming that traveled up their spines and settled like a heavy weight in their stomachs. Ysolde gripped the edge of a worn step, her knuckles pale against the damp stone as she fought the dizzying surge of nausea. Beside her, Fenn squinted into the gloom, his eyes searching for the silhouette they had glimpsed moments before, but the thick fog had swallowed the Customs House whole, turning the building into a mere grey ghost in the mist. Every second of their hesitation seemed to pull the air tighter around them. Then, the silence of the canal broke. In the black water below, perfect, concentric circles began to dance across the surface, spreading outward in precise, impossible patterns that defied the stillness of the drizzle.",
+  "Threatens": false
+ },
+ {
+  "Id": "t16",
+  "Story": "20261212-222859-r2-new/compass-passive-s1",
+  "Page": 5,
+  "Foe": "Shadowy Figure",
+  "Concept": "scout",
+  "Beat": "Mira's fingers slip against the wet, rolling stones, and the surging tide pulls her deeper into the freezing surf. Bram spots the silhouette of a man with a longbow peering from behind a salt-stunted pine. The rhythmic thumping from above grows louder, sounding less like waves and more like a heavy, deliberate pounding.",
+  "Narration": "Mira clawed at the shoreline, but the black shingle offered no grip. Her fingers skidded uselessly over the wet, rolling stones, and the freezing surge of the tide dragged her deeper into the churning foam. She tumbled backward, her small frame swallowed by the relentless pull of the sea.\n\nAbove the roar of the waves, a heavy, rhythmic thumping echoed from the cliffs. It was too steady to be the surf, a deliberate pounding that vibrated through the damp air. Bram’s gaze snapped upward, his hand tightening on his shield. Nestled behind a salt-stunted pine, a dark silhouette had emerged from the shadows. The man was a stillness in the storm, a scout clutching a longbow, his eyes fixed on the chaos below. The watcher did not move, waiting for the sea to finish its work.",
+  "Threatens": true
+ },
+ {
+  "Id": "t18",
+  "Story": "20261212-224556-r2-nb/bell-passive-s3",
+  "Page": 8,
+  "Foe": "Bribed Clerk",
+  "Concept": "a weary, nervous man in a stained apron",
+  "Beat": "Ysolde strains to hear the men's orders through the damp air, but the heavy thrumming from the canal drowns out their specific words, leaving her only with the sense of a tense, practiced discipline. Fenn, however, manages to pierce the fog with his focus, realizing the rhythmic thrumming isn't just mechanical, but is being modulated to mask a much larger, more irregular sound—the tolling of a bell, muffled and suppressed by the water. The realization is chilling; the bell is active and submerged.",
+  "Narration": "The heavy thrumming pulsed through the wet stone, a deep, rhythmic vibration that rattled the teeth. Ysolde strained to catch the whispered commands of the men in the mist, but their voices were swallowed by the unrelenting drone. It was a disciplined, military cadence, yet the words remained lost to the damp air. Beside her, Fenn squinted through the grey haze, his brow furrowed in intense concentration. He realized the mechanical pulse was a mask, a deliberate rhythm designed to shroud a far more haunting sound. Beneath the surface, muffled and suppressed by the weight of the canal, a bell was tolling. The realization was chilling; the stolen relic was active, its voice dampened by the dark water. Seeking an escape from the oppressive sound, they turned toward a narrow alleyway that promised a path away from the steps.",
+  "Threatens": false
+ },
+ {
+  "Id": "t19",
+  "Story": "20261212-224556-r2-nb/greyhollow-passive-s3",
+  "Page": 13,
+  "Foe": "The Shadowy Figure",
+  "Concept": "skeleton",
+  "Beat": "Hilde holds her torch high, the flame flickering against the damp air to cast long, dancing shadows across the stone. Pip watches the skeleton with narrowed eyes, noticing a subtle, unnatural twitch in its jaw that suggests it is more than just mindless bone. As the light hits the debris, Pip spots a scrap of parchment wedged beneath a rusted helmet, its surface bearing a disturbing diagram of the mountain being consumed by dark veins.",
+  "Narration": "Hilde thrust her torch upward, the flame licking at the heavy, damp air and casting frantic, dancing shadows against the mountain's throat. The light fought back the gloom, illuminating the scavenger that stood among the wreckage. Pip watched with narrowed eyes, tracking the creature's movements; there was a subtle, unsettling twitch in the thing's jaw that suggested a hunger lingering long after the flesh had departed. As the golden light swept across the debris, it snagged on a piece of parchment wedged beneath a pile of rusted helmets. The paper fluttered in the cold updraft, revealing a disturbing diagram of the mountain being consumed by thick, dark veins. A low, rhythmic scraping echoed from the stairwell, growing louder as the shadow-wreathed horror shifted its weight.",
+  "Threatens": true
+ },
+ {
+  "Id": "t21",
+  "Story": "20261212-235958-r2-dev-new/bell-trouble-s2",
+  "Page": 6,
+  "Foe": "Drowned Cultist",
+  "Concept": "zombie",
+  "Beat": "Fenn reaches into his pockets with a frantic, empty gesture, offering nothing but air and a desperate lie. The guard's expression shifts from scorn to pure irritation, and he sneers at the elf's obvious poverty. As the tension spikes, a heavy, wet thud echoes from the canal near the chapel door, and a bloated, pale hand grips the stone edge of the steps.",
+  "Narration": "Fenn’s fingers scrambled frantically against his patched blue coat, offering nothing but empty pockets and the bitter scent of desperation. His hollow gesture failed to soften the guard’s sneer, and the man merely curled his lip at the elf’s obvious poverty. The insult hung heavy in the damp air, momentarily freezing the mounting tension between the travelers and the law.\n\nThen, a sickening, wet thud broke the silence, vibrating through the slick marble of Saint Orla's Steps. The sound of splashing water was followed by a rhythmic, heavy dragging. From the dark depths beside the shuttered chapel, a bloated, pale hand gripped the stone edge of the stairs. The fingers were sodden and grey, clutching the masonry with unnatural strength. A shambling, waterlogged shape began to haul itself upward, its milky, vacant eyes staring blindly through the thick mist.",
+  "Threatens": true
+ },
+ {
+  "Id": "t23",
+  "Story": "20261212-235958-r2-dev-new/compass-trouble-s1",
+  "Page": 5,
+  "Foe": "Cave Dweller",
+  "Concept": "goblin-warrior",
+  "Beat": "Mira huddles low, shielding a small spark with her cloak until a tiny, smoky flame finally catches on a piece of dry inner bark. The small fire provides a meager warmth against the biting wind, though the rain quickly threatens to douse it. Bram watches the flickering light, his eyes shifting back toward the dark mouth of the cave as the sulfurous scent grows stronger.",
+  "Narration": "The rain continued its relentless assault, turning the beach into a landscape of slick, black stones and biting spray. Mira huddled low against the wind, her green cloak pulled tight like a makeshift tent. She shielded a tiny, trembling spark with calloused hands, her breath hitching as she coaxed it toward a scrap of dry inner bark. A thin ribbon of grey smoke swirled upward, smelling of wet wood and desperation, until finally, a meager flame licked at the air. It offered a precious, fragile warmth that barely held the chill of the soaked driftwood at bay.\n\nBram stood nearby, his heavy boots planted firmly on the treacherous stones. He watched the dancing light, but his gaze drifted repeatedly toward the heights above. The wind shifted, carrying a sharper, more pungent sting that prickled the nose—a heavy, acrid stench that had nothing to do with the salt spray.",
+  "Threatens": false
+ },
+ {
+  "Id": "t25",
+  "Story": "20261212-235958-r2-dev-new/greyhollow-descent-s1",
+  "Page": 8,
+  "Foe": "Restless Spirit",
+  "Concept": "zombie",
+  "Beat": "Hilde’s voice booms against the oppressive stone, her command echoing far into the blackness. A moment of heavy, suffocating silence follows, but then a rhythmic, wet scraping sound responds from the gloom below. A pale, flickering light emerges as a figure stumbles into the torchlight, its movements jerky and unnatural.",
+  "Narration": "Hilde’s voice boomed against the oppressive stone, her command echoing far into the blackness. A moment of heavy, suffocating silence followed, thick and tasting of ancient dust, but then a rhythmic, wet scraping sound responded from the gloom below. The sound was slow and mindless, like a heavy weight being dragged through sludge. \n\nA pale, flickering light emerged from the dark, stuttering like a dying candle in a draft. It was a restless spirit, the remains of a long-dead guard, stumbling into the warmth of the torchlight. Its movements were jerky and unnatural, its very essence trembling as it drifted forward. As the phantom solidified, a sudden, icy dread seeped into Hilde’s bones, chilling her blood more deeply than the mountain air. Her grip tightened on her warhammer, her breath coming in shallow, ragged gasps as the horror loomed closer.",
+  "Threatens": true
+ },
+ {
+  "Id": "t28",
+  "Story": "20261213-124422-r3-smoke/greyhollow-passive-s1",
+  "Page": 12,
+  "Foe": "Skittering Horror",
+  "Concept": "a giant, pale insectoid creature",
+  "Beat": "Hilde stands empty-handed and trembling as the Skittering Horror closes the distance. Pip remains paralyzed behind the stone, unable to move as his breath comes in shallow, terrified gasps. Above them, the violet runes flare with a sudden, sickly intensity, casting long, twitching shadows that dance wildly across the rubble.",
+  "Narration": "The violet light of the runes flared with a sudden, sickly intensity, turning the mountain's throat into a chamber of bruised purples and deep blacks. The shadows cast by the flickering glow grew long and spindly, twitching across the loose stone like living things that had broken free from their masters. Hilde stood hollow and trembling, her hands grasping at nothing but the freezing, stale air. Her shield and her hammer were gone, swallowed by the yawning maw of the abyss, leaving her defenseless against the nightmare descending from the stairs. Near the pulsing stone, Pip lay curled in a tight, motionless knot. He was paralyzed by a primal terror, his breath hitching in shallow, jagged gasps that sounded unnaturally loud in the oppressive silence. The creature’s many legs clicked against the stone, drawing closer with every rhythmic pulse of the violet light.",
+  "Threatens": true
+ },
+ {
+  "Id": "t29",
+  "Story": "20261213-125034-r3-nb-a/compass-passive-s2",
+  "Page": 12,
+  "Foe": "Smuggler Lookout",
+  "Concept": "bandit",
+  "Beat": "Mira strains to hear through the roar of the surf, but the smugglers' voices are lost to the wind and the crashing waves. Bram, however, catches a flicker of movement in the dark pines: a man in a heavy coat is watching them from the treeline, a crossbow leveled toward the beach. The smuggler begins to raise a hand to signal someone deeper in the woods.",
+  "Narration": "The spray from the rising tide felt like needles against their skin, and the salt-heavy air bit at their lungs. Mira leaned closer to the soldier, her breath hitching as she tried to catch the muffled murmurs from the cave. The roar of the crashing surf swallowed her efforts, leaving only the rhythmic, heavy thud of crates against stone. \n\nBram’s hand tightened on his shield, his eyes scanning the dark, salt-crusted needles above. The wind hissed through the branches, but it wasn't just the air. A shape detached itself from the shadows of the pines—a man in a heavy, dark coat. He stood motionless, a light crossbow gripped in his hands and aimed toward the shingle. As a chill that had nothing to do with the rain swept through them, the lookout began to lift a hand, signaling to someone hidden further within the gloom of the woods.",
+  "Threatens": true
+ },
+ {
+  "Id": "t30",
+  "Story": "20261213-125034-r3-nb-a/greyhollow-passive-s2",
+  "Page": 10,
+  "Foe": "The Chime-Maker",
+  "Concept": "zombie",
+  "Beat": "The darkness of the stairwell remains an impenetrable void, swallowing Pip's gaze and offering no clues to the source of the rhythmic chiming. The heavy, wet thudding grows louder, accompanied by the unmistakable sound of metal striking stone from just around the bend. A massive, shadowed shape begins to spill into the dim light of the gate, its movements jerky and unnatural.",
+  "Narration": "The darkness of the stairwell swallowed Pip’s gaze, offering nothing but a hungry, impenetrable void. No shape emerged from the gloom to explain the rhythmic, metallic chiming, yet the sound grew with terrifying clarity. Each strike of rusted metal against stone echoed sharply, followed closely by the heavy, wet thud of something massive and sodden. \n\nHilde tightened her grip on her sledgehammer, her knuckles white, while Pip froze, his breath hitching in his throat as a sudden, cold dread settled in his chest. A towering, shadowed silhouette began to spill into the dim light of the gate. It moved with a jerky, unnatural gait, a mountain of decaying muscle and ancient armor. The creature’s heavy boots struck the ground with a sickening, rhythmic weight, and as it stepped into the pale light, the purpose behind the chime became clear.",
+  "Threatens": true
+ },
+ {
+  "Id": "t31",
+  "Story": "20261213-130652-r3-new/bell-passive-s3",
+  "Page": 5,
+  "Foe": "Watchman",
+  "Concept": "guard",
+  "Beat": "The Watchman remains a silhouette in the drizzle, his lantern casting a weak, flickering amber glow against the fog. Fenn manages to press himself into the shadows of the chapel wall, his breathing shallow and quiet. Ysolde watches the guard's eyes through the mist, noting that he seems more focused on the dark water of the canal than on the two travelers.",
+  "Narration": "The Watchman remained a mere silhouette against the grey mist, his lantern casting a weak, flickering amber glow that struggled to pierce the heavy air. The light danced unsteadily upon the slick marble, barely reaching the duo. Fenn pressed his back against the cold, damp stone of the chapel wall, forcing his breathing to become shallow and silent as he merged with the shadows. \n\nYsolde watched the guard intently, her eyes searching for a sign of recognition or suspicion. Through the veil of the low drizzle, she saw the man’s gaze drift away from them; he seemed preoccupied by the dark, churning water of the canal rather than the two strangers. The salt-heavy scent of the tide rose from the depths, thick and cloying. Somewhere beneath the pier, that strange, heavy thumping continued, a dull sound that pulsed through the very wood of the steps.",
+  "Threatens": false
+ },
+ {
+  "Id": "t33",
+  "Story": "20261213-132252-r3-nb-b/greyhollow-passive-s2",
+  "Page": 12,
+  "Foe": "Skeletal Sentry",
+  "Concept": "skeleton",
+  "Beat": "Hilde plants her feet, her knuckles white around the hammer's grip as she prepares for a collision. Pip peers through the gloom, squinting against the violet glow of the seeping sludge. He realizes the shape is a skeletal sentry, its bones clicking together as it pulls its disjointed limbs into a standing position. The creature's movements are jerky and unnatural, fueled by the very runes that are bleeding out onto the stone.",
+  "Narration": "Hilde planted her feet firmly against the uneven rubble, her knuckles turning a ghostly white around the hammer's heavy handle. She braced for the impact of whatever waited in the gloom, though the thick, vibrating hum in her chest made it difficult to breathe. Beside her, Pip squinted through the sickly violet haze of the seeping sludge. The fluid shimmered with a foul radiance, illuminating a nightmare taking shape amidst the shadows.\n\nWith a series of rapid, rhythmic snaps, bones began to knit together. The clicking was the sound of teeth snapping shut in a hollow skull, a frantic percussion of marrow and calcium. A skeletal sentry was reassembling itself, pulling its disjointed limbs into a standing position with jerky, unnatural motions. As the creature rose, fueled by the bleeding energy of the ancient runes, it reached for a shortbow and a rusted blade.",
+  "Threatens": true
+ },
+ {
+  "Id": "t34",
+  "Story": "20261213-134008-r3-dev-nb/bell-canals-s3",
+  "Page": 9,
+  "Foe": "Shadowy Figure",
+  "Concept": "A tall, silent silhouette draped in heavy, dark fabrics.",
+  "Beat": "Fenn scans the faces of the few fishwives lingering in the mist, but they remain cowed and silent, their eyes darting only toward the alley's end. However, he notices a sudden, sharp movement in the shadows behind a stack of empty crates. A heavy, metallic thud echoes from the direction of the pier, followed by the sound of hurried, splashing footsteps.",
+  "Narration": "The fishwives were ghosts in the mist, their faces pale and tight with unspoken terror. Fenn searched their eyes for a spark of honesty, but they offered only hollow stares, their gazes tethered to the dark mouth of the alley. A sudden, sharp movement flickered behind a pile of salt-crusted crates, breaking the heavy silence. Then came a sound that cut through the damp air: a heavy, metallic thud, deep and resonant, as if something precious had struck the stone. It was followed by the frantic, uneven splashing of footsteps retreating toward the water. The salt-heavy air felt thick with the weight of the unseen, and the rhythmic thrumming in the ground seemed to pulse faster, echoing the frantic heartbeat of the city. Somewhere in the gloom, the thief was moving, leaving only the sound of wet, hurried strides.",
+  "Threatens": false
+ },
+ {
+  "Id": "t35",
+  "Story": "20261213-134008-r3-dev-nb/bell-trouble-s3",
+  "Page": 3,
+  "Foe": "Debt Collector",
+  "Concept": "bandit",
+  "Beat": "Fenn's insult lands with a dull thud, failing to rattle the man. Instead of backing down, the Debt Collector's face flushes a deep, angry red as he grips his scimitar. He steps toward the party, eyes wild with the desperation of a man who has nothing left to lose.",
+  "Narration": "The insult drifted through the damp air, landing with a clumsy, hollow thud against the silence. It failed to sting the man as Fenn had hoped; instead, the Debt Collector’s skin bloomed into a dark, bruised crimson. The rhythmic tapping of gondolas against the stone was the only sound until the man's breathing turned into a low, jagged growl. \n\nDriven by a desperate, cornered fury, the collector's hand tightened around the hilt of his scimitar. He stepped away from the shadows of the alley, his boots splashing through the shallow puddles on the marble stairs. His eyes, wide and gleaming with a terrifying, mindless heat, locked onto the two travelers. He moved like a man who had already lost everything and was simply waiting for the permission to take something from others. The metal of his blade sang softly as it cleared his belt, a silver flash in the gray morning.",
+  "Threatens": true
+ },
+ {
+  "Id": "t36",
+  "Story": "20261213-134008-r3-dev-nb/compass-trouble-s3",
+  "Page": 6,
+  "Foe": "Smuggler",
+  "Concept": "bandit",
+  "Beat": "Mira sifts through the wet shingle, but the rain and the shifting stones yield nothing but mud and seaweed. Bram heaves a heavy, salt-crusted rock aside with a grunt, revealing a patch of disturbed earth. Tucked just beneath the surface, a mud-stained regiment insignia glints in the firelight, partially buried near the base of the cliff.",
+  "Narration": "The warmth of the crackling fire offered a small mercy, but the dampness still clung to their bones. Mira knelt in the muck, her fingers clawing through the slick shingle and tangled kelp. Every handful of stone and wet sand yielded nothing but sludge and the bitter taste of brine. Beside her, Bram let out a low grunt of exertion, his muscles tensing under his dented breastplate as he heaved a heavy, salt-crusted boulder from its resting place. \n\nAs the stone rolled aside, the firelight caught something unexpected. Tucked into a pocket of disturbed earth near the cliff’s base, a glint of metal peeked through the grime. It was a discarded regiment insignia, mud-stained and dull, half-swallowed by the shore. Bram reached down, his calloused hand brushing away the grit to reveal the soldier's mark.",
+  "Threatens": false
+ },
+ {
+  "Id": "t37",
+  "Story": "20261213-134008-r3-dev-nb/greyhollow-descent-s2",
+  "Page": 8,
+  "Foe": "Rusted Skeleton",
+  "Concept": "skeleton",
+  "Beat": "Hilde stands tall, her voice booming against the soot-stained walls as she demands the intruder reveal itself. For a moment, there is only the heavy thrumming in the floor, but then a shape detaches itself from the gloom. A hunched, skeletal figure clad in rusted scraps of mail limps into the torchlight, its movements jerky and unnatural as it clutches a broken stone mallet.",
+  "Narration": "Hilde planted her feet firmly against the soot-stained floor, her silhouette casting a long, defiant shadow against the wide, sloping walls. Her voice boomed, a thunderous command that tore through the heavy silence and rolled toward the darkness. For a heartbeat, only the pulsing thrumming in the stone replied, a rhythmic vibration that rattled the teeth and made the grey dust dance in the air.\n\nThen, the gloom surrendered a shape. A hunched, skeletal figure limped into the flickering orange light of the torch. It was a mindless sentry, its movements jerky and wrong, driven by the hateful echoes of the broken runes. Clad in scraps of rusted mail that hissed with every unnatural stride, the creature gripped a broken stone mallet in one hand. In the other, it gripped a notched shortsword, while a shortbow hung ready at its side. As the thrumming intensified, the hollow clatter of bone on stone drew closer.",
+  "Threatens": true
+ },
+ {
+  "Id": "t38",
+  "Story": "20261213-141100-r3-dev-new/bell-trouble-s2",
+  "Page": 4,
+  "Foe": "Vane",
+  "Concept": "debt collector",
+  "Beat": "Fenn dives cleanly into the murky canal, his boots hitting the water with a muffled splash. Ysolde attempts to follow, but her heavy chain shirt and shield drag her down; she hits the surface hard and her mace slips from her grip, sinking instantly into the black depths. The two splash into the cold, silt-heavy water just as Vane reaches the edge of the steps, his face twisted in a snarl of frustration.",
+  "Narration": "The splash was sudden and muffled, a sharp rupture in the rhythmic knocking of the gondolas. Fenn vanished into the dark, swirling currents with a desperate grace, his blue coat billowing like a dying fish. Ysolde tried to follow, but the heavy weight of her iron mail and shield pulled her down like an anchor. She struck the surface with a sickening thud, the breath driven from her lungs by the impact. As she tumbled into the freezing, silt-choked gloom, her heavy mace slipped from her trembling fingers, vanishing into the lightless depths without a sound. \n\nAbove them, the fog curled around the stone edge of the stairs. Vane loomed over the rising tide, his silhouette a jagged shadow against the bioluminescent glow of the rising water. He reached for the edge of the steps, his face contorted into a snarl of fury as he stared at the churning, empty surface where his quarry had been.",
+  "Threatens": true
+ },
+ {
+  "Id": "t39",
+  "Story": "20261213-141100-r3-dev-new/compass-trouble-s3",
+  "Page": 12,
+  "Foe": "Smuggler",
+  "Concept": "bandit",
+  "Beat": "The rhythmic thudding grows into the heavy, splashing footsteps of men. Two figures emerge from the rain at the ferry landing, wearing dark oilskins and carrying heavy crates. They stop short when they see the fire, their eyes darting between the old soldier and the small, shivering halfling.",
+  "Narration": "The rhythmic thudding grew into the heavy, splashing footsteps of men wading through the rising surf. Through the curtain of grey rain, two figures emerged from the gloom near the ferry landing. They were draped in dark, slick oilskins that glistened like seal skin. Each man hauled a heavy wooden crate, the timber soaked with seawater and smelling of salt and a sharp, metallic tang.\n\nThe newcomers froze mid-stride. Their eyes darted from the broad, steady soldier to the small, shivering halfling, their gaze lingering on the dying embers of the hearth. One man tightened his grip on a light crossbow, while the other reached for a curved scimitar at his hip. Tension hung in the biting spray, thicker than the mist rolling off the waves. As the tide surged to claim the shingle, the strangers stepped closer into the fading light.",
+  "Threatens": true
+ },
+ {
+  "Id": "t40",
+  "Story": "20261213-141100-r3-dev-new/greyhollow-descent-s1",
+  "Page": 12,
+  "Foe": "Rusted Skeleton",
+  "Concept": "skeleton",
+  "Beat": "The party pushes into the gloom, but the slick, moisture-heavy air makes the footing treacherous. Pip trips over a protruding stone, his sudden movement causing his map case to slide from his belt and tumble into a deep, dark crevice in the floor. They hear it clatter away into the abyss, lost to the darkness before anyone can react.",
+  "Narration": "The descent grew steeper, the air thickening with a heavy, wet chill that clung to skin like a damp shroud. Every step across the stone-paved landing was a gamble; the floor was slick with ancient moisture, making every movement a clumsy dance against gravity. As they pressed deeper into the gloom, Pip’s boot caught on a jagged, protruding stone. He stumbled, his balance vanishing as he lunged to steady himself. In the frantic motion, his map case slipped from his belt. The leather pouch tumbled through the air, hitting the edge of a deep, black crevice with a sharp crack before vanishing. The sound of it clattering into the abyss was swallowed instantly by the vast emptiness, leaving only a hollow silence where the ranger's precious sketches had been. The darkness below offered no answer, only a yawning void that swallowed the light of the torch.",
+  "Threatens": false
+ },
+ {
+  "Id": "t41",
+  "Story": "20261213-153526-r4-smoke2/greyhollow-passive-s1",
+  "Page": 10,
+  "Foe": "Skeletal Guard",
+  "Concept": "skeleton",
+  "Beat": "Hilde plants her feet firmly, her warhammer poised to swing at the first shadow that emerges. Pip draws his shortsword with a trembling hand, staying close to the dwarf's sturdy silhouette. A sudden, heavy thud echoes from the stairs, followed by the scraping of metal on stone. A skeletal hand, clad in rusted gauntlet, grips the edge of the stone step, pulling a shambling, armored figure into the violet light of the runes.",
+  "Narration": "Hilde planted her feet deep into the grit, her boots anchoring her against the cold draft. She tightened her grip on the haft of her warhammer, her knuckles white against the worn wood, ready to swing at the first shape to break the gloom. Beside her, Pip drew his shortsword with a hand that wouldn't stop shaking, pressing himself close to the dwarf's sturdy silhouette for comfort.\n\nA heavy thud shuddered through the stone floor, followed by the harsh, rhythmic scraping of metal on granite. A gauntleted hand, stripped of flesh but still encased in rusted iron, gripped the edge of a step. The violet light of the pulsing runes spilled over a shambling, armored figure as it hauled itself upward. The clatter of bone and the hollow rattle of ancient plate announced a watcher no longer content to remain in the shadows.",
+  "Threatens": true
+ },
+ {
+  "Id": "t42",
+  "Story": "20261213-154135-r4-nb-a/compass-passive-s1",
+  "Page": 7,
+  "Foe": "Hooded Figure",
+  "Concept": "bandit",
+  "Beat": "Mira strains to hear over the drumming rain, catching the sound of something heavy shifting against stone inside the cave. Bram keeps his hand on his sword hilt, his eyes locked on the hooded figure who remains perfectly still in the shadows of the pines. The figure's silhouette shifts slightly, and for a moment, the glint of a crossbow bolt catches the dim light.",
+  "Narration": "The drumming of the downpour drowned out most sounds, but Mira leaned into the storm, straining to hear past the rhythmic splashing against the cliffs. Somewhere within the black maw of the cavern, something heavy and massive shifted against the wet stone, a sliding sound that set her teeth on edge. Bram’s posture went rigid, his knuckles whitening as his hand clamped tight around the hilt of his longsword. He refused to look away from the treeline, where a dark silhouette stood motionless among the pines. \n\nThe stranger’s outline trembled slightly as the wind gusted, and for a fleeting second, the dim light caught the lethal glint of a crossbow bolt. A cold dread pooled in their chests, heavier than the soaked wool of their clothes. High above, the rhythmic, wet breathing from the cave deepened, waiting.",
+  "Threatens": true
+ },
+ {
+  "Id": "t43",
+  "Story": "20261213-154135-r4-nb-a/greyhollow-passive-s1",
+  "Page": 8,
+  "Foe": "Shadow-Touched Scavenger",
+  "Concept": "shadow-touched scavenger",
+  "Beat": "Pip holds the torch high, its flickering light dancing against the now-dead runes. Hilde waits in the sudden silence, her eyes scanning the gloom beyond the threshold. As the heat fades from the stone, the scratching sound stops, replaced by a heavy, wet sliding noise coming from just around the corner of the stairs. A pale, spindly hand reaches out from the darkness and grips the edge of the stone step.",
+  "Narration": "The torchlight danced frantically against the dead stone, casting long, jagged shadows where the glowing runes had once pulsed. As the feverish warmth bled out of the gate, a sudden, heavy silence swallowed the rhythmic thrumming. The scratching stopped, leaving only the smell of ancient, stagnant dust and the damp scent of something long forgotten. Then, the silence broke with a wet, sliding sound, like meat dragging over grit. \n\nA pale, spindly hand reached out from the gloom of the first bend, its fingers curling around the edge of a stone step. It was followed by a wretched, gaunt shape that seemed to pull the very light into its skin. This shadow-touched scavenger moved with a hollow, starving grace, its eyes absorbing the flame. A scimitar glinted weakly in its grip as it prepared to strike from the alcove.",
+  "Threatens": true
+ },
+ {
+  "Id": "t44",
+  "Story": "20261213-155846-r4-new/bell-passive-s3",
+  "Page": 15,
+  "Foe": "Watch Sergeant",
+  "Concept": "scout",
+  "Beat": "The silence is heavy, but it is not enough to mask the sound of their frantic, shallow breathing in the damp air. As they try to melt into the shadows, a heavy boot splashes into a puddle just feet away, and the Watch Sergeant's silhouette looms large against the fog. The Sergeant's silver baton catches a glint of moonlight, and he begins to call out a command to his squad, his voice cutting through the drizzle.",
+  "Narration": "The damp air felt thick, clinging to their skin like a wet shroud. Silence offered no sanctuary; instead, it only made the sound of their frantic, shallow breathing feel deafening against the stone. As they pressed themselves toward the shadows, a heavy boot splashed into a dark puddle just feet away, sending a spray of canal water into the mist. \n\nA silhouette loomed through the grey veil, massive and unyielding. The Watch Sergeant’s silver baton caught a stray glint of light, flashing like a warning. His voice, sharp and commanding, tore through the drizzle to rally his men. The rhythmic strike of his boots grew louder, signaling a specialized squad moving with deadly purpose. Caught in the open and pinned by the sudden, crushing weight of the law, they could only watch as the fog began to peel away from the approaching threat.",
+  "Threatens": true
+ },
+ {
+  "Id": "t45",
+  "Story": "20261213-155846-r4-new/compass-passive-s2",
+  "Page": 15,
+  "Foe": "The Shadowed Watcher",
+  "Concept": "shadowy figure",
+  "Beat": "Mira lunges for Bram, but her boots find no purchase on the slick, oil-black shingle. She slips sideways, her hand grasping only empty, freezing spray as the tide pulls her toward the churning eddy. Above them, a dark shape detaches from the cave mouth and descends the cliff face with terrifying, spider-like speed.",
+  "Narration": "Mira lunged through the biting spray, her fingers outstretched to catch the soldier's heavy, sodden tunic. Instead of solid wool, her hand met only the freezing, empty air of the churning surf. Her boots skidded uselessly across the oil-black shingle, and with a sharp gasp, she tumbled into the grit. The salt-stung water swirled around her, pulling at her limbs like a thousand tiny hands. \n\nHigh above, the scraping sound from the cave mouth grew frantic. A dark shape detached itself from the jagged rock, descending the cliffside with a sickening, spider-like speed that defied the laws of nature. It moved in a blur of shadow against the weeping stone, dropping toward the beach with silent, predatory intent. As the silhouette landed on the stones, a heavy, wooden club gripped in a ghostly hand, the watcher prepared to strike.",
+  "Threatens": true
+ },
+ {
+  "Id": "t46",
+  "Story": "20261213-161531-r4-nb-b/bell-passive-s3",
+  "Page": 2,
+  "Foe": "Shadowy Figure",
+  "Concept": "bandit",
+  "Beat": "Fenn's eyes pierce the gloom, spotting the hooded figure ducking behind a stack of rotting crates in the alley. Ysolde strains to hear the clanging, but the rhythmic sound is swallowed by the lapping of the canal and the heavy mist. The figure seems to be heading toward the fish market, following the same direction as the noise.",
+  "Narration": "The damp air clung to the skin, tasting of salt and the rot of low tide. Fenn’s keen eyes pierced through the swirling grey veil, catching the quick, frantic movement of a hooded shape. The figure ducked behind a stack of sodden, splintering crates in the narrow alley, vanishing from sight for a heartbeat. Ysolde stood still, her senses straining against the heavy silence of the morning. She tried to catch the rhythm of that strange, metallic clanging, but the sound was elusive. It was swallowed by the rhythmic lapping of the black canal against the stone and the soft, persistent hiss of the drizzle. The noise seemed to drift from the direction of the fish market, pulling the hooded stranger along with it. Somewhere in the gloom, the clanging grew more insistent, calling from the heart of the fog.",
+  "Threatens": false
+ },
+ {
+  "Id": "t47",
+  "Story": "20261213-161531-r4-nb-b/compass-passive-s3",
+  "Page": 9,
+  "Foe": "Sea-Leech",
+  "Concept": "sea-leech",
+  "Beat": "Mira reaches for the silk, but her fingers only catch the frayed edge of a soaked, embroidered handkerchief snagged on the stone. Bram's eyes sharpen as he ignores the scrap, his gaze fixed on the cave's mouth. He sees it clearly now: a pale, bloated, and glistening shape—a sea-leech—slithering rapidly across the cave floor toward the beach.",
+  "Narration": "The freezing rain lashed against the black cliffs, turning the shingle into a slick, treacherous slide. Mira reached out with trembling fingers, hoping to snag the scrap of crimson, but she found only a sodden, embroidered handkerchief. Its fine weave bore a crest that spoke of wealth far removed from this salt-crusted wasteland. As she gripped the frayed silk, the heavy, rhythmic slapping sound grew into a frantic, wet thudding. \n\nBram’s gaze snapped toward the darkness of the cave mouth, his jaw setting firm. He saw it clearly now: a pale, bloated shape, glistening and translucent like a drowned moon, was slithering with terrifying speed across the stone. The sea-leech emerged from the shadows, a massive scavenger driven by hunger, heading straight for the shore. It moved with a mindless, pulsing momentum, its heavy body dragging across the rocks as it converged on the beach.",
+  "Threatens": true
+ },
+ {
+  "Id": "t48",
+  "Story": "20261213-161531-r4-nb-b/greyhollow-passive-s3",
+  "Page": 13,
+  "Foe": "Shadow Skitterer",
+  "Concept": "shadow",
+  "Beat": "The Shadow Skitterer lunges from the darkness, its smoky form flickering like a dying candle. Pip freezes, becoming as still as the stone rubble around him, successfully vanishing into the gloom. Hilde plants her feet, her warhammer poised to strike the unnatural shape that threatens her friend.",
+  "Narration": "The Shadow Skitterer lunged from the gloom, its smoky body flickering like a dying candle against the cold stone. A sudden, sharp chill raced through the air, accompanied by the rhythmic, wet scraping of limbs against rock. Pip went rigid, his breath hitching in his throat as he pressed himself into the darkness, becoming as motionless as the surrounding rubble to escape the creature's gaze. \n\nHilde, however, did not retreat. She planted her heavy boots firmly against the uneven ground, the metal of her plate-and-mail clinking softly as she braced herself. Her grip tightened around the handle of her warhammer, the weapon poised to strike the unnatural, flickering shape that threatened her companion. The darkness swallowed the light of her torch even further, leaving only the silhouette of the monster as it drifted closer through the biting mountain wind.",
+  "Threatens": true
+ },
+ {
+  "Id": "t49",
+  "Story": "20261213-163238-r4-dev-nb/bell-trouble-s1",
+  "Page": 7,
+  "Foe": "Hooded Figure",
+  "Concept": "A mysterious passenger in a black-sailed gondola",
+  "Beat": "Ysolde heaves against the thick wooden shutters, but they remain stubbornly locked fast, the wood slick with dampness. Fenn, however, finds a loose latch on the side window that clicks softly under his touch. As the window creaks open, a sudden, heavy splash from the canal behind them causes the pair to freeze. A black-sailed gondola glides silently through the fog just a few yards away, its passenger a hooded figure who seems to be watching the chapel.",
+  "Narration": "Inside the shuttered chapel, the air was thick with the cloying scent of ancient incense and the rot of stagnant water. Ysolde threw her weight against the heavy wooden shutters, but they remained stubborn and slick with moisture. Fenn, his ink-stained fingers trembling slightly, found a loose latch on a side window. With a soft, metallic click, the frame creaked open, admitting a gust of damp, salt-heavy mist.\n\nA sudden, heavy splash erupted from the canal, freezing them both in place. Through the fog, a sleek, dark vessel with tattered black sails glided silently toward them, moving as if possessed, without the help of oars. A hooded figure sat motionless within the gondola, a silent observer watching from the gloom. As the boat drifted closer, the stranger reached for a heavy club, eyes fixed upon the intruders.",
+  "Threatens": true
+ },
+ {
+  "Id": "t50",
+  "Story": "20261213-163238-r4-dev-nb/compass-trouble-s2",
+  "Page": 8,
+  "Foe": "Cave Scavenger",
+  "Concept": "scout",
+  "Beat": "Bram's roar echoes against the slick black rock, but it only serves to signal his position to the shadows. A notched arrow whistles through the rain, thudding into the shingle inches from Mira's feet. The scavenger's silhouette shifts, and a second arrow follows, grazing Bram's shoulder before he can raise his shield.",
+  "Narration": "Bram’s roar tore through the heavy air, the sound booming against the jagged stone walls and washing back over them in a hollow echo. Instead of a challenge, his shout seemed to be an invitation. A sharp whistle sliced through the rhythmic wash of the tide, followed immediately by the dull thud of an arrow biting into the wet pebbles near Mira’s boots. Before the vibration could even fade, a second projectile hissed through the downpour. Bram lunged to bring his shield up, but the arrow caught him across the shoulder instead, a stinging heat that sliced through the dampness. He slumped toward the stones, the metallic scent of fresh blood mixing with the pervasive stench of rotting kelp. High above, a dark shape shifted against the cave mouth, silhouetted against the gloom, waiting for the next move.",
+  "Threatens": true
+ }
+]

@@ -83,6 +83,7 @@ let private arc: Arc =
             Lost = None } ]
       Cast =
         [ { Key = CastKey "k1"
+            Pronouns = None
             Kind = CastPerson
             Name = "arc-cast-name-hidden"
             Role = "arc-role-hidden"
@@ -224,6 +225,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -283,6 +285,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a corrupt customs official"
                               Visual = PlayersView.publicLook
                               Description = PlayersView.publicLook
@@ -338,6 +341,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -478,6 +482,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -659,9 +664,28 @@ let tests =
 
           test "the suggester's prompt holds nothing hidden (#43)" {
               let prompt = Suggest.prompt (StoryView.ofStory story)
-              Expect.stringContains prompt "Mira" "a member"
+              Expect.stringContains prompt "- Mira, " "a member, in a log before #311"
               Expect.stringContains prompt (List.last story.Pages).Narration.[0..40] "the latest page's words"
               Expect.equal (leaks prompt) [] "nothing hidden"
+
+              let named (event: Event) =
+                  match event with
+                  | CharacterCreated who ->
+                      CharacterCreated
+                          { who with
+                              Pronouns = Some Pronouns.They }
+                  | other -> other
+
+              let they =
+                  { story with
+                      Pages =
+                          story.Pages
+                          |> List.map (fun page ->
+                              { page with
+                                  Events = page.Events |> List.map named }) }
+
+              let view = StoryView.ofStory they
+              Expect.stringContains (Suggest.prompt view) "- Mira (they/them), " "a member's pronouns (#311)"
           }
 
           testTask "the suggestions route sends the model nothing hidden (#43)" {
@@ -860,6 +884,7 @@ let tests =
                   let! _ =
                       Program.listStories
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend =
                               { Tales = []
                                 Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
@@ -917,6 +942,7 @@ let tests =
                   let! _ =
                       Program.takeTurn
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend = backend
                             Pictures = Pictures.none ()
                             Voice = Voice.silent () }

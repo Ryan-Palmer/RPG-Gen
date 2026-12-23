@@ -20,6 +20,7 @@ let private tales: Tale list =
 
 let private rogue: Creation.PcChoice =
     { Name = "Wren"
+      Pronouns = Some Pronouns.They
       Concept = "a quiet thief"
       Looks = "a thin woman in a grey cloak"
       Class = "rogue"

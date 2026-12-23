@@ -1,0 +1,172 @@
+/// The counters a turn page keeps in its timings (#259, #326; docs/evals.md "Nets"), in one table: how often each side
+/// question or code check (a "net") was asked, how long it took, and how often it changed the page. `Resolve.pageTimings`
+/// writes the keys, the latency report reads the seconds and the nets report the counts. To count something new, add it
+/// here and put its marker (`Shared.marker`) or its dropped op under the key's name.
+module RPGGen.Engine.Nets
+
+open RPGGen.Core
+
+/// What a page's counters are read from.
+type Counted =
+    {
+        /// Every side question's calls and markers: the Interpreter's side, then both of the Resolver's passes.
+        Calls: Llm.CallRecord list
+        /// Of the Resolver's side, the kept answer's only: a first answer the repair replaced is not counted, nor an
+        /// op the repair proposed again counted twice.
+        Kept: Llm.CallRecord list
+        /// Ops code dropped or changed, each under its key's name.
+        Dropped: (string * Op) list
+        /// The legality questions asked (#245), both passes.
+        Legal: Legality.Checked list
+    }
+
+/// A key in a page's timings, and how it is read. None: written outside this table (`Pipeline`, and
+/// `Resolve.pageTimings` for "movemade").
+type Key =
+    { Name: string
+      Read: (Counted -> float) option }
+
+type Net =
+    {
+        Name: string
+        /// Questions asked, both passes.
+        Asked: Key option
+        Seconds: Key option
+        /// Times its verdict was the one that intervened.
+        Fired: Key option
+        /// Times the page came out otherwise because of it; for a code drop the same as `Fired`.
+        Changed: Key option
+    }
+
+/// The ops dropped under a key's name.
+let droppedAs (name: string) (dropped: (string * Op) list) =
+    dropped |> List.filter (fun (rule, _) -> rule = name) |> List.map snd
+
+let private key (name: string) (read: Counted -> float) = Some { Name = name; Read = Some read }
+
+let private by (agents: string list) (calls: Llm.CallRecord list) =
+    calls |> List.filter (fun call -> List.contains call.Agent agents)
+
+/// The seconds of these agents' calls.
+let private secondsOf (name: string) (agents: string list) =
+    key name (fun counted -> by agents counted.Calls |> List.sumBy _.Seconds)
+
+let private seconds (name: string) = secondsOf name [ name ]
+
+/// How many calls or markers of this agent the page has.
+let private countOf (name: string) (agent: string) = key name (fun counted -> float (by [ agent ] counted.Calls).Length)
+
+let private count (name: string) = countOf name name
+
+/// The same, on the kept answer only.
+let private kept (name: string) = key name (fun counted -> float (by [ name ] counted.Kept).Length)
+
+let private drops (name: string) = key name (fun counted -> float (droppedAs name counted.Dropped).Length)
+
+let private legal (name: string) (counts: Legality.Checked -> bool) =
+    key name (fun counted -> counted.Legal |> List.filter counts |> List.length |> float)
+
+/// Written outside this table.
+let private elsewhere (name: string) = Some { Name = name; Read = None }
+
+let private net name asked seconds fired changed =
+    { Name = name
+      Asked = asked
+      Seconds = seconds
+      Fired = fired
+      Changed = changed }
+
+/// A net whose firing is its change.
+let private acts name asked seconds changed = net name asked seconds changed changed
+
+/// Ops code drops from a round page's answer, since the dice and code own them there (#99, #117): the Resolver's Damage
+/// to combatants, its AwardXp, and its Prone on combatants who lost no contest. Only round pages carry these keys.
+let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedropped"
+
+/// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
+let all: Net list =
+    [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
+      // A blow at a thing (#314).
+      acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
+      net "target" (countOf "targetasked" "targets") (seconds "targets") None None
+      net "stickyDc" None None (count "dckept") (count "dcchanged")
+      acts "objects" None (seconds "objects") (count "objectrefused")
+      net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
+      // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
+      net "asked" None (secondsOf "askedcheck" [ "asked" ]) (count "personasked") None
+      net "person" (count "personasked") (seconds "personcheck") (count "personno") None
+      // Someone asked to join the party (#224): it fires when they come.
+      net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
+      acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
+      // "restadded": the check added a rest.
+      net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")
+      acts "noMagic" (count "magicasked") (seconds "magiccheck") (count "magicrefused")
+      net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
+      // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).
+      acts "fallDamage" None None (drops "falldropped")
+      // Moves to where the party already is (#131, `Mechanics.shapeMoves`).
+      acts "shapeMoves" None None (drops "shapedropped")
+      // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
+      // (#272, `SideQuests.dropStarts`).
+      acts "ruleDrops" None None (drops "ruledropped")
+      // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
+      acts "fixPrices" None None (drops "pricefixed")
+      acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
+      acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
+      // #274, #280.
+      acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
+      acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
+      acts "coinsTwice" None None (kept "coinsdropped")
+      acts "careTwice" None None (kept "caredropped")
+      // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
+      net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
+      acts "legality" (legal "legalasked" (fun _ -> true)) (seconds "legalcheck") (legal "legalrefused" _.Refused)
+      // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
+      // parted by.
+      net
+          "companion"
+          (count "companionasked")
+          (seconds "companioncheck")
+          (drops "companionheld")
+          (count "companionstayed")
+      // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
+      net "cast" (elsewhere "castasked") None None None
+      net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")
+      acts "foeOrders" None None (elsewhere "foefallbacks")
+      acts "fightHarm" None None (elsewhere harmDropped)
+      acts "fightXp" None None (elsewhere xpDropped)
+      acts "fightProne" None None (elsewhere proneDropped) ]
+
+/// Keys kept beside the nets' own.
+let private others =
+    [ // Of the people asked: the player's words told the answer, or their answer was yes or unclear (#263).
+      count "persontold"
+      count "personyes"
+      count "personunclear"
+      // The class someone who joins takes up, and how an ask to join came out (#224; "joinoutside": words that may ask it, and
+      // nobody asked).
+      seconds "joinclass"
+      count "joinno"
+      count "joinoutside"
+      count "joinaside"
+      // Damage the slip check dropped and gear the payer's check dropped, both passes together.
+      drops "slipdropped"
+      countOf "gearfound" "geardropped"
+      // Promises the kept answer pays only in part (#270).
+      kept "promisepart"
+      // Some order with missing odds or too little mass; and NO at least half in every order, not refused.
+      legal "legalunclear" Legality.unclear
+      legal "legalnear" Legality.near ]
+    |> List.choose id
+
+let private keysOf (net: Net) = List.choose id [ net.Asked; net.Seconds; net.Fired; net.Changed ]
+
+/// Every key of the table and its reading on a page, 0 included: a missing key means "not recorded".
+let read (counted: Counted) =
+    List.collect keysOf all @ others
+    |> List.choose (fun key -> key.Read |> Option.map (fun read -> key.Name, read counted))
+
+/// The names of the side questions' seconds.
+let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]

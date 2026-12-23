@@ -1,4 +1,4 @@
-/// Planted faults (#114; docs/evals.md "Planted faults"): the text changes and the label page's questions.
+/// Planted faults (#114; docs/evals.md "Planted faults"): the label page's questions.
 module RPGGen.Eval.Tests.FaultsTests
 
 open Expecto
@@ -39,17 +39,7 @@ let private portrait (story: string) (planted: string option) =
 let tests =
     testList
         "Faults"
-        [ test "a change applies once" {
-              let changed =
-                  applyChanges "green hooded cloak, dagger at her belt" [ { Find = "green"; Replace = "yellow" } ]
-
-              Expect.equal changed (Ok "yellow hooded cloak, dagger at her belt") "replaced"
-          }
-          test "a change found twice or not at all is refused" {
-              Expect.isError (applyChanges "red hair, red cloak" [ { Find = "red"; Replace = "blue" } ]) "twice"
-              Expect.isError (applyChanges "red hair" [ { Find = "green"; Replace = "blue" } ]) "missing"
-          }
-          test "the label page asks the planted question and two others per planted portrait, never a twin" {
+        [ test "the label page asks the planted question and two others per planted portrait, never a twin" {
               let attributes = [ "halfling woman"; "freckles"; "green hooded cloak"; "brown leather jerkin" ]
 
               let questions =

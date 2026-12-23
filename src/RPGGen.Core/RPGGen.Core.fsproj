@@ -5,6 +5,7 @@
     <Compile Include="Ids.fs" />
     <Compile Include="Dice.fs" />
     <Compile Include="Rules.fs" />
+    <Compile Include="Pronouns.fs" />
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="Names.fs" />
@@ -17,7 +18,6 @@
     <Compile Include="Cues.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
-    <Compile Include="AttackChoice.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Deaths.fs" />
@@ -33,6 +33,8 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Dangers.fs" />
+    <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
@@ -47,9 +49,11 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Payments.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
