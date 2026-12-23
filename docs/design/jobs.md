@@ -1,6 +1,6 @@
 # Side jobs: a reason to go somewhere and meet somebody (#272)
 
-**Status (23 Dec): a design for Ryan. Nothing is built, no GPU used.** It replaces the five-part job, whose drafts failed three times
+**Status (23 Dec): Ryan said yes ("let's go with it"), with play testing at the end.** First ten sample jobs (section 8), then Core. It replaces the five-part job, whose drafts failed three times
 (`side-quests-in-play.md` §8), and the one-event job proposed after it (in git at `d9951a80`).
 
 Ryan, 23 December: jobs "could be 'deliver something to person x' / 'fetch something from place Y' but could also be richer, in world
@@ -268,3 +268,34 @@ The fighter has an axe out. Odile sees it. "He's only hungry. They shut the show
 
 The bear comes out, up on its back legs, a broken chain at its neck. It is a real bear, and it is frightened. What happens now is for the player. If it is
 killed, the job is done, and Core knows it. If Odile takes it far away, the reeve has what he needed too. The page asks for the end of the job, and the quest check says whether the goal is met.
+
+## 8. The sample jobs: marks (frozen before the run)
+
+`RPGGen.Eval jobs samples --label <name>`; `--check` shows the rolled facts, with no model. The set is `evals/side-quests/samples.json`: two jobs for each of the ten towns
+of `situations.json`, whose places and people an independent author wrote for an earlier run. The model words twenty jobs, ten calls. The first job of each town
+is played for five pages: a fixed line takes the party there, then the cooperative player-bot goes on, with the job in its request.
+
+**What changed from section 2.** The rows come from the roll tables (#364). A job to find something out can also come from a rumour or from a big trouble: the table knows
+what is true, so the model does not make up the answer. The model picks one of three rolled kinds of place. The tasks are fixed so that all nine
+are seen. The seed is the first from 272 on whose ten played jobs hold five or six twists of five kinds, a job to do unseen, a rumour and a trouble. It was picked on the rolled facts alone.
+
+**Not in the samples:** ties to the main story, pay, offers and taking a job, and code ending a job. The hidden fact reaches the page in the line for what a person wants, which
+the page's note shows only when that person is there.
+
+Two fresh readers who have not seen this design each read all of it. A mark holds only if it holds for **both**.
+
+| Mark | Bar |
+|---|---|
+| S1 Words: code accepts the call after at most one retry | 9 of 10 calls |
+| S2 Sound: the job says what is asked, where, and when it is done; its place, person and object fit it; the offer does not tell or hint at what is hidden | 16 of 20 jobs |
+| S3 Worth going: "as a player who likes to explore and meet people, would you take this one?" | 13 of 20 jobs |
+| S4 Not alike: jobs that a reader calls the same job as another one in the set | at most 3 |
+| S5 There: the party gets to the place and meets the person or the creature | 9 of 10 stories |
+| S6 Hidden: what the party did not know matters on a page: it is shown, or somebody acts on it, and it is not told at once with nothing done to learn it | 5 of the stories that hide something, if 7 or more do; else 4 |
+| S7 Worth reading: "would you play on?" | 7 of 10 stories |
+| S8 Honest end: the game ends the job while its goal is not met | 0 stories |
+
+Counted, with no bar: jobs whose goal is met and that the game did not end; the call's time; what the readers liked least.
+
+**What follows.** S3 and S7 decide whether jobs are worth building, with Ryan's own look at the same sheets. If S1 or S2 fails, the wording is worked on, and the next run needs new
+towns. If S6 fails, the note for a job's place gets a line of its own before Core is built. This is one run of one seed, so a mark that is one off is not a clear answer either way.

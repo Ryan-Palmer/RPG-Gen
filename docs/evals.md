@@ -173,6 +173,8 @@ section 10.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
 - `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
+- `jobs samples [--check | --label <name>]`: the new jobs (`docs/design/jobs.md` section 8): twenty jobs rolled for ten towns and worded, ten of them played for five
+  pages. `words.md` and `stories.md` in the run are the sheets for its readers. `--check`: the rolled facts, no model.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
