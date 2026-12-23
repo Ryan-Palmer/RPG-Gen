@@ -99,11 +99,8 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
             (guard, current, next), next)
         actions
 
-/// The named-target check's name in a trace: `refuseAbsent`, and again on the attack question's target.
+/// The named-target check's name in a trace.
 let absentGuard = "refuseAbsent"
-
-/// The named-target check's second run, on the attack question's answer (#180).
-let private absentAfterAttackGuard = "refuseAbsentAfterAttack"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
@@ -173,14 +170,11 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Fail error
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
-            // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
-            // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
-            // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
-            // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
-            // where what the arc made and no page named is tagged hidden, as these questions skip).
+            // The attack question (#180), first: whom and what with, from enums. The attack and target questions offer only
+            // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
+            // as these questions skip).
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
             let answeredAttacks = asked |> List.map fst
-            let attacked = answeredAttacks |> Targets.refuseAbsent view.Seen.World view.Slice input
             // Counted in the page timings (#259): attacks the question moved to another target or weapon.
             let attackChanged =
                 List.zip interpreted answeredAttacks
@@ -190,7 +184,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let attackCalls = (asked |> List.collect snd) @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
-            let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
+            let! targeted, targetCalls = askTargets engine view.Seen.World input answeredAttacks ct
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
@@ -200,9 +194,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! checkedActions, objectCalls =
                 checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
-            let trace =
-                { Answer = answer
-                  Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ] }
+            let trace = { Answer = answer; Guards = guards }
 
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
