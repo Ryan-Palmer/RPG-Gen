@@ -57,7 +57,8 @@ let written (actor: string) (actions: PlannedAction list) =
         | Check(reason, AbilityCheck ability, _, _, _) -> $"plain:{ability}", reason
         | Check(reason, SavingThrow ability, _, _, _) -> $"save:{ability}", reason
         | Contest(SkillCheck skill, _, _) -> $"skill:{skill}", "contest"
-        | Contest _ -> "contest", ""
+        | Contest(AbilityCheck ability, _, _) -> $"plain:{ability}", "contest"
+        | Contest(SavingThrow ability, _, _) -> $"save:{ability}", "contest"
         | Attack _ -> "attack", ""
         | NoRoll _ -> "none", ""
         | Impossible _ -> "impossible", ""
@@ -112,13 +113,15 @@ let results =
 let body = set [ "Athletics"; "Acrobatics" ]
 let skillsOf (label: string) = if label.StartsWith "skill:" then Set.ofArray (label.Substring(6).Split '|') else Set.empty
 let isPlain (kind: string, _) = kind.StartsWith "plain:"
+let isSave (kind: string, _) = kind.StartsWith "save:"
 let isSkill (kind: string, _) = kind.StartsWith "skill:"
-let rolls (kind: string, reason) = isPlain (kind, reason) || isSkill (kind, reason) || kind = "attack" || kind.StartsWith "save:" || kind = "contest"
+let rolls (kind: string, reason) = isPlain (kind, reason) || isSkill (kind, reason) || kind = "attack" || isSave (kind, reason)
 let names (_, reason: string) = [ "athletics"; "acrobatics" ] |> List.exists (reason.ToLowerInvariant().StartsWith)
 
 for arm in [ "head"; "new" ] do
     for repeat in 1..repeats do
-        let own = results |> List.filter (fun (of', at, _, kinds) -> of' = arm && at = repeat && not kinds.IsEmpty) |> List.map (fun (_, _, label, kinds) -> label, kinds)
+        // A line whose answer failed or gave the hero no act stays in its group, as one that did not roll.
+        let own = results |> List.filter (fun (of', at, _, kinds) -> of' = arm && at = repeat) |> List.map (fun (_, _, label, kinds) -> label, kinds)
         let count group test = group |> List.filter (snd >> List.exists test) |> List.length
         let bodies = own |> List.filter (fun (label, _) -> not (skillsOf label).IsEmpty && Set.isSubset (skillsOf label) body)
         let others = own |> List.filter (fun (label, _) -> not (skillsOf label).IsEmpty && not (Set.isSubset (skillsOf label) body))
@@ -127,10 +130,11 @@ for arm in [ "head"; "new" ] do
         let right (group: (string * (string * string) list) list) = group |> List.filter (fun (label, kinds) -> kinds |> List.exists (fun (kind, _) -> skillsOf label |> Set.exists (fun skill -> kind = $"skill:{skill}"))) |> List.length
 
         printfn
-            "TOTAL %s r%d | body %d: plain %d, right skill %d, no roll %d | reason names a skill %d, written plain %d | force %d: plain %d, skill Athletics %d, no roll %d | other skills %d: right %d, plain %d | none %d: rolls %d, plain %d"
+            "TOTAL %s r%d | body %d: plain %d, right skill %d, save %d, no roll %d | reason names a skill %d, written plain %d | force %d: plain %d, skill Athletics %d, save %d, no roll %d | other skills %d: right %d, plain %d | none %d: rolls %d, plain %d | no act or no answer %d"
             arm repeat
-            bodies.Length (count bodies isPlain) (right bodies) (bodies |> List.filter (snd >> List.exists rolls >> not) |> List.length)
+            bodies.Length (count bodies isPlain) (right bodies) (count bodies isSave) (bodies |> List.filter (snd >> List.exists rolls >> not) |> List.length)
             (count own names) (count own (fun kind -> names kind && isPlain kind))
-            force.Length (count force isPlain) (count force (fun (kind, _) -> kind = "skill:Athletics")) (force |> List.filter (snd >> List.exists rolls >> not) |> List.length)
+            force.Length (count force isPlain) (count force (fun (kind, _) -> kind = "skill:Athletics")) (count force isSave) (force |> List.filter (snd >> List.exists rolls >> not) |> List.length)
             others.Length (right others) (count others isPlain)
             easy.Length (count easy rolls) (count easy isPlain)
+            (own |> List.filter (snd >> List.isEmpty) |> List.length)

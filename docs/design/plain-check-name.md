@@ -1,19 +1,22 @@
 # A name for the plain ability check (#351)
 
 The Interpreter writes "Athletics to climb the slick wall" as its reason, then a plain Strength check. The hero's training is
-lost. `docs/design/forced-names.md` (#317) has the rule behind it: the grammar turns the start of one word into the only name
+lost. `docs/design/forced-names.md` (#317, on branch `claude/ready-322-ed89d8`) has the rule behind it: the grammar turns the start of one word into the only name
 that begins the same way.
 
 ## 1. What the saved runs show
 
-`dotnet fsi spikes/skill-351/look.fsx <runs folder> <out.tsv>`, all saved runs, each distinct intent and reason once, 23 Dec.
+`dotnet fsi spikes/skill-351/look.fsx <runs folder> <out.tsv>`: the runs that keep the Interpreter's raw answer (21 to 23 Dec), each
+distinct intent and reason once.
 
-- About 640 of 7,400 checks are plain ability checks: 299 Strength, 238 Dexterity, 71 Constitution, 31 others.
-- **Raw force** (heaving a stone, prying, holding a weight) is the only common use where plain is right. A sample of 110 of the
-  Strength checks, read by eye, holds many climbs, swims and struggles to stand too, which are Athletics or Acrobatics.
-- The Dexterity ones (90 read) are mostly footing on wet stone, scrambling and snatching: Acrobatics or SleightOfHand. No line
-  needed a plain Dexterity check.
-- So the loss is wider than the 49 reasons that name the skill. Those are the ones where the model's own words prove it.
+- 639 of 7,528 checks are plain ability checks: 299 Strength, 238 Dexterity, 71 Constitution, 31 others.
+- 26 reasons open with Athletics or Acrobatics, and 14 of them are plain. #317's count over all runs since 7 Dec, which also reads
+  the stored checks, is 49 of 99.
+- **What the plain checks should have been:** two readers, who did not see the kind, agreed on 108 of 160 lines once written as a
+  plain check. **68 need no roll at all**, 26 are Athletics or Acrobatics, 7 are raw force and 7 are another skill.
+
+So a lost skill is the second fault here, not the first: most plain checks in this sample are needless rolls. A new name does not
+aim at those. It must not make them worse (mark 4), and they are a ticket of their own.
 
 The rules (SRD 5.2.1) allow both for force: Strength covers lifting and breaking, and Athletics covers breaking something. Our
 prompt gives force to the plain check, and that stays.
@@ -35,7 +38,7 @@ package, which the Engine already uses, in Core.
 
 ## 3. The sets
 
-`pick.fsx` drew saved story lines since 16 Dec at random, by the kind written then (160 a set, half of them once written as a
+`pick.fsx` drew saved story lines (21 to 23 Dec) at random, by the kind written then (160 a set, half of them once written as a
 plain check). Two readers labelled them apart, seeing the line and the page before it but not the kind. A line stays only where
 they agree. A drawn set holds few lines of raw force, so written lines on the fixtures were added: the seen ones by me, the
 blind ones by a fresh writer who knew neither the fault nor the cure.
@@ -43,26 +46,33 @@ blind ones by a fresh writer who knew neither the fault nor the cure.
 | Set | Athletics or Acrobatics | Raw force | Another skill | No roll needed |
 |---|---|---|---|---|
 | seen | 30 | 16 | 12 | 82 |
-| blind | 44 | 27 | 10 | 86 |
+| blind | 41 | 27 | 10 | 84 |
 
 The name was chosen and built before I saw the blind lines. I have read the written half of them since; the name does not change
 because of them. `replay.fsx` asks each line as head and as this build, turn about, and reads the raw answer.
 
 ## 4. Marks (written before any run)
 
-**Seen set**, once each: goes on to the blind set if plain checks on Athletics and Acrobatics lines are at most half of head's,
-and plain checks on raw force are at least two thirds of head's. If not, the cure is thought over again, and the blind set waits.
+**Changed on 23 Dec after a review, still before any run.** The first marks (e01531d1) let a climb that became a Strength save pass,
+dropped lines with no answer from the totals, and counted two repeats at temperature 0, which are the same answer twice, as twice the
+evidence. Now: the right skill must rise, every line counts, and each set runs once. The limits are the old ones halved, rounded down.
+Five blind lines went: three on pages that the seen set also uses, and two about holding a crate, which may be force.
 
-**Blind set**, two repeats each, both repeats added up:
+The replay asks at temperature 0; play uses 0.2. The guards run as play does.
 
-1. **Skill kept:** on the 88 Athletics and Acrobatics answers, plain checks are at most half of head's and at most 9. If head
-   writes fewer than 10, the set cannot show the cure, and that is the result.
-2. **Named and lost:** of the reasons that open with Athletics or Acrobatics, at most 1 is written plain.
-3. **Plain still right:** on the 54 raw-force answers, plain checks are at most 5 fewer than head's.
-4. **No more needless rolls:** on the 172 answers that need no roll, rolls are at most 5 more than head's, or the difference
-   between head's own two repeats if that is larger.
-5. **Still rolled:** Athletics, Acrobatics and raw-force answers with no roll are at most 3 more than head's.
-6. **Other skills:** right on at most 2 fewer of the 20 answers than head.
+**Seen set**, once: goes on to the blind set if, on Athletics and Acrobatics lines, head writes at least 5 plain checks and this build
+at most half as many, the right skill rises by at least half of that fall, and plain checks on raw force are at least two thirds of
+head's. If not, the cure is thought over again, and the blind set waits.
+
+**Blind set**, once:
+
+1. **Skill kept:** on the 41 Athletics and Acrobatics lines, plain checks are at most half of head's and at most 4, and the right skill
+   rises by at least half of that fall. If head writes fewer than 5 plain, the set cannot show the cure, and that is the result.
+2. **Named and lost:** no reason that opens with Athletics or Acrobatics is written plain. It says nothing if head writes fewer than 3.
+3. **Plain still right:** on the 27 raw-force lines, plain checks are at most 2 fewer than head's.
+4. **No more needless rolls:** on the 84 lines that need no roll, rolls are at most 2 more than head's.
+5. **Still rolled:** Athletics, Acrobatics and raw-force lines with no roll, no act or no answer are at most 1 more than head's.
+6. **Other skills:** right on at most 1 fewer of the 10 lines than head.
 
 **Guards**, head against new, three repeats: `labelled` on the tuning set, `--set confirm` and `--set fight-orders` (the orders
 prompt has the same name). No class loses more than 2 items by `compare` (the rule in `docs/evals.md`).

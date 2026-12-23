@@ -35,8 +35,8 @@ type Skill =
 /// The kind of d20 test an action asks for (the Interpreter picks it; code rolls).
 type CheckKind =
     | SkillCheck of skill: Skill
-    /// A raw check with no skill, e.g. Strength to heave a stone. The models call it `BareAbility` (#351): as the only
-    /// kind beginning with A it swallowed "Athletics" and "Acrobatics", and the hero rolled untrained. Stored under the
+    /// A raw check with no skill, e.g. Strength to heave a stone. The models call it `BareAbility` (#351), since
+    /// a name that begins like Athletics and Acrobatics may take their place, and the hero then rolls untrained. Stored under the
     /// first name; both are read.
     | [<JsonName("AbilityCheck", "BareAbility")>] AbilityCheck of ability: Ability
     | SavingThrow of ability: Ability
