@@ -252,7 +252,8 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
             let! bytes = response.Content.ReadAsByteArrayAsync ct
             return Ok(int response.StatusCode, bytes)
         with
-        | :? OperationCanceledException when ct.IsCancellationRequested -> return Error "cancelled"
+        // However it is thrown: a request cancelled as it is sent can come as an AggregateException (#361).
+        | _ when ct.IsCancellationRequested -> return Error "cancelled"
         | :? OperationCanceledException -> return Error "the HTTP request timed out"
         | :? HttpRequestException as error ->
             return Error $"ComfyUI not reachable at {client.Settings.Address}: {error.Message}"

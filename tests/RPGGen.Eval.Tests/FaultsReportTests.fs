@@ -9,43 +9,16 @@ open RPGGen.Eval.Vision
 open RPGGen.Eval.Faults
 
 let private question (story: string) (attribute: string) (control: bool) =
-    { Scenario = "s"
-      Story = story
-      Image = "portraits/mira.png"
-      Page = None
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = Some attribute
-      Control = control
-      Kind = Shown
-      Asked = []
-      Answers = [] }
+    { Builders.shown attribute with
+        Story = story
+        Control = control }
 
-let private planted (story: string) (attribute: string) =
-    { Story = story
-      Scenario = "s"
-      Character = "mira"
-      Name = "Mira"
-      Planted =
-        Some
-            { Attribute = attribute
-              Kind = "colour"
-              Changes = []
-              Twin = "s-mira-clean" }
-      Visual = ""
-      Prompt = ""
-      Seed = 0UL }
+let private planted story attribute = Builders.faulty story (Some attribute)
 
 let private item (story: string) (attribute: string) (answer: string) (control: bool option) =
-    { Run = "run"
-      Scenario = "s"
-      Story = story
-      Image = "portraits/mira.png"
-      Character = "mira"
-      Name = "Mira"
-      Attribute = attribute
-      Answer = answer
-      Control = control }
+    { Builders.labelled attribute answer with
+        Story = story
+        Control = control }
 
 let private answer (p: float) = { P = Some p; Count = None }
 let private noAnswer = { P = None; Count = None }
@@ -55,8 +28,7 @@ let private set =
       Portraits =
         [ planted "s-f01" "green hooded cloak"
           planted "s-f02" "freckles"
-          { planted "s-mira-clean" "" with
-              Planted = None } ] }
+          Builders.faulty "s-mira-clean" None ] }
 
 let private items =
     [ item "s-f01" "green hooded cloak" " No " None

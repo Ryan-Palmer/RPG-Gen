@@ -19,9 +19,23 @@ module Combat =
     /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
     let private maxCombatants = 8
 
+    /// Whether an attack is made from a distance (#360): a weapon that shoots, a spell with a range in feet or more
+    /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
+    let private fromRange (world: World) (action: PlannedAction) =
+        match action.Kind with
+        | Attack(_, weapon) ->
+            world.Characters.TryFind action.Actor
+            |> Option.exists (fun actor -> (Sheet.attackWith world actor weapon).Ranged)
+        | Cast(spell, _) ->
+            Spells.tryFind (Id.spell spell)
+            |> Option.exists (fun data -> data.Range <> Spells.Self && data.Range <> Spells.Touch)
+        | UseFeature(feature, _) -> feature = FeatureId "divine-spark"
+        | _ -> false
+
     /// The party members' attacks on this page that pass every guard (`Mechanics.run` on a throwaway stream, so no
-    /// die of the page moves): the characters they strike. Empty: the page starts no fight (a refused attack, on a
-    /// companion or someone not here, starts none).
+    /// die of the page moves): the characters they strike, and where each stands as the fight starts (#360): Close when
+    /// anyone struck or touched it, Near when it was only shot at. Empty: the page starts no fight (a refused attack, on
+    /// a companion or someone not here, starts none).
     let partyAttacks (storySeed: uint64) (page: int) (world: World) (actions: PlannedAction list) =
         let party (action: PlannedAction) = world.Party |> List.contains action.Actor
 
@@ -29,10 +43,8 @@ module Combat =
         let aggressive (action: PlannedAction) =
             action.Kind.IsAttack || action.Kind.IsUseFeature || (harmfulCast action.Kind).IsSome
 
-        if not (actions |> List.exists (fun action -> party action && aggressive action)) then
-            []
-        else
-            let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world (actions |> List.filter party)
+        let struckBy (tried: PlannedAction list) =
+            let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world tried
 
             let struck =
                 dry.Rolls
@@ -44,10 +56,18 @@ module Combat =
             // Those a harmful cast or feature hurt with no attack roll (a save spell, Divine Spark), after those struck.
             struck @ (dry.Attacked |> Set.toList |> List.filter (fun id -> not (List.contains id struck)))
 
-    /// The foes a party attack brings into the fight (§3.1): the attacked first, Close (they were within reach), then
+        let tried = actions |> List.filter party
+
+        if not (tried |> List.exists aggressive) then
+            []
+        else
+            let hand = tried |> List.filter (fun action -> not (fromRange world action)) |> struckBy
+            struckBy tried |> List.map (fun id -> id, (if List.contains id hand then Close else Near))
+
+    /// The foes a party attack brings into the fight (§3.1): the attacked first, where `partyAttacks` puts them, then
     /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
     /// no foes (attitude alone never starts a fight).
-    let startingFoes (world: World) (attacked: CharacterId list) =
+    let startingFoes (world: World) (attacked: (CharacterId * Zone) list) =
         let room = max 0 (maxCombatants - (partyEntrants world).Length)
 
         let others =
@@ -56,14 +76,11 @@ module Combat =
                 character.Kind = NonPlayer
                 && character.Life = Alive
                 && character.Attitude = Hostile
-                && not (List.contains character.Id attacked))
+                && not (attacked |> List.exists (fun (id, _) -> id = character.Id)))
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)
 
-        if attacked.IsEmpty then
-            []
-        else
-            (attacked |> List.map (fun id -> id, Close)) @ others |> List.truncate room
+        if attacked.IsEmpty then [] else attacked @ others |> List.truncate room
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
@@ -74,6 +91,11 @@ module Combat =
         |> List.filter _.Kind.IsDodge
         |> List.map _.Actor
         |> Set.ofList
+
+    /// What the difficulty adds as a fight begins: Gentle's mercy (#402).
+    let private mercy (difficulty: StoryDifficulty option) =
+        [ if StoryDifficulty.sparesOnce difficulty then
+              MercyBegan ]
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
@@ -102,7 +124,7 @@ module Combat =
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes
-                Some(hostile @ began :: atInitiative storySeed page angered, rolls)
+                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered, rolls)
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
@@ -132,8 +154,10 @@ module Combat =
 
                 { Round = fight.Round
                   Fight = fight
-                  Orders = all |> List.sortBy (fun order -> position order.Actor)
-                  Defaulted = defaulted |> List.filter (fun id -> sideOf id = Some PartySide)
+                  Orders = all @ outcome.Added |> List.sortBy (fun order -> position order.Actor)
+                  Defaulted =
+                    defaulted @ (outcome.Added |> List.map _.Actor)
+                    |> List.filter (fun id -> sideOf id = Some PartySide)
                   FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
                   Outcome =
                     { outcome with
@@ -204,27 +228,20 @@ module Combat =
             Some FightEnd.Routed
 
     /// The events that close a round page, after the Resolver's ops: the fight's end, with code's fight XP
-    /// (`Xp.awardFightXp`), or the next round. A won fight pays for every foe in the order (defeated) and every
-    /// foe that fled; a routed one for the foes that fled (#136, §9).
+    /// (`Xp.endOfFight`: the foes beaten and those that fled, #136, #360, §9), or the next round.
     let close (world: World) =
         match world.Combat with
         | None -> []
         | Some fight ->
-            let fled = fight.Fled |> Option.defaultValue []
-
             match ending world fight with
-            | Some FightEnd.Won ->
-                let defeated = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
-
-                Clock.endFight world FightEnd.Won @ Xp.awardFightXp world (defeated @ fled)
-            | Some FightEnd.Routed -> Clock.endFight world FightEnd.Routed @ Xp.awardFightXp world fled
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
                 [ for character in world.Party |> List.choose world.Characters.TryFind do
                       if DeathSaves.rolling character then
                           DeathSaveRolled(character.Id, DeathSaves.stable)
-                  yield! Clock.endFight world FightEnd.PartyFell ]
-            | Some other -> Clock.endFight world other
+                  yield! Clock.endFight world FightEnd.PartyFell
+                  yield! Xp.endOfFight world fight ]
+            | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
@@ -270,7 +287,7 @@ module Combat =
     /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
     /// the party is surprised if any StartFight says so. The FightBegan event (then `atInitiative`'s) and the initiative
     /// rolls, rolled at commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
-    let ambush (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
+    let ambushWith (difficulty: StoryDifficulty option) (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
         let starts =
             ops
             |> List.choose (function
@@ -298,4 +315,7 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            began :: atInitiative storySeed page world, rolls
+            began :: mercy difficulty @ atInitiative storySeed page world, rolls
+
+    /// `ambushWith` a story that has no difficulty.
+    let ambush storySeed page world ops = ambushWith None storySeed page world ops

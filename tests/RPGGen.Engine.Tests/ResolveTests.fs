@@ -296,6 +296,15 @@ let tests =
               Expect.equal timings["idledropped"] 6.0 "the count marker"
           }
 
+          test "the same lore again is dropped, not stored and not repaired (#394)" {
+              let known = Evolve.fold world [ LoreAdded "The tide comes twice a night." ]
+              let again, news = AddLore "The tide comes twice a night.", AddLore "The bell is older than the town."
+              let first = attempt (context ()) known false (answer [ again; news; news ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (idleOf first) [ again; news ] "the known line, and the new one said twice"
+              Expect.equal first.Events [ SecondsPassed 6; LoreAdded "The bell is older than the town." ] "told once"
+          }
+
           test "refused ops that say something are still repaired (#325)" {
               let mira = CharacterId "mira"
               let bram = CharacterId "bram"

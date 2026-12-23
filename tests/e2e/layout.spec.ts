@@ -95,10 +95,11 @@ test("a volume's cover sits squarely beside its spine", async ({ page }) => {
   const gap = () =>
     volume.evaluate((book) => {
       const [spine, cover] = [book.querySelector<HTMLElement>(".spine")!, book.querySelector<HTMLElement>(".cover")!];
-      const beside = cover.offsetLeft - spine.offsetLeft - spine.offsetWidth;
+      // Whole pixels, each rounded on its own: a book in the middle of the shelf can stand on a part of one.
+      const beside = Math.abs(cover.offsetLeft - spine.offsetLeft - spine.offsetWidth) <= 1;
       return { drawn: spine.offsetHeight > 0, beside, top: cover.offsetTop - spine.offsetTop, height: cover.offsetHeight - spine.offsetHeight };
     });
-  await expect.poll(gap).toEqual({ drawn: true, beside: 0, top: 0, height: 0 });
+  await expect.poll(gap).toEqual({ drawn: true, beside: true, top: 0, height: 0 });
 });
 
 test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {
@@ -111,7 +112,7 @@ test("on a phone a new page is read from its top, not from the quill", async ({ 
   // The page's own words are in view as it is written, and still once it is done.
   await expect(page.locator(".live .stage")).toHaveText("The scribe reads your words");
   await expect(page.locator(".live .action")).toBeInViewport();
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#input")).toBeFocused();
   await expect(page.locator("#right-page .action")).toBeInViewport();
   // Turned back and forth, a page is read from its picture down.
@@ -167,7 +168,7 @@ test("the words of a page left while it was written are back in the quill after 
   await expect(page.locator("#status")).toContainText("Your words are kept");
   // Sent again, they make the page, and are not given back a second time.
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await page.reload();
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");

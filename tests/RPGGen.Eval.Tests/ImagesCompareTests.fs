@@ -10,24 +10,8 @@ open RPGGen.Eval
 open RPGGen.Eval.Vision
 
 let private judged (repeat: int) (attribute: string) (p: float) =
-    { Repeat = repeat
-      Question =
-        { Scenario = "s"
-          Story = "s"
-          Image = "portraits/mira.png"
-          Page = None
-          Character = Some "mira"
-          Name = Some "Mira"
-          Attribute = Some attribute
-          Control = false
-          Kind = Shown
-          Asked = []
-          Answers = [] }
-      P = Some p
-      Count = None
-      Odds = []
-      Errors = []
-      Seconds = 1.0 }
+    { Builders.judged (Builders.shown attribute) p with
+        Repeat = repeat }
 
 /// A run folder whose judged.jsonl answers the three attributes with these odds in each of `repeats` repeats.
 let private runJudged (repeats: int) (root: string) (name: string) (odds: float list) =

@@ -104,6 +104,11 @@ let strikeWith
 
     weaponHeld
     |> Result.map (fun () ->
+        let sources =
+            [ yield! sources
+              if Sheet.heavyHampers world actor weapon then
+                  Disadvantage ]
+
         land rng world actor target (Sheet.attackWith world actor weapon) sources (fun roll ->
             if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
 
@@ -129,8 +134,8 @@ let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (di
     | Some(raised, events) -> raised, spent @ events
     | None -> inspired, spent
 
-/// A contest, with a Fighter's Tactical Mind (#200, `UseFeature.tacticalMindContest`): the actor's lost contest adds 1d10
-/// and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
+/// A contest, with a held Bardic Inspiration die (#360, `UseFeature.inspireContest`), then a Fighter's Tactical Mind
+/// (#200, `UseFeature.tacticalMindContest`): the actor's contest still lost adds 1d10 and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
 /// and a round page's turns.
 let rollContest
     (rng: Rng)
@@ -143,9 +148,11 @@ let rollContest
     =
     let roll = Checks.contestWith rng world actor kind opponent opposing asked
 
-    match UseFeature.tacticalMindContest rng world kind roll with
-    | Some(raised, events) -> raised, events
-    | None -> roll, []
+    let inspired, spent = UseFeature.inspireContest rng world kind roll |> Option.defaultValue (roll, [])
+
+    match UseFeature.tacticalMindContest rng world kind inspired with
+    | Some(raised, events) -> raised, spent @ events
+    | None -> inspired, spent
 
 /// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
 /// count as attacked on the page).
@@ -287,11 +294,13 @@ let useFeature
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
 /// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
-/// thing or a place ("burning hands at the crate"): `CastSpell.castAtThing` spends the slot and rolls nothing. Otherwise
+/// thing or a place ("burning hands at the crate"): `CastSpell.castPaid` spends the slot and rolls nothing. Otherwise
 /// `CastSpell.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
 /// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
 /// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
+/// `dodging`: who dodges on a round page (none outside a fight).
 let castSpell
+    (dodging: Set<CharacterId>)
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -329,7 +338,12 @@ let castSpell
 
     guarded
     |> Result.bind (fun () ->
-        (if harmful && targets.IsEmpty then CastSpell.castAtThing else CastSpell.cast) rng world request
+        // Favored Enemy and Paladin's Smite cast their spell without a slot while they have a use left (#360).
+        let free =
+            Spellcasting.featurePool actor request.Spell
+            |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
+
+        CastSpell.castPaid dodging (harmful && targets.IsEmpty) free rng world request
         |> Result.mapError (String.concat "; ")
         |> Result.map (fun outcome ->
             (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
@@ -337,7 +351,8 @@ let castSpell
 
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
-/// impossible act, or a fight order outside a fight; a downed character stays Prone (#94).
+/// impossible act, or a fight order outside a fight; a downed character stays Prone (#94), and so does one who is held:
+/// "If your Speed is 0, you can't right yourself" (SRD 5.2.1 Prone, #360).
 let standUp (actor: Character) (kind: ActionKind) =
     let acts =
         match kind with
@@ -353,7 +368,13 @@ let standUp (actor: Character) (kind: ActionKind) =
         | TakeRest _
         | Impossible _ -> false
 
-    [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
+    [ if
+          acts
+          && actor.Life = Alive
+          && Sheet.canAct actor
+          && not (Sheet.held actor)
+          && actor.Conditions.ContainsKey Prone
+      then
           ConditionRemoved(actor.Id, Prone) ]
 
 let private act
@@ -444,7 +465,7 @@ let private act
     | Cast(spell, targets) ->
         let companion (target: Character) = target.Kind = PlayerCharacter || List.contains target.Id world.Party
 
-        match castSpell rng world actor action.Intent companion spell targets with
+        match castSpell Set.empty rng world actor action.Intent companion spell targets with
         | Error reason -> refuse outcome actor.Id reason
         | Ok(rolls, events) ->
             // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide).
@@ -465,6 +486,10 @@ let private act
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
 
+/// The refusal of an act by someone who cannot act.
+let private unableToAct (actor: Character) =
+    Refused(actor.Id, (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now"))
+
 let private step
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
@@ -477,10 +502,8 @@ let private step
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
-        refuse
-            outcome
-            action.Actor
-            (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now")
+        { outcome with
+            Rolls = outcome.Rolls @ [ unableToAct actor ] }
     | Some actor ->
         match standUp actor action.Kind with
         | [] -> act story answers rng outcome actor action
@@ -667,6 +690,22 @@ let hideFallen (world: World) (actions: PlannedAction list) (rolls: RollResult l
     |> List.filter (function
         | Refused(id, _) -> not (fallen.Contains id)
         | _ -> true)
+
+/// What the Resolver and the Narrator are told of a turn page's acts (#385), as `hideFallen` for a round: without the acts
+/// refused because their actor could not act, nor those refusals, which they told as tries. The page keeps everything.
+/// `world`: the world before the page. Party members only. `actions` is as given when nothing was refused so.
+let hideUnable (world: World) (outcome: Outcome) (actions: PlannedAction list) =
+    let hidden =
+        outcome.Played
+        |> List.filter (fun (action, rolls) ->
+            List.contains action.Actor world.Party
+            && world.Characters.TryFind action.Actor
+               |> Option.exists (fun actor -> not (Sheet.canAct actor) && rolls = [ unableToAct actor ]))
+
+    let acts, refusals = List.map fst hidden, List.collect snd hidden
+
+    actions |> List.filter (fun action -> not (List.contains action acts)),
+    outcome.Rolls |> List.filter (fun roll -> not (List.contains roll refusals))
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
