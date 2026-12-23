@@ -27,6 +27,8 @@ type Outcome =
         Answer: Asked.Answer option
         /// Whose gift the player's words told (`Asked.tells`, #261): the rules give the party nothing of theirs on those words.
         Told: CharacterId option
+        /// The offer question's odds in each order asked (#261).
+        Offered: Map<string, float> option list
         /// The calls and the counts as markers (what is wanted: `askedthing` and so on; `gifttold`; `personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
         Calls: Llm.CallRecord list
     }
@@ -39,6 +41,7 @@ let nothing =
       Said = None
       Answer = None
       Told = None
+      Offered = []
       Calls = [] }
 
 let private newest count (items: 'item list) = items |> List.skip (max 0 (items.Length - count))
@@ -82,6 +85,11 @@ let view (world: World) (pages: Page list) (person: Character) : AskedPrompts.Vi
 /// The calls the step makes, so a test can stand in for the model.
 type Asker =
     {
+        /// The reader sees the last page and may say Taken; otherwise the offer question follows a told gift (#261: two
+        /// arms of one test, the loser goes).
+        SeesPage: bool
+        /// The offer question in one order: the rule and the question.
+        Offer: string -> string -> CancellationToken -> Task<Map<string, float> option * Llm.CallRecord>
         /// The reader: the schema and the request.
         Read: string -> string -> CancellationToken -> Task<Result<Reading, string> * Llm.CallRecord>
         /// The person's question in one order: the rule and the question.
@@ -89,12 +97,21 @@ type Asker =
     }
 
 /// The engine's model.
-let asker (engine: Engine) =
-    { Read =
+let askerOf (seesPage: bool) (engine: Engine) =
+    { SeesPage = seesPage
+      Offer = fun rule question ct -> askOdds engine "offercheck" rule question Asked.words ct
+      Read =
         fun schema request ct ->
             task {
                 use span = Telemetry.span "asked"
-                let! reply, call = tryJson<Reading> engine.Asked "AskedReply" schema request ct
+
+                let! reply, call =
+                    tryJson<Reading>
+                        (if seesPage then engine.AskedPage else engine.Asked)
+                        "AskedReply"
+                        schema
+                        request
+                        ct
 
                 match reply with
                 | Ok reading -> span.Tag("rpggen.asked", Json.serialize reading)
@@ -104,6 +121,9 @@ let asker (engine: Engine) =
             }
       // Their agenda, their aim in the arc and an arc person's role are in the question: the DM's secrets.
       Answer = fun rule question ct -> askSecretOdds engine "personcheck" rule question Asked.words ct }
+
+/// The arm in play.
+let asker (engine: Engine) = askerOf false engine
 
 /// The person's answer to one question; no clear word in one order is no answer.
 let private put (asker: Asker) (world: World) (pages: Page list) (input: string) (ask: Asked.Ask) ct =
@@ -121,8 +141,15 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
         match Asked.offered (PlayersView.world pages world) actions with
         | [] -> return nothing
         | people ->
+            let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+
             let schema =
                 Schema.askedReply
+                    [ "Asked"
+                      "Told"
+                      if asker.SeesPage then
+                          "Taken"
+                      "Neither" ]
                     [ yield! people |> List.map (_.Id >> Id.character); yield AskedPrompts.nobody ]
                     [ yield!
                           people
@@ -130,7 +157,13 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
                           |> List.map (_.Id >> Id.item)
                       yield AskedPrompts.noThing ]
 
-            let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
+            let request =
+                if asker.SeesPage then
+                    AskedPrompts.pageReaderUser world page input people
+                else
+                    AskedPrompts.readerUser world input people
+
+            let! reply, readCall = asker.Read schema request ct
             let reading = Result.toOption reply
 
             let person =
@@ -149,6 +182,22 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
                     (if Asked.tells owed person.Id reading.Way reading.Want then Some person.Id else None)
                 | _ -> None, None
 
+            // Told, and perhaps offered on the last page: only a clear no leaves it told.
+            let! offers =
+                match told with
+                | Some who when not asker.SeesPage ->
+                    QuestionPrompts.yesNoOrders
+                    |> untilShort Asked.notOffered (fun order ->
+                        asker.Offer
+                            AskedPrompts.offerRule
+                            (AskedPrompts.offerQuestion page input (Slice.name world who) order)
+                            ct)
+                | _ -> Task.FromResult []
+
+            let offered = offers |> List.map fst
+
+            let told = if offers.IsEmpty || Asked.notOffered offered then told else None
+
             let wanted =
                 match reading |> Option.map _.Want with
                 | Some Asked.Want.Thing -> [ marker "askedthing" ]
@@ -163,8 +212,10 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
                     Reading = reading
                     Ask = ask
                     Told = told
+                    Offered = offered
                     Calls =
                         [ yield readCall
+                          yield! offers |> List.map snd
                           yield! wanted
                           if told.IsSome then
                               yield marker "gifttold" ] }

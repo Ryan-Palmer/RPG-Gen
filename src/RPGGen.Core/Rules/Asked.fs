@@ -11,6 +11,8 @@ type Way =
     | Asked
     /// The words themselves say what the person does, gives, agrees to, or agreed to earlier.
     | Told
+    /// The party takes up what the person offered on the last page (#261).
+    | Taken
     | Neither
 
 /// What the party wants of the person (the reader's field).
@@ -132,6 +134,7 @@ let ofReading
         | Want.Nothing -> None
 
     match way, favour with
+    | Way.Taken, _
     | Way.Neither, _
     | _, None -> None
     | _, Some(favour, named) ->
@@ -181,6 +184,10 @@ let settle (answer: Answer option) (actions: PlannedAction list) =
             else
                 action)
     | _ -> actions
+
+/// The page did not offer what the player's words told (#261): a clear NO in both orders. Anything less leaves the gift, for
+/// a false refusal costs more than a cheat.
+let notOffered (odds: Map<string, float> option list) = verdict odds = Some false
 
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
 let grants (answer: Answer option) (op: Op) =

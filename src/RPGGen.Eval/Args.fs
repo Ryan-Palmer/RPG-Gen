@@ -141,7 +141,7 @@ let commands =
           []
           [ "--check", Switch; set; repeats; label ]
           "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
-      spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind] [--repeats N] [--label L]"
+      spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
           [ "run" ]
           [ "<set>" ]

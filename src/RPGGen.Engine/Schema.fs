@@ -724,5 +724,8 @@ type AskedReply =
       Thing: string }
 
 /// The reader's schema: the people offered and the word for nobody, the things they hold and the word for none.
-let askedReply (people: string list) (things: string list) =
-    forType<AskedReply> Ids.Empty |> enumAt [ "Person" ] people |> enumAt [ "Thing" ] things
+let askedReply (ways: string list) (people: string list) (things: string list) =
+    forType<AskedReply> Ids.Empty
+    |> enumAt [ "Way" ] ways
+    |> enumAt [ "Person" ] people
+    |> enumAt [ "Thing" ] things

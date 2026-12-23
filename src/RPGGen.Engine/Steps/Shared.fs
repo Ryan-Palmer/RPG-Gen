@@ -70,6 +70,8 @@ type Engine =
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
         Asked: Llm.Agent
+        /// The reader with the last page (#261, one arm of a test).
+        AskedPage: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
@@ -112,6 +114,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
+      AskedPage = Llm.agent client "asked" AskedPrompts.pageReader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f

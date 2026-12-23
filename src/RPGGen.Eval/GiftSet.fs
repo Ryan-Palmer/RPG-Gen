@@ -27,8 +27,8 @@ type Item =
 let setName (name: string option) =
     match name with
     | None -> Ok "seen"
-    | Some("seen" | "blind" as set) -> Ok set
-    | Some other -> Error $"unknown gift set '{other}' (seen or blind)"
+    | Some("seen" | "blind" | "offers" | "blind2" as set) -> Ok set
+    | Some other -> Error $"unknown gift set '{other}' (seen, blind, offers or blind2)"
 
 let load (set: string) =
     let path = Path.Combine(repoRoot, "evals", "gifts", set + ".json")
@@ -101,20 +101,10 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
     |> List.tryFind (fun rejection -> rejection.Op = item.Gain)
     |> Option.map (_.Errors >> String.concat "; ")
 
-/// A rule for told gifts, scored on the same answers (docs/design/honest-gains.md): `Refused` is the one built.
-type Rule =
-    /// A told gift is refused.
-    | Refused
-    /// A told gift is refused unless the person said a clear yes.
-    | NeedsYes
-    /// Told gifts are left alone.
-    | Alone
+/// The two ways to know an offer on the last page (docs/design/honest-gains.md, "The last try"): the reader sees the page, or
+/// a second question follows a told gift. The loser goes.
+type Arm =
+    | PageReader
+    | OfferQuestion
 
-let rules = [ Refused; NeedsYes; Alone ]
-
-/// Whose gift counts as told under a rule.
-let toldUnder (rule: Rule) (asked: AskPerson.Outcome) =
-    match rule with
-    | Refused -> asked.Told
-    | NeedsYes -> if asked.Said = Some true then None else asked.Told
-    | Alone -> None
+let arms = [ PageReader; OfferQuestion ]

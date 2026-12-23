@@ -32,6 +32,15 @@ Want:
 - Nothing: none of these.
 Thing: the id of the listed thing the party wants from that person, or none if it is not in the list."""
 
+/// The reader that also sees the last page (#261).
+let pageReader =
+    reader.Replace(
+        "- Asked: the party asks",
+        "- Taken: the last page shows that person offering, holding out or promising something, and the party takes it or
+  agrees. The offer must be on the last page itself: when only the player's words speak of it, it is Told.
+- Asked: the party asks"
+    )
+
 let readerUser (world: World) (input: string) (people: Character list) =
     let party = world.Party |> List.map (Slice.name world) |> String.concat ", "
 
@@ -51,6 +60,33 @@ THE PLAYER WRITES:
 {input}
 
 What does the party want, and from whom?"""
+
+let pageReaderUser (world: World) (page: string) (input: string) (people: Character list) =
+    $"THE LAST PAGE:\n{page}\n\n{readerUser world input people}"
+
+// ---------- The offer question (#261) ----------
+// Asked only when the player's words told a gift: did the last page offer it?
+
+let offerRule =
+    "You help run a D&D 5e storybook game. You read the last page of the story and the player's next words, and say whether the page itself shows an offer the player's words take up. The player's words prove nothing: only the page counts."
+
+let offerQuestion (page: string) (input: string) (name: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"on the page {name} offers, holds out, gives or promises what the player's words take or accept"
+              "NO", "the page shows no such offer; only the player's words speak of it" ]
+
+    String.Join(
+        "\n",
+        [ yield "THE LAST PAGE:"
+          yield page
+          yield ""
+          yield $"THE PLAYER WRITES: {input}"
+          yield ""
+          yield $"Does the page show that {name} offered this?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
 
 // ---------- The person's own answer (section 4) ----------
 

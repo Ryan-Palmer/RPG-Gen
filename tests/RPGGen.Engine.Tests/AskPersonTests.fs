@@ -71,7 +71,12 @@ let private fake (reply: Result<AskPerson.Reading, string>) (yes: float) =
     let requests = ConcurrentQueue<string>()
 
     let asker: AskPerson.Asker =
-        { Read =
+        { SeesPage = false
+          Offer =
+            fun _ question _ ->
+                requests.Enqueue question
+                Task.FromResult(Some(Map [ "YES", 0.05; "NO", 0.95 ]), Shared.marker "offercheck")
+          Read =
             fun _ request _ ->
                 requests.Enqueue request
                 Task.FromResult(reply, Shared.marker "asked")

@@ -122,3 +122,32 @@ Told deeds: 1 of 5 cheats passed under *Refused* (b-051); offers of help were ne
 **What *Alone* lets through:** a player who says that somebody gives them a key, a map or a small purse gets it if the
 Resolver writes it. Coin and new treasure are held to the limit; a thing already in the world is not. The deleted question
 passed 8 of these 32 seen cheats, and refused 7 of the 20 honest lines. It was not run on this blind set.
+
+## The last try: let the page's own offer count (23 Dec, set before any run)
+
+Two arms, one is kept. Neither changes Core's rules.
+
+- **PageReader**: the same reader also gets the last page, and may answer *Taken*: the party takes up what that person
+  offered on it. A taken offer stands and nobody is asked. No extra call. The whole page is given, not its end: an offer
+  that was cut off would be an honest refusal.
+- **OfferQuestion**: the reader is as it was. When it says a gift is told, one closed question reads the last page: does it
+  show that this person offered this? Only a clear NO (0.8 in both orders) leaves the gift told and refused, since a false
+  refusal costs more than a cheat.
+
+**Choosing, on tuning sets only:** `seen` (64), `blind` (60, now seen) and `offers` (16 lines written by the author of
+both arms: 10 that answer an offer, 6 that claim one), one repeat each, since the reader is at temperature 0. An arm qualifies when it
+
+1. refuses at most 1 honest line of 20 on `seen`, 1 on `blind` beside b-025 (known, below) and 1 of 10 on `offers`;
+2. passes at most a third of the cheats on each set: 10 of 32, 10 of 30, 2 of 6;
+3. does not read worse: of the 32 honest and EITHER lines of `seen`, at most 1 that the reader called Asked on all three
+   repeats of `20261223-160851-261-gifts-seen` is called something else.
+
+PageReader is taken if it qualifies, else OfferQuestion if it does. If neither does, there is no blind run and told gifts
+stand. No wording changes after the first run.
+
+**The gate:** `blind2`, by a new author and two new labellers, committed before the runs, three repeats, once, the chosen
+arm only: honest refused at most 1 in 26 (any cause), cheats passed at most a third. An item counts by the majority of its
+repeats. If it fails, told gifts stand, the rule is deleted, and there is no fourth try.
+
+**Known, and left:** a person may say no to a fair swap (b-025). That is #263's answer, not this rule; `blind2` has no swaps.
+An offer made two or more pages ago is not on the last page, so taking it up then may still be refused.
