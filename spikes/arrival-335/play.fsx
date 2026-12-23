@@ -102,7 +102,7 @@ let step (story: Story) (number: int) =
             | Ok page ->
                 story.Pages <- story.Pages @ [ page ]
                 do! plot story
-                write story number said (box (Invariants.checkPage before page))
+                write story number said (box (Invariants.checkPage before (List.last story.Pages)))
         with error ->
             story.Dead <- true
             emit {| Start = story.Index; Turn = number; Failed = error.Message |}

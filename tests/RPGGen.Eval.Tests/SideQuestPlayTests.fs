@@ -222,7 +222,24 @@ let private willing (world: World) : Event list =
             |> Option.defaultValue []
     | _ -> []
 
-let private opening (situation: SideQuestSet.Situation) = [ page 0 (SideQuestSet.opening situation) [] ]
+/// The party has been to the far field already: a turning point with no place is told at the first place new to them
+/// (#335), and these tests take the party away without meaning that.
+let private opening (situation: SideQuestSet.Situation) =
+    let events = SideQuestSet.opening situation
+    let world = Evolve.fold Evolve.empty events
+
+    let been =
+        [ LocationCreated
+              { Id = LocationId "far-field"
+                Name = "Far Field"
+                Description = "an empty field"
+                Visual = "an empty field"
+                Exits = []
+                Tags = Set.empty }
+          PartyMoved(LocationId "far-field", world.Party)
+          PartyMoved(world.PartyLocation, world.Party) ]
+
+    [ page 0 (events @ been) [] ]
 
 /// `start` and the pages on which these jobs were taken and drafted, the last of them served.
 let private takenAfter (start: Page list) (situation: SideQuestSet.Situation) (jobs: SideDraft.Quest list) =
@@ -309,15 +326,7 @@ let private whole (situation: SideQuestSet.Situation) =
 let private elsewhere = LocationId "far-field"
 
 /// A place with nothing of any story in it.
-let private faraway (world: World) =
-    [ LocationCreated
-          { Id = elsewhere
-            Name = "Far Field"
-            Description = "an empty field"
-            Visual = "an empty field"
-            Exits = []
-            Tags = Set.empty }
-      PartyMoved(elsewhere, world.Party) ]
+let private faraway (world: World) = [ PartyMoved(elsewhere, world.Party) ]
 
 let private never = plotter (fun _ -> false)
 

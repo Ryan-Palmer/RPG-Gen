@@ -414,6 +414,10 @@ module StoryArc =
             | Some side -> not side.Stage.IsSideRunning || serving world |> Option.forall (isHere world >> not)
             | None -> false)
 
+    /// Whether a beat is the served main arc's turning point, which only the party's arrival tells (#335). A side
+    /// quest's climax opens and comes to the party as before.
+    let onArrival (world: World) (beat: Beat) = beat.Turn && (World.servedSide world).IsNone
+
     /// Where a beat happens (#335): the first place it needs, else the first place of its routes.
     let placeOf (arc: Arc) (beat: Beat) : CastEntry option =
         beat.Needs @ (beat.Routes |> List.choose _.Via)
@@ -425,7 +429,13 @@ module StoryArc =
     /// Once only: a turning point that is open has been told. No clue, count of pages or model question.
     let arrival (pages: Page list) (world: World) : Beat option =
         match world.Arc, List.tryLast pages with
-        | Some arc, Some last when last.Number > 0 && last.Round.IsNone && world.Combat.IsNone && arc.Closed.IsNone ->
+        | Some arc, Some last when
+            last.Number > 0
+            && last.Round.IsNone
+            && world.Combat.IsNone
+            && arc.Closed.IsNone
+            && world.Serving.IsNone
+            ->
             current arc
             |> Option.bind (fun act ->
                 turnOf act.Number arc
@@ -454,6 +464,19 @@ module StoryArc =
             | Some(Item id) -> Some(ItemTransferred(id, InLocation world.PartyLocation))
             | _ -> None)
 
+    /// The people and things of an open turning point that are not at its place, brought there when the party is back
+    /// (#335): nothing else would bring them, and the story would wait for them for ever.
+    let leftBehind (world: World) : Event list =
+        match world.Arc with
+        | Some arc when world.Combat.IsNone && world.Serving.IsNone && arc.Closed.IsNone ->
+            current arc
+            |> Option.bind (fun act -> turnOf act.Number arc)
+            |> Option.filter (fun beat ->
+                waiting beat && beat.Opened.IsSome && placeOf arc beat |> Option.forall (present world))
+            |> Option.map (gathered world arc.Cast)
+            |> Option.defaultValue []
+        | _ -> []
+
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
     let due (world: World) : CastEntry list =
@@ -468,12 +491,16 @@ module StoryArc =
         | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && arc.Closed.IsNone ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
+            // The main turning point waits at its place (#335): there, whoever it needs is brought (`leftBehind`).
             let ready =
-                beat.Pushed.IsSome
-                || beat.Needs
-                   |> List.forall (fun key ->
-                       entriesOf thread.Cast [ key ]
-                       |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
+                match placeOf arc beat with
+                | Some place when onArrival world beat && place.Bound.IsSome -> present world place
+                | _ ->
+                    beat.Pushed.IsSome
+                    || beat.Needs
+                       |> List.forall (fun key ->
+                           entriesOf thread.Cast [ key ]
+                           |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
         | _ -> None
@@ -1282,7 +1309,7 @@ module StoryArc =
         match List.tryLast pages with
         | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
             match aim now with
-            | Some beat when not beat.Turn && beat.Pushed.IsNone && (nextTurn now).IsNone ->
+            | Some beat when not (onArrival now beat) && beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
                 | Some opened ->
                     let waited =
@@ -1504,7 +1531,7 @@ module StoryArc =
     let toOpen (world: World) (pushedHome: bool) : Beat option =
         aim world
         |> Option.filter (fun beat ->
-            not beat.Turn
+            not (onArrival world beat)
             && beat.Opened.IsNone
             && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
 

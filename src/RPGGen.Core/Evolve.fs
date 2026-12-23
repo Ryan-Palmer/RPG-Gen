@@ -169,7 +169,8 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
         { arc with
             Throughline = throughline
             Ending = ending }
-    | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true })
+    // A new turning point has not been told, though it was on offer as a node beat: the party's arrival tells it (#335).
+    | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true; Opened = None })
     | AddCast entry -> { arc with Cast = arc.Cast @ [ entry ] }
 
 // ---------- Side quests (#227): copied in with no checks (SideQuests.fs checks before an event is made) ----------

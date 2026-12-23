@@ -581,6 +581,39 @@ let private arrivalTests =
               Expect.isNone (StoryArc.arrival atStart there) "never left the start"
           }
 
+          test "not on a side quest's page" {
+              let pages = arrivalPages true
+
+              let serving =
+                  { Evolve.ofPages pages with
+                      Serving = Some(SideKey "s1") }
+
+              Expect.isNone (StoryArc.arrival pages serving) "the job's page"
+          }
+
+          test "an open turning point waits at its place, and whoever was left behind is brought on return" {
+              let pages = arrivalPages true
+
+              let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
+
+              let gone = Evolve.fold opened [ PartyMoved(here, opened.Party) ]
+              Expect.isNone (StoryArc.nextTurn gone) "not away from its place"
+              Expect.isEmpty (StoryArc.leftBehind gone) "nobody is dragged about"
+              Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a1")) "there again"
+          }
+
+          test "a node beat made the turning point has not been told" {
+              let start = arcWorld ()
+
+              let made =
+                  Evolve.fold
+                      start
+                      [ BeatOpened(BeatKey "a2", 2)
+                        ArcEdited(MakeTurn(BeatKey "a2"), Revision.BeatLost(BeatKey "a1")) ]
+
+              Expect.isNone (beat "a2" made).Opened "arrival will tell it"
+          }
+
           test "the turning point never opens by a clue or a push" {
               let start = arcWorld ()
 

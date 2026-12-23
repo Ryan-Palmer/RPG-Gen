@@ -615,7 +615,7 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
                 let world = Evolve.fold world made
 
                 return made @ StoryArc.gathered world arc.Cast beat @ [ BeatOpened(beat.Key, number) ]
-        | _ -> return []
+        | _ -> return StoryArc.leftBehind world
     }
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
@@ -787,7 +787,8 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
             let pushedHome =
                 match home, StoryArc.aim world with
-                | true, Some beat when beat.Pushed.IsNone && not beat.Turn -> [ BeatPushed(beat.Key, last.Number) ]
+                | true, Some beat when beat.Pushed.IsNone && not (StoryArc.onArrival world beat) ->
+                    [ BeatPushed(beat.Key, last.Number) ]
                 | _ ->
                     StoryArc.comesHome pages
                     |> Option.map (fun beat -> BeatPushed(beat.Key, last.Number))
@@ -823,9 +824,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 match arrived with
                 | Some beat ->
                     { pushed with
-                        Pending =
-                            (pushed.Pending |> List.filter (fun note -> not note.IsComplication))
-                            @ [ Complication(Some beat.What) ] }
+                        Pending = pushed.Pending @ [ Complication(Some beat.What) ] }
                 | None -> pushed
 
             opened, pushed

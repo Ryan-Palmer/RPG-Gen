@@ -49,5 +49,9 @@ party reached the place; and whether that page fits the story.
 
 Stop: fewer than 3 of the arrivals told in `new`.
 
+**`head` often never makes the place** before its turning point is in reach, so part of any lead for `new` is that the
+place stands from the act's start. That is part of the change. A cap can cut an arm's last pages; the script's log says
+how many rounds ran.
+
 **What it measures is telling, not finding.** The player is told to head for the place. Whether a wandering player finds
 the way is not tested; that is the journal and map of option A. Say so with the result.
