@@ -993,14 +993,15 @@ function renderPanel() {
 }
 /** What had the focus before a panel opened, to give it back when the panel closes. */
 let beforePanel;
-/** What an open panel lies over is out of the keyboard's reach: the pages, and on a narrow screen all the rest. The
- *  status line stays, for it is still read aloud. */
+/** What an open panel lies over is out of the keyboard's reach: the pages, the quill under the map, and on a narrow
+ *  screen all the rest. The status line stays, for it is still read aloud. */
 const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
 function coverUnderPanel() {
     const open = state.panel !== undefined;
     for (const part of [byId("spread"), previous, next])
         part.inert = open;
-    document.querySelectorAll(".masthead, .ribbons, #where, #quill-row, #tale-end, #table-talk").forEach((part) => (part.inert = open && narrow.matches));
+    document.querySelectorAll(".masthead, .ribbons").forEach((part) => (part.inert = open && narrow.matches));
+    document.querySelectorAll("#where, #quill-row, #tale-end, #table-talk").forEach((part) => (part.inert = open && (narrow.matches || state.panel === "places")));
 }
 narrow.addEventListener("change", coverUnderPanel);
 function openPanel(name) {
