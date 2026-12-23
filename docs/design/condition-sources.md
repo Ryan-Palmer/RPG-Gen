@@ -6,13 +6,17 @@ The parked question (`no-cause-conditions.md`) asked what caused a condition aft
 a hero is in, not what happened, so it names a state for nearly every failure. **A condition on a hero then comes only from what code plays:** a fall that
 hurts, 0 hp, a spell, a won shove or grapple. What the Resolver gives a hero is dropped. A condition on anyone else stays as it is.
 
+**An example from a recording** (the `skirmish` cassette, 23 Dec). The wolves are dead and the player writes "We keep fighting." Mira looks for more danger and fails a Perception check, 6
+against 15. The beat says her eyes "miss a subtle movement in the brush". The Resolver's op says Mira is Blinded. Nothing on the page touched her eyes, but the rules would then give her
+Disadvantage on attacks.
+
 ## 1. Two versions
 
 | | The note's version | This one |
 |---|---|---|
 | Who | nobody gets a condition from the Resolver | heroes only |
 | How | hide the op, delete the prompt line | code drops the op, before the rules see it |
-| Prompt, schema, cassettes | all change | none change |
+| Prompt, schema, cassettes | all change | no prompt or schema change; a cassette is recorded again only if it holds such an op (`skirmish`, 23 Dec) |
 | Risk: the cost moves to `Damage` or `Fall` | yes, and only a run can tell | not on the page itself: the request and the answer are the same, one op is taken out |
 | What stays possible | - | a foe tied up, knocked out, scared off; #286 reads those as an answer to a danger |
 | Cost | - | the model goes on writing an op that does nothing |
