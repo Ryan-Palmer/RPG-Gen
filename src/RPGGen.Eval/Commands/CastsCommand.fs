@@ -7,7 +7,7 @@ open RPGGen.Engine
 
 let private items (set: string) = CastSet.load (Path.Combine(Context.repoRoot, "evals", "casts", set + ".json"))
 
-/// `casts [--set blind|blind2] [--repeats N] --label L`: prints and saves ids and what became of each act, never a
+/// `casts [--set blind|blind2|acts] [--repeats N] --label L`: prints and saves ids and what became of each act, never a
 /// line's text; the questions and replies are saved in the run's `replies` folder.
 let run (set: string) (repeats: int) (label: string) =
     task {
@@ -44,6 +44,8 @@ let run (set: string) (repeats: int) (label: string) =
                Readable =
                 {| CastsRead = Stats.format summary.CastsRead
                    OthersCast = summary.OthersCast
+                   WronglyCast = summary.WronglyCast
+                   AttacksLost = summary.AttacksLost
                    TargetsRight = Stats.format summary.TargetsRight
                    NotAsked = summary.NotAsked
                    FailedCalls = summary.FailedCalls

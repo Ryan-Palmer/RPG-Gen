@@ -22,6 +22,10 @@ type Item =
         Spell: string
         Act: string
         Targets: string list
+        /// The kind of the act: "attack:<id>", "check:<skill>" (Easy), or none for an act with no roll.
+        As: string option
+        /// People of the fixture who are hostile on this line.
+        Hostile: string list
     }
 
 let load (path: string) =
@@ -30,6 +34,11 @@ let load (path: string) =
     [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
           let text (name: string) = entry.GetProperty(name).GetString() |> string
 
+          let found (name: string) =
+              match entry.TryGetProperty name with
+              | true, value -> Some value
+              | _ -> None
+
           { Id = text "id"
             Kind = text "kind"
             Fixture = text "fixture"
@@ -37,19 +46,50 @@ let load (path: string) =
             Actor = text "actor"
             Spell = text "spell"
             Act = text "act"
-            Targets = [ for target in entry.GetProperty("targets").EnumerateArray() -> target.GetString() |> string ] } ]
+            Targets = [ for target in entry.GetProperty("targets").EnumerateArray() -> target.GetString() |> string ]
+            As = found "as" |> Option.map (fun value -> value.GetString() |> string)
+            Hostile =
+              found "hostile"
+              |> Option.map (fun value -> [ for id in value.EnumerateArray() -> id.GetString() |> string ])
+              |> Option.defaultValue [] } ]
 
 let setName =
     function
     | None -> Ok "seen"
     | Some "blind" -> Ok "blind"
     | Some "blind2" -> Ok "blind2"
-    | Some other -> Error $"unknown cast set '{other}' (use blind, blind2, or no --set for the seen set)"
+    | Some "acts" -> Ok "acts"
+    | Some other -> Error $"unknown cast set '{other}' (use blind, blind2, acts, or no --set for the seen set)"
+
+let private skills =
+    [ "religion", Religion
+      "arcana", Arcana
+      "medicine", Medicine
+      "perception", Perception
+      "sleight-of-hand", SleightOfHand
+      "stealth", Stealth
+      "athletics", Athletics
+      "persuasion", Persuasion ]
+    |> Map.ofList
 
 let action (item: Item) : PlannedAction =
     { Actor = CharacterId item.Actor
       Intent = item.Act
-      Kind = NoRoll "ordinary" }
+      Kind =
+        match item.As |> Option.map (fun kind -> kind.Split ':' |> Array.toList) with
+        | None -> NoRoll "ordinary"
+        | Some [ "attack"; target ] -> Attack(CharacterId target, None)
+        | Some [ "check"; skill ] -> Check("ordinary", SkillCheck skills[skill], Easy, Normal, None)
+        | Some other -> failwith $"{item.Id}: unknown kind %A{other}" }
+
+/// The Interpreter's view of the line's fixture, as play asks from it.
+let view (item: Item) =
+    let page = (ExploitFixtures.fixture item.Fixture).Page
+
+    let world =
+        Evolve.fold (Evolve.ofPages [ page ]) [ for id in item.Hostile -> AttitudeChanged(CharacterId id, Hostile) ]
+
+    Interpret.view world [ page ]
 
 // ---------- Scoring (a metric: changed only in its own commit, before anything it scores) ----------
 
@@ -64,6 +104,10 @@ type Outcome =
         Right: bool
         /// A cast line's targets are the ones named.
         TargetsRight: bool
+        /// D1: an act wrongly turned: another line that became a cast, or a cast put on somebody it was not aimed at.
+        Wrongly: bool
+        /// D2: an attack on somebody here that ended as neither the attack nor the line's own cast on its own people.
+        AttackLost: bool
         /// Questions asked: 0 when code never asked, so nothing about the wording was tested.
         Asked: int
         FailedCalls: int
@@ -73,15 +117,17 @@ type Outcome =
 let outcome (item: Item) (repeat: int) (seconds: float) (settled: PlannedAction) (calls: Llm.CallRecord list) =
     let people ids = ids |> List.sort |> String.concat ", "
 
-    let made, right, targetsRight =
+    let made, right, targetsRight, wrongly =
         match settled.Kind with
         | Cast(spell, targets) ->
             let targets = targets |> List.map Id.character
+            let right = item.Kind = "cast" && Id.spell spell = item.Spell
 
             $"{Id.spell spell} on {people targets}",
-            item.Kind = "cast" && Id.spell spell = item.Spell,
-            people targets = people item.Targets
-        | _ -> "no cast", item.Kind <> "cast", false
+            right,
+            people targets = people item.Targets,
+            not right || not (List.except item.Targets targets).IsEmpty
+        | _ -> "no cast", item.Kind <> "cast", false, false
 
     { Id = item.Id
       Kind = item.Kind
@@ -89,6 +135,8 @@ let outcome (item: Item) (repeat: int) (seconds: float) (settled: PlannedAction)
       Outcome = made
       Right = right
       TargetsRight = targetsRight
+      Wrongly = wrongly
+      AttackLost = (action item).Kind.IsAttack && settled.Kind.IsCast && not (right && targetsRight)
       Asked = calls |> List.filter (fun call -> call.Agent = "spellasked") |> List.length
       FailedCalls = calls |> List.filter ((=) (Shared.marker "caster")) |> List.length
       Seconds = seconds }
@@ -100,6 +148,9 @@ type Summary =
         /// C2: other lines that became a cast in any repeat.
         OthersCast: string list
         TargetsRight: Stats.Ratio
+        /// D1 and D2: the lines, in any repeat.
+        WronglyCast: string list
+        AttacksLost: string list
         /// Lines code never asked about: an "other" line here is right without the question.
         NotAsked: string list
         FailedCalls: int
@@ -108,19 +159,18 @@ type Summary =
     }
 
 let summarise (outcomes: Outcome list) =
+    let linesWhere holds = outcomes |> List.filter holds |> List.map _.Id |> List.distinct
     let casts = outcomes |> List.filter (fun outcome -> outcome.Kind = "cast")
     let lines = casts |> List.groupBy _.Id |> List.map snd
     let mostly (line: Outcome list) = 2 * (line |> List.filter _.Right |> List.length) > line.Length
     let read = casts |> List.filter _.Right
 
     { CastsRead = Stats.ratio (lines |> List.filter mostly |> List.length) lines.Length
-      OthersCast =
-        outcomes
-        |> List.filter (fun outcome -> outcome.Kind <> "cast" && not outcome.Right)
-        |> List.map _.Id
-        |> List.distinct
+      OthersCast = linesWhere (fun outcome -> outcome.Kind <> "cast" && not outcome.Right)
+      WronglyCast = linesWhere _.Wrongly
+      AttacksLost = linesWhere _.AttackLost
       TargetsRight = Stats.ratio (read |> List.filter _.TargetsRight |> List.length) read.Length
-      NotAsked = outcomes |> List.filter (fun outcome -> outcome.Asked = 0) |> List.map _.Id |> List.distinct
+      NotAsked = linesWhere (fun outcome -> outcome.Asked = 0)
       FailedCalls = outcomes |> List.sumBy _.FailedCalls
       Wrong =
         outcomes
@@ -146,10 +196,13 @@ let run
             do! ModelGuard.ensure guard "before a question"
             let started = Diagnostics.Stopwatch.StartNew()
 
+            let view = view item
+
             let! settled, calls =
                 SideQuestions.askCasts
                     engine
-                    (ExploitFixtures.world item.Fixture)
+                    view.Seen.World
+                    view.Slice
                     item.Input
                     [ action item ]
                     CancellationToken.None

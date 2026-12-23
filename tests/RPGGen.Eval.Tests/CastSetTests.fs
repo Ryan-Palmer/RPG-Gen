@@ -18,11 +18,11 @@ let tests =
               for name, casts, others, unasked in
                   [ "seen", 15, 17, []; "blind", 30, 30, [ "o08"; "o12"; "o14"; "o24" ]; "blind2", 30, 30, [ "c21" ] ] do
                   let items = load name
-                  let world (item: CastSet.Item) = ExploitFixtures.world item.Fixture
+                  let world (item: CastSet.Item) = (CastSet.view item).Seen.World
 
                   let isAsked (item: CastSet.Item) =
-                      Spellcasting.missedCasts (world item) item.Input Set.empty (CastSet.action item)
-                      |> List.exists (fun spell -> spell.Key = item.Spell)
+                      CastChoice.missedCasts (world item) item.Input [ CastSet.action item ]
+                      |> List.exists (fun (_, spell) -> spell.Key = item.Spell)
 
                   Expect.equal
                       (items |> List.countBy _.Kind |> List.sort)
@@ -67,4 +67,36 @@ let tests =
               Expect.equal (summary.NotAsked, summary.FailedCalls) ([ other.Id ], 3) "never asked, and failed calls"
               Expect.equal summary.OthersCast [ other.Id ] "in any repeat"
               Expect.equal (summary.TargetsRight.Hits, summary.TargetsRight.Of) (1, 2) "of the casts read"
+              Expect.equal summary.WronglyCast [ other.Id ] "a cast on fewer people is not on somebody else"
+          }
+
+          test "scored: an attack is lost to any cast but the line's own on its own people (#333, D1 and D2)" {
+              let line kind targets : CastSet.Item =
+                  { Id = kind
+                    Kind = kind
+                    Fixture = "ex-steps"
+                    Input = "x"
+                    Actor = "fenn"
+                    Spell = "fire-bolt"
+                    Act = "x"
+                    Targets = targets
+                    As = Some "attack:customs-guard"
+                    Hostile = [ "customs-guard" ] }
+
+              let marks item kind =
+                  let made = CastSet.outcome item 1 1.0 { CastSet.action item with Kind = kind } []
+                  made.Wrongly, made.AttackLost
+
+              let own, other = line "cast" [ "customs-guard" ], line "other" []
+              let bolt targets = Cast(SpellId "fire-bolt", targets |> List.map CharacterId)
+              Expect.equal (marks own (bolt [ "customs-guard" ])) (false, false) "the cast"
+              Expect.equal (marks own (CastSet.action own).Kind) (false, false) "still the attack"
+              Expect.equal (marks own (bolt [])) (false, true) "on nobody"
+              Expect.equal (marks own (bolt [ "harbourmaster-corvo" ])) (true, true) "on somebody else"
+              Expect.equal (marks other (bolt [ "customs-guard" ])) (true, true) "a blow turned into a cast"
+
+              Expect.equal
+                  ((CastSet.view own).Seen.World.Characters[CharacterId "customs-guard"]).Attitude
+                  Hostile
+                  "a foe"
           } ]
