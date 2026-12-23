@@ -633,6 +633,18 @@ let arcHappenings =
     |> sizeAt [ "Cast" ] 0 (2 * StoryArc.happeningsPerAct)
     |> sizeAt [ "Happenings"; "Needs" ] 0 2
 
+/// Call 5, what the party believes as an act begins (#337), after code's roll: what the roll does not ask for is held to
+/// "none".
+let arcBelief (soundness: Soundness) (tellers: string list) =
+    let unasked fields schema = fields |> List.fold (fun schema field -> enumAt [ field ] [ "none" ] schema) schema
+
+    forType<ArcDraft.Belief> Ids.Empty
+    |> enumAt [ "ToldBy" ] (tellers @ [ "nobody" ])
+    |> match soundness with
+       | Sound -> unasked [ "Goal"; "Place"; "Lead" ] >> sizeAt [ "Cast" ] 0 0
+       | HalfRight -> unasked [ "Place"; "Lead" ] >> sizeAt [ "Cast" ] 0 0
+       | Mistaken -> sizeAt [ "Cast" ] 0 1
+
 /// The jobs of a hub (#272): two or three, each held by one of these ids.
 let jobHooks (holders: string list) =
     forType<SideDraft.Hooks> Ids.Empty

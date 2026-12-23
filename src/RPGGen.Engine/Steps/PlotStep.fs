@@ -236,6 +236,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            let! believed, beliefProblem =
+                task {
+                    match calls.Arc with
+                    | None -> return [], None
+                    | Some writer ->
+                        try
+                            let! events = ArcStep.believe writer pages ct
+                            return events, None
+                        with error ->
+                            return [], Some $"the belief failed: {error.Message}"
+                }
+
+            let pages = withArc believed pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -249,7 +263,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+            let arcEvents = arcBefore @ arcAfter @ revised @ believed @ dangerEvents
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -311,7 +325,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
+                arcProblems
+                @ Option.toList reviseProblem
+                @ Option.toList beliefProblem
+                @ Option.toList dangerProblem
+                @ Option.toList problem
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

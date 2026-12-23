@@ -583,11 +583,12 @@ let spoilers =
 
                           Expect.equal
                               (arc.Cast |> List.map (fun cast -> cast.Kind, cast.Wants.IsSome, cast.Bound.IsSome))
-                              [ "person", true, false; "place", false, true ]
+                              [ "person", true, false; "place", false, true; "place", false, true ]
                               "the cast"
 
+                          // The last is the believed place, which the players' journal names (#337).
                           Expect.all
-                              arc.Cast
+                              (List.truncate 2 arc.Cast)
                               (fun cast -> cast.Name.StartsWith(mark, StringComparison.Ordinal))
                               "names marked"
 

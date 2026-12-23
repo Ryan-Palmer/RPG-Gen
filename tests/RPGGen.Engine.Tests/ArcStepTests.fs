@@ -11,7 +11,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
-let private castDraft name kind role : ArcDraft.Cast =
+let castDraft name kind role : ArcDraft.Cast =
     { Name = name
       Pronouns = None
       Kind = kind
@@ -116,6 +116,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
           Happenings = fun _ _ -> Task.FromResult(Error "none drafted")
+          Belief = fun _ _ _ _ -> Task.FromResult(Error "none drafted")
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -159,7 +160,7 @@ let private openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
-let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
     { Odds =
         fun agent _ question _ ->
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
@@ -179,11 +180,10 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Arc = Some fake.Writer
       Looks = None }
 
-let private step (calls: PlotStep.Plotter) (pages: Page list) =
-    run (PlotStep.plotStep calls pages CancellationToken.None)
+let step (calls: PlotStep.Plotter) (pages: Page list) = run (PlotStep.plotStep calls pages CancellationToken.None)
 
 /// The pages with the step's results on the last one, as the store merges them.
-let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
+let recorded (result: PlotStep.PlotStep) (pages: Page list) =
     match List.rev pages with
     | last :: earlier ->
         List.rev (
@@ -304,7 +304,11 @@ let tests =
               let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
-              Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
+
+              Expect.equal
+                  (List.ofSeq noted)
+                  [ "underWay fired"; "underWay kept"; "belief refused: none drafted" ]
+                  "noted"
           }
 
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {
@@ -372,7 +376,8 @@ let tests =
 
               Expect.equal
                   (ArcPrompts.openingBrief opened)
-                  "\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: situation-at-the-opening"
+                  ("\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: situation-at-the-opening"
+                   + "\nWhat the party believes: they must find out what this is about, somewhere they have not been. They worked it out: let it show on this page as their own thought. Tell it only as something said or thought, never as a fact.")
                   "brief"
           }
 

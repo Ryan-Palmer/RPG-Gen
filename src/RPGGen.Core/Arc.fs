@@ -323,7 +323,11 @@ module StoryArc =
             // Nothing is leaned toward while a reached turning point waits for the party's reply (`actOver`).
             |> Option.filter (fun act -> turnOf act.Number arc |> Option.forall _.Reached.IsNone)
             |> Option.bind (fun act ->
-                if turnInReach world act.Number arc then
+                // The clues would show where it is, and the party may believe otherwise (#337): their journal leads them.
+                let believed = world.Beliefs |> List.exists (fun belief -> belief.Act = act.Number)
+                let told = turnOf act.Number arc |> Option.exists _.Opened.IsSome
+
+                if turnInReach world act.Number arc && (told || not believed) then
                     turnOf act.Number arc |> Option.filter waiting
                 else
                     beatsOf act.Number arc

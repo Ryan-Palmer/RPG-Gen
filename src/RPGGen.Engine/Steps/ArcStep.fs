@@ -23,6 +23,8 @@ type ArcWriter =
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         /// The act's events the party can miss (#336).
         Happenings: string -> CancellationToken -> Task<Result<ArcDraft.Happenings, string>>
+        /// What the party believes as the act begins (#337): code's roll, and who can have told them.
+        Belief: Soundness -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Belief, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
@@ -66,6 +68,9 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Happenings = fun prompt ct -> run<ArcDraft.Happenings> engine "happenings" Schema.arcHappenings prompt ct
+      Belief =
+        fun soundness tellers prompt ct ->
+            run<ArcDraft.Belief> engine "belief" (Schema.arcBelief soundness tellers) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Hooks = None
       Odds =
@@ -239,6 +244,42 @@ let private checkedDraft
                 return remade
     }
 
+/// What the party believes as act `number` begins (#337), for what code rolled. A draft refused twice leaves them code's
+/// own words, which are true, so every act with a turning point has a belief. `world`: with the act detailed.
+let believing
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (number: int)
+    (page: int)
+    (soundness: Soundness)
+    (ct: CancellationToken)
+    : Task<Event list> =
+    task {
+        match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
+        | None -> return []
+        | Some(arc, act) ->
+            let tellers = Beliefs.tellers world pages arc |> List.map _.Name
+
+            let! drafted =
+                twice
+                    (calls.Belief soundness tellers)
+                    (Beliefs.ofDraft world pages page number arc soundness)
+                    (ArcPrompts.beliefUser about world pages arc act soundness tellers)
+                    ct
+
+            return
+                match drafted with
+                | Ok formed -> [ BeliefFormed formed ]
+                | Error problem ->
+                    calls.Noted $"belief refused: {problem}"
+
+                    Beliefs.plain page number arc
+                    |> Option.map (fun (plan, first) -> BeliefFormed(plan, first, []))
+                    |> Option.toList
+    }
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -362,15 +403,26 @@ let draftWith
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
                 let! detail = detailWith about calls drafted pages 1 page ct
 
+                // With the act: the opening page tells the party what they believe.
+                let! belief =
+                    match detail with
+                    | Ok events ->
+                        let detailed = Evolve.fold drafted events
+                        believing about calls detailed pages 1 page (Beliefs.rollFor detailed 1) ct
+                    | Error _ -> Task.FromResult []
+
+                let detail = detail |> Result.map (fun events -> events @ belief)
+
                 match detail with
                 | Ok(ActDetailed(number, beats, added) :: waiting) ->
                     // Extras the writer named that nothing uses are dropped (StoryArc.unused).
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
 
-                    let inHappening =
+                    let inWaiting =
                         waiting
                         |> List.collect (fun event ->
                             match event with
+                            | BeliefFormed _ -> Beliefs.castOf event
                             | HappeningsDrafted(made, _) ->
                                 made
                                 |> List.collect (fun happening ->
@@ -381,7 +433,7 @@ let draftWith
                     let keep (entry: CastEntry) =
                         not (unused.Contains entry.Key)
                         || StoryArc.askedFor world entry
-                        || List.contains entry.Key inHappening
+                        || List.contains entry.Key inWaiting
 
                     return
                         Ok(
@@ -576,7 +628,8 @@ let private sited (world: World) (page: int) (entries: CastEntry list) : Event l
     let afterMade = Evolve.fold world created
     pickedBinds @ created @ StoryArc.bind afterMade page created
 
-let siteRoutes (world: World) (page: int) : Event list = sited world page (StoryArc.unsited world)
+let siteRoutes (world: World) (page: int) : Event list =
+    sited world page (StoryArc.unsited world @ Beliefs.unsited world |> List.distinctBy _.Key)
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
@@ -623,7 +676,8 @@ let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
 /// The turning point when the party comes to its place (#335). If the story has told it already (the strict question,
 /// on the last three pages), it is recorded as reached and nothing is told. Else its people and things are brought or
-/// made here and it is opened; `after` puts it in the next page's note.
+/// made here and it is opened; `after` puts it in the next page's note. Where the party believed it would be and it is not,
+/// they get a lead (#337).
 let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: CancellationToken) =
     task {
         match world.Arc, StoryArc.arrival pages world with
@@ -650,8 +704,9 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
 
                 return made @ StoryArc.gathered world arc.Cast beat.Needs @ [ BeatOpened(beat.Key, number) ]
         | Some arc, None ->
-            match StoryArc.happeningDue pages world with
-            | Some happening ->
+            match Beliefs.leadDue pages world, StoryArc.happeningDue pages world with
+            | Some lead, _ -> return Beliefs.tell (List.last pages).Number lead
+            | None, Some happening ->
                 let number = (List.last pages).Number
 
                 let missing =
@@ -662,7 +717,7 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
 
                 return
                     made @ StoryArc.gathered world arc.Cast happening.Needs @ [ HappeningTold(happening.Key, number) ]
-            | None -> return []
+            | None, None -> return []
         | None, _ -> return []
     }
 
@@ -739,6 +794,9 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | _ -> Task.FromResult []
 
             let world = Evolve.fold world reached
+            // What the page has shown them, they now believe (#337): before the act ends.
+            let turned = if turnPage last then Beliefs.turned world last.Number else []
+            let world = Evolve.fold world turned
             let ended = if turnPage last then StoryArc.actOver shown last.Number else []
             let world = Evolve.fold world ended
             let! arrived = if turnPage last then arriving calls pages world ct else Task.FromResult []
@@ -786,6 +844,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ bound
                 @ judged
                 @ reached
+                @ turned
                 @ ended
                 @ arrived
                 @ closed
@@ -871,7 +930,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                         Pending = fed.Pending @ [ Complication(Some beat.What) ] }
                 | _ -> fed
 
-            // The event the party has just come upon (#336), told on the next page.
+            // The event the party has just come upon (#336), or a lead (#337), told on the next page.
             let came =
                 last.Arced
                 |> Option.defaultValue []
@@ -911,6 +970,29 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 | None -> pushed
 
             opened, pushed
+
+/// What the party believes of an act detailed after the last of `pages` (#337), and its place in the world. Once the reviser
+/// is done, since it may reword the turning point the belief is about.
+let believe (calls: ArcWriter) (pages: Page list) (ct: CancellationToken) : Task<Event list> =
+    task {
+        let world = Evolve.ofPages pages
+
+        match List.tryLast pages, world.Arc |> Option.bind StoryArc.current with
+        | Some last, Some act when
+            last.Arced
+            |> Option.defaultValue []
+            |> List.exists (fun event ->
+                match event with
+                | ActDetailed(number, _, _) -> number = act.Number
+                | _ -> false)
+            && not (world.Beliefs |> List.exists (fun belief -> belief.Act = act.Number))
+            ->
+            let soundness = Beliefs.rollFor world act.Number
+            let! formed = believing None calls world pages act.Number last.Number soundness ct
+            let world = Evolve.fold world formed
+            return formed @ sited world last.Number (Beliefs.unsited world)
+        | _ -> return []
+    }
 
 /// The words a reviser may use for this world and trigger (§8).
 let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =

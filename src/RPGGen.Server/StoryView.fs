@@ -728,6 +728,7 @@ let playersSheet
     (party: MemberView list)
     (places: PlaceView list)
     (quests: QuestView list)
+    (belief: BeliefView option)
     =
     // ASCII hyphen on purpose: this sheet is model input (the suggester); the page uses Bound.signed's true minus.
     let signed value = if value >= 0 then $"+{value}" else string value
@@ -786,7 +787,10 @@ let playersSheet
       yield! party |> List.collect memberLines
       yield! section "HERE:" (here |> List.collect placeLines)
       yield! section "OTHER KNOWN PLACES:" (elsewhere |> List.collect placeLines)
-      yield! section "QUESTS:" (quests |> List.map questLine) ]
+      yield! section "QUESTS:" (quests |> List.map questLine)
+      match belief with
+      | Some belief -> yield! section "WHAT THE PARTY BELIEVES (it may be wrong):" [ $"- {belief.Words} {belief.Told}" ]
+      | None -> () ]
     |> String.concat "\n"
 
 /// The story as the book shows it; `portraitsOf` gives a character's drawn portraits, oldest first (none: not drawn).
@@ -824,7 +828,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
-    let sheetWith places = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
+    let beliefs =
+        [ for belief in Beliefs.ofAct world do
+              let words, told = Beliefs.words world belief
+              { Words = words; Told = told } ]
+
+    let sheetWith places =
+        playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests (List.tryHead beliefs)
 
     let map = mapView story.Pages world
 
@@ -849,10 +859,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
-      Beliefs =
-        [ for belief in Beliefs.ofAct world do
-              let words, told = Beliefs.words world belief
-              { Words = words; Told = told } ]
+      Beliefs = beliefs
       Journal =
         story.Pages
         |> List.map (fun page ->

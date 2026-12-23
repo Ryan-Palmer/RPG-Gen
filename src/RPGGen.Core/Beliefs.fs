@@ -53,6 +53,29 @@ let words (world: World) (belief: Belief) : string * string =
 let private holds (arc: Arc) (turn: Beat) (plan: BeliefPlan) =
     plan.Turn = turn.What && plan.Place = (StoryArc.placeOf arc turn |> Option.map _.Key)
 
+/// The belief for a storyteller, who is not told whether it is right: what they must do and where, and who told them.
+let forTelling (world: World) (belief: Belief) : string * string option =
+    let where =
+        match belief.Place |> Option.bind (nameOf world) with
+        | Some name -> $"at {name}"
+        | None -> "somewhere they have not been"
+
+    let teller =
+        match belief.From with
+        | SaidBy key -> nameOf world key
+        | SeenAt _
+        | OwnReckoning -> None
+
+    $"{belief.Goal}, {where}", teller
+
+/// The belief that still stands: the act's turning point is not told, so the party goes by what they believe.
+let standing (world: World) : Belief option =
+    current world
+    |> Option.filter (fun belief ->
+        world.Arc
+        |> Option.bind (StoryArc.turnOf belief.Act)
+        |> Option.forall (fun turn -> turn.Opened.IsNone && turn.Reached.IsNone))
+
 /// What the party would believe if they knew better: the goal and place of the act's turning point as it stands. None while
 /// the act has none.
 let private truth (world: World) (act: int) : (string * CastKey option) option =
@@ -102,8 +125,10 @@ let roll (seed: uint64) (act: int) (before: Soundness option) (placed: bool) : S
     | _ when act = 1 || before = Some Mistaken || not placed -> Sound
     | _ -> Mistaken
 
-/// The roll for act `number` of this story.
-let rollFor (seed: uint64) (world: World) (number: int) : Soundness =
+/// The roll for act `number` of this story, its dice from the words the book opens with: they never change.
+let rollFor (world: World) (number: int) : Soundness =
+    let seed = world.Arc |> Option.map (_.Opening.Situation >> Rng.hashText) |> Option.defaultValue 0UL
+
     let placed =
         world.Arc
         |> Option.bind (fun arc -> StoryArc.turnOf number arc |> Option.bind (StoryArc.placeOf arc))
@@ -125,7 +150,7 @@ let tellers (world: World) (pages: Page list) (arc: Arc) : CastEntry list =
             || StoryArc.entityOf entry |> Option.exists met.Contains))
 
 /// The cast whose names the party does not know: not in the world yet, or the arc's own and named on no page.
-let private strangers (world: World) (pages: Page list) (arc: Arc) (cast: CastEntry list) =
+let strangers (world: World) (pages: Page list) (arc: Arc) (cast: CastEntry list) =
     let unrevealed = PlayersView.unrevealed pages "" world
 
     cast
@@ -357,6 +382,17 @@ let leadDue (pages: Page list) (world: World) : Happening option =
 
 /// The events of a lead told after page `page`: the next page shows it.
 let tell (page: int) (lead: Happening) : Event list = [ HappeningsDrafted([ lead ], []); HappeningTold(lead.Key, page) ]
+
+/// The cast a first belief stands on: kept, though no beat uses it.
+let castOf (event: Event) : CastKey list =
+    match event with
+    | BeliefFormed(_, first, _) ->
+        [ yield! Option.toList first.Place
+          match first.From with
+          | SaidBy key
+          | SeenAt key -> key
+          | OwnReckoning -> () ]
+    | _ -> []
 
 /// The belief turned to the truth, once turn page `page` has told the lead or the turning point. The page comes first and
 /// the journal follows. `world`: with the page's own beat reached, before the act ends.

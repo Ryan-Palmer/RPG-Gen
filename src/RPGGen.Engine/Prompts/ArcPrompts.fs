@@ -273,6 +273,61 @@ let happeningsUser (about: string option) (world: World) (pages: Page list) (arc
           yield
               "- Cast: only new people, creatures, places and things these need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
+/// Call 5, what the party believes as an act begins (#337), for what code rolled.
+let beliefUser
+    (about: string option)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (soundness: Soundness)
+    (tellers: string list)
+    =
+    let turn = StoryArc.turnOf act.Number arc
+    let what = turn |> Option.map _.What |> Option.defaultValue String.Empty
+
+    let place =
+        turn
+        |> Option.bind (StoryArc.placeOf arc)
+        |> Option.map _.Name
+        |> Option.defaultValue "a place they do not know"
+
+    let unknown = Beliefs.strangers world pages arc arc.Cast |> List.map _.Name
+
+    String.concat
+        "\n"
+        [ yield! knownWithParty about world pages
+          yield ""
+          yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield ""
+          yield
+              $"WRITE NOW: what the party believes it must do as act {act.Number} begins. The players read it in their journal. The act's turning point is at {place}: {what}"
+          yield
+              "- Truth: what the party must really do there, as they would put it once they know. It follows the words We think we must, so it begins with a verb. At most fifteen words, and no place in it."
+          match soundness with
+          | Sound -> ()
+          | HalfRight ->
+              yield
+                  "- Goal: what they think they must do there, in the same form. The place is right and their idea of it is wrong: a fair guess from what people say so far, and plainly another thing than the truth."
+          | Mistaken ->
+              yield
+                  "- Goal: what they think they must do, in the same form. They are wrong about it and about the place: a fair guess from what people say so far, and plainly another thing than the truth."
+
+              yield
+                  $"- Place: the cast name of the place where they wrongly think it is, one that fits their idea. Never {place}, and never a place they have been to."
+
+              yield
+                  $"- Lead: one page-sized sentence saying what happens or lies open at that wrong place as the party arrives. It shows them plainly, with no search, that what they seek is at {place}, and it names {place}. It needs nobody of the cast."
+
+              yield
+                  "- Cast: the wrong place, if the cast does not hold it yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); else an empty list."
+          yield
+              $"""- ToldBy: who told the party, someone who could honestly think so: {String.Join(", ", tellers @ [ "nobody" ])}. Choose nobody if they worked it out themselves."""
+          if not unknown.IsEmpty then
+              yield
+                  $"""The party has never heard of these, so Truth and Goal never name them: {String.Join(", ", unknown)}.""" ]
+
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
 let hooksUser (world: World) (pages: Page list) =
@@ -491,10 +546,23 @@ let hubQuestion (name: string) (description: string) (order: string list) =
 /// The opening page's brief (§6): the arc's situation, after the Narrator's usual opening request. Empty with no arc,
 /// so the request is then as before.
 let openingBrief (world: World) =
+    let belief =
+        match Beliefs.standing world with
+        | Some belief ->
+            let goal, teller = Beliefs.forTelling world belief
+
+            let how =
+                match teller with
+                | Some name -> $"{name} told them so: let {name} say it to them on this page"
+                | None -> "They worked it out: let it show on this page as their own thought"
+
+            $"\nWhat the party believes: they must {goal}. {how}. Tell it only as something said or thought, never as a fact."
+        | None -> ""
+
     match world.Arc with
     | Some arc when arc.Opening.Situation <> "" ->
-        $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
-    | _ -> ""
+        $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}{belief}"
+    | _ -> belief
 
 /// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
 /// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.
@@ -520,6 +588,29 @@ let private jobLines (world: World) (page: int) =
           yield
               "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 
+/// What the party believes (#337), on every page until the turning point is told: the page may use it, and is not told
+/// whether it is right. Nothing on a page that something waits to be told on: a lead there shows them better.
+let private beliefLines (world: World) (page: int) =
+    let telling =
+        world.Notebook.Pending
+        |> List.exists (fun note ->
+            match note with
+            | Arrival _ -> true
+            | _ -> false)
+
+    match Beliefs.standing world with
+    | Some belief when world.Serving.IsNone && not telling ->
+        let goal, teller = Beliefs.forTelling world belief
+        let from = teller |> Option.map (fun name -> $" ({name} told them)") |> Option.defaultValue ""
+
+        [ yield
+              $"WHAT THE PARTY BELIEVES: they must {goal}{from}. It is their own view. People may speak of it, but the page never says or shows whether it is right, and never pushes them to it."
+          if belief.Since > 0 && belief.Since = page - 1 && not belief.From.IsSeenAt then
+              match teller with
+              | Some name -> yield $"It is new to them: if {name} is here, let {name} tell them on this page."
+              | None -> yield "It is new to them: let it come to them on this page as their own thought." ]
+    | _ -> []
+
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
 /// or an unearned beat; the closing line asks the page to answer the ending question.
@@ -538,6 +629,7 @@ let noteLines (world: World) (page: int) =
               match StoryArc.nextTurn world with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> ()
+              yield! beliefLines world page
               yield! jobLines world page ]
 
 let private pressureWords (pressure: StoryArc.Pressure) =
@@ -579,6 +671,11 @@ let plotLines (world: World) (pages: Page list) =
                           ->
                           yield $"- It waits at {entry.Name}: let the scene give the party a reason to go there."
                       | _ -> ()
+          | None -> ()
+          match Beliefs.standing world with
+          | Some belief ->
+              yield
+                  $"- The party believes they must {fst (Beliefs.forTelling world belief)}. They may be wrong: no scene, secret or clue says whether they are."
           | None -> ()
           match StoryArc.callback pages with
           | Some(name, line) -> yield $"- Bring back: {name}, {line}"
