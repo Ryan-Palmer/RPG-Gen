@@ -417,6 +417,10 @@ of those, its event told exactly once in all but one, none twice; no act ends be
 told once: a party whose action takes it away on the telling page has missed it. An event is never drafted where the
 party stands.
 
+**Also counted (the coordinator, before the run):** how often the telling page's question says no though a reader says the
+event was told there, and what then ends the act. If it happens even once in seven, propose the smallest cure, for
+example: told and answered by one reply counts as happened, unless the party left.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
