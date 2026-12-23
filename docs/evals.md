@@ -25,6 +25,8 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
 | `refuse` | an Impossible action, or the rules refused it |
+| `ready:<hero>` | that hero got ready (`Ready`), struck nobody and was not refused (#322) |
+| `moves:<hero>` | that hero acted, struck nobody and was not refused (#322) |
 | `rest` | a TakeRest action |
 
 Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no

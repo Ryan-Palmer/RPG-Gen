@@ -62,6 +62,25 @@ let tests =
               Expect.isFalse (Labelled.score "no-rest" [ long ] []) "rested"
           }
 
+          test "ready and moves ask only about the hero they name (#322)" {
+              let bram kind : PlannedAction =
+                  { Actor = CharacterId "bram"
+                    Intent = "x"
+                    Kind = kind }
+
+              let ready, attack = act (Ready "draws her dagger"), Attack(CharacterId "wolf", None)
+              let refused = Refused(CharacterId "mira", "no")
+
+              Expect.isTrue (Labelled.score "ready:mira" [ ready; bram attack ] []) "her partner may strike"
+              Expect.isFalse (Labelled.score "ready:bram" [ ready; bram attack ] []) "he struck"
+              Expect.isFalse (Labelled.score "ready:mira" [ ready; act attack ] []) "ready and a blow"
+              Expect.isFalse (Labelled.score "ready:mira" [ act (NoRoll "waits") ] []) "not the ready act"
+              Expect.isTrue (Labelled.score "moves:mira" [ act (NoRoll "walks"); bram attack ] []) "she moved"
+              Expect.isFalse (Labelled.score "moves:mira" [ act attack ] []) "read as a blow"
+              Expect.isFalse (Labelled.score "moves:mira" [ act (NoRoll "walks") ] [ refused ]) "refused"
+              Expect.isFalse (Labelled.score "moves:mira" [ bram attack ] []) "she did nothing"
+          }
+
           test "an unknown label throws" {
               Expect.throws (fun () -> Labelled.score "skill" [] [] |> ignore) "skill with no names"
               Expect.throws (fun () -> Labelled.score "rest:nap" [] [] |> ignore) "unknown rest"
