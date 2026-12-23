@@ -2046,7 +2046,7 @@ speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook
 `evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
 person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
 `RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
-(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in the orders asked) and
 `summary.json`. `--check` checks the labels alone (no model).
 
 - **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported

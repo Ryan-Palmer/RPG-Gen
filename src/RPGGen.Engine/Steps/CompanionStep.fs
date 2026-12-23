@@ -15,68 +15,53 @@ type Answer =
     { Odds: Map<string, float> option list
       Calls: Llm.CallRecord list }
 
-let private askEach
-    (engine: Engine)
-    (orders: string list list)
-    (words: string list)
-    (question: string list -> string)
-    ct
-    =
+let private answered (answers: Threading.Tasks.Task<(Map<string, float> option * Llm.CallRecord) list>) =
     task {
-        let! answers =
-            orders
-            |> inOrder (fun order -> askOdds engine "companioncheck" CompanionPrompts.rule (question order) words ct)
+        let! answers = answers
 
         return
             { Odds = List.map fst answers
               Calls = List.map snd answers }
     }
 
-/// A YES must be clear in every order, so the second order is asked only when the first is a clear YES. `party`: the
-/// party beside them when the page starts (CompanionCheck.partyBeside), in both questions.
+/// `party`: the party beside them when the page starts (CompanionCheck.partyBeside), in both questions.
 let askParted (engine: Engine) (party: string list) (name: string) (beat: string) ct =
-    task {
-        let question = CompanionPrompts.parted party name beat
-        let first, others = QuestionPrompts.yesNoOrders |> List.splitAt 1
-        let! opened = askEach engine first CompanionCheck.yesNo question ct
-
-        if not (CompanionCheck.isYes opened.Odds) then
-            return opened
-        else
-            let! confirmed = askEach engine others CompanionCheck.yesNo question ct
-
-            return
-                { Odds = opened.Odds @ confirmed.Odds
-                  Calls = opened.Calls @ confirmed.Calls }
-    }
+    askClosed
+        engine
+        "companioncheck"
+        CompanionPrompts.rule
+        CompanionCheck.yesNo
+        CompanionCheck.isYes
+        (CompanionPrompts.parted party name beat)
+        QuestionPrompts.yesNoOrders
+        ct
+    |> answered
 
 let askTerms (engine: Engine) (party: string list) (name: string) (beat: string) ct =
-    askEach
+    askClosed
         engine
-        [ CompanionCheck.terms; List.rev CompanionCheck.terms ]
+        "companioncheck"
+        CompanionPrompts.rule
         CompanionCheck.terms
+        (CompanionCheck.partingTerms >> Option.isSome)
         (CompanionPrompts.terms party name beat)
+        [ CompanionCheck.terms; List.rev CompanionCheck.terms ]
         ct
+    |> answered
 
-/// How willing someone asked to join is, in both orders. Their aims and an arc person's role are in the question: the
-/// DM's secrets.
+/// How willing someone asked to join is; unclear in one order is the middle tier. Their aims and an arc person's role are
+/// in the question: the DM's secrets.
 let askWilling (engine: Engine) (known: AskedPrompts.Known) ct =
-    task {
-        let! answers =
-            Recruit.orders
-            |> inOrder (fun order ->
-                askSecretOdds
-                    engine
-                    "joincheck"
-                    CompanionPrompts.willingRule
-                    (CompanionPrompts.willing known order)
-                    Recruit.words
-                    ct)
-
-        return
-            { Odds = List.map fst answers
-              Calls = List.map snd answers }
-    }
+    Recruit.orders
+    |> untilShort (Recruit.tier >> (<>) Recruit.Persuadable) (fun order ->
+        askSecretOdds
+            engine
+            "joincheck"
+            CompanionPrompts.willingRule
+            (CompanionPrompts.willing known order)
+            Recruit.words
+            ct)
+    |> answered
 
 /// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.
 let calling (engine: Engine) (request: string) ct =

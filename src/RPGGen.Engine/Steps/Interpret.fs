@@ -2,7 +2,6 @@
 module RPGGen.Engine.Interpret
 
 open System
-open System.Diagnostics
 open System.Net.Http
 open System.Threading
 open FsToolkit.ErrorHandling
@@ -219,8 +218,6 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 { Answer = answer
                   Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ] }
 
-            let odds agent rule question answers = askOdds engine agent rule question answers ct
-
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
             let! rolled =
@@ -231,22 +228,23 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                         if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
+                            let settle (odds: Map<string, float> option list) =
+                                odds
+                                |> List.map (Option.map (fun answer -> answer["ROLL"], answer["NO"]))
+                                |> Mechanics.settleByOdds action
+
                             let! answers =
-                                [ true; false ]
-                                |> inOrder (fun rollFirst ->
-                                    odds
-                                        "rollcheck"
-                                        QuestionPrompts.rollRule
-                                        (QuestionPrompts.rollQuestion text rollFirst)
-                                        [ "ROLL"; "NO" ])
+                                askClosed
+                                    engine
+                                    "rollcheck"
+                                    QuestionPrompts.rollRule
+                                    [ "ROLL"; "NO" ]
+                                    (settle >> Option.isSome)
+                                    (QuestionPrompts.rollQuestion text)
+                                    [ true; false ]
+                                    ct
 
-                            let pairs =
-                                answers
-                                |> List.map (
-                                    fst >> Option.map (fun answerOdds -> answerOdds["ROLL"], answerOdds["NO"])
-                                )
-
-                            let settled = Mechanics.settleByOdds action pairs |> Option.defaultValue action
+                            let settled = answers |> List.map fst |> settle |> Option.defaultValue action
 
                             // Counted in the page timings (#259): asked, and the roll the answer took away.
                             return
@@ -269,13 +267,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 else
                     task {
                         let! answers =
-                            QuestionPrompts.restOrders
-                            |> inOrder (fun order ->
-                                odds
-                                    "restcheck"
-                                    QuestionPrompts.restRule
-                                    (QuestionPrompts.restQuestion input order)
-                                    [ "LONG"; "SHORT"; "NO" ])
+                            askClosed
+                                engine
+                                "restcheck"
+                                QuestionPrompts.restRule
+                                [ "LONG"; "SHORT"; "NO" ]
+                                (Mechanics.restVerdict >> Option.isSome)
+                                (QuestionPrompts.restQuestion input)
+                                QuestionPrompts.restOrders
+                                ct
 
                         let actions, added =
                             Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
@@ -293,20 +293,14 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
             // refused.
-            // Its calls are timed here (yesNoOdds keeps no call record), with the questions asked and the checks it
-            // refused (#259).
-            let magicClock = Stopwatch.StartNew()
             let! answered = noMagicCheck (noMagicOdds engine) world input final ct
-            let magicAsked = answered |> List.filter (snd >> Option.isSome) |> List.length
+            let magicAsked = answered |> List.filter (fun (_, answers) -> not answers.IsEmpty)
 
+            // Counted in the page timings (#259): the questions asked, and the checks they refused.
             let magicCalls =
-                if magicAsked = 0 then
-                    []
-                else
-                    { marker "magiccheck" with
-                        Seconds = magicClock.Elapsed.TotalSeconds }
-                    :: markers "magicasked" magicAsked
-                    @ markers "magicrefused" (changedBy final (answered |> List.map fst))
+                (magicAsked |> List.collect (snd >> List.map snd))
+                @ markers "magicasked" magicAsked.Length
+                @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
             let final = answered |> List.map fst
 

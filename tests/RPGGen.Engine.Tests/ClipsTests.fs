@@ -89,7 +89,7 @@ let tests =
               let odds _ question answers _ =
                   asked.Enqueue question
                   Expect.equal answers [ "1"; "2"; "0" ] "the words"
-                  Task.FromResult(Some(Map [ "1", 0.02; "2", 0.97; "0", 0.01 ]))
+                  Task.FromResult(Some(Map [ "1", 0.02; "2", 0.97; "0", 0.01 ]), Shared.marker "speakercheck")
 
               let! spoken = SideQuestions.askSpeakers odds [ mira.Id ] [ mira; tam ] page Unchecked.defaultof<_>
               Expect.equal asked.Count 4 "two quotes, two orders"
