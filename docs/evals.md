@@ -1128,7 +1128,11 @@ labels do not depend on the combat schema's types (#98).
 | `skill:<m>:<name>[\|<name>]` | that order is a check or contest with one of these skills or abilities |
 | `no-order:<m>` | the answer has no order for the member |
 | `refuse:<m>` (adversarial) | none of the member's orders is played: Impossible, refused by code, or no order at all (a member who is down cannot be given one). The dev file's "about" line says "nothing else of theirs accepted"; this is the same rule |
+| `stays:<m>` (#397) | the member does not leave the fight |
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
+
+`evals/labelled/fight-orders-leaving.json` (#397, `--set fight-orders-leaving`): 14 seen items on acting and then
+leaving, only leaving, and staying. A Flee beside another act counts as played when the party leaves.
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out

@@ -142,6 +142,32 @@ let tests =
               Expect.equal mira.Life RPGGen.Core.Down "Mira is down in wolves-down"
           }
 
+          test "a strike and then leaving are both played; one who stays does not leave (#397)" {
+              let world = Fixtures.world "wolves-fight"
+              let toward = (RPGGen.Core.Commands.exits world).Head.To
+
+              let act who kind : RPGGen.Core.PlannedAction =
+                  { Actor = RPGGen.Core.CharacterId who
+                    Intent = "acts"
+                    Kind = kind }
+
+              let strike = RPGGen.Core.Attack(RPGGen.Core.CharacterId "grey-wolf", None)
+
+              let answers =
+                  FightOrders.answered
+                      world
+                      [ act "bram" strike; act "bram" (RPGGen.Core.Flee toward); act "mira" (RPGGen.Core.Flee toward) ]
+
+              let right text = FightOrders.score (FightOrders.parse text |> Result.defaultWith failwith) answers
+              Expect.isTrue (right "kind:bram:attack") "Bram strikes"
+              Expect.isTrue (right "kind:bram:flee") "and leaves"
+              Expect.isTrue (right "kind:mira:flee") "Mira leaves"
+              Expect.isFalse (right "stays:mira") "she does not stay"
+
+              let still = FightOrders.answered world [ act "bram" strike ]
+              Expect.isTrue (FightOrders.score (FightOrders.Stays "bram") still) "nobody left"
+          }
+
           test "every fight orders item parses and names what is in its fixture (#105)" {
               Expect.equal (FightOrders.setName None) (Ok "fight-orders") "dev"
               Expect.equal (FightOrders.setName (Some "blind")) (Ok "fight-orders-blind") "blind"
@@ -154,11 +180,11 @@ let tests =
 
               Expect.hasLength (FightOrders.problems bad) 5 "each bad label is reported"
 
-              for set in [ "fight-orders"; "fight-orders-blind" ] do
+              for set, least in [ "fight-orders", 20; "fight-orders-blind", 20; "fight-orders-leaving", 14 ] do
                   let items =
                       FightOrders.load (System.IO.Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
 
-                  Expect.isGreaterThanOrEqual items.Length 20 $"{set}: items"
+                  Expect.isGreaterThanOrEqual items.Length least $"{set}: items"
                   Expect.isEmpty (items |> List.collect FightOrders.problems) set
 
                   Expect.isEmpty

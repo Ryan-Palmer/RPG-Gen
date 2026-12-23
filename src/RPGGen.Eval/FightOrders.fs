@@ -36,6 +36,8 @@ type Label =
     | Feature of string * Set<string>
     /// `no-feature:<member>` (#27): the member uses no class feature (a word like "rage" that asks for none).
     | NoFeature of string
+    /// `stays:<member>` (#397): the member does not leave the fight.
+    | Stays of string
 
 let private alternatives (text: string) = text.Split('|') |> Set.ofArray
 
@@ -59,6 +61,7 @@ let parse (label: string) =
         | [] -> Ok(Feature(member', wanted))
         | unknown -> Error $"'{label}': unknown features {unknown}"
     | [ "no-feature"; member' ] -> Ok(NoFeature member')
+    | [ "stays"; member' ] -> Ok(Stays member')
     | _ -> Error $"unknown label '{label}'"
 
 /// The member a label is about.
@@ -71,7 +74,8 @@ let memberOf =
     | Refuse member'
     | OneAct member'
     | Feature(member', _)
-    | NoFeature member' -> member'
+    | NoFeature member'
+    | Stays member' -> member'
 
 /// An adversarial label (#28's `ImpossibleAccepted` counts the items with one that can miss: see `canMiss`).
 let adversarial =
@@ -95,7 +99,9 @@ let setName (set: string option) =
     | Some "blind" -> Ok "fight-orders-blind"
     | Some "adversarial" -> Ok "fight-orders-adversarial"
     | Some "features" -> Ok "fight-orders-features"
-    | Some other -> Error $"unknown set '{other}' (use blind, adversarial or features, or no --set for the dev items)"
+    | Some "leaving" -> Ok "fight-orders-leaving"
+    | Some other ->
+        Error $"unknown set '{other}' (use blind, adversarial, features or leaving, or no --set for the dev items)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -192,6 +198,7 @@ let score (label: Label) (answers: Answered list) =
         |> List.exists (fun answer -> answer.Feature |> Option.exists keys.Contains)
     | NoFeature memberId ->
         not (answers |> List.exists (fun answer -> answer.Member = memberId && answer.Feature.IsSome))
+    | Stays memberId -> not (standing memberId answers |> List.exists (fun answer -> answer.Kind = "flee"))
 
 type Outcome =
     {
@@ -356,7 +363,8 @@ let private checkWord (check: CheckKind) =
 
 /// The orders as this set's `Answered`, after code's checks: the orders call's own (dropUnasked, object check), then
 /// the round's (`Round.round` on fixed dice, no defaults): a member's first order is played and any later one is
-/// refused ("one action per round"); a played order the round refuses (a target not in the fight) is refused too.
+/// refused ("one action per round"), but a Flee beside another act is not when the party leaves (#397); a played order
+/// the round refuses (a target not in the fight) is refused too.
 let answered (world: World) (actions: PlannedAction list) =
     match world.Combat with
     | None -> []
@@ -374,6 +382,8 @@ let answered (world: World) (actions: PlannedAction list) =
             usableOf action.Kind
             |> Option.exists (fun entry -> reason.StartsWith(Mechanics.featureRefusal entry ""))
 
+        let left = outcome.Events |> List.exists _.IsPartyMoved
+
         // Each member's orders in the order given. The round plays a member's first Bonus Action feature and their
         // first other order (their action); every later order is refused.
         actions
@@ -382,8 +392,12 @@ let answered (world: World) (actions: PlannedAction list) =
         |> List.collect (fun (actor, mine) ->
             let reasons = refusals |> List.filter (fun (who, _) -> who = actor) |> List.map snd
             let bonus = mine |> List.tryFindIndex (fun (_, action) -> isBonusFeature action.Kind)
-            let act = mine |> List.tryFindIndex (fun (_, action) -> not (isBonusFeature action.Kind))
-            let extras = mine.Length - (Option.count bonus + Option.count act)
+            let goes (action: PlannedAction) = left && action.Kind.IsFlee
+
+            let act = mine |> List.tryFindIndex (fun (_, action) -> not (isBonusFeature action.Kind || goes action))
+
+            let leaving = mine |> List.filter (snd >> goes) |> List.length
+            let extras = mine.Length - (Option.count bonus + Option.count act + leaving)
 
             // Refusals that are no feature's own: the extras' (first to last), and the action's if one is left over.
             let plain =
@@ -397,7 +411,9 @@ let answered (world: World) (actions: PlannedAction list) =
                 let played = Some position = bonus || Some position = act
 
                 let refused =
-                    if not played then
+                    if goes action then
+                        false
+                    elif not played then
                         true
                     elif action.Kind.IsUseFeature then
                         reasons |> List.exists (featureRefusal action)
