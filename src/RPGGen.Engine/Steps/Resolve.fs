@@ -51,6 +51,7 @@ type Attempt =
         RuleDropped: Op list
         /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
         PriceFixed: Op list
+        IdleDropped: Op list // refused ops that would have changed nothing (Decide.Applied.Idle, #325)
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
         Accepted: (Op * World) list
@@ -73,6 +74,17 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
             && (Legality.asked denials accepted world rejection.Op).IsSome)
         |> List.length
 
+/// `ops` without `dropped`, each taken out once, the last of equal ops first (a repeat is what changes nothing).
+let private without (dropped: Op list) (ops: Op list) =
+    List.foldBack
+        (fun op (kept, left) ->
+            match left |> List.tryFindIndex ((=) op) with
+            | Some index -> kept, List.removeAt index left
+            | None -> op :: kept, left)
+        ops
+        ([], dropped)
+    |> fst
+
 /// Apply one answer: drop any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
 /// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
@@ -82,7 +94,8 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
+/// without a fight pay their XP after the ops. Refused ops that would have changed nothing are dropped too, so they
+/// call for no repair (#325, Decide.Applied.Idle). A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
 /// `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
@@ -97,10 +110,11 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
+    let idle = paid.Idle |> List.map _.Op
 
     { Resolution =
         { raw with
-            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
+            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) |> without idle }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected
@@ -109,6 +123,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       CompanionHeld = companionHeld
       RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
       PriceFixed = priceFixed
+      IdleDropped = idle
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
 
@@ -136,6 +151,7 @@ type Resolved =
         CompanionHeld: Op list // of the kept answer (Attempt.CompanionHeld, #224)
         RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
         PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
+        IdleDropped: Op list // of the kept answer (Attempt.IdleDropped, #325)
         SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
         /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
         /// the harm); empty on other pages.
@@ -328,6 +344,7 @@ let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op li
     span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
     span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
     span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
+    span.Tag("rpggen.idledropped", Json.serialize first.IdleDropped)
     span.Tag("rpggen.slipdropped", Json.serialize slipDropped)
 
 let private moved (check: MoveCheck option) = check |> Option.exists _.Moved
@@ -356,6 +373,7 @@ let private resolvedFrom
       CompanionHeld = kept.CompanionHeld
       RuleDropped = kept.RuleDropped
       PriceFixed = kept.PriceFixed
+      IdleDropped = kept.IdleDropped
       SlipDropped = slipDropped
       HarmDropped = harm
       XpDropped = xp
@@ -554,7 +572,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 
 /// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
 /// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
-/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
+/// nor Rejected, as are "idledropped": refused ops that would have changed nothing (#325); "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
 /// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about), "companionheld"
 /// (a companion's own moves and attitudes held for them, not in "shapedropped") and "companionstayed" (of those, the ones nobody parted by).
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
@@ -633,6 +651,7 @@ let pageTimings
           "shapedropped", float resolved.ShapeDropped.Length
           "ruledropped", float resolved.RuleDropped.Length
           "pricefixed", float resolved.PriceFixed.Length
+          "idledropped", float resolved.IdleDropped.Length
           "resolve", resolved.ResolveCall.Seconds
           "hostilecheck",
           resolved.SettleCalls

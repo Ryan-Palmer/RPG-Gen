@@ -69,6 +69,7 @@ let private timed =
       keys "shapeMoves" None None (Some "shapedropped") (Some "shapedropped")
       keys "ruleDrops" None None (Some "ruledropped") (Some "ruledropped")
       keys "fixPrices" None None (Some "pricefixed") (Some "pricefixed")
+      keys "idleOps" None None (Some "idledropped") (Some "idledropped")
       keys "hostile" (Some "hostileasked") (Some "hostilecheck") (Some "hostiledemoted") (Some "hostiledemoted")
       keys "quest" (Some "questasked") (Some "questcheck") (Some "questheld") (Some "questheld")
       keys "slip" (Some "slipasked") (Some "slipcheck") (Some "slipchanged") (Some "slipchanged")

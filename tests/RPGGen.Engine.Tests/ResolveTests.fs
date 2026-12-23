@@ -32,6 +32,7 @@ let private applied: Resolve.Attempt =
       CompanionHeld = []
       RuleDropped = []
       PriceFixed = []
+      IdleDropped = []
       Accepted = []
       LegalShadow = 0 }
 
@@ -45,6 +46,7 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       CompanionHeld = []
       RuleDropped = []
       PriceFixed = []
+      IdleDropped = []
       SlipDropped = []
       HarmDropped = []
       XpDropped = []
@@ -240,6 +242,118 @@ let tests =
                       1.0
 
               Expect.equal timings["shapedropped"] 1.0 "the count marker"
+          }
+
+          test "refused ops that would change nothing are dropped, not repaired, and counted as idledropped (#325)" {
+              let mira = CharacterId "mira"
+              let bram = CharacterId "bram"
+              let here = Location world.PartyLocation
+              let dead = Evolve.fold world [ LifeChanged(bram, Dead) ]
+
+              let idle =
+                  [ UpdateDescription(here, "The air is thick with the smell of salt.")
+                    SetTag(here, "The sound of shouting and splashing rises from the shoreline through the rain.")
+                    ChangeGold(mira, 0)
+                    RemoveCondition(mira, Prone)
+                    Heal(mira, "a careful look", Full)
+                    AddCondition(bram, Prone, Some 10)
+                    Fall(bram, 30, "the ledge gives way")
+                    Damage(bram, "steam", Nuisance, Fire) ]
+
+              let first = attempt (context ()) dead false (answer (SetFact("tide", "out") :: idle))
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal first.IdleDropped idle "each is dropped"
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "and not requested"
+              Expect.equal first.Events [ SecondsPassed 6; FactSet("tide", "out") ] "nothing else happened"
+
+              let timings =
+                  Resolve.pageTimings
+                      (call "interpret" false)
+                      []
+                      { resolved None with
+                          IdleDropped = first.IdleDropped }
+                      None
+                      1.0
+
+              Expect.equal timings["idledropped"] 8.0 "the count marker"
+          }
+
+          test "refused ops that say something are still repaired (#325)" {
+              let mira = CharacterId "mira"
+              let bram = CharacterId "bram"
+              let dead = Evolve.fold world [ LifeChanged(bram, Dead) ]
+
+              let telling =
+                  [ Heal(bram, "a prayer to raise him", Full)
+                    SetFact("Old Tam took a bribe to leave the chapel door unlatched", "true")
+                    SetTag(Character mira, "Mira has sworn never to go back to the thieves' guild")
+                    ChangeGold(mira, -1000000)
+                    RemoveCondition(CharacterId "nobody", Prone) ]
+
+              let first = attempt (context ()) dead false (answer telling)
+              Expect.equal (first.Rejected |> List.map _.Op) telling "each is refused"
+              Expect.isEmpty first.IdleDropped "none is dropped"
+          }
+
+          test "of two equal ops, the first counts and the repeat is dropped (#325)" {
+              let mira = CharacterId "mira"
+              let prone = Evolve.fold world [ ConditionAdded(mira, Prone, None) ]
+              let up = RemoveCondition(mira, Prone)
+              let first = attempt (context ()) prone false (answer [ up; SetFact("tide", "out"); up ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal first.Resolution.Ops [ up; SetFact("tide", "out") ] "asked once"
+              Expect.equal first.IdleDropped [ up ] "the repeat"
+          }
+
+          test "someone made again is dropped and later ops still find them; one who has turned is repaired (#325)" {
+              let tam = CharacterId "old-tam"
+
+              let again attitude =
+                  CreateCharacter
+                      { Name = "Old Tam"
+                        Concept = "an old fisherman"
+                        Visual = "old fisherman"
+                        Description = "wringing his hands"
+                        StatBlock = None
+                        Attitude = attitude
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let later = [ AddCondition(tam, Prone, Some 1); SetAttitude(tam, Indifferent) ]
+              let first = attempt (context ()) (withTam false) false (answer (again Friendly :: later))
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal first.IdleDropped [ again Friendly ] "the second making"
+              Expect.equal first.Resolution.Ops later "the later ops stand"
+              Expect.equal first.World.Characters[tam].Attitude Indifferent "and found him"
+              Expect.equal first.World.Characters.Count (withTam false).Characters.Count "one Old Tam"
+
+              // Made and made again in one answer: the later ops find the first.
+              let twice = attempt (context ()) world false (answer (again Friendly :: again Friendly :: later))
+              Expect.isEmpty twice.Rejected "nothing to repair"
+              Expect.equal twice.Resolution.Ops (again Friendly :: later) "made once"
+
+              let turned = attempt (context ()) (withTam false) false (answer [ again Hostile ])
+              Expect.equal (turned.Rejected |> List.map _.Op) [ again Hostile ] "that he turned is not lost"
+          }
+
+          test "an op the page itself refused is repaired, though it would change nothing (#325, #244)" {
+              let bram = CharacterId "bram"
+              let heal = Heal(bram, "Second Wind", Light)
+
+              let played: (PlannedAction * RollResult list) list =
+                  [ { Actor = bram
+                      Intent = "Bram uses his Second Wind."
+                      Kind = Impossible "Bram has no Second Wind" },
+                    [ Refused(bram, "Bram has no Second Wind") ] ]
+
+              let context =
+                  { context () with
+                      Denials = Some(Denials.ofPage world played) }
+
+              let first = attempt context world false (answer [ heal ])
+              let denied = first.Rejected |> List.collect _.Errors |> List.exists Denials.isDenial
+              Expect.isTrue denied "the denial stands"
+              Expect.isEmpty first.IdleDropped "not dropped"
           }
 
           test

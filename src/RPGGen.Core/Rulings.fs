@@ -518,6 +518,7 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
+        Idle: Rejection list // refused, and would have changed nothing (`Decide.Applied.Idle`, #325)
         XpDropped: Rejection list
         OvercomeXp: Event list
         /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
@@ -545,6 +546,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         { World = after
           Events = events
           Rejected = rejected
+          Idle = applied.Idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
           Accepted = applied.Accepted }
@@ -554,6 +556,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         { World = paid.World
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
+          Idle = applied.Idle @ paid.Idle
           XpDropped = []
           OvercomeXp = []
           Accepted = applied.Accepted @ paid.Accepted }
@@ -561,6 +564,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
+          Idle = applied.Idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
           Accepted = applied.Accepted }
