@@ -310,7 +310,13 @@ The set has been run once and is spent for deciding; its lines are still unread 
 ends in round 3: 0.13 s, and 0.23 s for "We keep fighting.", which needs the second order. Two lines are too few for a
 median, so the 30 tuning lines were timed too: 0.16 s (run `20261222-190206-297-tuning-play`).
 
-**Left:** `combat-clear` with needless questions counted (mark 6: a page with `actnone` is one).
+**Mark 6 fails, so it does not ship as it is** (23 Dec, run `20261223-105237-297-combat-clear`, 3 seeds, eval mode, 90 turns).
+No turn failed and no invariant broke, but 2 of the 40 typed fight lines were read as giving nobody an act; the mark is 0.
+- Both are the script's "We search the beach for whatever the wolves were after.", sent while a wolf still stood (NONE 0.98 in
+  the order kept in `compass-wolves` seed 1). Searching is an act, so the question is needless. In five older runs the
+  orders call gave this line search checks.
+- "We bind our cuts and rest a while." came close: NONE 0.98 and 0.88, against the 0.9 threshold.
+- The act list in the question names only fighting acts and talk. An act that is not about the fight looks like none.
 
 ## Evidence
 
