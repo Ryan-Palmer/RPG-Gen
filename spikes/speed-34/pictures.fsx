@@ -74,9 +74,8 @@ let quiet () =
         let code, peak = watched (exe arm) $"images draw --label {name} --scenarios {scenario} --pages {pages}" limit
         if code <> 0 then (say $"stopped: exit {code}, peak {peak} MiB"; exit 1)
         [ for line in File.ReadAllLines(Path.Combine(runs, folder name, "drawn.jsonl")) |> Array.skip 1 do
-            let drawn = JsonDocument.Parse(line).RootElement
-            let time (key: string) = match drawn.GetProperty("Timings").TryGetProperty key with | true, value -> value.GetDouble() | _ -> 0.0
-            time "page" + time "words" ]
+            // "page" holds the seconds of reading the words too (Illustrate.paint).
+            JsonDocument.Parse(line).RootElement.GetProperty("Timings").GetProperty("page").GetDouble() ]
     let canals, night = "1,3,4,5,6", "1,2,3,4,5"
     let newCanals = seconds "new" "34-quiet-1" "bell-canals" canals
     let headCanals = seconds "head" "34-quiet-2" "bell-canals" canals

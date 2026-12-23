@@ -299,11 +299,13 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
 
 1. **Memory: pass.** Highest reading 27,798 MiB, from starts of 20,391-20,803. Head: 28,335, with other settings of Gemma at its end.
 2. **No doubts: pass.** 52 of 52 pages, none read on the CPU, no 30 s wait ran out.
-3. **Speed: open.** On the 22 clean pages new takes 13.0 s and head 18.7 (paired median 5.7 s, 5 needed). But the cross-check cannot be made: the
-   9 Dec runs kept no times. And the machine was not quiet: head took 15.0-16.5 s on `bell-night` on 10 Dec and 19.1 now, and new's own pages
-   slowed from ~9 to ~14 s in its first five minutes. A quiet test, head and new in turn, decides.
-   *The quiet test (written before it runs):* `pictures.fsx --quiet`, eight pages of the two bell stories in the order new, head, head, new, words
-   included. The first page of each block also draws the portraits and is not counted. New's median must be at least 5 s below head's.
+3. **Speed: open.** On the 22 clean pages new takes 10.3 s and head 18.7 (paired median 8.5 s, 5 needed). *Corrected at 23:35:* this note
+   first said 13.0 and 5.7 s. That was wrong: `Timings.page` already holds the seconds of reading the words, and they were added again.
+   The cross-check cannot be made, because the 9 Dec runs kept no times, and the machine was not quiet for either arm. A quiet test decides.
+   *The quiet test (written before it runs):* `pictures.fsx --quiet`, eight pages of the two bell stories in the order new, head, head, new, by
+   `Timings.page`. The first page of each block also draws the portraits and is not counted. New's median must be at least 5 s below head's.
+   Gemma stays loaded in eval mode for both. The run is noisy, and does not count, if programs other than ComfyUI and the test itself use more than 15%
+   of the CPU on average in any block.
 4. **Quality: fails, on one page.** `FiguresEnough` loses 1 of 52 and its bar is 0 (`slot34three`: head judged three times, the others once).
    The coordinator decides with Ryan.
 
