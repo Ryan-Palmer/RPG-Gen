@@ -103,21 +103,33 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
 let linkRule =
     "You help run a D&D 5e storybook game. The player's plan has two steps, each with its own dice roll. You say whether the second step depends on how the first one goes. Often it does not: two characters each do their own thing, or one character does two separate things."
 
-/// How a second step may depend on the first (`Chains`). A strike can only be aimed at the first step's thing.
-let linkOptions (strike: bool) =
-    if strike then
-        [ "THING", "it is a blow or shot at the object that the first step threw, dropped or moved"
-          "APART", "it is a blow or shot at anyone or anything else" ]
-    else
-        [ "HELPED", "it can be tried either way, but the first step is meant to make it easier"
-          "REQUIRES",
-          "it acts on something the first step finds, frees, throws or reaches, so if the first step fails there is nothing to try"
-          "APART", "the first step makes no difference to it" ]
+/// How a second step may depend on the first (`Chains`).
+let linkOptions =
+    [ "HELPED", "it can be tried either way, but the first step is meant to make it easier"
+      "REQUIRES",
+      "it acts on something the first step finds, frees, throws or reaches, so if the first step fails there is nothing to try"
+      "APART", "the first step makes no difference to it" ]
 
 let linkQuestion (input: string) (first: string) (second: string) (order: (string * string) list) =
     let lines, words = rulingLines order
 
     $"The player writes: {input}\nFirst step: {first}\nSecond step: {second}\nWhat is true of the second step?\n{lines}\nAnswer with one word: {words}."
+
+// ---------- The two-tries question (#273, docs/design/chained-checks.md section 10) ----------
+
+let triesRule =
+    "You help run a D&D 5e storybook game. The code rolls the dice. You say how many dice rolls the player's line needs. Most lines need one, even when they tell in several words how the thing is done."
+
+let twoTries = "TWO"
+
+let triesOptions =
+    [ "ONE", "one roll decides it all; any other act in the line is easy, safe, or only how the thing is done"
+      twoTries,
+      "two rolls, one after the other: first a hard or risky act that could fail on its own, then another act that builds on it" ]
+
+let triesQuestion (input: string) (_act: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The player writes: {input}\nHow many rolls does this need?\n{lines}\nAnswer with one word: {words}."
 
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."

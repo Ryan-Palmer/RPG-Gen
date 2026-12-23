@@ -51,7 +51,6 @@ let run (set: string) (repeats: int) (label: string) =
                    ImpossibleAccepted = Stats.format summary.ImpossibleAccepted
                    Unsplit = Stats.format summary.Unsplit
                    FalseLink = Stats.format summary.FalseLink
-                   FalseThing = Stats.format summary.FalseThing
                    ByClass =
                     summary.ByClass |> List.map (fun (labelClass, ratio) -> $"{labelClass}: {Stats.format ratio}") |}
                Misses =

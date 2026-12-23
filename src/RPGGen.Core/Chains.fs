@@ -6,13 +6,12 @@ module RPGGen.Core.Chains
 /// A roll missed by this much or less nearly worked: the SRD marks a bad failure at 5 or more.
 let nearMargin = 4
 
-/// A step that may be in a link: an ability or skill check, a contest or an attack. Not a saving throw, which resists
-/// something and is no step of a plan.
-let private isStep (kind: ActionKind) =
+/// A step that may be in a link: an ability or skill check, or a contest. Not a saving throw, which resists something and
+/// is no step of a plan, and not an attack on a creature, which starts a round.
+let isStep (kind: ActionKind) =
     match kind with
     | AbilityOrSkillCheck _
-    | Contest _
-    | Attack _ -> true
+    | Contest _ -> true
     | _ -> false
 
 /// The pairs the link question asks about: each step with the step just before it (their places in the list).
@@ -23,32 +22,15 @@ let pairs (actions: PlannedAction list) =
     |> List.pairwise
     |> List.map (fun ((earlier, _), (later, _)) -> earlier, later)
 
-/// The reason on a check that `atThing` made, so a reader can tell it from the Interpreter's own.
-let thingReason = "hitting the thing"
-
-/// The strike at the thing an earlier step threw or dropped (the THING answer): a check to hit it, not an attack on
-/// whomever the id enum forced. Dexterity with a ranged weapon, Strength with any other. Easy: the SRD gives glass AC 13,
-/// and an attack roll would add the proficiency bonus that a check leaves out.
-let atThing (world: World) (action: PlannedAction) =
-    match action.Kind, world.Characters.TryFind action.Actor with
-    | Attack(_, weapon), Some actor ->
-        let ability = if (Sheet.attackWith world actor weapon).Ranged then Dexterity else Strength
-
-        { action with
-            Kind = Check(thingReason, AbilityCheck ability, Easy, Normal, None) }
-    | _ -> action
-
 /// How a step went, from the rolls it made; None when it needed no roll.
 let outcomeOf (rolls: RollResult list) =
     let missedBy margin = if margin <= nearMargin then StepOutcome.NearlyWorked else StepOutcome.Failed
 
     match List.tryLast rolls with
     | Some(Checked(_, _, _, _, true))
-    | Some(Contested(_, _, _, _, true))
-    | Some(Attacked(_, _, _, _, _, true, _, _)) -> Some StepOutcome.Worked
+    | Some(Contested(_, _, _, _, true)) -> Some StepOutcome.Worked
     | Some(Checked(_, _, dc, roll, false)) -> Some(missedBy (dc - roll.Total))
     | Some(Contested(_, roll, _, opposing, false)) -> Some(missedBy (opposing.Total - roll.Total))
-    | Some(Attacked(_, _, _, roll, armorClass, false, _, _)) -> Some(missedBy (armorClass - roll.Total))
     | Some(Refused _)
     | Some(Chained _) -> Some StepOutcome.NotTried
     | _ -> None

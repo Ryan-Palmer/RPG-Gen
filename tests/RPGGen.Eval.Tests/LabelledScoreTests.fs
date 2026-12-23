@@ -220,7 +220,7 @@ let tests =
               Expect.isFalse (score "no-chain" (linked StepLink.Helps)) "a false link"
           }
 
-          test "unsplit plans, false links and strikes wrongly turned at a thing are counted (#262)" {
+          test "unsplit plans and false links are counted (#262)" {
               let outcome label actions links : Labelled.Outcome =
                   { Item =
                       { Fixture = "compass-beach"
@@ -238,7 +238,6 @@ let tests =
                             Guards = []
                             Links = Some links } }
 
-              let thing = act (Check(Chains.thingReason, AbilityCheck Dexterity, Easy, Normal, None))
               let climb = check (SkillCheck Athletics)
 
               let needs =
@@ -249,17 +248,16 @@ let tests =
               let summary =
                   Labelled.summarise
                       [ outcome "chain:needs" [ climb ] []
-                        outcome "chain:aims" [ climb; thing ] needs
+                        outcome "chain:aims" [ climb; climb ] needs
                         outcome "no-chain" [ climb; climb ] []
-                        outcome "attack:wolf" [ climb; thing ] needs ]
+                        outcome "attack:wolf" [ climb; climb ] needs ]
 
               Expect.equal (summary.Unsplit.Hits, summary.Unsplit.Of) (1, 2) "one plan was one step"
               Expect.equal (summary.FalseLink.Hits, summary.FalseLink.Of) (1, 2) "a link on a line with none"
-              Expect.equal (summary.FalseThing.Hits, summary.FalseThing.Of) (1, 2) "the lawful attack"
           }
 
           test "the chains sets load, and every label scores (#262)" {
-              for name in [ "chains"; "chains-blind" ] do
+              for name in [ "chains"; "chains-blind"; "folds"; "folds-blind" ] do
                   let file = Expect.wantOk (Labelled.setName (Some name)) "a known set"
                   let items = Labelled.load (Path.Combine(Context.repoRoot, "evals", "labelled", file + ".json"))
                   Expect.isGreaterThan items.Length 30 name
@@ -284,10 +282,21 @@ let tests =
                   let world = Fixtures.world item.Fixture
                   let links = [ { Step = 1; After = 0; Link = link } ]
 
-                  // The THING answer comes after the code checks, as in `Interpret.interpret`.
+                  // The attack step comes after the code checks, as in `Interpret.interpret`: a shot at the lamp (#314).
+                  let settled (action: PlannedAction) =
+                      if action.Kind.IsAttack then
+                          AttackChoice.settleBlow
+                              world
+                              action
+                              AttackChoice.Unarmed
+                              action
+                              [ Some(Map [ AttackChoice.AtThing, 1.0; AttackChoice.AtSomeone, 0.0 ]) ]
+                      else
+                          action
+
                   let actions =
                       Labelled.recheck (Fixtures.pages item.Fixture) world item.Input [ first; second ]
-                      |> List.mapi (fun index action -> if index = 1 then Chains.atThing world action else action)
+                      |> List.map settled
 
                   // Every seed: the second step is tried on some and not on others.
                   for seed in 1UL .. 20UL do

@@ -122,34 +122,6 @@ let tests =
               Expect.isEmpty (Chains.pairs [ bump; talk ]) "one step"
           }
 
-          test "a strike at the thing an earlier step threw is a check to hit it" {
-              let weapon name = world.Items.Values |> Seq.tryFind (fun item -> item.Name = name) |> Option.map _.Id
-
-              let kindOf actor weaponName =
-                  (Chains.atThing world (step actor "strikes the lamp" (Attack(tamId, weapon weaponName)))).Kind
-
-              Expect.equal
-                  (kindOf bramId "Longsword")
-                  (Check("hitting the thing", AbilityCheck Strength, Easy, Normal, None))
-                  "a blow"
-
-              let bow =
-                  Evolve.fold
-                      world
-                      [ ItemCreated
-                            { (world.Items[(weapon "Longsword").Value]) with
-                                Id = ItemId "bow"
-                                Name = "Longbow"
-                                Kind = Weapon "longbow" } ]
-
-              let shot = step bramId "shoots the lamp" (Attack(tamId, Some(ItemId "bow")))
-
-              Expect.equal
-                  (Chains.atThing bow shot).Kind
-                  (Check("hitting the thing", AbilityCheck Dexterity, Easy, Normal, None))
-                  "a shot"
-          }
-
           test "a lamp told of at the table can be thrown on the next turn (no claim to own it)" {
               let told =
                   Ask.settle

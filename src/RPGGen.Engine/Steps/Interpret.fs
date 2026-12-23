@@ -7,6 +7,7 @@ open System.Net.Http
 open System.Threading
 open FsToolkit.ErrorHandling
 open FSharp.Control
+open Microsoft.FSharp.Reflection
 open RPGGen.Core
 open RPGGen.Engine.Shared
 open RPGGen.Engine.SideQuestions
@@ -166,6 +167,83 @@ let tracedOrderChecks (world: World) (view: View) (input: string) (actions: Plan
 let orderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
     tracedOrderChecks world view input actions |> fst
 
+/// An answer's actions after the code checks and the attack step.
+type Prepared =
+    { Answer: PlannedAction list
+      Actions: PlannedAction list
+      Guards: GuardVerdict list
+      Calls: Llm.CallRecord list }
+
+/// The code checks (`answerSteps`) and the attack step on the actions of one answer.
+let private prepare (engine: Engine) (world: World) (view: View) (input: string) (answer: PlannedAction list) ct =
+    task {
+        let interpreted, guards, shadow = tracedAnswerChecks world view input answer
+
+        // The attack question (#180): whom and what with, from enums. Then the named-target check again on the
+        // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
+        // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
+        // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
+        // where what the arc made and no page named is tagged hidden, as these questions skip).
+        let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
+        let answeredAttacks = asked |> List.map fst
+        let attacked = answeredAttacks |> Targets.refuseAbsent view.Seen.World view.Slice input
+        // Counted in the page timings (#259): attacks the question moved to another target or weapon, and attacks
+        // the first named-target check refused before the question could be asked.
+        let attackChanged =
+            List.zip interpreted answeredAttacks
+            |> List.filter (fun (before, after) -> before <> after)
+            |> List.length
+
+        return
+            { Answer = answer
+              Actions = attacked
+              Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ]
+              Calls =
+                (asked |> List.collect snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow }
+    }
+
+/// The Interpreter's request for a plan of two tries: its own prompt, and a schema of exactly two actions that roll.
+let splitRequest (view: View) (input: string) =
+    let hidden =
+        FSharpType.GetUnionCases typeof<ActionKind>
+        |> Array.toList
+        |> List.map _.Name
+        |> List.except [ "Check"; "Contest"; "Attack" ]
+        |> List.map (fun name -> typeof<ActionKind>, name)
+
+    Schema.forTypeHiding<Interpretation> hidden (Schema.Ids.ofSeen view.Seen)
+    |> Schema.exactTopList "Actions" 2,
+    Prompts.interpretUser view.Slice input
+
+/// A plan of two tries that the Interpreter folded into one action (#273, docs/design/chained-checks.md section 10). Asked
+/// only when the whole turn is one check or contest: does the line hold two tries? If so the Interpreter is asked again
+/// for two actions, and they stand only when the link question links them. Any doubt or failure keeps the one action.
+let unfold (engine: Engine) (world: World) (view: View) (input: string) (folded: Prepared) ct =
+    task {
+        match folded.Actions with
+        | [ only ] when Chains.isStep only.Kind ->
+            let! holdsTwo, gateCalls = askTwoTries engine view.Seen.World input only ct
+
+            if not holdsTwo then
+                return folded, [], gateCalls
+            else
+                let schema, prompt = splitRequest view input
+                let! result, call = tryJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
+                let calls = gateCalls @ [ { call with Agent = "splitter" } ]
+
+                match result with
+                | Error _ -> return folded, [], calls
+                | Ok split ->
+                    let! steps = prepare engine world view input split.Actions ct
+                    let! links, linkCalls = askLinks engine view.Seen.World input steps.Actions ct
+                    let calls = calls @ steps.Calls @ linkCalls
+
+                    return if links.IsEmpty then folded, [], calls else steps, links, calls @ [ marker "plansplit" ]
+        | actions ->
+            let! links, calls = askLinks engine view.Seen.World input actions ct
+            return folded, links, calls
+    }
+
 let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
@@ -174,43 +252,19 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
         let! result, _, call = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
 
-        let checkedAnswer =
-            result
-            |> Result.map (fun interpretation ->
-                let interpreted, guards, shadow = tracedAnswerChecks world view input interpretation.Actions
-
-                interpretation.Actions, guards, shadow, interpreted)
-
-        match checkedAnswer with
+        match result with
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok(answer, guards, shadow, checkedAnswer) ->
-            // The link question (#262), before the attack question: a strike at the thing an earlier step threw is no
-            // attack on anyone. From here on no action is dropped or moved, so the links' places hold.
-            let! interpreted, links, linkCalls = askLinks engine view.Seen.World input checkedAnswer ct
+        | Ok interpretation ->
+            let! prepared = prepare engine world view input interpretation.Actions ct
+            // The links between the steps (#262). From here on no action is dropped or moved, so their places hold.
+            let! plan, links, planCalls = unfold engine world view input prepared ct
             let isLinked index = links |> List.exists (fun link -> link.Step = index || link.After = index)
 
-            // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
-            // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
-            // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
-            // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
-            // where what the arc made and no page named is tagged hidden, as these questions skip).
-            let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
-            let answeredAttacks = asked |> List.map fst
-            let attacked = answeredAttacks |> Targets.refuseAbsent view.Seen.World view.Slice input
-            // Counted in the page timings (#259): attacks the question moved to another target or weapon, and attacks
-            // the first named-target check refused before the question could be asked.
-            let attackChanged =
-                List.zip interpreted answeredAttacks
-                |> List.filter (fun (before, after) -> before <> after)
-                |> List.length
-
-            let attackCalls =
-                (asked |> List.collect snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial). A linked step keeps its roll.
-            let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
+            let! targeted, targetCalls = askTargets engine view.Seen.World input plan.Actions ct
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
 
             let actions =
@@ -226,8 +280,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
             let trace =
-                { Answer = answer
-                  Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ]
+                { InterpreterTrace.Answer = plan.Answer
+                  Guards = plan.Guards
                   Links = if links.IsEmpty then None else Some links }
 
             let odds agent rule question answers = askOdds engine agent rule question answers ct
@@ -331,7 +385,14 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return
                 Ok(final, trace),
                 call,
-                (linkCalls @ attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
+                (prepared.Calls
+                 @ planCalls
+                 @ targetCalls
+                 @ objectCalls
+                 @ rollCalls
+                 @ restCalls
+                 @ dcCalls
+                 @ magicCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this

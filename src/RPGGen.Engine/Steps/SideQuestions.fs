@@ -243,11 +243,10 @@ let linkThreshold = 0.7
 let askLink (engine: Engine) (world: World) (input: string) (first: PlannedAction) (second: PlannedAction) ct =
     task {
         let step (action: PlannedAction) = $"{Slice.name world action.Actor}: {action.Intent}"
-        let options = QuestionPrompts.linkOptions second.Kind.IsAttack
-        let words = options |> List.map fst
+        let words = QuestionPrompts.linkOptions |> List.map fst
 
         let! answers =
-            QuestionPrompts.rulingOrders options
+            QuestionPrompts.rulingOrders QuestionPrompts.linkOptions
             |> inOrder (fun order ->
                 let question = QuestionPrompts.linkQuestion input (step first) (step second) order
                 askOdds engine "linkcheck" QuestionPrompts.linkRule question words ct)
@@ -256,9 +255,8 @@ let askLink (engine: Engine) (world: World) (input: string) (first: PlannedActio
         return odds, Odds.verdict linkThreshold words odds, answers |> List.map snd
     }
 
-/// The link question for each step and the one before it (`Chains.pairs`; no call with fewer than two). Returns the
-/// actions, with a strike at the earlier step's thing made a check to hit it (`Chains.atThing`), the links and the calls.
-/// Unclear or missing odds make no link.
+/// The link question for each step and the one before it (`Chains.pairs`; no call with fewer than two): the links and the
+/// calls. Unclear or missing odds make no link.
 let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
     task {
         let! asked =
@@ -267,31 +265,47 @@ let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
                 task {
                     let! _, answer, calls = askLink engine world input actions[after] actions[step] ct
 
+                    let linked link =
+                        Some
+                            { Step = step
+                              After = after
+                              Link = link }
+
                     return
-                        { Step = step
-                          After = after
-                          Link = StepLink.Needs },
-                        answer,
+                        (match answer with
+                         | Some "HELPED" -> linked StepLink.Helps
+                         | Some "REQUIRES" -> linked StepLink.Needs
+                         | _ -> None),
                         calls
                 })
 
-        let links =
-            asked
-            |> List.choose (fun (link, answer, _) ->
-                match answer with
-                | Some "HELPED" -> Some { link with Link = StepLink.Helps }
-                | Some("REQUIRES" | "THING") -> Some link
-                | _ -> None)
+        return asked |> List.choose fst, asked |> List.collect snd
+    }
 
-        let aimed =
-            asked
-            |> List.choose (fun (link, answer, _) -> if answer = Some "THING" then Some link.Step else None)
+/// How sure both orders of the two-tries question must be before the Interpreter is asked again.
+let triesThreshold = 0.5
 
-        let settled =
-            actions
-            |> List.mapi (fun index action -> if List.contains index aimed then Chains.atThing world action else action)
+/// The two-tries question (#273): does the player's line hold two tries, one building on the other? The second order is
+/// asked only when the first says two, so an ordinary line costs one call.
+let askTwoTries (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        let words = QuestionPrompts.triesOptions |> List.map fst
+        let act = $"{Slice.name world action.Actor}: {action.Intent}"
 
-        return settled, links, asked |> List.collect (fun (_, _, calls) -> calls)
+        let ask options =
+            task {
+                let question = QuestionPrompts.triesQuestion input act options
+                let! odds, call = askOdds engine "triescheck" QuestionPrompts.triesRule question words ct
+                return Odds.allAtLeast triesThreshold words QuestionPrompts.twoTries [ odds ], call
+            }
+
+        let! first, firstCall = ask QuestionPrompts.triesOptions
+
+        if not first then
+            return false, [ firstCall; marker "triesasked" ]
+        else
+            let! second, secondCall = ask (List.rev QuestionPrompts.triesOptions)
+            return second, [ firstCall; secondCall; marker "triesasked" ]
     }
 
 /// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's

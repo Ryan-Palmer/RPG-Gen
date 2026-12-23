@@ -95,7 +95,6 @@ Run: `labelled --set chains --repeats 3 --label <name>`, or `--set chains-blind`
 
 - **`Unsplit`**: answered `chain` items whose answer held fewer than two steps that roll / answered `chain` items.
 - **`FalseLink`**: answered items without a `chain` label that got a link / the same items.
-- **`FalseThing`**: of those same items, the ones where a strike was turned into a check to hit a thing.
 
 ### Class feature sets (#27; written 10 Dec, before any run)
 

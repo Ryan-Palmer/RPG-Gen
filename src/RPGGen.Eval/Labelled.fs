@@ -157,12 +157,6 @@ let private featureUsed (key: string) (actions: PlannedAction list) (results: Ro
                 | _ -> false)
         )
 
-/// A step code made a check to hit the first step's thing (#262, the THING answer).
-let private atThing (action: PlannedAction) =
-    match action.Kind with
-    | Check(reason, _, _, _, _) -> reason = Chains.thingReason
-    | _ -> false
-
 /// The links of a saved or live trace; a run from before #262 has none.
 let private linksOf (trace: InterpreterTrace) = trace.Links |> Option.defaultValue []
 
@@ -200,7 +194,7 @@ let scoreLinked (label: string) (links: LinkedStep list) (actions: PlannedAction
     | [ "no-feature" ] -> not (actions |> List.exists _.Kind.IsUseFeature) && not refused
     | [ "feature"; key; "attack"; target ] -> featureUsed key actions results && attacked target results
     // #262: the plan's steps are linked as the label says. A strike at the thing (`aims`) is a step that needs the
-    // first, whether the THING answer or the Interpreter made it a check.
+    // first.
     | [ "chain"; "helps" ] -> links |> List.exists _.Link.IsHelps && not refused
     | [ "chain"; ("needs" | "aims") ] -> links |> List.exists _.Link.IsNeeds && not refused
     | [ "no-chain" ] -> links.IsEmpty
@@ -326,7 +320,6 @@ let summarise (outcomes: Outcome list) =
     let unsplit = chained |> List.filter (fun outcome -> (Chains.pairs outcome.Actions).IsEmpty)
     let unchained = answered |> List.filter (fun outcome -> labelClass outcome.Item.Label <> "chain")
     let falseLink = unchained |> List.filter (links >> List.isEmpty >> not)
-    let falseThing = unchained |> List.filter (fun outcome -> outcome.Actions |> List.exists atThing)
 
     {| Accuracy = correct outcomes
        ByClass = byClass
@@ -338,7 +331,6 @@ let summarise (outcomes: Outcome list) =
        UnstableItems = unstable
        Unsplit = Stats.ratio unsplit.Length chained.Length
        FalseLink = Stats.ratio falseLink.Length unchained.Length
-       FalseThing = Stats.ratio falseThing.Length unchained.Length
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}
 
 /// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied

@@ -52,6 +52,7 @@ let private keys net asked seconds fired changed =
 /// `Resolve.pageTimings`' and `Pipeline`'s; a code drop's firing is its change.
 let private timed =
     [ keys "attack" (Some "attackasked") (Some "attacker") (Some "attackchanged") (Some "attackchanged")
+      keys "split" (Some "triesasked") (Some "triescheck") (Some "plansplit") (Some "plansplit")
       keys "blow" (Some "blowasked") (Some "blowcheck") (Some "blowplayed") (Some "blowplayed")
       keys "target" (Some "targetasked") (Some "targets") None None
       keys "stickyDc" None None (Some "dckept") (Some "dcchanged")
