@@ -8,13 +8,13 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The question put to the model in each order (TiePrompts.orders): its odds, None where there were none.
-type Ask = (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
+/// A question put to the model with its answers listed in each of these orders: its odds, None where there were none.
+type Ask = string list list -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
 
 /// Asked of the model. It holds an arc person's role and aim, the DM's secrets. A failed call has no odds, so no tie.
 let asker (engine: Engine) : Ask =
-    fun question ct ->
-        TiePrompts.orders
+    fun orders question ct ->
+        orders
         |> inOrder (fun order ->
             task {
                 try
@@ -24,12 +24,25 @@ let asker (engine: Engine) : Ask =
                     return None
             })
 
-/// The first of the people `person` may know that the question gives a tie to.
+/// The first of the people `person` may know that the questions give a tie to.
 let pick (ask: Ask) (world: World) (person: Character) (ct: CancellationToken) : Task<Tie option> =
-    Ties.others world person
-    |> TaskSeq.ofList
-    |> TaskSeq.tryPickAsync (fun other ->
+    let onePerson name role wants =
         task {
-            let! odds = ask (TiePrompts.question world person other) ct
-            return Ties.kindOf odds |> Option.map (fun kind -> { Kind = kind; To = other.Key })
-        })
+            let! odds = ask QuestionPrompts.yesNoOrders (TiePrompts.onePerson name role wants) ct
+            return Ties.isPerson odds
+        }
+
+    let tieTo (other: CastEntry) =
+        task {
+            match! onePerson other.Name other.Role other.Wants with
+            | false -> return None
+            | true ->
+                let! odds = ask TiePrompts.orders (TiePrompts.question world person other) ct
+                return Ties.kindOf odds |> Option.map (fun kind -> { Kind = kind; To = other.Key })
+        }
+
+    task {
+        match! onePerson person.Name person.Concept (Ties.aimOf world person) with
+        | false -> return None
+        | true -> return! Ties.others world person |> TaskSeq.ofList |> TaskSeq.tryPickAsync tieTo
+    }

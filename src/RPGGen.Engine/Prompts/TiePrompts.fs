@@ -15,7 +15,7 @@ let rule =
 
 /// Each order the answers are listed in.
 let orders =
-    let words = (Ties.kinds |> List.map fst) @ [ Ties.group; Ties.none ]
+    let words = (Ties.kinds |> List.map fst) @ [ Ties.none ]
     [ words; List.rev words ]
 
 let private about (role: string) (wants: string option) =
@@ -23,15 +23,27 @@ let private about (role: string) (wants: string option) =
     | Some wants -> $"{role.TrimEnd('.')}. Wants: {wants}"
     | None -> role
 
+/// Is this one living person? Asked of both before how they know each other.
+let onePerson (name: string) (role: string) (wants: string option) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"{name} is one living person"
+              "NO", $"{name} is a group of people, or is dead, a spirit, a machine or a beast" ]
+
+    String.concat
+        "\n"
+        [ yield $"{name}: {about role wants}"
+          yield $"Is {name} one living person?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+
 /// How do these two know each other? Told of the two people only, never of the plot.
 let question (world: World) (person: Character) (other: CastEntry) (order: string list) =
     let options =
         Map
             [ for word, kind in Ties.kinds do
                   word, words kind person.Name other.Name
-              Ties.group,
-              $"{person.Name} or {other.Name} is not one living person: a group of people, the dead, a spirit, a machine or a beast"
-              Ties.none, "each is one living person, but who they are speaks against every such tie" ]
+              Ties.none, "no such tie: who they are speaks against every tie above" ]
 
     String.concat
         "\n"

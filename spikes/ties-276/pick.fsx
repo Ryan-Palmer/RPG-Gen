@@ -65,12 +65,12 @@ let play (file: string) label =
 
                     // Every question and its odds, for the record.
                     let ask: TieStep.Ask =
-                        fun question ct ->
+                        fun orders question ct ->
                             task {
-                                let! odds = TieStep.asker engine question ct
+                                let! odds = TieStep.asker engine orders question ct
                                 File.AppendAllText(
                                     Path.Combine(folder, "odds.jsonl"),
-                                    Json.serialize {| Key = moment.Key; Question = question TiePrompts.orders.Head; Odds = odds |} + "\n")
+                                    Json.serialize {| Key = moment.Key; Question = question orders.Head; Odds = odds |} + "\n")
                                 return odds
                             }
 

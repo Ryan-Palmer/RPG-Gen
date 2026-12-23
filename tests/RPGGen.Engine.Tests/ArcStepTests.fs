@@ -138,7 +138,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
           Hooks = None
-          Tie = fun _ _ -> Task.FromResult []
+          Tie = fun _ _ _ -> Task.FromResult []
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
@@ -1239,7 +1239,7 @@ let tieTests =
         "ordinary ties in the arc's step (#276)"
         [ test "one person a page is asked about once, and the answer is told to the Resolver only while it matters" {
               let asked = ConcurrentQueue<string>()
-              let odds = Some(Map [ "FAMILY", 0.9; "FRIENDS", 0.05; "NEIGHBOURS", 0.05; "NONE", 0.0 ])
+              let odds = Some(Map [ "YES", 1.0; "FAMILY", 0.9; "FRIENDS", 0.05; "NEIGHBOURS", 0.05; "NONE", 0.0 ])
               let fake = fakeWriter [ spine ]
 
               let calls =
@@ -1247,8 +1247,8 @@ let tieTests =
                       Writer =
                           { fake.Writer with
                               Tie =
-                                  fun question _ ->
-                                      asked.Enqueue(question TiePrompts.orders.Head)
+                                  fun orders question _ ->
+                                      asked.Enqueue(question orders.Head)
                                       Task.FromResult [ odds; odds ] } }
                   |> plotter (fun _ -> false)
 
@@ -1278,7 +1278,7 @@ let tieTests =
                          To = CastKey "x2" })
                   "Tam's cousin"
 
-              let question = asked |> Seq.find _.Contains("Old Tam")
+              let question = asked |> Seq.find _.Contains("Old Tam and ")
 
               for part in [ "Wenna Pike"; "role-of-x2"; "aim-of-x1" ] do
                   Expect.stringContains question part "the two people"
@@ -1305,6 +1305,16 @@ let tieTests =
               let result = step (plotter (fun _ -> false) (fakeWriter [ spine ])) [ tiePage () ]
               Expect.isTrue (tieEvents result.Arc |> List.forall (snd >> _.IsNone)) "none"
               Expect.isNonEmpty (tieEvents result.Arc) "asked"
+          }
+
+          test "somebody who is not one living person gets no tie, whatever the tie question says" {
+              let odds orders =
+                  let yes = if orders = QuestionPrompts.yesNoOrders then 0.7 else 0.0
+                  Some(Map [ "YES", yes; "NO", 0.3; "FRIENDS", 1.0 ])
+
+              let ask: TieStep.Ask = fun orders _ _ -> Task.FromResult [ odds orders; odds orders ]
+              let world = Evolve.ofPages [ tiePage () ]
+              Expect.isNone (run (TieStep.pick ask world world.Characters[tam] CancellationToken.None)) "doubted"
           }
 
           test "a tie is saved and read back" {
