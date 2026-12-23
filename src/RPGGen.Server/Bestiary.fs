@@ -42,6 +42,8 @@ type PersonView =
         Portrait: string option
         /// None for someone who is not here, or cannot answer.
         Ask: AskView option
+        /// The party can trade with them now (#328).
+        Trades: bool
     }
 
 let private placeName (world: World) =
@@ -250,7 +252,8 @@ let private personView
       Ask =
         now.Characters.TryFind id
         |> Option.filter (Recruit.mayBeMeant now)
-        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead }) }
+        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead })
+      Trades = Trade.shopOf now id |> Result.isOk }
 
 /// Everyone the party has met, in the order they were met.
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =

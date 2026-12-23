@@ -745,6 +745,28 @@ type LinkCause =
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }
 
+/// How a trader feels about the party's trade (#328). It moves their prices and nothing else: never their `Attitude`.
+type TradeMood =
+    /// Marked prices and no bargaining, on the day it began; Plain again the day after.
+    | Cool of day: int
+    | Plain
+    /// A tenth off gear.
+    | Warm
+
+/// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
+type Shop =
+    {
+        /// Plain goods by their name in `Srd.goldPrices`, with how many lots are left. They become items when bought.
+        Stock: Map<string, int>
+        /// The things they hold that are for sale. The rest of what they hold is private.
+        Goods: ItemId list
+        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        Till: int
+        Mood: TradeMood
+        /// The day of the last bargaining roll: one a day for the whole party.
+        Haggled: int option
+    }
+
 type World =
     {
         Bible: WorldBible
@@ -797,6 +819,8 @@ type World =
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
+        /// The shops people keep (#328).
+        Shops: Map<CharacterId, Shop>
     }
 
 module World =

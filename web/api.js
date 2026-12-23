@@ -190,6 +190,18 @@ export const ask = (id, question) => getJson(`/api/stories/${encodeURIComponent(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Question: question }),
 });
+const counterPost = (id, path, body) => getJson(`/api/stories/${encodeURIComponent(id)}/counter${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+});
+const seen = ({ Trader, Page, Seen }) => ({ Trader, Page, Seen });
+/** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */
+export const counterLook = (id, trader) => counterPost(id, "", { Trader: trader });
+export const counterTerms = (id, counter, deal) => counterPost(id, "/terms", { ...seen(counter), Deal: deal });
+/** Refused (409) when the counter is not as `counter` shows it, or the page is still being finished. */
+export const counterOffer = (id, counter, deal) => counterPost(id, "/offer", { ...seen(counter), Deal: deal });
+export const counterUndo = (id, counter) => counterPost(id, "/undo", seen(counter));
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id, input) {
     const response = await request(`/api/stories/${encodeURIComponent(id)}/commands/check`, {

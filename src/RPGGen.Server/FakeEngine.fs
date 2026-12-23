@@ -129,6 +129,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Rejected = []
                 Repaired = false
                 Asides = None
+                Counter = None
                 ChapterTitle = None
                 Chronicle = None
                 Plotted = None
@@ -452,7 +453,9 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
                         let page =
                             { page with
-                                Events = page.Events @ FakeCompanion.events (Evolve.fold world page.Events) input }
+                                Events =
+                                    let here = Evolve.fold world page.Events
+                                    page.Events @ FakeCompanion.events here input @ FakeTrader.events here input }
 
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")

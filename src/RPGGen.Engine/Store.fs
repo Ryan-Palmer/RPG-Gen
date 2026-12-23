@@ -1,7 +1,8 @@
 /// Stories on disk: stories/<id>/story.json (header) + pages.jsonl (one page per line, append-only) + pictures.jsonl
 /// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
 /// page read aloud, #14, for the same reason) + asides.jsonl (#120) + chronicle.jsonl (#29, one line per chronicle
-/// entry, written after its page) + notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
+/// entry, written after its page) + counter.jsonl (#328, one line per thing that happened at a trader's counter) +
+/// notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 
@@ -147,6 +148,7 @@ let private headerPath root id = Path.Combine(folder root id, "story.json")
 let private pagesPath root id = Path.Combine(folder root id, "pages.jsonl")
 let private picturesPath root id = Path.Combine(folder root id, "pictures.jsonl")
 let private asidesPath root id = Path.Combine(folder root id, "asides.jsonl")
+let private counterPath root id = Path.Combine(folder root id, "counter.jsonl")
 let private voicesPath root id = Path.Combine(folder root id, "voice.jsonl")
 let private chroniclePath root id = Path.Combine(folder root id, "chronicle.jsonl")
 let private notebookPath root id = Path.Combine(folder root id, "notebook.jsonl")
@@ -154,6 +156,9 @@ let private callsPath root id = Path.Combine(folder root id, "calls.jsonl")
 
 /// A question asked at the table (#120), recorded in asides.jsonl against the page it was asked on (the latest then).
 type AsideLine = { Number: int; Aside: Aside }
+
+/// What came of one offer at a trader's counter (#328), recorded in counter.jsonl against the latest page then.
+type CounterLine = { Number: int; Entry: CounterEntry }
 
 /// A chronicle entry (#29), recorded in chronicle.jsonl against the page it was written after.
 type ChronicleLine = { Number: int; Chronicle: Chronicle }
@@ -420,6 +425,7 @@ let private sideFiles root id : (string * (string -> bool)) list =
     [ picturesPath root id, wholeLine<Picture>
       voicesPath root id, wholeLine<Voice>
       asidesPath root id, wholeLine<AsideLine>
+      counterPath root id, wholeLine<CounterLine>
       chroniclePath root id, wholeLine<ChronicleLine>
       notebookPath root id, wholeLine<NotebookLine> ]
 
@@ -461,7 +467,7 @@ let private forgetFrom root id (first: int) : Unforgotten list =
                     | Some() -> None
                     | None -> Some(NotRewritten $"{name} could not be rewritten"))
 
-/// A line of the world's side files (asides #120; the plot step's notebook and story-arc events, #30, #211) that does
+/// A line of the world's side files (asides #120; deals #328; the plot step's notebook and story-arc events, #30, #211) that does
 /// not read (an older or newer shape): where it is, the page it is recorded against when that much reads, and why.
 type private UnreadLine =
     { Place: string
@@ -493,7 +499,9 @@ let private unreadLines<'a> (path: string) : UnreadLine list =
 /// The world's side-file lines that do not read. Leaving one out changes the world, so `load` reports each loudly and
 /// `append` writes no page after one (#240); the story still opens, to read, tear out or fork from before it.
 let private unreadWorldLines root id =
-    unreadLines<AsideLine>(asidesPath root id) @ unreadLines<NotebookLine>(notebookPath root id)
+    unreadLines<AsideLine>(asidesPath root id)
+    @ unreadLines<NotebookLine>(notebookPath root id)
+    @ unreadLines<CounterLine>(counterPath root id)
 
 /// How a reader goes on past an unreadable line of the world: a fork from before its page leaves it behind.
 let private wayOut (line: UnreadLine) =
@@ -615,6 +623,20 @@ let private withAsides (asides: AsideLine list) (pages: Page list) =
             { page with
                 Asides = Some(lines |> List.map _.Aside) }
         | None -> page)
+
+/// Record what came of an offer at a counter while page `number` was the latest (#328): a line in counter.jsonl, as
+/// `appendAside`. Its events fold last (Evolve.pageEvents).
+let appendCounter root (id: string) (number: int) (entry: CounterEntry) =
+    appendRecord counterPath root id { Number = number; Entry = entry } "the deal could not be recorded"
+
+/// Each page with what happened at the counter, oldest first; a line with no page is ignored.
+let private withCounter (lines: CounterLine list) (pages: Page list) =
+    let byPage = lines |> List.groupBy _.Number |> Map.ofList
+
+    pages
+    |> List.map (fun page ->
+        { page with
+            Counter = byPage.TryFind page.Number |> Option.map (List.map _.Entry) })
 
 /// Record the chronicle entry written after page `number` (#29): a line in chronicle.jsonl, one write flushed to disk
 /// (appendLine). The caller holds the story's pen, so no page is written or torn out meanwhile. The error names no path.
@@ -749,6 +771,7 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
             | Ok lines -> lines |> List.choose Result.toOption
 
         let asides = world (sideLinesOf<AsideLine> side (asidesPath root id))
+        let deals = world (sideLinesOf<CounterLine> side (counterPath root id))
         let notebooks = world (sideLinesOf<NotebookLine> side (notebookPath root id))
 
         return
@@ -758,6 +781,7 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
                 |> withPictures (recordedReporting<Picture> side (picturesPath root id))
                 |> withVoices (recordedReporting<Voice> side (voicesPath root id))
                 |> withAsides asides
+                |> withCounter deals
                 |> withChronicles (recordedReporting<ChronicleLine> side (chroniclePath root id))
                 |> withNotebooks notebooks }
     }
@@ -786,7 +810,7 @@ let list (StoriesRoot root) =
 
 /// Tear out the last page (never the opening page). Its assets stay on disk. pages.jsonl is rewritten first, in one
 /// move: if that fails nothing has changed (an Error). Then the torn page's lines go from every side file (forgetFrom):
-/// its picture, audio, asides (#120), chronicle entry (#29), and the notebook and story-arc events the plot step wrote
+/// its picture, audio, asides (#120), deals (#328), chronicle entry (#29), and the notebook and story-arc events the plot step wrote
 /// after it (#30, #211). A crash or failure between the two leaves only lines with no page, which `load` leaves out and
 /// `append` forgets before a page is stored under that number again, so no page ever takes another page's lines, and
 /// no kept page loses its own (#240). Only a story with a story.json: never a folder of something else. Errors name no
@@ -864,7 +888,7 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
     copyAs fromFolder toFolder relative relative
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
-/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
+/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, counter.jsonl, chronicle.jsonl and notebook.jsonl
 /// lines of those pages, and the pictures, portraits, audio and voices they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =

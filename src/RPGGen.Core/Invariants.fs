@@ -201,6 +201,10 @@ let check (before: World) (world: World) : string list =
               if count > 1 then
                   $"{Id.character shared} is in the order of battle {count} times"
 
+      for KeyValue(trader, shop) in world.Shops do
+          if shop.Till < 0 || shop.Stock |> Map.exists (fun _ lots -> lots < 1) then
+              $"{Id.character trader}'s shop has a till of {shop.Till} and a stock of {shop.Stock}"
+
       yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a

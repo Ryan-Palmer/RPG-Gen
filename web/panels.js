@@ -232,7 +232,7 @@ function journal(view, actions, current) {
             // Asked at the table on this page (#120): kept with it, torn out with it.
             entry.Asides?.length
                 ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
-                : null);
+                : null, entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null);
             // The chronicle entry written after this page (#29): what happened on its pages, in short.
             const brief = entry.Chronicle
                 ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
