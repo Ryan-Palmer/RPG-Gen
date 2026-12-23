@@ -2,7 +2,7 @@
    open book, and the counter across the foot of both. Colours, fonts and paper come from book.css. */
 
 .trade {
-  --faded: #6e5940; --ochre: #8c5f16;
+  --faded: #5f4c36; --ochre: var(--ochre-ink);
   --line: rgba(43, 29, 20, 0.42);
   --wood-ink: #f3e2bd;
   --woodgrain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='220'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .04  0 0 0 0 .01  0 0 0 1.5 -.55'/></filter><rect width='100%' height='100%' filter='url(%23w)' opacity='.75'/></svg>");
@@ -18,7 +18,8 @@
 .trade :is(p, h2, h3, ul) { margin: 0; padding: 0; }
 .trade ul { list-style: none; }
 .trade button { cursor: pointer; }
-.trade :is(button, input, select):focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.sheet { --focus: var(--vermilion); }
+.trade :is(button, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .mast { flex: none; padding: 0.7rem 1rem 0.9rem; text-align: center; font-size: 0.86rem; font-style: italic; color: #c2ac84; }
 .mast p:first-child { font: 400 1.35rem var(--display); font-variant: small-caps; letter-spacing: 0.12em; color: #f0dfb6; }

@@ -15,15 +15,17 @@
   --paper-edge: #d7c296;
   --ink: #2b1d14;
   --ink-soft: #4a3828;
-  --faded: #7a6449;
+  --faded: #5f4c36;
   --vermilion: #9c2c1c;
   --vermilion-bright: #b8402a;
   --woad: #2f4b5e;
-  --verdigris: #4f6b4a;
+  --verdigris: #43603e;
   --ochre: #b27d2a;
+  --ochre-ink: #7d5410; /* ochre for words: the lighter one is too pale to read on paper */
   --gilt: #c29a45;
   --leather: #5a2a1c;
   --desk: #2a1c13;
+  --focus: var(--gilt); /* the ring round what the keyboard is on; vermilion on paper, where gilt cannot be seen */
 
   /* fine grain for paper; larger mottling; both inline SVG noise tinted brown */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.28'/></svg>");
@@ -111,8 +113,10 @@ button { font: inherit; color: inherit; }
 .masthead-button:disabled, .ribbon:disabled { cursor: progress; }
 .masthead-button:hover, .masthead-button[aria-expanded="true"] { background: rgba(194, 154, 69, 0.2); color: #fff0cc; }
 .masthead-button:focus-visible, .ribbon:focus-visible, .corner:focus-visible, button:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--gilt); outline-offset: 2px;
+  outline: 2px solid var(--focus); outline-offset: 2px;
 }
+a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.page, .panel, .quill-form, .table-talk, .previously, .settings-panel { --focus: var(--vermilion); }
 
 /* ---------- The book ---------- */
 
@@ -389,7 +393,7 @@ button { font: inherit; color: inherit; }
   width: 34%; margin: 0.3em auto 0;
   border-bottom: 3px double var(--ochre);
 }
-.chapter-start .vine { float: left; width: 0.95em; height: 9.5em; margin: 0.1em 0.3em 0 -0.15em; color: var(--ochre); }
+.chapter-start .vine { float: left; width: 0.95em; height: 9.5em; margin: 0.1em 0.3em 0 -0.15em; color: var(--ochre-ink); }
 .chapter-start .narration p:first-child::first-letter {
   font-size: 4.6em;
   line-height: 0.8;
@@ -457,7 +461,7 @@ button { font: inherit; color: inherit; }
 .badge-faces span + span::before { content: "/"; color: var(--faded); text-decoration: none; display: inline-block; }
 .badge-verdict { font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); }
 .outcome-failure .badge-verdict, .outcome-miss .badge-verdict, .outcome-loss .badge-verdict { color: var(--woad); }
-.natural-20 .badge-verdict { color: var(--ochre); }
+.natural-20 .badge-verdict { color: var(--ochre-ink); }
 
 /* ---------- A round of a fight (#102) ---------- */
 
@@ -465,7 +469,7 @@ button { font: inherit; color: inherit; }
 .outcome-skipped .seal, .outcome-closed .seal { --wax: #7d6a52; --wax-dark: #3e3124; }
 .outcome-skipped .badge-verdict, .outcome-closed .badge-verdict { color: var(--faded); }
 .outcome-initiative .seal { --wax: #8a6a2a; --wax-dark: #4a3510; }
-.outcome-initiative .badge-verdict { color: var(--ochre); }
+.outcome-initiative .badge-verdict { color: var(--ochre-ink); }
 .side-foe .seal { --wax: #4a1810; --wax-dark: #1e0804; }
 .side-foe.outcome-failure .seal, .side-foe.outcome-miss .seal { --wax: #2e3338; --wax-dark: #101214; }
 .side-foe.natural-20 .seal { --wax: #7a5410; --wax-dark: #3a2604; }
@@ -507,7 +511,7 @@ button { font: inherit; color: inherit; }
   overflow-wrap: anywhere;
 }
 .turn-group.side-foe .turn-name { color: var(--leather); font-weight: 600; }
-.turn-initiative .turn-name { color: var(--ochre); }
+.turn-initiative .turn-name { color: var(--ochre-ink); }
 .turn-seals { display: flex; flex-wrap: wrap; gap: 0.5em 1.1em; }
 /* A turn's name heads its group, so its seals need not repeat it (initiative seals keep theirs). Initiative seals
    are compact (who and the total), so they share a row and leave the story room. */
@@ -684,7 +688,7 @@ button { font: inherit; color: inherit; }
 .ribbon.open span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .ribbon-quests { --silk: #2d4a5f; --silk-light: #45677e; }
 .ribbon-places { --silk: #4a5e33; --silk-light: #657d46; }
-.ribbon-journal { --silk: #8a6420; --silk-light: #b08534; }
+.ribbon-journal { --silk: #6b4d18; --silk-light: #80601f; }
 
 /* ---------- Panels ---------- */
 
@@ -835,7 +839,7 @@ button { font: inherit; color: inherit; }
 .skills { margin: 1em 0 0.4em; font-size: 0.88em; line-height: 1.45; color: var(--ink-soft); }
 .skills-label { font-style: italic; color: var(--faded); }
 .skill.expertise { font-weight: 600; color: var(--ink); }
-.skill.expertise::after { content: "\2605"; font-size: 0.7em; color: var(--ochre); vertical-align: super; margin-left: 0.1em; }
+.skill.expertise::after { content: "\2605"; font-size: 0.7em; color: var(--ochre-ink); vertical-align: super; margin-left: 0.1em; }
 
 .inventory { margin-top: 0.8em; }
 .inventory h4 {
@@ -844,7 +848,7 @@ button { font: inherit; color: inherit; }
   font-size: 0.95em; color: var(--ink-soft);
 }
 .inventory-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }
-.purse { display: inline-flex; align-items: center; gap: 0.3em; color: var(--ochre); font-weight: 600; font-variant-numeric: lining-nums; }
+.purse { display: inline-flex; align-items: center; gap: 0.3em; color: var(--ochre-ink); font-weight: 600; font-variant-numeric: lining-nums; }
 .purse-icon { width: 1.2em; height: 1.2em; }
 .items { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr)); gap: 0.55em; margin: 0; padding: 0; }
 .item {
@@ -890,7 +894,7 @@ button { font: inherit; color: inherit; }
   display: grid; place-items: center;
   border-radius: 50%;
   border: 1.5px solid currentColor;
-  color: var(--ochre);
+  color: var(--ochre-ink);
 }
 .quest-seal svg { width: 62%; height: 62%; }
 .status-completed .quest-seal { color: var(--verdigris); }
@@ -900,7 +904,7 @@ button { font: inherit; color: inherit; }
   margin-left: 0.7em; padding: 0 0.5em;
   font-size: 0.62em; letter-spacing: 0.12em;
   border: 1px solid currentColor; border-radius: 2px; white-space: nowrap;
-  vertical-align: middle; color: var(--ochre);
+  vertical-align: middle; color: var(--ochre-ink);
 }
 .status-completed .quest-status { color: var(--verdigris); }
 .status-failed .quest-status { color: var(--vermilion); }
@@ -957,7 +961,7 @@ button { font: inherit; color: inherit; }
 .person-head { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; align-items: start; }
 .person-name { margin: 0; font-size: 1.35em; font-weight: 400; font-variant: small-caps; letter-spacing: 0.06em; line-height: 1.1; }
 .person .tags { margin: 0.35em 0 0.4em; }
-.person .tag.attitude { color: var(--ochre); background: rgba(178, 125, 42, 0.07); }
+.person .tag.attitude { color: var(--ochre-ink); background: rgba(178, 125, 42, 0.07); }
 .attitude-hostile .tag.attitude { color: var(--vermilion); background: rgba(156, 44, 28, 0.06); }
 .attitude-friendly .tag.attitude { color: var(--verdigris); background: rgba(79, 107, 74, 0.08); }
 .person .tag.fate { color: var(--woad); background: rgba(47, 75, 94, 0.06); }
@@ -981,7 +985,7 @@ button { font: inherit; color: inherit; }
   font: inherit; font-variant: small-caps; letter-spacing: 0.06em; color: var(--vermilion);
   text-align: left; text-decoration: underline dotted; text-underline-offset: 0.2em;
 }
-.page-link:hover { color: var(--vermilion-bright); text-decoration-style: solid; }
+.page-link:hover { color: var(--vermilion); text-decoration-style: solid; }
 
 /* Gallery: every plate as a small framed print, then the party's cameos */
 .ribbon-gallery { --silk: #5b2e4a; --silk-light: #7c4566; }
@@ -1191,7 +1195,7 @@ textarea {
   resize: none;
   font-style: italic;
 }
-textarea::placeholder { color: rgba(122, 100, 73, 0.8); }
+textarea::placeholder { color: var(--faded); }
 textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Always two rows, so that the book above keeps its size as buttons come and go: the seal, then the plain ones beside
    each other. On an earlier page the way back takes the place of the rest. */
@@ -1254,7 +1258,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   cursor: pointer;
 }
 .suggestion-chip:hover { background: rgba(178, 125, 42, 0.2); }
-.suggestion-chip:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 .suggestion-kind { font-style: normal; font-variant: small-caps; letter-spacing: 0.06em; color: var(--faded); }
 .suggestion-chip.bold .suggestion-kind { color: var(--vermilion); }
 
@@ -1319,9 +1322,8 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   width: 100%; box-sizing: border-box;
 }
 .wizard textarea { font-style: italic; background: rgba(255, 252, 240, 0.45); resize: vertical; }
-.wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: rgba(122, 100, 73, 0.5); font-style: italic; }
+.wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
 .wizard select { width: auto; cursor: pointer; }
-.wizard input:focus-visible, .wizard select:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
 
 .party-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2em; }
 .character-card { padding: 0.6em 0.9em 0.8em; border-top: 2px solid var(--ink); border-bottom: 1px solid rgba(43, 29, 20, 0.4); }
@@ -1458,7 +1460,7 @@ html[data-text-size="larger"] { --text-scale: 1.38; }
 /* High-contrast paper: plain white-ish page, black ink, no grain. */
 html[data-contrast="high"] {
   --paper: #fffef8; --paper-light: #ffffff; --paper-edge: #8a8a8a;
-  --ink: #000000; --ink-soft: #111111; --faded: #333333;
+  --ink: #000000; --ink-soft: #111111; --faded: #333333; --ochre-ink: #5a3a00;
   --vermilion: #8a0f00; --woad: #0b2a44; --verdigris: #1d4a1d;
   --grain: none; --mottle: none;
 }
@@ -1554,7 +1556,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-spot rect { fill: transparent; }
 .map-spot:not(.visited) .map-label { font-size: 18px; font-style: italic; }
 .map-spot:hover .map-label, .map-spot.open .map-label { fill: var(--vermilion); }
-.map-ring { fill: none; stroke: var(--gilt); stroke-width: 2.5; opacity: 0; }
+.map-ring { fill: none; stroke: var(--focus); stroke-width: 2.5; opacity: 0; }
 .map-spot:focus-visible .map-ring { opacity: 1; }
 .map-slip {
   position: absolute; z-index: 1; width: min(19em, 45%); max-height: 84%; overflow-y: auto;
@@ -1620,10 +1622,9 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   position: absolute; top: 0.3rem; right: 0.45rem;
   border: 0; background: none; color: var(--faded); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer;
 }
-.table-talk-close:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 .table-talk-list { list-style: none; margin: 0; padding: 0; }
 .table-talk-item + .table-talk-item { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed rgba(43, 29, 20, 0.3); }
-.table-talk-item:not(:first-child) { opacity: 0.72; }
+.table-talk-item:not(:first-child) { opacity: 0.88; }
 .table-talk-question { margin: 0; font-style: italic; color: var(--ink-soft); }
 .table-talk-question::before { content: "You ask: "; font-style: normal; color: var(--faded); }
 .table-talk-item.dm-asks .table-talk-question::before { content: "You say: "; }
@@ -1656,7 +1657,6 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   position: absolute; top: 0.3rem; right: 0.45rem; pointer-events: auto;
   border: 0; background: none; color: var(--faded); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer;
 }
-.previously-close:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 .previously-chapter { margin: 0 0 0.4rem; color: var(--ink-soft); }
 .previously-number { font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); }
 .previously-name { font-style: italic; }
