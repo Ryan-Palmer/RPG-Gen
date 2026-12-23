@@ -942,7 +942,9 @@ let private decidePromiseReward
                   $"{promiser.Name} can promise only an item they hold"
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
-                  $"{promiser.Name} has a promise to the party not yet paid" ]
+                  $"{promiser.Name} has a promise to the party not yet paid"
+                  not (Promises.justPaid world who cp item),
+                  $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
             [ PromiseMade

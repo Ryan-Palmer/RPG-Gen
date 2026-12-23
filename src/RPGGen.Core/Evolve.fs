@@ -31,6 +31,7 @@ let empty: World =
       Judged = Map.empty
       Hubs = Map.empty
       Promises = []
+      PaidHere = Map.empty
       Refusals = Map.empty
       Brief = None
       Scale = None
@@ -187,6 +188,17 @@ let private moveBeat key update (world: World) =
                 { side with
                     Beats = side.Beats |> List.map (fun beat -> if beat.Key = key then update beat else beat) }) }
 
+/// The promise closed, paid or lapsed.
+let private closed (id: PromiseId) (world: World) =
+    { world with
+        Promises =
+            world.Promises
+            |> List.map (fun promise -> if promise.Id = id then { promise with Open = false } else promise) }
+
+/// The coin paid on a promise, with this much more.
+let private paidMore (id: PromiseId) (cp: int) (paid: Map<PromiseId, int>) =
+    paid.Add(id, cp + (paid.TryFind id |> Option.defaultValue 0))
+
 let evolve (world: World) (event: Event) : World =
     match event with
     | StoryBegan(bible, start) ->
@@ -241,7 +253,12 @@ let evolve (world: World) (event: Event) : World =
                     movedSoFar |> updateCharacter id (fun character -> { character with Location = toward }))
                 world
 
-        { moved with PartyLocation = toward }
+        { moved with
+            PartyLocation = toward
+            PaidHere =
+                world.PaidHere
+                |> Map.filter (fun id _ ->
+                    world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open)) }
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->
@@ -325,13 +342,16 @@ let evolve (world: World) (event: Event) : World =
                         { promise with
                             Cp = max 0 (promise.Cp - cp) }
                     else
-                        promise) }
-    | PromiseKept id
+                        promise)
+            PaidHere = world.PaidHere |> paidMore id cp }
+    | PromiseKept id ->
+        let rest = world.Promises |> List.filter (fun promise -> promise.Id = id) |> List.sumBy _.Cp
+
+        { closed id world with
+            PaidHere = world.PaidHere |> paidMore id rest }
     | PromiseLapsed id ->
-        { world with
-            Promises =
-                world.Promises
-                |> List.map (fun promise -> if promise.Id = id then { promise with Open = false } else promise) }
+        { closed id world with
+            PaidHere = world.PaidHere.Remove id }
     | TimeAdvanced minutes ->
         { world with
             Clock = GameTime(World.minutes world.Clock + minutes) }
