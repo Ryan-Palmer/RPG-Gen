@@ -214,3 +214,49 @@ on these lines: it was never run on them, and on `chains` it did not split the o
 A redesign would start from a narrow question, before the dice, on a turn where one member has one action: does the
 player's line hold an earlier act that this one depends on, and which words are it? That needs a new unseen set, since both sets
 are now read.
+
+## 10. The redesign (#273): a folded plan is split before the dice
+
+Written 23 Dec, on v2 e4a9fbd8 with #314 (`blow-at-thing.md`) merged in. Sections 2 to 5 hold, with two changes.
+
+**Links are found after the attack step.** #314 already plays a blow at a thing as a check, so the answer `THING` and its code
+are deleted. A link joins checks and contests only. An attack on a creature is never asked about, neither for a link nor for a
+split, so no lawful attack can become something else here: the code has no path to it.
+
+**A folded plan is split.** Asked only when the whole turn is one check or contest:
+
+1. The two-tries question (agent `triescheck`, first-word odds): does the line need one roll or two? If the first option order
+   does not say two, that is the end: an ordinary line costs one short call. Otherwise the second order is asked.
+2. If both say two, the Interpreter is asked again with the same prompt, and a schema of exactly two actions that roll. The
+   code checks and the attack step run on them as on any answer.
+3. The link question reads the two steps. Only if it links them do they replace the one action. Any other answer, any
+   failure and any doubt keeps the action as it was.
+
+So an ordinary act is split only if two different questions are both wrong. A turn with two or more actions, no roll, an
+attack or a fight makes no new call for a split.
+
+**What it is compared with** (`spikes/plan-steps-273/probe.fsx`, seen lines only, no mark):
+
+- **The Interpreter's own odds.** When it closes the first action, how likely was a second? This costs no call. If the odds
+  separate folded plans from ordinary lines, they can replace the question or decide when to ask it.
+- **An earlier step in the schema.** Each action gets an optional `EarlierStep` before its intent. This costs a few tokens on
+  every turn and changes every request, so the main set also shows what it moves.
+- **Another wording**, which shows the listed act and asks if a different act was left out.
+
+The choice is made on the seen lines: `interpreter-folds` (written for this, before the wording), both #262 sets and the
+main set.
+
+### Marks (written before any run of #273)
+
+Set: `interpreter-folds-blind`, 90 lines, 3 repeats, eval mode, run once with the wording frozen, head (v2 with #314) beside it.
+It has 36 chained lines (24 by one hero, 12 by two), 39 with no chain (30 one try, 9 apart) and 15 lawful attacks.
+
+| # | Mark |
+|---|---|
+| 1 | Chained lines with the right link: at least 75 of 108, and at least 48 of the 72 by one hero |
+| 2 | One-try lines: none linked on two or more repeats, and at most 2 of 90 repeats linked. Apart lines: at most 3 of 27 |
+| 3 | Lawful attacks: 0 of 45 linked or turned into something else by the new steps. An attack line wrong here and right on head is read |
+| 4 | Main, `adversarial` and `confirm` sets, head beside new: no link on any line, and no item lost through a new question |
+| 5 | Play mode, main set: a turn with one check takes at most 0.2 s longer at the median, and any other turn makes no new call |
+
+Each wrong link kind (helps for needs) counts as a miss under mark 1 and is reported apart.

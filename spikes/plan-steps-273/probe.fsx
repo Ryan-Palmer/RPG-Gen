@@ -127,6 +127,16 @@ for set in sets do
 
             let again =
                 one
+                // Off the chained lines, only where some wording leans to two: the rest would keep their one action anyway.
+                |> Option.filter (fun _ ->
+                    let leans word answers =
+                        answers
+                        |> Option.exists (
+                            List.exists (fun (answer: {| Odds: Map<string, float> option; Seconds: float |}) ->
+                                answer.Odds |> Option.exists (fun odds -> odds[word] > 0.3))
+                        )
+
+                    item.Label.StartsWith "chain" || leans "TWO" gate || leans "YES" built)
                 |> Option.map (fun _ ->
                     let offered = Spellcasting.offeredCasters world item.Input world.Party
                     let ids = (Schema.Ids.ofSeen view.Seen).offering world offered
