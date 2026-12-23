@@ -212,7 +212,7 @@ module Notebook =
     // ---------- The side questions' answers ----------
 
     /// The scene and clue questions' threshold.
-    let private threshold = 0.8
+    let threshold = 0.8
 
     /// The hinder question's own threshold (spike, 12 Dec, DECISIONS): at 0.8 it took 2 of 7 pages that set no plan
     /// back for a YES (YES shares 0.93 and 0.94); at 0.95 none, with the same 3 of 5 true ones accepted.

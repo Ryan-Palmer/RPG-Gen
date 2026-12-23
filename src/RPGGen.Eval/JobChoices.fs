@@ -29,27 +29,47 @@ let load (path: string) : Choice list =
     |> Result.defaultWith (fun error -> failwith $"{path}: {error}")
     |> _.items
 
-/// Plain lines of our own, to try the wiring on the model without spending the frozen set.
+/// Lines of our own, to try the wiring and the question's wording without spending the frozen set. On those with "back" in
+/// their key the page tells the jobs in the reverse of the list's order: "the first" is then the first the player read.
 let smoke (situations: SideQuestSet.Situation list) : Choice list =
-    [ "sit-01", 1, "We take the first one, and leave the other for someone else."
-      "sit-02", 1, "Yes to the first of those. We pack and go."
-      "sit-04", 0, "Which of these is the most urgent? I ask."
-      "sit-08", 0, "Neither, thanks. We are only here to sleep." ]
-    |> List.mapi (fun index (key, takes, input) ->
+    let own, hives, well = "own", "The Empty Beehives", "The Whistling Well"
+
+    [ "sit-01", "", [ own; hives ], [ own ], "We take the first one, and leave the other for someone else."
+      "sit-02", "", [ own; hives ], [ own ], "Yes to the first of those. We pack and go."
+      "sit-03", "", [ own; hives; well ], [ hives ], "The second one sounds like us. Deal."
+      "sit-05", "", [ own; hives; well ], [ well ], "We'll do the last thing you mentioned, right away."
+      "sit-06", "", [ own; hives ], [ hives ], "Not that one. The bees, though, yes, we'll sort that out!"
+      "sit-07", "back", [ own; hives ], [ hives ], "We take the first one, and leave the other for someone else."
+      "sit-09", "back", [ own; hives; well ], [ own ], "I say yes to the last of the three."
+      "sit-10", "", [ own; hives; well ], [ hives; well ], "We'll do both the bees and the well. Bees first."
+      "sit-01", "back", [ own; hives ], [ own; hives ], "Both! We can do both of those."
+      "sit-04", "", [ own; hives ], [], "Which of these is the most urgent? I ask."
+      "sit-08", "", [ own; hives ], [], "Neither, thanks. We are only here to sleep."
+      "sit-03", "back", [ own; well ], [], "The first might suit us. Let us talk it over tonight." ]
+    |> List.mapi (fun index (key, order, names, takes, input) ->
         let situation = situations |> List.find (fun situation -> situation.Key = key)
 
-        let jobs: SideQuestSet.Job list =
-            [ situation.Job
-              { Title = "The Empty Beehives"
-                Goal = "Learn who empties the beehives behind the mill and make them stop."
-                Holder = situation.Place.Name } ]
+        let job (name: string) : SideQuestSet.Job =
+            if name = own then
+                situation.Job
+            elif name = hives then
+                { Title = hives
+                  Goal = "Learn who empties the beehives behind the mill and make them stop."
+                  Holder = situation.Place.Name }
+            else
+                { Title = well
+                  Goal = "Climb down the old well and stop whatever whistles in it at night."
+                  Holder = situation.Place.Name }
 
-        { Key = $"smoke-{index + 1}"
+        { Key = $"smoke-{index + 1}{order}"
           Situation = key
-          Jobs = jobs
+          Jobs = names |> List.map job
           Input = input
-          Takes = jobs |> List.truncate takes |> List.map _.Title
+          Takes = takes |> List.map (job >> _.Title)
           Why = "" })
+
+/// A line's jobs in the order in which the page told them.
+let told (choice: Choice) = if choice.Key.EndsWith "back" then List.rev choice.Jobs else choice.Jobs
 
 /// What is wrong with the set, offline. Keys only.
 let problems (situations: SideQuestSet.Situation list) (choices: Choice list) =

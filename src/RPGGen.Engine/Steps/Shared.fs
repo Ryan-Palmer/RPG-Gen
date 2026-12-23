@@ -195,6 +195,30 @@ let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken)
 let askSecretOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     oddsIn Telemetry.spoilerSpan engine agent rule question answers ct
 
+/// A side question answered by one of `words`, asked with its options in this order and reversed: the odds in each.
+let wordOdds
+    (engine: Engine)
+    agent
+    rule
+    (words: string list)
+    (question: string list -> string)
+    (ct: CancellationToken)
+    =
+    [ words; List.rev words ]
+    |> inOrder (fun order ->
+        task {
+            use span = Telemetry.span agent
+            let asked = question order
+            span.Tag("rpggen.question", asked)
+            let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked words ct
+
+            match odds with
+            | Some found -> span.Tag("rpggen.odds", oddsText found)
+            | None -> span.Fail "no odds"
+
+            return odds
+        })
+
 /// A yes/no side question in both option orders (QuestionPrompts.yesNoOrders), read from odds: the odds in each order, None
 /// where there were none.
 let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct: CancellationToken) =

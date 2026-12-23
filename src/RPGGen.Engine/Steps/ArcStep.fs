@@ -13,6 +13,9 @@ open RPGGen.Engine.Shared
 /// The calls that make jobs (#272).
 type JobWriter =
     {
+        /// Which of several jobs a page took: the words that may answer, and the question for an option order. The odds in
+        /// each order.
+        Which: string list -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
         /// Jobs for the hub the party is in, held by one of these ids.
         Hooks: string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>
         /// The small story of a job taken: one of these shapes, handed in to one of these names.
@@ -91,7 +94,16 @@ let writer (engine: Engine) : ArcWriter =
 
 /// `ArcWriter.Jobs` against the model.
 let jobWriter (engine: Engine) : JobWriter =
-    { Hooks = fun holders prompt ct -> run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
+    { Which =
+        fun words question ct ->
+            task {
+                // A failed question has no odds in either order, so no job is taken.
+                try
+                    return! wordOdds engine "takencheck" ArcPrompts.takenRule words question ct
+                with _ ->
+                    return []
+            }
+      Hooks = fun holders prompt ct -> run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
       Quest =
         fun shapes handIns prompt ct -> run<SideDraft.Quest> engine "side" (Schema.jobQuest shapes handIns) prompt ct }
 
@@ -617,10 +629,26 @@ let takenQuestion (shown: World) (page: Page) (hook: Hook) : string list -> stri
 let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
     ask "takencheck" ArcPrompts.takenRule (takenQuestion shown page hook)
 
-/// The job the party took on the last of `pages`, asked of each that was in its note, in order: the first YES takes it.
-/// Turn pages just before it whose step was lost are asked about first, each with its own words, so an agreement is not
-/// lost with the step. `world`: after the pages and this step's events so far.
-let taking ask (world: World) (pages: Page list) =
+/// Which of several jobs did the party take on `page`? None: none, or no clear answer. `read`: the page before it.
+let private which ask (shown: World) (read: string) (page: Page) (hooks: Hook list) =
+    task {
+        let words = ArcPrompts.chosenWords hooks.Length
+
+        let jobs = hooks |> List.map (fun hook -> hook.Title, hook.Goal, SideQuests.holderName shown hook)
+
+        let! odds = ask words (ArcPrompts.chosenQuestion jobs read page.Input page.Beat)
+
+        return
+            Odds.verdict Notebook.threshold words odds
+            |> Option.bind (fun word ->
+                List.zip (List.truncate hooks.Length words) hooks |> List.tryFind (fst >> (=) word))
+            |> Option.map snd
+    }
+
+/// The job the party took on the last of `pages`: one in the page's note is asked about alone (`takes`), several in one
+/// question (`which`). Turn pages just before it whose step was lost are asked about first, each with its own words, so an
+/// agreement is not lost with the step. `world`: after the pages and this step's events so far.
+let taking ask choose (world: World) (pages: Page list) =
     task {
         let offers =
             [ if world.Hooks |> List.exists _.Taken.IsNone then
@@ -630,16 +658,29 @@ let taking ask (world: World) (pages: Page list) =
                           && page.Number > world.TakenAsked
                           && index >= pages.Length - SideQuests.askedBack
                       then
-                          let shown = Evolve.ofPages (List.truncate index pages)
+                          let before = List.truncate index pages
+                          let shown = Evolve.ofPages before
 
-                          for hook in SideQuests.offered shown page.Number do
-                              shown, page, hook ]
+                          match SideQuests.offered shown page.Number with
+                          | [] -> ()
+                          | hooks ->
+                              let read = before |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+                              shown, read, page, hooks ]
 
         let! agreed =
             offers
-            |> List.filter (fun (_, _, hook) -> SideQuests.stands world hook)
             |> TaskSeq.ofList
-            |> TaskSeq.tryFindAsync (fun (shown, page, hook) -> takes ask shown page hook)
+            |> TaskSeq.tryPickAsync (fun (shown, read, page, hooks) ->
+                task {
+                    match hooks |> List.filter (SideQuests.stands world), hooks with
+                    | [], _ -> return None
+                    | _, [ hook ] ->
+                        let! yes = takes ask shown page hook
+                        return if yes then Some hook else None
+                    | standing, _ ->
+                        let! hook = which choose shown read page hooks
+                        return hook |> Option.filter (fun hook -> List.contains hook standing)
+                })
 
         let last = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
 
@@ -647,7 +688,7 @@ let taking ask (world: World) (pages: Page list) =
             [ if not offers.IsEmpty then
                   TakenAsked last
               match agreed with
-              | Some(_, _, hook) -> yield! SideQuests.take world last hook
+              | Some hook -> yield! SideQuests.take world last hook
               | None -> () ]
     }
 
@@ -747,7 +788,13 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let! taken = if turnPage last then taking calls.Ask world pages else Task.FromResult []
+
+            let! taken =
+                match calls.Writer.Jobs with
+                | Some jobs when turnPage last ->
+                    taking calls.Ask (fun words question -> jobs.Which words question ct) world pages
+                | _ -> Task.FromResult []
+
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =

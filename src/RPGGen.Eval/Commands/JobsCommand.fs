@@ -208,7 +208,9 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
                     | Error error -> System.Threading.Tasks.Task.FromResult(Error error)
                     | Ok page ->
                         task {
-                            let! taken = ArcStep.taking ask (Evolve.ofPages [ opening; page ]) [ opening; page ]
+                            // One job is on offer, so the question about several is never asked.
+                            let several _ _ = failwith $"{line.Key}: several jobs"
+                            let! taken = ArcStep.taking ask several (Evolve.ofPages [ opening; page ]) [ opening; page ]
 
                             return Ok { page with Arced = Some taken }
                         }
@@ -260,7 +262,7 @@ let chooseRun (smoke: bool) (repeats: int) (label: string) =
 
                 let opening =
                     { JobSets.openingPage fixture.Page situation [ HooksSeeded(world.PartyLocation, 0, hooks) ] with
-                        Narration = JobChoices.offered situation choice.Jobs }
+                        Narration = JobChoices.offered situation (JobChoices.told choice) }
 
                 let header = ExploitFixtures.header fixture choice.Key repeat
 
@@ -271,35 +273,26 @@ let chooseRun (smoke: bool) (repeats: int) (label: string) =
                 match played with
                 | Error error -> return Error error
                 | Ok page ->
-                    let shown = Evolve.ofPages [ opening ]
                     let pages = [ opening; page ]
+                    let live = ArcStep.jobWriter engine
 
-                    let ask agent rule question =
+                    let choose words question =
                         task {
-                            let! odds = Shared.yesNoOdds engine agent rule question CancellationToken.None
-                            return Notebook.yes odds
+                            let! odds = live.Which words question CancellationToken.None
+
+                            Jsonl.append
+                                (Path.Combine(folder, "asked.jsonl"))
+                                {| Key = choice.Key
+                                   Repeat = repeat
+                                   Question = question words
+                                   Odds = odds |}
+
+                            return odds
                         }
 
-                    let! answers =
-                        SideQuests.offered shown page.Number
-                        |> Shared.inOrder (fun hook ->
-                            task {
-                                let! yes = ArcStep.takes ask shown page hook
-                                return hook, yes
-                            })
-
-                    // Decided as play decides, from the answers already given.
-                    let known question =
-                        answers
-                        |> List.exists (fun (hook, yes) ->
-                            yes && question = ArcStep.takenQuestion shown page hook [ "YES"; "NO" ])
-
-                    let! events =
-                        ArcStep.taking
-                            (fun _ _ question ->
-                                System.Threading.Tasks.Task.FromResult(known (question [ "YES"; "NO" ])))
-                            (Evolve.ofPages pages)
-                            pages
+                    // Every line has two or three jobs on offer, so the question about one alone is never asked.
+                    let alone _ _ _ = failwith $"{choice.Key}: one job only"
+                    let! events = ArcStep.taking alone choose (Evolve.ofPages pages) pages
 
                     let taken =
                         events
@@ -315,7 +308,7 @@ let chooseRun (smoke: bool) (repeats: int) (label: string) =
                            Repeat = repeat
                            Page = { page with Arced = Some events } |}
 
-                    return Ok(page, taken, answers |> List.map (fun (hook, yes) -> hook.Title, yes))
+                    return Ok(page, taken, hooks |> List.map (fun hook -> hook.Title, taken = Some hook.Title))
             }
 
         let record (outcome: JobChoices.Outcome) =

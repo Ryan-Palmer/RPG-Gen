@@ -577,6 +577,7 @@ let tests =
           test
               "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken when the party agrees (#272)" {
               let offers = ConcurrentQueue<string list>()
+              let choosing = ConcurrentQueue<string>()
 
               let quests () : Result<SideDraft.Quest, string> = Error "no draft"
 
@@ -588,7 +589,14 @@ let tests =
                           { fake.Writer with
                               Jobs =
                                   Some
-                                      { Hooks =
+                                      { Which =
+                                          fun words question _ ->
+                                              fake.Asked.Enqueue("which", question words)
+
+                                              match choosing.TryDequeue() with
+                                              | true, word -> Task.FromResult [ Some(Map [ word, 1.0 ]) ]
+                                              | _ -> Task.FromResult [ Some(Map [ "NONE", 1.0 ]) ]
+                                        Hooks =
                                           fun holders prompt _ ->
                                               offers.Enqueue holders
                                               fake.Asked.Enqueue("hooks", prompt)
@@ -610,7 +618,13 @@ let tests =
               let result = step (plotter (fun agent -> agent = "hubcheck") written) [ openingPage () ]
               Expect.contains result.Arc (HubJudged(world.PartyLocation, true)) "a hub"
               Expect.contains (Seq.head offers) place "the place can hold a job"
-              let opened = recorded result [ openingPage () ]
+
+              let opened =
+                  recorded
+                      result
+                      [ { openingPage () with
+                            Narration = "what-the-player-had-read" } ]
+
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
@@ -629,18 +643,32 @@ let tests =
               let refused = step (plotter (fun _ -> false) written) next
               Expect.isFalse (refused.Arc |> List.exists _.IsHookTaken) "not agreed"
 
-              let taking = step (plotter (fun agent -> agent = "takencheck") written) next
-              Expect.contains taking.Arc (HookTaken(HookKey "h1", QuestId "the-lost-net", 1)) "the first yes takes it"
+              choosing.Enqueue "B"
+              let taking = step (plotter (fun _ -> false) written) next
+
+              Expect.contains
+                  taking.Arc
+                  (HookTaken(HookKey "h2", QuestId "the-loud-ghost", 1))
+                  "the one it chose, not the first"
 
               Expect.equal
                   (taking.Arc |> List.filter (fun event -> event.IsQuestStarted || event.IsHookTaken) |> List.length)
                   2
                   "one job, its quest made from it"
 
-              let asked = written.Asked |> Seq.filter (fst >> (=) "takencheck") |> Seq.map snd |> Seq.toList
+              Expect.stringContains note "Tell of them in this order" "several jobs: an order, and one at a time"
 
-              Expect.equal asked.Length 3 "both jobs, then the first alone"
+              Expect.isFalse
+                  (agents written |> List.contains "takencheck")
+                  "several jobs are not asked about one by one"
+
+              let asked = written.Asked |> Seq.filter (fst >> (=) "which") |> Seq.map snd |> Seq.toList
+              Expect.equal asked.Length 2 "one question a page"
+              Expect.stringContains asked.Head "A. The Lost Net" "the first job"
+              Expect.stringContains asked.Head "B. The Loud Ghost" "the second"
               Expect.stringContains asked.Head "words-of-the-player" "what the player wrote"
+              Expect.stringContains asked.Head "what-the-player-had-read" "the page they had read"
+              Expect.stringEnds asked.Head "Answer with one word: A, B, NONE." "the answers"
               Expect.equal (hubsAsked ()) first "no place is asked about twice"
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
@@ -733,7 +761,8 @@ let tests =
                   questions.Enqueue(question [ "YES"; "NO" ])
                   Task.FromResult yes
 
-              let after yes pages = run (ArcStep.taking (ask yes) (Evolve.ofPages pages) pages)
+              let after yes pages =
+                  run (ArcStep.taking (ask yes) (fun _ _ -> failtest "one job only") (Evolve.ofPages pages) pages)
 
               Expect.equal
                   (after true pages |> List.filter _.IsHookTaken)
@@ -772,6 +801,51 @@ let tests =
                   (theirs [ AttitudeChanged(giver.Id, Hostile) ])
                   [ TakenAsked 1 ]
                   "not from someone the page made an enemy"
+          }
+
+          test
+              "of several jobs the one clear in both orders is taken; doubt, none and an enemy's job take nothing (#272)" {
+              let known = Evolve.ofPages [ openingPage () ]
+              let giver = World.present known |> List.find (fun person -> person.Kind = NonPlayer)
+
+              let hook key title holder : Hook =
+                  { Key = HookKey key
+                    Title = title
+                    Goal = "a goal"
+                    Holder = holder
+                    Pay = Fair
+                    Taken = None }
+
+              let hooks =
+                  [ hook "h1" "The Lost Net" (ContactPlace world.PartyLocation)
+                    hook "h2" "The Loud Ghost" (ContactPerson giver.Id) ]
+
+              let taken events odds =
+                  let pages =
+                      [ { openingPage () with
+                            Arced = Some [ HooksSeeded(world.PartyLocation, 0, hooks) ] }
+                        { blank 1 with Events = events } ]
+
+                  run (
+                      ArcStep.taking
+                          (fun _ _ _ -> failtest "not one by one")
+                          (fun _ _ -> Task.FromResult(odds |> List.map (Map >> Some)))
+                          (Evolve.ofPages pages)
+                          pages
+                  )
+                  |> List.tryPick (function
+                      | HookTaken(key, _, _) -> Some key
+                      | _ -> None)
+
+              Expect.equal (taken [] [ [ "B", 0.9 ]; [ "B", 0.95 ] ]) (Some(HookKey "h2")) "clear"
+              Expect.isNone (taken [] [ [ "B", 0.9 ]; [ "A", 0.9 ] ]) "the orders differ"
+              Expect.isNone (taken [] [ [ "A", 0.5; "B", 0.5 ]; [ "A", 0.5; "B", 0.5 ] ]) "either"
+              Expect.isNone (taken [] [ [ "NONE", 1.0 ]; [ "NONE", 1.0 ] ]) "none"
+              Expect.isNone (taken [] []) "no answer"
+
+              Expect.isNone
+                  (taken [ AttitudeChanged(giver.Id, Hostile) ] [ [ "B", 1.0 ]; [ "B", 1.0 ] ])
+                  "from someone the page made an enemy"
           }
 
           test "the jobs' writer reads only what the players know (#272)" {
@@ -861,7 +935,8 @@ let tests =
                           { fake.Writer with
                               Jobs =
                                   Some
-                                      { Hooks = fun _ _ _ -> Task.FromResult(Error "none")
+                                      { Which = fun _ _ _ -> Task.FromResult []
+                                        Hooks = fun _ _ _ -> Task.FromResult(Error "none")
                                         Quest =
                                           fun shapes handIns prompt _ ->
                                               asked.Enqueue(shapes, handIns, prompt)
