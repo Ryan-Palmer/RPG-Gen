@@ -111,7 +111,8 @@ and ActiveFeature =
       Ends: GameTime option
       EndsAfterRound: int option }
 
-/// A condition a Concentration spell imposed, which ends when the Concentration does.
+/// A condition a Concentration spell holds on someone. Several casters can hold the same one, each with their own
+/// spell: it stays until the last of them lets go (`Spellcasting.stands`, #344).
 and HeldCondition =
     { Bearer: CharacterId
       Effect: Condition }

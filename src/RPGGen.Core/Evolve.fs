@@ -97,6 +97,21 @@ let private carryRounds (fought: int) (character: Character) =
                         EndsAfterRound = left held.EndsAfterRound })
             ) }
 
+/// No spell holds this condition any more.
+let private letGo (hold: HeldCondition) (world: World) =
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun _ character ->
+                match character.Concentration with
+                | Some held when held.Holds |> List.contains hold ->
+                    { character with
+                        Concentration =
+                            Some
+                                { held with
+                                    Holds = held.Holds |> List.filter ((<>) hold) } }
+                | _ -> character) }
+
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
 let private tags target update (world: World) =
@@ -290,11 +305,13 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    // A condition that is gone is held by no one: a spell that ends later leaves a new one alone (#344).
     | ConditionRemoved(who, condition) ->
         world
         |> updateCharacter who (fun character ->
             { character with
                 Conditions = character.Conditions.Remove condition })
+        |> letGo { Bearer = who; Effect = condition }
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })

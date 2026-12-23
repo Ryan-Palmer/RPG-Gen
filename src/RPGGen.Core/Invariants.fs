@@ -82,6 +82,12 @@ let check (before: World) (world: World) : string list =
 
               if not (Sheet.canAct character) then
                   $"{character.Name} concentrates but cannot act"
+
+              for hold in held.Holds do
+                  if
+                      not (world.Characters.TryFind hold.Bearer |> Option.exists _.Conditions.ContainsKey(hold.Effect))
+                  then
+                      $"{character.Name}'s {held.Spell} holds {hold.Effect} on {Id.character hold.Bearer}, who is not"
           // Class features (#27): one of each kind in effect; a Rage only while its bearer can act and wears no Heavy
           // armour (SRD 5.2.1: it ends early on either); a Bardic die is one of the table's dice.
           let active = Active.all character
