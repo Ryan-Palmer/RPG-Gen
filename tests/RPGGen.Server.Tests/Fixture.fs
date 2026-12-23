@@ -69,6 +69,13 @@ let services (stories: Store.StoriesRoot) (backend: Backend.Backend) : Program.S
       Pictures = Pictures.none ()
       Voice = Voice.silent () }
 
+/// The bound book's HTML from `id` to the next section.
+let section (id: string) (html: string) =
+    let start = html.IndexOf $"id=\"{id}\""
+    Expect.isGreaterThanOrEqual start 0 $"section {id} is in the book"
+    let next = html.IndexOf("<section", start)
+    if next < 0 then html.Substring start else html.Substring(start, next - start)
+
 /// A DM's notebook (#30) whose every line of text holds `mark`, with those lines: the leak tests look for them.
 let hiddenNotebook (mark: string) : DmNotebook * string list =
     let line (name: string) = $"{mark}-{name}"

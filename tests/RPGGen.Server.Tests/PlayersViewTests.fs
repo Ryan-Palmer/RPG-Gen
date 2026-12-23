@@ -137,6 +137,64 @@ let private leaks (text: string) =
     ((secrets @ notebookLines) |> List.filter text.Contains)
     @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
 
+/// The events of what the arc makes on the canned story's world.
+let private arcMade (ops: Op list) =
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let _, made, rejected = Decide.applyOps context Fixture.story.World ops
+    Expect.isEmpty rejected "made"
+    made
+
+let private wennaMade concept look =
+    CreateCharacter
+        { Name = "Wenna Saltgrave"
+          Pronouns = None
+          Concept = concept
+          Visual = look
+          Description = look
+          StatBlock = None
+          Attitude = Indifferent
+          Place = Place "here"
+          Carrying = [] }
+
+let private foundryMade =
+    CreateLocation
+        { Name = "Tallow Foundry"
+          Description = "where the bell is broken up"
+          Visual = "a foundry"
+          ConnectTo = Some(Place "here")
+          WayThere = "the way to Tallow Foundry"
+          WayBack = "the way back"
+          PartyEntersNow = false }
+
+let private sealMade =
+    CreateItem
+        { Name = "Brass Seal"
+          Description = "the guild's seal"
+          Category = ItemCategory.Gear
+          SrdKey = None
+          ValueCp = None
+          Destination = Destination "here"
+          Quantity = 1 }
+
+/// The canned story with one more page, on which the arc wrote `arced`.
+let private withArcPage narration arced : Store.Story =
+    let last = List.last Fixture.story.Pages
+
+    { Fixture.story with
+        Pages =
+            Fixture.story.Pages
+            @ [ { last with
+                    Number = last.Number + 1
+                    Narration = narration
+                    Arced = Some arced } ] }
+
 [<Tests>]
 let tests =
     testList
@@ -175,50 +233,8 @@ let tests =
           }
 
           test "people and places the arc made stay hidden until a page names them (#211)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false } ]
-
-              Expect.isEmpty rejected "made"
-              let last = List.last Fixture.story.Pages
-
-              let withPage narration =
-                  { Fixture.story with
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = narration
-                                  Arced = Some made } ] }
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade ]
+              let withPage narration = withArcPage narration made
 
               let shows (view: StoryView.StoryView) =
                   view.Map.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
@@ -235,32 +251,7 @@ let tests =
           }
 
           test "once named, the book shows the look written for what the arc made, never its role (#243)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a corrupt customs official"
-                              Visual = PlayersView.publicLook
-                              Description = PlayersView.publicLook
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] } ]
-
-              Expect.isEmpty rejected "made"
+              let made = arcMade [ wennaMade "a corrupt customs official" PlayersView.publicLook ]
 
               let wenna =
                   made
@@ -270,18 +261,14 @@ let tests =
                       | _ -> None)
 
               let look = "a thin woman in a grey oilskin, ink on her fingers"
-              let last = List.last Fixture.story.Pages
 
-              let named =
-                  { Fixture.story with
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = "Wenna Saltgrave looks up from her desk."
-                                  Arced = Some(made @ [ LookWritten(EntityRef.Character wenna, look, look) ]) } ] }
+              let view =
+                  StoryView.ofStory (
+                      withArcPage
+                          "Wenna Saltgrave looks up from her desk."
+                          (made @ [ LookWritten(EntityRef.Character wenna, look, look) ])
+                  )
 
-              let view = StoryView.ofStory named
               let person = view.People |> List.find (fun person -> person.Name = "Wenna Saltgrave")
               Expect.equal person.Visual look "the People tab draws her look"
               Expect.equal person.Description look "and describes her by it"
@@ -291,62 +278,14 @@ let tests =
           }
 
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false }
-                        CreateItem
-                            { Name = "Brass Seal"
-                              Description = "the guild's seal"
-                              Category = ItemCategory.Gear
-                              SrdKey = None
-                              ValueCp = None
-                              Destination = Destination "here"
-                              Quantity = 1 } ]
-
-              Expect.isEmpty rejected "made"
-              let last = List.last Fixture.story.Pages
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
               let names = [ "Wenna"; "Saltgrave"; "Tallow"; "Brass Seal"; "smuggler"; "guild's seal" ]
 
-              let storyWith narration : Store.Story =
-                  { Fixture.story with
+              let storyWith narration =
+                  { withArcPage narration made with
                       Header =
                           { Fixture.story.Header with
-                              Id = $"arc-made-{Guid.NewGuid():N}" }
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = narration
-                                  Arced = Some made } ] }
+                              Id = $"arc-made-{Guid.NewGuid():N}" } }
 
               let served (story: Store.Story) : Task<string * int> =
                   task {
@@ -426,48 +365,7 @@ let tests =
 
           test
               "what the arc made is revealed by any words the players read, a distinctive word of its name, or the party's hands (#238)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false }
-                        CreateItem
-                            { Name = "Brass Seal"
-                              Description = "the guild's seal"
-                              Category = ItemCategory.Gear
-                              SrdKey = None
-                              ValueCp = None
-                              Destination = Destination "here"
-                              Quantity = 1 } ]
-
-              Expect.isEmpty rejected "made"
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
 
               let pick chooser = made |> List.pick chooser
 
@@ -566,9 +464,9 @@ let tests =
                   "only as the name writes it"
 
               // 1: what the party holds, or carries in something they hold, and who is in the party.
-              let mira = world.Party.Head
+              let mira = Fixture.story.World.Party.Head
 
-              let pack = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira) |> _.Id
+              let pack = Fixture.story.World.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira) |> _.Id
 
               Expect.isFalse ((hiddenAfter quiet [ ItemTransferred(sealId, HeldBy mira) ] id).Contains seal) "in hand"
 
