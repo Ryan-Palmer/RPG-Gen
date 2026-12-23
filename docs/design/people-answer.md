@@ -20,9 +20,10 @@ round page. On every other page the request is the one of today, byte for byte. 
 - **What they say.** A short note at the request's end says: one or two sentences that tell something they know, want, ask for or refuse, and
   that agree with the beat and the dice. State gives the rest, and the request holds nearly all of it already: who they are, attitude, what they carry,
   agenda, promises, the story so far. The note adds their aim in the arc (`Wants`), which the Resolver does not see today.
-- **Code checks the line** (`Core/Replies.fs`). It is dropped, and the page plays as today, when it names somebody or something hidden, or made by the arc and
-  not yet told of (the beat may tell of it); when it shares five words running with a secret not yet earned, an agenda, an arc role or an aim; or when the quest reward it may speak of was
-  brought down (#312).
+- **Code checks the line** (`Core/Replies.fs`). It is dropped, and the page plays as today, when: it names somebody or something hidden, or made
+  by the arc and not yet told of; it shares five words running (a name counts as one) with a secret not yet earned, an agenda, a person's
+  `Concept`, or a beat, role or aim of the arc or a side quest, unless the beat has those words too; or code changed the sum it speaks of (#312, or
+  a price put right). The speaker's own aim may be said: the note asks for it. A dropped line is kept in `calls.jsonl` with its reason.
 - **The line joins the beat**: `Old Tam says: “...”`. So the plot step, the clue check and later questions read it like the rest of the beat. No
   new field on `Page`.
 - **The Narrator** is told to put those words on the page in quotation marks and to say who speaks, and that nobody else is quoted: what the
@@ -40,7 +41,12 @@ round page. On every other page the request is the one of today, byte for byte. 
 | #336 events, #337 beliefs | A person inside an event is unknown until it fires, so cannot be offered as a speaker. A lead there never needs a person. Nothing here points the party anywhere |
 
 **Limits.** Someone the page itself brings in (the keeper who opens the door) does not get the field on that page. Companions are party members
-and are not offered; a companion who answers is a later ticket.
+and are not offered; a companion who answers is a later ticket. Nor is someone on the page where they
+agree to join. The Resolver reads one summary line for each earlier page, not what the person said there, so in a long talk they may repeat
+themselves. A line may still speak of an op the rules refused, as a beat may today.
+
+**Review** (23 Dec, before any run): an independent reader found that the check missed secrets kept in a `Concept` or a side quest, and dropped lines
+that said the speaker's own aim or a place's name. Both are put right, as is a reply that names a price code changed. The marks did not change.
 
 ## 4. How it is measured
 

@@ -332,7 +332,7 @@ let private sum =
     )
 
 /// Every sum the text names, in copper.
-let private sums (text: string) =
+let sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
         let coin =

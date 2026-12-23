@@ -61,6 +61,9 @@ type Attempt =
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" (refused, and would have changed nothing: `Decide.Applied.Idle`, #325).
         Dropped: (string * Op) list
+        /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
+        /// while the reply names one.
+        SumChanged: bool
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
         Accepted: (Op * World) list
@@ -81,7 +84,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing goes last, so it calls for no repair (#325, Decide.Applied.Idle).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
-/// and code writes the summary, so no later page reads the larger one; the reply (#379), which may speak of it, goes.
+/// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 let attempt
     (context: Decide.Context)
@@ -105,20 +108,17 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
-    let requested, beat, reply, summary =
+    let requested, beat, summary =
         match paid.Lowered with
-        | Some fair ->
-            Nets.replyDropped "RewardLowered" raw.Reply
-            fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), None, fair.Summary
+        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
-            kept, raw.Beat, raw.Reply, raw.Summary
+            kept, raw.Beat, raw.Summary
 
     { Resolution =
         { raw with
             Beat = beat
-            Reply = reply
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
@@ -131,6 +131,10 @@ let attempt
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
         @ under "idledropped" (paid.Idle |> List.map snd)
+      SumChanged =
+        paid.Lowered.IsSome
+        || (not priceFixed.IsEmpty
+            && raw.Reply |> Option.exists (fun reply -> not (Rulings.sums reply.Says).IsEmpty))
       Accepted = paid.Accepted }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
@@ -156,6 +160,7 @@ type Resolved =
         /// (`Attempt.Dropped`, and on a round page those `dropFight` took), and "slipdropped", the bludgeoning Damage
         /// the slip check dropped from the first answer and the repair.
         Dropped: (string * Op) list
+        SumChanged: bool // of the kept answer (`Attempt.SumChanged`)
         Repaired: bool
         FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
         First: Attempt // the first answer applied
@@ -364,6 +369,7 @@ let private resolvedFrom
       Events = kept.Events
       Rejected = kept.Rejected
       Dropped = kept.Dropped @ slipDropped @ fightDropped
+      SumChanged = kept.SumChanged
       Repaired = repairCall.IsSome
       FirstOps = firstRaw.Ops
       First = first

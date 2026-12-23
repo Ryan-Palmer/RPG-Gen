@@ -34,6 +34,7 @@ let private applied: Resolve.Attempt =
       Events = []
       Rejected = []
       Dropped = []
+      SumChanged = false
       Accepted = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
@@ -42,6 +43,7 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       Events = []
       Rejected = []
       Dropped = []
+      SumChanged = false
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -158,6 +160,7 @@ let tests =
               let raw = answer [ finished; ChangeGold(mira, most * 20) ]
               let paid = attempt (onPage ()) started false raw
               Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
+              Expect.isTrue paid.SumChanged "so the reply (#379) is not told"
 
               Expect.equal
                   paid.Resolution.Ops
@@ -184,6 +187,7 @@ let tests =
 
               let fair = answer [ finished; ChangeGold(mira, 5000) ]
               Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
+              Expect.isFalse (attempt (onPage ()) started false fair).SumChanged "nor the reply"
           }
 
           test "resampled counts the repair call too" {

@@ -633,7 +633,12 @@ let private writeTurn
 
         // The words of the person spoken to (#379), checked against what the page tells without them.
         let reply =
-            Replies.check after (PlayersView.seenOn pages allEvents (writing answered) after) answered.Reply
+            let told = writing answered
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            |> Option.map (
+                Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
+            )
 
         let line = reply |> Option.bind Result.toOption
 

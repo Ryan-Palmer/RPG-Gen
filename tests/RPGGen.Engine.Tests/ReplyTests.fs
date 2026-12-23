@@ -43,7 +43,7 @@ let private reply who says : Reply = { Who = ReplierId who; Says = says }
 
 /// Tam's words as `Replies.check` lets them through, or why not.
 let private says world text =
-    Replies.check world (seen world) (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
+    Replies.check world (seen world) "" (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
 
 let private line text : Replies.Line = { Speaker = tam; Says = text }
 
@@ -148,8 +148,8 @@ let tests =
                   "no marks, and it ends as speech does"
 
               Expect.equal (says world " ") (Some(Error Replies.NoWords)) "no words"
-              Expect.equal (Replies.check world (seen world) (Some(reply Replies.nobody ""))) None "nobody"
-              Expect.equal (Replies.check world (seen world) None) None "not asked for"
+              Expect.equal (Replies.check world (seen world) "" (Some(reply Replies.nobody ""))) None "nobody"
+              Expect.equal (Replies.check world (seen world) "" None) None "not asked for"
 
               let secret = "the warden sank the grain ship for gold"
               let plotted = notebook secret "keep the strangers away from the old well"
@@ -167,6 +167,95 @@ let tests =
               Expect.isTrue (says plotted "Ask the warden about that ship." |> Option.exists _.IsOk) "his own words"
           }
 
+          test "who people are, and the arc's lines, are not said; the speaker's own aim and the page's own words are" {
+              let entry id wants : CastEntry =
+                  { Key = CastKey id
+                    Pronouns = None
+                    Kind = CastPerson
+                    Name = id
+                    Role = "the one who lit the false beacon"
+                    Wants = Some wants
+                    Bound = Some(EntityRef.Character(CharacterId id), 0)
+                    Safe = false
+                    Hub = None }
+
+              let arc: Arc =
+                  { Throughline = ""
+                    Ending = ""
+                    Opening =
+                      { Place = CastKey "tam"
+                        Situation = ""
+                        Present = [] }
+                    Acts = []
+                    Beats = []
+                    Cast =
+                      [ entry "tam" "to find his father who went into the cave"
+                        entry "ysmay" "to burn the harbour books before the audit" ]
+                    Closed = None }
+
+              let secretive =
+                  { world with
+                      Arc = Some arc
+                      Characters =
+                          world.Characters.Add(
+                              tamId,
+                              { tam with
+                                  Concept = "a fisherman who hid it in a lobster pot" }
+                          ) }
+
+              let copied = Some(Error Replies.Copied)
+              Expect.equal (says secretive "I hid it in a lobster pot.") copied "who he is"
+
+              Expect.equal
+                  (says secretive "He is the one who lit the beacon, the one who lit the false beacon.")
+                  copied
+                  "a role"
+
+              Expect.equal (says secretive "She means to burn the harbour books before dawn.") copied "another's aim"
+
+              Expect.isTrue
+                  (says secretive "I must find my father, who went into the cave." |> Option.exists _.IsOk)
+                  "his own aim"
+
+              let after beat =
+                  Replies.check secretive (seen secretive) beat (Some(reply "tam" "I hid it in a lobster pot."))
+
+              Expect.isTrue
+                  (after "Tam owns that he hid it in a lobster pot." |> Option.exists _.IsOk)
+                  "the beat tells it"
+          }
+
+          test "a name counts as one word, so the way to a place is no copy" {
+              let place = world.Locations[world.PartyLocation]
+
+              let landing =
+                  { world with
+                      Locations =
+                          world.Locations.Add(
+                              place.Id,
+                              { place with
+                                  Name = "Old Ferry Landing" }
+                          ) }
+
+              let plotted =
+                  { landing with
+                      Notebook =
+                          { DmNotebook.Empty with
+                              Agendas = Map [ tamId, "meet the boat near the Old Ferry Landing at midnight" ] } }
+
+              Expect.isTrue (says plotted "Try near the Old Ferry Landing." |> Option.exists _.IsOk) "a direction"
+
+              Expect.equal
+                  (says plotted "I meet the boat near the Old Ferry Landing.")
+                  (Some(Error Replies.Copied))
+                  "his plan"
+          }
+
+          test "a beat that quotes the line already is not told it twice" {
+              let beat = "“High by noon,” Tam says."
+              Expect.equal (Replies.toldAfter (Some(line "High by noon.")) beat) beat "once"
+          }
+
           test "a hidden person is not named, even when the beat names them" {
               let hidden =
                   Evolve.fold
@@ -182,7 +271,7 @@ let tests =
               let told = PlayersView.seen met "Ysmay steps out." hidden
 
               Expect.isTrue
-                  (Replies.check hidden told (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
+                  (Replies.check hidden told "" (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
                   "named in the beat, and still tagged hidden"
           }
 
@@ -210,6 +299,21 @@ let tests =
               Expect.equal page.Narration "Tam looked up.\n\nTam said, “High by noon.”" "added"
               Expect.equal streamed page.Narration "the reader saw the same"
               Expect.equal page.Timings["replyadded"] 1.0 "counted"
+          }
+
+          testTask "a dropped line leaves the page as it would be, and is counted" {
+              let! (page: Page), _, _, (narrating: string list) =
+                  turn met (Some(reply "tam" "High by noon.")) "Tam looked up."
+
+              Expect.equal page.Timings["replydropped"] 0.0 "an honest line is kept"
+              let! (page: Page), _, _, (without: string list) = turn met (Some(reply "tam" "")) "Tam looked up."
+              Expect.equal page.Timings["replydropped"] 1.0 "no words"
+              Expect.equal page.Beat "Tam shakes his head." "the beat as written"
+              Expect.equal page.Narration "Tam looked up." "the page too"
+              Expect.stringContains (List.last narrating) "already written" "told"
+              Expect.isFalse ((List.last without).Contains "already written") "not told"
+              let! (page: Page), _, _, _ = turn met (Some(reply Replies.nobody "")) "Tam looked up."
+              Expect.equal page.Timings["replydropped"] 0.0 "nobody is not a drop"
           }
 
           testTask "with nobody to answer, neither request says a word of it" {
