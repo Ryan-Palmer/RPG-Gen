@@ -114,6 +114,22 @@ made-up examples; and the refusal is no longer among the Narrator's facts.
 **Set before the second run:** it plays two Narrators after the same rewrite, *new* (a note after the request, `Prompts.lostNote`) and *quiet*
 (told nothing). The one with fewer pages at fault (says they got it, or reads like a notice) is frozen; on a tie, quiet, which is less code.
 
+### The second tuning run (23 Dec, run `20261223-113634-309-tune2`, 87 pages, 4 minutes)
+
+| | Note (new) | Told nothing (quiet) | First run's rewrite |
+|---|---|---|---|
+| The page says the party got it | 22 | 40 | 9 |
+| The page reads like a notice or dwells | 1 | 1 | 17 |
+| The summary says the party got it | 11 | (same summary) | 5 |
+| The rewritten beat changed something else | 14 | (same beat) | 11 |
+
+By the rule the Narrator keeps the note. Keeping the refusal out of its facts and out of flat statements cured the notices, but this wording is
+worse at the fault itself and is not used: told to keep the draft "word for word", the rewrite copied 10 of the bad drafts unchanged, left coins
+half handed over, and left sentences that rest on the gain ("a significant sum"). It also copied the player's words into the beat.
+
+The third wording says for each case (given, taken, shown as one's own, promised) what happens instead, has the rest of the draft checked for
+what rests on the gain, and takes no words from the player. **It has not been run.** The approval covered two tuning runs; a third needs a new one.
+
 ## 5. Not covered
 
 - **A promise refused for its own shape** ("coin or an item, not both"): the page tells of an offer that the state does not hold. 168 pages, 20 of
