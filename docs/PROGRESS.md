@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#303 a won look that finds no clue (23 Dec, branch `claude/won-look-303-8aca36`; counts and a proposal, nothing built; `docs/design/won-look.md`). A won look is almost never empty (6 of 275 pages). The page often tells a clue that the clue check, which reads only the beat, does not record: 54 pages against 253 recorded finds in nine runs. **Next:** the coordinator says yes or no to letting the check read the page.
+
 #270 a promised reward is paid by code (23 Dec, branch `claude/promise-pay-270-9e722e`, not merged; `docs/design/promise-pay.md`). The Resolver says which promise is kept, whether in full and who shares it (`KeepPromise`); `Core/Payments.fs` writes the sums and items. Left open on #264's set: 1 and 3 of 45 against 7 and 8 on head. Both live runs of that set failed a mark on an old denial, now deleted for promised payments; the last fix is shown by replay only. Blind set 3 passes. Both cassettes are recorded and the full gate passes (e2e 146 of 146).
 
 #330 character library (23 Dec, branch `claude/character-library-330-2ec641`, not merged; `docs/design/character-library.md`). Characters kept in local files: made on a page with the new-story form's card, kept from a story's Party page, brought into a new story at level 1. As heroes only: people of the world are #331 (section 4 of the note has what was found and the commit with a first try).
