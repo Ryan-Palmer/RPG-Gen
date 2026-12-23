@@ -1555,3 +1555,147 @@ let offered =
           test "quoted words are a character speaking, not an order" {
               Expect.isEmpty (offeredFor "Bram shouts \"cast something, Wren!\"") "only Bram, outside the quote"
           } ]
+
+// ---------- a cast the words plainly order (#333) ----------
+
+let private easy actor intent =
+    { Actor = CharacterId actor
+      Intent = intent
+      Kind = Check("making things better", SkillCheck Religion, Easy, Normal, None) }
+
+/// The casts among the actions after the rule, as "caster spell target target", and how many actions there are.
+let private castsAfter (current: World) (input: string) (actions: PlannedAction list) =
+    let after = Spellcasting.castNamed current input actions
+
+    after
+    |> List.choose (fun action ->
+        match action.Kind with
+        | ActionKind.Cast(spell, targets) ->
+            Some(
+                Id.character action.Actor :: Id.spell spell :: (targets |> List.map Id.character)
+                |> String.concat " "
+            )
+        | _ -> None),
+    after.Length
+
+[<Tests>]
+let plainCasts =
+    testList
+        "a cast the words plainly order (#333)"
+        [ test "it is a Cast, whatever the Interpreter made of it, with the targets the words name" {
+              for input, actor, expected in
+                  [ "Cora casts cure wounds on Bram.", "cora", "cora cure-wounds bram"
+                    "Cora quickly casts Cure Wounds on Bram's arm.", "cora", "cora cure-wounds bram"
+                    "Cora casts a cure wounds spell on herself.", "cora", "cora cure-wounds cora"
+                    "Cora, cast cure wounds on Bram!", "cora", "cora cure-wounds bram"
+                    "I cast cure wounds on Bram.", "cora", "cora cure-wounds bram"
+                    "Cora casts bless on Bram, Wren and herself before they go in.", "cora", "cora bless bram wren cora"
+                    "Cora casts light on her holy symbol.", "cora", "cora light"
+                    "Wren casts mage armor.", "wren", "wren mage-armor"
+                    "Wren casts ray of frost at the wolf.", "wren", "wren ray-of-frost wolf"
+                    "Wren casts magic missile at the bandit.", "wren", "wren magic-missile bandit" ] do
+                  Expect.equal
+                      (castsAfter casters input [ easy actor $"{actor} calls on a higher power" ])
+                      ([ expected ], 1)
+                      input
+          }
+
+          test "an attack with a spellbook becomes the spell it stood for" {
+              let attack =
+                  { Actor = CharacterId "wren"
+                    Intent = "Wren unleashes glowing darts at the bandit"
+                    Kind = Attack(CharacterId "bandit", None) }
+
+              Expect.equal
+                  (castsAfter casters "Wren casts magic missile at the bandit." [ attack ])
+                  ([ "wren magic-missile bandit" ], 1)
+                  ""
+          }
+
+          test "beside another act the cast is added, and the other act stays" {
+              for input in
+                  [ "Cora kneels beside Bram and casts cure wounds on him."
+                    "Cora casts cure wounds on Bram and forces the door."
+                    "Cora forces the door. Then Cora casts cure wounds on Bram." ] do
+                  Expect.equal
+                      (castsAfter casters input [ easy "cora" "Cora forces the door" ])
+                      ([ "cora cure-wounds bram" ], 2)
+                      input
+          }
+
+          test "healing aimed at nobody goes to the one hurt member; with none or two hurt it is left alone" {
+              let input = "Cora casts healing word."
+              let one = hurtBy 3 "bram" casters
+              Expect.equal (castsAfter one input [ easy "cora" "Cora prays" ]) ([ "cora healing-word bram" ], 1) "one"
+              Expect.equal (castsAfter casters input [ easy "cora" "Cora prays" ]) ([], 1) "none"
+              Expect.equal (castsAfter (hurtBy 2 "wren" one) input [ easy "cora" "Cora prays" ]) ([], 1) "two"
+          }
+
+          test "words that are not plainly a cast here and now are left to the Interpreter" {
+              for input, actor in
+                  [ "Cora asks Wren to cast light on the door.", "cora"
+                    "Cora wonders if Vale casts bless.", "cora"
+                    "If the wolf bites, Cora casts cure wounds on Bram.", "cora"
+                    "Cora says \"Cora casts cure wounds on Bram.\"", "cora"
+                    "Cora casts cure wounds on Bram?", "cora"
+                    "Cora casts cure wounds on Bram from the scroll.", "cora"
+                    "Cora's lantern casts light on the wall.", "cora"
+                    "Cora lifts her lantern and it casts light on the wall.", "cora"
+                    "Cora lays Bram down as he casts bless on Wren.", "cora"
+                    "Cora drinks a potion of healing.", "cora"
+                    "Cora tends Bram's wounds with her healer's kit.", "cora"
+                    "Cora prays over Bram and heals him.", "cora"
+                    "Cora casts cure wounds on the old priest.", "cora"
+                    "Cora casts cure wounds on Bram and the old priest.", "cora"
+                    "Bram casts cure wounds on Cora.", "bram"
+                    "Wren casts fire bolt at the door.", "wren"
+                    "Wren casts his net over the wolf.", "wren" ] do
+                  Expect.equal (castsAfter casters input [ easy actor $"{actor} acts" ]) ([], 1) input
+          }
+
+          test "an action already refused, a feature, a rest or the same cast is left alone" {
+              for kind in
+                  [ Impossible "no"
+                    UseFeature(FeatureId "divine-spark", None)
+                    TakeRest ShortRest
+                    ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "wren" ]) ] do
+                  let actions =
+                      [ { easy "cora" "Cora acts" with
+                            Kind = kind } ]
+
+                  Expect.equal
+                      (Spellcasting.castNamed casters "Cora casts cure wounds on Bram." actions)
+                      actions
+                      $"%A{kind}"
+          }
+
+          test "played: a slot is spent and the spell's dice heal; the Resolver's Heal is dropped; no slot, no heal" {
+              let hurt = hurtBy 6 "bram" casters
+              let input = "Cora casts cure wounds on Bram."
+              let bram = CharacterId "bram"
+
+              let play current =
+                  Spellcasting.castNamed current input [ easy "cora" "Cora mends Bram" ]
+                  |> Mechanics.run (Rng.fixedRolls [ 1; 1 ]) current
+
+              let played = play hurt
+              Expect.equal (slots "cora" "spell-slots-1" played.World) (slots "cora" "spell-slots-1" hurt - 1) "slot"
+              Expect.equal (who "bram" played.World).Hp.Current ((who "bram" hurt).Hp.Current + 4) "2d8 (1, 1) + Wis 2"
+
+              let kept, dropped =
+                  Rulings.dropApplied
+                      played.World
+                      played.Events
+                      [ Heal(bram, "Cora's Cure Wounds", Light); Heal(CharacterId "wren", "a balm", Light) ]
+
+              Expect.equal kept [ Heal(CharacterId "wren", "a balm", Light) ] "only the spell's own heal goes"
+              Expect.equal dropped.Length 1 "dropped"
+
+              let spent = Evolve.fold hurt [ ResourceSet(CharacterId "cora", "spell-slots-1", 0) ] |> play
+
+              Expect.equal (who "bram" spent.World).Hp (who "bram" hurt).Hp "nobody is healed"
+
+              match spent.Rolls with
+              | [ Refused(_, reason) ] -> Expect.stringContains reason "no level 1 spell slot left" ""
+              | other -> failtestf "expected a refusal, got %A" other
+          } ]

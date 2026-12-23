@@ -341,6 +341,7 @@ let tests =
                   fired
                   [ "dropUnasked", 0
                     "refuseUnknown", 0
+                    "castNamed", 0
                     "refuseMismatch", 0
                     "refuseLacking", 0
                     "refuseBeyond", 0

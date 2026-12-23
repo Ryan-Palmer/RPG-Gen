@@ -309,6 +309,7 @@ let summarise (outcomes: Outcome list) =
 /// build that made it.
 let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
+    |> Spellcasting.castNamed world input
     |> Spellcasting.refuseMismatch world input
     |> ClassFeatures.refuseLacking world input
     |> Jumps.refuseBeyond world input

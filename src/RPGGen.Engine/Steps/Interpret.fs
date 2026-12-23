@@ -107,11 +107,13 @@ let absentGuard = "refuseAbsent"
 let private absentAfterAttackGuard = "refuseAbsentAfterAttack"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
-/// spell checks (#119), the feature check (#177: a class feature the member's class lacks), the jump check (#129), the
+/// spell checks (#119; `castNamed` makes a cast the words plainly order a `Cast`, #333), the feature check (#177: a
+/// class feature the member's class lacks), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read) and the party only.
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
+      "castNamed", Spellcasting.castNamed world input
       "refuseMismatch", Spellcasting.refuseMismatch world input
       "refuseLacking", ClassFeatures.refuseLacking world input
       "refuseBeyond", Jumps.refuseBeyond world input

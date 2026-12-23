@@ -892,8 +892,7 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
                 [ amount > 0, "amount must be positive"
                   resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
                   // A slot is spent by the cast itself (#119), never by an op.
-                  not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
-                  "spell slots are spent by casting, not by an op"
+                  not (Spellcasting.isSlotPool name), "spell slots are spent by casting, not by an op"
                   // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
                   not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
 
