@@ -282,7 +282,7 @@ let tests =
               Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
-          testTask "the event the book opens with is told to the Resolver until the chronicle covers it (#386)" {
+          testTask "the event the book opens with is told to the Resolver on pages 1 and 2 (#386)" {
               let! (page: Page), (_: (string * string) list), (_: string) =
                   open' (fun writer engine ->
                       let opens (spine: ArcDraft.Spine) =
@@ -303,7 +303,7 @@ let tests =
                       Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
 
               let world = Evolve.ofPages [ page ]
-              let line = "HOW THE BOOK OPENED (page 0):"
+              let line = "AS THE BOOK OPENED, on page 0"
               let told = Slice.resolversState world [ page ]
               Expect.stringContains told line "told on page 1"
               Expect.stringContains told "Netta Crane runs up the shore path." "in its own words"
@@ -312,15 +312,21 @@ let tests =
               let seen = PlayersView.seenOn [ page ] [] "" world
               Expect.isFalse ((Slice.narratorsState seen [ page ]).Contains line) "nor to the Narrator"
 
-              let chronicled =
-                  { page with
-                      Chronicle =
-                          Some
-                              { From = 0
-                                ThesePages = "Netta ran."
-                                WholeStory = "Netta ran." } }
+              let next number =
+                  { NotebookPromptTests.blank number with
+                      Summary = "On they went." }
 
-              Expect.isFalse ((Slice.resolversState world [ chronicled ]).Contains line) "the chronicle has it by then"
+              let has pages = (Slice.resolversState (Evolve.ofPages pages) pages).Contains line
+              Expect.isTrue (has [ page; next 1 ]) "and on page 2"
+              Expect.isFalse (has [ page; next 1; next 2 ]) "the story has moved on by page 3"
+
+              // An arc drafted after page 1: no page told its opening.
+              let drafted, others = page.Events |> List.partition _.IsArcDrafted
+
+              let late = [ { page with Events = others }; { next 1 with Arced = Some drafted } ]
+
+              Expect.isSome (Evolve.ofPages late).Arc "the arc is there"
+              Expect.isFalse (has late) "but its opening was never told"
           }
 
           test "a sequel is titled by its number" {

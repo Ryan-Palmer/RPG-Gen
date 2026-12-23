@@ -32,14 +32,16 @@ act in them.
 ## 3. #386: the opening's event is forgotten
 
 Cause: only the opening's storyteller is told `Arc.Opening.Situation`; page 0's summary said "The story began at ...".
-Of 776 saved openings with an event, 0 had it on record. Now the Resolver's state says "HOW THE BOOK OPENED (page 0): ..." until
-the chronicle covers page 0 (776 of 776), also in books already begun. Every request to the Resolver up to then changes, so both
-cassettes must be recorded again.
+Of 776 saved openings with an event, 0 had it on record. Now the Resolver's state on pages 1 and 2 ends "AS THE BOOK OPENED,
+on page 0 (the pages above tell what has happened since): ..." (776 of 776). Those requests change, so the compass cassette must be
+recorded again. No live run yet.
 
-The first version put it in page 0's summary. A review found that this could tell the reader, in the Journal, a reason or an
-owner that the page had left out (four saved books), and that its check dropped the event from many books for no cause. The
-storyteller is not told: it hears of the event through the beat.
+Two reviews shaped it. Page 0's summary was the wrong place: the Journal could tell the reader what the page had left out. Until
+the chronicle (page 7) was too long: on 21% of those requests the party had left the place, and in two books the person in the
+event was dead. It is not told in a fight, nor for an arc drafted after page 0 (61 of 953), whose opening no page told. The
+event can still reach the reader through the beat, as page 0's storyteller was asked to tell all of it.
 
+Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
 ## 4. #383: a threat that is only heard (design, not built)
