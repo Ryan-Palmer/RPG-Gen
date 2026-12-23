@@ -27,6 +27,11 @@ for kind, group in rows |> Array.groupBy (fun row -> row[0]) do
     for name, held in group |> Array.countBy (fun row -> classOf row[3]) |> Array.sortByDescending snd do
         printfn "  %4d  %s" held name
 
+        // On replay.fsx's output the third column is the blow question's verdict.
+        for verdict, count in group |> Array.filter (fun row -> classOf row[3] = name) |> Array.countBy (fun row -> row[2]) do
+            if verdict.StartsWith "played" || verdict = "refused" || verdict = "no odds" then
+                printfn "          %4d  %s" count verdict
+
 match fsi.CommandLineArgs |> Array.tryItem 2 with
 | Some wanted ->
     for row in rows do

@@ -59,4 +59,4 @@ for run in Directory.GetDirectories runs |> Array.sort do
             for action in actions root |> List.filter refused do
                 let source = text "Scenario" row
                 let kind = if file.EndsWith "outcomes.jsonl" then "labelled" else "story"
-                printfn "%s" (String.concat "\t" [ kind; Path.GetFileName run |> string; source; text "Intent" action; input.ReplaceLineEndings " " ])
+                printfn "%s" (String.concat "\t" [ kind; Path.GetFileName run |> string; source; text "Intent" action; input.ReplaceLineEndings " "; text "Actor" action ])
