@@ -422,7 +422,7 @@ let tests =
 
                           let! first = read ()
                           let! again = read ()
-                          let clip = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper.wav")
+                          let clip = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper-he.wav")
                           return first, again, File.ReadAllText clip
                       })
 
@@ -434,6 +434,29 @@ let tests =
               Expect.equal first ("design: A man, stooped, grey robe" :: reading) "designed, then spoken"
               Expect.equal again reading "the kept clip, no new design"
               Expect.equal clip "A man, stooped, grey robe" "kept in the story folder"
+          }
+
+          testTask "a voice saved before #345, by the name alone, is still theirs" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let older = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper.wav")
+                          Store.writeWhole older "the voice they had"B
+                          let order = ConcurrentQueue<string>()
+
+                          do!
+                              Voice.readPage
+                                  (Voice.start (recording order) (speaks keeper) stories ignore)
+                                  header.Id
+                                  [ quoting ]
+
+                          Expect.equal
+                              (List.ofSeq order)
+                              [ "say first: The Keeper looks up."
+                                "say as [the voice they had]: \"The bell is gone.\""
+                                "say: he mutters." ]
+                              "no new design"
+                      })
           }
 
           testTask

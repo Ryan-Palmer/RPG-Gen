@@ -12,33 +12,38 @@ let words =
 
 let folder = "clips"
 
-/// Where a person's clip lives in the story folder. People of one name share it ("Gondolier", "Gondolier 2").
+/// Where a person's clip lives in the story folder. People of one name and the same pronouns share it ("Gondolier",
+/// "Gondolier 2"; #345), as they are one person to the speaker question (`Speakers.talkers`).
 let path (person: Character) =
     let name =
         match (Names.nameKey person.Name).Replace(' ', '-').Replace("'", "") with
         | "" -> Id.character person.Id
         | key -> key
 
-    $"{folder}/{name}.wav"
+    let which = person.Pronouns |> Option.map (Pronouns.subject >> (+) "-") |> Option.defaultValue ""
+    $"{folder}/{name}{which}.wav"
 
-/// Who a voice belongs to, said before the look, which rarely says it and never for "they" (#311); only the voice's kind for
-/// someone who may be no person, or several (`Portraits.personNoun`). Nothing for an "it": the look says what it is. In a
-/// log before #311, what the page says (`sounds`, Speakers.sounds).
-let private speaker (sounds: string option) (person: Character) =
-    match person.Pronouns, (Portraits.personNoun person).IsSome with
-    | Some Pronouns.She, true -> Some "A woman"
-    | Some Pronouns.She, false -> Some "A female voice"
-    | Some Pronouns.He, true -> Some "A man"
-    | Some Pronouns.He, false -> Some "A male voice"
-    | Some Pronouns.They, true -> Some "A person with an androgynous voice"
-    | Some Pronouns.They, false -> Some "An androgynous voice"
-    | Some Pronouns.It, _ -> None
-    | None, _ -> sounds
+/// Where a person's clip may be, their own first: before #345 it had the name alone, and they keep that voice.
+let paths (person: Character) = List.distinct [ path person; path { person with Pronouns = None } ]
+
+/// Who a voice belongs to, said before the look, which rarely says it and never for "they" (#311): a woman, a boy, a person
+/// (`Portraits.personNoun`, as in pictures; #345), or only the voice's kind for someone who may be no person, or several.
+/// Nothing for an "it": the look says what it is. In a log before #311, by what the page says (`sounds`, Speakers.sounds).
+let private speaker (sounds: Pronouns option) (person: Character) =
+    let pronouns = person.Pronouns |> Option.orElse sounds
+
+    match pronouns, Portraits.personNoun { person with Pronouns = pronouns } with
+    | (None | Some Pronouns.It), _ -> None
+    | Some Pronouns.They, Some noun -> Some $"A {noun} with an androgynous voice"
+    | Some _, Some noun -> Some $"A {noun}"
+    | Some Pronouns.She, None -> Some "A female voice"
+    | Some Pronouns.He, None -> Some "A male voice"
+    | Some Pronouns.They, None -> Some "An androgynous voice"
 
 /// What a person's voice is designed from: who speaks (`speaker`), then their look. Never the name (no voice is to sound
 /// like a real person) nor the concept (for an arc-made person it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
 /// (an arc's creature, #258): the narrator speaks for them, since a frozen voice made from it would fit nobody.
-let description (sounds: string option) (person: Character) : string option =
+let description (sounds: Pronouns option) (person: Character) : string option =
     let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
 
     if look = "" || look = PlayersView.publicLook || person.Visual = person.Name then
@@ -51,7 +56,7 @@ let description (sounds: string option) (person: Character) : string option =
 let allPaths (pages: Page list) : Set<string> =
     (Evolve.ofPages pages).Characters.Values
     |> Seq.filter (description None >> Option.isSome)
-    |> Seq.map path
+    |> Seq.collect paths
     |> Set.ofSeq
 
 /// Every clip `events` may have made, each with the looks it may be of: more than one when its people changed, or when
@@ -60,7 +65,9 @@ let private looksOf (events: Event list) : Map<string, Set<string>> =
     events
     |> List.scan (fun world event -> Evolve.fold world [ event ]) Evolve.empty
     |> List.collect (fun world -> List.ofSeq world.Characters.Values)
-    |> List.choose (fun person -> description None person |> Option.map (fun look -> path person, look))
+    |> List.collect (fun person ->
+        [ for look in Option.toList (description None person) do
+              for path in paths person -> path, look ])
     |> List.groupBy fst
     |> List.map (fun (path, found) -> path, found |> List.map snd |> Set.ofList)
     |> Map.ofList

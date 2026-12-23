@@ -88,6 +88,8 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
 - (Since #311 the "A man" or "A woman" comes from the person's own pronouns, and "they" has words of its own; the page is read for it only in an older story; `docs/design/pronouns.md`.)
+- (Since #345 a child is "A boy", "A girl" or "A child ...", by `Portraits.personNoun`, the one place that says who someone is for pictures too. An old
+  person's age is in their look, and so is a dwarf's or a giant's kind; an animal that talks is "it", and its look alone says what it is.)
 - **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
@@ -97,13 +99,22 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   narrator's next sentence or a park does not wait for it.
 - **Not yet** while an arc-made person still wears the plain look (#243): the narrator speaks for them until the plot
   step has written their look, or the frozen voice would fit nobody.
-- **Crowds:** people of one name share a voice (`Names.nameKey`: "Gondolier", "Gondolier 2").
+- **Crowds:** people of one name **and the same pronouns** share a voice (`Names.nameKey`: "Gondolier", "Gondolier 2"; the pronouns
+  since #345). What tells two Guards apart on a page is "he says" or "she says", so a he and a she are two people to
+  the speaker question and have a voice each. Two of the same pronouns stay one: nothing on the page tells them apart, the question's odds would split
+  between them, and the narrator would read both. A child and a grown-up of one name and pronouns also share: in 3,012 saved
+  eval stories that happened once, and it was one person made twice. People of one name but different sex were in 9 of them
+  (by their looks; no saved story has two recorded pronouns under one name yet).
+  The speaker question's words did not change (they give each one's look, not their pronouns), and no frozen set holds
+  such a pair, so how often it tells them apart is **not measured**; unsure is the narrator, as always.
 - **Party members** have none (default). The reader is their voice.
 - **A quote of one word** stays with the narrator: VoxCPM2 mumbles a word said alone (`Speech.chunker`).
 
 ## 5. Where clips live
 
-`clips/<name key>.wav` in the story folder: the voice is part of the story. Every clip says the same words
+`clips/<name key>-<he, she, they or it>.wav` in the story folder (the name key alone for someone with no pronouns, and for every clip
+made before #345: that one is used while the person has none of their own, so nobody in a saved story changes voice; a second
+person of the name in such a story still shares it): the voice is part of the story. Every clip says the same words
 (`Clips.words`), which must never change. A fork copies the
 clips of the people its pages have; a tear-out deletes those of people no longer in the story, or who have no look again.
 A sequel keeps a person's clip if they still have the look it was made from. That look is read from the log: if the people of

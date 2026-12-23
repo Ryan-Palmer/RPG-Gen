@@ -246,18 +246,18 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
           Timings = timings }
     |> Result.map (fun () -> relative)
 
-/// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
-/// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
-let private clipOf (voice: Voice) (reader: Reader) story (sounds: string option) (person: Character) =
+/// A person's frozen voice (#46): their clip and its path in the story folder, designed from their look and kept the
+/// first time they speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
+let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns option) (person: Character) =
     task {
-        let path = fileOf reader.Root story (Clips.path person)
+        let file = fileOf reader.Root story
         let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
 
         try
-            match Clips.description sounds person with
-            | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
-            | None -> return Error "no look to make a voice from yet"
-            | Some description ->
+            match Clips.paths person |> List.tryFind (file >> File.Exists), Clips.description sounds person with
+            | Some path, _ -> return Ok(path, clip (File.ReadAllBytes(file path)))
+            | None, None -> return Error "no look to make a voice from yet"
+            | None, Some description ->
                 use deadline = new CancellationTokenSource(sentenceDeadline Clips.words)
 
                 let! designed =
@@ -266,8 +266,8 @@ let private clipOf (voice: Voice) (reader: Reader) story (sounds: string option)
                 return
                     designed
                     |> Result.map (fun wav ->
-                        Store.writeWhole path wav
-                        clip wav)
+                        Store.writeWhole (file (Clips.path person)) wav
+                        Clips.path person, clip wav)
         with error ->
             return Error error.Message
     }
@@ -312,7 +312,7 @@ let private linesOf (voice: Voice) (reader: Reader) story (narration: string) sp
                     let sounds = lines |> List.tryPick (fst >> Speakers.sounds narration)
 
                     match! clipOf voice reader story sounds person with
-                    | Ok clip -> return Some(path, (path, clip))
+                    | Ok found -> return Some(path, found)
                     | Error error ->
                         reader.Log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"
                         return None

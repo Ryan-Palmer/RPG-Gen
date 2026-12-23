@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#345 voices (23 Dec, branch `claude/voices-345-03c1ee`, not merged; `docs/design/npc-voices.md` sections 4 and 5). A child's voice is asked for as a boy's, a girl's or a child's; a he and a she of one name have a voice each; older clips are kept. **Next:** the listening test needs the GPU: `dotnet fsi spikes/voices-345/samples.fsx I:/Repos/RPGGen/.run/345-samples`, then Ryan listens.
+
 #270 a promised reward is paid by code (23 Dec, branch `claude/promise-pay-270-9e722e`, not merged; `docs/design/promise-pay.md`). The Resolver says which promise is kept, whether in full and who shares it (`KeepPromise`); `Core/Payments.fs` writes the sums and items. Left open on #264's set: 1 and 3 of 45 against 7 and 8 on head. Both live runs of that set failed a mark on an old denial, now deleted for promised payments; the last fix is shown by replay only. Blind set 3 passes. Both cassettes are recorded and the full gate passes (e2e 146 of 146).
 
 #330 character library (23 Dec, branch `claude/character-library-330-2ec641`, not merged; `docs/design/character-library.md`). Characters kept in local files: made on a page with the new-story form's card, kept from a story's Party page, brought into a new story at level 1. As heroes only: people of the world are #331 (section 4 of the note has what was found and the commit with a first try).
