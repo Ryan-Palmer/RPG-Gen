@@ -27,7 +27,7 @@ experiment.
 
 ## The run
 
-`head` is v2 `cd3240b8`, `new` is `c8531c4f`, each its own build, both in eval mode at once. Seven openings
+`head` is v2 `cd3240b8`, `new` is `5ce8e1e2`, each its own build, both in eval mode at once. Seven openings
 (`set.json`), ten turn pages each, by a cooperative player told to make for the turning point's place (the same words
 in both arms). `spikes/arrival-335/play.fsx <out> 14` for each arm: **at most 28 GPU minutes** (154 pages and opening
 steps). Page 1 of every story is played before any page 2.
