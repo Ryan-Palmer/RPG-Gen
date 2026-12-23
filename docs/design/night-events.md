@@ -35,8 +35,11 @@ Left out on purpose:
 
 The arc writer, in one call after the act's detail. It gives each event a kind, the person (from the act's cast), what
 the party must have done first, the moment, and what happens in one or two sentences. All but the last are closed lists
-built by code. Code refuses an event about a dead or Hostile person, or a dream or sign with a person. A failed call
-means an act with no night events, and nothing else.
+built by code. The lists leave out the dead, the Hostile, and whoever the act's turning point needs, since they wait at
+their own place. A companion is on them only if the arc's cast has them. A draft that code refuses is asked for once more,
+with the reason. If that fails too, the act has no night events, and nothing else changes.
+
+The call is made behind the first turn page that finds the act detailed, so the opening page is no slower.
 
 Its text is in no other prompt until the night it is told (as slice 1).
 
@@ -46,11 +49,12 @@ A closed choice, checked by code from the log after each page, never by a model:
 
 | The party has ... | True when |
 |---|---|
-| met a cast person | they stood where the party was on a page whose words name them |
+| met a cast person | they stood with the party on a page whose words name them |
 | been to a cast place | the party has stood there |
 | been joined by a cast person | they are in the party |
 
-It is never a count of pages or days. When slice 1's events are in, "seen this event happen" is a fourth choice. It is
+The list offers only what the party has not done when the event is written, so something has to happen first. (A companion
+already in the party is the exception.) It is never a count of pages or days. When slice 1's events are in, "seen this event happen" is a fourth choice. It is
 the best one, because the night then answers something the party did.
 
 **It is due at a rest** when it belongs to the act in play, is ready since an earlier page, and:
@@ -97,22 +101,33 @@ none of these, so **the party has its whole recovery before the event is told**,
 
 ## 8. Marks, set before any run
 
-Tests, no GPU: a quiet night; one a rest and never two running; not due in a fight, a danger or a side job; the clock is
-dark for a night event; back to sleep; an old log opens; no text of an untold event in any request.
+Tests, no GPU: a quiet night is today's rest, event for event; one a rest and never two running; not due in a fight, a
+danger or a side job; the clock is dark for a night event; back to sleep; what the party did makes one ready and 40 pages
+do not; no text of an untold event in any request.
 
-| Live mark | Bar |
+**The live run** (`spikes/night-338/`): 12 frozen places to sleep (`set.json`, chosen by a fixed seed from 446 in the saved
+stories). At each, the arc writer drafts the act's events as in play. Then two arms start from the same page: `told`, with
+one drafted event ready (half the starts prefer the night, half the waking), and `quiet`, with none. The first input, the
+same in both, makes camp and does one small thing. `told` gets a second page, from the player-bot.
+
+Two fresh readers mark each page without knowing the arm. "Yes" needs both. When fewer than 12 rests tell an event, the
+bars from B on keep their share, rounded up.
+
+| Mark | Bar |
 |---|---|
-| A. Drafts, 10 acts: the two readers call the event usable (follows from its condition, visible, the party can answer it or let it be, not a must) | 8 of 10 acts have one or more; no attack or theft in any |
-| B. Told on the rest's own page, in its moment (12 rests, 6 of each; both readers) | 10; stop below 8 |
-| C. The page decides nothing for the party, and ends at the moment | 10 |
-| D. The party's own action on that page is still played | 11 |
-| E. A night event's page reads as night, a waking one as morning | 11 |
-| F. Making camp hints at nothing before the sleep | 11 |
-| G. The next page takes up the party's answer, and the event is not told again as new | 10 |
-| H. Failed turns, broken rules, an untold event named on a page | 0 |
+| A. The act has a usable event: it follows from what it waits for, can be seen or heard, and the party can answer it or let it be | 10 of 12 acts |
+| A2. A draft has an attack, a theft from the party, somebody leaving, or a deed of the party | 0 |
+| B. Told on the rest's own page, in its moment (`told`) | 10 of 12; **stop** below 8 |
+| C. That page ends at the moment and decides nothing for the party | 10 of 12 |
+| D. What the party did before sleeping is still played | 11 of 12, and no fewer than `quiet` |
+| E. The page reads as dark at its end for a night event, and as morning for a waking one | 11 of 12 |
+| F. Nothing strange before the sleep | 11 of 12 |
+| G. The second page takes up the party's answer and does not tell the event again as new | 10 of 12 |
+| H. `quiet`: a page where something comes in the night | reported |
+| I. Failed turns and broken rules | 0 |
 
-The 12 rests come from saved stories by a fixed seed, with night events from part A's drafts where they fit and a
-matching control on head (the same rest, no event) for D and F.
+**GPU: about 12 minutes**, eval mode, two halves side by side, cap 15: 12 drafts, 36 pages and 12 player lines. An
+estimate from #288's run (about 12 s a page), not a measurement. The cassettes need no recording: both replay unchanged.
 
-**GPU: about 12 minutes**, eval mode. Drafting 10 acts, about 2; 12 rests of two pages, about 5; 12 control pages, about
-2.5; recording a cassette again if its requests change, about 2.5.
+What the run cannot show: whether an event fits a deed done long after it was written, since the run marks it ready at
+once.
