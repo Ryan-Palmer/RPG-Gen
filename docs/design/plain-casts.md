@@ -80,3 +80,14 @@ a line. The set is spent.
   The guard came from the code review, after the marks. Code alone decides these four; what the model answered was not kept.
 - c07 (Hunter's Mark on a straw dummy) and c10 (Light on a pebble): not known whether an order said no or the two named
   different people. Neither is caught by the guard.
+
+## 6. Round 2, the last (coordinator, 23 Dec; written before any change to the question)
+
+- "Nobody" is split, as in #314: a thing or a place is a cast and spends the slot; somebody who is not here leaves the act
+  alone. The guard on harmful spells at a thing goes.
+- Each reply is saved with the run.
+- A new blind set, `evals/casts/blind2.json`, by another author who saw none of this: 30 casts and 30 others, with no line
+  whose spell is only named inside a quote, so that every line is asked about. Run once, 3 repeats, with the wording frozen.
+- The marks are C1, C2 and C3 of section 3, unchanged. The first set becomes seen, for tuning.
+- C1's failure in section 5 stands. If C1 fails again while C2 and C3 pass, the numbers go to the coordinator beside head's:
+  the mark does not move.
