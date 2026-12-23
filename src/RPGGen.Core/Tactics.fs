@@ -2,7 +2,7 @@ namespace RPGGen.Core
 
 open RPGGen.Core.Srd
 
-// Foe AI in code (#100; Ryan, 10 Dec, in #130: game AI, not a model call). The pure parts: a foe's target weights by
+// Foe AI in code (#100). The pure parts: a foe's target weights by
 // temperament, the weighted seeded pick, and the morale rule. `Combat` gathers the inputs and plays the results.
 // Consistent and fair, not predictable: the same situation and dice give the same choice; another page's dice may not.
 
@@ -72,7 +72,7 @@ module Tactics =
 
     /// The share of its HP Max (numerator, denominator) at or below which a foe is bloodied and checks morale, by the
     /// story's difficulty (#154): Gentle 3/4 (foes break sooner), Hard 1/4 (later), Normal and a story without a
-    /// difficulty 1/2 (the rule before #154). The DC and the leader trigger stay as they are.
+    /// difficulty 1/2. The DC and the leader trigger stay as they are.
     let bloodiedAt (difficulty: StoryDifficulty option) =
         match difficulty with
         | Some StoryDifficulty.Gentle -> 3, 4
