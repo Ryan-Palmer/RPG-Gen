@@ -189,6 +189,14 @@ things, attacks on people who are not here, ordinary attacks. `RPGGen.Eval blows
 <name>` puts each line's attack through the attack step alone and prints ids, never text; `labelled --set
 blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Marks: `docs/design/blow-at-thing.md`.
 
+### 1b2b3. Missed-cast sets (#333; written 23 Dec, before the question was worded)
+
+`evals/casts/seen.json` (26 lines) and `blind.json` (60: 30 casts, 30 that name a spell without casting it, by an author who
+saw neither the change nor the seen set). `RPGGen.Eval casts [--set blind] --repeats 3 --label <name>` puts each line's act, as an
+act with no roll, through the cast question alone and prints ids and outcomes, never text. Not the picture cast (`cast`).
+How often play would ask, over saved runs (no model): `spikes/casts-333/asked.fsx`. Marks and results:
+`docs/design/plain-casts.md`.
+
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
 
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one

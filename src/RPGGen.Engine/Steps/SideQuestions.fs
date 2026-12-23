@@ -570,7 +570,6 @@ let askCasts (engine: Engine) (world: World) (input: string) (actions: PlannedAc
         return settled, calls
     }
 
-/// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in both option orders
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a
 /// fake in tests). Nothing is asked when nobody outside the party could have spoken (Speakers.words).
