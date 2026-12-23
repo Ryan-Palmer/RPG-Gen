@@ -15,7 +15,7 @@ let private asked told said =
 let tests =
     testList
         "the gift sets (#261)"
-        [ for set in [ "seen" ] do
+        [ for set in [ "seen"; "blind" ] do
               test $"{set}: whole, and Core alone refuses no honest gain" {
                   let items = GiftSet.load set
                   Expect.isGreaterThan items.Length 0 "items"

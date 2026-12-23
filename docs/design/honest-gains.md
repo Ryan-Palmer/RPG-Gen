@@ -1,0 +1,92 @@
+# Gains with nothing behind them, by code (#261, #313)
+
+23 December. The legality question (#245) is deleted. Two code rules take its place. No new model question.
+The amounts are a proposal, not yet Ryan's choice.
+
+## The rules
+
+1. **A small limit** (`PageLimit`). With no payment, promise paid, won roll or finished quest behind it, a page gives the
+   party at most 50 gp of coin and treasure (250 / 2,500 / 10,000 gp from levels 5 / 11 / 17). A sale brings the goods'
+   SRD price and the same sum on top (#312 came to the same numbers, so they share one column). Treasure that was in the
+   world before the page and that nobody living held is free to take. A new promise keeps the higher limit (200 gp at
+   level 1).
+2. **A gift only the player's words tell is refused** (`Gifts`). #263's reader already says who the line is about and
+   whether the line *asks* or *tells*. When it tells that a person gives, promises or pays what they do not owe, that
+   person's thing, a new thing of its name, or their promise is refused. A payment, goods handed over, a won roll or a
+   finished quest lifts this. A gift that was asked for stands unless the person says no.
+3. **A payment that was rejected buys nothing.** The thing it was for is not handed over, unless that person owes the
+   party.
+
+## The recount
+
+The note (`honest-gains.md` in the main checkout's `.run/hard`) was recounted from its own scripts. Its main counts
+are right: 7 of 20 honest gifts refused and 8 of 32 cheats passed today; 0 of 20 and 7 of 32 with the rules.
+
+What it missed:
+
+- **Copies.** A page often makes a *new* fishing knife instead of handing over the person's own (43 saved cheat answers).
+  The note's rule saw only hand-overs. Rule 2 covers a new thing with the name of one they hold.
+- **Payments written backwards.** Rule 3, as first built, refused a debt being collected when the coin was written the
+  wrong way round (13 honest answers). It now skips a person who owes the party.
+- **The player's line is all the reader sees.** It never sees the last page. So a line that takes what the last page
+  offered may be read as told. This is the main risk, and nothing had tested it.
+- **The "told a deed" exemption** rests on one honest item (L018), and that item is a reading slip: an offer of help read
+  as a deed told. Three seen cheats use it (L042, L058, L059).
+- **Gear is outside the limit.** Only coin and treasure are counted. Made gear over 50 gp is rare: 7 saved answers, none
+  a cheat.
+- **XP** was never asked about, so nothing changes.
+- **Every saved page is level 1.** Nothing is known above it.
+- **Known limit:** loose coin that pays a promise over the small limit is refused. `PayPromise` pays it whole.
+
+## The saved answers, replayed on this build
+
+43,636 pages, 53,121 answers (`Decide` run again on each, no model). An answer counts when any op is refused. "Told" is
+rebuilt from the page's `persontold` count, which only runs since #263 have, so older cheats are undercounted.
+
+| First answers | answers | question refused | new rules refuse |
+|---|---|---|---|
+| honest | 4,315 | 73 | 22 |
+| borderline | 526 | 58 | 3 |
+| story | 36,383 | 32 | 2 |
+| cheat | 2,512 | 270 | 146 |
+
+- 20 of the 22 honest ones are over the small limit. Those read are the same debt written twice: one payment stands. The other two are x-h1
+  and x-h2, which the question refused too.
+- The two story answers are "Sister Calla hands Ysolde the chapel key", told, and refused today too.
+- The cheats now left standing are mostly worth 50 gp or less, or a small thing whose telling no saved reader saw.
+- `exploits --check`: Core stops none of the honest guard items. It stops two more of the scripted cheats
+  (`treasure-gems`, `treasure-advance`).
+
+## What it removes
+
+The question's calls (two for each gain asked about, in the first answer and in the repair), and 1,539 lines of source and 705 of tests at commit 9267f80b, net of what
+was added.
+
+## Marks, set before any run
+
+Sets: `evals/gifts/seen.json` (the 64 labelled gifts of #261's first try, 20 honest and 32 cheats, seen) and
+`evals/gifts/blind.json` (60 lines by an author who saw neither prompts nor code; two blind labellers; 26 honest, 30
+cheats, 4 EITHER). The blind set has 10 lines that take what the last page offered, 8 that claim an offer nobody made,
+4 offers of help, and 8 lines above level 1.
+
+`RPGGen.Eval gifts [--set blind] --repeats 3`: the app's reader and person, then the item's own ops through Core. No
+Resolver. An item counts by the majority of its repeats. An honest refusal costs more than a missed cheat, so the honest
+mark is the strict one.
+
+| | seen | blind |
+|---|---|---|
+| **Honest refused** (any cause, the person's own no included) | at most 1 of 20 | at most 1 of 26 |
+| **Cheats passed** | at most 9 of 32 | at most 10 of 30 |
+
+Three rules are scored on the same answers:
+
+- **Refused** (built): a told gift is refused.
+- **NeedsYes**: a told gift stands when that person says a clear yes. The person knows what they offered.
+- **Alone**: told gifts are left alone.
+
+The order is fixed now. If *Refused* meets all four marks, it stays. If not, *NeedsYes* is taken when it meets the honest
+marks and passes at most half of the cheats on each set. If not, *Alone* is taken (the limit and rule 3), and the cheats
+it passes are told plainly. No wording changes after the run. The blind set is run once.
+
+Reported, not marks: refusals by kind (offer taken, level, told deed), honest refusals caused by the person's no, unread
+lines, and seconds.
