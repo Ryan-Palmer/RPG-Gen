@@ -435,7 +435,7 @@ let private closeStage
                 else
                     []
 
-            Combat.ambush header.Seed number resolved (accepted @ struck)
+            Combat.ambushWith header.Difficulty header.Seed number resolved (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
