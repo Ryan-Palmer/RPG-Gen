@@ -289,8 +289,17 @@ let private pronounLine (shown: Character -> bool) (world: World) =
     | [] -> ""
     | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
+/// The event the book opens with (#386), until the chronicle covers page 0: only the opening's storyteller was told of it.
+/// Not in the players' view, nor in the summary, since the page may not have said all of it.
+let private bookOpened (world: World) (pages: Page list) =
+    match world.Arc with
+    | Some arc when not pages.IsEmpty && (latestChronicle pages).IsNone && arc.Opening.Situation <> "" ->
+        $"\nHOW THE BOOK OPENED (page 0): {arc.Opening.Situation}\n"
+    | _ -> ""
+
 /// The Resolver's state: the slice, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
+let resolversState (world: World) (pages: Page list) =
+    stateSlice world pages + bookOpened world pages + pronounLine (fun _ -> true) world
 
 /// The Narrator's: the players' slice, then the pronouns of the people it shows.
 let narratorsState (seen: PlayersView.Seen) (pages: Page list) =

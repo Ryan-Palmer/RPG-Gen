@@ -282,6 +282,47 @@ let tests =
               Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
+          testTask "the event the book opens with is told to the Resolver until the chronicle covers it (#386)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      let opens (spine: ArcDraft.Spine) =
+                          { spine with
+                              Opening =
+                                  { spine.Opening with
+                                      Situation = "Netta Crane runs up the shore path." } }
+
+                      let writer =
+                          { writer with
+                              Spine =
+                                  fun request ct ->
+                                      task {
+                                          let! spine = writer.Spine request ct
+                                          return spine |> Result.map opens
+                                      } }
+
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let line = "HOW THE BOOK OPENED (page 0):"
+              let told = Slice.resolversState world [ page ]
+              Expect.stringContains told line "told on page 1"
+              Expect.stringContains told "Netta Crane runs up the shore path." "in its own words"
+              Expect.isFalse (page.Summary.Contains "shore path") "not in the Journal: the page may not have said it"
+
+              let seen = PlayersView.seenOn [ page ] [] "" world
+              Expect.isFalse ((Slice.narratorsState seen [ page ]).Contains line) "nor to the Narrator"
+
+              let chronicled =
+                  { page with
+                      Chronicle =
+                          Some
+                              { From = 0
+                                ThesePages = "Netta ran."
+                                WholeStory = "Netta ran." } }
+
+              Expect.isFalse ((Slice.resolversState world [ chronicled ]).Contains line) "the chronicle has it by then"
+          }
+
           test "a sequel is titled by its number" {
               Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 

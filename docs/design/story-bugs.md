@@ -43,9 +43,13 @@ act in them (#408).
 ## 3. #386: the opening's event is forgotten
 
 Cause: only the opening's storyteller is told `Arc.Opening.Situation`; page 0's summary said "The story began at ...".
-Of 776 saved openings with an event, 0 had it on record. Now page 0's summary ends "Under way as it began: ..." (728 of
-776). The other 48 name a person, place or thing of the arc's that the page did not, so the summary would give it away.
-Every later request changes, so both cassettes must be recorded again.
+Of 776 saved openings with an event, 0 had it on record. Now the Resolver's state says "HOW THE BOOK OPENED (page 0): ..." until
+the chronicle covers page 0 (776 of 776), also in books already begun. Every request to the Resolver up to then changes, so both
+cassettes must be recorded again.
+
+The first version put it in page 0's summary. A review found that this could tell the reader, in the Journal, a reason or an
+owner that the page had left out (four saved books), and that its check dropped the event from many books for no cause. The
+storyteller is not told: it hears of the event through the beat.
 
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
