@@ -37,6 +37,7 @@ let private bellFight =
             bell
             [ CreateCharacter
                   { Name = "Bandit"
+                    Pronouns = None
                     Concept = "bandit"
                     Visual = "bandit"
                     Description = "bandit"

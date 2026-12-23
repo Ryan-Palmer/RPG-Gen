@@ -356,14 +356,11 @@ let createStory (services: Services) : HttpHandler =
                         ctx
         }
 
-/// A hero's own line, reworded for the next book.
-type HeroLine = { Id: CharacterId; Concept: string }
-
 /// The body of a request for the next book; none of it is needed.
-type SequelRequest = { Lines: HeroLine list option }
+type SequelRequest = { Lines: Sequel.HeroLine list option }
 
-/// The heroes' lines a next book's body rewords; an Error with the reason for unreadable JSON or a line that is too long.
-let heroLines (body: string) : Result<(CharacterId * string) list, string> =
+/// What a next book's body says of the heroes; an Error with the reason for unreadable JSON or a line that is too long.
+let heroLines (body: string) : Result<Sequel.HeroLine list, string> =
     result {
         let! request =
             if String.IsNullOrWhiteSpace body then
@@ -376,10 +373,11 @@ let heroLines (body: string) : Result<(CharacterId * string) list, string> =
 
         do!
             lines
-            |> List.forall (fun line -> line.Concept.Length <= Creation.maxLine)
+            |> List.forall (fun line ->
+                line.Concept |> Option.forall (fun concept -> concept.Length <= Creation.maxLine))
             |> Result.requireTrue $"a hero's line is longer than {Creation.maxLine} characters"
 
-        return lines |> List.map (fun line -> line.Id, line.Concept)
+        return lines
     }
 
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new

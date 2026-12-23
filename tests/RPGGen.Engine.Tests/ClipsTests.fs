@@ -16,6 +16,8 @@ let private person (name: string) (look: string) =
     { anyone with
         Id = CharacterId(Slug.ofName name)
         Name = name
+        Class = None
+        Concept = ""
         Visual = look }
 
 [<Tests>]
@@ -33,13 +35,41 @@ let tests =
                       name
           }
 
-          test "a voice is made from the look alone, and not from the plain look" {
+          test "a voice is made from the pronouns and the look (#311), and not from the plain look" {
               let keeper = person "Chapel Keeper" "stooped (very), grey robe"
-              Expect.equal (Clips.description (Some "A man") keeper) (Some "A man, stooped very, grey robe") "a man"
-              Expect.equal (Clips.description None keeper) (Some "stooped very, grey robe") "the look alone"
-              Expect.isNone (Clips.description None (person "Stranger" PlayersView.publicLook)) "the plain look"
-              Expect.isNone (Clips.description None (person "Rustwarden" "Rustwarden")) "a creature's name (#258)"
-              Expect.isNone (Clips.description (Some "A man") (person "Stranger" " ")) "no look"
+              let she, he, they, it = Some Pronouns.She, Some Pronouns.He, Some Pronouns.They, Some Pronouns.It
+              let voiced who pronouns = Clips.description (Some "A man") { who with Pronouns = pronouns }
+
+              // One person, as their look says: a noun. Anyone else, only the voice's kind.
+              let old = person "Old Keeper" "An old person, grey robe"
+
+              for who, pronouns, voice in
+                  [ old, she, "A woman, An old person, grey robe"
+                    old, he, "A man, An old person, grey robe"
+                    old, they, "A person with an androgynous voice, An old person, grey robe"
+                    keeper, she, "A female voice, stooped very, grey robe"
+                    keeper, he, "A male voice, stooped very, grey robe"
+                    person "Reavers" "A band of goblins", they, "An androgynous voice, A band of goblins"
+                    { keeper with Class = Some "bard" }, she, "A woman, stooped very, grey robe"
+                    keeper, it, "stooped very, grey robe"
+                    keeper, None, "A man, stooped very, grey robe" ] do // before #311: what the page says
+                  Expect.equal (voiced who pronouns) (Some voice) voice
+
+              Expect.equal
+                  (Clips.description None { keeper with Pronouns = None })
+                  (Some "stooped very, grey robe")
+                  "and with nothing said"
+
+              for person, why in
+                  [ person "Stranger" PlayersView.publicLook, "the plain look"
+                    person "Rustwarden" "Rustwarden", "a creature's name (#258)"
+                    person "Stranger" " ", "no look" ] do
+                  Expect.isNone
+                      (Clips.description
+                          None
+                          { person with
+                              Pronouns = Some Pronouns.He })
+                      why
           }
 
           test "a fork or a tear-out keeps no clip of someone who has no look yet" {

@@ -241,6 +241,9 @@ let private keyField (field: Reflection.PropertyInfo) =
         |> List.tryPick (fun ((keyOwner, name), keys) ->
             if keyOwner = owner && name = field.Name then Some keys else None)
 
+/// A field whose None only means "written before it existed" (#311): the model always chooses.
+let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option>
+
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
 
@@ -260,6 +263,8 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
             Some(typeSchema "boolean")
         elif dataType = typeof<float> || dataType = typeof<float32> || dataType = typeof<decimal> then
             Some(typeSchema "number")
+        elif alwaysChosen dataType then
+            schemaOf scope (dataType.GetGenericArguments()[0])
         elif isOption dataType then
             // An option over an id kind with no ids still has its None: only null fits (#153: an attack with no gear to
             // name is still an attack).

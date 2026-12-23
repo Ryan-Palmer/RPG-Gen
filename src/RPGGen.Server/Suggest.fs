@@ -12,7 +12,8 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 let private present (view: StoryView.StoryView) =
     view.People
     |> List.filter (fun person -> person.Fate = "here")
-    |> List.map (fun person -> $"- {person.Name} ({person.Attitude}): {person.Description}")
+    |> List.map (fun person ->
+        $"- {person.Name}{StoryView.bracket person.Pronouns} ({person.Attitude}): {person.Description}")
 
 /// The suggester's prompt, built only from the players' view (StoryView): the players' sheet, the people with the
 /// party, the journal's summaries and the latest page's words. Never the model's state slice, the DM's notebook,

@@ -340,6 +340,7 @@ let tests =
               let wolf: RPGGen.Core.Op =
                   RPGGen.Core.CreateCharacter
                       { Name = "Wolf"
+                        Pronouns = None
                         Concept = "wolf"
                         Visual = "a grey wolf"
                         Description = ""
