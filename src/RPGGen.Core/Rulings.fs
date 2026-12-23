@@ -256,7 +256,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
