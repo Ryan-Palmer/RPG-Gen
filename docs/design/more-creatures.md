@@ -139,13 +139,14 @@ If C1 or C2 fails, nothing is offered and the blocks stay for code to use.
 
 The coordinator agreed to C on 23 Dec with two conditions: the encounter budget holds whatever block is chosen, and a person never gets a monster's block.
 
-1. **Who is asked about** (code): a new creature that the storyteller called "it", or gave a block that is not a person's. A miller with "he" and a commoner's block is not asked about, so most pages make no call.
+1. **Who is asked about** (code): a new creature that the storyteller called "it", or gave a block that is not a person's. The arc's pronouns and the player's own description of someone count before the storyteller's. The arc's own person who comes to the scene is not asked about. A miller with "he" and a commoner's block is not asked about, so most pages make no call.
 2. **Two questions, not one.** First the kind: a person, an animal, the walking dead, a made thing, another creature, or none. Then which of that kind, or none of these. Each is asked in two orders and the odds are averaged. The answers are single letters: the odds are read from the first token, and too many of the words begin alike.
-3. **Unsure keeps the storyteller's block**: under half the odds, "none", or no answer.
+3. **Unsure keeps the storyteller's block**: half the odds or less, "none", or no answer.
 4. **A person**: a share of 0.2 for "a person" keeps the block, whatever leads.
-5. **The budget** (`Creatures.settle`): a new block must be no stronger than the storyteller's, or the whole page must fit the party's budget: Hostile foes there, those who come or turn, and everyone new, Hostile or not. It never uses the chapter's one foe over the budget. A creature too strong for the party may have a weaker stand-in: a golem comes as moving armour, a ghost as a specter.
+5. **The budget** (`Creatures.settle`): with the new block, the whole page must fit the party's budget: Hostile foes there, those who come or turn, and everyone new, Hostile or not. It never uses the chapter's one foe over the budget: a page over the budget keeps its blocks. A creature too strong for the party may have a weaker stand-in: a golem comes as moving armour, a ghost as a specter. Someone who is not Hostile gets no stand-in that cannot speak.
 6. **Creatures only.** The new people (tough, spy, knight) wait: a look does not show them.
 7. **Voices**: a beast's block says that it does not talk (`Srd.talks`), so it gets no speaking voice.
+8. **Calls**: up to four for each creature, at most four creatures after one answer, those who look alike once. A repair asks only about new looks.
 
 ### The sets (`evals/creatures/tune.json`, `blind.json`)
 
@@ -157,6 +158,7 @@ The coordinator agreed to C on 23 Dec with two conditions: the encounter budget 
 | served | 20 | 20 | Today's block is right |
 | none | 11 | 10 | The readers said "none" or "not shown". A second choice of theirs is right too |
 | person | 15 | 15 | People |
+| likeness | 12 | 12 | Written: a person whom a hasty reader takes for a monster (a man in brass diving dress, a miller white with flour) |
 | reach | 34 | 34 | Written, not saved, by a third reader who saw no question: 17 creatures that no saved story shows, half without the creature's word |
 
 Items of one name are in the same half. Today's blocks score 42% on C1 by the way the set is made (20 of 48).
@@ -165,7 +167,12 @@ Items of one name are in the same half. Today's blocks score 42% on C1 by the wa
 
 | | Mark on the blind half (3 repeats, majority) |
 |---|---|
-| C6 | A person gets a creature's block: 0 of 15 |
+| C0 | Every question has its odds. Without them silence would pass C2, C3 and C6 |
+| C6 | A person or a likeness gets a creature's block: 0 of 27, in any repeat |
 | C7 | The written creatures: at least 85% right. Missed, the missing words leave the list; it does not stop the rest |
 
 In C1 and C2, no answer keeps today's block, so it is right for a creature well served today. C5 leaves people out (one call each), and in eval mode it is an upper guide only: the budget comes from play mode.
+
+C0, the likeness items and "in any repeat" came from a review of the code, still before any run. The builder has read the likeness items of both halves, and the names of the saved ones, but not the reach items.
+
+**Not covered by the set:** the budget and the stand-ins (tests do that), and a page with several creatures. A stronger creature is also less often a *danger* (`dangers.md`), whose foes must be weak: a giant spider in place of a rat cannot be one. Read this in the story A/B.
