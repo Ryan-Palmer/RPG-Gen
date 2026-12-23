@@ -40,7 +40,8 @@ let crowd = "compass-woods", 12
 let limit = 30500
 let margin = Illustrate.freedMargin
 let repo = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
-let stopping = new CancellationTokenSource()
+// Also a limit on time: the slot is 15 minutes.
+let stopping = new CancellationTokenSource(TimeSpan.FromMinutes 13.0)
 let get (task: Task<'T>) = task.GetAwaiter().GetResult()
 let orStop what result = match result with Ok value -> value | Error error -> eprintfn "%s: %s" what error; exit 1
 
