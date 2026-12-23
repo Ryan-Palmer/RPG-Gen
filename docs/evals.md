@@ -2053,8 +2053,15 @@ guard):
 when one copy is loaded, idle, with nothing queued, then loads it with the mode's settings and checks them.
 `status` shows the mode. Run it from the main checkout, like `up`.
 
+**Why not more than two (#366, 23 Dec).** The mark was 1.3 times the answers a minute of two lanes. Four lanes (49152) gave 1.12
+times with the PC's CPU at 91-95%, and 1.24 times in the #170 spike. Three and six lanes are not measured. If it is
+tried again, do it with the CPU quiet (`spikes/eval-lanes-366/lanes.fsx`), and a wider mode needs its own noise floor
+first: two copies of one build side by side. Running items at once inside one command wins nothing while other runs wait
+for a lane. What does help: keep both lanes full, and keep heavy CPU work (builds, browser tests) off the PC during evals.
+
 A run reads the mode before it starts (`ModelGuard.detect`) and stops if Gemma is in neither. It then checks
-against that mode only, so a reload into the other mode mid-run stops it. Each run records its mode as `Settings`
+against that mode only, so a reload into the other mode mid-run stops it. The check before each item reads only
+the loaded context, from LM Studio's model list (about 0.05 s; `lms ps` took 2 to 11 s on a busy PC, #366). Each run records its mode as `Settings`
 (`{ Mode, Context, Parallel }`) in its `summary.json`, `scorecard.json` or `quiz.json`.
 
 An A/B with head and new side by side, in eval mode (example: the Resolver set):
