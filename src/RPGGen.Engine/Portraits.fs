@@ -46,6 +46,13 @@ let firstIn (visualWords: Regex) (conceptWords: Regex) (character: Character) =
         let found = words.Match text
         if found.Success then Some(found.Value.ToLowerInvariant()) else None)
 
+/// Is this one person and a child? Nothing stores an age: the first word of their look, else concept, that says who they are
+/// tells (the look writer's own, from its typed choice, or the one who made them). The one place that says so.
+let isChild (character: Character) =
+    character.Pronouns <> Some Pronouns.It
+    && firstIn personWords personWords character
+       |> Option.exists (fun word -> List.contains word [ "girl"; "boy"; "child" ])
+
 /// The noun for a character by their pronouns (#311), only when they are known to be one person: nothing records a band or
 /// a creature, so someone with a class, or whose look, else concept, says a woman, a man, a person or a child. The first such word
 /// says whether they are grown ("a tired woman with a child on her hip").
@@ -53,7 +60,7 @@ let personNoun (character: Character) : string option =
     match character.Pronouns, firstIn personWords personWords character with
     | (None | Some Pronouns.It), _ -> None
     | _, None when character.Class.IsNone -> None
-    | known, word -> Some(PersonLook.noun known (List.contains word [ Some "girl"; Some "boy"; Some "child" ]))
+    | known, _ -> Some(PersonLook.noun known (isChild character))
 
 /// In a log before #311 nobody has pronouns: the first word of their look, else their concept, that says a woman or a man.
 let olderNoun (character: Character) : string option =
