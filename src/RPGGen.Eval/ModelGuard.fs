@@ -5,6 +5,7 @@ module RPGGen.Eval.ModelGuard
 open System
 open System.Diagnostics
 open System.IO
+open System.Net.Http
 open System.Text.Json
 open System.Threading.Tasks
 open FsToolkit.ErrorHandling
@@ -178,6 +179,23 @@ let runProgram (fileName: string) (arguments: string) : Task<Result<string, stri
             return Error error.Message
     }
 
+/// The model's state and context from LM Studio's REST model list (`GET /api/v0/models`), which does not give parallel.
+let parseModelList (json: string) =
+    try
+        use doc = JsonDocument.Parse json
+
+        doc.RootElement.GetProperty("data").EnumerateArray()
+        |> Seq.tryFind (fun model -> model.GetProperty("id").GetString() = Llm.defaults.Model)
+        |> function
+            | None -> NotLoaded
+            | Some model ->
+                match model with
+                | Prop "state" state when state.GetString() <> "loaded" -> NotLoaded
+                | Prop "loaded_context_length" context -> Loaded(context.GetInt32(), None)
+                | _ -> Unreadable "no loaded_context_length in the model list"
+    with error ->
+        Unreadable error.Message
+
 let private runLmsPs () =
     task {
         match! runProgram "lms" "ps --json" with
@@ -242,8 +260,33 @@ let pinned (mode: Mode) (reading: unit -> Task<Reading>) = guard (settings mode)
 /// The mode Gemma is loaded in now (`lms ps`), for the start of a live run.
 let detect (where: string) = start read where
 
-/// The live guard for a run in `mode`: `lms ps` each time it is called (cheap next to a model call).
-let live (mode: Mode) = pinned mode read
+/// LM Studio's REST model list: each model's state and loaded context.
+let modelListUrl = "http://127.0.0.1:1234/api/v0/models"
+
+let private listClient = lazy (new HttpClient(Timeout = TimeSpan.FromSeconds 10.0))
+
+/// The loaded context from the REST model list (about 0.02 s); `lms ps` when the list cannot be read. `lms ps` takes 2 to
+/// 3 s on a busy machine, and before every item it left a lane waiting (#366).
+let private readQuickly () =
+    task {
+        let! listed =
+            task {
+                try
+                    let! json = listClient.Value.GetStringAsync modelListUrl
+                    return parseModelList json
+                with error ->
+                    return Unreadable error.Message
+            }
+
+        match listed with
+        | Unreadable _ -> return! read ()
+        | reading -> return reading
+    }
+
+/// The live guard for a run in `mode`, cheap enough to call before every item: `detect` has read parallel at the start,
+/// and each mode has its own context, so the context alone shows a reload into another mode or LM Studio's defaults.
+let live (mode: Mode) = pinned mode readQuickly
+
 
 // ---------- One model alone (the story judge, docs/evals.md "Story-quality judge") ----------
 

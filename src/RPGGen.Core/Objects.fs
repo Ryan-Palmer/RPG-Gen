@@ -1,9 +1,8 @@
-/// The object check (8 Dec): a small model call copies the object the player names for each actor (the
+/// The object check: a small model call copies the object the player names for each actor (the
 /// "object words"; Engine/Pipeline.fs); code refuses the action when the player marks that object as the actor's
 /// own and nobody has it. The copy is a separate call because inside the Interpreter it shifted roll choices.
 /// Everyday supplies, ordinary clothes and a bag are assumed (docs/rules-cuts.md); money and ammunition are checked
 /// against the sheet.
-/// Measured in spikes/phase1/object_check.py before it was built.
 module RPGGen.Core.Objects
 
 open System
@@ -177,11 +176,15 @@ let private spellings (word: string) =
     else
         [ word ]
 
-/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
-let words (text: string) =
+/// The lower-case content words, in order: two letters or more, and none of `stop`.
+let private contentWords (text: string) =
     Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
     |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
+
+/// The content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
+let words (text: string) =
+    contentWords text
     |> Seq.collect (fun word ->
         if word.EndsWith 's' && word.Length > 3 then [ word; word[.. word.Length - 2] ] else [ word ])
     |> Seq.collect spellings
@@ -191,12 +194,7 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
 let private headWords (text: string) =
-    Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
-    |> Seq.map _.Value
-    |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
-    |> Seq.tryLast
-    |> Option.map words
-    |> Option.defaultValue Set.empty
+    contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
@@ -294,7 +292,7 @@ let private cuedAt (world: World) (actor: Character) (text: string) (thing: stri
         |> Option.exists (fun word -> List.contains word own)
         && not (othersPossessive.IsMatch before)
 
-    // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
+    // "with the key", "using her rope"; but not bare materials ("with soaked driftwood").
     let (|WithOrUsing|_|) (sentence: string) =
         Regex.IsMatch(sentence, $@"\b(with|using)\s+(the|{whose}|[a-z]+'s)\s+([a-z'-]+\s+){{0,2}}" + Regex.Escape thing)
 
@@ -421,54 +419,51 @@ let check (world: World) (actor: Character) (input: string) (objectWords: string
 let private thrownGear =
     [ "alchemist's fire"; "vial of acid"; "flask of oil"; "caltrops"; "ball bearings" ]
 
-/// The first thrown gear the player's text names, if any.
-let gearNamed (input: string) =
+/// The first thrown gear the player's text names, and the text before it (lower case).
+let private gearIn (input: string) =
     let text = input.ToLowerInvariant().Replace('’', '\'')
 
     thrownGear
     |> List.filter (fun gear -> Regex.IsMatch(text, @"\b" + Regex.Escape gear + @"\b"))
-    |> List.sortBy (indexOfWord text)
+    |> List.map (fun gear -> gear, text.Substring(0, indexOfWord text gear))
+    |> List.sortBy (fun (_, before) -> before.Length)
     |> List.tryHead
 
-/// The thrown gear the player's text throws, scatters or pours (#129): the model sometimes answers "Pip throws a flask
-/// of alchemist's fire at the goblin lookout" with a Dexterity check, not an attack, and that check must still need the
-/// flask. A throwing verb before the gear in the same clause, with no "and" or "then" between; "asks the smith for a
-/// flask of oil" and "looks for caltrops" are not thrown.
-let gearThrown (input: string) =
-    gearNamed input
-    |> Option.filter (fun gear ->
-        let text = input.ToLowerInvariant().Replace('’', '\'')
-        let before = text.Substring(0, indexOfWord text gear)
+/// The first thrown gear the player's text names, if any.
+let gearNamed (input: string) = gearIn input |> Option.map fst
 
+/// The gear of `gearIn` when the text throws, scatters or pours it (#129): the model sometimes answers "Pip throws a
+/// flask of alchemist's fire at the goblin lookout" with a Dexterity check, not an attack, and that check must still need
+/// the flask. A throwing verb before the gear in the same clause, with no "and" or "then" between; "asks the smith for a
+/// flask of oil" and "looks for caltrops" are not thrown.
+let private thrownIn (input: string) =
+    gearIn input
+    |> Option.filter (fun (_, before) ->
         Regex.IsMatch(
             before,
             @"\b(throw|throws|threw|hurl|hurls|toss|tosses|lob|lobs|fling|flings|smash|smashes|scatter|scatters|strew|strews|spread|spreads|pour|pours|splash|splashes)\b(?![^.;!?]*\b(and|then)\b)[^.;!?]*$"
         ))
 
-/// The actor is the one throwing the gear (gearThrown): the last person here named before it is the actor, or nobody
+/// The thrown gear the player's text throws, scatters or pours, if any.
+let gearThrown (input: string) = thrownIn input |> Option.map fst
+
+/// The actor is the one throwing the gear: the last person here named before it is the actor, or nobody
 /// is named before it ("He throws a flask"). "Pip throws ... while Hilde forces the door" is Pip's throw, not Hilde's.
-let private throwsIt (world: World) (actor: Character) (input: string) =
-    match gearThrown input with
-    | None -> false
-    | Some gear ->
-        let text = input.ToLowerInvariant().Replace('’', '\'')
-        let before = text.Substring(0, indexOfWord text gear)
-
-        let lastNamed (character: Character) =
-            character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            |> Array.filter (fun word -> word.Length >= 3)
-            |> Array.collect (fun word ->
-                Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index |> Array.ofSeq)
-            |> Array.sortDescending
-            |> Array.tryHead
-            |> Option.map (fun at -> at, character.Id)
-
-        world.Characters.Values
-        |> Seq.filter (fun character -> character.Location = actor.Location)
-        |> Seq.choose lastNamed
-        |> Seq.sortByDescending fst
+let private throwsIt (world: World) (actor: Character) (before: string) =
+    let lastNamed (character: Character) =
+        character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        |> Seq.filter (fun word -> word.Length >= 3)
+        |> Seq.collect (fun word -> Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index)
+        |> Seq.sortDescending
         |> Seq.tryHead
-        |> Option.forall (fun (_, id) -> id = actor.Id)
+        |> Option.map (fun at -> at, character.Id)
+
+    world.Characters.Values
+    |> Seq.filter (fun character -> character.Location = actor.Location)
+    |> Seq.choose lastNamed
+    |> Seq.sortByDescending fst
+    |> Seq.tryHead
+    |> Option.forall (fun (_, id) -> id = actor.Id)
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
@@ -498,24 +493,22 @@ let private weaponMatch (world: World) (actor: Character) (input: string) =
         && not (Regex.IsMatch(before, othersThing)))
 
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
-/// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
+/// words empty on attacks ("Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text, cued as the attacker's at the place it is named. A check that throws
 /// SRD gear (gearThrown, #129) needs it held, as an attack with it does.
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
-    match objectWords, action.Kind with
-    | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
-        checkCued (fun _ -> true) world actor input (gearNamed input)
-    | copied, Check _ when (gearThrown input).IsSome && throwsIt world actor input ->
-        checkCued (fun _ -> true) world actor input (gearThrown input)
-        |> Option.orElse (check world actor input copied)
-    | (None | Some ""), Attack _ ->
-        match weaponMatch world actor input with
-        | Some weapon ->
-            let isCued _ = cuedAt world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
+    let mustHold (gear: string) = checkCued (fun _ -> true) world actor input (Some gear)
 
-            checkCued isCued world actor input (Some weapon.Value)
-        | None -> None
-    | copied, _ -> check world actor input copied
+    match objectWords, action.Kind, gearNamed input, thrownIn input with
+    | (None | Some ""), Attack _, Some gear, _ -> mustHold gear
+    | (None | Some ""), Attack _, None, _ ->
+        weaponMatch world actor input
+        |> Option.bind (fun weapon ->
+            let isCued _ = cuedAt world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
+            checkCued isCued world actor input (Some weapon.Value))
+    | copied, Check _, _, Some(gear, before) when throwsIt world actor before ->
+        mustHold gear |> Option.orElse (check world actor input copied)
+    | copied, _, _, _ -> check world actor input copied
 
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
 /// `cued` never refuses, so turns without one skip the call.
@@ -523,7 +516,7 @@ let mayCue (input: string) = Cues.ownership.IsMatch input
 
 /// The player's words may name another's thing: a his, her, their or its just before the object words, with another
 /// character here named earlier in the sentence ("Mira asks Old Tam if she can borrow his oilskin coat"; "Hilde asks
-/// the goblin lookout to drop its weapon"). Only then is the owner question asked (8 Dec); "Mira unlocks the chest
+/// the goblin lookout to drop its weapon"). Only then is the owner question asked; "Mira unlocks the chest
 /// with its key" (a thing, not a person, before "its") and "Ysolde pours holy water from her vial" (nobody else) are
 /// checked as before. The word must fit both the actor and the other (#311): "Mira haggles with Old Tam to buy his boat"
 /// needs no question, since nothing of hers is "his". A name counts in full, by its last word ("Corvo", "Tam") or by any word of four letters or
@@ -550,7 +543,6 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
             else
                 None
 
-    // A name counts in full, by its last word, or by any word of four letters or more.
     let nameWords (name: string) =
         let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
 

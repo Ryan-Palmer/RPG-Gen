@@ -5,7 +5,6 @@
 module RPGGen.Server.Roll
 
 open System
-open System.IO
 open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
@@ -52,19 +51,17 @@ let lineOf (body: string) : Result<string, string> =
 let roll (backend: Backend.Backend) (pictures: Pictures.Engraver) : HttpHandler =
     fun next ctx ->
         task {
-            use reader = new StreamReader(ctx.Request.Body)
-            let! body = reader.ReadToEndAsync()
+            let! body = textOf ctx
 
             match lineOf body with
             | Error reason -> return! problem 400 reason next ctx
             | Ok line ->
-                try
-                    do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
+                let rolled: HttpHandler =
+                    fun next ctx ->
+                        task {
+                            let! world = backend.RollWorld (TablePrompts.rollWorldUser line) ctx.RequestAborted
+                            return! Asking.answered "no world was rolled" (Result.map reply world) next ctx
+                        }
 
-                    match! backend.RollWorld (TablePrompts.rollWorldUser line) ctx.RequestAborted with
-                    | Ok world -> return! json (reply world) next ctx
-                    | Error error -> return! problem 502 (Failures.ofError "no world was rolled" error) next ctx
-                with
-                | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested -> return Some ctx
-                | error -> return! problem 502 (Failures.ofException "no world was rolled" error) next ctx
+                return! Asking.afterPictures pictures "no world was rolled" rolled next ctx
         }

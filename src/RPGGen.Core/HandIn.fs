@@ -31,8 +31,11 @@ let unfinished (world: World) (ops: Op list) : Quest list =
     else
         []
 
+/// What an answer to either question must hold in every order: the quest check's own.
+let private threshold = 0.8
+
 /// YES in every order: the goal is met. Any doubt or missing odds leaves the quest open, as the answer has it.
-let isMet (odds: Map<string, float> option list) = Odds.allAtLeast Completion.threshold [ "YES"; "NO" ] "YES" odds
+let isMet (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds
 
 /// The answer with this quest finished, last: a note on it earlier in the answer needs it open.
 let finish (quest: Quest) (ops: Op list) = ops @ [ CompleteQuest(quest.Id, "what was asked for was handed over") ]
@@ -91,8 +94,6 @@ let sameSum (world: World) (ops: Op list) : SameSum option =
 
 /// TOTAL: the sum is the party's whole reward. EACH: every member gets it.
 let answers = [ "TOTAL"; "EACH"; "UNCLEAR" ]
-
-let threshold = 0.8
 
 /// TOTAL in every order. A reward cut in two by mistake costs an honest party more than one paid twice, so any doubt leaves it.
 let isTotal (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "TOTAL" odds

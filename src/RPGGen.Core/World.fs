@@ -832,6 +832,9 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
+        /// begins at Gentle, gone once used or when the fight ends.
+        Mercy: bool
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
@@ -846,6 +849,8 @@ type World =
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
         /// reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
+        /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
+        PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.

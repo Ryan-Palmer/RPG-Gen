@@ -57,6 +57,7 @@
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
+    <Compile Include="PitchTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
