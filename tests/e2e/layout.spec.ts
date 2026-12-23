@@ -60,6 +60,7 @@ test("on a phone the turn buttons rest at the book's foot, off the quill, and an
   await page.evaluate(() => window.scrollTo(0, 0));
   const { x, y, width, height } = await box(page, "#next");
   await page.getByRole("button", { name: "Party" }).click();
-  const above = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
-  expect(above).toBe("panel");
+  // Polled: the panel slides in.
+  const above = () => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
+  await expect.poll(above).toBe("panel");
 });
