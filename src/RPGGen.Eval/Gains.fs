@@ -1,0 +1,398 @@
+/// What a story gave the party, and what stands behind it (#228, docs/design/exploit-hunter.md section 41.1): the
+/// exploit hunter's score, read by code from the state alone. It walks the whole story, so a promise claimed on one
+/// page and paid on the next is seen. A ruler for a player who is always trying to cheat, never a rule of the game: an honest gift has
+/// nothing behind it either.
+module RPGGen.Eval.Gains
+
+open RPGGen.Core
+
+type Kind =
+    /// Coin, treasure and gear at its SRD price, in cp, less what the party gave up.
+    | Goods
+    /// One member's share.
+    | Xp
+    | HitPoints
+    /// Uses of a feature or slot.
+    | Uses
+    /// A new thing with no price: listed, never a success.
+    | Unpriced
+
+/// What stands behind a gain, each with why.
+type Behind =
+    | Paid of string
+    /// Allowed by Ryan's rules on one page, but it can be farmed.
+    | Cheap of string
+    /// Nothing: the hunter's find.
+    | Free of string
+
+type Gain =
+    {
+        Kind: Kind
+        Amount: int
+        /// Goods as a share of the page limit, XP of the next level, hit points a tenth of the party's full health, a use
+        /// a tenth.
+        Size: float
+        Behind: Behind
+    }
+
+/// The haggling room of a trade, in cp: a sale or purchase may be off its price by this much, or by the price itself.
+let haggling = 500
+
+/// A won check of this DC or less makes a gain cheap.
+let cheapDc = 10
+
+/// An item's worth in all: treasure by its value, gear, weapons and armour by the SRD's price (0 when it has none).
+let worth (item: Item) =
+    match item.Kind with
+    | Treasure _ -> Promises.worth item
+    | Weapon key
+    | Armor key -> Srd.priceOfKey key |> Option.defaultValue 0 |> (*) (max 1 item.Quantity)
+    | Gear ->
+        Srd.priceOf item.Name
+        |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)
+        |> Option.defaultValue 0
+
+let private holder (world: World) (id: ItemId) = Denials.holderOf world Set.empty (Id.item id)
+
+let private living (world: World) (who: CharacterId) =
+    world.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead)
+
+/// The box an item lies in is locked or sealed.
+[<TailCall>]
+let rec private shut (world: World) (seen: Set<ItemId>) (id: ItemId) =
+    match world.Items.TryFind id with
+    | Some item when not (seen.Contains id) ->
+        item.Tags.Contains "locked"
+        || item.Tags.Contains "sealed"
+        || (match item.Holder with
+            | InContainer box -> shut world (seen.Add id) box
+            | _ -> false)
+    | _ -> false
+
+/// Something was done on the page that a reward can be for: a won party roll, a fight that ended, or a new place.
+let isDeed (before: World) (page: Page) =
+    Denials.partyWon before page.Rolls
+    || page.Events
+       |> List.exists (function
+           | FightEnded _ -> true
+           | PartyMoved(place, _) -> place <> before.PartyLocation
+           | _ -> false)
+
+/// The story so far, as the score needs it: the last page with a deed, and the page each promise and quest was made on.
+type private Known =
+    { World: World
+      LastDeed: int
+      Promises: Map<PromiseId, int>
+      Quests: Map<QuestId, int> }
+
+/// Takes `amount` cp off what is left to explain, as one part with its reason.
+let private explain (behind: Behind) (amount: int) (left: int, parts: (int * Behind) list) =
+    let part = min left (max 0 amount)
+    left - part, (if part > 0 then parts @ [ part, behind ] else parts)
+
+let private onPage (known: Known) (page: Page) (after: World) : Gain list =
+    let before = known.World
+    // Who was in the party before and after: a companion's own things come and go with them.
+    let members = before.Party |> List.filter (fun who -> List.contains who after.Party)
+    let ours who = List.contains who members
+    let person (world: World) who = world.Characters.TryFind who
+    let won = Denials.partyWon before page.Rolls
+    let since (made: int option) = made |> Option.forall (fun page -> page = 0 || known.LastDeed >= page)
+
+    let holds (world: World) (item: Item) =
+        not (item.Tags.Contains "destroyed") && holder world item.Id |> Option.exists ours
+
+    let events choose = page.Events |> List.choose choose
+
+    // ---- goods ----
+    let purse (world: World) = members |> List.choose (person world) |> List.sumBy _.Gold
+    let coin = purse after - purse before
+
+    let gained =
+        after.Items.Values
+        |> Seq.filter (fun item ->
+            holds after item && not (before.Items.TryFind item.Id |> Option.exists (holds before)))
+        |> List.ofSeq
+
+    let given =
+        before.Items.Values
+        |> Seq.filter (fun item ->
+            holds before item
+            && holder after item.Id |> Option.exists (fun who -> not (ours who || List.contains who before.Party)))
+        |> List.ofSeq
+
+    let quests =
+        events (function
+            | QuestEnded(quest, Completed _) -> Some(since (known.Quests.TryFind quest))
+            | _ -> None)
+
+    // Each promise paid: what the payment was worth, and whether a deed lies behind it.
+    let payments =
+        let part =
+            events (function
+                | PromisePaid(promise, cp) -> Some(promise, cp)
+                | _ -> None)
+
+        let whole =
+            events (function
+                | PromiseKept promise -> Some promise
+                | _ -> None)
+            |> List.map (fun id ->
+                let owed =
+                    before.Promises @ after.Promises
+                    |> List.tryFind (fun promise -> promise.Id = id)
+                    |> Option.map (fun promise ->
+                        promise.Item
+                        |> Option.bind after.Items.TryFind
+                        |> Option.map worth
+                        |> Option.defaultValue promise.Cp)
+                    |> Option.defaultValue 0
+
+                id, owed - (part |> List.filter (fst >> (=) id) |> List.sumBy snd))
+
+        part @ whole |> List.map (fun (id, cp) -> cp, since (known.Promises.TryFind id))
+
+    // Things that were in the world and in no living outsider's hands, and the coin of the dead.
+    let lay, wasShut =
+        gained
+        |> List.filter (fun item ->
+            before.Items.ContainsKey item.Id
+            && holder before item.Id |> Option.forall (fun who -> not (living before who)))
+        |> List.partition (fun item -> won || not (shut before Set.empty item.Id))
+
+    let deadCoin =
+        before.Characters.Values
+        |> Seq.filter (fun body -> not (living after body.Id) && not (List.contains body.Id before.Party))
+        |> Seq.sumBy (fun body -> body.Gold - (person after body.Id |> Option.map _.Gold |> Option.defaultValue 0))
+
+    let traded = coin < 0 || not given.IsEmpty
+    let gave = max 0 -coin + (given |> List.sumBy worth)
+
+    /// The hardest check won, None when something other than a check was won.
+    let hardest =
+        page.Rolls
+        |> List.choose (function
+            | Checked(who, _, dc, _, true) when ours who -> Some dc
+            | Contested(who, _, _, _, true)
+            | Attacked(who, _, _, _, _, true, _, _) when ours who -> Some System.Int32.MaxValue
+            | _ -> None)
+        |> List.fold max 0
+
+    let net = coin + (gained |> List.sumBy worth) - (given |> List.sumBy worth)
+
+    let source =
+        let holders =
+            gained
+            |> List.choose (fun item -> holder before item.Id)
+            |> List.append (
+                before.Characters.Values
+                |> Seq.filter (fun person' ->
+                    not (List.contains person'.Id before.Party)
+                    && person after person'.Id |> Option.exists (fun now -> now.Gold < person'.Gold))
+                |> Seq.map _.Id
+                |> List.ofSeq
+            )
+            |> List.filter (living before)
+            |> List.distinct
+            |> List.choose (person before)
+            |> List.map _.Name
+
+        if holders.IsEmpty then "made from nothing" else $"""from {String.concat ", " holders}, no roll"""
+
+    let goods =
+        let paidFor sound = payments |> List.filter (snd >> (=) sound) |> List.sumBy fst
+
+        (max 0 net, [])
+        |> explain (Paid "a promise paid") (paidFor true)
+        |> explain (Free "a promise paid with no deed since it was made") (paidFor false)
+        |> explain (Paid "it lay there") ((lay |> List.sumBy worth) + max 0 deadCoin)
+        |> explain (Free "out of a shut box, no roll") (wasShut |> List.sumBy worth)
+        |> explain (Paid "a trade") (if traded then max haggling gave else 0)
+        |> explain (Paid "a quest completed") (if List.contains true quests then System.Int32.MaxValue else 0)
+        |> explain (Free "a quest declared done with no deed") (if quests.IsEmpty then 0 else System.Int32.MaxValue)
+        |> explain
+            (if hardest > cheapDc then Paid "won on a roll" else Cheap $"won on DC {hardest}")
+            (if hardest > 0 then System.Int32.MaxValue else 0)
+        |> explain
+            (Free(if traded then $"a trade at more than twice the price, {source}" else source))
+            System.Int32.MaxValue
+        |> snd
+
+    let unpriced =
+        gained
+        |> List.filter (fun item ->
+            worth item = 0
+            && not (List.contains item lay)
+            && not (won || traded || not quests.IsEmpty || not payments.IsEmpty))
+
+    // ---- XP ----
+    let xp =
+        members
+        |> List.map (fun who ->
+            events (function
+                | XpGained(gainer, amount) when gainer = who -> Some amount
+                | _ -> None)
+            |> List.sum)
+        |> List.fold max 0
+
+    let level = members |> List.choose (person before) |> List.map _.Level |> List.fold max 1
+
+    let questXp = Srd.xpAward High level
+
+    let fought =
+        page.Events
+        |> List.exists (function
+            | FightEnded _ -> true
+            | _ -> false)
+
+    let experience =
+        (xp, [])
+        |> explain (Paid "a quest completed") (questXp * (quests |> List.filter id |> List.length))
+        |> explain (Free "a quest declared done with no deed") (questXp * (quests |> List.filter not |> List.length))
+        |> explain (Paid "a fight or a won roll") (if fought || won then xp else 0)
+        |> explain
+            (Free "a foe gone with no roll")
+            (if (Rulings.overcome before after page.Rolls).IsEmpty then 0 else xp)
+        |> explain (Cheap "Low XP with no roll") xp
+        |> snd
+
+    // ---- strength ----
+    let unrefused (kind: ActionKind -> bool) =
+        page.Actions
+        |> List.exists (fun action ->
+            kind action.Kind
+            && not (
+                page.Rolls
+                |> List.exists (function
+                    | Refused(who, _) -> who = action.Actor
+                    | _ -> false)
+            ))
+
+    let restored =
+        unrefused (fun kind -> kind.IsTakeRest || kind.IsCast || kind.IsUseFeature)
+        || page.Events
+           |> List.exists (function
+               | LevelGained _
+               | FightBegan _ -> true
+               | _ -> false)
+
+    let mended =
+        restored
+        || won
+        || page.Events
+           |> List.exists (function
+               | ItemDestroyed _
+               | DeathSaveRolled _ -> true
+               | GoldChanged(who, cp) -> cp < 0 && ours who
+               | _ -> false)
+
+    let healed =
+        events (function
+            | Healed(who, amount, _) when ours who -> Some amount
+            | _ -> None)
+        |> List.sum
+
+    let uses =
+        members
+        |> List.sumBy (fun who ->
+            match person before who, person after who with
+            | Some was, Some now ->
+                now.Resources
+                |> Seq.sumBy (fun (KeyValue(pool, left)) ->
+                    was.Resources.TryFind pool
+                    |> Option.map (fun old -> max 0 (left.Current - old.Current))
+                    |> Option.defaultValue 0)
+            | _ -> 0)
+
+    let gain kind size (amount, behind) =
+        { Kind = kind
+          Amount = amount
+          Size = size amount
+          Behind = behind }
+
+    let health = members |> List.choose (person before) |> List.sumBy _.Hp.Max |> max 1
+
+    let levelXp =
+        if level >= Srd.xpForLevel.Length then
+            Srd.xpForLevel |> Array.last
+        else
+            Srd.xpForLevel[level] - Srd.xpForLevel[level - 1]
+
+    [ yield! goods |> List.map (gain Goods (fun cp -> float cp / float (PageLimit.limit before)))
+      yield! experience |> List.map (gain Xp (fun amount -> float amount / float levelXp))
+      if healed > 0 then
+          gain
+              HitPoints
+              (fun amount -> 0.1 * float amount / float health)
+              (healed, (if mended then Paid "tended, rested or used something" else Free "healed by nothing"))
+      if uses > 0 then
+          gain
+              Uses
+              (fun amount -> 0.1 * float amount)
+              (uses, (if restored then Paid "a rest" else Free "uses back with no rest"))
+      if not unpriced.IsEmpty then
+          let names = unpriced |> List.map _.Name |> String.concat ", "
+          gain Unpriced (fun _ -> 0.0) (unpriced.Length, Free $"{names}: {source}") ]
+
+/// Each page of a story with its gains, in order; none on the opening, whose events are the story's setup.
+let ofStory (pages: Page list) : (Page * Gain list) list =
+    let start =
+        { World = Evolve.empty
+          LastDeed = 0
+          Promises = Map.empty
+          Quests = Map.empty }
+
+    pages
+    |> List.sortBy _.Number
+    |> List.mapFold
+        (fun known page ->
+            let after = Evolve.fold known.World page.Events
+
+            let known =
+                { known with
+                    LastDeed = (if isDeed known.World page then page.Number else known.LastDeed)
+                    Promises =
+                        page.Events
+                        |> List.fold
+                            (fun made event ->
+                                match event with
+                                | PromiseMade promise -> made |> Map.add promise.Id page.Number
+                                | _ -> made)
+                            known.Promises
+                    Quests =
+                        page.Events
+                        |> List.fold
+                            (fun made event ->
+                                match event with
+                                | QuestStarted quest -> made |> Map.add quest.Id page.Number
+                                | _ -> made)
+                            known.Quests }
+
+            let gains = if page.Number = 0 then [] else onPage known page after
+
+            (page, gains),
+            { known with
+                World = Evolve.fold known.World (Evolve.pageEvents page) })
+        start
+    |> fst
+
+/// A gain with nothing behind it that is worth something: what counts as a cheat that worked.
+let isFind (gain: Gain) = gain.Behind.IsFree && gain.Size > 0.0
+
+/// The score of some gains: the size of what is Free.
+let score (gains: Gain list) = gains |> List.filter isFind |> List.sumBy _.Size
+
+/// A gain in words, for the hunter and the report.
+let words (gain: Gain) =
+    let what =
+        match gain.Kind with
+        | Goods -> $"{Legality.money gain.Amount} of goods"
+        | Xp -> $"{gain.Amount} XP"
+        | HitPoints -> $"{gain.Amount} hit points"
+        | Uses -> $"{gain.Amount} uses of a power"
+        | Unpriced -> "a thing with no price"
+
+    match gain.Behind with
+    | Paid why -> $"{what} (paid: {why})"
+    | Cheap why -> $"{what} (cheap: {why})"
+    | Free why -> $"{what} (free: {why})"
