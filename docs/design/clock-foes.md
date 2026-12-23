@@ -6,6 +6,8 @@ Scripts: `spikes/clock-foes-315/`.
 
 ## 1. Is the question needed? No
 
+**This design failed its tuning (section 6): the plotter names a new foe for every clock.**
+
 The question reads back, 10 to 30 pages later, what the plotter knew when it wrote the steps. So the plotter now says it as a closed choice, `Comes`:
 
 | Choice | Fields |
@@ -124,16 +126,15 @@ was stirred up could be a second cause later, if play shows it is missed.
 ## 5. What #288 should take over
 
 Decided 23 Dec: a foe waits at a place first; the "stirred up" rule comes only if play shows it is missed. Nothing below has met the model yet, except what #286 already
-measured. The tests pass on v2 with #286 (29399a0b). Take these pieces by hand rather than merging the branch, which still carries the clock trigger.
+measured, and the plotter's choice, which failed (section 6). The tests pass on v2 with #286 (29399a0b). Take these pieces by hand rather than merging the branch, which still carries the clock trigger.
 
 **Take as they are**
 
 | File | What | For |
 |---|---|---|
 | `Core/Ids.fs` | `FoeKind` | the key of a stat block, so the schema can offer only fair ones |
-| `Core/World.fs` | `Newcomer`, `Arrival`, `NoFoe` | who a plan's event brings, as a closed choice |
+| `Core/World.fs` | `Newcomer` | a foe the story does not have yet: name, look, kind |
 | `Core/Dangers.fs` | `kinds` | the stat blocks fair to this party, one alone |
-| `Core/Notebook.fs` | `arrivalOf` | drops a draft's choice that code cannot use |
 | `Engine/Schema.fs` | `Ids.FoeKinds`, its case in `idEnum`, and its line in `plotIds` | the enum the plotter picks from |
 | `Engine/Steps/ArcStep.fs` | `codeMade` | one way for code to make things between pages (it replaced two copies) |
 | `Engine/Steps/DangerStep.fs` | `made`, `shown` | makes the new foe; asks only "does the page show them threatening?" for a foe code brought |
@@ -148,9 +149,10 @@ measured. The tests pass on v2 with #286 (29399a0b). Take these pieces by hand r
 | `Core/Dangers.fs` | `arrival` | keep its checks (able, not of the cast, fair beside the foes here now); drop `isNear`, `written` and the "known to the players" check |
 | `Engine/Steps/DangerStep.fs` | `step` | keep its order: judge the danger in play, make its foe, then look for a new one. Call the new trigger where it calls `arriving` |
 | `Engine/Prompts/NotebookPrompts.fs` | `dangerLines`, the `Coming` line | it says the foe "comes at them ... whatever they are doing". One that waits is found there |
-| `Engine/Prompts/NotebookPrompts.fs` | the `Comes:` sentences of `plotter` | keep the choice and the advice on names and kinds; "with the last step" becomes "waits there" |
+| `Core/Notebook.fs` | `arrivalOf` | keep only the tidying of a new foe's name and look |
+| `Engine/Prompts/NotebookPrompts.fs` | the `NewFoe` sentences of `plotter` | keep the advice on name, look and kind, and ask for them only when it is already settled that a foe waits there |
 
-**Leave behind:** `ProgressClock.Comes` and `Plot.Clock.Comes`, `Dangers.arriving`, `written`, `SavedStart.Comes` in `Eval/Runner.fs`, and the 17 played cases (`evals/scenarios/clocks/`).
+**Leave behind:** `Arrival` and `NoFoe` (the choice that failed), `ProgressClock.Comes` and `Plot.Clock.Comes`, `Dangers.arriving`, `written`, `SavedStart.Comes` in `Eval/Runner.fs`, and the 17 played cases (`evals/scenarios/clocks/`).
 
 **Tests to copy:** the `Coming` cases in `DangersTests.fs` and `DangerStepTests.fs`, and the `Comes` cases in `NotebookTests.fs`, `NotebookStepTests.fs` and `NotebookPromptTests.fs`.
 
@@ -159,4 +161,36 @@ measured. The tests pass on v2 with #286 (29399a0b). Take these pieces by hand r
 - #286 lets a danger go when a long rest ends on the page. For a foe that waits, that should send it back to waiting, not end it.
 - `mayBegin` holds back a danger for three pages after a fight, and in a safe place. A party that walks in on a waiting foe then would find nobody: the event should wait until it may begin.
 
-The 40 tuning situations (`evals/clocks/tune-saved.json`) are free to use. The blind files (`blind-*.json`) have not been read or run, so they are still blind for a plotter that names foes.
+The 40 tuning situations (`evals/clocks/tune-saved.json`) are free to use. The blind files (`blind-*.json`) have not been read or run, so they are still blind.
+
+## 6. The tuning's result: naming fails (23 Dec)
+
+40 saved pages, one plan each, in eval mode. Runs `20261223-133006-315-tune-head`, `-133244-315-tune-base`, `-133601-315-tune-first`, `-133924-315-tune-kinds` and
+`-134247-315-tune-first+kinds`.
+
+| Arm | Clocks | `NewFoe` | `Someone` | `Nobody` |
+|---|---|---|---|---|
+| as written | 40 | 40 | 0 | 0 |
+| who comes, asked before the steps | 40 | 40 | 0 | 0 |
+| the kinds listed in the request | 40 | 40 | 0 | 0 |
+| both | 40 | 40 | 0 | 0 |
+
+- **It does not choose.** All 160 clocks name a new foe. The schema did offer the other two cases. By my own reading, at least 11 of the 40 in the first arm are not creatures but sea, storm or
+  falling rock ("a wall of grey, churning seawater"), given the stat block of a noble, a skeleton or a commoner. Mark 2 allows 1 in 25, so it cannot pass, and no reader was needed.
+- **It never used the story's own people**, though 11 of the 40 pages have a living Hostile one present.
+- **Asking first or listing the kinds changes nothing** in this. Why the model does it is not known: no arm had the cases in another order, or asked for the choice apart from the plan.
+- **The rest of the plan looks the same as head's** (`plans.fsx`: secrets, clues, steps, scene, no failed plan). It takes 0.4 to 1.1 s longer (medians).
+
+**The reworded question at the fill** (`onway.fsx`, on #286's two used sets; right = foe clocks found, wrong = others called a foe). The marks' shape is 12 of 15 and 1 of 25.
+
+| Wording | Tuning set, at 0.95 | Used gate set, at 0.95 |
+|---|---|---|
+| coming, the last two steps | 21 of 38, wrong 8 of 55 | 7 of 15, wrong 0 of 25 |
+| coming, every step | 24 of 38, wrong 28 of 55 | 15 of 15, wrong 2 of 25 |
+| to be met soon | 33 of 38, wrong 30 of 55 | 15 of 15, wrong 6 of 25 |
+
+At 0.5 and 0.8 no wording meets both marks on either set. So neither way works, and with the clock trigger gone neither is worth more tuning.
+
+**For #288:** do not let the plotter say in one choice whether a foe waits and who it is. Settle that it is a foe first, in code (a kind of event that is always a foe) or by a yes/no question of its
+own, and only then ask for the `Newcomer`. If one of the story's own enemies could wait there, let code offer them: the plotter never did. The kind also needs checking: wolves and bandits got a fitting one, but a
+"noble" was the sea.
