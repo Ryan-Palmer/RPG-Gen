@@ -323,13 +323,16 @@ let view (client: Client) (image: OutputImage) (ct: CancellationToken) =
             if status = 200 then Ok bytes else Error $"/view {status}: {clip (Encoding.UTF8.GetString bytes)}")
     )
 
-/// Until ComfyUI no longer runs or holds the prompt, or does not say, or `ct` fires.
-let rec private gone (client: Client) (promptId: string) (ct: CancellationToken) : Task<unit> =
+/// Interrupt the prompt until ComfyUI no longer lists it, or does not say, or `ct` fires. More than once: ComfyUI forgets
+/// an interrupt that comes just as it begins the prompt.
+let rec private interruptUntilGone (client: Client) (promptId: string) (ct: CancellationToken) : Task<unit> =
     task {
+        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") ct
+
         match! exchangeText client (get client "/queue") ct with
         | Ok(_, body) when body.Contains promptId ->
             do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
-            return! gone client promptId ct
+            return! interruptUntilGone client promptId ct
         | _ -> return ()
     }
 
@@ -339,8 +342,7 @@ let private abandon (client: Client) (promptId: string) =
     task {
         use quick = new CancellationTokenSource(TimeSpan.FromSeconds 5.0)
         let! _ = exchange client (postJson client "/queue" $"""{{"delete":["{promptId}"]}}""") quick.Token
-        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") quick.Token
-        do! gone client promptId quick.Token
+        do! interruptUntilGone client promptId quick.Token
     }
 
 /// /history reads, one per poll interval, until the prompt has finished or the token is cancelled. A read that

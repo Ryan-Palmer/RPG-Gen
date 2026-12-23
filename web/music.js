@@ -274,13 +274,14 @@ export class Music {
         const [heard] = track.heard();
         await track.ready;
         let following = track.heard()[1];
-        if (!following && heard) {
-            // While one clip fades into the next, no other is set up yet.
+        if (heard && (!following || following.clip.Url === heard.clip.Url)) {
+            // While one clip fades into the next no other is set up yet; and a clip follows itself when the library was away.
             this.began(heard);
             following = await this.draw(context, mood);
         }
-        if (track !== this.track || !following)
-            return; // another press was first, or the music changed
+        // Another press was first, the music changed, or there is no other clip.
+        if (track !== this.track || !following || following.clip.Url === heard?.clip.Url)
+            return;
         track.leave(refreshFade);
         if (heard)
             this.vote(heard, "refreshed");

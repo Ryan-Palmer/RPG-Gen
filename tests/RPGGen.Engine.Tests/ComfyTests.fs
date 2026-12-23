@@ -319,7 +319,7 @@ let tests =
               let fake = new FakeComfy(slowToStop)
               let! made = run (clientOf fake) tinyGraph cancel.Token
               Expect.equal made (Error "cancelled") "cancelled"
-              Expect.equal (count "/interrupt" fake.Seen) 1 "interrupted"
+              Expect.equal (count "/interrupt" fake.Seen) 3 "interrupted each time, in case one was lost"
               Expect.equal (count "/queue" fake.Seen) 4 "dropped, then asked until it had gone"
               let! made = run (clientOf fake) tinyGraph cancel.Token
               Expect.equal made (Error "cancelled") "cancelled before it began"

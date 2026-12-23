@@ -6,7 +6,7 @@ Status, 22 December 2026: player, mood choice and generator built and tested; te
 
 | Question | Choice | Why |
 |---|---|---|
-| Where music comes from | One library made once, shared by every story | No GPU, no wait and no VRAM in play. Music for each story would need ACE-Step (a 7.7 GB checkpoint) beside Gemma between turns, for clips a reader could hardly tell from the library's |
+| Where music comes from | One library made once, shared by every story | No GPU, no wait and no VRAM in play (since #320 a press for another tune also makes one clip between turns). Music for each story would need ACE-Step (a 7.7 GB checkpoint) beside Gemma between turns, for clips a reader could hardly tell from the library's |
 | Moods | Calm, Mystery, Tension, Peril, Battle, Sorrow, Triumph | Each is one the log can tell apart (section 2) |
 | Who picks the mood | Code, from what the page already records (`Core/MusicMoods.fs`) | No model call, no prompt or schema change, nothing stored; old stories get music too |
 | Reader control | One setting, "Music": No music, Soft, Medium, Full. Off by default | Off is the mute. Nothing is fetched while it is off |

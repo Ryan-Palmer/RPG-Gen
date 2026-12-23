@@ -2,7 +2,7 @@
 // in the reader settings and remembered, looping, following the page's mood, and turned down under the storyteller.
 // Playwright cannot hear, so the player's state on #music is what is checked.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext, Page, Route } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -164,6 +164,7 @@ test("a disliked tune is passed over, and no tune follows itself", async ({ page
 
 test("a tune made meanwhile joins the mood at the next draw", async ({ page, request }) => {
   const id = await begin(request);
+  const refreshed = votes(page, "refreshed");
   const [opening] = await moods(request, id);
   let names = ["calm-1"];
   await page.route("**/api/music", (route) =>
@@ -176,8 +177,38 @@ test("a tune made meanwhile joins the mood at the next draw", async ({ page, req
   await expect(another).toHaveText("Only one tune for this mood");
   names = ["calm-1", "sorrow-1"];
   await expect(another).toHaveText("Play another tune");
+  await page.waitForTimeout(1_200); // the clip playing is heard, whichever it is
   await another.click();
-  await expect.poll(async () => page.evaluate(() => performance.getEntriesByName(`${location.origin}/api/music/sorrow-1.mp3`).length)).toBeGreaterThan(0);
+  await expect.poll(() => refreshed.length).toBe(1);
+  // The other one plays now: the next press is a vote against it.
+  await page.waitForTimeout(400);
+  await another.click();
+  await expect.poll(() => new Set(refreshed).size).toBe(2);
+});
+
+test("a press after the library was away never plays the same tune again", async ({ page, request }) => {
+  const id = await begin(request);
+  await page.goto(`/#/${id}`);
+  const refreshed = votes(page, "refreshed");
+  await choose(page, "Soft");
+  const music = page.locator("#music");
+  await expect(music).toHaveAttribute("data-state", "playing");
+  await page.getByRole("button", { name: "Settings" }).click();
+  const away = (route: Route) => route.abort();
+  await page.route("**/api/music", away);
+  // Past the clip set up before it went away, so the last one follows itself.
+  const begun = Number(await music.getAttribute("data-clips"));
+  await expect.poll(async () => Number(await music.getAttribute("data-clips")), { timeout: 20_000 }).toBeGreaterThanOrEqual(begun + 2);
+  await page.waitForTimeout(1_000);
+  await page.locator(".another-tune").click();
+  await page.waitForTimeout(400);
+  expect(refreshed).toEqual([]); // no other tune can be read: it plays on, with no vote
+  await page.unroute("**/api/music", away);
+  await page.locator(".another-tune").click();
+  await expect.poll(() => refreshed.length).toBe(1);
+  await page.waitForTimeout(400);
+  await page.locator(".another-tune").click();
+  await expect.poll(() => new Set(refreshed).size).toBe(2);
 });
 
 test("the music is turned down while the storyteller speaks, unless muted", async ({ page, request }) => {

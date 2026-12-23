@@ -67,7 +67,8 @@ let composer
                     return outcome
             })
 
-/// `composer` with ComfyUI at `address` and nvidia-smi's readings.
+/// `composer` with ComfyUI at `address` and nvidia-smi's readings. ComfyUI is freed first: a server stopped during a clip
+/// leaves the music model there, and nothing else would.
 let comfy (voice: Voice.Voice) (address: Uri) (folder: string) (log: string -> unit) : Composer =
     let client =
         Comfy.client
@@ -75,6 +76,7 @@ let comfy (voice: Voice.Voice) (address: Uri) (folder: string) (log: string -> u
             { Comfy.defaults with
                 Address = address }
 
+    Comfy.free client CancellationToken.None |> ignore
     composer voice client Gpu.used folder log
 
 /// The clip being made: what stops it, and done once the GPU computes nothing for it.
@@ -158,11 +160,10 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
             begin' maker
     }
 
-/// The reader would like a new clip of this mood. One is wanted at a time: more presses add nothing.
+/// The reader would like a new clip of this mood. One is wanted at a time: a press while it is made adds nothing, and one
+/// before that changes the mood.
 let want (mood: MusicMood) (maker: Maker) =
-    update maker (fun state ->
-        { state with
-            Wanted = state.Wanted |> Option.orElse (Some mood) })
+    update maker (fun state -> if state.Making.IsSome then state else { state with Wanted = Some mood })
     |> ignore
 
     begin' maker
@@ -196,13 +197,21 @@ let during (maker: Maker) (request: unit -> Task) : Task =
             begin' maker
     }
 
-/// Whether a request may use the GPU: all that change or ask something, but the music's own votes, and the quill's
-/// suggestions. A turn's request lasts until its page is finished: picture, reading, chronicle and plot step.
+/// Whether a request may use the GPU: the quill's suggestions, and all that change or ask something but those known to
+/// be code alone (the music's votes, the character library, a trader's counter, the checks of words and forms). Dictation
+/// counts: a turn follows it. A turn's request lasts until its page is finished: picture, reading, chronicle and plot step.
 let usesGpu (request: HttpRequest) =
+    let path = request.Path.Value |> Option.ofObj |> Option.defaultValue ""
+
     if HttpMethods.IsGet request.Method then
-        request.Path.Value |> Option.ofObj |> Option.exists _.EndsWith("/suggestions")
+        path.EndsWith "/suggestions"
     else
-        not (request.Path.StartsWithSegments(PathString "/api/music"))
+        not (
+            path.StartsWith "/api/music/"
+            || path.StartsWith "/api/characters"
+            || path.Contains "/counter"
+            || path.EndsWith "/check"
+        )
 
 /// `during` as middleware, ahead of the routes.
 let giveWay (maker: Maker) (app: IApplicationBuilder) =

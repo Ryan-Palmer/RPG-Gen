@@ -1,6 +1,6 @@
 // #320 slice 2, measures 1 to 4 (docs/design/music-refresh.md section 4), with the server's own code: the voice, the
 // illustrator and the maker of new clips. Nothing is written outside <new folder>: the story is copied there and the clips
-// stay there.
+// stay there (ComfyUI also keeps each file in its own output folder, as in play).
 //   dotnet fsi spikes/new-music-320/measure.fsx <story folder> <new folder>
 // Needs Gemma in play mode (dev.ps1 up lmstudio), ComfyUI and the voice sidecar. Build RPGGen.slnx first. About 25 minutes.
 // It ends at the first reading over 30,500 MiB.
@@ -58,7 +58,12 @@ let smi =
 
     Process.Start start |> Option.ofObj |> Option.get
 
+let client = Comfy.client (new HttpClient()) Comfy.defaults
+
+/// The one way out: ComfyUI never keeps a model.
 let finish (code: int) =
+    Comfy.free client CancellationToken.None |> wait |> printfn "ComfyUI freed: %A"
+    Thread.Sleep 3000
     smi.Kill()
     exit code
 
@@ -90,7 +95,15 @@ let now () = Seq.last readings
 /// The step's answer, its seconds and the highest reading meanwhile. Ends the run if the card went over the target.
 let measured (work: unit -> 'result) =
     let start = DateTime.Now
-    let result = work ()
+
+
+    let result =
+        try
+            work ()
+        with error ->
+            printfn "stopped: %s" error.Message
+            finish 1
+
     let seconds = (DateTime.Now - start).TotalSeconds
     Thread.Sleep 200
     let peak = since start |> List.map _.MiB |> List.max
@@ -101,11 +114,25 @@ let measured (work: unit -> 'result) =
 
     result, seconds, peak
 
-let client = Comfy.client (new HttpClient()) Comfy.defaults
+let failed (reason: string) =
+    printfn "FAILED: %s" reason
+    finish 1
+
+let http = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
+let speaker = Speech.sidecar http Speech.defaultAddress
 
 // ---------- The listening test ----------
 
 if source = "words" then
+    speaker.Park CancellationToken.None
+    |> wait
+    |> Result.defaultWith (fun error -> failed $"the voice is not parked ({error})")
+
+    Thread.Sleep 1000
+
+    if (now ()).MiB + Music.neededMiB > Music.targetMiB then
+        failed $"{(now ()).MiB} MiB in use: no room for a clip"
+
     let shuffle = Random 320
 
     let key =
@@ -136,7 +163,9 @@ if source = "words" then
                               over.Token
                           |> wait)
 
-                  printfn "%s: %.1f s, peak %d, %A" name seconds peak (made |> Result.map ignore)
+                  made |> Result.map ignore |> Result.defaultWith (fun error -> failed $"{name}: {error}")
+
+                  printfn "%s: %.1f s, peak %d" name seconds peak
 
                   {| Name = name
                      Arm = arm
@@ -144,7 +173,6 @@ if source = "words" then
                      Seed = Music.seed mood clip.Take |} ]
 
     File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize key)
-    Comfy.free client CancellationToken.None |> wait |> printfn "freed: %A"
     finish 0
 
 // ---------- The server's parts, on a copy of the story ----------
@@ -161,8 +189,7 @@ for file in Directory.GetFiles(source, "*", SearchOption.AllDirectories) do
 let story = Store.load stories id |> Result.defaultWith failwith
 
 let last = List.last story.Pages
-let http = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
-let voice = Voice.start (Speech.sidecar http Speech.defaultAddress) Voice.fakeWho stories log
+let voice = Voice.start speaker Voice.fakeWho stories log
 let draw, _ = Pictures.comfy stories Comfy.defaults.Address
 
 let picture () =
@@ -171,7 +198,7 @@ let picture () =
 
     match drawn with
     | Ok drawn -> printfn "  picture: %.1f s in all, the page alone %.1f s, peak %d" seconds drawn.Timings["page"] peak
-    | Error error -> printfn "  NO PICTURE: %s" error
+    | Error error -> failed $"no picture: {error}"
 
     seconds
 
@@ -183,73 +210,119 @@ printfn "1. At rest after a page's picture and reading, the voice parked"
 
 for page in 1..5 do
     picture () |> ignore
-    let (), seconds, peak = measured (fun () -> Voice.readPage voice id story.Pages |> wait)
+
+    let (), seconds, peak =
+        measured (fun () -> (Voice.readPage voice id story.Pages).WaitAsync over.Token |> wait)
+
     printfn "  reading: %.1f s, peak %d" seconds peak
     let parked = park ()
     Thread.Sleep 2000
     printfn "  page %d: at rest %d MiB (park: %A)" page (now ()).MiB parked
 
-printfn "2. Ten clips"
-let compose = NewMusic.comfy voice Comfy.defaults.Address clips log
+let composer = NewMusic.comfy voice Comfy.defaults.Address clips log
 
-let times =
-    [ for index in 0..9 do
-          let mood = MusicMoods.all[index % MusicMoods.all.Length]
-          let watch = Stopwatch.StartNew()
-          let idle = ref 0.0
+/// One whole clip: its seconds until ComfyUI had finished with it. The run ends if it was not made.
+let clip (mood: MusicMoods.MusicMood) =
+    let watch = Stopwatch.StartNew()
+    let idle = ref 0.0
 
-          let outcome, seconds, peak =
-              measured (fun () -> compose mood (fun () -> idle.Value <- watch.Elapsed.TotalSeconds) over.Token |> wait)
+    let outcome, seconds, peak =
+        measured (fun () -> composer mood (fun () -> idle.Value <- watch.Elapsed.TotalSeconds) over.Token |> wait)
 
-          printfn "  %A: %A, made in %.1f s, memory back at %.1f s, peak %d" mood outcome idle.Value seconds peak
-          idle.Value ]
+    if not outcome.IsMade then
+        failed $"{mood}: {outcome}"
 
-printfn "3. A turn sent at twelve moments of a clip"
-let maker = NewMusic.maker compose log
-let length = List.average times
-let before = (now ()).MiB
-NewMusic.want MusicMoods.Calm maker
+    printfn "  %A: made in %.1f s, memory back at %.1f s, peak %d" mood idle.Value seconds peak
+    idle.Value
 
-for step in 1..12 do
-    // The clip begins (again) here: the one before was stopped, and is wanted still.
-    Thread.Sleep(TimeSpan.FromSeconds(length * float step / 13.0))
+/// When the clip being made began, for the turns below.
+let begun = ConcurrentQueue<DateTime>()
+let running = ref false
+
+let maker =
+    NewMusic.maker
+        (fun mood idle ct ->
+            task {
+                begun.Enqueue DateTime.Now
+                running.Value <- true
+                let! outcome = composer mood idle ct
+                running.Value <- false
+                return outcome
+            })
+        log
+
+/// A turn sent `seconds` after a clip began: how long until the turn begins, and until the memory is back.
+let turnAt (seconds: float) =
+    // A clip that the turn before stopped has begun again by itself.
+    NewMusic.want MusicMoods.Calm maker
+
+    while begun.IsEmpty do
+        Thread.Sleep 10
+
+    let _, beganAt = begun.TryDequeue()
+    let left = beganAt + TimeSpan.FromSeconds seconds - DateTime.Now
+    Thread.Sleep(max TimeSpan.Zero left)
     let at = now ()
     let start = DateTime.Now
-    let waited = ref 0.0
-    let backAt = ref start
+    let waited, back = ref 0.0, ref 0.0
 
-    NewMusic.during maker (fun () ->
-        waited.Value <- (DateTime.Now - start).TotalSeconds
-        // The turn: the next clip waits until the memory is back, and we see when that is.
-        task {
-            while (now ()).MiB > before + Illustrate.freedMargin && (DateTime.Now - start).TotalSeconds < 40.0 do
-                do! Task.Delay 50
+    if not running.Value then
+        printfn "  %.1f s in: NO CLIP WAS RUNNING, not counted" seconds
+    else
+        NewMusic.during maker (fun () ->
+            waited.Value <- (DateTime.Now - start).TotalSeconds
 
-            backAt.Value <- DateTime.Now
-        })
-    |> _.GetAwaiter().GetResult()
+            // The turn lasts until the clip has given everything back.
+            task {
+                while running.Value do
+                    do! Task.Delay 20
 
-    printfn
-        "  %.1f s in (%d MiB, GPU %d%%): the turn began after %.2f s, the memory was back after %.1f s, peak %d"
-        (length * float step / 13.0)
-        at.MiB
-        at.Busy
-        waited.Value
-        (backAt.Value - start).TotalSeconds
-        (since start |> List.map _.MiB |> List.max)
+                back.Value <- (DateTime.Now - start).TotalSeconds
+            })
+        |> _.GetAwaiter().GetResult()
+
+        printfn
+            "  %.1f s in (%d MiB, GPU %d%%): the turn began after %.2f s, the memory was back after %.1f s (%d MiB), peak %d"
+            seconds
+            at.MiB
+            at.Busy
+            waited.Value
+            back.Value
+            (now ()).MiB
+            (since start |> List.map _.MiB |> List.max)
 
     if over.IsCancellationRequested then
         finish 1
 
-// The last one is wanted still: let it be made.
-Thread.Sleep(TimeSpan.FromSeconds(length + 15.0))
+/// Let the clip that the last turn stopped be made.
+let settle () =
+    Thread.Sleep 500
+
+    while running.Value do
+        Thread.Sleep 100
+
+    begun.Clear()
+
+printfn "3a. Turns during the run's first model loads (the slowest)"
+turnAt 3.0
+turnAt 8.0
+settle ()
+printfn "2. Ten clips"
+
+let times = [ for index in 0..9 -> clip MusicMoods.all[index % MusicMoods.all.Length] ]
+
+printfn "3. A turn sent at twelve moments of a clip"
+
+for step in 1..12 do
+    turnAt (List.average times * float step / 13.0)
+
+settle ()
 
 printfn "4. A picture straight after a clip, and one with none before it"
 
 let after, without =
     [ for _ in 1..3 do
-          let outcome, _, _ = measured (fun () -> compose MusicMoods.Calm ignore over.Token |> wait)
-          printfn "  clip: %A" outcome
+          clip MusicMoods.Calm |> ignore
           let after = picture ()
           after, picture () ]
     |> List.unzip

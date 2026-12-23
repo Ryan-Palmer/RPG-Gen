@@ -80,6 +80,34 @@ let tests =
                   Directory.Delete(folder, true)
           }
 
+          testTask "a refresh asks for a new clip of its mood, and a play to the end does not" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+              Directory.CreateDirectory folder |> ignore
+              let asked = System.Collections.Concurrent.ConcurrentQueue()
+
+              let maker =
+                  NewMusic.maker
+                      (fun mood _ _ ->
+                          asked.Enqueue mood
+                          Task.FromResult NewMusic.Made)
+                      ignore
+
+              try
+                  File.WriteAllBytes(Path.Combine(folder, "calm-1.mp3"), [| 7uy |])
+                  let vote kind = answer (Music.vote (Music.Library folder) (Some maker) kind "calm-1.mp3")
+                  let! _ = vote RPGGen.Engine.Music.Ended
+                  do! Task.Delay 50
+                  Expect.isEmpty asked "an end"
+                  let! _ = vote RPGGen.Engine.Music.Refreshed
+
+                  while asked.IsEmpty do
+                      do! Task.Delay 5
+
+                  Expect.equal (List.ofSeq asked) [ RPGGen.Core.MusicMoods.Calm ] "a refresh"
+              finally
+                  Directory.Delete(folder, true)
+          }
+
           testTask "no folder is an empty library" {
               let missing = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
               let! status, _, (listed: byte array) = answer (Music.list (Music.Library missing))

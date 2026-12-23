@@ -10,7 +10,9 @@ open System.Text
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
 open RPGGen.Core.MusicMoods
 open RPGGen.Engine
 open RPGGen.Server
@@ -142,6 +144,61 @@ let tests =
               ending.SetResult Made
           }
 
+          testTask "a press before the clip is begun changes its mood" {
+              let studio = Studio()
+              let maker = maker studio.Compose ignore
+              let _, over, served = request maker
+              want Calm maker
+              want Battle maker
+              over.SetResult()
+              do! wait served
+              let! mood, (ending: TaskCompletionSource<Outcome>) = studio.Next()
+              Expect.equal mood Battle "the newest"
+              ending.SetResult Made
+          }
+
+          testTask "a request goes on after six seconds beside a clip that does not stop" {
+              let begun = TaskCompletionSource()
+
+              let deaf: Composer =
+                  fun _ _ _ ->
+                      begun.SetResult()
+                      TaskCompletionSource<Outcome>().Task
+
+              let maker = maker deaf ignore
+              want Calm maker
+              do! wait begun.Task
+              do! wait (during maker (fun () -> Task.CompletedTask))
+          }
+
+          testTask "in the server's pipeline a turn stops the clip and a vote does not" {
+              let studio = Studio()
+              studio.Freed.SetResult()
+              let maker = maker studio.Compose ignore
+              let app = ApplicationBuilder(ServiceCollection().BuildServiceProvider())
+              giveWay maker app |> ignore
+              let served = ConcurrentQueue<int>()
+              app.Run(fun _ -> task { served.Enqueue studio.Begun } :> Task)
+              let pipeline = app.Build()
+
+              let post (path: string) =
+                  let context = DefaultHttpContext()
+                  context.Request.Method <- "POST"
+                  context.Request.Path <- PathString path
+                  wait (pipeline.Invoke context)
+
+              want Calm maker
+              let! _, (first: TaskCompletionSource<Outcome>) = studio.Next()
+              do! post "/api/music/calm-1.mp3/ended"
+              do! Task.Delay 50
+              Expect.equal studio.Begun 0 "the clip goes on"
+              do! post "/api/stories/a/turns"
+              let! _, (again: TaskCompletionSource<Outcome>) = studio.Next()
+              Expect.isFalse (obj.ReferenceEquals(first, again)) "stopped, and begun again after it"
+              Expect.equal (List.ofSeq served) [ 0; 0 ] "both served, neither beside a new clip"
+              again.SetResult Made
+          }
+
           testTask "a clip that could not begin is tried after the next request, and one that failed is not" {
               let studio = Studio()
               let logged = ConcurrentQueue<string>()
@@ -192,8 +249,12 @@ let tests =
                   try
                       let comfy = new QuickComfy()
                       let client = Comfy.client (new HttpClient(comfy)) Comfy.defaults
-                      let read _ = Task.FromResult(Ok inUse)
                       let idle = TaskCompletionSource()
+
+                      // The clip's memory comes back only after the request waiting for it was let on.
+                      let read _ =
+                          let resident = List.contains "/prompt" comfy.Seen && not idle.Task.IsCompleted
+                          Task.FromResult(Ok(if resident then inUse + 8000 else inUse))
 
                       let! (outcome: Outcome) =
                           composer
@@ -237,11 +298,24 @@ let tests =
                   context.Request.Path <- PathString path
                   usesGpu context.Request
 
-              for path in [ "/api/stories"; "/api/stories/a/turns"; "/api/stories/a/ask"; "/api/dictation" ] do
+              for path in
+                  [ "/api/stories"
+                    "/api/stories/a/turns"
+                    "/api/stories/a/ask"
+                    "/api/creation/roll"
+                    "/api/creation/brief/answer"
+                    "/api/dictation" ] do
                   Expect.isTrue (uses "POST" path) path
 
               Expect.isTrue (uses "GET" "/api/stories/a/suggestions") "suggestions"
-              Expect.isFalse (uses "POST" "/api/music/calm-1.mp3/refreshed") "a vote"
+
+              for path in
+                  [ "/api/music/calm-1.mp3/refreshed"
+                    "/api/characters/a/copy"
+                    "/api/stories/a/counter/terms"
+                    "/api/stories/a/commands/check"
+                    "/api/stories/check" ] do
+                  Expect.isFalse (uses "POST" path) path
 
               for path in [ "/"; "/api/music"; "/api/stories/a"; "/api/voice" ] do
                   Expect.isFalse (uses "GET" path) path

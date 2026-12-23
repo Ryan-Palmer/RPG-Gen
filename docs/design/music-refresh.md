@@ -6,7 +6,7 @@ Status, 23 December 2026: slice 1 is in v2. Slice 2 is built and tested without 
 
 **The button** is under the Music setting: "Play another tune". It is hidden while no music plays. In a mood with one clip it is off and says "Only one tune for this mood".
 
-**A press** fades to another clip of the same mood in 0.4 seconds. The mood's clips are decoded already, so nothing is fetched.
+**A press** fades to another clip of the same mood in 0.4 seconds. The next clip is decoded already. Only a press while one clip fades into the next waits for a clip to be read (well under a second).
 
 | What happens | Vote |
 |---|---|
@@ -29,15 +29,15 @@ Status, 23 December 2026: slice 1 is in v2. Slice 2 is built and tested without 
 
 ## 3. Slice 2: a new clip in the background
 
-A press also asks for one new clip of that mood. At most one clip is wanted at a time; more presses do not add to it. The server makes it when all of these are true:
+A press also asks for one new clip of that mood. At most one clip is wanted at a time: a press while it is made adds nothing, and one before that changes its mood. In a mood with one clip the button is off, so no press can ask for a second; `music draw` makes that one. The server makes it when all of these are true:
 
-1. **No request that may use the GPU is under way** (`NewMusic.usesGpu`): every request that changes or asks something, and the quill's suggestions. A turn's request lasts until its page is finished: picture, reading, chronicle and plot step. So nothing else needs a lock of its own.
+1. **No request that may use the GPU is under way** (`NewMusic.usesGpu`): every request that changes or asks something, and the quill's suggestions, but not those known to be code alone (votes, the character library, a trader's counter, the checks of words and forms). A turn's request lasts until its page is finished: picture, reading, chronicle and plot step. So nothing else needs a lock of its own.
 2. **The storyteller is silent and parked.** A park that fails stops here; a picture goes on without it (`Voice.quietWhile`), and a clip must not.
 3. **The card has room,** read after the park: memory in use + 9,500 MiB is at most 30,500 MiB (`Music.neededMiB`, `Music.targetMiB`).
 
-**A request stops the clip at once.** It goes on when ComfyUI has let go of the clip (asked of its `/queue`), after six seconds at most. The clip keeps the voice's lane until its memory is back, so no voice or picture starts too early. The clip stays wanted and is begun again at the next quiet time, as is one that could not begin. One that began and failed is let go: the next press asks again.
+**A request stops the clip at once.** It goes on when ComfyUI has let go of the clip (asked of its `/queue`), after six seconds at most. The clip keeps the voice's lane until its memory is back (30 seconds at most, then the log says so), so no voice or picture starts too early. The clip stays wanted and is begun again at the next quiet time, as is one that could not begin. One that began and failed is let go: the next press asks again.
 
-`Music.make` reads the memory twice a second and drops the clip over the limit. The new clip starts with no votes. With `--comfy off` and in the fake engine no clip is made.
+`Music.make` reads the memory twice a second and drops the clip over the limit. The new clip starts with no votes. With `--comfy off` and in the fake engine no clip is made. The server frees ComfyUI when it starts, because one stopped during a clip leaves the model there. ComfyUI keeps a copy of each clip in its own output folder, as it does of each picture.
 
 **The page** decodes only the clip playing and the next one (some 20 MB each), and asks for the list again before each draw, so the new clip joins at the next draw.
 
@@ -51,7 +51,7 @@ Expected from old figures: 20.6 GB idle (Gemma and the desktop, voice parked, S4
 |---|---|---|
 | 1 | Memory in play at rest: Gemma in play mode, voice parked, ComfyUI freed after a picture. Five pages | Gives the start rule |
 | 2 | Highest memory while a clip is made from there, ten readings a second (two a second can miss the peak at the decode). Ten clips | No reading over 30,000 MiB, which leaves 500 to spare |
-| 3 | A turn sent at twelve moments spread over a clip (load, sampling, decode): seconds until the turn begins, and until the memory is back | The page is delayed by at most 1 second; no reading over 30,500 MiB |
+| 3 | A turn sent at twelve moments spread over a clip (load, sampling, decode), and twice in the run's first loads, which are the slowest: seconds until the turn begins, and until the memory is back | The page is delayed by at most 1 second; no reading over 30,500 MiB |
 | 4 | The first picture after a clip, against the same picture without one. Three each | At most 1 second slower |
 
 If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made only after a long quiet time, measured again.
