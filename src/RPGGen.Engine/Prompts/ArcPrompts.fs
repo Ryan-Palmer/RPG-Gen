@@ -248,6 +248,31 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
+/// Call 4, one act's events the party can miss (#336), after its beats and routes.
+let happeningsUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+    let turn = StoryArc.turnOf act.Number arc
+
+    let turnPlace =
+        turn |> Option.bind (StoryArc.placeOf arc) |> Option.map _.Name |> Option.defaultValue "(none)"
+
+    String.concat
+        "\n"
+        [ yield! knownWithParty about world pages
+          yield ""
+          yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield ""
+          yield
+              $"WRITE NOW: {countWord StoryArc.happeningsPerAct} things that happen in act {act.Number} only if the party comes to where they are. The act's turning point is at {turnPlace}: {turn |> Option.map _.What |> Option.defaultValue String.Empty}"
+          yield
+              "- Each happens at its own place, never the turning point's. The story does not need them: a party that never goes there loses nothing it must have."
+          yield
+              "- What: one page-sized sentence saying what happens there as the party arrives, something they can see and must answer (help, refuse, stop it, take a side). Never what the party does."
+          yield
+              "- Place: the cast name of where it happens. Needs: the cast names it needs, never anyone the turning point needs."
+          yield
+              "- Cast: only new people, creatures, places and things these need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
 let hooksUser (world: World) (pages: Page list) =

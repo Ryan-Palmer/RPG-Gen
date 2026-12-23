@@ -626,6 +626,13 @@ let arcDetail (nodes: int) =
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
 
+/// Call 4, one act's events the party can miss (#336).
+let arcHappenings =
+    forType<ArcDraft.Happenings> Ids.Empty
+    |> sizeAt [ "Happenings" ] StoryArc.happeningsPerAct StoryArc.happeningsPerAct
+    |> sizeAt [ "Cast" ] 0 (2 * StoryArc.happeningsPerAct)
+    |> sizeAt [ "Happenings"; "Needs" ] 0 2
+
 /// The jobs of a hub (#272): two or three, each held by one of these ids.
 let jobHooks (holders: string list) =
     forType<SideDraft.Hooks> Ids.Empty

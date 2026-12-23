@@ -124,6 +124,8 @@ let substantive (event: Event) =
     | DcsForgotten _
     | ArcDrafted _
     | ActDetailed _
+    | HappeningsDrafted _
+    | HappeningTold _
     | ActBegan _
     | ActEnded _
     | PlaceJudged _

@@ -115,6 +115,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun beats _ prompt _ ->
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
+          Happenings = fun _ _ -> Task.FromResult(Error "none drafted")
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)

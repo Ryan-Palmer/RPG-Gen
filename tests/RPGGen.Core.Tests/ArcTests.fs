@@ -581,6 +581,58 @@ let private arrivalTests =
               Expect.isNone (StoryArc.arrival atStart there) "never left the start"
           }
 
+          test "an event is drafted at a place of its own, with nobody the turning point needs (#336)" {
+              let start = arcWorld ()
+              let arc = arcOf start
+
+              let happening place : ArcDraft.Happening =
+                  { What = "A crate splits on the quay."
+                    Place = place
+                    Needs = [] }
+
+              let draft places : ArcDraft.Happenings =
+                  { Cast = [ cast "Eel Market" ArcDraft.Place "stalls" ]
+                    Happenings = places |> List.map happening }
+
+              let made, added =
+                  Expect.wantOk (StoryArc.ofHappenings start 0 1 arc (draft [ "Eel Market"; "The Gull Inn" ])) "usable"
+
+              Expect.equal made.Length 2 "two"
+              Expect.equal added.Length 1 "the new place"
+
+              Expect.isError
+                  (StoryArc.ofHappenings start 0 1 arc (draft [ "Tallow Foundry"; "The Gull Inn" ]))
+                  "the turning point's place"
+
+              Expect.isError
+                  (StoryArc.ofHappenings start 0 1 arc (draft [ "The Gull Inn"; "The Gull Inn" ]))
+                  "one place"
+          }
+
+          test "an event is due when the party comes to its place, once, and never if they do not (#336)" {
+              let pages = arrivalPages true
+              let world = Evolve.ofPages pages
+              let foundry = (StoryArc.placeOf (arcOf world) (beat "a1" world)).Value.Key
+
+              let happening: Happening =
+                  { Key = HappeningKey "h1-1"
+                    Act = 1
+                    Place = foundry
+                    What = "A crate splits."
+                    Needs = []
+                    Told = None }
+
+              let drafted = Evolve.fold world [ HappeningsDrafted([ happening ], []) ]
+
+              Expect.equal (StoryArc.happeningDue pages drafted |> Option.map _.Key) (Some happening.Key) "arrived"
+
+              let told = Evolve.fold drafted [ HappeningTold(happening.Key, 1) ]
+              Expect.isNone (StoryArc.happeningDue pages told) "once"
+              let away = arrivalPages false
+              let there = Evolve.fold (Evolve.ofPages away) [ HappeningsDrafted([ happening ], []) ]
+              Expect.isNone (StoryArc.happeningDue away there) "not there"
+          }
+
           test "not on a side quest's page" {
               let pages = arrivalPages true
 
@@ -627,9 +679,12 @@ let private arrivalTests =
               let away = Evolve.fold start [ CharacterMoved(tam, LocationId "ledge-cave") ]
               let cast = (arcOf away).Cast
 
-              Expect.equal (StoryArc.gathered away cast (beat "a2" away)) [ CharacterMoved(tam, here) ] "Tam comes"
+              Expect.equal
+                  (StoryArc.gathered away cast (beat "a2" away).Needs)
+                  [ CharacterMoved(tam, here) ]
+                  "Tam comes"
 
-              Expect.isEmpty (StoryArc.gathered start cast (beat "a2" start)) "here already"
+              Expect.isEmpty (StoryArc.gathered start cast (beat "a2" start).Needs) "here already"
           } ]
 
 let private safeTests =

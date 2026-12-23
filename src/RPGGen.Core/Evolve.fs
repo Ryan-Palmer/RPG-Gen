@@ -28,6 +28,7 @@ let empty: World =
       Combat = None
       Dcs = []
       Arc = None
+      Happenings = []
       Judged = Map.empty
       Hubs = Map.empty
       Promises = []
@@ -518,6 +519,15 @@ let evolve (world: World) (event: Event) : World =
             { (updateAct number (fun act -> { act with Detailed = true }) arc) with
                 Beats = (arc.Beats |> List.filter (fun beat -> not (List.contains beat.Key keys))) @ beats
                 Cast = arc.Cast @ cast })
+    | HappeningsDrafted(happenings, cast) ->
+        { (world |> updateArc (fun arc -> { arc with Cast = arc.Cast @ cast })) with
+            Happenings = world.Happenings @ happenings }
+    | HappeningTold(key, page) ->
+        { world with
+            Happenings =
+                world.Happenings
+                |> List.map (fun happening ->
+                    if happening.Key = key then { happening with Told = Some page } else happening) }
     | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))
     | ActEnded(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))
     | PlaceJudged(place, safe) ->

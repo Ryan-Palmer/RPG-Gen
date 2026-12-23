@@ -109,6 +109,17 @@ module ArcDraft =
 
     type BeatRoutes = { Beat: string; Routes: Route list }
 
+    /// Something that happens at a place when the party comes there (#336). Place and Needs: cast names.
+    type Happening =
+        { What: string
+          Place: string
+          Needs: string list }
+
+    /// Call 4: one act's events the party can miss, and the new cast they need.
+    type Happenings =
+        { Cast: Cast list
+          Happenings: Happening list }
+
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
     type Routes = { Beats: BeatRoutes list }
 
@@ -423,40 +434,58 @@ module StoryArc =
         beat.Needs @ (beat.Routes |> List.choose _.Via)
         |> List.tryPick (fun key -> tryCast key arc |> Option.filter _.Kind.IsCastPlace)
 
+    /// The one arrival test (#335, #336): the last of `pages` is a turn page out of a fight, and the party stands at
+    /// `place`, having been elsewhere at some time since page `since`. No place: they stand where they had not stood by
+    /// `since`.
+    let cameTo (pages: Page list) (world: World) (since: int) (place: CastEntry option) =
+        match List.tryLast pages with
+        | Some last when last.Number > 0 && last.Round.IsNone && world.Combat.IsNone ->
+            match place with
+            | None ->
+                let known = pages |> List.filter (fun page -> page.Number <= since)
+                not ((Evolve.visited (known |> List.collect _.Events)).Contains world.PartyLocation)
+            | Some place ->
+                entityOf place = Some(Location world.PartyLocation)
+                && (List.zip pages (Pacing.worldsOf pages)
+                    |> List.exists (fun (page, then') ->
+                        page.Number >= since && then'.PartyLocation <> world.PartyLocation))
+        | _ -> false
+
+    /// The act's next event the party can miss, when they have come to its place (#336). One at a time, on the main
+    /// story's own pages.
+    let happeningDue (pages: Page list) (world: World) : Happening option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone ->
+            current arc
+            |> Option.bind (fun act ->
+                world.Happenings
+                |> List.tryFind (fun happening ->
+                    happening.Act = act.Number
+                    && happening.Told.IsNone
+                    && (tryCast happening.Place arc
+                        |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
+                    && not (happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world)))))
+        | _ -> None
+
     /// The act's turning point, when the party has come to where it happens (#335): a turn page out of a fight, the party
     /// at its place, and elsewhere at some time since the act began, so an act never ends where it starts. One with no
     /// place happens at the first place the party had not stood in when the act began, or nothing would ever tell it.
     /// Once only: a turning point that is open has been told. No clue, count of pages or model question.
     let arrival (pages: Page list) (world: World) : Beat option =
-        match world.Arc, List.tryLast pages with
-        | Some arc, Some last when
-            last.Number > 0
-            && last.Round.IsNone
-            && world.Combat.IsNone
-            && arc.Closed.IsNone
-            && world.Serving.IsNone
-            ->
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone ->
             current arc
             |> Option.bind (fun act ->
                 turnOf act.Number arc
-                |> Option.filter (fun beat -> waiting beat && beat.Opened.IsNone)
                 |> Option.filter (fun beat ->
-                    let began = defaultArg act.Began 0
-
-                    match placeOf arc beat with
-                    | None ->
-                        let known = pages |> List.filter (fun page -> page.Number <= began)
-                        not ((Evolve.visited (known |> List.collect _.Events)).Contains world.PartyLocation)
-                    | Some place ->
-                        entityOf place = Some(Location world.PartyLocation)
-                        && (List.zip pages (Pacing.worldsOf pages)
-                            |> List.exists (fun (page, then') ->
-                                page.Number >= began && then'.PartyLocation <> world.PartyLocation))))
+                    waiting beat
+                    && beat.Opened.IsNone
+                    && cameTo pages world (defaultArg act.Began 0) (placeOf arc beat)))
         | _ -> None
 
     /// The people and things a beat needs that are elsewhere, brought to the party: what it tells needs them all.
-    let gathered (world: World) (cast: CastEntry list) (beat: Beat) : Event list =
-        entriesOf cast beat.Needs
+    let gathered (world: World) (cast: CastEntry list) (needs: CastKey list) : Event list =
+        entriesOf cast needs
         |> List.filter (fun entry -> not (present world entry || gone world entry))
         |> List.choose (fun entry ->
             match entityOf entry with
@@ -473,7 +502,7 @@ module StoryArc =
             |> Option.bind (fun act -> turnOf act.Number arc)
             |> Option.filter (fun beat ->
                 waiting beat && beat.Opened.IsSome && placeOf arc beat |> Option.forall (present world))
-            |> Option.map (gathered world arc.Cast)
+            |> Option.map (fun beat -> gathered world arc.Cast beat.Needs)
             |> Option.defaultValue []
         | _ -> []
 
@@ -926,6 +955,78 @@ module StoryArc =
         | [] -> Ok(beats, added)
         | _ -> Error problems
 
+    /// The events an act asks for that the party can miss (#336).
+    let happeningsPerAct = 2
+
+    /// An act's events from call 4 (#336), each at a place of the cast that is not the turning point's, with nobody the
+    /// turning point needs: missing one never costs the act.
+    let ofHappenings
+        (world: World)
+        (page: int)
+        (number: int)
+        (arc: Arc)
+        (draft: ArcDraft.Happenings)
+        : Result<Happening list * CastEntry list, string list> =
+        let added, castProblems = castOf "k" world page arc.Cast draft.Cast
+        let cast = arc.Cast @ added
+        let turn = turnOf number arc
+        let turnPlace = turn |> Option.bind (placeOf arc) |> Option.map _.Key
+        let drafts = draft.Happenings |> List.truncate happeningsPerAct
+
+        let made =
+            drafts
+            |> List.mapi (fun index drafted ->
+                let what = $"event {index + 1}"
+                let needs, needProblems = needsOf cast what drafted.Needs
+
+                let place =
+                    keyOfName cast (tidy drafted.Place)
+                    |> Option.bind (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
+
+                let placeProblems, placeKey =
+                    match place with
+                    | Some entry when entry.Kind <> CastPlace -> [ $"{what}: {entry.Name} is not a place" ], entry.Key
+                    | Some entry when Some entry.Key = turnPlace ->
+                        [ $"{what}: {entry.Name} is where the turning point happens; use another place" ], entry.Key
+                    | Some entry -> [], entry.Key
+                    | None -> [ $"{what}: its place '{drafted.Place}' is not in the cast" ], CastKey ""
+
+                let shared =
+                    turn
+                    |> Option.map (fun turn ->
+                        needs
+                        |> List.filter (fun key ->
+                            List.contains key turn.Needs
+                            && cast |> List.exists (fun entry -> entry.Key = key && entry.Kind <> CastPlace)))
+                    |> Option.defaultValue []
+
+                { Key = HappeningKey $"h{number}-{index + 1}"
+                  Act = number
+                  Place = placeKey
+                  What = words world cast drafted.What
+                  Needs = needs
+                  Told = None },
+                lineProblems what maxLine drafted.What
+                @ beatLength what drafted.What
+                @ needProblems
+                @ placeProblems
+                @ (if shared.IsEmpty then [] else [ $"{what}: it needs someone the turning point needs" ]))
+
+        let places = made |> List.map (fst >> _.Place)
+
+        let problems =
+            castProblems
+            @ (if drafts.Length < happeningsPerAct then
+                   [ $"there are {drafts.Length} events; write {happeningsPerAct}" ]
+               else
+                   [])
+            @ (if (List.distinct places).Length < places.Length then [ "two events are at one place" ] else [])
+            @ (made |> List.collect snd)
+
+        match problems with
+        | [] -> Ok(List.map fst made, added)
+        | _ -> Error problems
+
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
     let withRoutes
@@ -1046,16 +1147,22 @@ module StoryArc =
 
         // The turning point's place stands from the act's start: the party can only arrive at a place that is there
         // (#335).
-        let turnSite =
+        // So does the place of every event of the act that waits (#336).
+        let waitingSites =
             world.Arc
-            |> Option.bind (fun arc ->
+            |> Option.map (fun arc ->
                 current arc
-                |> Option.bind (fun act -> turnOf act.Number arc |> Option.filter waiting)
-                |> Option.bind (placeOf arc))
-            |> Option.filter _.Bound.IsNone
-            |> Option.toList
+                |> Option.map (fun act ->
+                    [ yield!
+                          turnOf act.Number arc |> Option.filter waiting |> Option.bind (placeOf arc) |> Option.toList
+                      for happening in world.Happenings do
+                          if happening.Act = act.Number && happening.Told.IsNone then
+                              yield! tryCast happening.Place arc |> Option.toList ])
+                |> Option.defaultValue [])
+            |> Option.defaultValue []
+            |> List.filter _.Bound.IsNone
 
-        routeSites @ turnSite |> List.distinctBy _.Key
+        routeSites @ waitingSites |> List.distinctBy _.Key
 
     /// An entry's namesake already in the world, of its kind (picked, not made).
     let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
@@ -1185,6 +1292,8 @@ module StoryArc =
             match event with
             | ArcDrafted _
             | ActDetailed _
+            | HappeningsDrafted _
+            | HappeningTold _
             | ActBegan _
             | ActEnded _
             | BookClosed _

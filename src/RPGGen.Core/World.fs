@@ -412,6 +412,22 @@ type Beat =
         Lost: int option
     }
 
+type HappeningKey = HappeningKey of string
+
+/// Something that happens at a real place when the party comes there, and never if they do not (#336,
+/// docs/design/player-paced.md). No page knows of it until it is told.
+type Happening =
+    {
+        Key: HappeningKey
+        Act: int
+        Place: CastKey
+        /// What happens: one visible thing that the party must answer.
+        What: string
+        Needs: CastKey list
+        /// The page whose step told it: the next page shows it.
+        Told: int option
+    }
+
 type Front =
     {
         Name: string
@@ -768,6 +784,8 @@ type World =
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
         Arc: Arc option
+        /// The acts' events that the party can miss (#336).
+        Happenings: Happening list
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>

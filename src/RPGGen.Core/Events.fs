@@ -104,6 +104,9 @@ type Event =
     /// Once, among the opening page's own events (or after the first turn page of a story begun without one).
     | ArcDrafted of Arc
     | ActDetailed of act: int * beats: Beat list * cast: CastEntry list
+    /// An act's events the party can miss (#336), and the new cast they need.
+    | HappeningsDrafted of happenings: Happening list * cast: CastEntry list
+    | HappeningTold of happening: HappeningKey * page: int
     | ActBegan of act: int * page: int
     /// Only when its turning point is reached.
     | ActEnded of act: int * page: int

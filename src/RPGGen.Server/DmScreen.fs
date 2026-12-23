@@ -155,6 +155,8 @@ let words (world: World) (event: Event) : string =
     // The arc is behind the spoiler toggle (#211 §9, the DM screen ticket #225): one neutral line until then.
     | ArcDrafted _
     | ActDetailed _
+    | HappeningsDrafted _
+    | HappeningTold _
     | ActBegan _
     | ActEnded _
     | PlaceJudged _
