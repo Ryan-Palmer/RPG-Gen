@@ -1,0 +1,72 @@
+[
+  {
+    "Event": "A heavy storm surge forces a smuggler\u0027s boat against the rocks, spilling crates near the Ferry Landing.",
+    "Place": "The Ferry Landing",
+    "Run": "20261223-145024-281-dev-head",
+    "Scenario": "compass-shore",
+    "Seed": 3
+  },
+  {
+    "Event": "A messenger from the guild arrives at The Ferry Landing with a heavy, iron-bound ledger.",
+    "Place": "The Ferry Landing",
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-17",
+    "Seed": 2
+  },
+  {
+    "Event": "A heavy crate falls from the ledge, spilling its contents and revealing a strange, humming object.",
+    "Place": "The Hollow Cave",
+    "Run": "20261223-132202-311c-lone",
+    "Scenario": "lone-they",
+    "Seed": 2
+  },
+  {
+    "Event": "A slab of the staircase collapses, separating the path and revealing a glowing, cracked rune on the cavern wall.",
+    "Place": "The Descent",
+    "Run": "20261221-192146-253-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A group of sailors argues violently over a piece of driftwood at the ferry landing.",
+    "Place": "The Salty Tankard",
+    "Run": "20261220-163228-232-dev-head-b",
+    "Scenario": "compass-woods",
+    "Seed": 3
+  },
+  {
+    "Event": "A sudden tremor shakes the stairs, revealing a hidden compartment in the wall.",
+    "Place": "The Descent",
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "The Smuggler\u0027s Crate slides from the ledge and wedges into the mouth of The Hollow Cave.",
+    "Place": "The Hollow Cave",
+    "Run": "20261220-102757-243-looks",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  {
+    "Event": "A heavy, silver-encrusted bell rope hangs loosely from a window in the Fish Market.",
+    "Place": "The Fish Market",
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-29",
+    "Seed": 1
+  },
+  {
+    "Event": "A frantic informant is found dead in a fish crate near the Fish Market, clutching a fragment of silver bell-metal.",
+    "Place": "The Fish Market",
+    "Run": "20261219-170151-239-head",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A sudden tremor shakes the stairs, causing a section of the masonry to collapse into the darkness below.",
+    "Place": "The Hollow Stair",
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  }
+]

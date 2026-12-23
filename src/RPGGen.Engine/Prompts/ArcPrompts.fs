@@ -323,7 +323,10 @@ let beliefUser
               yield
                   "- Cast: the wrong place, if the cast does not hold it yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); else an empty list."
           yield
-              $"""- ToldBy: who told the party, someone who could honestly think so: {String.Join(", ", tellers @ [ "nobody" ])}. Choose nobody if they worked it out themselves."""
+              (if tellers.IsEmpty then
+                   "- ToldBy: nobody."
+               else
+                   $"""- ToldBy: who told the party, someone who could honestly think so: {String.Join(", ", tellers)}; or nobody, if they worked it out themselves.""")
           if not unknown.IsEmpty then
               yield
                   $"""The party has never heard of these, so Truth and Goal never name them: {String.Join(", ", unknown)}.""" ]

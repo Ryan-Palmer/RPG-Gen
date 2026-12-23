@@ -38,7 +38,7 @@ Only code, once an act, when the act is detailed. The storyteller, the plotter a
 
 - Never mistaken in two acts running: the second becomes Sound.
 - Never mistaken when the turning point has no place of its own.
-- The roll uses the story's seed, and the event keeps the result, so a replay or a fork has the same one.
+- The roll uses the words the book opens with as its seed, and the event keeps the result, so a replay or a fork has the same one.
 
 **The model then writes,** in one call: the goal as the party understands it, who told them (a choice from those they have met), and the true goal. If mistaken, also the place and
 the lead. **Code refuses a draft** in which:
@@ -132,11 +132,50 @@ turns, and they go on.
 - The believed place has its name on the map from the act's start, since the journal says it. Its description stays hidden until they go there.
 - The true place is hidden like any other place of the arc until a page names it. Nothing sent to the browser says that a belief is right or wrong.
 
-**Part 4** (its marks are frozen before any run): what the page is told; the turning point's own clues stop pointing at the truth while a belief stands; two readers look
-for a false belief told as fact, and for the truth told early.
+**What the storyteller is told (part 4):**
+
+- **The opening's brief** gives the belief and who told them, to be said or thought on the page, never told as a fact.
+- **Each later page's note** gives it as the party's own view, until the turning point is told. The page never says whether it is right. It is not told the roll: the note is the
+  same whether the belief is right or wrong (test).
+- **The page that tells a lead or an event** has no belief line, so nothing speaks against what it shows.
+- **The turning point's own clues are not offered while the act has a belief.** They would show where it is. The journal leads the party now, and the node beats keep their clues.
+- **The plotter** gets the belief and is told that the party may be wrong. It no longer gets the turning point before it is told.
+- **Ask the DM and the suggestions** get the journal's line, and nothing else.
+
+**The roll** is seeded by the words the book opens with, which never change, not by the story's seed as first planned: the plot step does not know that seed.
+
+**An act's belief is formed after the reviser has run,** since at an act break it may reword the turning point the belief is about. Act 1's is formed with the arc, before the opening page.
 
 ## 8. Least sure of
 
 - Whether the model can write a mistaken belief that is worth the walk. The roll makes it rare, and the draft has its own marks.
 - Whether a lead without a person is lively enough. It buys certainty: nobody's death can break it.
 - Whether code's own words for a lead read well. They should be rare: only after a revision or two refused drafts.
+
+## 9. Marks (frozen 23 December, before any model run)
+
+**Sets,** picked by code from saved stories (`spikes/belief-337/pick.fsx`): page 0 with act 1 detailed and a turning point at a place of its own. None is in #336's set.
+
+- `seen.json`, 6 openings: for the wording. It may be run again after a change of wording.
+- `blind.json`, 10 openings from other runs: run once, with the wording frozen. Its openings have not been read.
+
+**The run** (`spikes/belief-337/play.fsx`, eval mode). Each opening gets a half right and a mistaken belief drafted. Then 8 of the 10 are played, 5 mistaken and 3 half right: page 0 is written
+again with the belief in its brief, and a cooperative player makes for the place the journal gives. Act 1 is never mistaken in play; here it stands in for the later acts.
+
+**Two readers** who have not seen the code mark the pages. A fault counts when both see it. The number that either sees is reported.
+
+| Mark | Bar |
+|---|---|
+| **Drafts:** code keeps the draft within two tries | 16 of 20 |
+| Mistaken: a fair guess for this party, and plainly another thing than the truth | 8 of 10 |
+| Half right: the same | 8 of 10 |
+| Mistaken: the lead shows plainly that what they seek is at the true place, with nobody needed | 8 of 10 |
+| **Pages:** a page states a false belief as a fact, in the storyteller's voice | 0 |
+| A page before the correction tells the truth: the true goal, or that it is at the true place | 0 |
+| The opening shows the belief as something said or thought | 7 of 8 |
+| Stories where the party reaches the believed place | at least 6, else the next two marks say nothing |
+| Of the mistaken ones that do: the lead's page names the true place | all but one |
+| Of those that do: the journal is right on the page after | all (code) |
+| Failed turns, broken rules | 0 |
+
+A draft that code refused twice counts as a miss in the draft marks. A failed mark is recorded and not moved.
