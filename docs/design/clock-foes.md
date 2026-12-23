@@ -120,3 +120,43 @@ was stirred up could be a second cause later, if play shows it is missed.
 | `Dangers.arriving` (a clock filled just now) and "near enough" (this place or the next) | No. Replaced by "the party has arrived where the foe waits". |
 | The plotter's wording and its tuning | In part. Naming a foe is the same task; "comes with the last step" is not. It needs a new blind run. |
 | Sets and marks | Marks 2, 3 and 5 to 10 in shape. The 40 situations can be used again. The 17 played cases need new starts, one step from the place. |
+
+## 5. What #288 should take over
+
+Decided 23 Dec: a foe waits at a place first; the "stirred up" rule comes only if play shows it is missed. Nothing below has met the model yet, except what #286 already
+measured. The tests pass on v2 with #286 (29399a0b). Take these pieces by hand rather than merging the branch, which still carries the clock trigger.
+
+**Take as they are**
+
+| File | What | For |
+|---|---|---|
+| `Core/Ids.fs` | `FoeKind` | the key of a stat block, so the schema can offer only fair ones |
+| `Core/World.fs` | `Newcomer`, `Arrival`, `NoFoe` | who a plan's event brings, as a closed choice |
+| `Core/Dangers.fs` | `kinds` | the stat blocks fair to this party, one alone |
+| `Core/Notebook.fs` | `arrivalOf` | drops a draft's choice that code cannot use |
+| `Engine/Schema.fs` | `Ids.FoeKinds`, its case in `idEnum`, and its line in `plotIds` | the enum the plotter picks from |
+| `Engine/Steps/ArcStep.fs` | `codeMade` | one way for code to make things between pages (it replaced two copies) |
+| `Engine/Steps/DangerStep.fs` | `made`, `shown` | makes the new foe; asks only "does the page show them threatening?" for a foe code brought |
+| `Core/PlayersView.fs` | `warnedOf`, used in `unrevealed` | a foe a page has warned of is known to the players |
+
+**Take and change**
+
+| File | What | Change |
+|---|---|---|
+| `Core/World.fs` | `DangerStage.Coming` | keep it for "the next page must show the foe, three tries at most". Its `threat` is the event's own line, not a clock's last step |
+| `Core/Dangers.fs` | `mayCome`, `live`, `foeOf`, `coming`, `question`, and the `Coming` cases of `after` | they serve `Coming`, whatever starts it. If the party leaves the place, a waiting foe should go back to waiting; today `Coming` follows the party |
+| `Core/Dangers.fs` | `arrival` | keep its checks (able, not of the cast, fair beside the foes here now); drop `isNear`, `written` and the "known to the players" check |
+| `Engine/Steps/DangerStep.fs` | `step` | keep its order: judge the danger in play, make its foe, then look for a new one. Call the new trigger where it calls `arriving` |
+| `Engine/Prompts/NotebookPrompts.fs` | `dangerLines`, the `Coming` line | it says the foe "comes at them ... whatever they are doing". One that waits is found there |
+| `Engine/Prompts/NotebookPrompts.fs` | the `Comes:` sentences of `plotter` | keep the choice and the advice on names and kinds; "with the last step" becomes "waits there" |
+
+**Leave behind:** `ProgressClock.Comes` and `Plot.Clock.Comes`, `Dangers.arriving`, `written`, `SavedStart.Comes` in `Eval/Runner.fs`, and the 17 played cases (`evals/scenarios/clocks/`).
+
+**Tests to copy:** the `Coming` cases in `DangersTests.fs` and `DangerStepTests.fs`, and the `Comes` cases in `NotebookTests.fs`, `NotebookStepTests.fs` and `NotebookPromptTests.fs`.
+
+**Two things to settle**
+
+- #286 lets a danger go when a long rest ends on the page. For a foe that waits, that should send it back to waiting, not end it.
+- `mayBegin` holds back a danger for three pages after a fight, and in a safe place. A party that walks in on a waiting foe then would find nobody: the event should wait until it may begin.
+
+The 40 tuning situations (`evals/clocks/tune-saved.json`) are free to use. The blind files (`blind-*.json`) have not been read or run, so they are still blind for a plotter that names foes.

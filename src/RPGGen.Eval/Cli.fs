@@ -125,6 +125,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "sales"
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
+    | [ "blows" ], [] ->
+        // The blow sets through the attack step alone (#314).
+        let label = text "--label" |> Option.defaultValue "blows"
+
+        BlowSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (BlowsCommand.run set (count "--repeats" 3) label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with
@@ -349,6 +355,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         MusicCommand.moodsOf (text "--moods")
         |> Result.map (fun moods ->
             fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "listen" ], [] ->
+        let folder =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(RepoRoot.checkout Context.repoRoot, ".run", "47-sound"))
+
+        Ok(fun () -> Context.wait (MusicListenCommand.listen folder))
     | [ "music"; "graph" ], [] ->
         let file =
             text "--out"

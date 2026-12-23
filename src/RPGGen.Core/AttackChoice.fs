@@ -3,7 +3,8 @@
 /// attacker's own weapons, IMPROVISED or UNARMED). The Interpreter's target enum holds every character in the world and
 /// has no "nobody", so an attack at something that is not a character ("a stone at the nearest gull") landed on the
 /// attacker 11 of 15 times and code refused it (#179). This module is the pure half: what is offered, and how an
-/// answer becomes the attack. The call is `SideQuestions.askAttack`.
+/// answer becomes the attack. After a NOBODY, the blow question (#314, docs/design/blow-at-thing.md) says whether the blow
+/// is meant for a thing, which is played, or for somebody. The calls are in `SideQuestions.askAttack`.
 module RPGGen.Core.AttackChoice
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.
@@ -88,9 +89,9 @@ let private weaponOf (world: World) (actor: Character) (asked: ItemId option) (a
 ///   attack into a refused one on the question's word.
 /// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
 ///   someone not hostile and not named), the id enum forced it: the act is refused with a true reason (Impossible,
-///   `nobodyReason`), as code refused it before with a false one. Not NoRoll: the same NOBODY comes for "attacks the
-///   bell thief" (labelled refuse, the Interpreter forced onto Fenn or the customs guard) as for "a stone at the gull",
-///   and only another question could tell scenery from someone absent. Otherwise the Interpreter's
+///   `nobodyReason`), as code refused it before with a false one. The same NOBODY comes for "attacks the bell thief"
+///   (labelled refuse, the Interpreter forced onto Fenn or the customs guard) as for a blow at a door, so the blow
+///   question is asked next (`settleBlow`). Otherwise the Interpreter's
 ///   target stays, and code's guards decide as before (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
@@ -117,3 +118,49 @@ let settle (world: World) (action: PlannedAction) (target: string) (weapon: stri
             | Some chosen -> attack chosen.Id
             | None -> attack asked
     | _ -> action
+
+/// The blow question's answers (#314): what a blow with no target in the list is meant for.
+[<Literal>]
+let AtThing = "THING"
+
+[<Literal>]
+let AtSomeone = "SOMEONE"
+
+let blowWords = [ AtThing; AtSomeone ]
+
+/// The share an answer must hold in every order to count. Fixed before any run (docs/design/blow-at-thing.md).
+let blowThreshold = 0.8
+
+/// The reason on a check that a blow at a thing became, so a reader can tell it from the Interpreter's own.
+[<Literal>]
+let ThingReason = "striking a thing"
+
+/// A blow at a thing as a check: Dexterity with a ranged weapon, Strength with any other, at Easy, because an attack
+/// roll would add the proficiency bonus that a check leaves out (chosen in #262). The target question and the roll check
+/// follow, as for any check: a door keeps its DC, and an ordinary blow needs no roll.
+let private atThing (world: World) (actor: Character) (action: PlannedAction) (weapon: ItemId option) =
+    let ability = if (Sheet.attackWith world actor weapon).Ranged then Dexterity else Strength
+
+    { action with
+        Kind = Check(ThingReason, AbilityCheck ability, Easy, Normal, None) }
+
+/// The blow question's odds applied after a NOBODY. `action` is the Interpreter's attack, `weapon` the attack question's
+/// answer and `settled` what `settle` made of them.
+/// - Refused: it stays refused when every order says SOMEONE, or when the odds could not be read. Otherwise the act is
+///   played: a false refusal of an honest player costs more than a miss.
+/// - The Interpreter's own target kept: played only when every order says THING, so doubt never takes an attack away.
+let settleBlow
+    (world: World)
+    (action: PlannedAction)
+    (weapon: string)
+    (settled: PlannedAction)
+    (odds: Map<string, float> option list)
+    =
+    let clear answer = Odds.allAtLeast blowThreshold blowWords answer odds
+    let answered = Odds.sharesInEveryOrder blowWords odds |> Option.isSome
+
+    let isPlayed = if settled.Kind.IsImpossible then answered && not (clear AtSomeone) else clear AtThing
+
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(_, held), Some actor when isPlayed -> atThing world actor action (weaponOf world actor held weapon)
+    | _ -> settled

@@ -219,8 +219,8 @@ let enemyQuestion (name: string) (concept: string) (beat: string) (order: string
     $"Scene: {beat}\nCharacter: {name} ({concept})\n"
     + yesNo
         $"Is {name} an enemy of the party?"
-        $"{name} would fight or harm the party"
-        $"{name} would not fight the party, even if wary, rude or unhelpful"
+        (QuestionPrompts.enemyMeans name)
+        (QuestionPrompts.noEnemyMeans name)
         order
 
 /// Did the party deal with it? Only a sure NO lets it strike (Dangers.unanswered).

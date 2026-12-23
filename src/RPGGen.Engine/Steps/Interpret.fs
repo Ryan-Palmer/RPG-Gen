@@ -202,7 +202,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 |> List.length
 
             let attackCalls =
-                (asked |> List.choose snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
+                (asked |> List.collect snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct

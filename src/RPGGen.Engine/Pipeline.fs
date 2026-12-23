@@ -426,7 +426,10 @@ let private closeStage
 
             // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
             let struck =
-                if Dangers.strikes pages mechanics.World mechanics.Rolls then Dangers.attack resolved else []
+                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                    Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
+                else
+                    []
 
             Combat.ambush header.Seed number resolved (accepted @ struck)
 
