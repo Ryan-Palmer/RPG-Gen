@@ -6,7 +6,7 @@ open RPGGen.Core.PlayersView
 
 type State =
     | Visited
-    /// A way the players know leads there from a place they have been to.
+    /// A way the players know leads there from a place they have been to, or a journey went past it (#348).
     | InSight
     /// A page named it, and no known way leads there.
     | HeardOf
@@ -49,9 +49,11 @@ let private knownAfter (pages: Page list) (world: World) =
     let inSight = visited |> Seq.collect (waysFrom seen visited) |> Seq.map _.To |> Set.ofSeq
 
     let state (location: Location) =
-        if visited.Contains location.Id then Some Visited
+        // A stop on the road is a mark on it, not a place of the map (#348).
+        if World.isRoadside world location.Id then None
+        elif visited.Contains location.Id then Some Visited
         elif seen.Unknown.Contains location.Id then None
-        elif inSight.Contains location.Id then Some InSight
+        elif inSight.Contains location.Id || world.Passed.Contains location.Id then Some InSight
         elif told pages location.Name then Some HeardOf
         else None
 
@@ -122,11 +124,22 @@ let private seed (pages: Page list) =
 
 /// `sheets` with room found for everything uncovered after `pages`.
 let private filled (pages: Page list) (known: Known) (sheets: Layout.Sheets) =
+    let onMap (one, other) = known.States.ContainsKey one && known.States.ContainsKey other
+
+    // A place the party only went past stands by the road that went there: no way out of it is known.
+    let past =
+        known.Seen.Used
+        |> Set.filter (fun (one, other) ->
+            onMap (one, other) && [ one; other ] |> List.exists (fun id -> known.States[id].IsInSight))
+        |> Set.map (fun (one, other) -> Layout.way one other)
+
     let ways =
         known.Visited
         |> Seq.collect (fun from ->
             waysFrom known.Seen known.Visited from |> List.map (fun way -> Layout.way from way.To))
+        |> Seq.filter onMap
         |> Set.ofSeq
+        |> Set.union past
 
     Layout.add (seed pages) (letters known sheets) ways sheets
 
@@ -216,7 +229,8 @@ let ofPages (pages: Page list) (world: World) : Chart =
                 Here = id = world.PartyLocation
                 Spot = standing.TryFind id
                 Description = if state.IsVisited then location.Description else ""
-                Ways = waysFrom known.Seen known.Visited id
+                Ways =
+                  waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
                 MaySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk } ]
       Roads =

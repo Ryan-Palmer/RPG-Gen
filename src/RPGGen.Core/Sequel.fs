@@ -16,6 +16,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield SecretsCarried(Set.toList secrets)
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
       yield! world.Locations.Values |> Seq.map LocationCreated
+      yield! world.Ways |> List.map WayMeasured
+      yield! world.Stops |> List.map RoadStopped
       // In sheet order: each one made joins the end of the party.
       yield!
           party
@@ -239,8 +241,10 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         { location with
             Tags =
                 World.tryLocation location.Id written
-                |> Option.map (fun before -> Set.intersect before.Tags location.Tags)
+                |> Option.map _.Tags
                 |> Option.defaultValue Set.empty
+                |> Set.add World.roadside
+                |> Set.intersect location.Tags
             Exits =
                 location.Exits
                 |> List.filter (fun way -> kept.Contains(Location way.To))
@@ -294,6 +298,20 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
+            Ways =
+                world.Ways
+                |> List.filter (fun way -> kept.Contains(Location way.One) && kept.Contains(Location way.Other))
+            Stops =
+                world.Stops
+                |> List.filter (fun stop ->
+                    [ stop.Place; stop.From; stop.Next ] |> List.forall (Location >> kept.Contains))
+                |> List.map (fun stop ->
+                    { stop with
+                        Goal = if kept.Contains(Location stop.Goal) then stop.Goal else stop.Next
+                        Kind =
+                            match stop.Kind with
+                            | RoadKind.News(Some about) when not (kept.Contains(Location about)) -> RoadKind.News None
+                            | kind -> kind })
             Scale = world.Scale }
 
     // Without the finished arc's secrets, and what was left out: a link with an end missing from the new world.
@@ -554,11 +572,25 @@ let wayside (sequel: Sequel) : ArcDraft.NewPlace =
 let private weathers =
     [ "dry and still"; "a light wind"; "cool, with a high thin cloud"; "mild and grey" ]
 
+/// A week's march on an open road (#348): 24 miles a day.
+let private weekAway = 7 * 24
+
 /// The party at `place`, about a week's travel from where the earlier book ended, with a road back.
 let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
     let world = sequel.World
     let id = LocationId(Slug.unique (World.idTaken world) (Slug.ofName place.Name))
-    let last = world.Locations[world.PartyLocation]
+
+    // From an end of the road that the players know, if the book ended at a stop on it (#348).
+    let last =
+        let here = world.Locations[world.PartyLocation]
+
+        if World.isRoadside world here.Id then
+            here.Exits
+            |> List.tryFind (fun exit -> not (sequel.Secrets.Contains(Location exit.To)))
+            |> Option.map (fun exit -> world.Locations[exit.To])
+            |> Option.defaultValue here
+        else
+            here
 
     let way toward label =
         { To = toward
@@ -581,6 +613,12 @@ let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
         World =
             { world with
                 PartyLocation = id
+                Ways =
+                    world.Ways
+                    @ [ { One = last.Id
+                          Other = id
+                          Miles = weekAway
+                          Terrain = Terrain.Open } ]
                 Weather = weathers[(World.minutes world.Clock / 1440 + place.Name.Length) % weathers.Length]
                 Locations = world.Locations.Add(id, start).Add(last.Id, last)
                 Characters =

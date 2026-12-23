@@ -58,11 +58,11 @@ else, as anything sent can be read in the browser.
 | That the belief is right, partly right or wrong | The answer must be the same, byte for byte, in all three cases |
 | That a place holds an event, or that one was missed there | No mark, no "something here", no "finished" |
 
-**The drawing must not tell either.** Hills and trees are drawn by the page from the place's own land and seed, so they say only what the land is. The clouds
+**The drawing must not tell either.** Stones and pen strokes are drawn by the page from the place's own seed, so they say nothing. When the log tells the land, they say only what it is. The clouds
 are the same everywhere. A river or a coast crosses the shroud, so the server must cut it at the cloud's edge; that is why they are not in the first slice.
 
 **A place in sight** gets a thin drawing of what can be seen from the road (no "lair"). #327's session would send the name only, as a drawn ruin can give the place away.
-Ryan did not choose, so this is my pick. Today every place is the same pair of roofs, so it matters only when kinds come.
+Ryan did not choose, so this is my pick. Today every place has the same plain mark, so it matters only when kinds come.
 
 **The test:** put a word of its own in every shrouded place, hidden way and truth, play a story, and search all that the server sends. #225 has such a test for the arc.
 
@@ -111,7 +111,7 @@ The rule is one function, `Travel.maySetOut`.
 - "Heard of" needs the whole name on a page; one word of it is not enough, as the map shows the whole name.
 - **Ask the DM and the suggestions still read more than the page does:** the description and ways of a place in sight, as before. Changing it changes a prompt, so it needs an eval run.
 - A new book after a closed one begins with its own places; the earlier book's sheet is not carried over.
-- It is plainer than the mock-up: every place is a pair of roofs, there is one kind of land, and no coast.
+- It is plainer than the mock-up: every place is a plain mark (a ring with a red heart) on bare ground, as the log does not tell its kind. Houses and trees were wrong for a story under the ground.
 
 | Later | Needs |
 |---|---|

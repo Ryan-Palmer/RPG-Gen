@@ -329,6 +329,44 @@ let tests =
                             Expect.equal whole[id] spot $"{id} after {count} pages"
                 }
 
+                test "a stop on the road is no place of the map, though the party stands there (#348)" {
+                    let spot = LocationId "spot"
+
+                    let made =
+                        match location "spot" "Roadside" [ "inn", []; "mill", [] ] with
+                        | LocationCreated place ->
+                            LocationCreated
+                                { place with
+                                    Tags = Set.singleton World.roadside }
+                        | other -> other
+
+                    let toSpot =
+                        ExitAdded(
+                            LocationId "inn",
+                            { To = spot
+                              Label = "the spot on the road"
+                              Tags = Set.empty }
+                        )
+
+                    let chart = chartOf (pages @ [ page 2 "A cart." [ made; toSpot; PartyMoved(spot, [ mira ]) ] ])
+                    Expect.isFalse (chart.Places |> List.exists (fun place -> place.Id = spot)) "no place"
+                    Expect.isNone chart.Party "nor on a sheet"
+
+                    Expect.isFalse ((find "inn" chart).Ways |> List.exists (fun way -> way.To = spot)) "nor on a slip"
+
+                    Expect.equal (find "mill" chart).State Chart.InSight "the road's end is"
+                }
+
+                test "a place gone past is in sight, by its road, and tells nothing of itself (#348)" {
+                    let ride = [ RoadTaken([ LocationId "mill" ], 60); PartyMoved(LocationId "fort", [ mira ]) ]
+                    let chart = chartOf (pages @ [ page 2 "The cart rattles on." ride ])
+                    let mill = find "mill" chart
+                    Expect.equal (mill.State, mill.Description, mill.Ways) (Chart.InSight, "", []) "seen from the road"
+                    Expect.equal (find "fort" chart).State Chart.Visited "the end is visited"
+                    let road = Layout.way (LocationId "mill") (LocationId "fort")
+                    Expect.isTrue (chart.Roads |> List.exists (fun (way, _) -> way = road)) "the road they took"
+                }
+
                 test "a place that is missing from the world does not stop the map" {
                     let gone = LocationId "gone"
 
