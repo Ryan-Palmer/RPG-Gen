@@ -74,17 +74,6 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
             && (Legality.asked denials accepted world rejection.Op).IsSome)
         |> List.length
 
-/// `ops` without `dropped`, each taken out once, the last of equal ops first (a repeat is what changes nothing).
-let private without (dropped: Op list) (ops: Op list) =
-    List.foldBack
-        (fun op (kept, left) ->
-            match left |> List.tryFindIndex ((=) op) with
-            | Some index -> kept, List.removeAt index left
-            | None -> op :: kept, left)
-        ops
-        ([], dropped)
-    |> fst
-
 /// Apply one answer: drop any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
 /// member's MoveCharacter becomes MoveParty, a move to where the party is goes, #131); all are code's own decisions,
@@ -110,11 +99,15 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
-    let idle = paid.Idle |> List.map _.Op
 
-    { Resolution =
-        { raw with
-            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) |> without idle }
+    let requested =
+        ops
+        |> List.indexed
+        |> List.filter (fun (index, op) ->
+            not (List.contains op lateDropped) && not (paid.Idle |> List.exists (fun (idle, _) -> idle = index)))
+        |> List.map snd
+
+    { Resolution = { raw with Ops = requested }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected
@@ -123,7 +116,7 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
       CompanionHeld = companionHeld
       RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
       PriceFixed = priceFixed
-      IdleDropped = idle
+      IdleDropped = paid.Idle |> List.map snd
       Accepted = paid.Accepted
       LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
 

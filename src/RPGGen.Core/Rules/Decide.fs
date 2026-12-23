@@ -301,16 +301,6 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 
 // ---------- decide one op ----------
 
-/// The living named person `spec` would make again (#55), already where the party is or at `locationId`. Kinds and
-/// roles ("Wolf", "Hooded Figure") are crowds and may repeat; so may the dead.
-let private alreadyHere (world: World) (spec: NewCharacter) (locationId: LocationId) =
-    world.Characters.Values
-    |> Seq.tryFind (fun earlier ->
-        Names.isNamedPerson spec.Name
-        && Names.nameKey earlier.Name = Names.nameKey spec.Name
-        && earlier.Life <> Dead
-        && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
-
 let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharacter) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
@@ -342,9 +332,15 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                 | None -> Ok()
 
         // A named person who is already here is not made again (#55): the Resolver is told their id, and the
-        // metric of the same name (Eval Recreations) counts what slips by.
+        // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
+        // Figure") are crowds and may repeat; so may the dead.
         do!
-            alreadyHere world spec locationId
+            world.Characters.Values
+            |> Seq.tryFind (fun earlier ->
+                Names.isNamedPerson spec.Name
+                && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                && earlier.Life <> Dead
+                && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
             |> function
                 | Some existing ->
                     Error
@@ -1123,27 +1119,23 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | Some reason, Ok _ -> Error [ reason ]
     | Some reason, Error errors -> Error(errors @ [ reason ])
 
-/// A refused op that would have changed nothing (#325), so it is dropped, not repaired: a place's new look, as a
-/// description or as a sentence for a tag (nearly always the page's mood, which its beat already tells); no coin; the
-/// end of a condition they do not have; healing for the unhurt; harm to the dead; and someone already here made again,
-/// standing to the party as they do. Not a heal for the dead: that beat may raise them, so it is still repaired.
-let private changesNothing (world: World) (op: Op) =
+/// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
+/// always its mood, which the beat already tells), no coin, the end of a condition a living person does not have, harm to
+/// the dead, and someone made twice alike in one answer (`accepted`: the ops before it). What may hold news is repaired:
+/// healing (the wrong person, or a beat that raises the dead), a sentence for a tag or a fact's key, someone from an
+/// earlier page made again.
+let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     let holds (test: Character -> bool) who = world.Characters.TryFind who |> Option.exists test
 
     match op with
     | UpdateDescription(Location _, _) -> true
-    | SetTag(Location _, tag) -> not (Slug.isValid (Slug.ofName tag))
     | ChangeGold(_, cp) -> cp = 0
-    | RemoveCondition(who, condition) -> who |> holds (fun person -> not (person.Conditions.ContainsKey condition))
-    | Heal(who, _, _) -> who |> holds (fun person -> person.Life <> Dead && person.Hp.Current >= person.Hp.Max)
+    | RemoveCondition(who, condition) ->
+        who |> holds (fun person -> person.Life <> Dead && not (person.Conditions.ContainsKey condition))
     | AddCondition(who, _, _)
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
-    | CreateCharacter spec ->
-        place world spec.Place
-        |> Result.toOption
-        |> Option.bind (alreadyHere world spec)
-        |> Option.exists (fun person -> person.Attitude = spec.Attitude)
+    | CreateCharacter _ -> List.contains op accepted
     | _ -> false
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
@@ -1154,8 +1146,9 @@ type Applied =
         World: World
         Events: Event list
         Rejected: Rejection list
-        /// Refused ops that would have changed nothing (`changesNothing`, #325): not in Rejected.
-        Idle: Rejection list
+        /// Refused ops that would have changed nothing (`changesNothing`, #325), each with its position in the answer:
+        /// not in Rejected.
+        Idle: (int * Rejection) list
         Accepted: (Op * World) list
     }
 
@@ -1224,11 +1217,11 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
             // What the page itself refused (#244) is always repaired: the beat may grant it.
             let refusals =
                 if
-                    changesNothing world op
+                    changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
                     && not (forced.ContainsKey index)
                     && not (errors |> List.exists Denials.isDenial)
                 then
-                    rejections, idle @ [ refused ]
+                    rejections, idle @ [ index, refused ]
                 else
                     rejections @ [ refused ], idle
 
@@ -1287,4 +1280,4 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
 /// (with those that would have changed nothing: only the Resolver's answers let them pass).
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
     let applied = applyInOrder ctx world ops
-    applied.World, applied.Events, applied.Rejected @ applied.Idle
+    applied.World, applied.Events, applied.Rejected @ List.map snd applied.Idle

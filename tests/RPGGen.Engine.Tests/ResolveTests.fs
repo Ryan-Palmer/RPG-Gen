@@ -252,10 +252,8 @@ let tests =
 
               let idle =
                   [ UpdateDescription(here, "The air is thick with the smell of salt.")
-                    SetTag(here, "The sound of shouting and splashing rises from the shoreline through the rain.")
                     ChangeGold(mira, 0)
                     RemoveCondition(mira, Prone)
-                    Heal(mira, "a careful look", Full)
                     AddCondition(bram, Prone, Some 10)
                     Fall(bram, 30, "the ledge gives way")
                     Damage(bram, "steam", Nuisance, Fire) ]
@@ -275,7 +273,7 @@ let tests =
                       None
                       1.0
 
-              Expect.equal timings["idledropped"] 8.0 "the count marker"
+              Expect.equal timings["idledropped"] 6.0 "the count marker"
           }
 
           test "refused ops that say something are still repaired (#325)" {
@@ -286,7 +284,12 @@ let tests =
               let telling =
                   [ Heal(bram, "a prayer to raise him", Full)
                     SetFact("Old Tam took a bribe to leave the chapel door unlatched", "true")
-                    SetTag(Character mira, "Mira has sworn never to go back to the thieves' guild")
+                    Heal(mira, "tending Bram's wounds", Full)
+                    SetTag(
+                        Location world.PartyLocation,
+                        "A scrap of parchment here tells of 'the drum-beat of the dead' rising from the depths"
+                    )
+                    RemoveCondition(bram, Unconscious)
                     ChangeGold(mira, -1000000)
                     RemoveCondition(CharacterId "nobody", Prone) ]
 
@@ -303,37 +306,43 @@ let tests =
               Expect.isEmpty first.Rejected "nothing to repair"
               Expect.equal first.Resolution.Ops [ up; SetFact("tide", "out") ] "asked once"
               Expect.equal first.IdleDropped [ up ] "the repeat"
+
+              // The first of two may be the idle one: the order of what is left is the order applied.
+              let down = AddCondition(mira, Prone, None)
+              let fell = attempt (context ()) world false (answer [ up; down; up ])
+              Expect.equal fell.Resolution.Ops [ down; up ] "the later one stands"
+              Expect.isFalse (fell.World.Characters[mira].Conditions.ContainsKey Prone) "and she is up"
           }
 
-          test "someone made again is dropped and later ops still find them; one who has turned is repaired (#325)" {
+          test
+              "someone made twice in one answer is made once, and later ops find them; one from before is repaired (#325)" {
               let tam = CharacterId "old-tam"
 
-              let again attitude =
+              let made concept =
                   CreateCharacter
                       { Name = "Old Tam"
-                        Concept = "an old fisherman"
+                        Concept = concept
                         Visual = "old fisherman"
-                        Description = "wringing his hands"
+                        Description = ""
                         StatBlock = None
-                        Attitude = attitude
+                        Attitude = Friendly
                         Place = Place "here"
                         Carrying = [] }
 
+              let once = made "an old fisherman"
               let later = [ AddCondition(tam, Prone, Some 1); SetAttitude(tam, Indifferent) ]
-              let first = attempt (context ()) (withTam false) false (answer (again Friendly :: later))
-              Expect.isEmpty first.Rejected "nothing to repair"
-              Expect.equal first.IdleDropped [ again Friendly ] "the second making"
-              Expect.equal first.Resolution.Ops later "the later ops stand"
-              Expect.equal first.World.Characters[tam].Attitude Indifferent "and found him"
-              Expect.equal first.World.Characters.Count (withTam false).Characters.Count "one Old Tam"
-
-              // Made and made again in one answer: the later ops find the first.
-              let twice = attempt (context ()) world false (answer (again Friendly :: again Friendly :: later))
+              let twice = attempt (context ()) world false (answer (once :: once :: later))
               Expect.isEmpty twice.Rejected "nothing to repair"
-              Expect.equal twice.Resolution.Ops (again Friendly :: later) "made once"
+              Expect.equal twice.IdleDropped [ once ] "the second making"
+              Expect.equal twice.Resolution.Ops (once :: later) "the later ops stand"
+              Expect.equal twice.World.Characters[tam].Attitude Indifferent "and found him"
+              Expect.equal twice.World.Characters.Count (world.Characters.Count + 1) "one Old Tam"
 
-              let turned = attempt (context ()) (withTam false) false (answer [ again Hostile ])
-              Expect.equal (turned.Rejected |> List.map _.Op) [ again Hostile ] "that he turned is not lost"
+              let changed = attempt (context ()) world false (answer [ once; made "dead" ])
+              Expect.equal (changed.Rejected |> List.map _.Op) [ made "dead" ] "what the second one adds is not lost"
+
+              let again = attempt (context ()) (withTam false) false (answer [ once ])
+              Expect.equal (again.Rejected |> List.map _.Op) [ once ] "nor is someone from before"
           }
 
           test "an op the page itself refused is repaired, though it would change nothing (#325, #244)" {
