@@ -508,7 +508,7 @@ function screenState() {
     if (!id)
         return undefined;
     if (state.screen?.storyId !== id)
-        state.screen = { storyId: id, spoilers: false, open: new Map() };
+        state.screen = { storyId: id, spoilers: false, open: new Map(), raw: new Set() };
     return state.screen;
 }
 /** Read the DM screen from the log (and the spoilers, if the reader asked for them), then redraw it if it is open. */
@@ -934,6 +934,7 @@ function renderPanel() {
                 void loadScreen();
             },
             setOpen: (number, open) => state.screen?.open.set(number, open),
+            setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
         });
         keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
         panelBody.scrollTop = scroll;

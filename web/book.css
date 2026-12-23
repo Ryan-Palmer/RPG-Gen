@@ -1722,6 +1722,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-section h4 { margin: 0 0 0.2em; font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); font-weight: normal; }
 .screen-lines, .screen-rejected, .screen-reasons { margin: 0; padding-left: 1.2em; overflow-wrap: anywhere; }
 .screen-ops { margin: 0; padding-left: 1.2em; font-family: ui-monospace, Consolas, monospace; font-size: 0.78em; word-break: break-all; }
+.screen-raw > summary { cursor: pointer; font-style: italic; }
 .screen-rejected code { font-size: 0.78em; word-break: break-all; }
 .screen-reasons, .screen-refused, .screen-repaired { color: var(--vermilion); }
 .screen-beat { font-style: italic; }

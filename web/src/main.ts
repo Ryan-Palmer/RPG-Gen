@@ -524,7 +524,7 @@ const draft = (number: number, typed: string): Page => ({
 function screenState(): ScreenState | undefined {
   const id = state.view?.Header.Id;
   if (!id) return undefined;
-  if (state.screen?.storyId !== id) state.screen = { storyId: id, spoilers: false, open: new Map() };
+  if (state.screen?.storyId !== id) state.screen = { storyId: id, spoilers: false, open: new Map(), raw: new Set() };
   return state.screen;
 }
 
@@ -939,6 +939,7 @@ function renderPanel(): void {
         void loadScreen();
       },
       setOpen: (number, open) => state.screen?.open.set(number, open),
+      setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
     });
     keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
     panelBody.scrollTop = scroll;
