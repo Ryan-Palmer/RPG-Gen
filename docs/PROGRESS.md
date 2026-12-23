@@ -28,6 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#298 options panel, first step (23 Dec; code only on branch `claude/options-298-bc0c09` at 7ebfb32e; `docs/design/options-panel.md`). Offline only, nothing in play. The panel failed marks 1, 4, 5 and 6 on its one blind run: not to be built as designed. Its check works (0 of 68 options refused, today's suggestions 8 of 69). Next: Ryan's five questions in section 10, after play-testing.
 #325 a place's new look is no longer refused (23 Dec, branch `claude/place-look-325-8d8920`, not merged; DECISIONS 23 Dec). Refused ops that would change nothing are dropped and counted, not repaired. Offline over 7,269 saved pages: repairs 1,610 to 224, and no accepted op differs. The dev A/B passes all six marks (`20261223-172227-325-dev-new`); stuck pages were at the top of the range, so watch them. v2 (04d83b8e) is merged in; `skirmish` is recorded again in play mode and `compass` replays as it is.
 #345 a child's voice is the highest of three takes (23 Dec, branch `claude/child-voice-345`, not merged; `docs/design/npc-voices.md` section 12). **Next:** the confirming run on the GPU, `dotnet fsi spikes/voices-345/boys.fsx <new folder>`, marks in section 12.
 

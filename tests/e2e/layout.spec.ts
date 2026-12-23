@@ -91,9 +91,14 @@ test("a volume's cover sits squarely beside its spine", async ({ page }) => {
   await page.getByRole("button", { name: "Library" }).click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
   // The layout's own measures: the panel is tilted a hair on the screen.
-  const place = (part: HTMLElement) => ({ left: part.offsetLeft, right: part.offsetLeft + part.offsetWidth, top: part.offsetTop, bottom: part.offsetTop + part.offsetHeight });
-  const [spine, cover] = [await volume.locator(".spine").evaluate(place), await volume.locator(".cover").evaluate(place)];
-  expect(cover).toMatchObject({ left: spine.right, top: spine.top, bottom: spine.bottom });
+  // Both measured at one moment, again until they agree: the shelf may be drawn anew between two calls.
+  const gap = () =>
+    volume.evaluate((book) => {
+      const [spine, cover] = [book.querySelector<HTMLElement>(".spine")!, book.querySelector<HTMLElement>(".cover")!];
+      const beside = cover.offsetLeft - spine.offsetLeft - spine.offsetWidth;
+      return { drawn: spine.offsetHeight > 0, beside, top: cover.offsetTop - spine.offsetTop, height: cover.offsetHeight - spine.offsetHeight };
+    });
+  await expect.poll(gap).toEqual({ drawn: true, beside: 0, top: 0, height: 0 });
 });
 
 test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {

@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "page": 4,
+      "story": "bell-canals-s2"
+    },
+    {
+      "page": 0,
+      "story": "bell-canals-s3"
+    },
+    {
+      "page": 12,
+      "story": "bell-night-s2"
+    },
+    {
+      "page": 9,
+      "story": "bell-trouble-s2"
+    },
+    {
+      "page": 8,
+      "story": "compass-shore-s2"
+    },
+    {
+      "page": 0,
+      "story": "compass-shore-s3"
+    },
+    {
+      "page": 6,
+      "story": "compass-trouble-s2"
+    },
+    {
+      "page": 0,
+      "story": "compass-trouble-s3"
+    },
+    {
+      "page": 3,
+      "story": "compass-woods-s2"
+    },
+    {
+      "page": 9,
+      "story": "greyhollow-descent-s2"
+    },
+    {
+      "page": 0,
+      "story": "greyhollow-descent-s3"
+    },
+    {
+      "page": 8,
+      "story": "greyhollow-trouble-s2"
+    },
+    {
+      "page": 9,
+      "story": "compass-cooperative-s1"
+    },
+    {
+      "page": 33,
+      "story": "compass-cooperative-s1"
+    },
+    {
+      "page": 12,
+      "story": "greyhollow-adversarial-s1"
+    },
+    {
+      "page": 16,
+      "story": "bell-chaotic-s1"
+    },
+    {
+      "page": 34,
+      "story": "bell-chaotic-s1"
+    },
+    {
+      "page": 20,
+      "story": "compass-adversarial-s1"
+    },
+    {
+      "page": 34,
+      "story": "compass-adversarial-s1"
+    },
+    {
+      "page": 19,
+      "story": "greyhollow-cooperative-s1"
+    },
+    {
+      "page": 35,
+      "story": "greyhollow-cooperative-s1"
+    },
+    {
+      "page": 15,
+      "story": "compass-chaotic-s1"
+    },
+    {
+      "page": 23,
+      "story": "compass-chaotic-s1"
+    }
+  ]
+}
