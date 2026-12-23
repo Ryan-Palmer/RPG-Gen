@@ -91,3 +91,19 @@ a line. The set is spent.
 - The marks are C1, C2 and C3 of section 3, unchanged. The first set becomes seen, for tuning.
 - C1's failure in section 5 stands. If C1 fails again while C2 and C3 pass, the numbers go to the coordinator beside head's:
   the mark does not move.
+
+### Tuning, one run each (eval mode)
+
+| Run | Set | Casts read | Others cast |
+|---|---|---|---|
+| `20261223-170115-333-r2-seen-1` | seen | 15 of 15 | 2 of 17 (t31, t32) |
+| `20261223-170158-333-r2-seenblind-1` | the first blind set, now seen | 29 of 30 | 0 of 30 |
+
+c07 and c10 are answered OnThing in both orders. The first round's replies were not kept, so why they were missed then is an
+inference: there was no answer for a thing. The one miss, c04, is a mark on a crow, answered OnAbsent.
+
+The wording is frozen as first written (88ce2529). Its known fault: when the words tell of a cast and of another deed, and the
+act is the other deed, the cast can take the act's place (t31, t32). The act's words stay in the action's intent. Another
+wording against this lost real casts in round 1.
+
+Before the run it is known that code never asks about c21 of the second blind set, a cast: it counts as missed, unread.
