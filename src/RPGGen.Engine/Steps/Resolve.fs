@@ -83,6 +83,8 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
+/// A reward brought down to what the party's level allows (#312, PageLimit.lowered) is told in the beat and the summary, so
+/// the page and every later one name the sum that was paid.
 /// `before`: the world before the page's mechanics.
 let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
     let world, rested = mechanics.World, mechanics.Rested
@@ -98,9 +100,18 @@ let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outc
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
+    let settledOps, tell =
+        match paid.Lowered with
+        | None -> ops, id
+        | Some fair ->
+            fair.Ops @ (ops |> List.filter _.IsAwardXp),
+            fair.Paid |> Option.map PageLimit.toldAfter |> Option.defaultValue id
+
     { Resolution =
         { raw with
-            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
+            Beat = tell raw.Beat
+            Summary = tell raw.Summary
+            Ops = settledOps |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected

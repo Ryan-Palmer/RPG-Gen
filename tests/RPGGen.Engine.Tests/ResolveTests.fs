@@ -141,7 +141,35 @@ let private judge odds (world: World) (context: Decide.Context) raw =
 let tests =
     testList
         "resolve bookkeeping"
-        [ test "resampled counts the repair call too" {
+        [ test "a reward brought down is told in the beat and the summary, and the kept ops are what was paid (#312)" {
+              let quest =
+                  { Id = QuestId "the-nets"
+                    Title = "The Nets"
+                    Goal = "carry Old Tam's nets"
+                    Status = Active
+                    Notes = [] }
+
+              let started = Evolve.evolve (withTam false) (QuestStarted quest)
+              let mira = CharacterId "mira"
+              let finished = CompleteQuest(quest.Id, "the nets are home")
+
+              let onPage () =
+                  { context () with
+                      Denials = Some(Denials.ofPage started []) }
+
+              let most = PageLimit.reward started
+              let raw = answer [ finished; ChangeGold(mira, most * 20) ]
+              let paid = attempt (onPage ()) started false raw
+              Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
+              Expect.equal paid.Resolution.Ops [ finished; ChangeGold(mira, most) ] "the ops as paid"
+              Expect.equal paid.Resolution.Beat (PageLimit.toldAfter most raw.Beat) "the beat"
+              Expect.equal paid.Resolution.Summary (PageLimit.toldAfter most raw.Summary) "the summary"
+
+              let fair = answer [ finished; ChangeGold(mira, 5000) ]
+              Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
+          }
+
+          test "resampled counts the repair call too" {
               let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
               Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"

@@ -1121,12 +1121,14 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two).
+/// so two equal ops stay two). `Lowered`: the whole answer as applied, when its rewards were brought down to what the
+/// party's level allows (`PageLimit.lowered`, #312).
 type Applied =
     { World: World
       Events: Event list
       Rejected: Rejection list
-      Accepted: (Op * World) list }
+      Accepted: (Op * World) list
+      Lowered: PageLimit.Lowered option }
 
 /// One pass of `applyInOrder`: the ops at the positions in `forced` are rejected with its reason, unseen by the rules.
 /// Also returns each accepted op with its position.
@@ -1195,14 +1197,16 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
     { World = after
       Events = events
       Rejected = rejections
-      Accepted = accepted |> List.map (fun (_, op, before) -> op, before) },
+      Accepted = accepted |> List.map (fun (_, op, before) -> op, before)
+      Lowered = None },
     accepted
 
 /// Reject what only the whole answer shows to be wrong (one pass with `forced` already rejected) and apply the answer
 /// again, until a pass finds nothing new: the duplicates of a payment (on an exploration page), then the gains over the
 /// page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
 /// the answer's ops. A forced rejection is never lifted, even if a later pass rejects the PayPromise that made the op a
-/// duplicate; the repair is then asked for the whole answer again.
+/// duplicate; the repair is then asked for the whole answer again. Last, rewards over what the party's level allows are
+/// brought down to it, once (`PageLimit.lowered`, #312).
 [<TailCall>]
 let rec private settled
     (ctx: Context)
@@ -1216,7 +1220,12 @@ let rec private settled
     let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
 
     match found with
-    | [] -> applied
+    | [] ->
+        match PageLimit.lowered accepted applied.World ops with
+        | None -> applied
+        | Some fair ->
+            { fst (applyPass ctx world fair.Ops forced) with
+                Lowered = Some fair }
     | found ->
         let forced =
             found |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
