@@ -20,17 +20,27 @@ let partyLevel (world: World) =
 let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     let suffers kind = character.StatBlock |> Srd.hasTrait (kind damageType)
 
-    // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
-    // A creature's Vulnerability doubles, its Resistance halves (#367) and its Immunity takes all of it away (#346).
+    // Resistance halves, rounded down, and once only however many of these give it (SRD 5.2.1): a creature's
+    // own (#367), Petrified's to all damage (#360) and Rage's to Bludgeoning, Piercing and Slashing (#27).
+    let ownResistance = suffers Srd.Resists
+
+    let resists =
+        ownResistance
+        || character.Conditions.ContainsKey Petrified
+        || match damageType with
+           | Bludgeoning
+           | Piercing
+           | Slashing -> Sheet.raging character
+           | _ -> false
+
+    let amount = if resists then amount / 2 else amount
+
+    // After Resistance, a creature's Vulnerability doubles; its Immunity takes all of it away (#346).
     let amount, reason =
         match damageType with
-        | Bludgeoning
-        | Piercing
-        | Slashing when Sheet.raging character -> amount / 2, reason
         | _ when suffers Srd.Vulnerable -> amount * 2, reason + ", which does it double harm"
-        | _ when suffers Srd.Resists && amount > 1 -> amount / 2, reason + ", which does it half harm"
-        | _ when suffers Srd.Resists -> 0, reason
         | _ when suffers Srd.Immune -> 0, reason
+        | _ when ownResistance && amount > 0 -> amount, reason + ", which does it half harm"
         | _ -> amount, reason
 
     let fromTemp = min character.Hp.Temp amount

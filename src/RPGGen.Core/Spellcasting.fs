@@ -219,19 +219,21 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
     | _ -> None, []
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
-/// Paladin's Smite's Divine Smite; `UseFeature.useFeature`).
-let private featureSpell (character: Character) (key: string) =
-    match key with
-    | "hunters-mark" -> Sheet.hasFeature character Features.FavoredEnemy
-    | "divine-smite" -> Sheet.hasFeature character Features.PaladinsSmite
-    | _ -> false
+/// Paladin's Smite's Divine Smite): the pool that pays for it in place of a slot.
+let featurePool (character: Character) (key: string) =
+    (match key with
+     | "hunters-mark" -> Some Features.FavoredEnemy
+     | "divine-smite" -> Some Features.PaladinsSmite
+     | _ -> None)
+    |> Option.filter (Sheet.hasFeature character)
+    |> Option.bind Features.poolName
 
 /// Why the character cannot cast this spell at all, or None if they know it or code cannot tell (`CastSpell.cast`
 /// checks slots, armour and targets later). A caster with no spell list (a log written before #24) is not checked.
 let unknownReason (character: Character) (spell: Spells.SpellData) =
     let known = character.Spells |> Option.exists _.Contains(spell.Key)
 
-    if known || featureSpell character spell.Key then
+    if known || (featurePool character spell.Key).IsSome then
         None
     else
         match Sheet.casting character, character.Spells with
