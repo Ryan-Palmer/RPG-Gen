@@ -46,6 +46,10 @@ the question is replayed page by page over the story, with what it took off stay
 | Facts and lore shown on pages 31 and later | at least 15% fewer tokens than step 1 leaves |
 | Added time behind the page | median at most 0.6 s, 95% under 1.5 s |
 
+Added before any gate run: the gate also takes R04 to R15 and R17, by the study's order, because the first five stories held
+only 59 lines that never ended. It now has 18 stories and 267 lines: 165 never ended, 56 ended, and 46 (17%) are not scored
+because the two readers disagree or were unsure. The marks are unchanged.
+
 If the second mark fails, it is not built into play, whatever the others say: a true fact lost is worse than an old one kept.
 
 ## 2. The chronicle

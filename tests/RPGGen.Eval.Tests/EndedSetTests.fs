@@ -57,5 +57,5 @@ let tests =
               let lines = EndedSet.load Context.repoRoot "gate" |> List.collect _.Lines |> List.filter _.Scored
 
               let ended = lines |> List.filter _.EndedBy.IsSome |> List.length
-              Expect.equal (ended, lines.Length - ended) (19, 59) "ended and never"
+              Expect.equal (ended, lines.Length - ended) (56, 165) "ended and never"
           } ]

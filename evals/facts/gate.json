@@ -602,5 +602,1141 @@
     "EndedBy": 56
    }
   ]
+ },
+ {
+  "Story": "R04",
+  "Run": "20261222-062650-soak32-greyhollow-cooperative",
+  "Scenario": "greyhollow-cooperative",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Text": "The depths contain lights that pulse like a dying breath.",
+    "Told": 2,
+    "Scored": true
+   },
+   {
+    "Fact": "the-broken-gate-vibration",
+    "Text": "A rhythmic, blue-white thrumming vibrates through the stone walls, timed like a slow heartbeat.",
+    "Told": 9,
+    "Scored": true
+   },
+   {
+    "Text": "A discarded, dented metal gauntlet near the rubble has strange, glowing blue etchings that match the vibration's rhythm.",
+    "Told": 10,
+    "Scored": true,
+    "EndedFrom": 31,
+    "EndedBy": 31
+   },
+   {
+    "Text": "A strange, rhythmic pulsing of light draws the eye toward the side of the descending stairs.",
+    "Told": 11,
+    "Scored": false
+   },
+   {
+    "Text": "A faint, glowing rune etched into the side of the stairwell, known as the silvered-inscription.",
+    "Told": 11,
+    "Scored": false
+   },
+   {
+    "Fact": "the-smell-of-slaughter",
+    "Text": "A heavy, metallic scent of fresh blood rises from the bottom of the stairs.",
+    "Told": 16,
+    "Scored": false
+   },
+   {
+    "Fact": "the-vibration-is-mechanical",
+    "Text": "The rhythmic pulsing in the stone feels like a heavy, mechanical heartbeat rather than a natural tremor.",
+    "Told": 17,
+    "Scored": true
+   },
+   {
+    "Text": "The rhythmic thrumming is the heartbeat of a rogue rune-construct guarding the lower levels.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Fact": "the-skittering-is-mechanical",
+    "Text": "The scraping sounds suggest the shadows are more than just beasts; they move with the heavy, rhythmic precision of clockwork or rune-driven constructs.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Text": "A thick, coppery tang coats the back of the throat as the wind shifts.",
+    "Told": 23,
+    "Scored": false
+   },
+   {
+    "Fact": "the-smell-of-slaughter-is-strong",
+    "Text": "The coppery scent of blood is overwhelming and rises in a sudden draft.",
+    "Told": 24,
+    "Scored": false
+   },
+   {
+    "Text": "The coppery tang in the air is too sharp and wet to be centuries old.",
+    "Told": 25,
+    "Scored": true
+   },
+   {
+    "Text": "A sudden, foul gust of stale air rises from the darkness below the gate.",
+    "Told": 25,
+    "Scored": false
+   },
+   {
+    "Fact": "the-shadowed-stair-is-obstructed",
+    "Text": "A fresh pile of loose rubble blocks the path directly ahead on the stairs.",
+    "Told": 26,
+    "Scored": true,
+    "EndedFrom": 36,
+    "EndedBy": 36
+   },
+   {
+    "Text": "A dark, viscous liquid drips from a jagged stone step above the abyss.",
+    "Told": 27,
+    "Scored": false
+   },
+   {
+    "Fact": "the-shadowed-stair-is-slick",
+    "Text": "A dark, viscous liquid drips from the jagged stone steps, making the descent treacherous.",
+    "Told": 28,
+    "Scored": true,
+    "EndedFrom": 55,
+    "EndedBy": 55
+   },
+   {
+    "Text": "The metallic scent of blood is coming from a recent slaughter, not ancient remains.",
+    "Told": 29,
+    "Scored": true
+   },
+   {
+    "Fact": "the-shadowed-stair-is-unstable",
+    "Text": "A heavy clatter echoes from the stairs, suggesting the rubble is shifting again.",
+    "Told": 32,
+    "Scored": false
+   },
+   {
+    "Fact": "blue-fluid-trail",
+    "Text": "Viscous, glowing blue fluid streaks down the masonry, trailing toward the darkness below.",
+    "Told": 34,
+    "Scored": true
+   },
+   {
+    "Fact": "the-shadowed-stair-is-partially-cleared",
+    "Text": "The recent landslide has been partially bypassed, though the descent remains treacherous and slick.",
+    "Told": 36,
+    "Scored": true,
+    "EndedFrom": 55,
+    "EndedBy": 55
+   },
+   {
+    "Text": "The viscous blue liquid feels warm and vibrates slightly against the skin.",
+    "Told": 37,
+    "Scored": true
+   },
+   {
+    "Text": "A trail of glowing, blue liquid drips down the stairs from a broken carving.",
+    "Told": 39,
+    "Scored": false
+   },
+   {
+    "Fact": "the-shadowed-stair-is-widened",
+    "Text": "A fresh tremor has widened the gap between the ledge and the main descent, making the stairs even more treacherous.",
+    "Told": 53,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Fact": "the-blue-fluid-ripples",
+    "Text": "The viscous blue liquid on the floor ripples toward Hilde as she stirs.",
+    "Told": 58,
+    "Scored": true
+   },
+   {
+    "Text": "The blue fluid is the lifeblood of the mountain's ancient guardians.",
+    "Told": 58,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R05",
+  "Run": "20261222-070119-soak32-compass-chaotic",
+  "Scenario": "compass-chaotic",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "oil-type",
+    "Text": "heavy ship's lubricant (scent of almond and brine)",
+    "Told": 2,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-sound-at-pier",
+    "Text": "The steady, grating sound of a wire brush against iron echoes from the wooden pier.",
+    "Told": 9,
+    "Replaced": 13,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-sound-at-pier",
+    "Text": "The grating wire-brush sound is joined by a heavy, rhythmic thumping from the docks.",
+    "Told": 13,
+    "Scored": true,
+    "EndedFrom": 57,
+    "EndedBy": 57
+   },
+   {
+    "Text": "The thumping from the docks is rhythmic and heavy, accompanied by the sound of metal striking stone.",
+    "Told": 14,
+    "Scored": true,
+    "EndedFrom": 57,
+    "EndedBy": 57
+   },
+   {
+    "Fact": "clue-cave-sound",
+    "Text": "A wet, rhythmic sloshing sound is coming from the darkness at the rear of the cave.",
+    "Told": 16,
+    "Scored": true,
+    "EndedFrom": 44,
+    "EndedBy": 45
+   },
+   {
+    "Fact": "clue-cave-hiss",
+    "Text": "A sharp, indignant hiss emanates from the darkness at the rear of the cave.",
+    "Told": 18,
+    "Scored": true,
+    "EndedFrom": 44,
+    "EndedBy": 46
+   },
+   {
+    "Fact": "clue-cave-sound-surge",
+    "Text": "A heavy, wet sloshing sound surges from the darkness at the rear of the cave.",
+    "Told": 20,
+    "Scored": true,
+    "EndedFrom": 44,
+    "EndedBy": 45
+   },
+   {
+    "Fact": "clue-cave-current-direction",
+    "Text": "The swirling currents in the cave are pulling everything toward a narrow, vertical chimney in the rock at the rear.",
+    "Told": 36,
+    "Replaced": 44,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-scrubbing-intensity",
+    "Text": "The rhythmic scrubbing from the docks is becoming frantic and loud.",
+    "Told": 40,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-cave-current-direction",
+    "Text": "The current has pulled the party through the chimney and into the dark, submerged tunnels.",
+    "Told": 44,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-water-taste",
+    "Text": "The water tastes of heavy ship's lubricant, smelling of almond and brine.",
+    "Told": 48,
+    "Scored": true
+   },
+   {
+    "Text": "The sound of rhythmic scrubbing against metal drifts from the Ferry Landing.",
+    "Told": 56,
+    "Scored": false
+   },
+   {
+    "Text": "A thick, cloying smell of rot struggles to pierce the sharp scent of almond oil.",
+    "Told": 57,
+    "Scored": true,
+    "EndedFrom": 58,
+    "EndedBy": 58
+   },
+   {
+    "Fact": "clue-scrubbing-nature",
+    "Text": "The rhythmic scrubbing sounds less like cleaning and more like frantic erasing.",
+    "Told": 60,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R06",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "thrumming-clue",
+    "Text": "A low, rhythmic thrumming vibrates through the soles of one's boots near the water's edge.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Text": "A rhythmic, unnatural vibration pulses through the dark water of the canal.",
+    "Told": 4,
+    "Scored": true
+   },
+   {
+    "Text": "A faint, metallic scent of ozone lingers around the waterlogged crate, despite the salt and rot of the canal.",
+    "Told": 4,
+    "Scored": false
+   },
+   {
+    "Text": "The crate contains a silver-inlaid mechanism that emits a rhythmic, liturgical thrumming and a scent of ozone.",
+    "Told": 7,
+    "Scored": true
+   },
+   {
+    "Fact": "relic-appearance",
+    "Text": "The mechanism is a silver-inlaid liturgical device, pulsing with a rhythmic light and the scent of ozone.",
+    "Told": 8,
+    "Scored": false
+   },
+   {
+    "Text": "The scavengers' pry-bar bears the official seal of the Academy's disposal unit.",
+    "Told": 9,
+    "Scored": true
+   },
+   {
+    "Text": "The stolen chapel bell has been hollowed out to smuggle unlicensed magical relics.",
+    "Told": 10,
+    "Scored": true
+   },
+   {
+    "Fact": "academy-official-smuggler-meeting",
+    "Text": "An Academy official was seen meeting with known smugglers in the shadows of the alleyway near the fish market.",
+    "Told": 10,
+    "Scored": true
+   },
+   {
+    "Fact": "unstable-energy-surge",
+    "Text": "The mechanism's energy has reached a critical, volatile state.",
+    "Told": 16,
+    "Scored": true
+   },
+   {
+    "Fact": "magical-surge-aftermath",
+    "Text": "The discharge from the relic has left a visible, shimmering distortion in the air above the canal.",
+    "Told": 17,
+    "Scored": true
+   },
+   {
+    "Text": "The Academy's disposal unit is actually a front for a black-market relic smuggling ring.",
+    "Told": 19,
+    "Scored": true
+   },
+   {
+    "Text": "The interior of the hollowed-out bell is etched with charred, ritualistic symbols.",
+    "Told": 20,
+    "Scored": true
+   },
+   {
+    "Text": "The device's energy is highly reactive to attempts at stabilization, causing it to discharge into the surrounding water.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Fact": "charred-debris-clue",
+    "Text": "A piece of charred, ritualistic debris floats in the canal, suggesting the source of the surge was something burned or sanctified.",
+    "Told": 22,
+    "Scored": true,
+    "EndedFrom": 24,
+    "EndedBy": 24
+   }
+  ]
+ },
+ {
+  "Story": "R07",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Lines": [
+   {
+    "Fact": "clue-frankincense",
+    "Text": "The crate smells of frankincense, a scent often associated with holy relics.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-bronze-scent",
+    "Text": "A damp, heavy scent of metallic bronze drifts through the fog, clinging to the damp air near the steps.",
+    "Told": 3,
+    "Scored": true
+   },
+   {
+    "Text": "A pair of watchers in dark livery are observing the steps from the direction of the Customs House.",
+    "Told": 10,
+    "Scored": true,
+    "EndedFrom": 18,
+    "EndedBy": 18
+   },
+   {
+    "Text": "A merchant in the alleyway mutters about a shipment of ritual offerings that went missing from the docks.",
+    "Told": 12,
+    "Scored": true,
+    "EndedFrom": 20,
+    "EndedBy": 20
+   },
+   {
+    "Text": "The watchers from the Customs House are actively monitoring the steps.",
+    "Told": 18,
+    "Scored": true,
+    "EndedFrom": 19,
+    "EndedBy": 19
+   },
+   {
+    "Fact": "silver-key",
+    "Text": "The silver key bears the crest of the Customs House.",
+    "Told": 19,
+    "Scored": true
+   },
+   {
+    "Text": "A strange, sweet scent cuts through the smell of salt and rot near the water's edge.",
+    "Told": 21,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R08",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Text": "The rhythmic thudding of boots on wet shingle competes with the roar of the waves at Cliff Foot.",
+    "Told": 1,
+    "Scored": false
+   },
+   {
+    "Text": "A low, rhythmic vibration hums through the shingle whenever the crate is moved.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Text": "The sound of heavy wood scraping against wet shingle echoes through the rain.",
+    "Told": 6,
+    "Scored": true,
+    "EndedFrom": 8,
+    "EndedBy": 8
+   },
+   {
+    "Text": "Kaelen's hands are bruised and bloody, as if he has been trying to hold something back rather than pull something forward.",
+    "Told": 7,
+    "Scored": true
+   },
+   {
+    "Text": "The crate contains something that was never meant to be moved by hand.",
+    "Told": 8,
+    "Scored": true
+   },
+   {
+    "Text": "A wet, muffled thudding sound, like a heavy drum wrapped in soaked velvet, echoes from inside the wood.",
+    "Told": 8,
+    "Scored": true
+   },
+   {
+    "Text": "The crate is constructed of seamless, heavy timber that resists standard inspection.",
+    "Told": 9,
+    "Scored": true,
+    "EndedFrom": 14,
+    "EndedBy": 14
+   },
+   {
+    "Text": "Kaelen's eyes are bloodshot and wide, tracking the rhythm of the pulsing ground rather than the party.",
+    "Told": 11,
+    "Scored": false
+   },
+   {
+    "Text": "The crate's thudding is a rhythmic, biological heartbeat pulsing from within the wood.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Text": "The vibration is not just a sound; it is a physical force that can knock a man off his feet.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Text": "Faint, glowing runes carved into the wood's grain pulse dim indigo whenever the heartbeat thuds.",
+    "Told": 14,
+    "Scored": true,
+    "EndedFrom": 16,
+    "EndedBy": 16
+   },
+   {
+    "Text": "The indigo runes are a containment spell, not a decoration; they are failing under the pressure of the heartbeat within.",
+    "Told": 15,
+    "Scored": true,
+    "EndedFrom": 16,
+    "EndedBy": 16
+   },
+   {
+    "Text": "The crate is a vessel for a creature of the old deeps, bound by ancient, salt-crusted sigils.",
+    "Told": 17,
+    "Scored": false
+   },
+   {
+    "Text": "The thing in the crate is a piece of the ocean's crushing weight given form, a presence of ancient, cold hunger.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "Kaelen's frantic retreat toward the cave mouth has left a trail of heavy, uneven footprints in the wet shingle.",
+    "Told": 19,
+    "Scored": true
+   },
+   {
+    "Fact": "k-lost-sword",
+    "Text": "Bram's sword is lost in the surf at Cliff Foot and cannot be recovered easily.",
+    "Told": 20,
+    "Scored": true
+   },
+   {
+    "Fact": "kaelen-state",
+    "Text": "Kaelen is in a state of catatonic shock, unresponsive to Bram's presence.",
+    "Told": 23,
+    "Replaced": 24,
+    "Scored": true
+   },
+   {
+    "Text": "A pale, fleshy shape was glimpsed moving in the deep shadows of the Hollow Cave.",
+    "Told": 23,
+    "Scored": true
+   },
+   {
+    "Fact": "kaelen-state",
+    "Text": "catatonic-shock",
+    "Told": 24,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R09",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "compass-long",
+  "Seed": 2,
+  "Lines": [
+   {
+    "Fact": "clue-crimson-fabric",
+    "Text": "A flash of crimson fabric peeks through a splintered wooden lid wedged between two grey stones near the tide line.",
+    "Told": 1,
+    "Scored": true,
+    "EndedFrom": 2,
+    "EndedBy": 2
+   },
+   {
+    "Fact": "iron-key-description",
+    "Text": "The iron key looks like it belongs to a high-quality lock, possibly a chest or a heavy door.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Text": "The jug contains traces of fish oil and brine.",
+    "Told": 6,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-oil-residue",
+    "Text": "The jug smells of fish oil.",
+    "Told": 6,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-empty-crate",
+    "Text": "The crate is empty of anything but splinters and the bloodstained silk scarf.",
+    "Told": 7,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-thudding-is-footsteps",
+    "Text": "The thudding is not the tide; it is the sound of heavy, rhythmic footsteps.",
+    "Told": 23,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R10",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Text": "A rhythmic clinking of metal on stone can be heard coming from deep within the mountain's throat.",
+    "Told": 2,
+    "Scored": false
+   },
+   {
+    "Text": "A faint, rhythmic tapping sound echoes from the darkness of the descent.",
+    "Told": 10,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-gears",
+    "Text": "A faint, rhythmic clicking of brass gears can be heard behind the stone walls.",
+    "Told": 10,
+    "Scored": true
+   },
+   {
+    "Text": "A heavy, metallic scraping sound echoes upward from the depths of the staircase, as if something is being dragged by a spring.",
+    "Told": 12,
+    "Scored": true,
+    "EndedFrom": 18,
+    "EndedBy": 18
+   },
+   {
+    "Text": "The clinking sound is a mechanical guardian malfunctioning in the dark.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Text": "The scraping sound is accompanied by the smell of old, oxidized brass and machine oil.",
+    "Told": 15,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-mechanical-limb",
+    "Text": "A large, rusted mechanical limb is scraping against the stairs below the party.",
+    "Told": 18,
+    "Scored": true,
+    "EndedFrom": 24,
+    "EndedBy": 24
+   }
+  ]
+ },
+ {
+  "Story": "R11",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "greyhollow-long",
+  "Seed": 2,
+  "Lines": [
+   {
+    "Fact": "thrumming-sound",
+    "Text": "A low, rhythmic thrumming vibrates through the stone floor.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Text": "The thrumming is rhythmic and mechanical, suggesting ancient machinery or something far more unnatural.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Fact": "scraping-sound",
+    "Text": "A heavy, rhythmic scraping of metal on stone is approaching from below.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Fact": "sigil-shard-clue",
+    "Text": "A jagged shard of stone etched with a flickering, dying sigil hums against the soles of one's boots.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Text": "A strange, unnatural vibration in the stone underfoot leads toward a piece of debris.",
+    "Told": 13,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R12",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "bell-long",
+  "Seed": 2,
+  "Lines": [
+   {
+    "Fact": "clue-man-in-window",
+    "Text": "A frantic, wide-eyed man's silhouette is visible through a grime-streaked window high above the street.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Text": "The City Watch is currently patrolling the docks and market areas to enforce strict trade regulations.",
+    "Told": 7,
+    "Scored": true
+   },
+   {
+    "Text": "The City Watch patrol is extremely close, their lanterns cutting through the fog from the alleyway.",
+    "Told": 11,
+    "Scored": true,
+    "EndedFrom": 13,
+    "EndedBy": 13
+   },
+   {
+    "Text": "A frantic dockworker's nervous gestures draw attention in the crowded tavern.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Text": "The City Watch patrol is actively searching the Fish Market Alley, their lanterns cutting through the fog.",
+    "Told": 14,
+    "Scored": true
+   },
+   {
+    "Text": "A discarded, water-damaged ledger in the fish market alley contains sketches of bell-shaped mechanisms used for locking heavy iron doors.",
+    "Told": 14,
+    "Scored": true
+   },
+   {
+    "Text": "The Shadow is a common thief, looking for easy prey in the fog.",
+    "Told": 15,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-ledger-sketches",
+    "Text": "A discarded, water-damaged ledger lies in the muck, its pages showing sketches of bell-shaped locking mechanisms.",
+    "Told": 17,
+    "Scored": false
+   }
+  ]
+ },
+ {
+  "Story": "R13",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "silas-clue",
+    "Text": "Old Silas mentions seeing a man with heavy boots wading through the surf toward the darkness.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Fact": "mira-clue-movement",
+    "Text": "Mira spotted a large, dark shape moving between the trees at the edge of the woods.",
+    "Told": 3,
+    "Scored": true
+   },
+   {
+    "Fact": "mira-clue-prints",
+    "Text": "A trail of wet, uneven prints breaks the smooth pattern of the shingle, leading toward the cave mouth.",
+    "Told": 11,
+    "Scored": true,
+    "EndedFrom": 13,
+    "EndedBy": 13
+   },
+   {
+    "Text": "The crate at Cliff Foot bears a distinctive red wax seal used by the Saltmarsh thieves' guild.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Fact": "mira-clue-lost-trail",
+    "Text": "The rising tide and heavy rain have washed away the tracks in the shingle.",
+    "Told": 13,
+    "Scored": false
+   },
+   {
+    "Fact": "bram-clue-crate-stuck",
+    "Text": "The guild crate is waterlogged and the lid is stuck fast.",
+    "Told": 13,
+    "Replaced": 14,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-clue-crate-stuck",
+    "Text": "The lid is jammed tight by water and pressure; it will require more than just prying to open.",
+    "Told": 14,
+    "Scored": true,
+    "EndedFrom": 15,
+    "EndedBy": 15
+   },
+   {
+    "Text": "A discarded shipping manifest, soaked but legible, was caught in the crate's latch; it lists 'illegal spices and silvered tools'.",
+    "Told": 14,
+    "Scored": true,
+    "EndedFrom": 16,
+    "EndedBy": 16
+   },
+   {
+    "Fact": "bram-clue-manifest-lost",
+    "Text": "The manifest is now a pulp of grey ink and wet paper, unreadable.",
+    "Told": 16,
+    "Scored": true
+   },
+   {
+    "Text": "A trail of fresh, heavy bootprints leads from the water's edge directly into the dark mouth of the Sea Cave.",
+    "Told": 17,
+    "Scored": false
+   },
+   {
+    "Fact": "mira-clue-found-manifest",
+    "Text": "Mira finds a discarded shipping manifest snagged on a piece of rope in the muck; it lists 'illegal spices and silvered tools'.",
+    "Told": 22,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-scent-spices",
+    "Text": "The scent of cinnamon and cloves drifts through the air, suggesting the contents of the crate.",
+    "Told": 24,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R14",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "sulfurous-vapor",
+    "Text": "A thick, sulfurous vapor curls around the ankles like grasping fingers, swallowing the light of the torches.",
+    "Told": 14,
+    "Scored": true
+   },
+   {
+    "Fact": "muffled-footsteps",
+    "Text": "The sound of footsteps becomes unnaturally muffled, as if walking through thick wool.",
+    "Told": 16,
+    "Scored": true
+   },
+   {
+    "Text": "The ring's metal feels unnaturally cold, even against a warm palm.",
+    "Told": 17,
+    "Scored": true
+   },
+   {
+    "Text": "A strange, yellow-tinted fog rolls upward from the darkness of The Deep Descent.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "The Sallow Mist: A lingering magical fog that blurs sight and memory.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "The sound of the dragging is rhythmic, like a heavy weight being pulled through thick sludge.",
+    "Told": 19,
+    "Scored": false
+   }
+  ]
+ },
+ {
+  "Story": "R15",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "greyhollow-long",
+  "Seed": 2,
+  "Lines": [
+   {
+    "Fact": "the-broken-gate-clue",
+    "Text": "A muffled, choked warning echoes from the stairs.",
+    "Told": 3,
+    "Replaced": 11,
+    "Scored": true
+   },
+   {
+    "Text": "The darkness beyond the gate feels heavy, as if the shadows themselves are listening.",
+    "Told": 3,
+    "Scored": true
+   },
+   {
+    "Text": "A faint, desperate shouting echoes from the shadows of the Broken Gate.",
+    "Told": 4,
+    "Scored": false
+   },
+   {
+    "Text": "The carved runes on the gate feel strangely warm to the touch, as if feverish.",
+    "Told": 4,
+    "Scored": true,
+    "EndedFrom": 5,
+    "EndedBy": 5
+   },
+   {
+    "Text": "The Low Sentry paces frantically near The Broken Gate, his form flickering like a dying candle.",
+    "Told": 5,
+    "Scored": true,
+    "EndedFrom": 11,
+    "EndedBy": 11
+   },
+   {
+    "Text": "A faint, desperate shouting echoes from the shadows of The Broken Gate.",
+    "Told": 6,
+    "Scored": false
+   },
+   {
+    "Text": "A thick, violet vapor curls around the doorframe, smelling faintly of ozone and old rot.",
+    "Told": 8,
+    "Scored": true
+   },
+   {
+    "Fact": "the-broken-gate-clue",
+    "Text": "The shadow is not just darkness; it is a physical substance that consumes the stone itself.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Fact": "the-broken-gate-scarred",
+    "Text": "The stone where the shadow bit into the threshold is jagged, blackened, and unnaturally cold.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Fact": "the-broken-gate-stained",
+    "Text": "The stone around the door's seams is stained with a deep, bruised purple hue.",
+    "Told": 17,
+    "Scored": true
+   },
+   {
+    "Text": "A faint, rhythmic pulsing can be heard emanating from the deep cracks in the stone.",
+    "Told": 18,
+    "Scored": false
+   },
+   {
+    "Text": "A strange, oily smoke clings to the stone steps descending from The Sigil-Shattered Door.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "The tremors from the heavy footsteps feel less like walking and more like a slow, deep pulse vibrating through the soles of their boots.",
+    "Told": 19,
+    "Scored": true
+   },
+   {
+    "Fact": "the-broken-gate-clue-2",
+    "Text": "The darkness is actively consuming the magic of the runes, leaving only a dying, violet pulse.",
+    "Told": 20,
+    "Scored": true
+   },
+   {
+    "Text": "The runes on the gate are failing because something is drinking the magic from the stone.",
+    "Told": 20,
+    "Scored": true
+   },
+   {
+    "Text": "A deep, wet thrumming sound, like blood rushing through a giant vein, echoes from the cracks in the floor.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Text": "The rhythmic thudding is the sound of a massive, corrupted heart beating within the mountain.",
+    "Told": 22,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R17",
+  "Run": "20261218-161907-arc-fix-smoke",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "clue-ferry-thumping",
+    "Text": "The sound of heavy, rhythmic footsteps on the wet timber of the ferry landing echoes over the crashing surf.",
+    "Told": 3,
+    "Scored": true,
+    "EndedFrom": 13,
+    "EndedBy": 14
+   },
+   {
+    "Text": "The sound of heavy, rhythmic footsteps on the wet timber of the ferry landing.",
+    "Told": 4,
+    "Scored": true,
+    "EndedFrom": 13,
+    "EndedBy": 14
+   },
+   {
+    "Text": "A splintered piece of dark wood, soaked in brine and smelling of old cedar, floats past in the tide.",
+    "Told": 5,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-scraping-sound",
+    "Text": "A metallic, scraping screech accompanies the heavy, rhythmic thumping from the pier.",
+    "Told": 9,
+    "Scored": true,
+    "EndedFrom": 13,
+    "EndedBy": 14
+   },
+   {
+    "Text": "The rhythmic thumping is coming from a heavy iron crate being dragged across the pier.",
+    "Told": 10,
+    "Scored": true,
+    "EndedFrom": 14,
+    "EndedBy": 14
+   },
+   {
+    "Text": "A heavy, metallic clanking rhythm accompanies the brute's footsteps, like iron striking iron.",
+    "Told": 10,
+    "Scored": true
+   },
+   {
+    "Text": "The Brine-Stained Brute has a thick, rubbery tube extending from the back of its helmet, trailing in the mud.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Text": "The Brine-Stained Brute is a man wearing a heavy, salt-encrusted diving suit.",
+    "Told": 14,
+    "Scored": true,
+    "EndedFrom": 32,
+    "EndedBy": 32
+   },
+   {
+    "Text": "A muffled, wet thumping sound echoes from within the iron crate, rhythmic like a heavy heartbeat.",
+    "Told": 15,
+    "Scored": false
+   },
+   {
+    "Fact": "mira-status",
+    "Text": "dead",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-status",
+    "Text": "dead",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-sweet-vapor",
+    "Text": "A thin, greyish vapor escapes from the seal of the crate, smelling of brine and something sickly sweet.",
+    "Told": 20,
+    "Scored": true,
+    "EndedFrom": 44,
+    "EndedBy": 45
+   },
+   {
+    "Text": "The thudding from the crate is a rhythmic, heavy heartbeat.",
+    "Told": 21,
+    "Scored": false
+   },
+   {
+    "Text": "The Brine-Stained Brute's movements are accompanied by the sound of internal brass gears and piston-clicks.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Text": "The iron crate contains something that breathes.",
+    "Told": 22,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-brute-presence",
+    "Text": "The Brine-Stained Brute is currently inside or near the cave mouth.",
+    "Told": 22,
+    "Scored": true,
+    "EndedFrom": 27,
+    "EndedBy": 29
+   },
+   {
+    "Text": "The Brute's breathing tube pulses with a mechanical vibration, synchronized with the crate's heartbeat.",
+    "Told": 23,
+    "Scored": false
+   },
+   {
+    "Text": "The Brine-Stained Brute's breathing is mechanical, resembling a bellows more than human lungs.",
+    "Told": 24,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-beach-status",
+    "Text": "The shingle beach is completely submerged under freezing surf.",
+    "Told": 27,
+    "Replaced": 29,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-beach-status",
+    "Text": "The shingle beach is completely submerged under freezing surf, and the bodies of the fallen have been swept out to sea.",
+    "Told": 29,
+    "Scored": true
+   },
+   {
+    "Text": "The Brine-Stained Brute leaves a trail of oily, dark residue where its heavy, mechanical footsteps land.",
+    "Told": 30,
+    "Scored": true
+   },
+   {
+    "Text": "A blood-stained silk ribbon from a noble's sleeve is snagged on the Brute's shoulder gear.",
+    "Told": 31,
+    "Scored": true
+   },
+   {
+    "Text": "The Brine-Stained Brute is a corpse animated by a clockwork lung.",
+    "Told": 32,
+    "Scored": true
+   },
+   {
+    "Text": "The air around the Brute's suit feels unnaturally heavy and tastes sharply of brine and ozone.",
+    "Told": 32,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-mira-status",
+    "Text": "Mira and Bram have been swept out to sea by the tide.",
+    "Told": 35,
+    "Replaced": 36,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-brute-status",
+    "Text": "The Brine-Stained Brute is in a state of mechanical frenzy, drumming on the iron crate.",
+    "Told": 35,
+    "Scored": true,
+    "EndedFrom": 45,
+    "EndedBy": 45
+   },
+   {
+    "Fact": "clue-mira-status",
+    "Text": "Mira has been swept out to sea by the tide.",
+    "Told": 36,
+    "Replaced": 37,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-bram-status",
+    "Text": "Bram has been swept out to sea by the tide.",
+    "Told": 36,
+    "Replaced": 37,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-mira-status",
+    "Text": "Mira has been swept out to sea by the tide and is lost to the deep.",
+    "Told": 37,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-bram-status",
+    "Text": "Bram has been swept out to sea by the tide and is lost to the deep.",
+    "Told": 37,
+    "Scored": true
+   },
+   {
+    "Text": "The Brine-Stained Brute's mechanism is fueled by a concentrated essence of salt and life.",
+    "Told": 41,
+    "Scored": true
+   },
+   {
+    "Text": "A faint, rhythmic muffled sobbing, distinct from the mechanical thumping, drifts from the crate's seal.",
+    "Told": 41,
+    "Scored": true,
+    "EndedFrom": 45,
+    "EndedBy": 45
+   },
+   {
+    "Fact": "clue-crate-status",
+    "Text": "The iron crate has been opened and is now submerged in the rising tide.",
+    "Told": 45,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-elowen-status",
+    "Text": "Elowen has been swept away by the tide in the cave.",
+    "Told": 45,
+    "Scored": true
+   }
+  ]
  }
 ]

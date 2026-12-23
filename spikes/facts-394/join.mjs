@@ -4,7 +4,7 @@ import fs from 'fs'
 const root = process.argv[2]
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'))
 const stories = fs.readFileSync('spikes/long-read-368/stories.txt', 'utf8').trim().split(/\r?\n/).map(l => l.trim().split(' '))
-const sets = { tune: ['R01', 'R19', 'R24'], gate: ['R02', 'R03', 'R16', 'R20', 'R25'] }
+const sets = { tune: ['R01', 'R19', 'R24'], gate: ['R02', 'R03', 'R16', 'R20', 'R25', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R17'] }
 fs.mkdirSync('evals/facts', { recursive: true })
 for (const [set, names] of Object.entries(sets)) {
   const all = names.map(name => {
