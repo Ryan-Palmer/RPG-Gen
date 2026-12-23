@@ -126,37 +126,74 @@ let untilRound (world: World) (duration: Spells.Duration) =
     | Some combat, Spells.For span -> Some(combat.Round + roundsOf span)
     | _ -> None
 
-/// The events that end a character's Concentration: the end, then each condition it held that is still there. A
-/// downed bearer keeps Prone and Unconscious (they are the downed state's, #94).
+/// Does someone's Concentration hold this condition?
+let heldBySpell (world: World) (hold: HeldCondition) =
+    world.Characters.Values
+    |> Seq.exists (fun caster -> caster.Concentration |> Option.exists (fun held -> held.Holds |> List.contains hold))
+
+/// Does this condition have time left of its own: a round timer, or a minute the clock has not reached?
+let hasOwnClock (world: World) (hold: HeldCondition) =
+    let timer =
+        world.Combat
+        |> Option.exists (fun combat ->
+            combat.Timers |> List.exists (fun timer -> timer.Who = hold.Bearer && timer.Condition = hold.Effect))
+
+    let minute =
+        world.Characters.TryFind hold.Bearer
+        |> Option.bind (fun bearer -> bearer.Conditions.TryFind hold.Effect |> Option.flatten)
+        |> Option.exists (fun until -> until > world.Clock)
+
+    timer || minute
+
+/// Something still keeps this condition there (#344): a spell, a clock of its own, or the downed state, whose Prone
+/// and Unconscious only healing ends (#82, #94).
+let stands (world: World) (hold: HeldCondition) =
+    let downed =
+        (hold.Effect = Prone || hold.Effect = Unconscious)
+        && world.Characters.TryFind hold.Bearer |> Option.exists (fun bearer -> bearer.Life = Down)
+
+    downed || heldBySpell world hold || hasOwnClock world hold
+
+/// The end of these conditions, for those that are there and that nothing keeps. `world` is the world after a spell or
+/// a clock let them go.
+let ended (world: World) (released: HeldCondition list) =
+    [ for hold in List.distinct released do
+          let there = world.Characters.TryFind hold.Bearer |> Option.exists _.Conditions.ContainsKey(hold.Effect)
+
+          if there && not (stands world hold) then
+              ConditionRemoved(hold.Bearer, hold.Effect) ]
+
+/// The events that end a character's Concentration: the end, then each condition it held that nothing else keeps.
 let endConcentration (world: World) (character: Character) (reason: string) =
     match character.Concentration with
     | None -> []
     | Some held ->
-        [ ConcentrationEnded(character.Id, held.Spell, reason)
-          for hold in held.Holds |> List.distinct do
-              match world.Characters.TryFind hold.Bearer with
-              | Some bearer when
-                  bearer.Conditions.ContainsKey hold.Effect
-                  && not (bearer.Life = Down && (hold.Effect = Prone || hold.Effect = Unconscious))
-                  ->
-                  ConditionRemoved(hold.Bearer, hold.Effect)
-              | _ -> () ]
+        let over = ConcentrationEnded(character.Id, held.Spell, reason)
+        over :: ended (Evolve.evolve world over) held.Holds
+
+/// End several characters' Concentration, one after another, each in the world the last one left: a condition two of
+/// them held goes with the second (#344).
+let endConcentrations (world: World) (ending: (Character * string) list) =
+    ending
+    |> List.fold
+        (fun (world, events) (character, reason) ->
+            let ending = endConcentration world character reason
+            Evolve.fold world ending, events @ ending)
+        (world, [])
+    |> snd
 
 /// SRD 5.2.1: "Your Concentration ends if you have the Incapacitated condition or you die." Every concentrating
 /// character who can no longer act (down, dead, or with a condition that incapacitates) loses it.
-let private lapse (world: World) (character: Character) =
+let private lapsing (character: Character) =
     if character.Concentration.IsSome && not (Sheet.canAct character) then
-        let reason =
-            match character.Life with
-            | Dead -> "died"
-            | Down -> "fell"
-            | Alive -> "was incapacitated"
-
-        endConcentration world character reason
+        match character.Life with
+        | Dead -> Some(character, "died")
+        | Down -> Some(character, "fell")
+        | Alive -> Some(character, "was incapacitated")
     else
-        []
+        None
 
-let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.collect (lapse world)
+let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.choose lapsing |> endConcentrations world
 
 /// Concentration on damage: a Constitution save, "DC equals 10 or half the damage taken (round down), whichever
 /// number is higher, up to a maximum DC of 30". `world` is the world after the damage. Dice are drawn only for a
@@ -166,7 +203,7 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
     match world.Characters.TryFind who with
     | Some character when character.Concentration.IsSome ->
         if not (Sheet.canAct character) then
-            None, lapse world character
+            None, lapsing character |> Option.toList |> endConcentrations world
         elif amount > 0 then
             let dc = min 30 (max 10 (amount / 2))
 
