@@ -1641,6 +1641,19 @@ let plainCasts =
                     "I cast bless on Bram yesterday, so I ask about the lantern."
                     "Cora casts bless on herself, Bram and the wolf snarls."
                     "Cora casts bless on herself, Bram and Wren run for the door."
+                    "Cora casts light so they can search the cellar."
+                    "Cora casts light so we can read the inscription."
+                    "Cora casts guidance on Bram before they pick the lock."
+                    "Cora casts light while Bram helps her search the cellar."
+                    "Cora casts light. Everyone searches the cellar."
+                    "Cora casts light. Search the cellar for tracks."
+                    "Cora casts light. Bram and the priestess search the cellar."
+                    "Cora casts light on the matter."
+                    "Cora casts the light on the wall."
+                    "Cora casts bless on Bram for luck."
+                    "I cast bless on Bram before we left the chapel."
+                    "It was a long night. I cast bless on Bram."
+                    "I cast cure wounds on Cora."
                     "Cora casts cure wounds on Bram and the party sleeps." ] do
                   Expect.equal (castsAfter casters input [ easy "cora" "Cora forces the door" ]) ([], 1) input
           }
@@ -1649,18 +1662,24 @@ let plainCasts =
               let guarded, _ =
                   apply
                       casters
-                      [ npc "Customs Guard" (Some "bandit"); npc "Old Tam" None; npc "Harbour Thug" (Some "bandit") ]
+                      [ npc "Customs Guard" (Some "bandit")
+                        npc "Old Tam" None
+                        npc "Harbour Thug" (Some "bandit")
+                        npc "Father Bell" None
+                        npc "Warden of the Gate" None ]
 
               for input in
                   [ "Wren casts fire bolt at the customs house."
                     "Wren casts fire bolt at the guard tower."
                     "Wren casts fire bolt at the old door."
+                    "Wren casts fire bolt at the bell."
+                    "Wren casts fire bolt at the gate."
                     "Wren casts fire bolt at the harbour wall."
                     "Wren casts burning hands at the thug and the old crates." ] do
                   Expect.equal (castsAfter guarded input [ easy "wren" "Wren acts" ]) ([], 1) input
 
               Expect.equal
-                  (castsAfter guarded "Wren casts fire bolt at the guard." [ easy "wren" "Wren acts" ])
+                  (castsAfter guarded "Wren casts fire bolt at the customs guard." [ easy "wren" "Wren acts" ])
                   ([ "wren fire-bolt customs-guard" ], 1)
                   "the guard himself"
           }

@@ -26,18 +26,17 @@ names a spell its caster knows after "casts", so play itself says nothing about 
 in a fight: spends the slot, rolls the spell's own dice, or refuses in plain words when no slot is left.
 
 A first version also read casts inside longer sentences ("kneels and casts") and added a second action for them. Its
-review found lines it got wrong: a person who shares a word with a thing ("at the customs house"), the next member taken
+review, and a second round on the narrower rule, found lines it got wrong: a person who shares a word with a thing ("at the customs house"), the next member taken
 as a target, the caster's other act lost, the wrong caster. So the rule is now narrow, and any doubt leaves the line to
 the Interpreter:
 
-- **The whole sentence is the cast:** "Hilde casts X [on <people here>]", "Hilde, cast X", or "I cast X" when one
-  member acts. It may go on only for the group ("before they go in", "so we can see") or with another member's own act
-  ("and Pip shoots the goblin").
-- **The caster has nothing else to do** anywhere in the text, and exactly one action, which becomes the cast. No action
-  is ever added.
-- **Targets are people here,** by whole name or naming word (for a non-player the last word: "the guard"), and the
-  phrase must end there. A cantrip may be put on a thing ("light on her holy symbol"). Healing aimed at nobody goes to
-  the one hurt member, if there is just one and the words name nobody else.
+- **The text opens with the cast:** "Hilde casts X [on <people here>]" or "Hilde, cast X". After it comes nothing, the
+  whole group moving on or seeing ("before they go in", "so we can see"), or another member's own act ("and Pip shoots
+  the goblin") that does not mention the caster. "I cast X" must be the whole text, since it may be the past tense.
+- **The caster has exactly one action,** which becomes the cast. No action is ever added.
+- **Targets are people here,** by whole name or naming word (for a non-player the last word, and after "the" only the
+  whole name: "the bell" is not Father Bell), and the phrase must end there. A cantrip may be put on somebody's own thing
+  ("light on her holy symbol"). Healing aimed at nobody goes to the one hurt member, when the text ends there.
 - **Not read:** quotes, questions, "if", "when", "not", scrolls and wands, figures of speech, a spell not named in full.
 - An action already refused, a class feature, a rest or a cast is left alone.
 - `Rulings.dropApplied` drops the Resolver's `Heal` when it names a healing spell and a spell healed that person on
