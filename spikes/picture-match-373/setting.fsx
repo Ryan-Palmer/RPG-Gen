@@ -1,4 +1,5 @@
 // The setting questions (#373, #374) as play asks them, by Gemma. LM Studio only.
+// `setting.fsx fresh`: fresh.json against its two readers' labels, by play's rule.
 // `setting.fsx check`: texts.json and more.json against their two readers' labels, twelve openings, the frozen pages (sky.json).
 // `setting.fsx freeze <out pages.jsonl>`: evals/images/dev.jsonl with each page's `Setting` and `Cast` as play gives them.
 #load "../refs.fsx"
@@ -62,12 +63,17 @@ let score title (rows: (string * string * float list option) list) =
         let shown = shares |> Option.defaultValue [] |> List.map (sprintf "%.2f") |> String.concat " "
         printfn "  %s %s | %s | %s" label (says shares) name shown
 
+let label (one: JsonElement) (two: JsonElement) (kind: string) (id: string) =
+    let of' (labels: JsonElement) = labels.GetProperty(kind).GetProperty(id).GetString()
+    if of' one = of' two then of' one else "E"
+
+/// A shot of texts.json, more.json or fresh.json, as play asks about it.
+let shares (item: JsonElement) =
+    let text (name: string) = item.GetProperty(name).GetString()
+    share (QuestionPrompts.settingQuestion (Some(place (text "Place") (text "Description"))) (text "Shot"))
+
 match fsi.CommandLineArgs |> List.ofArray with
 | [ _; "check" ] ->
-    let label (one: JsonElement) (two: JsonElement) (kind: string) (id: string) =
-        let of' (labels: JsonElement) = labels.GetProperty(kind).GetProperty(id).GetString()
-        if of' one = of' two then of' one else "E"
-
     let items (kind: string) (ask: JsonElement -> float list option) =
         [ for name in [ "texts"; "more" ] do
               let labels = label (read $"{name}-1.json") (read $"{name}-2.json")
@@ -78,9 +84,7 @@ match fsi.CommandLineArgs |> List.ofArray with
 
     let clock = Diagnostics.Stopwatch.StartNew()
 
-    items "Shots" (fun item ->
-        let text (name: string) = item.GetProperty(name).GetString()
-        share (QuestionPrompts.settingQuestion (Some(place (text "Place") (text "Description"))) (text "Shot")))
+    items "Shots" shares
     |> score "shots"
 
     items "Looks" (fun item -> share (QuestionPrompts.lookQuestion (item.GetProperty("Look").GetString())))
@@ -116,6 +120,21 @@ match fsi.CommandLineArgs |> List.ofArray with
               string (sky.GetProperty(scenario).GetString()[page.Number]),
               share (QuestionPrompts.settingQuestion (World.tryLocation world.PartyLocation world) shot) ]
     |> score "frozen pages"
+| [ _; "fresh" ] ->
+    let kinds, one, two = read "fresh.kinds.json", read "fresh-1.json", read "fresh-2.json"
+
+    let rows =
+        [ for item in (read "fresh.json").GetProperty("Shots").EnumerateArray() do
+              let id = string (item.GetProperty("Id").GetInt32())
+              kinds.GetProperty(id).GetString(), ($"fresh {id}", label one two "Shots" id, shares item) ]
+
+    let hard = rows |> List.filter (fun (kind, _) -> kind <> "open" && kind <> "covered")
+
+    for kind, own in hard |> List.groupBy fst do
+        score kind (List.map snd own)
+
+    score "all hard kinds" (List.map snd hard)
+    score "ALL" (List.map snd rows)
 | [ _; "freeze"; out ] ->
     [ for scenario, seed, pages in frozen do
           for page in pages do
@@ -140,4 +159,4 @@ match fsi.CommandLineArgs |> List.ofArray with
 
               Json.serialize line ]
     |> fun lines -> File.WriteAllText(out, String.concat "\n" lines + "\n")
-| _ -> failwith "setting.fsx check | freeze <out>"
+| _ -> failwith "setting.fsx fresh | check | freeze <out>"

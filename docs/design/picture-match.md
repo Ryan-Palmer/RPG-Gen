@@ -77,9 +77,11 @@ the open air given to 4 of 86 covered shots (4.7%, just under the mark); opening
 "Indoors, with a roof or rock overhead", which is worse than today. Eight of the ten are weak answers. So the rule changes: an answer stands only when
 both orders give it, and with no answer the prompt stays as it is today.
 
-**Marks for this rule, fixed before its run.** The same sets, now seen. Shots: wrong on at most 5% of the outdoor and at most 5% of the covered
-ones; no answer on at most 15%. Looks: wrong on at most 5%. Openings: none wrong. If the outdoor mark fails, both orders must give 0.8, scored
-from the same answers by the same marks. If that fails too, a shot called covered whose look is open keeps the look, and #374 waits.
+**Marks for this rule, fixed before its run.** On fresh shots only (the coordinator's condition: the rule was made from the misses of the
+seen sets, and that run did not keep each order's answer, so they cannot be scored again without the model). `fresh.json`: 278 shots from
+93 other runs, at most two from a story, labelled by two blind readers; items they differ on are left out. Wrong on at most 5% of the
+outdoor and at most 5% of the covered shots; no answer on at most 15%. The hard kinds (doorways, courtyards, cave mouths, tents, ruins,
+windows, boats; up to 12 of each) count in the marks and are also reported apart. If a mark fails, the frozen pages are not answered.
 
 ## 3. The redraw (marks fixed before any drawing)
 
