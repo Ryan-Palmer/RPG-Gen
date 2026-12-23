@@ -8,7 +8,8 @@ name: CI
 
 on:
   push:
-    branches: [v2]
+    # gate/**: a session's branch before it lands, so the browser tests run here and not on Ryan's PC (.run/gate.sh).
+    branches: [v2, "gate/**"]
   pull_request:
     branches: [v2]
   workflow_dispatch:
