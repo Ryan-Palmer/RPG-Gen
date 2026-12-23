@@ -75,3 +75,14 @@ let used = rounds |> List.map (fun fight -> fight.Scenario, fight.Seed) |> Set.o
 let aims = unread |> List.filter (fun fight -> not (used.Contains(fight.Scenario, fight.Seed))) |> List.distinctBy (fun fight -> fight.Scenario, fight.Seed) 
 write "rounds" rounds
 write "rounds-aims" aims
+
+/// The study's own fights in which both readers found a round page that misses or mistells a result: the wording is tuned on these.
+let faulty =
+    set [ "f02"; "f03"; "f05"; "f08"; "f09"; "f11"; "f12"; "f14"; "f15"; "f16"; "f17"; "f21"; "f22"; "f23"; "f25"; "f30"; "f31"; "f34"; "f35"; "f40"; "f42"; "f44"; "f48" ]
+
+cells chosen
+|> List.filter (fun row -> faulty.Contains row[0])
+|> List.map (fun row -> savedOf row 1)
+|> List.filter (start >> Option.isSome)
+|> List.truncate 10
+|> write "rounds-tune"

@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261222-080325-288-head1",
+    "Scenario": "compass-long",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira raises her sword to face the armed men while Bram attempts to scramble toward the crate for cover.",
+    "Mira tries to press her hand against her side to stem the bleeding while looking for a way to strike back. Bram scrambles toward the heavy crate to use it as a shield against the oncoming thugs.",
+    "Bram lunges for the crate to use as cover and attempts to reach Mira's side to shield her from the thugs. Mira tries to grip her weapon one last time to fend off the approaching attacker.",
+    "Bram tries to pull Mira closer behind the crate for cover while Mira attempts to wake up and defend herself.",
+    "Bram attempts to grab a heavy piece of debris from the crate to use as a shield while Mira tries to regain consciousness."
+  ],
+  "untilFightEnds": true
+}
