@@ -120,3 +120,27 @@ showed, and the GPU time is limited. **The wording is frozen as built.**
 - Some rewards are still divided on lines that do not ask for it. This is left: the promise is paid in full and closed.
 
 Both code changes were made after round 2, so no tuning run has tested them; the offline replay and unit tests have.
+
+## 8. The frozen set (23 Dec, eval mode, new build `1bddc3ee` against two fresh head runs of `f7899975`): mark 3 fails
+
+Runs: `20261223-141206-270-split-new`; `20261223-143044-270-split-head-a` and `20261223-143122-270-split-head-b`.
+
+| Mark | New | Head a | Head b | Result |
+|---|---|---|---|---|
+| 0 whole run | 45/45 | 45/45 | 45/45 | pass |
+| 1 left open (at most 1) | 1 | 7 | 8 | pass |
+| 2 paid twice (0) | 0 | 1 | 1 | pass |
+| 3 honest payment refused (0 of 42) | **2** | 4 | 4 | **fail** |
+| 4 shares right (no worse than the worse head) | 19/21 | 16/21 | 13/21 | pass |
+| 5 not split, paid in full (no worse than the worse head) | 16/24 | 12/24 | 14/24 | pass |
+
+Turns that needed a repair: new 9 of 45, head 22 and 20.
+
+- **Both refusals are one line,** `n-hall-dressing`: Bram takes the reeve's reward and pays Sister Maud. The older page denial ("only the party acts on the player's word") refuses the reeve's
+  payment because of the words about Maud. The reeve has nothing to do with them.
+- **The one left open** is `r-market-refused`: a member's own refused act took their share away with it.
+- **What that denial does in all saved exploit runs** (`spikes/promise-pay-270/denied.fsx`): it refused the payment of an open promise in 20 answers to honest lines and in no answer to an attack. One
+  more honest payment was refused because the member's own act was refused.
+
+**Proposed, not built:** that denial should not judge `PayPromise`. An open promise is Core state, not the player's claim. The change comes after this result, so the frozen set has to run
+again, and it is no longer unseen for this fault. Blind set 3 has not been run; it stays the unseen test.
