@@ -177,8 +177,51 @@ machine.
 - **Four references on the CPU, as today, reach 29,441 MiB,** about 1 GB under the target.
 - **Before that,** a first try of the GPU arm stopped on a fault of the script (an encoding makes no picture).
 
-**Next:** the GPU arm again with the repaired script, all eight pages, about 3 minutes, `--go --after <run folder>`. The marks
-stay. No code in the app before it passes.
+## Probe A, second and last try (23 Dec): every mark passes
+
+Same run folder, the GPU arm only, all eight pages, 18:53:16 to 18:54:29. The first try above stays recorded as failed.
+
+| Page | References | CPU, s | GPU, s (of which encoding) | Highest MiB, CPU / GPU |
+|---|---|---|---|---|
+| bell-canals p4 | 2 | 15.9 | 6.0 (1.1) | 28,845 / 29,147 |
+| bell-canals p6 | 2 | 15.4 | 5.2 (.7) | 28,828 / 29,235 |
+| bell-canals p11 | 3 | 15.8 | 6.2 (.8) | 29,108 / 29,520 |
+| bell-canals p9 + new portrait | 2 | 14.4 + 11.6 | 5.3 + 3.2 | 28,981 / 28,836 |
+| compass-woods p1 | 2 | 17.2 | 5.0 (.8) | 29,023 / 28,929 |
+| compass-woods p6 | 3 | 16.4 | 6.2 (.8) | 29,034 / 29,110 |
+| compass-woods p12 | 4 | 16.7 | 6.9 (.7) | 29,223 / 29,406 |
+| compass-woods p10 + new portrait | 3 | 15.0 + 11.3 | 5.8 + 3.5 | 28,936 / 29,121 |
+
+The CPU column is the second CPU arm.
+
+- **Memory: passes.** Highest reading 29,520 MiB (mark 30,500), from 22,103 before the start, read about every .1 s. ComfyUI's log
+  shows the encoder loaded once for each picture, never in the picture's own run.
+- **Speed: passes.** 9.8 s saved on the median picture (mark 5). **This is too large:** the processor was about 73% busy
+  during the CPU arm and 38% during the GPU arm. Phase 0's 7 s on a quiet machine is the figure to plan with.
+- **Pictures: pass,** by my eye alone, on all eight pages and both new portraits: the same people, likeness and action.
+  Differences: a hand on a shield, a dagger's hilt, clouds, the folds of a cloak. Pages 4, 6 and 11 came out the same to
+  the byte as in the first try.
+- **System memory:** at least 57 GB stayed free.
+
+## In play: if `/free` came late there too
+
+Today a late `/free` does no harm to the next picture: words and picture are one request, and the encoder is on the CPU. With this change it
+would do what the first try showed: the encoding is lost, ComfyUI makes it again beside FLUX, and the card goes over 30.5 GB. The
+app has no watch to stop it. So the app needs all of these:
+
+1. **The same order.** Encode, unload, wait for the memory, then draw. A portrait just drawn is unloaded first.
+2. **Unload only, never clear.** `Comfy.free` sends `unload_models` alone, for every caller (pages, covers, the music and
+   faults commands). A late one then costs a reload and loses nothing.
+3. **A check that falls back to the CPU.** Before encoding there must be room for the encoder, and after the unload a new
+   reading must be back within 1.5 GB of the start. If either fails, or a reading fails, the picture is drawn as today, with the
+   encoder on the CPU: ~7 s slower, never over.
+4. **What this does not cover:** an encoding dropped for another reason (ComfyUI started again in between, or system memory
+   nearly full). ComfyUI cannot be asked beforehand whether it still holds one. After each picture its history does say whether
+   the encoding was reused: if not, the app goes back to the CPU encoder until it is started again. One picture could still
+   go over.
+
+**Next, on the coordinator's yes:** build 1 to 4 with tests, then `images draw` and `images judge` on the dev set, head against
+new (about an hour). No check may be worse than the spread between two head runs. No switch: it replaces today's way.
 
 ## Found on the way
 
