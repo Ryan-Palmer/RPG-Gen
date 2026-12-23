@@ -16,8 +16,9 @@ On a round page:
    attack lines.
 3. **Mechanics (code).** Code runs every turn in initiative order and rolls every attack, damage die and
    save. A foe whose target has fallen is retargeted by code.
-4. **Resolve (model).** The Resolver writes the beat and the consequences the dice do not cover: a shove
-   that leaves someone Prone, a dropped weapon, a foe that runs. It no longer writes harm in a fight.
+4. **Resolve (model).** The Resolver writes the consequences the dice do not cover: a shove
+   that leaves someone Prone, a dropped weapon, a foe that runs. It no longer writes harm in a fight. Code writes the
+   beat, one line for each turn (#400, `docs/design/round-pages.md`).
 5. **Commit (code).** The round ends: round timers expire, and the end of the fight is checked.
 6. **Narrate, illustrate.** As today, with the round's facts in initiative order.
 
@@ -394,7 +395,7 @@ of the fight; tell what happens in this order." The page length band for round p
 - `MoveCharacter` and `SetAttitude` for foes that run or yield (with the guard in §3.2);
 - `CreateCharacter` for reinforcements: a Hostile newcomer joins at round end with initiative rolled by code;
 - `Heal` from a potion used as an order;
-- the beat, summary and shot.
+- the summary and shot (the beat is code's since #400).
 
 The Resolver loses, with each case dropped by code and counted (the `restTime` / `fallDamage` pattern, not
 a rejection):

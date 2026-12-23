@@ -2108,3 +2108,6 @@ plot step is taken again, so each arm of an A/B takes it with its own build. `ru
 
 **Round pages** (#400, #399; `docs/design/round-pages.md`). `run rounds --seeds 1 --no-notebook` plays 43 saved fights on from the page before each,
 with the player's saved words and new dice, until the fight ends (`untilFightEnds`). `run rounds-aims --seeds 2 --no-notebook` plays 22 others. They need the local runs they name.
+`rounds-tune` is ten of the fights #357's readers faulted: for wording only, never a gate. A round page's `Timings` hold `lossmissed` (falls, deaths, yields and
+flights its first text left out), `losscoded` (those code's own sentence told in the end) and `closing` (the extra call). `spikes/round-pages-400/pair.fsx` writes a pair's fights for blind readers
+and counts what code can.
