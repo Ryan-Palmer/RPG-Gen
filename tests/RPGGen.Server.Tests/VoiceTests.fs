@@ -256,6 +256,21 @@ let tests =
                       })
           }
 
+          testTask "the DM's question is said by the narrator, live only: no file and no voice line (#224)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) nobody stories ignore
+                          do! Voice.sayLine voice header.Id "What does Bram do?"
+                          Expect.equal (List.ofSeq order) [ "say first: What does Bram do?" ] "said once"
+
+                          let folder = Store.folder stories header.Id
+                          Expect.isFalse (File.Exists(Path.Combine(folder, "voice.jsonl"))) "not recorded"
+                          Expect.isFalse (Directory.Exists(Path.Combine(folder, "voice"))) "not saved"
+                      })
+          }
+
           testTask "a reading that throws lets the next page be read (#241)" {
               do!
                   withStory (fun stories header ->

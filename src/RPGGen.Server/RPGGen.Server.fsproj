@@ -10,6 +10,7 @@
     <Compile Include="ChapterTitles.fs" />
     <Compile Include="Backend.fs" />
     <Compile Include="FakeFight.fs" />
+    <Compile Include="FakeCompanion.fs" />
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Chronicles.fs" />
     <Compile Include="Plots.fs" />

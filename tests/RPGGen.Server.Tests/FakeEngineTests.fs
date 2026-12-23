@@ -12,7 +12,7 @@ let private canned = Fixture.story.Pages
 let private instant = FakeEngine.create Fixture.story.Header.Title canned 0.0
 
 /// Run one backend call and return its outcome with every event it emitted, in order.
-let private record (run: Backend.Emit -> CancellationToken -> System.Threading.Tasks.Task<Result<Page, string>>) =
+let private record (run: Backend.Emit -> CancellationToken -> System.Threading.Tasks.Task<Result<'outcome, string>>) =
     task {
         let events = ConcurrentQueue<Shared.TurnEvent>()
         let! outcome = run events.Enqueue CancellationToken.None
@@ -30,6 +30,7 @@ let private shape (event: Shared.TurnEvent) =
     | Shared.PageReady _ -> "PageReady"
     | Shared.PictureReady _ -> "PictureReady"
     | Shared.ChronicleReady _ -> "ChronicleReady"
+    | Shared.Questioned _ -> "Questioned"
     | Shared.Failed _ -> "Failed"
 
 let private narration (events: Shared.TurnEvent list) =
@@ -63,9 +64,18 @@ let tests =
 
           testTask "a turn streams the pipeline's events in the pipeline's order" {
               let! outcome, events =
-                  record (instant.Turn Fixture.story.Header [ canned.Head ] "We walk to the landing.")
+                  record (
+                      instant.Turn
+                          Fixture.story.Header
+                          [ canned.Head ]
+                          (Shared.PlayerTurn.first "We walk to the landing.")
+                  )
 
-              let page: Page = Expect.wantOk outcome "the fake turn succeeds"
+              let page =
+                  match outcome with
+                  | Ok(Shared.Written page) -> page
+                  | other -> failtest $"no page: {other}"
+
               let shapes = events |> List.map shape |> List.filter (fun name -> name <> "NarrationDelta")
 
               Expect.equal

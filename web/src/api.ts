@@ -92,6 +92,7 @@ export interface MemberView {
   Conditions: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
+  Joined?: string; // when a companion joined the party (#224); absent for the story's own characters
   Gold: number; // copper pieces
   Items: ItemView[];
   Portrait?: string; // relative to the story folder, once drawn (Phase 3): the newest drawn look's (#44)
@@ -206,7 +207,7 @@ export interface CombatantView {
   Health: "unhurt" | "hurt" | "bloodied" | "down" | "dead";
   /** A foe's distance from the party as the page ends (#198); absent for party members, the dead and older fights. */
   Zone?: "close" | "a move away" | "far off";
-  Defaulted: boolean; // a party member given no order this round
+  Defaulted?: string; // given no order this round: what code had them do
 }
 
 export interface PageDice {
@@ -259,6 +260,8 @@ export interface PersonView {
   LastSeenAt: string;
   Notes: PersonNote[];
   Portrait?: string;
+  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now. */
+  Ask?: { Barred?: string };
 }
 
 /** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */
@@ -279,6 +282,8 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
+  /** The DM asks whether the words ask this person to join the party (#224): no page was written. */
+  | { kind: "Questioned"; question: string; invites: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -468,6 +473,8 @@ function parseEvent(block: string): TurnEvent | undefined {
       return { kind: "PictureReady", picture: payload as unknown as Picture };
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
+    case "Questioned":
+      return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -517,9 +524,17 @@ async function streamPost(
   return response;
 }
 
-/** Take a turn; with `screen`, the stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, onEvent: (event: TurnEvent) => void, screen = false) =>
-  streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input }, onEvent);
+/** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
+export type Answer = { Invites?: string };
+
+/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+ *  stream carries the DM screen's events too. */
+export const takeTurn = (id: string, input: string, answer: Answer | undefined, onEvent: (event: TurnEvent) => void, screen = false) =>
+  streamPost(
+    `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
+    { Input: input, Answering: answer !== undefined, ...answer },
+    onEvent,
+  );
 
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 
@@ -774,6 +789,20 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
+
+/** A hero's own line, reworded for the next book. */
+export interface HeroLine {
+  Id: string;
+  Concept: string;
+}
+
+/** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
+export const beginSequel = (
+  id: string,
+  lines: HeroLine[],
+  onEvent: (event: TurnEvent) => void,
+  onOpen?: (response: Response) => void,
+) => streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
 
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text: string): string {

@@ -23,6 +23,7 @@
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
+    <Compile Include="CompanionStepTests.fs" />
     <Compile Include="NarrationTests.fs" />
     <Compile Include="LoopTests.fs" />
     <Compile Include="SuggestTests.fs" />
@@ -41,6 +42,7 @@
     <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />

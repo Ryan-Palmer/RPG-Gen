@@ -16,7 +16,8 @@ let private castDraft name kind role : ArcDraft.Cast =
       Kind = kind
       Role = role
       Wants = ""
-      Safety = ArcDraft.Dangerous }
+      Safety = ArcDraft.Dangerous
+      Hub = ArcDraft.NotHub }
 
 let private act question owner what needs : ArcDraft.Act =
     { Question = question
@@ -83,7 +84,23 @@ let fakeWriter (spines: ArcDraft.Spine list) =
 
     { Asked = asked
       Writer =
-        { Spine =
+        { Places =
+            fun prompt _ ->
+                asked.Enqueue("places", prompt)
+
+                Task.FromResult(
+                    Ok(
+                        { Places =
+                            [ { Name = "Oakhaven"
+                                Description = "a stock town"
+                                Visual = "oaks" }
+                              { Name = "Glasswater"
+                                Description = "a town of glassblowers"
+                                Visual = "smoking chimneys" } ] }
+                        : ArcDraft.NewPlaces
+                    )
+                )
+          Spine =
             fun prompt _ ->
                 asked.Enqueue("spine", prompt)
                 let index = min count.Value (spines.Length - 1)
@@ -120,6 +137,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
+          Hooks = None
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
@@ -523,12 +541,14 @@ let tests =
                     Title = "t"
                     Goal = "g"
                     Holder = holder
+                    Pay = Rich
                     Taken = Some(QuestId "q", 2) }
 
               let place, person = LocationId "inn", CharacterId "tam"
 
               let events =
-                  [ HooksSeeded(place, 1, [])
+                  [ HubJudged(place, true)
+                    HooksSeeded(place, 1, [])
                     HooksSeeded(place, 1, [ hook (ContactPlace place); hook (ContactPerson person) ])
                     HookTaken(HookKey "h1", QuestId "q", 2)
                     SideQuestDrafted(side None SideRunning)
@@ -540,6 +560,102 @@ let tests =
                     SideQuestEnded(key, Rewarded, 5) ]
 
               Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "read back"
+          }
+
+          test "without the jobs' writer no place is asked about work and no job is written (#272, until slice 4)" {
+              let fake = fakeWriter [ spine ]
+              let result = step (plotter (fun _ -> true) fake) [ openingPage () ]
+              Expect.contains (agents fake) "safecheck" "the safe-place question is"
+              Expect.isFalse (agents fake |> List.contains "hubcheck") "never asked"
+
+              Expect.isEmpty
+                  (result.Arc |> List.filter (fun event -> event.IsHooksSeeded || event.IsHubJudged))
+                  "nothing recorded"
+          }
+
+          test
+              "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken when the party agrees (#272)" {
+              let offers = ConcurrentQueue<string list>()
+
+              let fake jobs =
+                  let fake = fakeWriter [ spine ]
+
+                  { fake with
+                      Writer =
+                          { fake.Writer with
+                              Hooks =
+                                  Some(fun holders prompt _ ->
+                                      offers.Enqueue holders
+                                      fake.Asked.Enqueue("hooks", prompt)
+                                      Task.FromResult jobs) } }
+
+              let place = Id.location world.PartyLocation
+
+              let job title : SideDraft.Hook =
+                  { Title = title
+                    Goal = "goal-of-the-job"
+                    Holder = place
+                    Pay = Small }
+
+              let written = fake (Ok { Hooks = [ job "The Lost Net"; job "The Loud Ghost" ] })
+              let result = step (plotter (fun agent -> agent = "hubcheck") written) [ openingPage () ]
+              Expect.contains result.Arc (HubJudged(world.PartyLocation, true)) "a hub"
+              Expect.contains (Seq.head offers) place "the place can hold a job"
+              let opened = recorded result [ openingPage () ]
+              let known = Evolve.ofPages opened
+              Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
+
+              let note = NotebookPrompts.notebookNote known opened
+              Expect.stringContains note "\"The Lost Net\"" "the title"
+              Expect.stringContains note "goal-of-the-job" "the goal"
+
+              let hubsAsked () = agents written |> List.filter ((=) "hubcheck") |> List.length
+              let first = hubsAsked ()
+
+              let next =
+                  opened
+                  @ [ { blank 1 with
+                          Input = "words-of-the-player" } ]
+
+              let refused = step (plotter (fun _ -> false) written) next
+              Expect.isFalse (refused.Arc |> List.exists _.IsHookTaken) "not agreed"
+
+              let taking = step (plotter (fun agent -> agent = "takencheck") written) next
+              Expect.contains taking.Arc (HookTaken(HookKey "h1", QuestId "the-lost-net", 1)) "the first yes takes it"
+
+              Expect.equal
+                  (taking.Arc |> List.filter (fun event -> event.IsQuestStarted || event.IsHookTaken) |> List.length)
+                  2
+                  "one job, its quest made from it"
+
+              let asked = written.Asked |> Seq.filter (fst >> (=) "takencheck") |> Seq.map snd |> Seq.toList
+
+              Expect.equal asked.Length 3 "both jobs, then the first alone"
+              Expect.stringContains asked.Head "words-of-the-player" "what the player wrote"
+              Expect.equal (hubsAsked ()) first "no place is asked about twice"
+
+              let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
+
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after
+              Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
+
+              let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
+              let nothing = step (plotter (fun _ -> false) away) [ openingPage () ]
+              Expect.contains nothing.Arc (HubJudged(world.PartyLocation, false)) "not a hub"
+              Expect.isFalse (agents away |> List.contains "hooks") "no job is written"
+
+              let failing = fake (Error "no model")
+              let failed = step (plotter (fun agent -> agent = "hubcheck") failing) [ openingPage () ]
+              Expect.isEmpty (failed.Arc |> List.filter _.IsHooksSeeded) "asked for again after the next page"
+              Expect.stringContains (Expect.wantSome failed.Problem "said") "the jobs" "the reason"
+              Expect.isSome failed.Notebook "the step goes on"
+          }
+
+          test "the jobs' schema offers two or three, held by the ids given" {
+              let schema = Schema.jobHooks [ "old-tam"; "cliff-foot" ]
+              Expect.stringContains schema "\"old-tam\"" "an id"
+              Expect.stringContains schema "\"minItems\":2" "at least two"
+              Expect.stringContains schema "\"maxItems\":3" "at most three"
           }
 
           test "the turning point ends the act; the next act is detailed in the same step" {

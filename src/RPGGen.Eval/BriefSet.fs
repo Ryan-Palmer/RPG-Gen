@@ -117,7 +117,7 @@ let givenAway (item: TypedItem) =
     match startOf false item with
     | None -> []
     | Some world ->
-        let read = ArcPrompts.spineUser world [] world.Locations[world.PartyLocation] |> StoryArc.nameWords
+        let read = ArcPrompts.spineUser None world [] world.Locations[world.PartyLocation] |> StoryArc.nameWords
 
         item.QuestWords |> List.filter (startsOne read)
 

@@ -427,6 +427,9 @@ let chapterTitle = forType<ChapterTitle> Ids.Empty
 /// The new place when the party-move question answers NEW (#182, Core PartyMove.Sketch).
 let newPlace = forType<PartyMove.Sketch> Ids.Empty
 
+/// The class someone takes up as they join the party (#224).
+let companionClass = forType<CompanionCheck.Choice> Ids.Empty
+
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
 /// is the writing order). Lengths are checked in code (TablePrompts.tidyChronicle), not by the grammar: a grammar cap
 /// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).
@@ -611,12 +614,21 @@ let arcSpine =
     |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
     |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
 
+/// The places a sequel may start at (#223).
+let newPlaces = forType<ArcDraft.NewPlaces> Ids.Empty |> sizeAt [ "Places" ] 6 6
+
 /// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
 let arcDetail (nodes: int) =
     forType<ArcDraft.Detail> Ids.Empty
     |> sizeAt [ "Beats" ] nodes nodes
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
+
+/// The jobs of a hub (#272): two or three, each held by one of these ids.
+let jobHooks (holders: string list) =
+    forType<SideDraft.Hooks> Ids.Empty
+    |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
+    |> enumAt [ "Hooks"; "Holder" ] holders
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =

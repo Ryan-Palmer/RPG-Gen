@@ -1,0 +1,172 @@
+{
+ "items": [
+  {
+   "Key": "agree-01",
+   "Situation": "sit-01",
+   "Input": "Elsbeth crouches in the mare's empty tack room and studies the straw for boot prints. \"Goodwin, who had the key to this place on the night the bridle went?\"",
+   "Agrees": true,
+   "Why": "already investigating the theft, first question of the job"
+  },
+  {
+   "Key": "agree-02",
+   "Situation": "sit-02",
+   "Input": "Yes please, Nan, two bowls of the smoked eel and a bed for the night. We'll keep out of that business with the Turnstones.",
+   "Agrees": false,
+   "Why": "the yes is to food and a bed; stays out of the quarrel"
+  },
+  {
+   "Key": "agree-03",
+   "Situation": "sit-03",
+   "Input": "Pocket pulls the lamp notice off the board and tucks it in with the cards. \"Come on Sunniva, I want to be out in the street before the first one goes dark.\"",
+   "Agrees": true,
+   "Why": "takes the notice down and sets out"
+  },
+  {
+   "Key": "agree-04",
+   "Situation": "sit-04",
+   "Input": "Sure, Cadoc, we'll share your table and a jug of ale. But we won't be chasing any stag for you, sorry.",
+   "Agrees": false,
+   "Why": "the sure is to a drink; the hunt is refused"
+  },
+  {
+   "Key": "agree-05",
+   "Situation": "sit-05",
+   "Input": "Amabel asks Sister Philomena how many coins came with the green ink letter, and whether pilgrims leave many pleas like that one.",
+   "Agrees": false,
+   "Why": "only asks about the plea and its coins; any answer leaves it at a question"
+  },
+  {
+   "Key": "agree-06",
+   "Situation": "sit-06",
+   "Input": "\"Deal, Master Ferrow, you'll have your book back,\" says Vesper. \"I'd like a silver ring for my trouble if you can spare one, but I'll do it either way.\"",
+   "Agrees": true,
+   "Why": "a plain yes; the haggle does not hold it back"
+  },
+  {
+   "Key": "agree-07",
+   "Situation": "sit-07",
+   "Input": "We hide in the orchard tonight, me up the biggest apple tree and Iorwen behind the wall, and grab him when he comes for the apples",
+   "Agrees": true,
+   "Why": "starts doing the job: an ambush for the thief"
+  },
+  {
+   "Key": "agree-08",
+   "Situation": "sit-08",
+   "Input": "Cosmo reads the board from top to bottom, then strolls off along the moorings, asking which boat belongs to the family with the old silver key.",
+   "Agrees": false,
+   "Why": "reads the notice, walks past it and carries on with the main story"
+  },
+  {
+   "Key": "agree-09",
+   "Situation": "sit-09",
+   "Input": "Very well, madam, Gorm and I will find out who had your wine. Now, who holds the keys to that warehouse?",
+   "Agrees": true,
+   "Why": "one hero says yes for both and asks the first question"
+  },
+  {
+   "Key": "agree-10",
+   "Situation": "sit-10",
+   "Input": "Idris asks Sigrun if any rider has come up to the fort with a letter from the ambassador, and where he can stable his mule.",
+   "Agrees": false,
+   "Why": "talks to the holder about the main story and a stable, not the flock"
+  },
+  {
+   "Key": "agree-11",
+   "Situation": "sit-01",
+   "Input": "What's the most you'd pay for that bridle, Goodwin? Name your figure, then Dob and I will go off and argue about it over supper before you get an answer.",
+   "Agrees": false,
+   "Why": "haggles; whatever figure he names, the answer comes later"
+  },
+  {
+   "Key": "agree-12",
+   "Situation": "sit-02",
+   "Input": "go tell the turnstones we're coming to talk, nan. kaveth and me will get you both back to work on that pier",
+   "Agrees": true,
+   "Why": "promises the goal and starts on it"
+  },
+  {
+   "Key": "agree-13",
+   "Situation": "sit-03",
+   "Input": "Agreed, Hesper, we'll wash the pots tonight to pay for our supper. The street lamps are somebody else's problem though.",
+   "Agrees": false,
+   "Why": "agreed is about washing pots; the lamps are refused"
+  },
+  {
+   "Key": "agree-14",
+   "Situation": "sit-04",
+   "Input": "Ruark shoulders his axe. \"Show me where your cattle broke, Cadoc. We will follow the beast from there and bring you your proof.\"",
+   "Agrees": true,
+   "Why": "sets out on the hunt and promises the proof"
+  },
+  {
+   "Key": "agree-15",
+   "Situation": "sit-05",
+   "Input": "Amabel takes the green ink letter out of the box and tells Sister Philomena they'll have the old lady here in time for the blessing day.",
+   "Agrees": true,
+   "Why": "takes the plea and promises its goal"
+  },
+  {
+   "Key": "agree-16",
+   "Situation": "sit-06",
+   "Input": "\"Have a look at this cog, Master Ferrow,\" says Bertrand, and puts it on the bench. \"Whose maker's mark is that? You must know every hand in Coppergate.\"",
+   "Agrees": false,
+   "Why": "asks the holder about the main story's cogs, not the design book"
+  },
+  {
+   "Key": "agree-17",
+   "Situation": "sit-07",
+   "Input": "Let us sleep on it, Widow Dunn. Iorwen and I will talk it over and give you an answer in the morning.",
+   "Agrees": false,
+   "Why": "offers only to think about it"
+  },
+  {
+   "Key": "agree-18",
+   "Situation": "sit-08",
+   "Input": "Hildrun stows the harvest cup under the bench of the quickest boat and casts off. \"Row, Cosmo! We'll be at the weir before that other lot have their boots on.\"",
+   "Agrees": true,
+   "Why": "starts the race with the cup aboard"
+  },
+  {
+   "Key": "agree-19",
+   "Situation": "sit-09",
+   "Input": "\"Yes to the glass of wine, Ottoline, thank you,\" says Zephrine. \"As for your missing casks, no. We have our own meeting to get ready for.\"",
+   "Agrees": false,
+   "Why": "yes is to a glass of wine; the casks get a no"
+  },
+  {
+   "Key": "agree-20",
+   "Situation": "sit-10",
+   "Input": "Yes, Sigrun, we'll stand guard over your sheep until the last one is shorn. And if there's a blanket going spare, Nyssa would love one.",
+   "Agrees": true,
+   "Why": "a plain yes to the goal; the blanket is only a hope"
+  },
+  {
+   "Key": "agree-21",
+   "Situation": "sit-05",
+   "Input": "Skarn leaves the letter in the box and sits down by Joren. \"Never mind the pleas. Who came to the cathedral the night the finger went?\"",
+   "Agrees": false,
+   "Why": "leaves the plea and carries on with the main story"
+  },
+  {
+   "Key": "agree-22",
+   "Situation": "sit-03",
+   "Input": "I say yes for both of us, Hesper. Pocket will grumble about the late nights but we'll get your street lamps burning again.",
+   "Agrees": true,
+   "Why": "one hero agrees for all and names the goal"
+  },
+  {
+   "Key": "agree-23",
+   "Situation": "sit-08",
+   "Input": "Sure, Delia, we'll help you paint your boat this afternoon. Somebody else can carry the village cup, we're not racing anyone.",
+   "Agrees": false,
+   "Why": "sure is to painting a boat; the race is refused"
+  },
+  {
+   "Key": "agree-24",
+   "Situation": "sit-06",
+   "Input": "ok we'll take the job. Bertrand keeps the old partner talking at the front door and I slip in the back for the design book, nobody gets hurt",
+   "Agrees": true,
+   "Why": "says so outright and plans it"
+  }
+ ]
+}

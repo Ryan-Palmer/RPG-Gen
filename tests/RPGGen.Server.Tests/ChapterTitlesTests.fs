@@ -22,6 +22,12 @@ let private answering (words: string) : ChapterTitles.Titler = fun _ _ -> Task.F
 let private titledWith (titler: ChapterTitles.Titler) (earlier: Page list) (page: Page) =
     (ChapterTitles.titled titler "The Silver Compass" earlier page).Result
 
+/// The chapter title of a turn's page.
+let private titleOf (turned: Shared.Turned) =
+    match turned with
+    | Shared.Written page -> page.ChapterTitle
+    | Shared.DmAsks _ -> None
+
 [<Tests>]
 let tests =
     testList
@@ -91,8 +97,8 @@ let tests =
           }
 
           test "a reader who leaves keeps the written page: the titler runs on the server's own time (#241)" {
-              let write _ _ (_: string) (_: unit) (_: CancellationToken) : Task<Result<Page, string>> =
-                  Task.FromResult(Ok beginning)
+              let write _ _ (_: string) (_: unit) (_: CancellationToken) : Task<Result<Shared.Turned, string>> =
+                  Task.FromResult(Ok(Shared.Written beginning))
 
               // The titler sees the server's token, never the reader's, so it answers though the reader has gone.
               let titler: ChapterTitles.Titler =
@@ -103,7 +109,7 @@ let tests =
               left.Cancel()
               let turn = ChapterTitles.turn titler write
               let written = (turn fixture.Header before "we go on" () left.Token).Result
-              Expect.equal (written |> Result.map _.ChapterTitle) (Ok(Some "The Vanishing Tide")) "stored, and titled"
+              Expect.equal (written |> Result.map titleOf) (Ok(Some "The Vanishing Tide")) "stored, and titled"
           }
 
           test "a titler that never answers is given up at its deadline; the page keeps its code-made name (#241)" {
@@ -185,12 +191,12 @@ let tests =
           }
 
           test "a backend's turn and opening are titled once the page is written; an error passes through" {
-              let write _ _ (_: string) (_: unit) (_: CancellationToken) : Task<Result<Page, string>> =
-                  Task.FromResult(Ok beginning)
+              let write _ _ (_: string) (_: unit) (_: CancellationToken) : Task<Result<Shared.Turned, string>> =
+                  Task.FromResult(Ok(Shared.Written beginning))
 
               let turn = ChapterTitles.turn (answering "The Vanishing Tide") write
               let result = (turn fixture.Header before "we go on" () CancellationToken.None).Result
-              Expect.equal (result |> Result.map _.ChapterTitle) (Ok(Some "The Vanishing Tide")) "titled"
+              Expect.equal (result |> Result.map titleOf) (Ok(Some "The Vanishing Tide")) "titled"
 
               let opening =
                   ChapterTitles.opening

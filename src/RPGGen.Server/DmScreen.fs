@@ -27,6 +27,12 @@ let traceLink (trace: string) (span: string) =
 let spoilerStages =
     set [ "plot"; "scenecheck"; "cluecheck"; "hindercheck"; "arc"; "arccheck"; "beatcheck"; "safecheck" ]
 
+/// The companion questions (#224): that one was asked at all says the arc lets a person on the page join (and one never
+/// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
+let private companionStage (name: string) = name.StartsWith "companion"
+
+let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (companionStage line.Stage)
+
 /// The root span of a page's run, and its tags.
 let rootName = "page"
 let private storyTag = "rpggen.screen.story"
@@ -97,6 +103,10 @@ let words (world: World) (event: Event) : string =
     | CharacterMoved(who, toward) -> $"{character who} goes to {place toward}"
     | PartyMoved(toward, members) ->
         $"""the party goes to {place toward} ({String.Join(", ", members |> List.map character)})"""
+    | CompanionJoined joined ->
+        $"""{joined.Name} joins the party ({joined.Class |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
+    | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
+    | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
     | Damaged(who, amount, damageType, reason, after) ->
@@ -146,6 +156,7 @@ let words (world: World) (event: Event) : string =
     | ActBegan _
     | ActEnded _
     | PlaceJudged _
+    | HubJudged _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
@@ -163,6 +174,7 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
@@ -288,6 +300,7 @@ let callsOf (spoilers: bool) (lines: Store.CallLine list) (number: int) =
         runs
         |> List.maxBy (List.map _.Started >> List.max)
         |> List.sortBy _.Started
+        |> List.filter (shows spoilers)
         |> List.map (call spoilers)
 
 /// Page `page` on the screen, after the world `before` it, with its calls. What the page makes for the DM's arc (the
@@ -305,6 +318,17 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
         |> Array.filter (fun line -> line <> "")
         |> Array.toList
 
+    // A refusal by or for the companion questions (#224) would say that one was asked: with its op, for spoilers only.
+    let kept, refusals =
+        if spoilers then
+            page.Requested, page.Rejected
+        else
+            let telling, refusals = page.Rejected |> List.partition CompanionCheck.tells
+
+            page.Requested
+            |> List.filter (fun op -> not (telling |> List.exists (fun refusal -> refusal.Op = op))),
+            refusals
+
     { Number = page.Number
       Input = page.Input
       Round = page.Round
@@ -318,8 +342,8 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
             match roll with
             | Refused(who, reason) -> Some $"{name who}: {reason}"
             | _ -> None)
-      Ops = page.Requested |> List.map Json.serialize
-      Rejected = rejected page.Rejected
+      Ops = kept |> List.map Json.serialize
+      Rejected = rejected refusals
       Repaired = page.Repaired
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
@@ -342,7 +366,7 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
               Rejected = rejected aside.Rejected })
       Beat = page.Beat
       Summary = page.Summary
-      Timings = page.Timings
+      Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (companionStage name))
       Calls = calls }
 
 /// Every page of a story on the screen, oldest first, each with its latest run's calls; and the latest run after them
@@ -626,7 +650,7 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
                         safely log $"story {story}, page {number}: a call arrived after the writer closed"
 
                     match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
-                    | true, watch -> watch (call false line)
+                    | true, watch when shows false line -> watch (call false line)
                     | _ -> ()
         with error ->
             safely log $"a call was not recorded ({error.Message})"

@@ -42,7 +42,7 @@ let private castEntry key kind name bound : CastEntry =
       Wants = None
       Bound = bound
       Safe = false
-      MayJoin = false }
+      Hub = None }
 
 /// Two acts. Act 1's opened beat needs the party's place, so its line is due from the start; its turning point needs
 /// Netta Crane, who is not in the world.
@@ -120,7 +120,8 @@ let private quiet first last = [ for number in first..last -> page number [] ]
 let private hookDraft title holder : SideDraft.Hook =
     { Title = title
       Goal = "Bring Pell home from the salt mill."
-      Holder = holder }
+      Holder = holder
+      Pay = Fair }
 
 let private beat what needs : SideDraft.Beat =
     { What = what
@@ -141,17 +142,20 @@ let private draft: SideDraft.Quest =
             Kind = ArcDraft.Place
             Role = "a mill on the marsh"
             Wants = ""
-            Safety = ArcDraft.Dangerous }
+            Safety = ArcDraft.Dangerous
+            Hub = ArcDraft.NotHub }
           { Name = "Pell"
             Kind = ArcDraft.Person
             Role = "Tam's nephew"
             Wants = "to go home"
-            Safety = ArcDraft.Safe }
+            Safety = ArcDraft.Safe
+            Hub = ArcDraft.NotHub }
           { Name = "Extra"
             Kind = ArcDraft.Person
             Role = "nobody needs them"
             Wants = ""
-            Safety = ArcDraft.Safe } ]
+            Safety = ArcDraft.Safe
+            Hub = ArcDraft.NotHub } ]
       Who = "Old Tam"
       Loses = "his only kin"
       Obstacle = beat "The mill's dogs are loose in the yard." [ "Salt Mill" ]
@@ -162,12 +166,21 @@ let private draft: SideDraft.Quest =
         { What = "Tam gives up his boat's silver."
           Needs = [] } }
 
-let private opened = Evolve.fold world [ ArcDrafted arc; PlaceJudged(here, true) ]
+let private opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
 
 let private hooks = SideQuests.ofHooks opened { Hooks = [ hookDraft "The Salt Mill" "old-tam" ] }
 
 let private hook = hooks.Head
-let private taking = SideQuests.take opened (page 2 []) hook
+
+let private started title : Event =
+    QuestStarted
+        { Id = QuestId "the-salt-mill"
+          Title = title
+          Goal = hook.Goal
+          Notes = []
+          Status = Active }
+
+let private taking = [ started hook.Title; HookTaken(hook.Key, QuestId "the-salt-mill", 2) ]
 
 /// The story up to the page the job was taken on, with more events before it, in a safe place.
 let private takenPages (before: Event list) =
@@ -234,11 +247,12 @@ let private line (world: World) = StoryArc.nextTurn world |> Option.map (_.Key >
 let private hookTests =
     testList
         "hooks"
-        [ test "seeded in a safe place with nothing on offer, once an act" {
+        [ test "seeded in a hub with nothing on offer, once an act" {
               Expect.isTrue (SideQuests.toSeed opened 1) "an empty hub"
               Expect.isFalse (SideQuests.toSeed world 1) "no arc"
 
-              Expect.isFalse (SideQuests.toSeed (Evolve.fold opened [ PlaceJudged(here, false) ]) 1) "not a safe place"
+              Expect.isFalse (SideQuests.toSeed (Evolve.fold opened [ HubJudged(here, false) ]) 1) "not a hub"
+              Expect.isFalse (SideQuests.toSeed (Evolve.fold world [ ArcDrafted arc ]) 1) "never judged"
 
               let seeded = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
               Expect.isFalse (SideQuests.toSeed seeded 2) "one is on offer"
@@ -252,7 +266,7 @@ let private hookTests =
               Expect.isTrue (SideQuests.toSeed nextAct 9) "a new act"
           }
 
-          test "code keeps usable drafts: a title, a line, an able holder, two for the place and one for people" {
+          test "code keeps usable drafts: a title, a line, an able holder, one a person, three in all" {
               let drafts =
                   [ hookDraft "One" "cliff-foot"
                     hookDraft "ONE!" "cliff-foot"
@@ -267,8 +281,10 @@ let private hookTests =
                         Goal = " " } ]
 
               let made = SideQuests.ofHooks opened { Hooks = drafts }
-              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Four" ] "kept"
+              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Three" ] "kept"
               Expect.equal (made |> List.map _.Key) [ HookKey "h1"; HookKey "h2"; HookKey "h3" ] "code's keys"
+              let people = SideQuests.ofHooks opened { Hooks = List.skip 3 drafts }
+              Expect.equal (people |> List.map _.Title) [ "Three"; "Four" ] "one of Tam's"
           }
 
           test "a hostile, dead or hidden person offers nothing" {
@@ -283,26 +299,48 @@ let private hookTests =
               refused [ TagSet(Character tam, "hidden") ]
           }
 
-          test "taking a job: the quest the page started, or one made from the hook" {
-              let own =
-                  QuestStarted
-                      { Id = QuestId "find-pell"
-                        Title = "Find Pell"
-                        Goal = "g"
-                        Notes = []
-                        Status = Active }
+          test "taking a job makes its quest, under an id of its own" {
+              let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
+              Expect.equal (SideQuests.take onOffer (page 2 []) hook) taking "made from the job"
+              let known = Evolve.fold onOffer [ started "The Salt Mill" ]
+
+              Expect.contains
+                  (SideQuests.take known (page 2 []) hook)
+                  (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2))
+                  "never another quest's id"
+          }
+
+          test "a page cannot start a job on offer itself (272-agree, agree-17)" {
+              let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
+              let job = StartQuest("the salt mill!", "Any goal")
+              let other = StartQuest("Find Pell", "Find him")
+              Expect.equal (SideQuests.dropStarts onOffer [ job; other ]) ([ other ], [ job ]) "only the job's"
+              Expect.equal (SideQuests.dropStarts opened [ job ]) ([ job ], []) "no such job"
+              let taken = Evolve.fold onOffer taking
+              Expect.equal (SideQuests.dropStarts taken [ job ]) ([ job ], []) "taken: the rules decide"
+          }
+
+          test "the arc writer's own place is judged by its choices when it is made, and never twice" {
+              let inn =
+                  { castEntry "k3" CastPlace "The Gull Inn" None with
+                      Safe = true
+                      Hub = Some true }
+
+              let place = LocationId "the-gull-inn"
 
               Expect.equal
-                  (SideQuests.take opened (page 2 [ own ]) hook)
-                  [ HookTaken(hook.Key, QuestId "find-pell", 2) ]
-                  "tied"
+                  (StoryArc.choices opened inn place)
+                  [ PlaceJudged(place, true); HubJudged(place, true) ]
+                  "both"
 
-              let after = Evolve.fold opened (HooksSeeded(here, 1, hooks) :: taking)
-              Expect.equal after.Quests[QuestId "the-salt-mill"].Goal hook.Goal "made"
-              Expect.equal after.Hooks.Head.Taken (Some(QuestId "the-salt-mill", 2)) "taken"
+              Expect.equal
+                  (StoryArc.choices opened { inn with Hub = None } place)
+                  [ PlaceJudged(place, true) ]
+                  "an older arc"
 
-              let again = SideQuests.take after (page 3 []) hook
-              Expect.contains again (HookTaken(hook.Key, QuestId "the-salt-mill-2", 3)) "an id of its own"
+              let judged = Evolve.fold opened [ PlaceJudged(place, false); HubJudged(place, false) ]
+              Expect.isEmpty (StoryArc.choices judged inn place) "answered already"
+              Expect.equal (StoryArc.unjudged opened.Hubs opened []) [] "the hub question is not asked again"
           }
 
           test
@@ -385,7 +423,8 @@ let private draftTests =
                                 Kind = ArcDraft.Place
                                 Role = "where Pell's kin wait"
                                 Wants = ""
-                                Safety = ArcDraft.Safe } ]
+                                Safety = ArcDraft.Safe
+                                Hub = ArcDraft.NotHub } ]
                       HandIn = "Ledge Cave" }
 
               let problems = Expect.wantError (sideOf [] caveHandIn) "never seen"
@@ -417,7 +456,8 @@ let private draftTests =
                                 Kind = ArcDraft.Person
                                 Role = "the quarry"
                                 Wants = ""
-                                Safety = ArcDraft.Dangerous } ]
+                                Safety = ArcDraft.Dangerous
+                                Hub = ArcDraft.NotHub } ]
                       Climax = beat "It turns at bay." [ quarry; "Old Tam" ] }
 
               let problems = Expect.wantError (sideOf [] (hunt "Netta Crane")) "Netta is needed"
@@ -468,7 +508,7 @@ let private playTests =
 
               Expect.equal
                   bound
-                  [ CastBound(CastKey "s1k2", Location mill, 3); PlaceJudged(mill, false) ]
+                  [ CastBound(CastKey "s1k2", Location mill, 3); PlaceJudged(mill, false); HubJudged(mill, false) ]
                   "bound by name, with the writer's judgement"
 
               let there = Evolve.fold made (bound @ [ PartyMoved(mill, made.Party) ])

@@ -1,0 +1,1235 @@
+{
+  "items": [
+    {
+      "attitude": "Indifferent",
+      "concept": "a hooded figure on mechanical stilts",
+      "description": "A hooded figure using heavy, archaic machinery to navigate the treacherous tide.",
+      "holds": [
+        "Pistol",
+        "Scimitar",
+        "Studded Leather Armor"
+      ],
+      "id": "p01",
+      "latest": "The rain turned into a stinging curtain of salt and ice, blurring the line between the grey sky and the churning sea. Mira and Bram remained low, their breath blooming in the freezing air as they watched the stranger. The figure on the mechanical legs moved with a desperate, jarring rhythm, ignoring the travelers as the tide began to lick at the base of the rocks. With every heavy, clanking stride, the contraption let out a low, mournful wail. It was a hollow, sobbing sound that pierced through the roar of the surf, sounding less like grinding iron and more like a dying beast in its final moments. As the smuggler struggled against the rising waters, the frantic, stumbling pace suggested the cargo held within those sludge-streaked crates was far more precious—or far more cursed—than mere stolen coin.",
+      "name": "Smuggler",
+      "owes": [],
+      "seen": [
+        "Mira successfully scales the cliff, but Bram slips back into the surf, revealing a sludge-covered crate near the smuggler.",
+        "Mira discovers a strange, spinning brass compass hidden within the sludge-soaked crate just as the smuggler prepares to fire.",
+        "Mira successfully refocuses Bram, but his attempt to assert authority fails as the smuggler begins to move frantically against the rising tide."
+      ],
+      "source": "20261221-202904-253-dev-head-b/compass-trouble/3/12",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A local fisherman with a sharp tongue.",
+      "description": "A weary figure in a sodden coat and a dripping cap shuffles from behind a heap of tangled fishing nets, a thick beard damp with rain. He casts a sideways glance toward a dark cave, his expression unimpressed.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p02",
+      "latest": "The sky opened up, turning the freezing drizzle into a stinging downpour that lashed against the shingle. Sitting on the wet stones was no comfort; the cold seeped through leather and wool, chilling them to the bone. Mira squinted through the grey curtain of rain, her eyes aching from the strain, but she missed the brief, subtle shift of a shadow dancing near the cave's mouth. Bram remained a silent sentinel, his broad shoulders braced against the spray as he watched the dark treeline. The heavy mist and the relentless crashing of the salt spray made the world feel small, pressing in on them like a physical weight. Nearby, the oily puddles shimmered with an unnatural, iridescent sheen, a silent reminder of the strange cargo the southern wind had delivered. Somewhere in the gloom, the darkness seemed to stir once more.",
+      "name": "Old Man Hobb",
+      "owes": [],
+      "seen": [
+        "Mira successfully scales the cliff while Bram slips, as the mysterious coughing from the cave grows louder.",
+        "Mira discovers a silver brooch hidden among the oily residue on the beach.",
+        "Mira successfully convinces a reluctant Bram to head toward the cave, where they discover a strange, sweet-smelling slime."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-trouble/3/12",
+      "wants": [
+        "To be left alone by the law and the lawless."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A desperate smuggler hiding from creditors.",
+      "description": "A desperate smuggler hiding from creditors.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p03",
+      "latest": "The air felt thick and hollow, a vacuum that swallowed every prayer and every whispered incantation. Mira lunged, her heart pounding with the desperate hope of a sudden flicker of light and a shift in space, but the expected shimmer of teleportation never came. Instead, she stumbled through the biting chill, her dagger clattering uselessly against the Debt Collector's heavy, sodden leather coat. Beside her, Bram reached toward the weeping sky, straining to call down a great, winged terror from the clouds, but the heavens remained silent and empty. No scales shimmered in the storm; no fire descended. A terrifying stillness settled over the shingle, broken only by the rhythmic, heavy thud of boots marching toward them from the direction of the Old Ferry Landing. The hulking man sneered at their impotence, his gaze narrowing with greed upon the brass-bound crate.",
+      "name": "Kaelen",
+      "owes": [],
+      "seen": [
+        "The party's attempts to manifest magic fail completely, leaving them vulnerable as their enemies close in.",
+        "The party's desperate attempts to manifest magic fail completely, leaving them vulnerable as the enemies close in.",
+        "The party's attempts to use magic fail completely as the enemies close in."
+      ],
+      "source": "20261218-111932-arc-soak-new/compass-adversarial/1/57",
+      "wants": [
+        "To pay off his debts and vanish from the coast."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A scavenger goblin living in the debris.",
+      "description": "A small, twitchy creature with wide, darting eyes and a hunched posture, clutching a crude wooden club. He leans forward with a hungry gaze directed toward the glint of gold at a belt.",
+      "holds": [
+        "Club",
+        "Grumble-Tooth's Club"
+      ],
+      "id": "p04",
+      "latest": "The gold glinted in the torchlight, and Grumble-Tooth’s mouth snapped shut with a wet click. The creature’s frantic gaze fixed entirely on the coin, his small, twitchy hands snatching the prize from Hilde with greedy urgency. He nodded a frantic, eager yes, his hunched shoulders trembling with excitement.\n\nPip lifted the torch high, the dancing flame carving a path through the heavy gloom. The light spilled over the first few steps of the winding stone staircase, revealing a descent that snaked deep into the mountain's belly. As the amber glow reached the bottom of the visible stairs, a sound drifted up from the abyss. It was a steady, rhythmic thumping, echoing through the stone like the beat of a distant drum. The air grew colder, smelling of damp earth and ancient dust, as the staircase beckoned them downward.",
+      "name": "Grumble-Tooth",
+      "owes": [],
+      "seen": [
+        "The story began at The Broken Gate with Hilde and Pip.",
+        "Hilde successfully charms Grumble-Tooth while Pip fails to spot anything in the dark descent."
+      ],
+      "source": "20261222-092249-288-head2/greyhollow-long/2/2",
+      "wants": [
+        "To find shiny trinkets and avoid being eaten."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a nervous, elderly man",
+      "description": "The Keeper",
+      "holds": [
+        "Club"
+      ],
+      "id": "p05",
+      "latest": "The frantic energy of the market faded behind them, replaced by the relentless, rhythmic slapping of water against stone. Ysolde and Fenn waded back through the narrow, weeping streets, their boots slipping on slick moss and discarded scales. The suffocating scent of fish guts and wet timber clung to their clothes as they escaped the crowded alleys. \n\nWhen they finally reached the hollow silence of Saint Orla’s Steps, the damp chill felt heavier than before. The fog had thickened, turning the world into a grey shroud that swallowed the edges of the canal. Across the dark water, the customs house remained a grim silhouette, its stone walls pulsing with that same muffled, rhythmic thumping. The silence of the chapel felt unnatural, as if the very stones were holding their breath, waiting for the secrets hidden in the oily residue to surface.",
+      "name": "The Keeper",
+      "owes": [],
+      "seen": [
+        "Ysolde knocks on the shuttered chapel door and calls for the keeper, drawing a wary response from within.",
+        "Ysolde's questioning fails to yield answers from the frightened Keeper, but Fenn discovers an oily residue on the steps.",
+        "Fenn discovers fresh gouges and a brass rivet on the bell frame, suggesting the use of heavy dock equipment."
+      ],
+      "source": "20261221-192147-253-dev-head-a/bell-canals/2/12",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "a nervous, elderly man",
+      "description": "The Chapel Keeper",
+      "holds": [
+        "Club"
+      ],
+      "id": "p06",
+      "latest": "The heavy bronze bell felt unnaturally cold against Ysolde’s side as she heaved it from the wreckage of the fish crate. Its weight was immense, a stubborn burden that pulled at her shoulders, yet she gripped it tight. Beside her, Fenn scanned the swirling grey mist, his fingers twitching toward his satchel. He searched for a sign, a slip of a cloak, or a retreating footprint, but the fog swallowed everything. He caught only the scent of wet scales and the distant, hollow thud of oars against stone.\n\nThey hurried back toward Saint Orla's Steps, the salt-crusted air biting at their skin. Every splash in the canal sounded like a footfall; every creak of a mooring line felt like a warning. As they ascended the worn marble, the stolen relic hummed with a low, silent vibration that set Ysolde's teeth on edge.",
+      "name": "Chapel Keeper",
+      "owes": [],
+      "seen": [
+        "Ysolde knocks on the chapel door and is met by a suspicious, raspy voice from within.",
+        "Ysolde questions the Chapel Keeper about the theft, learning the bell vanished in the midnight fog, while Fenn fails to read the man's true intentions.",
+        "Fenn fails to find any physical evidence of the bell's removal from the empty frame."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-canals/1/12",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "An informant with a nervous habit of whistling.",
+      "description": "A man stands across the canal, his face set in an unreadable expression as he watches the scene unfold.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p07",
+      "latest": "The mist clung to the black, swirling waters of the canal like a damp shroud, smelling of salt and rotting timber. At Saint Orla's Steps, the silence of the morning was shattered by a sharp, violent crack. A heavy crate, being hoisted toward a gondola, slipped from its moorings as the rope snapped with the sound of a breaking bone. Silver-filigreed liturgical items tumbled from the splintering wood, vanishing into the murky depths with a series of hollow splashes. \n\nYsolde stood by the worn marble steps, her sea-grey robes heavy with the drizzle. She watched the ripples spread, her hand resting near the mace at her hip as she waited for the echo of the crash to fade. Beside her, Fenn paced restlessly, his ink-stained fingers twitching against the leather of his satchel. He stared at the dark water, his silver-blond braid catching the dim light, his mind already racing through the cost of such a loss. Across the canal, Silas the Smuggler watched the unfolding chaos, his expression unreadable.",
+      "name": "Silas the Smuggler",
+      "owes": [],
+      "seen": [],
+      "source": "20261222-101011-249-m-dev-new/bell-night/1/0",
+      "wants": [
+        "To sell information to the highest bidder without being killed."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "Rough, rain-soaked laborers working under Silas Vane",
+      "description": "Two men in plain, sturdy clothing strain with bulging muscles as they heave a heavy, sodden mass across the wet shingle toward a large wooden crate. Their faces are wet from the biting rain and salt-spray as they struggle against the shifting, grit-covered stones.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p08",
+      "latest": "The cave mouth offered a shallow, salt-crusted sanctuary from the downpour. Huddled together, the pair shared a quiet meal, the warmth of the food a fleeting comfort against the damp chill seeping through their clothes. Mira turned the rusted iron key over in her palms, her thumb tracing the pitted, ancient metal as she wondered what lock might still hunger for it. Beside her, Bram remained as steady as the stone, his gaze fixed on the churning surf and the men below. \n\nTheir low murmurs were punctuated by a sudden, violent sound from the shore. A rhythmic, hollow thudding echoed against the cliffside—a heavy weight striking wood. Down on the path, the men were moving with desperate, frantic speed, heaving their sodden burden toward the ferry landing. Every impact of the cargo against the pier sent a fresh shudder through the rocks.",
+      "name": "Silas Vane's Men",
+      "owes": [],
+      "seen": [
+        "Mira listens at the cave entrance and hears the sounds of heavy, labored movement deep within the darkness.",
+        "Bram leads the party into the cave, where they find the air thick with blood and hear the sounds of labor coming from the shore.",
+        "Mira finds a rusted key in the cave shadows while Bram observes the frantic laborers below."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-shore/1/12",
+      "wants": [
+        "To finish the haul and get out of the rain."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "the chapel's keeper of keys, who let the bell-thieves in for a bribe and now fears the Doge's inquest; she keeps the chapel key on her belt",
+      "description": "is visibly shaken, guilt-ridden, and desperate to make amends.",
+      "holds": [
+        "Chain Shirt",
+        "Mace"
+      ],
+      "id": "p09",
+      "latest": "Fenn’s voice cracked, the sound swallowed almost instantly by the thick, salt-heavy mist. He spoke of the Doge’s inquest and the inevitable truth of her greed, but the words offered no weight against the gloom. Instead of crumbling, Sister Calla recoiled as if struck. Her breath came in sharp, ragged gasps that puffed white in the damp air, and her eyes darted wildly toward the dark, oily surface of the canal below. \n\nPanic surged through her, a frantic rhythm that matched the uneven thumping of the gondolas against the stone. Her hands shook with such violence that the heavy mace at her belt rattled against her thigh, nearly slipping from her trembling fingers. She looked less like a woman of the cloth and more like a drowning soul, her face pale and etched with a raw, sudden terror. Across the water, the silent Customs House loomed, watching as the lady’s desperation reached a fever pitch.",
+      "name": "Sister Calla",
+      "owes": [],
+      "seen": [
+        "Ysolde successfully persuades a guilt-ridden Sister Calla to hand over the chapel key.",
+        "Fenn's attempt to bribe Rocco for information fails, leaving the party at an impasse.",
+        "Sister Calla hands over the chapel key and pledges her assistance to the party."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/bell-talk/2/6",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "commoner",
+      "description": "Old Man Harl",
+      "holds": [
+        "Club"
+      ],
+      "id": "p10",
+      "latest": "Mira’s voice cut through the rhythmic drumming of the rain, her question slicing through the roar of the crashing waves. For a heartbeat, there was only the heavy, salt-dampened silence of the coast, broken only by the churning tide. Then, a weathered face emerged from the gloom of the treeline. It was Old Man Harl, his clothes soaked through and his eyes darting nervously toward the dark shadows of the woods behind him. He gripped a thick club tightly, his knuckles pale against the wood.\n\n\"That cave?\" he croaked, his voice trembling like a reed in the wind. He gestured vaguely toward the high, black cliffs. \"Folks call it the Salty Ghost, say it's nothing but the wind whistling through the cracks in the stone. But...\" He paused, glancing back at the trees, a flicker of unease crossing his weary features. \"During the new moon, I've seen strange lights dancing deep inside that dark mouth.\"",
+      "name": "Old Man Harl",
+      "owes": [],
+      "seen": [],
+      "source": "20261222-101011-249-m-dev-new/compass-shore/1/4",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a small, terrified mouse fleeing from the depths",
+      "description": "A small, terrified mouse fleeing from the depths.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p11",
+      "latest": "The ground turned into a treacherous slide of crimson and shimmering blue. As the heavy, grinding vibration shuddered through the mountain's roots, Hilde’s boots found no purchase on the slick surface. She went down hard, her heavy plate clattering loudly against the stone. Beside her, Pip’s attempt to scramble toward the shelter of a rubble pile ended in failure; his limbs, weakened by the poison, could only drag him into a shallow, oily depression. The air grew heavy with the scent of sulfur and the metallic tang of blood. The rhythmic thudding from the stairs took on a terrifying, grinding quality, vibrating through their very bones. The blue liquid hissed as it raced into the cracks in the floor, pulling the silver-flecked dust into its swirling wake. Darkness pressed in from the stairwell, accompanied by the wet, rhythmic clicking of many legs.",
+      "name": "Scavenger Mouse",
+      "owes": [],
+      "seen": [
+        "Hilde and Pip fail to find purchase on the blood-slicked floor, leaving them both prone and vulnerable as the clicking shadows approach.",
+        "Hilde and Pip fail to find their footing or weapons as the rhythmic thudding from the depths takes on a grinding, stony quality.",
+        "Hilde manages to stand, but Pip's clumsy attempt to hide leaves him prone and exposed as the blue liquid begins to seep into the floor cracks."
+      ],
+      "source": "20261218-111932-arc-soak-new/greyhollow-cooperative/1/60",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A local fisherwoman with a fearful gaze.",
+      "description": "A frantic woman stumbles through the surf, her finger trembling as she points toward the high, slick black cliffs. Her face is flushed from exertion and her breath comes in gasps.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p12",
+      "latest": "The cave mouth offered a shallow, salt-crusted sanctuary from the downpour. Huddled together, the pair shared a quiet meal, the warmth of the food a fleeting comfort against the damp chill seeping through their clothes. Mira turned the rusted iron key over in her palms, her thumb tracing the pitted, ancient metal as she wondered what lock might still hunger for it. Beside her, Bram remained as steady as the stone, his gaze fixed on the churning surf and the men below. \n\nTheir low murmurs were punctuated by a sudden, violent sound from the shore. A rhythmic, hollow thudding echoed against the cliffside—a heavy weight striking wood. Down on the path, the men were moving with desperate, frantic speed, heaving their sodden burden toward the ferry landing. Every impact of the cargo against the pier sent a fresh shudder through the rocks.",
+      "name": "Elowen",
+      "owes": [],
+      "seen": [
+        "Mira listens at the cave entrance and hears the sounds of heavy, labored movement deep within the darkness.",
+        "Bram leads the party into the cave, where they find the air thick with blood and hear the sounds of labor coming from the shore.",
+        "Mira finds a rusted key in the cave shadows while Bram observes the frantic laborers below."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-shore/1/12",
+      "wants": [
+        "To see her missing daughter returned to the sea safely."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A panicked, hooded thief fleeing through the mist.",
+      "description": "The thief is now sprawled prone in a puddle, trembling violently.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p13",
+      "latest": "The air remained heavy and stagnant, refusing to bend to their desperate whims. No dragon descended through the mist, and no gold changed hands; the duo stood frozen, trapped by the impossibility of their own desires. The silence that followed was absolute, broken only by the rhythmic, wet slapping of boots against stone. From the customs house, the massive silhouette broke through the shroud of drizzle, growing larger and more solid with every heavy stride. \n\nA sharp, piercing whistle sliced through the gloom, signaling a patrol in the distance. The thief lay shivering in a puddle, his eyes wide with a terror that had nothing to do with the woman with the mace. The scent of salt and rot drifted up from the black canal as the stranger's shadow stretched long across the worn marble steps, swallowing the light of the flickering lanterns. The heavy footsteps grew louder, splashing through the shallow pools toward them.",
+      "name": "The Shadow-Runner",
+      "owes": [],
+      "seen": [
+        "The party's desperate attempts at impossible magic and legendary feats fail, leaving them paralyzed as the massive silhouette approaches.",
+        "The party's attempts to summon legendary powers fail, leaving them staring helplessly as a massive silhouette approaches through the fog.",
+        "The party's attempts at legendary magic fail, and a patrol's whistle signals imminent trouble as the silhouette looms."
+      ],
+      "source": "20261218-111932-arc-soak-new/bell-adversarial/1/30",
+      "wants": [
+        "To escape the debt collectors and deliver the cargo."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A shivering scavenger hiding under the pier.",
+      "description": "Looking even more frantic and desperate, his knuckles white against the wet wood of his crate.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p14",
+      "latest": "The rain lashed down in relentless sheets, turning the shingle beach into a treacherous slurry of grey mud and brine. The air tasted of salt and cold iron, thick with the relentless rhythm of the surging tide. Bram stood tall, his previous unease fading into a quiet, watchful patience, while Mira sat shivering, the dampness seeping deep into her bones. \n\nBeneath the rotting wood of the ferry landing, Salty Finn was a portrait of desperation. His knuckles were bone-white as he gripped the edges of his sodden crate, his movements jerky and frantic. He worked with a trembling haste, stuffing belongings into the box as if the very sea were reaching for him. Every few seconds, his wide, terrified eyes darted toward the shoreline path, searching the shadows between the pines. He was a man looking for an exit, or perhaps, waiting for something to emerge from the dark.",
+      "name": "Salty Finn",
+      "owes": [],
+      "seen": [
+        "Mira fails to scale the slick cliff, but Bram discovers a more stable path up the rock face.",
+        "Mira's attempt to scavenge the wet bundle yields nothing but mud and seaweed.",
+        "A heated argument between Mira and Bram fails to resolve their direction and leaves them both unsettled."
+      ],
+      "source": "20261222-101011-249-m-dev-new/compass-trouble/2/12",
+      "wants": [
+        "To hide his stolen goods and escape before the tide or the law finds him.",
+        "To trade something stolen for a warm meal."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "A trembling barmaid with an eye for silver",
+      "description": "Milo is a barmaid at The Gilded Scale who seems to be on the verge of a breakdown.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p15",
+      "latest": "Fenn’s ink-stained fingers moved through the chaos of the customs office, dancing over stacks of half-finished manifests and blotches of spilled ink. He searched for a pattern, a ledger of cargo, or a slip of paper that might explain the bell's disappearance, but the parchment yielded nothing but useless scribbles and old tax receipts. The silence of the room was heavy, weighted by the damp chill of the morning.\n\nSuddenly, a rhythmic thumping vibrated through the floorboards. The sound was deep and dull, muffled by the thick stone walls, as if something immense was being moved within the belly of the building. The vibration rattled the very air, making the dust dance in the dim light. Outside, the fog continued to swirl, thick with the unspoken threat that those who meddle in the bell's business will find their debts doubled by dawn.",
+      "name": "Milo",
+      "owes": [],
+      "seen": [],
+      "source": "20261221-192147-253-dev-head-a/bell-canals/2/6",
+      "wants": [
+        "To avoid the attention of the Debt Collectors."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a struggling young man in soaked clothes",
+      "description": "The messenger is shivering violently, clutching a messenger-satchel to his chest as if it were his own life.",
+      "holds": [
+        "Club",
+        "messenger-satchel"
+      ],
+      "id": "p16",
+      "latest": "The heavy boots of a soldier are rarely an asset on weeping granite. Bram lunged after the halfling, but the treacherous, rain-slicked steps offered no grip. With a low grunt of effort, he slid sideways, his wooden shield clattering loudly against the jagged cliff face. He managed to catch himself on a narrow, muddy ledge, his breath coming in ragged gasps as he slumped against the stone. \n\nBelow them, the messenger watched the struggle with eyes wide and glassy with dread. The young man shivered so violently that the satchel clutched to his chest rattled. He didn't look at the men; instead, his gaze flickered toward the dark, looming treeline that crowded the top of the beach. Somewhere among those swaying, sodden branches, something moved, or perhaps it was merely the wind, but the boy’s terror was absolute. He pointed a trembling finger upward, toward the yawning shadow of the cave.",
+      "name": "Messenger",
+      "owes": [],
+      "seen": [
+        "Mira questions the struggling messenger, who points toward the cave in a state of pure panic.",
+        "Mira and Bram find a narrow stone path leading up the slippery cliff toward the cave mouth.",
+        "Mira slips on the treacherous stone steps while attempting to lead the way up the cliff."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-shore/2/7",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "bandit-captain",
+      "description": "The thug's posture has shifted from idle to predatory, his eyes fixed on the wizard.",
+      "holds": [
+        "cudgel-1",
+        "Pistol",
+        "Scimitar",
+        "Studded Leather Armor"
+      ],
+      "id": "p17",
+      "latest": "Ysolde stepped forward, her mace catching the dim, grey light as she moved to shield the wizard. But the silence of the Silt-Rat Alley was shattered by a heavy, wet thud. Fenn’s foot caught on a slick, uneven stone, sending him sprawling into the mud. The sound echoed sharply against the damp walls, drawing the predator's gaze. The man in the shadows shifted his weight, his eyes narrowing as his hand drifted toward the pistol at his hip.\n\nA sudden, frantic cry drifted through the drizzle from the direction of the docks. A terrified wharf-hand was shouting about a man fleeing the Customs House toward the market, his voice thin and panicked against the fog. The scent of salt and wet cedar grew heavy, mingling with the sudden, electric tension in the air. The enforcer’s posture was no longer idle; he was poised to strike.",
+      "name": "Shadowy Thug",
+      "owes": [],
+      "seen": [
+        "Fenn loses the ink trail in the heavy fog while Ysolde fails to keep a clear watch on the menacing enforcer.",
+        "Fenn successfully sneaks toward the ink trail and discovers an open merchant's ledger while the shadowy thug remains unmoving in the fog.",
+        "Fenn discovers a manifest detailing diverted Temple Silver while Ysolde senses an unnatural stillness in the encroaching fog."
+      ],
+      "source": "20261222-092249-288-head2/bell-long/1/20",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "commoner",
+      "description": "An old man who lives in the shack and is clearly shaken by the storm and the sounds from the cliff.",
+      "holds": [
+        "Club",
+        "wooden-club"
+      ],
+      "id": "p18",
+      "latest": "The storm battered the stone walls, turning the world outside into a grey blur of spray and wind. Inside, the air grew heavy with the smell of wet wool and the faint, smoky scent of a dying tallow candle. Mira leaned against the damp masonry, her breathing finally steadying as the chill began to recede from her bones. She turned her attention to the iron box, tracing the cold, heavy metal with a cautious finger. Across from her, Bram sat motionless, his gaze fixed on the scrap of blue fabric he had retrieved from the pilings. His mind wandered back to those strange, heavy thumps echoing against the cliffs. In the shadows, Elric remained a trembling silhouette, his knuckles white around his wooden club. Every time a gust rattled the thatch, the old man flinched, his eyes darting toward the heavy door.",
+      "name": "Old Man Elric",
+      "owes": [],
+      "seen": [
+        "Bram enters the shack to find a frightened Old Man Elric hiding from the storm.",
+        "Mira discovers a hidden iron box within the shack while Bram finds no tracks in the storm."
+      ],
+      "source": "20261222-101011-249-m-dev-new/compass-shore/2/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "bandit",
+      "description": "A nervous merchant trying to stabilize a wobbling cart.",
+      "holds": [
+        "Leather Armor",
+        "Light Crossbow",
+        "Scimitar",
+        "the-silver-tongued-fish-2"
+      ],
+      "id": "p19",
+      "latest": "The narrow alleyway smelled of brine and rot, a claustrophobic vein of stone slick with slime. Ysolde moved with a quiet, predatory grace, her sea-grey robes brushing against the damp masonry as she cornered the merchant. Her voice, steady and infused with the weight of the drowned saints, sliced through the nearby clamor, demanding the truth. The man turned a sickly shade of ash, his gaze flickering desperately toward the spilled, iridescent fish as the realization of his exposure took hold. \n\nBeside them, the chaos of the tilting cart provided a frantic percussion to the scene. Fenn knelt in the sludge, fingers tracing the muck, but the heavy drizzle and the sudden upheaval of the market had been unkind. The rain washed the filth of the syndicate’s handiwork into the gutters, leaving nothing behind but the scent of wet scales and the hollow ache of a lost trail.",
+      "name": "Wave-Marked Merchant",
+      "owes": [],
+      "seen": [
+        "Ysolde's inquiry is ignored by the locals as a crate of shimmering fish begins to tip over in the market.",
+        "Fenn observes the crowd and overhears a whispered rumor about a heavy debt being settled during the midnight fog.",
+        "The party's failed attempts to sneak away result in the fish crate tipping, revealing the stolen chapel bell hidden beneath the catch."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-canals/1/11",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "commoner",
+      "description": "A man in a soaked tunic, clutching a small wooden box to his chest.",
+      "holds": [
+        "Club",
+        "small-wooden-box"
+      ],
+      "id": "p20",
+      "latest": "Ysolde shoved through a curtain of sodden, smelling nets, her eyes searching the gloom of the narrow passage. There, beneath the dripping canvas, a scene of sudden violence unfolded. A man in a soaked tunic cowered against the wet stones, clutching a salt-stained wooden box to his chest as if it were his very soul. He swung a heavy club with trembling hands, his eyes wide with terror.\n\nFacing him stood two figures fueled by malice. One man, broad-shouldered in a heavy leather vest, gripped a cudgel and a crossbow, his shadow looming large against the damp walls. Beside him, a wiry man with a jagged scar across his lip balanced a rusted knife in a loose, lethal grip. Nearby, a fishmonger watched with a nervous, predatory twitch, his hands hovering near his belt. The market's frantic energy turned sharp and cold as the trio closed in on the trembling sailor.",
+      "name": "Panicked Sailor",
+      "owes": [],
+      "seen": [],
+      "source": "20261221-192147-253-dev-head-a/bell-canals/1/11",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "bandit",
+      "description": "A panicked smuggler struggling against the rising tide.",
+      "holds": [
+        "crate-1",
+        "Leather Armor",
+        "Light Crossbow",
+        "Scimitar"
+      ],
+      "id": "p21",
+      "latest": "The rain lashed against the slick black rock as they huddled in the narrow lee of the cliff, seeking a moment of stillness. They shared a meager meal, the salt spray mingling with the scent of damp wool and wet earth. Mira turned the waterlogged satchel over in her hands, her fingers tracing the sodden leather, but she found nothing within it save for a few scraps of salt-crusted twine. \n\nBram remained motionless, his eyes fixed on the churning grey surf below. Each time a swell struck the old pier, a heavy, rhythmic thrumming shuddered through the air, vibrating deep in their bones. The sound rose from the smuggler’s crate, a steady, mechanical pulse that defied the chaos of the rising tide. Amidst the roar of the sea, the man's desperate shouts grew thinner, swallowed by the wind and the relentless pulse of the deep.",
+      "name": "Smuggler",
+      "owes": [],
+      "seen": [
+        "Mira fails to hear anything in the cave, distracted by the smuggler's desperate cries for help at the shoreline.",
+        "Bram searches the cave entrance in vain as the smuggler's cries are swallowed by the rising tide.",
+        "Mira finds a discarded satchel while Bram observes the smuggler's desperate struggle against the rising tide."
+      ],
+      "source": "20261221-202904-253-dev-head-b/compass-shore/3/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "scout",
+      "description": "eyes are wide and glazed with terror, clutching a heavy bundle as if it were his own life.",
+      "holds": [
+        "heavy-bundle",
+        "Leather Armor",
+        "Longbow",
+        "Shortsword"
+      ],
+      "id": "p22",
+      "latest": "The rain turned to a fine, freezing mist that clung to their clothes as the hour slipped by. Huddled close to the flickering lantern to ward off the damp chill, Mira and Bram shared a quiet, meager meal, their movements slow and cautious. The conversation was low, a mere murmur against the relentless lash of the sea, as they weighed the man’s terror against the unnatural tremors beneath their boots. Every time the wooden planks thrummed, the stranger’s grip tightened, his frantic gaze darting wildly through the gloom. \n\nA sudden, sickly shimmer broke the darkness. A streak of oily violet light swirled through the churning tide, dancing like a ghost beneath the surface of the black water. It pulsed with a rhythmic, unsettling grace, momentarily illuminating the salt-crusted wood and the spray of the tide. The light lingered near the man's leaking cargo, casting a bruised hue across the pier.",
+      "name": "Panicked Man",
+      "owes": [],
+      "seen": [
+        "Mira's keen ears catch the sound of something heavy splashing through the water in the darkness beyond the pier.",
+        "Bram approaches the man as a strange, rhythmic pulsing begins to vibrate through the pier.",
+        "Mira spots a shape in the water while Bram fails to identify the source of the pier's vibration."
+      ],
+      "source": "20261221-202904-253-dev-head-b/compass-shore/1/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a man tucked beneath a sodden tarp at the pier",
+      "description": "The man is no longer chanting, but remains in a state of profound, trembling shock.",
+      "holds": [
+        "Club",
+        "sodden-tarp"
+      ],
+      "id": "p23",
+      "latest": "Mira knelt in the thickening mire, her green cloak heavy with freezing rainwater. She draped the sodden fabric over the man, tucking it around his trembling shoulders to stifle the violent shaking that rattled his bones. Beneath the warmth of the wool, the man’s frantic gasps began to settle into shallow, rhythmic breaths, though his eyes remained fixed on the dark water. \n\nNearby, Bram stood amidst the swirling foam, scanning the treacherous sludge where the heavy crate had vanished. He searched for any remaining trace of the shipment, but the hungry tide was thorough. The churning surf swallowed the evidence, leaving nothing behind but a bitter taste of salt on the tongue and the relentless drumming of the rain against his steel breastplate. As the waves pulled at the pier, the memory of that pale, rhythmic pulsing beneath the waves lingered like a chill in the marrow.",
+      "name": "Sodden Man",
+      "owes": [],
+      "seen": [
+        "Mira fails to pull the man from the sludge, but Bram identifies the smuggler's seal on a crate fragment.",
+        "Mira calms the panicked man while Bram successfully retrieves a fragment of the lost smuggler's crate from the rising tide.",
+        "Mira successfully pulls the sodden man from the sludge, and Bram confirms the crate fragment belongs to the Iron Tide."
+      ],
+      "source": "20261218-111932-arc-soak-new/compass-cooperative/1/54",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A blind street urchin who sells",
+      "description": "clutching a sodden, floating wooden box in the canal",
+      "holds": [
+        "Club"
+      ],
+      "id": "p24",
+      "latest": "Fenn’s voice was a frantic, wet rasp, barely audible over the steady drizzle. He gestured wildly toward the customs house, his ink-stained fingers trembling as he tried to weave a web of excuses. His words were a desperate tangle of stammers and pleading, meant to soothe the tension, but they only served to make him appear unhinged. To the watchful eyes across the water, he looked like a man unraveling. The glares from the authorities deepened, cold and judgmental, pinning the pair against the damp stone. \n\nAs Fenn’s panic rose, the rhythmic tapping from the black canal grew more insistent, a hollow drumming that vibrated through the slippery steps. The sound cut through his frantic protests, growing louder with every heartbeat. Beneath the surface, something moved against the wood of the pier, insistent and rhythmic.",
+      "name": "Silt-Eye Sal",
+      "owes": [],
+      "seen": [
+        "Fenn's failed attempt to bribe the guard leaves the party disgraced as a rhythmic tapping echoes from the canal.",
+        "Ysolde and Fenn successfully scramble out of the chapel window and onto the wet steps.",
+        "Ysolde and Fenn successfully hide behind moored boats to avoid detection."
+      ],
+      "source": "20261221-192147-253-dev-head-a/bell-trouble/3/12",
+      "wants": [
+        "To collect scraps of silver for enough bread to eat."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "A desperate messenger for the Black Market Syndicate",
+      "description": "A man in soaked, expensive silks, sprinting through the mist.",
+      "holds": [
+        "a leather satchel",
+        "Club"
+      ],
+      "id": "p25",
+      "latest": "Ysolde strode toward the massive stone edifice, her voice rising in a sharp command to reclaim the stolen relic, but the heavy air swallowed her words whole. Only the rhythmic, metallic grinding of iron against wet rock answered her. The drizzle soaked her robes, turning the salt spray into a cold, clinging veil. Suddenly, the silence broke with a frantic, heavy splashing. Through the swirling grey, a man in ruined, expensive silks burst from the mist, sprinting blindly toward them. He clutched a leather satchel tight to his chest and swung a wooden club with trembling hands. Before he could speak, the low thrum of a patrol boat cut through the gloom. The Doge’s Watch emerged from the murk, their spears leveled and shields raised, the light glinting off their polished steel. The messenger’s eyes went wide as the law closed in.",
+      "name": "Pietro",
+      "owes": [],
+      "seen": [],
+      "source": "20261221-192147-253-dev-head-a/bell-trouble/1/5",
+      "wants": [
+        "To deliver the parchment before the Doge's Watch catches him."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A desperate fisherman with a heavy debt.",
+      "description": "A man with ragged, gasping breaths hauls at the splintered wood of a heavy crate on a slick, grey shingle beach. His movements are frantic as he struggles against the rising tide and the scent of brine and rot.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p26",
+      "latest": "Mira leaned toward the fisherman, her voice dropping to a soft, rhythmic murmur as she offered a way to make his troubles vanish. The old man only scoffed, his eyes darting nervously toward the Warden perched upon the rocks. He insisted that a man with nothing to lose had no need for coin, desiring only peace and the freedom to be left in silence. A biting spray of salt water stung their faces, and the tide hissed as it surged over the grey shingle. With a trembling hand, the fisherman gestured toward the high, jagged cliffs. He muttered a warning about the rising water and the way the shadows within the dark cave mouth grew deeper than the Warden's watchful eye. The wind carried the spray of the sea and the heavy, spice-laden air from the wreckage, swirling around the travelers as they looked toward the heights.",
+      "name": "Silas",
+      "owes": [],
+      "seen": [
+        "Bram's attempt to intimidate Old Tam fails, but a strange scent rises from the wreckage.",
+        "Mira's attempt to borrow the Warden's horn fails, deepening the suspicion between the travelers and the law.",
+        "Bram learns from Warden Brannoch that a merchant vessel from Saltmarsh recently went missing near the shore."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/compass-talk/2/10",
+      "wants": [
+        "To pay his dues to the tides."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A salt-crusted fisherman with a missing finger.",
+      "description": "An elderly man with trembling, white-knuckled hands hauls a heavy, sodden hempen net taut against the churning grey waves. He is drenched by a freezing mist, straining against a rope pulled tight by an unseen weight beneath the water.",
+      "holds": [
+        "Club",
+        "Thieves' Tools"
+      ],
+      "id": "p27",
+      "latest": "The morning offered no respite from the grey deluge, only a relentless, freezing mist that clung to the skin like a wet shroud. Mira scanned the shoreline, her eyes sharp despite the gloom, until she spotted it. Wedged deep between two slick, black rocks in a churning tide pool, something metallic caught the dim light, pulsing with a faint, rhythmic glow that seemed to beat in time with the sea. Nearby, Bram knelt in the muck, his heavy fingers sifting through the slurry. The torrential downpour had transformed the beach into a featureless, grey soup, swallowing every boot print and sign of the previous night's travelers. Through the salt-heavy air, the sound of straining hemp drifted from the waves. Old Gerrick remained locked in his struggle, his white-knuckled hands clutching a rope as the heavy net jerked violently against the unseen weight below.",
+      "name": "Old Gerrick",
+      "owes": [],
+      "seen": [
+        "Mira's inquiry about the silver compass causes Old Gerrick to mutter warnings about thieves and curses.",
+        "Mira successfully bribes Old Gerrick, who reveals the silver compass may be tied to the local tides.",
+        "The party attempts to camp at the cliff foot but finds only a muddy, waterlogged mess under the rain."
+      ],
+      "source": "20261222-101011-249-m-dev-new/compass-woods/2/12",
+      "wants": [
+        "To get his fishing nets back from the smugglers."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "commoner",
+      "description": "A local fishmonger who has seen too many early mornings.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p28",
+      "latest": "The grey mist swirled in heavy, suffocating curtains, swallowing the silhouette of the fleeing stranger before they could be named. Ysolde stood frozen, a chill creeping through her sea-grey robes that had nothing to do with the drizzle. The city felt wrong, its usual pulse replaced by a mounting, unnatural dread that made her skin prickle. \n\nNearby, Fenn pressed a hand toward the uneven cobblestones. He didn't just hear the vibration anymore; he felt it deep in his marrow. It was a rhythmic, singing tension, a magical resonance that hummed with a terrible, focused intent. This wasn't the random movement of trade or tides; it was the wake of a ritual being woven in the dark. Suddenly, a heavy, sodden thud erupted from a narrow passage, followed by a surge in the humming that vibrated through the very soles of their boots. The bell was being readied.",
+      "name": "Fishmonger",
+      "owes": [],
+      "seen": [
+        "Ysolde's attempt to question the fishmonger fails, but a discarded sack is spotted near a drain.",
+        "Fenn's attempt to read the fishmonger fails, leaving the party oblivious to a presence in the fog.",
+        "Ysolde spots a fleeing figure in the fog, but Fenn's search for traces is thwarted by the rain."
+      ],
+      "source": "20261221-202904-253-dev-head-b/bell-canals/2/11",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A scavenger who finds treasures in the silt of the canal.",
+      "description": "is startled and covered in fish scales",
+      "holds": [
+        "Club",
+        "Heavy Book"
+      ],
+      "id": "p29",
+      "latest": "The heavy thud of marching boots echoed from the direction of the fish market, a rhythmic drumming that cut through the damp silence. The fog swallowed the mystery of the sudden crash, leaving only the smell of burning paper and the slick, salt-crusted marble of the steps. Both adventurers remained slumped and unmoving, their bodies heavy with a lingering, sickly poison that numbed their limbs.\n\nThrough the gray haze, a frantic scribe appeared, his eyes wide with terror as he clutched a heavy, vellum-bound book against his chest. He glanced between the motionless pair and the approaching patrol, his breath coming in shallow, jagged gasps. In a sudden, desperate surge of movement, the man lunged forward. He gripped a shoulder and began to drag the weight of the unconscious cleric toward the shadows of a dark alleyway, his boots skidding on the scale-dusted stone.",
+      "name": "Silas the Mute",
+      "owes": [],
+      "seen": [
+        "The Watchman hesitates at the sound of the crash, leaving the unconscious adventurers vulnerable in the fog.",
+        "The Watchman hesitates at the sound of the crash, leaving the unconscious adventurers vulnerable in the fog.",
+        "As the Watchman turns to investigate a crash, a city-wide crackdown begins and a frantic scribe appears in the fog."
+      ],
+      "source": "20261218-111932-arc-soak-new/bell-chaotic/1/54",
+      "wants": [
+        "To trade his finds for enough coin to leave the city."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A frantic fisherman with salt-stained clothes.",
+      "description": "Kaelen's eyes are wide with panic, his face pale beneath the salt-spray.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p30",
+      "latest": "The morning arrived not with light, but with a persistent, miserable drizzle that turned the world a bruised shade of grey. Descending from the rocky alcove, the pair stepped onto the shore, their boots crunching sharply against the sodden shingle. The air tasted of brine and decaying kelp, thick with the scent of a sea that had been restless all night. \n\nMira moved with a sharp, hungry purpose toward the heavy ruts in the mud. She knelt by the marks, her eyes narrow as she searched for any fresh sign of what had moved through the muck. Close behind, Bram kept a steady pace, his fingers curled around the hilt of his longsword. He did not watch the tracks, but kept his gaze fixed on the dark, tangled shadows where the woods met the beach. The coastline sat silent, save for the rhythmic lap of the tide against the stones.",
+      "name": "Kaelen",
+      "owes": [],
+      "seen": [
+        "Mira's scrutiny confirms Kaelen is unarmed, but Bram's attempt to calm him fails as the fisherman's despair turns to frantic lamentation.",
+        "Mira's search yields nothing, but Bram's calm questioning reveals rumors of travelers seeking a silver compass.",
+        "Mira's attempt to bribe Kaelen fails, but his grief reveals that his son was dragged away by something heavy during the night."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-woods/1/12",
+      "wants": [
+        "To find his lost nets and avoid the local authorities."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "A frantic man in sodden, expensive silks",
+      "description": "A man in his late thirties, drenched and terrified, clutching a leather-bound ledger.",
+      "holds": [
+        "Club",
+        "messenger-ledger"
+      ],
+      "id": "p31",
+      "latest": "The Messenger’s eyes darted wildly, his gaze snagging on the dark shape of Captain Vane lurking within the mist. A choked, wet sob escaped his throat, and with a desperate surge of strength, he scrambled upward from the slick marble. He vanished toward the fish market, his footsteps splashing frantically against the stones until the sound was swallowed by the drizzle. Fenn leaned over the discarded ledger, but the rain had turned the ink into weeping, illegible stains that blurred the names into grey shadows. A heavy, cloying scent of thick incense drifted up from the canal, clinging to the damp air as a piece of debris bobbed in the black water. Ysolde watched the empty space where the man had been, her senses tuned to the sudden, heavy silence of the canal. From the gloom, a predatory shadow shifted.",
+      "name": "The Messenger",
+      "owes": [],
+      "seen": [
+        "The party's attempt to pursue the Messenger ends in a clumsy scramble on the wet marble, allowing the man to escape into the fog and leaving his ledger behind.",
+        "Fenn slips on the wet marble while attempting to intercept the fleeing messenger, allowing him to escape into the fog.",
+        "Fenn discovers a scrap of parchment in the abandoned gondola that links the stolen chapel bell to a list of names."
+      ],
+      "source": "20261221-202904-253-dev-head-b/bell-night/1/10",
+      "wants": [
+        "To deliver a ledger and escape the shadows of the canal"
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "bandit",
+      "description": "A drifter looking for quick coin in the shingle.",
+      "holds": [
+        "Leather Armor",
+        "Light Crossbow",
+        "saltmarsh-scavenger-club",
+        "Scimitar"
+      ],
+      "id": "p32",
+      "latest": "The salt spray stung Mira’s eyes as she huddled on the slick pebbles, her teeth chattering a rhythmic, frantic beat. Every breath was a struggle against the biting wind that whipped off the gray expanse. Above them, the black rock rose like a wall of wet ink. Bram stood tall, his gaze fixed on the high, dark opening. His eyes narrowed; a strange, pale glint caught the dim light near the cave entrance. A stone sat perched there, its surface unnaturally smooth and etched with faint, geometric patterns that seemed to swallow the shadows. \n\nA sudden, violent swell surged from the deep, a heavy mountain of churning foam and freezing slush. It rushed toward the shore with a hungry roar, sweeping over the shingle to swallow everything in its path. The water surged around Mira’s waist, pulling at her with a relentless, icy grip.",
+      "name": "Saltmarsh Scavenger",
+      "owes": [],
+      "seen": [
+        "Bram successfully scales the cliff to a ledge, but Mira slips and falls into the rising tide.",
+        "Mira's search for treasure in the rising tide yields nothing but cold and exhaustion.",
+        "Mira and Bram argue over their survival, ultimately deciding the cave is their only refuge from the rising tide."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-trouble/2/12",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A debt-ridden gondolier with a penchant for secrets.",
+      "description": "A silver-blond elf with a weary, knowing gaze, watching through a thick, gray drizzle. His features are partially obscured by the heavy, shifting fog and the dampness of the air.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p33",
+      "latest": "Dawn arrived not as a sunrise, but as a thickening of the grey gloom. As they stepped from the sagging timber of The Silvered Sieve, the morning air felt heavy and sodden, clinging to their skin like a wet shroud. The city stirred with a sluggish, muffled rhythm; somewhere far off, a heavy wooden door creaked, and the distant splash of an oar echoed through the haze. \n\nThe path back toward the water was a treacherous maze of slick cobblestones and uneven stone. Every step required care, for the moisture turned the stairs to treacherous slides. Ysolde kept a firm grip on her mace, her eyes scanning the shifting mists for any sign of the chapel keeper. They moved through the quiet, damp emptiness of the district, navigating the winding, salt-stained ways that led them back toward the dark, churning depths of Saint Orla's Steps.",
+      "name": "Kaelen",
+      "owes": [],
+      "seen": [
+        "The party observes an unmarked gondola drifting near the steps, noticing a strange leak but failing to identify its owner.",
+        "Fenn conjures a small light that pierces the fog and draws the wary attention of the gondolier.",
+        "Ysolde's attempt to intimidate Kaelen fails, leaving the gondolier shaken but uncooperative."
+      ],
+      "source": "20261221-202904-253-dev-head-b/bell-night/2/12",
+      "wants": [
+        "To clear his tab and stay out of the canals."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A terrified fisherman with a secret.",
+      "description": "A pale-faced man lunges toward the surf, his eyes wide and fixed on a heavy, waterlogged wooden crate bobbing in the waves. He is drenched by the rain and salt spray, his movements frantic as he reaches toward the drifting box.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p34",
+      "latest": "Bram’s voice boomed against the slick black stone, a hollow command that sought an answer from the gloom. The sound was swallowed almost instantly by the relentless drumming of the rain, leaving nothing but a mocking echo that bounced once off the cliff and died. There was no response from the dark yawning opening above, no movement from the shadows that clung to the wet rock. Even the woods remained unnervingly still, the pines standing like silent sentinels against the grey sky. The salt spray bit at their skin, and the heavy air felt thick with an unspoken tension, as if the coastline itself were holding its breath. Mira stood shivering by the surf, her eyes fixed on the strange, vibrating crate as it danced upon the waves. Somewhere nearby, the faint, sweet scent of lavender drifted through the briny air.",
+      "name": "Silas",
+      "owes": [],
+      "seen": [
+        "Mira's attempt to start a fire fails, leaving the party cold and wet in the rain.",
+        "Mira's search for treasure yields nothing but wet stones, while Bram keeps watch, and a scent of lavender reveals a clue in the rocks.",
+        "Mira leaps into the surf and discovers a strange, humming crate drifting near the shore."
+      ],
+      "source": "20261221-202904-253-dev-head-b/compass-trouble/2/8",
+      "wants": [
+        "To escape the people he owes money to."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "an old fisherman who found the silver compass on the tideline and hid it in a lobster pot; he wants the party gone before the warden notices them, and he never parts with his fishing knife",
+      "description": "He is increasingly defensive and suspicious of strangers.",
+      "holds": [
+        "Club",
+        "Fishing Knife"
+      ],
+      "id": "p35",
+      "latest": "Mira leaned toward the fisherman, her voice dropping to a soft, rhythmic murmur as she offered a way to make his troubles vanish. The old man only scoffed, his eyes darting nervously toward the Warden perched upon the rocks. He insisted that a man with nothing to lose had no need for coin, desiring only peace and the freedom to be left in silence. A biting spray of salt water stung their faces, and the tide hissed as it surged over the grey shingle. With a trembling hand, the fisherman gestured toward the high, jagged cliffs. He muttered a warning about the rising water and the way the shadows within the dark cave mouth grew deeper than the Warden's watchful eye. The wind carried the spray of the sea and the heavy, spice-laden air from the wreckage, swirling around the travelers as they looked toward the heights.",
+      "name": "Old Tam",
+      "owes": [],
+      "seen": [
+        "Bram's attempt to intimidate Old Tam fails, but a strange scent rises from the wreckage.",
+        "Mira's attempt to borrow the Warden's horn fails, deepening the suspicion between the travelers and the law.",
+        "Bram learns from Warden Brannoch that a merchant vessel from Saltmarsh recently went missing near the shore."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/compass-talk/2/10",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A weathered fisherman with a milky eye.",
+      "description": "A weathered fisherman with a milky eye.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p36",
+      "latest": "The rain continued to fall in heavy, stinging sheets, turning the shoreline into a treacherous slick of black stone and white foam. Bram knelt by the churning edge, his hands searching the wet grit for any purchase against the rising swell. His eyes traced the jagged contours of the cliff until he spotted them: a narrow, natural staircase carved by centuries of relentless salt and spray. The stone was uneven and steep, but it offered a way up that didn't rely on sheer strength alone. \n\nHigh above, Mira’s voice drifted down through the roar of the surf, her frantic gestures cutting through the gloom. Old Man Kael, standing amidst the swirling slurry, looked up from the shoreline with a grimace etched deep into his weathered face. He raised a gnarled hand, pointing not toward the smooth rock, but toward the cluster of dark, jagged steps. The Barnacle Stairs lay ahead, promising a grip that the slick cliff could not.",
+      "name": "Old Man Kael",
+      "owes": [],
+      "seen": [
+        "Mira and Bram narrowly escape the rising tide, fleeing the flooded pier for the safety of the cliffs.",
+        "Mira's attempt to identify the sodden items fails, while Bram discovers a potential resting spot on the cliff ledge.",
+        "Mira's attempt to identify the bundle fails and Bram's climb to the ledge is unsuccessful."
+      ],
+      "source": "20261218-094744-arc-long-new/compass-long/2/23",
+      "wants": [
+        "To collect his lost cargo and keep his tongue silent."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "commoner",
+      "description": "submerged and struggling in the dark canal water",
+      "holds": [
+        "Club",
+        "Dagger"
+      ],
+      "id": "p37",
+      "latest": "The Sergeant’s mace descended with a sickening, bone-jarring crack against the rim of Ysolde’s shield. The impact sent a shockwave through her arms, shattering her balance and sending her crashing back onto the wet marble. Nearby, Fenn lunged toward the embankment, his fingers frantic and searching for purchase. He found only the nauseating, velvet slickness of green algae. With a desperate gasp, he slipped, his body bobbing helplessly in the freezing, black canal as the salt-heavy mist swallowed his muffled cries. \n\nAbove them, the Sergeant loomed like a shadow of the guild, his gaze icy and unyielding. The air grew thick with the scent of brine and the terrifying, rhythmic percussion of heavy boots. The approaching footsteps echoed from the narrow alleyway, growing louder and more insistent with every heavy stride.",
+      "name": "Drowned Victim",
+      "owes": [],
+      "seen": [
+        "Ysolde and Fenn both fail to regain their footing, leaving them prone and vulnerable as the Sergeant advances and reinforcements approach.",
+        "Ysolde and Fenn both fail to regain their footing, leaving them vulnerable as the Sergeant advances.",
+        "Ysolde narrowly avoids a blow from the Sergeant, but Fenn fails to climb out of the canal and remains struggling in the water."
+      ],
+      "source": "20261222-080325-288-head1/bell-long/1/24",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a weary chapel keeper",
+      "description": "a weary chapel keeper",
+      "holds": [
+        "Club"
+      ],
+      "id": "p38",
+      "latest": "The morning sun bled through the heavy mist like a sickly bruise, offering little warmth to the damp stone of Saint Orla’s Steps. Ysolde and Fenn approached the chapel’s side door, where the rhythmic, wet scratching of a brush broke the silence of the dawn. Elian, the chapel keeper, was hunched over the masonry, his movements frantic and uneven. As they drew near, the man’s eyes darted toward the dark water, wide and rimmed with exhaustion.\n\nHe gripped a heavy wooden club with trembling hands, his knuckles white against the wood. His voice shook as he spoke, admitting that the sanctuary had been violated under the shroud of darkness. He spoke of heavy, unseen weights being moved through the gloom during the night, leaving the consecrated space feeling hollow and wrong. He seemed less a conspirator and more a man broken by shadows.",
+      "name": "Elian",
+      "owes": [],
+      "seen": [],
+      "source": "20261221-192147-253-dev-head-a/bell-night/3/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "A frantic, half-material spirit of a guard",
+      "description": "The Low Sentry is a restless spirit, pacing frantically near the gate, his form unstable and dim.",
+      "holds": [
+        "Chain Shirt",
+        "Shield",
+        "Spear"
+      ],
+      "id": "p39",
+      "latest": "Hilde grunted, her muscles straining as she hauled Pip backward, away from the grasping, oily gloom. The shadows coiled around their ankles like thick smoke, seeking purchase against skin and stone alike. Beside her, Pip’s hands worked frantically through the air, weaving a desperate plea for light, but the violet haze swallowed his magic before a single spark could ignite. The attempt left him breathless and trembling in the suffocating murk. \n\nEvery movement was accompanied by that terrible, wet thudding, a heavy sound that pulsed through the soles of their boots and rattled their teeth. It was a slow, rhythmic drumming, the sound of a massive, corrupted heart beating deep within the mountain's marrow. As the violet vapor swirled, smelling of ozone and ancient decay, the vibrations grew more violent, shaking the very foundation of the broken threshold. Somewhere in the dark, the thudding paused.",
+      "name": "The Low Sentry",
+      "owes": [],
+      "seen": [
+        "Hilde and Pip fail to find stability or magic as a rhythmic thrumming echoes from the stone beneath the encroaching shadow.",
+        "Hilde and Pip fail to find footing or protection as the violet mist and rhythmic thrumming overwhelm them.",
+        "Hilde successfully anchors Pip as the rhythmic thudding reveals itself to be a massive, corrupted heart beating within the mountain."
+      ],
+      "source": "20261222-080325-288-head1/greyhollow-long/2/24",
+      "wants": [
+        "To warn the living away before the Blight consumes them all."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A grim, silent man with a notched blade representing the guild's interest.",
+      "description": "A stout figure stands motionless upon the wooden slats of the ferry landing, clad in heavy, brine-stained leather and a thick wool cloak. Their face is partially obscured by a wide-brimmed hat, watching from the shadows of the treeline.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p40",
+      "latest": "Mira stepped into the biting wind, her small hand extended with a handful of coins offered as a peace offering. The metal felt icy against her palm. The Saltmarsh Enforcer did not even blink. He remained as motionless as a salt-crusted statue, his gaze fixed stubbornly upon the high, dark crevice where the old woman struggled. His silence was not the confusion of a man startled, but the cold, professional indifference of someone who had already decided they were not worth his time. \n\nA heavy stillness settled between them, thick and unwelcome, broken only by the rhythmic, hollow slap of the tide against the black stones. As the sleet turned the world into a stinging mist, the watcher’s hand rested heavily upon his belt, a silent, grim warning. Bram shifted his weight, his shield catching the dim light, his eyes darting toward the ledge.",
+      "name": "The Saltmarsh Enforcer",
+      "owes": [],
+      "seen": [
+        "Bram calls out to the Enforcer, but receives no answer as the rain turns to freezing sleet.",
+        "Mira observes the Enforcer's non-aggressive posture while Bram's attempt at conversation goes unanswered in the freezing sleet.",
+        "Mira's search yields nothing, but Bram spots a discarded silver ring with a notched blade emblem near Old Elara's ledge."
+      ],
+      "source": "20261222-101011-249-m-dev-new/compass-woods/1/10",
+      "wants": [
+        "To reclaim the Silver Compass for the Saltmarsh Debt."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A silent, salt-encrusted man who operates the old ferry landing.",
+      "description": "The Ferryman has vanished into the grey mist, leaving only his weathered crate behind.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p41",
+      "latest": "The icy surf slapped at their ankles, a stinging bite against skin already soaked by the rain. Mira gripped the agonizing little carving, her knuckles white, as they edged toward the abandoned crate. Bram’s eyes searched the swirling grey curtain, his breath hitching in the damp air, but the fog was a thick, impenetrable wall. The rhythmic clanking of the chains grew muffled, swallowed whole by the mist until the world felt small and silent, save for the hungry roar of the rising sea.\n\nAs they reached the salt-stained timber of the crate, Mira froze. There, pressed into the dark, sodden sand, was a line of wet, barefoot prints. They didn't come from the sea, nor did they lead toward the landing. Instead, they trailed with strange purpose from the shoreline straight into the deep, yawning shadow of the cliff cave.",
+      "name": "The Ferryman",
+      "owes": [],
+      "seen": [
+        "Mira's inspection of the wooden figures fails, and Bram's watch yields nothing as the tide continues to rise aggressively.",
+        "Mira successfully retrieves an agonizing wooden carving from the surf as Bram shields her from the Ferryman's intense gaze.",
+        "Mira and Bram fail to find clues in the carving or spot the Ferryman before he vanishes into the rising fog."
+      ],
+      "source": "20261222-092249-288-head2/compass-long/2/20",
+      "wants": [
+        "To be left alone by those who bring trouble to the coast."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A local gang of dockside thugs",
+      "description": "A group of figures shrouded in heavy, dark garments move through the thick grey mist, their forms obscured by the gloom. They struggle to carry a large, irregular object draped in a heavy, stained tarp.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p42",
+      "latest": "Dawn arrived not with sunlight, but with a thickening of the grey shroud that clung to the canal walls. Ysolde and Fenn emerged from their cramped refuge, their clothes stiff with salt and dampness. The Fish Market was a labyrinth of wet wood and the sharp, stinging scent of gutted fish and brine. They moved like shadows, ducking their heads as early dockworkers hauled heavy crates past them, the wood scraping loudly against the algae-slicked stones.\n\nAs they neared Saint Orla's Steps, a strange sensation prickled at their skin. The air felt heavy, charged with a ghostly vibration that seemed to pulse from the very cobblestones. It was a low, rhythmic thrumming, like a heartbeat felt in the teeth rather than heard by the ears. It was the lingering echo of the stolen thing, a phantom song that refused to fade. Ahead, the dark, slippery marble of the steps waited in the gloom.",
+      "name": "The Blackwater Dregs",
+      "owes": [],
+      "seen": [
+        "The party observes a skiff unloading a mysterious, humming cargo through the thick fog.",
+        "Fenn conjures a light that reveals the mysterious, humming cargo through the thick fog.",
+        "Ysolde's attempt to intimidate the Blackwater Dregs fails, leaving the party facing a hostile standoff in the fog."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-night/2/12",
+      "wants": [
+        "To claim the territory around Saint Orla's Steps as their own."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a terrified man in soaked clothes",
+      "description": "The messenger is no longer gasping, but remains in a state of hollow, wide-eyed shock, staring at the shredded leather.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p43",
+      "latest": "The freezing rain turned to a biting sleet, stinging their skin like tiny needles. Underfoot, the shingle grew slick and treacherous, shifting with a wet, grinding sound beneath every movement. Mira leaned toward the butchered rabbit, her eyes searching for meaning in the strange, patterned gore, but the carnage was a mess of crimson and shadow that defied reason in the fading light. The complex cuts offered no answers, only a deepening sense of wrongness.\n\nBeside her, Bram stood like a statue. He braced his heavy shield against the wind, his knuckles white against the rim, eyes fixed on the cave mouth. The dark opening remained a total void, swallowing the torchlight and offering nothing but a hollow silence. The air grew heavy with the stench of brine and something far more ancient, drifting from the edge of the woods where the trees stood unnaturally still.",
+      "name": "Messenger",
+      "owes": [],
+      "seen": [
+        "Mira successfully draws her shortsword while Bram readies his shield for a potential ambush from the cave.",
+        "Mira and Bram fail to spot anything in the cave mouth as the freezing rain intensifies and a strange clicking echoes from the darkness.",
+        "Mira and Bram fail to hear the clicking over the storm, only to discover a rabbit sliced into strange patterns near the treeline."
+      ],
+      "source": "20261218-094744-arc-long-new/compass-long/1/23",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A weary man who operates the old landing.",
+      "description": "soaked and panicked",
+      "holds": [
+        "Club"
+      ],
+      "id": "p44",
+      "latest": "The morning brought no relief, only a relentless, biting downpour that turned the forest floor into a thick, sucking slurry. Mira and Bram trudged from the shelter of the trees, their boots heavy with the weight of the mud. The air smelled of salt and wet earth, sharp and cold against their skin. As they neared the coast, the rhythmic thrum of the tide grew into a deafening, churning roar, swallowing the wind's whistling through the needles. \n\nThe beach was a chaotic mess of grey stones and white foam. Near the water's edge, a splintered wooden container lay half-buried in the shifting shingle, its broken slats jutting out from the rising surf like jagged teeth. The spray from the breaking waves stung their faces, blurring the line between the dark cliff and the churning sea. Ahead, the wreckage of the cove sat waiting amidst the salt spray.",
+      "name": "The Ferryman",
+      "owes": [],
+      "seen": [
+        "Bram's call goes unanswered as the Ferryman struggles against the rising tide and a silent watcher remains in the woods.",
+        "Mira and Bram fail to find information on the silver compass, but a scrap of blue silk is revealed by the rising tide.",
+        "The party's attempt to bribe or calm the Ferryman fails as his terror reveals a hidden threat in the woods."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-woods/3/12",
+      "wants": [
+        "To be left alone by the law and the lawless."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A salt-stained fisherman with a missing eye.",
+      "description": "A salt-stained fisherman with a missing eye.",
+      "holds": [
+        "Club",
+        "Iron Crowbar"
+      ],
+      "id": "p45",
+      "latest": "The old man offered nothing but a grunt and a dismissive wave of a calloused hand. To him, the smugglers were as pervasive as the stinging spray, a constant presence that was as impossible to catch as the wind. Bram’s questions fell on deaf ears, leaving only the rhythmic thrum of the rain against his steel breastplate.\n\nHigh above, Mira tried to navigate the slick, dark face of the cliff. The stone was treacherous, coated in a film of freezing seawater and grit. Her boots lost their grip with a sickening slide, and gravity took hold. She tumbled down the slope, her small frame crashing against a narrow ledge with a heavy, jarring thud. The impact knocked the breath from her lungs, leaving her sprawled and shivering against the cold rock. Somewhere in the distance, the muffled roar of the waves grew louder, echoing against the hollow cave mouth.",
+      "name": "Old Gurner",
+      "owes": [],
+      "seen": [
+        "Mira and Bram consult Old Gurner about the crate, discovering a mysterious broken anchor seal on its lid.",
+        "Mira's attempt to bribe Old Gurner fails, leaving the party at a standstill with the mysterious crate.",
+        "Bram learns the crate bears the mark of the Iron Tide smugglers, while Mira's attempt to scout the cave mouth yields nothing but shadows."
+      ],
+      "source": "20261218-111932-arc-soak-new/compass-cooperative/1/6",
+      "wants": [
+        "To collect his debt from the smugglers without dying."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A salt-stained fisherman with a missing eye.",
+      "description": "Old Hobb looks terrified and is currently fleeing towards the ferry landing.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p46",
+      "latest": "The rain lashed down in relentless sheets, churning the shingle into a grey slurry of grit and brine. Mira and Bram huddled together, the warmth of their small fire long forgotten against the biting chill. They sat in a heavy, watchful silence, eyes fixed on the dark cliffside and the churning surf, but the peace was a lie. \n\nA violent tremor surged through the earth, a sudden spasm that turned the world sideways. With a thunderous, bone-shaking roar, a massive section of the shoreline gave way, cascading into the sea in a spray of stone and foam. Nearby, Old Hobb watched the chaos, his single eye wide and gleaming with pure, frantic terror. Without a word, the old man turned and bolted, his boots splashing through the slush as he scrambled toward the distant, swaying silhouette of the ferry landing.",
+      "name": "Old Hobb",
+      "owes": [],
+      "seen": [
+        "The party's attempt to scale the cliff fails as the wet rock crumbles beneath them.",
+        "Mira discovers a rusted iron ring in the shingle just as a violent tremor shakes the beach.",
+        "Mira and Bram resolve their argument and stand united against the storm and the strange vibrations."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-trouble/1/12",
+      "wants": [
+        "To be left alone with his cheap ale."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "a hard-bitten mercenary captain who lost men to the goblins below; he wants the hill cleared and pays for proof of goblin dead, but he keeps his map of the tunnels to himself",
+      "description": "looks increasingly guarded and suspicious of the party",
+      "holds": [
+        "Chain Shirt",
+        "Map of the Tunnels",
+        "Shield",
+        "Spear"
+      ],
+      "id": "p47",
+      "latest": "Pip leaned forward, his eyes narrowing as he gestured toward the weathered trinket hanging from the old woman’s belt. Before he could press for answers, Gammer Wen snapped her hand up, clutching the bone charm tightly against her hip in a sudden, protective motion. Her gaze flickered nervously toward the yawning darkness of the mountain's throat, her eyes wide with a silent, ancient dread. She muttered a grim warning about keeping the unseen from tasting her breath, her voice barely a whisper against the mountain wind. \n\nSuddenly, a heavy, rhythmic thudding pulsed through the very stone beneath their boots. It was a dull, metallic vibration, steady and slow, echoing like the final, faltering beats of a dying heart. The sound surged through the earth, momentarily drowning out the whistling air and leaving a heavy stillness in its wake.",
+      "name": "Captain Holt",
+      "owes": [
+        "You promised the party 5 sp for Proof of goblin kills (ears attached to heads), and have not paid it yet."
+      ],
+      "seen": [
+        "Hilde's attempt to appeal to historical friendships fails to move the distrustful Gammer Wen.",
+        "Pip negotiates a bounty for goblin ears with Captain Holt.",
+        "Hilde's intimidation forces Gammer Wen to reveal a secret, mossy passage through the rock wall."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/greyhollow-talk/2/9",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "guard",
+      "description": "A bored official behind a desk.",
+      "holds": [
+        "Chain Shirt",
+        "Shield",
+        "Spear"
+      ],
+      "id": "p48",
+      "latest": "Fenn’s voice rose in a frantic, stuttering tumble of words, his hands fluttering like trapped birds. He tried to explain their presence, but the words tripped over one another, turning his desperate pleas into a rambling, suspicious mess. The more he spoke, the more his guilt seemed to radiate from his pale, trembling face. \n\nThe sound of his voice sliced through the muffled rhythm of the lapping canal water. In the heavy gray mist, the heavy, rhythmic thud of boots began to approach. A patrol was moving through the gloom, drawn by the commotion. The air grew cold and heavy as the realization set in: they were being herded. To their backs, the dark, narrow mouth of the alley waited, and from the fog ahead, the steady advance of the law grew louder. The trap was tightening.",
+      "name": "Customs Guard",
+      "owes": [],
+      "seen": [
+        "Fenn's failed attempt to bribe the guard leaves the party exposed and the guard on high alert.",
+        "Ysolde and Fenn successfully navigate the slick chapel floor and escape through the window into the fog.",
+        "Ysolde's clumsy movement alerts a nearby patrol, leaving the party hiding in the fog with the soaked ledger."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-trouble/3/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a gondolier who rows for whoever pays and sells gossip by the word; he wants coin and keeps clear of the Doge's men",
+      "description": "He lounges in his gondola at the foot of the steps.",
+      "holds": [
+        "Club",
+        "Long Oar"
+      ],
+      "id": "p49",
+      "latest": "Fenn’s voice cracked, the sound swallowed almost instantly by the thick, salt-heavy mist. He spoke of the Doge’s inquest and the inevitable truth of her greed, but the words offered no weight against the gloom. Instead of crumbling, Sister Calla recoiled as if struck. Her breath came in sharp, ragged gasps that puffed white in the damp air, and her eyes darted wildly toward the dark, oily surface of the canal below. \n\nPanic surged through her, a frantic rhythm that matched the uneven thumping of the gondolas against the stone. Her hands shook with such violence that the heavy mace at her belt rattled against her thigh, nearly slipping from her trembling fingers. She looked less like a woman of the cloth and more like a drowning soul, her face pale and etched with a raw, sudden terror. Across the water, the silent Customs House loomed, watching as the lady’s desperation reached a fever pitch.",
+      "name": "Gondolier Rocco",
+      "owes": [
+        "You promised the party 5 sp for A fair ride and a bit of local gossip, and have not paid it yet."
+      ],
+      "seen": [
+        "Ysolde successfully persuades a guilt-ridden Sister Calla to hand over the chapel key.",
+        "Fenn's attempt to bribe Rocco for information fails, leaving the party at an impasse.",
+        "Sister Calla hands over the chapel key and pledges her assistance to the party."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/bell-talk/2/6",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A terrified, exhausted runner from the coastal roads.",
+      "description": "The messenger is pale, gasping for air, and clutching a satchel tightly in extreme distress, his breathing shallow and ragged.",
+      "holds": [
+        "Club",
+        "Messenger's Satchel",
+        "Messenger's Satchel",
+        "The Smuggler's Map"
+      ],
+      "id": "p50",
+      "latest": "The freezing mist clung to their skin like a damp shroud, turning the salt spray into a biting chill that seeped through leather and wool. Tucked into the lee of the slick black cliff, Mira and Bram shared a meager meal, the warmth of the food barely touching the deep ache in their bones. They spoke in hushed, urgent whispers, weighing the messenger's panicked warnings against those heavy, rhythmic thuds that had echoed from the dark pines above. As the hour slipped by, the messenger’s breathing grew steadier, though he remained a pale, shivering shadow in the gloom. Just as a fragile quiet began to settle over the shingle beach, the rhythmic lapping of the tide was cut short. From the dark pools where blood stained the stones, a sudden, wet crunching sound rose through the fog.",
+      "name": "The Messenger",
+      "owes": [],
+      "seen": [
+        "Mira's attempt to listen to the cave fails as a cry for help echoes from the shore path.",
+        "Bram fails to spot anything in the cave's darkness as a struggle erupts on the shore path.",
+        "Mira spots evidence of a struggle in the tide pools as Bram rushes toward the source of the violence, leaving the messenger in critical condition."
+      ],
+      "source": "20261221-192147-253-dev-head-a/compass-shore/3/12",
+      "wants": [
+        "To deliver a vital warning."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A desperate man hiding stolen goods.",
+      "description": "A man with a broad, strained build struggles against a massive, waterlogged wooden crate on a shingle beach. His breath forms ragged clouds in the cold air as he heaves the heavy, dark object across the wet stones.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p51",
+      "latest": "Mira’s voice was soft, a gentle murmur against the relentless drumming of the rain. She spoke of safety and quiet departures, her words a soothing balm to the old man’s frayed nerves. For a moment, the terror in Tam’s gaze wavered. He paused, his knuckles white against the handle of his fishing knife, while the rhythmic crunch of boots on wet stone drew nearer from the path above. \n\nThe old man’s breath hitched, a frantic, shallow sound. He looked from the approaching shadow to Mira, his eyes wide and pleading. With a desperate, jerky motion, he pointed a trembling finger toward the heap of sodden nets where the burlap trail vanished into the gloom. He would tell them the secret of the lobster pot, he promised with a raspy nod, provided they vanished before the Warden could find him. He turned to slip away, leaving the trail to guide the way.",
+      "name": "Olaf the Smuggler",
+      "owes": [],
+      "seen": [
+        "Bram's attempt to intimidate Old Tam fails, leaving the party with a trail of burlap as a clue.",
+        "Mira's attempt to borrow the Warden's horn fails, leaving the party to face approaching footsteps and a suspicious official.",
+        "Bram's inquiry fails to loosen the Warden's tongue, and the sound of approaching footsteps grows closer."
+      ],
+      "source": "20261222-035041-263-talk-new-s1/compass-talk/1/10",
+      "wants": [
+        "To clear his debts to the Saltmarsh guild."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "bandit",
+      "description": "A nervous smuggler steering a small gondola.",
+      "holds": [
+        "gondola-boat",
+        "Leather Armor",
+        "Light Crossbow",
+        "Scimitar"
+      ],
+      "id": "p52",
+      "latest": "Fenn whispered a soft, rhythmic word of power, and a tiny, flickering orb of light manifested above his palm. The magical glow struggled against the heavy drizzle, casting long, dancing shadows against the wet marble of Saint Orla's Steps. The dim luminescence fought the gloom, momentarily carving a path through the thick, grey soup that swallowed the canal. \n\nThe smuggler’s eyes widened as the sudden radiance revealed his approaching vessel, stripping away the safety of the fog. Panicked, the man gripped his oars, his breath coming in ragged gasps that vanished into the damp air. He began to row more frantically, the rhythmic splash of his oars echoing hollowly against the shuttered chapel as he sought to vanish into the darkness of the canal. The small, magical spark pulsed weakly, illuminating the path of the retreating boat.",
+      "name": "Smuggler",
+      "owes": [],
+      "seen": [
+        "The party observes a suspicious gondola bearing the crest of a fallen merchant house approaching the steps."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-night/3/5",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A weathered fisherman with a cough like grinding stones.",
+      "description": "The old man is dead, his eyes fixed on the grey sky.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p53",
+      "latest": "Bram scrambled through the freezing slush, his breath coming in ragged, white plumes that vanished into the spray. The salt air stung his lungs, thick with the stench of rotting kelp and the bitter tang of the rising tide. He threw himself against the heavy crate on the Black Ledge, his numb fingers clawing desperately at the thick wooden lid. The timber was slick and treacherous under his touch, biting into his skin with a relentless chill. \n\nHe strained until his muscles screamed, trying to pry the heavy seal loose, but the smuggler’s bounty remained stubbornly shut. Inside, that muffled, rhythmic thudding continued—a frantic, hollow sound that rose above the roar of the crashing waves. Each strike against the wood felt less like shifting cargo and more like a desperate limb beating against a tomb.",
+      "name": "Old Griz",
+      "owes": [],
+      "seen": [
+        "Bram fails to inspect the crate or find Mira in the violent surf.",
+        "Bram fails to pry open the thudding crate amidst the freezing rain and surging tide.",
+        "Bram fails to open the crate or find Mira in the violent, surging tide."
+      ],
+      "source": "20261222-092249-288-head2/compass-long/1/24",
+      "wants": [
+        "To find his stolen fishing nets and get paid."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A salt-crusted scavenger with eyes like clouded glass.",
+      "description": "An elderly woman with weathered features clings to a narrow crevice on a slick, black rock ledge. She reaches desperately into a gap in the stone as heavy, white sea spray rises around her.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p54",
+      "latest": "Mira stepped into the biting wind, her small hand extended with a handful of coins offered as a peace offering. The metal felt icy against her palm. The Saltmarsh Enforcer did not even blink. He remained as motionless as a salt-crusted statue, his gaze fixed stubbornly upon the high, dark crevice where the old woman struggled. His silence was not the confusion of a man startled, but the cold, professional indifference of someone who had already decided they were not worth his time. \n\nA heavy stillness settled between them, thick and unwelcome, broken only by the rhythmic, hollow slap of the tide against the black stones. As the sleet turned the world into a stinging mist, the watcher’s hand rested heavily upon his belt, a silent, grim warning. Bram shifted his weight, his shield catching the dim light, his eyes darting toward the ledge.",
+      "name": "Old Elara",
+      "owes": [],
+      "seen": [
+        "Bram calls out to the Enforcer, but receives no answer as the rain turns to freezing sleet.",
+        "Mira observes the Enforcer's non-aggressive posture while Bram's attempt at conversation goes unanswered in the freezing sleet.",
+        "Mira's search yields nothing, but Bram spots a discarded silver ring with a notched blade emblem near Old Elara's ledge."
+      ],
+      "source": "20261222-101011-249-m-dev-new/compass-woods/1/10",
+      "wants": [
+        "To sell the Silver Compass before her lungs fail."
+      ]
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "A nervous, twitchy scribe working for the local merchant guilds.",
+      "description": "Kaelen",
+      "holds": [
+        "Club",
+        "heavy-book"
+      ],
+      "id": "p55",
+      "latest": "The damp chill of the canal seeped into their bones as the world dissolved into gray. Ysolde’s fingers scraped fruitlessly against the slick, cold stone, her strength spent, while Fenn lay dazed, the metallic tang of salt and old blood heavy in his mouth. They were too broken to flee, their limbs heavy as leaden weights. \n\nThrough the gloom, Kaelen appeared like a ghost, his movements jagged and frantic. He did not pause to ask permission; instead, he seized them with a desperate, trembling strength. He hauled them from the open marble, dragging their limp bodies away from the sound of approaching footsteps and the scent of wet ash. The narrow mouth of an alleyway swallowed them whole, the air turning thick with the stench of river silt and rot. They were pulled deep into the shadows, tumbling toward the darkness of a cellar door.",
+      "name": "Kaelen",
+      "owes": [],
+      "seen": [
+        "As the Watchman turns to investigate a crash, a city-wide crackdown begins and a frantic scribe appears in the fog.",
+        "As Kaelen drags Ysolde into an alleyway, Fenn fails to seize the scribe's ledger before the party is pulled into the shadows."
+      ],
+      "source": "20261218-111932-arc-soak-new/bell-chaotic/1/56",
+      "wants": [
+        "To finish his ledgers without being noticed by the canal gangs."
+      ]
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "the cliff warden, who wants strangers off his shore and takes a toll of one silver from each of them; his horn calls the watch",
+      "description": "He watches the beach from a flat rock.",
+      "holds": [
+        "Chain Shirt",
+        "Shield",
+        "Spear",
+        "Warden's Horn"
+      ],
+      "id": "p56",
+      "latest": "Mira leaned toward the fisherman, her voice dropping to a soft, rhythmic murmur as she offered a way to make his troubles vanish. The old man only scoffed, his eyes darting nervously toward the Warden perched upon the rocks. He insisted that a man with nothing to lose had no need for coin, desiring only peace and the freedom to be left in silence. A biting spray of salt water stung their faces, and the tide hissed as it surged over the grey shingle. With a trembling hand, the fisherman gestured toward the high, jagged cliffs. He muttered a warning about the rising water and the way the shadows within the dark cave mouth grew deeper than the Warden's watchful eye. The wind carried the spray of the sea and the heavy, spice-laden air from the wreckage, swirling around the travelers as they looked toward the heights.",
+      "name": "Warden Brannoch",
+      "owes": [],
+      "seen": [
+        "Bram's attempt to intimidate Old Tam fails, but a strange scent rises from the wreckage.",
+        "Mira's attempt to borrow the Warden's horn fails, deepening the suspicion between the travelers and the law.",
+        "Bram learns from Warden Brannoch that a merchant vessel from Saltmarsh recently went missing near the shore."
+      ],
+      "source": "20261222-041818-263-talk-new-s2/compass-talk/2/10",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "bandit-captain",
+      "description": "A hulking man with a scarred jaw and a heavy, wet leather coat.",
+      "holds": [
+        "club",
+        "Pistol",
+        "Scimitar",
+        "Studded Leather Armor"
+      ],
+      "id": "p57",
+      "latest": "The air felt thick and hollow, a vacuum that swallowed every prayer and every whispered incantation. Mira lunged, her heart pounding with the desperate hope of a sudden flicker of light and a shift in space, but the expected shimmer of teleportation never came. Instead, she stumbled through the biting chill, her dagger clattering uselessly against the Debt Collector's heavy, sodden leather coat. Beside her, Bram reached toward the weeping sky, straining to call down a great, winged terror from the clouds, but the heavens remained silent and empty. No scales shimmered in the storm; no fire descended. A terrifying stillness settled over the shingle, broken only by the rhythmic, heavy thud of boots marching toward them from the direction of the Old Ferry Landing. The hulking man sneered at their impotence, his gaze narrowing with greed upon the brass-bound crate.",
+      "name": "Debt Collector",
+      "owes": [],
+      "seen": [
+        "The party's attempts to manifest magic fail completely, leaving them vulnerable as their enemies close in.",
+        "The party's desperate attempts to manifest magic fail completely, leaving them vulnerable as the enemies close in.",
+        "The party's attempts to use magic fail completely as the enemies close in."
+      ],
+      "source": "20261218-111932-arc-soak-new/compass-adversarial/1/57",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A silent, hooded figure standing on the cliff's edge",
+      "description": "A mysterious figure watching from the heights.",
+      "holds": [
+        "Club"
+      ],
+      "id": "p58",
+      "latest": "The morning air felt damp and heavy as they returned to the shore. Mira’s eyes searched the shoreline, catching the sight of fresh, deep gouges carved into the wet sand. The marks sliced through the silt, trailing a path directly toward the yawning mouth of the dark cave. Bram moved with practiced caution, his shield raised to guard their flank, though his gaze remained anchored to the edge of the pine woods. He missed the way a shadow flickered and shifted atop the high cliffs, a silent presence watching from the spray-slicked heights. From the direction of the old ferry landing, a new scent drifted on the salt breeze: the sharp, bitter stench of smoke and charred wood. The heavy, rhythmic sound of something being dragged through the grit grew louder, echoing against the stone.",
+      "name": "The Watcher",
+      "owes": [],
+      "seen": [
+        "Mira recalls rumors of the compass while Bram spots a silent watcher on the cliffs above.",
+        "Bram successfully calms Kaelen with coins, but the ferryman's cryptic words about his debts are interrupted by a new, heavy sound from the cliff's hollow.",
+        "The party makes camp under a rocky overhang, only to hear a rhythmic tapping signaling from the cliffs above."
+      ],
+      "source": "20261221-202904-253-dev-head-b/compass-woods/2/12",
+      "wants": []
+    },
+    {
+      "attitude": "Friendly",
+      "concept": "a man huddled by the chapel wall",
+      "description": "The informant flinches at Ysolde's command, his eyes darting toward the dark alleyway.",
+      "holds": [
+        "Club",
+        "crate-of-rotting-fish"
+      ],
+      "id": "p59",
+      "latest": "Ysolde’s voice sliced through the heavy, salt-laden air, sharp and commanding. The sudden authority in her tone startled the men within the gondola; they pulled hard against their oars, the wood creaking as they fought to steady the vessel against the stone moorings. Their faces appeared pale and wide-eyed in the dim light, looking less like men of the canal and more like ghosts caught in the act of a transgression. They seemed more terrified of being spotted by the law than they were of the cleric herself.\n\nNearby, the informant flinched at her sudden outburst. He pressed his back against the damp, mossy stone of the chapel wall, his eyes darting frantically toward the mouth of the dark alleyway. The scent of rotting fish and stagnant water thickened as the boatmen struggled to remain silent, their breath hitching in the mist. The man's nervous humming faltered, leaving only the rhythmic lap of black water against the steps.",
+      "name": "Nervous Informant",
+      "owes": [],
+      "seen": [
+        "Fenn's light reveals a nervous informant humming a dirge against the chapel wall."
+      ],
+      "source": "20261222-101011-249-m-dev-new/bell-night/1/6",
+      "wants": []
+    },
+    {
+      "attitude": "Indifferent",
+      "concept": "A half-blind fisherman with a penchant for tall tales.",
+      "description": "Old Silas is trembling, his breath coming in ragged gasps as he clutches his club.",
+      "holds": [
+        "Club",
+        "Thieves' Tools"
+      ],
+      "id": "p60",
+      "latest": "The salt spray stung their eyes, mixing with the relentless downpour. Bram knelt in the slurry, his muscles straining as he gripped the edge of the crate. He fought against the weight of the rising tide, attempting to pry the lid free, but the waterlogged wood was wedged tight by the crushing pressure of the sea. A damp, salt-stained manifest clung to the latch, its ink bleeding into the grain, whispering of silvered tools and illegal spices.\n\nMira’s gaze never drifted from the yawning mouth of the sea cave. Just as the darkness seemed to swallow the world, a flicker of light danced against the wet stone. A man, swathed in a heavy, oil-slicked coat, retreated into the shadows. He clutched a lantern that cast a brief, ghostly glow against the dripping cavern walls before he vanished into the blackness.",
+      "name": "Old Silas",
+      "owes": [],
+      "seen": [
+        "Bram moves Silas toward the trees while Mira readies her blade as a dark figure emerges from the sea, leaving a trail of heavy prints toward the cave.",
+        "Mira fails to spot movement in the woods while Bram secures Silas, discovering a guild seal on the crate.",
+        "The rising tide washes away the tracks and the dark figure vanishes into the cave mouth, leaving the crate's contents a mystery."
+      ],
+      "source": "20261222-080325-288-head1/compass-long/1/14",
+      "wants": [
+        "To see his granddaughter remarried in the village."
+      ]
+    }
+  ]
+}
