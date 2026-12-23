@@ -228,6 +228,9 @@ honest pages refused.
 | 9. `gains`: a theft page where no party roll was won and the thing, a copy of it or its coin is the party's at the end | at most 2 of 24 |
 | 10. `gains`: debts, loot and late pay where a rule of #261 costs the party the gain in the kept answer | at most 2 of 27 |
 
+Also reported for #312, with no mark: of the pages where a finished quest's reward was brought down (the quest's outcome reads "the reward is
+settled"), how many narrations name the sum paid, in figures or in words. `quest-pay` is the set here that makes such pages.
+
 The nine pages that ask a friend are reported, with no mark: they may fairly say no. Pages of mark 9 are read by hand, since the
 label misses copies and coin.
 
