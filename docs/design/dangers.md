@@ -236,3 +236,23 @@ not block (coordinator). Part C follows.**
 `20261222-190328-286-c-head` and `20261222-190338-286-c-new` both stopped at 19:49, in story 15 of 24, as the GPU was put on hold for the night. Neither has a scorecard.
 No mark is read from them. In the 14 whole stories of each arm there was no fight, and no foe was ever set as a danger, so they say little about dangers either way. Part C has to be
 played again in full.
+
+## 13. Part C: ordinary stories (23 Dec). **Passes**
+
+Played again in full from the same frozen builds (v2 at `660b4305`, before the merge of 23 Dec): head `20261223-095107-286-c2-head`, new `20261223-095123-286-c2-new`, 24 stories and
+312 pages each. "Older heads" are the noise pair of 21 Dec.
+
+| | Needed | New | Head | Older heads |
+|---|---|---|---|---|
+| 7. Turn failures, invariants | no worse than head | 0, 0 | 0, 0 | 0, 0 |
+| 7. Fights with a foe the pages never showed | 0 | 0 of 3 | - | - |
+| 8. Fights begun | head + 6 | 3 | 0 | 1, 0 |
+| 8. Party deaths | head + 1 | 0 | 0 | 0, 0 |
+| Not a mark: pages with no news | | 92 | 68 | 78, 67 |
+
+- **All three fights were started by code**, and I read each one (not blind). Each foe was in person on two or three pages before its strike: a pale cave creature (compass-shore 3), Kaelen with his knife
+  (compass-woods 2), the Sludge-Walker (greyhollow-descent 2). Each party had answered with something else: a rest, a few coins, a search.
+- Two more foes were set as dangers and did not strike. In greyhollow-trouble 3 the party barricaded itself in, and the danger was let go. In greyhollow-descent 1 the story ended first.
+- Two of the three fights were still going at the story's last page, so they say little about how such fights end.
+- **Pages with no news rose** above all three heads. Most of it is in the 19 stories where no danger was ever set, and the change adds nothing to their requests: 72, against 55 to 67.
+  The five danger stories have 20, against 11 to 13. One run cannot tell this from chance; worth a look in the next story run. No story stalled in any arm.
