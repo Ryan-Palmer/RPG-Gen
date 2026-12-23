@@ -57,7 +57,7 @@ never removes its expiry. A condition a Concentration spell holds stays the spel
 - In a fight a duration counts rounds, 10 a minute (as today). No minutes: the default, in rounds (1 or 10 or 600).
 - **When a fight ends** (Won, Routed, PartyFell, Fled, Surrendered), in this order:
   1. the clock moves 6 seconds for each round played (`Decide.passTime`; minute expiries that are due end);
-  2. a timer due at this round's end ends its condition;
+  2. a timer due at this round's end ends its condition, unless a spell still holds it (section 9);
   3. each other timer becomes a minute expiry: the minute the clock has reached (rounded up), plus
      ceil(rounds left / 10). New event `ConditionTimed(who, condition, until)`: the condition is not new, so no
      page fact says "is now Poisoned" again;
@@ -230,3 +230,21 @@ a hero who had it before, against 281 today. Conditions with no cause on the pag
 #281 tried a question that drops a Poisoned or Frightened with no cause on the page. It is parked (22 Dec): it lost too many real ones
 (`docs/design/no-cause-conditions.md`). So false conditions are still given, and this rule limits how
 long they last. Mark 2 stays missed.
+
+## 9. Several holders (#344, 23 Dec)
+
+Two spells can hold one condition on one creature: a wizard's Sleep and a bard's Hideous Laughter. The condition stays
+until the last of them ends.
+
+- Each `Concentration.Holds` names every condition its spell holds, also one that another spell or a clock already
+  keeps there.
+- One rule says whether a condition stays (`Spellcasting.stands`): a spell holds it, or it has time left of its own (a
+  round timer or a minute expiry), or it is the Prone or Unconscious of a downed character.
+- Whatever ends (a spell, a timer, a minute) goes through `Spellcasting.ended`, which removes only what no longer
+  stands. Spells that end together end one after another, each in the world the last one left.
+- A condition removed by other means (healing, an escape, `RemoveCondition`) is held by no spell any more (`Evolve`).
+- A caster caught in their own Sleep loses it at once, and everyone it held is free. Before, they stayed held for good.
+- A condition with no end that was there before the spell (Prone after a shove) is not the spell's.
+
+Not done: Prone given by a shove while a spell also holds it goes with the spell. Nothing records the shove as a second
+cause, and the Prone one ends it on their next act anyway.

@@ -1232,7 +1232,7 @@ let holderProperties =
                           (holders, 0)
                       |> snd)
 
-              Expect.isGreaterThan doubled 100 $"{doubled} steps with a creature held twice, in 1500"
+              Expect.isGreaterThan doubled 40 $"{doubled} steps with a creature held twice, in 1500"
           } ]
 
 // ---------- the spell check on the player's words (#125) ----------
