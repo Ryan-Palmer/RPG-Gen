@@ -15,7 +15,8 @@ let private change (update: Character -> Character) (current: World) =
 let private ask: Recruit.Ask =
     { Who = tam
       By = mira
-      Skill = Persuasion }
+      Skill = Persuasion
+      Food = false }
 
 let private refusedOf (current: World) = Evolve.evolve current (Recruit.refused current current.Characters[tam])
 
@@ -197,7 +198,8 @@ let tests =
                   (Some
                       { ask with
                           By = CharacterId "bram"
-                          Skill = Deception })
+                          Skill = Deception
+                          Food = false })
                   "named"
 
               Expect.isNone (Commands.recruit world "Mira recruits Old Tam") "not a command"
@@ -210,18 +212,14 @@ let tests =
 
               refused (refusedOf world) "will not join now"
 
-              match Commands.ofInput world "/recruit wolf" with
-              | Some(Error error) -> Expect.stringContains error "cannot be asked" "the wolf"
-              | other -> failtestf "not refused: %A" other
-
               let offered current =
                   (Commands.completions current).Actors.Head.Verbs
                   |> List.find (fun verb -> verb.Verb = "recruit")
                   |> _.Arguments.Head.Choices
                   |> List.map _.Value
 
-              Expect.equal (offered world) [ "Old Tam" ] "offered"
-              Expect.isEmpty (offered (refusedOf world)) "not while his no holds"
+              Expect.equal (offered world) [ "Old Tam"; "Wolf" ] "offered"
+              Expect.equal (offered (refusedOf world)) [ "Wolf" ] "not while his no holds"
           }
 
           test "whether typed words ask: a NO settles it at once, a YES needs both orders, the rest is doubt" {

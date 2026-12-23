@@ -906,7 +906,114 @@ let statBlocks: StatBlock list =
           50
           Pack ]
 
-let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
+/// An attack that always does 1 damage (SRD 5.2.1, the Tiny animals').
+let private one = { Count = 0; Sides = 1; Bonus = 1 }
+
+/// Animals the party may win over (#319, docs/design/animals.md; figures from SRD 5.2.1, "Animals"). Not in
+/// `statBlocks`, so the Resolver is not offered them: code gives one to a stray. Not kept: the goat's charge, the mastiff's
+/// knock-down.
+let tameAnimals: StatBlock list =
+    [ statBlock
+          "cat"
+          "Cat"
+          12
+          (Dice.d 1 4)
+          (3, 15, 10, 3, 12, 7)
+          [ Perception; Stealth ]
+          []
+          [ Dexterity ]
+          [ attack "Scratch" 4 one Slashing false ]
+          []
+          10
+          Pack
+      statBlock
+          "mastiff"
+          "Mastiff"
+          12
+          (Dice.d 1 8 |> Dice.plus 1)
+          (13, 14, 12, 3, 12, 7)
+          []
+          [ Perception ]
+          [ Wisdom ]
+          [ attack "Bite" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ]
+          []
+          25
+          Pack
+      statBlock
+          "mule"
+          "Mule"
+          10
+          (Dice.d 2 8 |> Dice.plus 2)
+          (14, 10, 13, 2, 10, 5)
+          []
+          []
+          [ Strength ]
+          [ attack "Hooves" 4 (Dice.d 1 4 |> Dice.plus 2) Bludgeoning false ]
+          []
+          25
+          Pack
+      statBlock
+          "riding-horse"
+          "Riding Horse"
+          11
+          (Dice.d 2 10 |> Dice.plus 2)
+          (16, 13, 12, 2, 11, 7)
+          []
+          []
+          []
+          [ attack "Hooves" 5 (Dice.d 1 8 |> Dice.plus 3) Bludgeoning false ]
+          []
+          50
+          Pack
+      statBlock
+          "raven"
+          "Raven"
+          12
+          (Dice.d 1 4)
+          (2, 14, 10, 5, 13, 6)
+          [ Perception ]
+          []
+          []
+          [ attack "Beak" 4 one Piercing false ]
+          []
+          10
+          Pack
+      statBlock
+          "hawk"
+          "Hawk"
+          13
+          (Dice.d 1 4 |> Dice.plus -1)
+          (5, 16, 8, 2, 14, 6)
+          []
+          [ Perception ]
+          []
+          [ attack "Talons" 5 one Slashing false ]
+          []
+          10
+          Pack
+      statBlock
+          "goat"
+          "Goat"
+          10
+          (Dice.d 1 8)
+          (11, 10, 11, 2, 10, 5)
+          [ Perception ]
+          []
+          [ Strength ]
+          [ attack "Ram" 2 one Bludgeoning false ]
+          []
+          10
+          Pack ]
+
+let tryStatBlock key = statBlocks @ tameAnimals |> List.tryFind (fun block -> block.Key = key)
+
+/// Whether a creature can talk: not the SRD's animals, nor its mindless undead. Nobody asks them anything, and they have
+/// no voice.
+let canTalk (character: Character) =
+    not (
+        World.isAnimal character
+        || character.StatBlock |> Option.exists (set [ "zombie"; "skeleton" ]).Contains
+    )
 
 /// How a character with this stat block fights (#100). None, or a key no block has (an old NPC, a PC): Disciplined,
 /// which is code's plain spread of attacks (#118).

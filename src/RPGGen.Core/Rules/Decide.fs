@@ -847,7 +847,8 @@ let private decideEquip (world: World) (who, id) : Checked<Event list> =
 
         do!
             require
-                [ item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
+                [ not (World.isAnimal character), $"{character.Name} is an animal, which wears and wields nothing"
+                  item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
                   not (character.Equipped.Contains item.Id), $"{item.Name} is already equipped"
                   (match item.Kind with
                    | Weapon _
@@ -907,6 +908,8 @@ let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
         do!
             require
                 [ cp <> 0, "cp must not be zero"
+                  not (cp > 0 && World.isAnimal character),
+                  $"{character.Name} is an animal and keeps no coin: give it to someone who does"
                   character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
 
         return [ GoldChanged(character.Id, cp) ]
@@ -987,6 +990,7 @@ let private decidePayPromise
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
+                  not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
                   cp >= 0, "cp must not be negative"
                   cp > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"

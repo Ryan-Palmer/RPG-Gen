@@ -42,6 +42,45 @@ type Calling =
 /// The model's pick, a small JSON answer.
 type Choice = { Class: Calling }
 
+/// The animals a stray may be (#319, docs/design/animals.md), in a reader's words.
+type Beast =
+    | Dog
+    | Cat
+    | Horse
+    | Mule
+    | Goat
+    | Raven
+    | Hawk
+    | Rat
+    | Wolf
+    | Bear
+
+/// The model's pick, a small JSON answer.
+type Likeness = { Animal: Beast }
+
+/// Its stat block (`World.animals`).
+let blockKey (beast: Beast) =
+    match beast with
+    | Dog -> "mastiff"
+    | Cat -> "cat"
+    | Horse -> "riding-horse"
+    | Mule -> "mule"
+    | Goat -> "goat"
+    | Raven -> "raven"
+    | Hawk -> "hawk"
+    | Rat -> "giant-rat"
+    | Wolf -> "wolf"
+    | Bear -> "brown-bear"
+
+/// Whether someone the party asks along may be an animal made without its stat block: a commoner with no class. Anyone else
+/// is known by their block.
+let mayBeStray (person: Character) = person.Class.IsNone && person.StatBlock |> Option.forall ((=) Srd.commoner.Key)
+
+let natures = [ "PERSON"; "ANIMAL" ]
+
+/// ANIMAL in every order, by at least the threshold: any doubt is a person.
+let isAnimal (odds: Map<string, float> option list) = Odds.allAtLeast threshold natures "ANIMAL" odds
+
 let classKey (calling: Calling) = (string calling).ToLowerInvariant()
 
 /// The companions to ask about on a page that is not a fight's: those it names who may leave. `text`: the player's line
@@ -95,8 +134,8 @@ let partyBeside (world: World) (who: CharacterId) =
     |> List.filter ((<>) who)
     |> List.choose world.Characters.TryFind
     |> List.map (fun member' ->
-        match member'.Class with
-        | Some key -> $"{member'.Name} the {key}"
+        match member'.Class |> Option.orElse member'.StatBlock with
+        | Some key -> $"{member'.Name} the {key.Replace('-', ' ')}"
         | None -> member'.Name)
 
 /// The ops that see someone off, each applied on its own: they part where the page ends, then go where the Resolver's

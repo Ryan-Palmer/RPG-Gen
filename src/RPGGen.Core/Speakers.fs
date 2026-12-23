@@ -33,14 +33,9 @@ let text (narration: string) (quote: Quote) = narration.Substring(quote.Start, q
 let quotes (narration: string) : Quote list =
     quotations narration |> List.filter (text narration >> endsAsSpeech.IsMatch)
 
-/// Creatures of the SRD that cannot talk (#253).
-let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
-
 /// Those who can talk, people of one name once: they share a voice.
 let talkers (people: Character list) =
-    people
-    |> List.filter (fun person -> person.StatBlock |> Option.forall (speechless.Contains >> not))
-    |> List.distinctBy (fun person -> Names.nameKey person.Name)
+    people |> List.filter Srd.canTalk |> List.distinctBy (fun person -> Names.nameKey person.Name)
 
 /// Everyone the players could see before the last page or after it (a person can come or go on the page itself), and
 /// who can talk (`talkers`).

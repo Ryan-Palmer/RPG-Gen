@@ -40,15 +40,11 @@ type Ask =
 
 type Answer = { Ask: Ask; Yes: bool }
 
-/// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
-let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
-
-let canTalk (person: Character) = not (person.StatBlock |> Option.exists speechless.Contains)
-
 /// The people here the party can deal with: seen, outside the party, able to act and to talk.
 let company (world: World) =
     PlayersView.present world
-    |> List.filter (fun person -> not (List.contains person.Id world.Party) && Sheet.canAct person && canTalk person)
+    |> List.filter (fun person ->
+        not (List.contains person.Id world.Party) && Sheet.canAct person && Srd.canTalk person)
 
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =

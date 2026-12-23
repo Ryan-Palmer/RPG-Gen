@@ -369,11 +369,20 @@ let private takeTurn
             | left -> cast (fallback state attacker.Id) left
         | _ -> cast state targets
 
-/// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act
+/// The party members who say whether it flees or yields: those who can act. An animal goes with the heroes (#319), and
+/// counts only when none of them can act.
+let private deciders (world: World) (start: Combat) =
+    let able = actors world start PartySide
+
+    match able |> List.filter (fun id -> not (World.isAnimal world.Characters[id])) with
+    | [] -> able
+    | heroes -> heroes
+
+/// Where the party flees this round (§3.2: the party leaves together): Ok when each of `deciders`
 /// has a Flee order through the same visible exit from here; otherwise the reason each Flee order is refused.
 let private fleeing (world: World) (start: Combat) (first: PlannedAction list) =
     let towards =
-        actors world start PartySide
+        deciders world start
         |> List.map (fun id ->
             first
             |> List.tryPick (fun order ->
@@ -390,10 +399,10 @@ let private fleeing (world: World) (start: Combat) (first: PlannedAction list) =
     | [] -> Error "nobody flees"
     | _ -> Error "the party leaves together, by one way out"
 
-/// Whether the party yields this round (§3.2): Ok when every party member who can act has a Yield order.
+/// Whether the party yields this round (§3.2): Ok when each of `deciders` has a Yield order.
 let private yielding (world: World) (start: Combat) (first: PlannedAction list) =
     let yields =
-        actors world start PartySide
+        deciders world start
         |> List.map (fun id -> first |> List.exists (fun order -> order.Actor = id && order.Kind.IsYield))
 
     if not yields.IsEmpty && List.forall id yields then Ok()

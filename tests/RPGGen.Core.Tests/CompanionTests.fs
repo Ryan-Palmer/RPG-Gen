@@ -350,10 +350,12 @@ let tests =
                 }
 
                 test "a creature that cannot talk, and a character of the story's own" {
+                    let raised, _ = apply world [ npc "Bone Man" (Some "skeleton") ]
+
                     Expect.stringContains
-                        (refusal world (JoinParty(CharacterId "wolf", "fighter")))
+                        (refusal raised (JoinParty(CharacterId "bone-man", "fighter")))
                         "cannot be asked"
-                        "the wolf"
+                        "the undead"
 
                     Expect.stringContains
                         (refusal world (LeaveParty(CharacterId "mira", Friendly)))
