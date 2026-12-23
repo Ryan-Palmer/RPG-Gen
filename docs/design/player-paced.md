@@ -11,7 +11,8 @@
 
 - **Recommendation: waiting events.** An event waits at a real place. Code fires it when the party arrives, once. Until
   then nothing happens to it.
-- **One critical event ends each act.** The party knows from the start what it is and where. They choose to go in.
+- **One critical event ends each act.** What it is, where it is and who is behind it are secret. The party has a
+  belief: "We think ...". It may be right, partly right or wrong, and events correct it. They choose to go in.
 - **Everything else is missable.** It is tied to one place. Nothing chases, moves or hints the party towards it.
 - **No page moves the plot.** The page clocks on the villain's plan, the long rest tick and the stall nudge go.
 - **Start small:** first only the act's turning point fires on arrival. It is one trigger, with no new drafting.
@@ -57,6 +58,7 @@ Three things are known from the saved stories (`books-end.md` section 1, recheck
 | What | one visible thing that happens, and that the party must answer |
 | People and things | world entities, by id |
 | Outcomes | a short closed list ("drove them off", "made a deal", "walked away", ...) |
+| Belief learned | per outcome, none or the party's new belief (section 5) |
 | State | waiting, open since a page, or settled with an outcome |
 
 **It fires in code.** After a move, code sees that the party's location is the event's place. The next page tells it in
@@ -110,17 +112,19 @@ reads the journal would do.
 
 ## 4. Critical and missable
 
-**Per act: one critical event and two or three missable ones.** A book has 3 critical events and 6 to 9 others. They can
-be done in any order. Fewer is fine for a short book.
+**Per act: one critical event, a lead event when the party's belief is wrong (section 5), and two or three missable
+ones.** A book has 3 critical events, 6 to 9 missable ones, and a lead event in about one book in four. They can be done in any order. Fewer is
+fine for a short book.
 
 **Critical** (only the act's last one):
 
-- The journal names it from the act's first page: what, who and where.
+- It is secret, like the rest of the arc: its text is in no prompt until it fires. The party is told only its belief.
 - With a fixed map (#327) the place is picked at the act's start from the places already there: it has two ways, holds
   no unsettled missable event, and is one not yet visited where possible. Without it, the place is made at the act's
   start, with a way there and if possible a second.
-- **Point of no return.** On arrival the page shows the threshold and says so plainly. The player presses a button to go
-  in, or goes elsewhere. The model does not judge this.
+- **Point of no return.** On arrival the page shows the threshold, and code adds a fixed line: "There is no turning
+  back from here." It says nothing of what is behind it. The player presses a button to go in, or goes elsewhere. The
+  model does not judge this.
 - Going in fires the event. Its outcome ends the act, won or lost.
 - **Something to do there.** A straight walk to the threshold would make a book very short. The event should have an
   approach: one or two obstacles with more than one way past (set piece parts, #275). They are in the way, not keys
@@ -134,24 +138,66 @@ be done in any order. Fewer is fine for a short book.
 - **No page speaks of it.** Its text is in no prompt until it fires. A person inside it is not known to the party.
   The place itself is ordinary and may be named. By default people mention it when the player asks around, and never
   unasked (the coordinating session's default, 23 December, until Ryan says otherwise).
-- It may help the critical event (an ally, an easier way in). That is read from its recorded outcome, if there is one.
+- It may help the critical event (an ally, an easier way in), or correct a wrong belief early. Both are read from its
+  recorded outcome. Neither is ever needed.
 - Missing it is not a failure, so no mark counts it.
 
 **Side quests (#272) and set pieces (#275)** use the same trigger: a job is a missable event, or a short chain of them;
 a set piece is what a waiting event contains. One mechanism, three uses.
 
-## 5. Knowing where to go, and coming back
+## 5. What the party believes, and where to go
 
-- **Journal, top line, written by code:** "Your goal: <what>, at <place>." Then what is done, and the outcomes so far.
+Ryan, 23 December: "I'm not sure we should know from the start. We might know what we think we are doing and where we
+think we need to go, but it might not be that way once we discover it."
+
+| | What it is | Who sees it |
+|---|---|---|
+| **Belief** | a goal and a place, as the party understands them now | the journal's top line and the mark on the map |
+| **Truth** | the act's critical event, its place and who is behind it | secret until it fires or an outcome reveals it |
+
+**Code rolls how good the first belief is**, from the story's seed, when the act is drafted:
+
+| Roll | Meaning | Share |
+|---|---|---|
+| Right | the place and the goal are as believed | 50% |
+| Partly right | the place is right; what is there is not what they think (the thief is the victim) | 35% |
+| Wrong | the thing is not where they think (the bell was never there) | 15% |
+
+The shares are my judgement, not evidence. Right must be the usual case, or the player learns to distrust the journal.
+Partly right is the cheap twist: the journey is not wasted. Wrong costs a journey, so it is rare. Act 1 is never wrong
+(its share goes to right), because the party has no reason yet to doubt, and two acts running are never wrong. In a
+book of three acts that gives about 1.3 twists, and a wrong belief in about one book in four. Play should tune it.
+
+**How belief becomes truth.** When the belief is wrong, the believed place holds a **lead event**: an ordinary waiting
+event whose every outcome carries the true belief. The outcomes differ in what it costs the party, never in whether
+they learn. So walking through it any way, or settling it with the button, moves the mark. No model question decides
+what is learned: code copies it from the recorded outcome. Partly right needs no lead event: the critical event itself
+is the discovery.
+
+**A wrong belief is never a dead end.** A code check at drafting, in place of "the goal can always be reached": from
+every belief the party can hold, going where it points leads to the critical event in one or two steps. Each belief
+names a place with a way from anywhere, each such place holds the critical event or a lead event, and every outcome of
+a lead event leads on. A party that leaves a lead event unsettled finds it waiting.
+
+**Stumbling on the truth first.** An explorer may reach the true place before the believed one. The critical event
+never depends on the lead event, so it works there: the threshold shows with its warning, and the belief changes to
+"We think it is here." The lead event stays where it is, now missable. A short act is the explorer's reward.
+
+**Honesty.** The storyteller's voice never states the false belief as fact. The belief is in no narration request as a
+fact; the journal writes it as "We think ...", and people may say it as their own view. The same holds for the truth
+until it fires. A reader must check this in the first experiment that drafts beliefs.
+
+**The journal and the map**
+
+- **Journal, top line, written by code:** "We think <goal>, at <place>." Then what is done, and the outcomes so far.
 - **Map (Ryan, 23 December):** the map is fixed ahead and shrouded. The party sees where it has been and the places
-  adjoining where it is, and more as it explores. The act's critical place shows through the shroud from the act's first
-  page, named and marked. A missable place appears only when the party is next to it.
-- **The way there (agreed with #327):** no road is drawn until uncovered. "We go to <the critical place>" works at once:
+  adjoining where it is, and more as it explores. The **believed** place shows through the shroud, named and marked.
+  The true place is not marked. A missable place appears only when the party is next to it.
+- **The way there (agreed with #327):** no road is drawn until uncovered. "We go to <the believed place>" works at once:
   code takes the shortest way over the whole map, and the page takes the party to the first place on it they have not
-  visited. So the goal is always reachable and the way is still explored.
+  visited.
 - **Places made in play** are always `Within` the party's place: never critical, not on the map.
 - **Talk:** a person asked around may mention a missable place; that does not lift the shroud from it.
-- **Stumbling:** places are ordinary places. An explorer finds a missable event by going there.
 - **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
   the journal, asked for by the player. Nothing is volunteered.
 
@@ -202,7 +248,9 @@ work with today's places if each event's place is created at drafting time and t
 
 - **Delivery:** an event is on the page when the party arrives.
 - **Stillness:** no event, clock or note changes without the party's act. A code test.
-- **Reachability:** from every state, a way leads to the critical place. A code test.
+- **No dead end:** from every belief the party can hold, going where it points leads to the critical event in one or two
+  steps, and a way leads to each such place. A code test.
+- **Honest voice:** no page states a false belief as fact.
 - **Freedom:** the player's own action is still played.
 
 ## 11. First experiment (option D)
@@ -238,6 +286,8 @@ finds its way there. Each comes later with its own marks.
 
 - Whether the model tells an event well when it is not asked for by the player's action.
 - Whether acts 2 and 3 feel like act 1 again: read the journal, walk, answer.
+- Whether the model can draft a belief that is wrong in a way that pays off, and keep from telling the truth early. It
+  is one or two more drafting calls an act, with their own check.
 - Whether a list of outcomes can be judged from a page. It needs a labelled set.
 - Whether two or three side events an act are enough to make wandering rewarding.
 - Whether a still world feels dead. Only play can show that.
