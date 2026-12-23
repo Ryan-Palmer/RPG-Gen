@@ -592,7 +592,15 @@ async function play(typed, answer) {
                         { label: "Carry on", choose: () => void play(typed, {}) },
                     ]);
                     say("");
-                }, (error) => say(error.message, true));
+                }, (error) => {
+                    // The story cannot be read again: back to its last page, without the one that was not written.
+                    live.dispose();
+                    state.live = undefined;
+                    state.pages = view.Pages;
+                    state.index = latest();
+                    book.show(spreadAt(state.index));
+                    say(error.message, true);
+                });
             }
             finally {
                 state.writing = false;
@@ -930,7 +938,7 @@ function openPanel(name) {
         state.screen.readAt = undefined;
     renderPanel();
     if (name === "library")
-        void loadLibrary();
+        void loadLibrary().catch((error) => say(error.message, true));
     // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
     panel.focus();
 }

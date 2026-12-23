@@ -595,7 +595,15 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
             ]);
             say("");
           },
-          (error: Error) => say(error.message, true),
+          (error: Error) => {
+            // The story cannot be read again: back to its last page, without the one that was not written.
+            live.dispose();
+            state.live = undefined;
+            state.pages = view.Pages;
+            state.index = latest();
+            book.show(spreadAt(state.index));
+            say(error.message, true);
+          },
         );
       } finally {
         state.writing = false;
@@ -932,7 +940,7 @@ function openPanel(name: PanelName): void {
   // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
   if (name === "screen" && state.screen) state.screen.readAt = undefined;
   renderPanel();
-  if (name === "library") void loadLibrary();
+  if (name === "library") void loadLibrary().catch((error: Error) => say(error.message, true));
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
   panel.focus();
 }
