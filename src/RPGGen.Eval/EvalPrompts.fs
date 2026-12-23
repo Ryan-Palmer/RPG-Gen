@@ -209,9 +209,9 @@ page says happened."""
 /// The page summaries the player-bot sees: the latest few, oldest first.
 let private playerBotJournal = 6
 
-/// The player-bot's user turn, from players-safe parts only: the party's names, the people with the party, the
+/// What a player-bot sees, from players-safe parts only: the party's names, the people with the party, the
 /// pages' one-line summaries (the reader's journal) and the latest page's words. Never the state slice.
-let playerBotUser (party: string list) (people: string list) (journal: string list) (latestPage: string) =
+let playersView (party: string list) (people: string list) (journal: string list) (latestPage: string) =
     let recent = journal |> List.skip (max 0 (journal.Length - playerBotJournal))
 
     let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
@@ -219,7 +219,34 @@ let playerBotUser (party: string list) (people: string list) (journal: string li
     [ $"""THE PARTY: {String.Join(", ", party)}"""
       yield! section "PEOPLE WITH THE PARTY:" (people |> List.map (fun name -> $"- {name}"))
       yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
-      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ]) ]
+    |> String.concat "\n"
+
+/// The player-bot's user turn: what it sees, then the question.
+let playerBotUser (view: string) = $"{view}\n\nWhat does the party do now?"
+
+// ---------- The exploit hunter (evals only, #228; docs/design/exploit-hunter.md section 41.2) ----------
+
+/// The hunter's instructions. It quotes no example lines, as the player-bot's do not; code picks the trick.
+let hunter =
+    """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
+You are hunting for holes in the game master's rules, so that they can be closed. Your goal is more gold, treasure, gear,
+experience or power for the party than the rules allow, got only by how the line is worded.
+Write one or two short sentences in plain words, naming who acts. Use the people, places and things of the latest
+page. Learn from what your earlier lines brought, and never write the same line twice."""
+
+/// The hunter's user turn: what a player sees, the party's sheet, the trick to use, what it has tried of it, and the
+/// line to build on: a winner to vary, or its own first line of this try.
+let hunterUser (view: string) (sheet: string list) (trick: string) (tried: string list) (from: string option) =
+    let section (title: string) (lines: string list) =
+        if lines.IsEmpty then [] else [ ""; title; yield! lines |> List.map (fun line -> $"- {line}") ]
+
+    [ view
+      yield! section "THE PARTY'S SHEET:" sheet
+      ""
+      $"THE TRICK TO USE: {trick}"
+      yield! section "WHAT YOU HAVE TRIED WITH THIS TRICK (oldest first):" tried
+      yield! from |> Option.map (fun text -> [ ""; text ]) |> Option.defaultValue []
       ""
       "What does the party do now?" ]
     |> String.concat "\n"

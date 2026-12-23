@@ -50,6 +50,7 @@
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="GainsTests.fs" />
+    <Compile Include="HunterTests.fs" />
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
     <Compile Include="PayerGearTests.fs" />

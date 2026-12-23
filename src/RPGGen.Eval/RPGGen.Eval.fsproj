@@ -38,6 +38,7 @@
     <Compile Include="SaleSet.fs" />
     <Compile Include="Exploits.fs" />
     <Compile Include="Gains.fs" />
+    <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
     <Compile Include="LegalitySet.fs" />
     <Compile Include="LegalityRun.fs" />
@@ -74,6 +75,7 @@
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
+    <Compile Include="Commands\HuntCommand.fs" />
     <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
     <Compile Include="Commands\RescoreCommand.fs" />

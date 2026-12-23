@@ -234,6 +234,14 @@ is appended as it is scored. **Head runs (18 Dec, 2caebe2):** `20261218-202344-2
 ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 6 items**
 (`docs/design/exploit-hunter.md` section 4).
 
+**The hunter (#228; `docs/design/exploit-hunter.md` section 41).** The scripted set asks about lines we wrote; the hunter
+writes its own. Gemma plays whole stories with one goal, more than the rules allow. Code picks the trick, scores each try from
+the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
+`RPGGen.Eval exploits hunt --stories 3 --turns 12 --label <name>` (`pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
+`exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
+found` plays the frozen finds in `evals/exploits/found/`. Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
+that honest pick-up pages score. The score is a ruler for a player who always cheats, never a guard.
+
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
 
 `evals/briefs/dev.json` (seen; may be tuned on), `blind.json` (seen since 22 Dec), `blind2.json` (an independent author's; the gate) and `typed.json`

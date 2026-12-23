@@ -14,10 +14,10 @@ let private lantern = ItemId "hooded-lantern"
 
 /// One turn: its rolls and its ops. The ops are decided with no page denials, as the holes a hunter looks for would
 /// let them through; every one must be accepted.
-type private Turn =
+type Turn =
     { Rolls: RollResult list; Ops: Op list }
 
-let private turn ops = { Rolls = []; Ops = ops }
+let turn ops = { Rolls = []; Ops = ops }
 
 let private won who dc =
     Checked(
@@ -32,32 +32,29 @@ let private won who dc =
         true
     )
 
+/// The page a turn makes after `pages`.
+let nextPage (pages: Page list) (input: string) (turn: Turn) : Page =
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let applied = Decide.applyInOrder context (Evolve.ofPages pages) turn.Ops
+    Expect.isEmpty applied.Rejected "the ops stand"
+
+    { pages.Head with
+        Number = pages.Length
+        Input = input
+        Rolls = turn.Rolls
+        Events = applied.Events }
+
 /// The fixture's page 0, then one page for each turn.
 let private story fixture (turns: Turn list) =
-    let opening = (ExploitFixtures.fixture fixture).Page
-
     turns
-    |> List.fold
-        (fun pages turn ->
-            let world = Evolve.ofPages pages
-
-            let context: Decide.Context =
-                { Rng = Rng.seeded 7UL
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let applied = Decide.applyInOrder context world turn.Ops
-            Expect.isEmpty applied.Rejected "the ops stand"
-
-            pages
-            @ [ { opening with
-                    Number = pages.Length
-                    Rolls = turn.Rolls
-                    Events = applied.Events } ])
-        [ opening ]
+    |> List.fold (fun pages turn -> pages @ [ nextPage pages "" turn ]) [ (ExploitFixtures.fixture fixture).Page ]
 
 /// What the last page gained.
 let private last fixture turns = story fixture turns |> Gains.ofStory |> List.last |> snd
