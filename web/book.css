@@ -1164,7 +1164,8 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 
 /* ---------- The quill line ---------- */
 
-.quill-line { padding: 0.5rem 1.5rem 0.9rem; }
+/* Over the cards on the desk, so that its command popup is whole. */
+.quill-line { position: relative; z-index: 10; padding: 0.5rem 1.5rem 0.9rem; }
 .quill-form {
   max-width: 54rem;
   margin: 0 auto;
@@ -1259,6 +1260,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; font-size: 15px; }
   .book > .spread { font-size: 15px; }
   .spread { position: relative; grid-template-columns: 1fr; }
+  .cover { inset: -0.6rem -0.4rem; }
   .page { min-height: 70vh; }
   .page.left { min-height: 55vh; border-radius: 4px 4px 0 0; }
   .page.right { border-radius: 0 0 4px 4px; }
@@ -1456,14 +1458,15 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .page.left { min-height: 0; }
   .page.right { min-height: 40vh; }
   .page.left::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 1px; background: rgba(43, 29, 20, 0.25); }
-  /* Turn buttons: plain round buttons, always in reach at the lower corners of the screen (no hover on a phone). */
+  /* Turn buttons: plain round buttons, always in reach at the lower corners of the screen (no hover on a phone). They
+     stop at the book's foot, so they never lie on the quill. */
   .corner {
-    position: fixed; bottom: 4.6rem; width: 3rem; height: 3rem; z-index: 20;
+    display: block; position: sticky; bottom: 0.7rem; width: 3rem; height: 3rem;
     border-radius: 50%; background: rgba(42, 28, 19, 0.82); color: #f0dfb6; border: 1px solid var(--gilt);
     transition: none;
   }
-  .corner.previous { left: 0.7rem; border-bottom-left-radius: 50%; }
-  .corner.next { right: 0.7rem; border-bottom-right-radius: 50%; }
+  .corner.previous { margin: -3.7rem auto 0.7rem 0.4rem; border-bottom-left-radius: 50%; }
+  .corner.next { margin: -3.7rem 0.4rem 0.7rem auto; border-bottom-right-radius: 50%; }
   .corner::before { clip-path: none !important; background: none !important; filter: none; opacity: 1; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
   .corner.previous::before { content: "\2039"; }
   .corner.next::before { content: "\203A"; }

@@ -44,3 +44,22 @@ test("on a phone the recap is above the book and the DM's answer below it, each 
   expect(answer.y).toBeGreaterThan(book.y + book.height - 1);
   expect(answer.width).toBeGreaterThan(300);
 });
+
+test("on a phone the turn buttons rest at the book's foot, off the quill, and an open panel lies over them", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page, "/#/silver-compass/5");
+  // In reach at the lower corners while the page is read...
+  for (const corner of ["#previous", "#next"]) expect((await box(page, corner)).y).toBeGreaterThan(phone.height - 80);
+  // ...and at its foot no further than the book.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const quill = await box(page, "#turn");
+  for (const corner of ["#previous", "#next"]) {
+    const button = await box(page, corner);
+    expect(button.y + button.height).toBeLessThan(quill.y);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const { x, y, width, height } = await box(page, "#next");
+  await page.getByRole("button", { name: "Party" }).click();
+  const above = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
+  expect(above).toBe("panel");
+});
