@@ -746,6 +746,11 @@ is still to be run, by the same marks. A shape whose set fails leaves the librar
 | Wording | Run | Yeses found | Wrong yeses | Right yeses |
 |---|---|---|---|---|
 | 1: could it stand here, as described? | `20261223-125203-275-places-w1` | 21 (81%) | 25 | 46% |
+| 2: is the place itself of that kind, so that the scene could be there? | `20261223-172238-275-places-w2` | 16 (62%) | 0 | 100% |
 
 Wording 1 says yes when such a spot could be near the place or inside it: a quay at every market (16 of the 25), a hall in a customs house. Even at 0.99, 13 are wrong. Wording 2 asks what the place
 itself is, and the kinds of place for `chapel` and `quay` each rule out one thing more.
+
+**Wording 2 is frozen, with the threshold at 0.8.** The third wording is not used. Nine of the ten yeses it misses are `draught` at stairs and customs houses, eight of them the pairs the labeller
+called NO, so it judges more like the labeller than like run F's reader. `draught` is found at 1 place of 10, so it will be rarer than in run F. These are the tuning places: the test has yet to say
+whether it holds on others.
