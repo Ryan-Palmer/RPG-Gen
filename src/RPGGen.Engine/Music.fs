@@ -147,8 +147,8 @@ let private keep (folder: string) (file: string) (record: ClipRecord) : Result<C
     with _ ->
         Error "the clip's record could not be kept"
 
-/// Keep a fresh record of a library clip just made, over any its name had before: it is a new clip. Any other file (the
-/// sound test's) gets none.
+/// Keep a fresh record of a library clip just made, over any its name had before: it is a new clip. Any other file
+/// gets none.
 let keepNew (folder: string) (file: string) : Result<unit, string> =
     match takeOf file with
     | Some take -> keep folder file (fresh take) |> Result.map ignore

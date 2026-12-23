@@ -267,7 +267,7 @@ Ryan heard a boy's low and high take of the same words and chose: "Yes, use the 
   - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
     takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
     Fifteen husky clips and very short lines had no reading; none of them was a child's.
-- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child, and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
+- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child (34 s with text evals on the card), and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
   a question to the DM, a tear-out, a new story) ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
   finished, as any new voice's is. Suggested moves, which the page asks for by itself, do
   wait for them, and a trade is refused ("still drying") while they are made, as during the rest of the page's last steps. A take that runs out of time ends them too: the sidecar is stuck.
@@ -284,3 +284,14 @@ boy and the dwarf boy 8 new voices each, 48 designs. Measured by pYIN, not by th
 One take was below 200 Hz 16 times in 24 (old and new words), so one take alone would pass the first about 1 time in 20; by the new words' own 12 takes
 (7 below), about 1 in 7, which is why the second mark compares takes of the same run. the 16% and 42% of the saved clips would pass it about 15 times in 16.
 Cost: at most 10 minutes; the sidecar's 6 GB and no other model.
+
+**Result (23 Dec, build 80a1db2b): all three marks pass**, on 10 voices, not 16: text evals ran beside it, a take took about 17 s instead of 11, and the script
+starts no round after 8 and a half minutes (520 s; at most 27.7 GB on the card with Gemma loaded; none refused).
+
+| Mark | |
+|---|---|
+| Kept below 200 Hz: at most 44%, so 4 of 10 | **1** (196 Hz); the first takes alone: 7 |
+| Kept minus the first take: the interval above 0 | **+59 Hz, +23 to +95** |
+| Within half an octave of pYIN | **all 10**, the furthest about a tenth |
+
+Pitch is not all of a child's voice: whether these sound like boys is for Ryan's ear (`.run/345-boys/kept`).
