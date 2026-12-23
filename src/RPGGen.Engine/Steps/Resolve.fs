@@ -203,7 +203,11 @@ let private requestFor
     let pacing =
         match fight with
         | Some _ -> ""
-        | None -> if engine.Notebook then NotebookPrompts.notebookNote before pages else ""
+        | None ->
+            if engine.Notebook then
+                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+            else
+                ""
 
     let care =
         match fight with

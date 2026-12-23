@@ -41,10 +41,11 @@
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
-    <Compile Include="JoinStepTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="DeathsTests.fs" />
+    <Compile Include="DangerStepTests.fs" />
     <Compile Include="LinkQuestionTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />

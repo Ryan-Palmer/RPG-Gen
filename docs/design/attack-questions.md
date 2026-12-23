@@ -60,7 +60,8 @@ stored page format, and the guards in `Mechanics.act`, `harmGuard` and `Combat.f
    another question could tell scenery from someone absent. So the gull is still refused, now with a true reason.
    Letting a scenery attack happen with no roll needs its own question ("scenery or someone absent?") and its own
    labelled items: a follow-up ticket. **Ryan, 11 Dec: "Keep it for now."** NOBODY stays a refusal; scenery attacks
-   are a later ticket, not #180 (DECISIONS 11 Dec).
+   are a later ticket, not #180 (DECISIONS 11 Dec). **#314 (23 Dec) is that ticket:** after a NOBODY one more question
+   asks whether the blow is meant for a thing (`blow-at-thing.md`).
 2. **IMPROVISED with nothing held is an Unarmed Strike.** A stone picked up is no item, and the stored `weapon` is an
    item id or none. Its numbers differ from the SRD's: 1 + Strength with proficiency, not 1d4 + Strength without.
    Fixing this needs a stored form for an improvised weapon.

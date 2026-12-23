@@ -32,6 +32,7 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Chains.fs" />

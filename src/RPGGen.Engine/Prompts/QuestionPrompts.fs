@@ -165,11 +165,13 @@ let hostileRule =
 
 let hostileOrders = [ [ "ENEMY"; "NOT" ]; [ "NOT"; "ENEMY" ] ]
 
+/// What an enemy is and is not, as both questions that ask it say (here and NotebookPrompts.enemyQuestion).
+let enemyMeans (name: string) = $"{name} would fight or harm the party"
+
+let noEnemyMeans (name: string) = $"{name} would not fight the party, even if wary, rude or unhelpful"
+
 let hostileQuestion (name: string) (concept: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ "ENEMY", $"{name} would fight or harm the party"
-              "NOT", $"{name} would not fight the party, even if wary, rude or unhelpful" ]
+    let options = Map [ "ENEMY", enemyMeans name; "NOT", noEnemyMeans name ]
 
     let lines =
         order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
