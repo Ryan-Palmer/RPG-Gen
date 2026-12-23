@@ -130,6 +130,8 @@ export class TradeScreen {
   private side: "shop" | "packs" = "shop";
   private dealt = false;
   private busy = false;
+  /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
+  private readonly teller = el("p", { class: "visually-hidden", role: "status" });
   /** Counts the questions asked, so an answer to an older one is dropped. */
   private asked = 0;
 
@@ -422,6 +424,8 @@ export class TradeScreen {
     slider.value = String(short && by ? Math.max(-100, Math.min(100, Math.round((-short / by) * 100))) : 0);
     slider.disabled = !reach.low && !reach.high;
     slider.setAttribute("aria-valuetext", verdict.textContent);
+    // The slider tells its own words as it moves; nothing is told while the trader thinks.
+    if ((terms || empty || this.refusal) && document.activeElement !== slider) this.teller.textContent = this.refusal || `${this.speech} ${verdict.textContent}`;
     part("haggle").classList.toggle("fixed", !!terms && !reach.low);
     part("bar").textContent = terms?.Firm ?? "the till holds no more";
 
@@ -481,7 +485,7 @@ export class TradeScreen {
   private shelves(counter: Counter, description: string | undefined): HTMLElement {
     return el(
       "section",
-      { class: "sheet left", "aria-label": `${counter.Name}'s shelves` },
+      { id: "trade-shop", class: "sheet left", "aria-label": `${counter.Name}'s shelves` },
       el(
         "div",
         { class: "keeper" },
@@ -511,7 +515,7 @@ export class TradeScreen {
     const shown = counter.Packs.find((pack) => pack.Id === this.hero) ?? counter.Packs[0];
     return el(
       "section",
-      { class: "sheet right", "aria-label": "Your packs" },
+      { id: "trade-packs", class: "sheet right", "aria-label": "Your packs" },
       el(
         "div",
         { class: "keeper" },
@@ -574,7 +578,7 @@ export class TradeScreen {
         el("h3", {}, el("span", { class: "which", text: "You get" }), this.carriers(counter), el("b", { "data-part": "gets" })),
         el("div", { class: "tray", "data-part": "get" }),
       ),
-      el("div", { class: "middle" }, this.scales, el("p", { class: "verdict", "data-part": "verdict", role: "status" })),
+      el("div", { class: "middle" }, this.scales, el("p", { class: "verdict", "data-part": "verdict" })),
       el("div", { class: "half" }, el("h3", {}, "You give", el("b", { "data-part": "gives" })), el("div", { class: "tray", "data-part": "give" })),
       el(
         "div",
@@ -601,7 +605,7 @@ export class TradeScreen {
     const scrolled = Array.from(this.root.querySelectorAll(".goods"), (goods) => goods.scrollTop);
     const tab = (side: "shop" | "packs", text: string) =>
       button(
-        { role: "tab", "aria-selected": String(this.side === side), "data-focus": `tab/${side}` },
+        { role: "tab", "aria-selected": String(this.side === side), "aria-controls": `trade-${side}`, "data-focus": `tab/${side}` },
         () => {
           this.side = side;
           this.draw();
@@ -609,7 +613,9 @@ export class TradeScreen {
         text,
       );
     const place = story.Map.Places.find((place) => place.Here)?.Name;
-    this.root.replaceChildren(
+    if (this.teller.parentElement !== this.root) this.root.replaceChildren(this.teller);
+    Array.from(this.root.children).forEach((part) => part !== this.teller && part.remove());
+    this.root.append(
       el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })),
       el(
         "div",
