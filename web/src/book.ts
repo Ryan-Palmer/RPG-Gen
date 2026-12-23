@@ -38,6 +38,11 @@ export class Book {
     return this.turning !== undefined;
   }
 
+  /** When the leaf in the air has landed; at once if there is none. */
+  get landed(): Promise<void> {
+    return this.turning ?? Promise.resolve();
+  }
+
   /** Lay down a spread with no animation (landing any leaf in the air first, and dropping any turn queued behind it). */
   show(spread: Spread): void {
     this.shown++;

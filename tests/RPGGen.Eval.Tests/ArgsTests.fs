@@ -114,6 +114,7 @@ let documented =
       "resolver-rescore 20261209-run"
       "harvest 20261209-run"
       "harvest stories/tale --write tale:3 --uncertain 0.6 --out here"
+      "sameness 20261209-a,20261209-b"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"
