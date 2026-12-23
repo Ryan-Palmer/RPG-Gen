@@ -1,0 +1,275 @@
+// The trade screen (#328), against the fake engine: words that name Hesper bring her and her shop to the party. Each
+// test plays its own new story, so no other test's purses change.
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
+const screen = async (page: BrowserPage, name: string) => {
+  if (process.env.RPGGEN_SCREENS !== "1") return;
+  await page.waitForTimeout(700); // the scales settle
+  await page.screenshot({ path: path.join(screens, `${name}.png`) });
+};
+
+/** A new story, with Hesper Pell come in on its page 1. */
+async function meetHesper(page: BrowserPage, request: APIRequestContext) {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body(); // the opening's events, streamed to the end
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await page.locator("#input").fill("We go into Hesper Pell's shop");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.", { timeout: 20_000 });
+}
+
+/** The page's picture is drawn: until then an offer is refused. */
+const dry = (page: BrowserPage) => expect(page.locator("#undo")).toBeVisible({ timeout: 30_000 });
+
+const parts = (page: BrowserPage) => {
+  const trade = page.locator("#trade");
+  return {
+    trade,
+    good: (name: string) => trade.locator(".good", { hasText: name }),
+    get: trade.locator('[data-part="get"]'),
+    give: trade.locator('[data-part="give"]'),
+    verdict: trade.locator('[data-part="verdict"]'),
+    offer: trade.locator('[data-part="offer"]'),
+    slider: trade.getByRole("slider"),
+    open: page.locator(".trader-here").getByRole("button", { name: "Trade" }),
+  };
+};
+
+test("look round while the picture is drawn, buy, sell, and take a deal back", async ({ page, request }) => {
+  await meetHesper(page, request);
+  const { trade, good, get, give, verdict, offer, open } = parts(page);
+
+  // At once: the picture is still being drawn.
+  await open.click();
+  await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
+  await expect(verdict).toHaveText("Nothing on the scales yet");
+  await expect(offer).toBeDisabled();
+  await screen(page, "trade-open");
+  await good("Rope").first().click();
+  await expect(verdict).toHaveText("A fair price");
+  await offer.click();
+  await expect(verdict).toContainText("The page is still drying");
+  await expect(get).toContainText("Rope"); // what was laid stays
+
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(trade).toBeHidden();
+  await screen(page, "trade-page");
+  await dry(page);
+  await open.click();
+
+  await good("Rope").first().click();
+  await good("Tinderbox").first().click();
+  await expect(give.getByLabel("Gold you give")).toHaveValue("2");
+  await trade.getByRole("group", { name: "Who carries what you get" }).getByRole("button", { name: "Bram" }).click();
+  await expect(get.locator(".chip")).toHaveCount(2);
+  await screen(page, "trade-buy");
+  await offer.click();
+  await expect(verdict).toHaveText("Nothing on the scales yet");
+  await expect(trade.locator(".speech").first()).toContainText("done fairly");
+  await expect(trade.locator(".holds").last()).toContainText("18 gold"); // of 8 and 12
+
+  // The pack of the other one; a companion's or a worn thing says so.
+  await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
+  await expect(trade.locator(".sheet.right")).toContainText("In Bram's pack");
+  await expect(trade.locator(".sheet.right")).toContainText("Tinderbox");
+  await trade.locator(".sheet.right .good.armor").first().click();
+  await expect(get.getByLabel("Gold you get")).toBeVisible();
+  await expect(verdict).toHaveText(/^(Fair as it is|A fair price|The till holds only)/);
+  await screen(page, "trade-sell");
+  await get.locator(".pile").waitFor();
+  await give.locator(".chip").click(); // thinks better of it
+  await expect(verdict).toHaveText("Nothing on the scales yet");
+
+  await trade.getByRole("button", { name: "Undo the last deal" }).click();
+  await expect(trade.locator(".holds").last()).toContainText("20 gold");
+  await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeHidden();
+
+  // Bought again and kept: the page has a ledger, and so have the Journal and the pack.
+  await good("Rope").first().click();
+  await offer.click();
+  await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trade).toBeHidden();
+  await expect(page.locator(".ledger")).toContainText("You paid 1 gold, and Bram came away with some rope.");
+  await expect(open).toBeFocused();
+  await screen(page, "trade-ledger");
+  await page.reload();
+  await expect(page.locator(".ledger")).toContainText("You paid 1 gold", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Journal" }).click();
+  await expect(page.getByRole("list", { name: "Bought and sold" })).toContainText("You paid 1 gold");
+});
+
+test("bargain and insult, with the slider, the keyboard and a typed sum", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade, good, give, verdict, offer, slider, open } = parts(page);
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(trade).toBeVisible();
+
+  // Too little to bargain over: the slider only goes up.
+  await good("Rope").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(verdict).toHaveText("A fair price");
+  await expect(trade.locator(".marks .bar")).toHaveText("too little here to bargain over");
+  await expect(good("Rope").first()).toBeFocused(); // still there to lay another
+
+  await give.getByLabel("Gold you give").fill("0");
+  await page.keyboard.press("Tab");
+  await expect(verdict).toHaveText("1 gold under the price: too little here to bargain over");
+  await expect(offer).toBeDisabled();
+
+  // The mail she cannot pay for in full, a sum to bargain over.
+  await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
+  await trade.locator(".sheet.right .good.weapon:not([disabled])").first().click();
+  await expect(slider).toBeEnabled();
+  await expect(trade.locator(".marks .bar")).toBeHidden();
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(verdict).toHaveText(/^1 gold under the price: (hopeful|cheeky)$/);
+  await expect(offer).toHaveText(/^Ask: roll \d+ or more$/);
+  await screen(page, "trade-bargain");
+  await offer.focus();
+  await page.keyboard.press("Enter");
+  await expect(trade.locator(".cast")).toBeVisible(); // won or lost, the die is shown
+  await screen(page, "trade-die");
+  const won = await trade.locator(".cast.success").isVisible();
+  await expect(verdict).toHaveText(won ? "Nothing on the scales yet" : "A fair price"); // a no leaves the goods there
+
+  // One roll a day: from now on her price.
+  await page.reload();
+  await expect(open).toBeVisible({ timeout: 20_000 });
+  await open.click();
+  await good("Pilot's Glass").click();
+  await expect(verdict).toHaveText(/^You have only \d+ gold, and the price is 30 gold$/);
+  await expect(offer).toHaveText("Not enough gold");
+  await expect(offer).toBeDisabled();
+});
+
+test("an insult closes the door on bargaining for the day", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade, good, get, verdict, offer, open } = parts(page);
+  await open.click();
+
+  // More than the party can pay is no insult: only a typed sum is.
+  for (const name of ["Climber's Kit", "Tent", "Chain"]) await good(name).click();
+  await expect(verdict).toHaveText("You have only 20 gold, and the price is 32 gold");
+  await expect(offer).toHaveText("Not enough gold");
+  await expect(offer).toBeDisabled();
+  for (const _ of [1, 2, 3]) await get.locator(".chip").first().click();
+
+  await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
+  await trade.locator(".sheet.right .good.weapon:not([disabled])").first().click();
+  await get.getByLabel("Gold you get").fill("40"); // the button changes with the typing, not when the field is left
+  await expect(verdict).toHaveText(/gold under the price: an insult$/);
+  await expect(offer).toHaveText("Say it anyway");
+  await screen(page, "trade-insult");
+  await offer.click();
+  await expect(trade.locator('[data-part="mood"]')).toHaveText("cool: marked prices only");
+  await expect(trade.locator(".marks .bar")).toHaveText("marked prices only today");
+  await expect(verdict).toHaveText("A fair price"); // the sword is still there, for the marked price
+});
+
+test("a tab that is behind changes nothing, and shows the counter as it is", async ({ page, request, context }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const first = parts(page);
+  await first.open.click();
+  await first.good("Rope").first().click();
+  await expect(first.verdict).toHaveText("A fair price");
+
+  const other = await context.newPage();
+  await other.goto(page.url());
+  const second = parts(other);
+  await second.open.click();
+  await second.good("Tinderbox").first().click();
+  await second.offer.click();
+  await expect(second.trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
+
+  await first.offer.click();
+  await expect(first.verdict).toHaveText("The counter has changed since. This is how it is now.");
+  await expect(first.get).toHaveText("Pick from the shelves");
+  await expect(first.trade.locator(".holds").last()).toContainText("19 gold");
+});
+
+test("on a phone: one page at a time, and everything in reach", async ({ page, request }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade, good, verdict, offer, open } = parts(page);
+  await open.scrollIntoViewIfNeeded();
+  await screen(page, "trade-phone-page");
+  await open.click();
+  await expect(trade.locator(".sheet.right")).toBeHidden();
+  await good("Rope").first().click();
+  await expect(verdict).toHaveText("A fair price");
+  await screen(page, "trade-phone-shelves");
+  await trade.getByRole("tab", { name: "Your packs" }).click();
+  await expect(trade.locator(".sheet.left")).toBeHidden();
+  await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
+  await trade.locator(".sheet.right .good.weapon:not([disabled])").first().click();
+  await expect(verdict).toHaveText("A fair price");
+  await screen(page, "trade-phone-packs");
+  const wide = await trade.evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(wide).toBe(false);
+  const box = await offer.boundingBox();
+  expect(box && box.y + box.height).toBeLessThanOrEqual(812);
+  await offer.click();
+  await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
+});
+
+test("who carries it: apart from the pack in view, a list for six long names, and nothing for one hero", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade, good, open } = parts(page);
+  const carriers = trade.getByLabel("Who carries what you get");
+  const names = ["Mira Thistledown of the Fens", "Bram Oakenshield", "Tamfred", "Jorla Ironmantle", "Wilhelmina Quickfoot", "Ser Aldous Penhaligon"];
+  let heroes = 6;
+  await page.route("**/counter", async (route) => {
+    const response = await route.fetch();
+    const counter = await response.json();
+    counter.Packs = names.slice(0, heroes).map((Name, index) => ({ ...counter.Packs[index % 2], Name, Id: index < 2 ? counter.Packs[index].Id : `hero-${index}` }));
+    await route.fulfill({ response, json: counter });
+  });
+
+  for (const [width, height, name] of [[1440, 900, "desktop"], [375, 812, "phone"]] as const) {
+    await page.setViewportSize({ width, height });
+    await open.click();
+    await carriers.selectOption({ label: names[1] });
+    await good("Rope").first().click();
+    if (name === "phone") await trade.getByRole("tab", { name: "Your packs" }).click();
+    await trade.locator(".hero", { hasText: names[0] }).click();
+    await expect(carriers.locator("option:checked")).toHaveText(names[1]);
+    await expect(trade.locator('[data-part="gets"]')).toHaveText("worth 1 gold");
+    await screen(page, `trade-six-${name}`);
+    // The list is not under the worth, and the trays still side by side.
+    // Measured at one moment, as the lines above them may still move.
+    const clear = () =>
+      trade.locator(".half").first().evaluate((half) => {
+        const [box, worth] = ["select", '[data-part="gets"]'].map((part) => half.querySelector(part)!.getBoundingClientRect());
+        return box!.right <= worth!.left || box!.top >= worth!.bottom - 1 ? "clear" : JSON.stringify({ box, worth });
+      });
+    await expect.poll(clear).toBe("clear");
+    expect((await trade.locator(".sheet.right .goods").boundingBox())!.height).toBeGreaterThan(100); // room to shop
+    const apart = () =>
+      trade.evaluate((element) => {
+        const [get, give] = ["get", "give"].map((part) => element.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect().y);
+        return Math.abs(get! - give!);
+      });
+    await expect.poll(apart).toBeLessThan(2);
+    expect(await trade.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(false);
+    await page.keyboard.press("Escape");
+  }
+
+  heroes = 1;
+  await open.click();
+  await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
+  await expect(carriers).toHaveCount(0);
+});

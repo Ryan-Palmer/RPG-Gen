@@ -123,6 +123,7 @@ figure img { display: block; width: 100%; height: auto; }
 .narration { text-align: justify; hyphens: auto; }
 .narration p { margin: 0 0 0.7em; text-indent: 1.4em; orphans: 3; widows: 3; }
 .narration p:first-child { text-indent: 0; }
+.narration p.ledger { margin-top: 1em; padding: 0.4em 0; border-block: 3px double; text-indent: 0; font-style: italic; }
 .narration p:first-child::first-letter {
   float: left;
   font-size: 3.5em; line-height: 0.82;
