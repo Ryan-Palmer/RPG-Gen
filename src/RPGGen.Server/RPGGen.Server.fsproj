@@ -22,6 +22,7 @@
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
+    <Compile Include="NewMusic.fs" />
     <Compile Include="Music.fs" />
     <Compile Include="Quill.fs" />
     <Compile Include="Suggest.fs" />

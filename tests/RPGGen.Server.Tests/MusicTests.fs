@@ -64,7 +64,7 @@ let tests =
                       File.WriteAllBytes(Path.Combine(folder, file), [| 7uy |])
 
                   let library = Music.Library folder
-                  let! status, _, _ = answer (Music.vote library RPGGen.Engine.Music.Refreshed "calm-2.mp3")
+                  let! status, _, _ = answer (Music.vote library None RPGGen.Engine.Music.Refreshed "calm-2.mp3")
                   Expect.equal status 200 "counted"
 
                   // The record beside the clip is not itself listed.
@@ -74,7 +74,7 @@ let tests =
                   | Ok [ first; second ] -> Expect.isLessThan second.Liking first.Liking "liked less"
                   | other -> failtest $"{other}"
 
-                  let! status, _, _ = answer (Music.vote library RPGGen.Engine.Music.Ended "calm-3.mp3")
+                  let! status, _, _ = answer (Music.vote library None RPGGen.Engine.Music.Ended "calm-3.mp3")
                   Expect.equal status 404 "no such clip"
               finally
                   Directory.Delete(folder, true)

@@ -51,10 +51,7 @@ type Entry =
 /// Pieces Ryan has heard, each rated OK or better in at least one form.
 let private pieces: Music.Clip list =
     [ MusicMoods.Calm, 5; MusicMoods.Mystery, 5; MusicMoods.Peril, 1; MusicMoods.Battle, 5 ]
-    |> List.map (fun (mood, take) ->
-        { Mood = mood
-          Take = take
-          Seconds = 60 })
+    |> List.map (fun (mood, take) -> Music.clip mood take)
 
 /// Every clip, by piece and letter. The letters are shuffled in each piece, the same way every time.
 let entries: Entry list =
@@ -233,6 +230,7 @@ let listen (folder: string) =
             List.allPairs pieces [ Half; Full ]
             |> List.map (fun (clip, precision) ->
                 { File = madeFile precision clip
+                  Words = clip.Words
                   Graph = graph precision clip })
 
         match! MusicCommand.drawJobs neededMiB (Path.Combine(folder, "made")) jobs with

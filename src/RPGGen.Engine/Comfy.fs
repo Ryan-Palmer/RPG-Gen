@@ -323,13 +323,24 @@ let view (client: Client) (image: OutputImage) (ct: CancellationToken) =
             if status = 200 then Ok bytes else Error $"/view {status}: {clip (Encoding.UTF8.GetString bytes)}")
     )
 
-/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running.
+/// Until ComfyUI no longer runs or holds the prompt, or does not say, or `ct` fires.
+let rec private gone (client: Client) (promptId: string) (ct: CancellationToken) : Task<unit> =
+    task {
+        match! exchangeText client (get client "/queue") ct with
+        | Ok(_, body) when body.Contains promptId ->
+            do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
+            return! gone client promptId ct
+        | _ -> return ()
+    }
+
+/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running, and wait until
+/// ComfyUI has let go of it (an interrupt is only seen between two steps).
 let private abandon (client: Client) (promptId: string) =
     task {
         use quick = new CancellationTokenSource(TimeSpan.FromSeconds 5.0)
         let! _ = exchange client (postJson client "/queue" $"""{{"delete":["{promptId}"]}}""") quick.Token
         let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") quick.Token
-        return ()
+        do! gone client promptId quick.Token
     }
 
 /// /history reads, one per poll interval, until the prompt has finished or the token is cancelled. A read that
@@ -405,7 +416,9 @@ let run (client: Client) (graph: Graph) (ct: CancellationToken) =
     taskResult {
         let started = Diagnostics.Stopwatch.StartNew()
         let promptId = Guid.NewGuid().ToString()
-        let! _ = queue client promptId graph ct
+        do! ct.IsCancellationRequested |> Result.requireFalse "cancelled"
+        // Not on `ct`: a cancel meanwhile would leave the prompt running unseen. `wait` drops it instead.
+        let! _ = queue client promptId graph CancellationToken.None
         let! images = wait client promptId ct
         let! image = List.tryHead images |> Result.requireSome "the prompt finished without an image"
         let! bytes = view client image ct

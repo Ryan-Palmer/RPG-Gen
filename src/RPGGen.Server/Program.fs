@@ -878,10 +878,23 @@ let main args =
     builder.Services.AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
     |> ignore
 
+    // The shared music library (#47): `RPGGen.Eval music draw` and the maker fill it; the fake engine has placeholder
+    // tones. The maker (#320) makes a clip the reader asked for while no request needs the GPU.
+    let music, maker =
+        let folder = RPGGen.Engine.Music.libraryFolder repoRoot
+
+        match settings.Fake, settings.Pictures with
+        | Some _, _ -> Music.FakeTones, None
+        | None, ComfyAt address ->
+            let log = eprintfn "Music: %s"
+            Music.Library folder, Some(NewMusic.maker (NewMusic.comfy voice address folder log) log)
+        | None, _ -> Music.Library folder, None
+
     let app = builder.Build()
     app.UseWebSockets() |> ignore
     // Ahead of everything that can change a story (#305).
     CrossSite.guard app |> ignore
+    maker |> Option.iter (fun maker -> NewMusic.giveWay maker app |> ignore)
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
     app.UseDefaultFiles(DefaultFilesOptions(FileProvider = files)) |> ignore
@@ -917,19 +930,13 @@ let main args =
     )
     |> ignore
 
-    // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
-    let music =
-        match settings.Fake with
-        | Some _ -> Music.FakeTones
-        | None -> Music.Library(RPGGen.Engine.Music.libraryFolder repoRoot)
-
     app
         .UseRouting()
         .UseGiraffe(
             endpoints services
             @ Characters.endpoints characters stories
             @ Dictation.endpoints ears (eprintfn "Dictation: %s")
-            @ Music.endpoints music
+            @ Music.endpoints music maker
         )
     |> ignore
 

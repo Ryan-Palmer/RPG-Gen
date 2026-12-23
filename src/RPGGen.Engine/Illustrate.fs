@@ -729,13 +729,9 @@ let longestDrawing (settings: Comfy.Settings) =
 /// keeps ~0.6 GB of CUDA context once it has run).
 let freedMargin = 1536
 
-/// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB. On its own token, bounded
+/// Evict ComfyUI's models and wait until the device's memory is back to `before` + `freedMargin` MiB. On its own token, bounded
 /// by FreeTimeout: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle
-    (client: Client)
-    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
-    before
-    =
+let freeAndSettle (client: Client) (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>) before =
     taskResult {
         use bounded = new CancellationTokenSource(client.Settings.FreeTimeout + TimeSpan.FromSeconds 5.0)
         do! Comfy.free client bounded.Token

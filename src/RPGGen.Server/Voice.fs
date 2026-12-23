@@ -138,16 +138,19 @@ let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: s
               Log = log }
     )
 
-/// Run `work` alone behind `gate`.
-let private alone (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
+/// Run `work` alone behind `gate`; `ct` ends the wait for it.
+let private aloneUnless (ct: CancellationToken) (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
     task {
-        do! gate.WaitAsync()
+        do! gate.WaitAsync ct
 
         try
             return! work ()
         finally
             gate.Release() |> ignore
     }
+
+/// Run `work` alone behind `gate`.
+let private alone gate work = aloneUnless CancellationToken.None gate work
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes, within a deadline of
 /// its own. `page`: None for a line of the story's, heard whatever page is on view. Error, and the recording as it was,
@@ -402,31 +405,36 @@ let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).
 let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }
 
-/// Run `draw` with the GPU to itself: after any sentence being spoken, with the voice parked (a park that fails is
-/// logged, and the picture is drawn all the same). /speak brings the voice back on demand.
-let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
-    match voice.Reader with
-    | None -> draw ()
-    | Some reader ->
-        alone voice.Lane (fun () ->
-            task {
-                // Bounded: a sidecar that stalls must not hold the lane (and every turn) for ever.
-                let! parked =
-                    task {
-                        use limit = new CancellationTokenSource(voice.ParkLimit)
+/// Run `work` with the GPU to itself: after any sentence being spoken, and with the voice parked, or why it is not. `ct`
+/// ends the wait for both. /speak brings the voice back on demand.
+let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, string> -> Task<'result>) : Task<'result> =
+    aloneUnless ct voice.Lane (fun () ->
+        task {
+            // Bounded: a sidecar that stalls must not hold the lane (and every turn) for ever.
+            let! parked =
+                task {
+                    match voice.Reader with
+                    | None -> return Ok()
+                    | Some reader ->
+                        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                        limit.CancelAfter voice.ParkLimit
 
                         try
                             return! (reader.Speaker.Park limit.Token).WaitAsync limit.Token
                         with error ->
                             return Error error.Message
-                    }
+                }
 
-                match parked with
-                | Ok() -> ()
-                | Error error -> log $"the voice could not be parked before a picture: {error}"
+            return! work parked
+        })
 
-                return! draw ()
-            })
+/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same.
+let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
+    parkedWhile voice CancellationToken.None (fun parked ->
+        parked
+        |> Result.defaultWith (fun error -> log $"the voice could not be parked before a picture: {error}")
+
+        draw ())
 
 // ---------- The fake speaker ----------
 
