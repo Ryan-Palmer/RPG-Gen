@@ -157,3 +157,26 @@ test("only a plate that is still to be drawn says so", async ({ page }) => {
   await ribbon(page, "gallery").click();
   await expect(page.locator(".gallery-note")).toHaveCount(1);
 });
+
+test("the ribbons take two rows on a phone, each big enough to touch", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  const boxes = await page.locator(".ribbon").evaluateAll((ribbons) => ribbons.map((one) => one.getBoundingClientRect()).map(({ top, height, width }) => ({ top, height, width })));
+  expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(2);
+  for (const box of boxes) expect(Math.min(box.height, box.width)).toBeGreaterThanOrEqual(24); // WCAG 2.5.8
+});
+
+test("the Journal opens at the page being read", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, "/#/silver-compass/7");
+  await ribbon(page, "journal").click();
+  await expect(page.locator(".entry.current [data-page]").first()).toHaveAttribute("data-page", "7");
+  await expect(page.locator(".entry.current")).toBeInViewport({ ratio: 0.9 });
+  expect(await page.locator("#panel-body").evaluate((body) => body.scrollTop)).toBeGreaterThan(100);
+  await page.keyboard.press("Escape");
+
+  // Near the start, the heading and the contents stay in view.
+  await open(page, "/#/silver-compass/0");
+  await ribbon(page, "journal").click();
+  await expect(page.locator("#panel .panel-title")).toBeInViewport();
+});

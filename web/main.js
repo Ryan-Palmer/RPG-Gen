@@ -1030,6 +1030,12 @@ function openPanel(name) {
         state.screen.readAt = undefined;
     panelBody.replaceChildren(); // opened anew: no choice is kept from last time
     renderPanel();
+    // The Journal opens at the page being read, which may be far down a long tale (#363).
+    const reading = name === "journal" ? panelBody.querySelector(".entry.current") : null;
+    if (reading) {
+        const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
+        panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
+    }
     if (name === "library")
         void loadLibrary().catch((error) => say(error.message, true));
     panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");

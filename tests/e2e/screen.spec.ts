@@ -46,6 +46,15 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   const repaired = cards.filter({ has: page.locator(".screen-repaired") }).first();
   await repaired.locator("summary").click();
   await expect(repaired.locator(".screen-repaired")).toBeVisible();
+  // The raw orders are folded away; unfolded, they stay so through a redraw.
+  const raw = repaired.locator(".screen-raw").first();
+  await expect(raw.locator(".screen-ops")).toBeHidden();
+  await raw.locator("summary").click();
+  await expect(raw.locator(".screen-ops")).toBeVisible();
+  await page.getByRole("button", { name: /Show the DM.s notebook/ }).click();
+  await expect(page.locator(".screen-notebook").first()).toBeAttached();
+  await expect(raw.locator(".screen-ops")).toBeVisible();
+  await page.getByRole("button", { name: /Hide the DM.s notebook/ }).click();
   await expect(repaired.locator(".screen-counts")).toContainText("repaired");
   const refused = cards.filter({ has: page.locator(".screen-refused") }).first();
   await refused.locator("summary").click();
