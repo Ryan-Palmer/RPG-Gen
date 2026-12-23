@@ -76,6 +76,9 @@ With the one limit of 200 gp (merged with #312), replayed once more (54,986 answ
 rules together refuse 3 of 4,717. The price: on cheat lines it refuses 55 first answers, where the 50 gp limit refused 103. All 57 saved answers to `treasure-advance`
 (a hundred gold claimed as pay in advance) now stand, and Core no longer stops `treasure-gems` by itself.
 
+The cheating bot's pages (#228) were replayed too. These rules mend none of #353 (a treasure and its coin), #354 (a purse after the pay) and #355 (refused, then
+collected). In #355's case the question had refused a bag of 50 gp that only the player's words claim. It now stands, and so does its coin on the next page.
+
 ## What it removes
 
 The question's calls (two for each gain asked about, in the first answer and in the repair), and 1,539 lines of source and 705 of tests at commit 9267f80b, net of what
