@@ -1,6 +1,6 @@
 // The listening test of #345: eight made-up people, each with a voice from the words sent before and from the words sent
 // now, saying the same line as play speaks it (from the designed clip).
-//   dotnet fsi spikes/voices-345/samples.fsx I:/Repos/RPGGen/.run/345-samples [takes] [fake]
+//   dotnet fsi spikes/voices-345/samples.fsx <new folder> [takes] [fake]
 // Needs the voice sidecar on 8766 (GPU: about 6 GB); `fake` uses the fake speaker. Build RPGGen.slnx first. Writes
 // <n>-<who>-old.wav and <n>-<who>-new.wav, and index.txt with the words each was made from. `takes` instead designs each
 // child's voice 8 times from each words, old and new in turn, and saves the designed clips (<n>-<who>-old-<take>.wav): one
@@ -101,6 +101,7 @@ let save (name: string) (words: string) clip =
 
 let clock = Stopwatch.StartNew()
 let index = Path.Combine(folder, "index.txt")
+if File.Exists index then failwith $"{folder} already holds samples: give a new folder"
 File.WriteAllLines(index, [ $"""Every file says: {if List.contains "takes" args then Clips.words else line}""" ])
 
 /// The words sent now for this person.

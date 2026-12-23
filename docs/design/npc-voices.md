@@ -90,7 +90,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 - (Since #311 the "A man" or "A woman" comes from the person's own pronouns, and "they" has words of its own; the page is read for it only in an older story; `docs/design/pronouns.md`.)
 - (Since #345 a child is "A boy", "A girl" or "A child ...", by `Portraits.personNoun`, the one place that says who someone is for pictures too. An old
   person's age is in their look, and so is a dwarf's or a giant's kind; an animal that talks is "it", and its look alone says what it is.)
-- **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
+- **From the look only** (`Visual`), with who speaks in front (the two points above). In a story from before #311 the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
   is to sound like a real person), and never the concept's words (for arc-made people it is their secret role); it only says
@@ -106,6 +106,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   between them, and the narrator would read both. A child and a grown-up of one name and pronouns also share: in 3,012 saved
   eval stories that happened once, and it was one person made twice. People of one name but different sex were in 9 of them
   (by their looks; no saved story has two recorded pronouns under one name yet).
+  "It" and "they" count as different too, though a page seldom tells those apart by a word; then the narrator reads both.
   The speaker question's words did not change (they give each one's look, not their pronouns), and no frozen set holds
   such a pair, so how often it tells them apart is **not measured**; unsure is the narrator, as always.
 - **Party members** have none (default). The reader is their voice.
@@ -204,7 +205,7 @@ characters and clips of at most 20 s.
 ## 11. Do the child's words give a child's voice? Not shown yet (#345, 23 Dec)
 
 Eight made-up people, one voice from the words before #345 and one from the words now, each saying the same line
-(`spikes/voices-345/samples.fsx`; 300 s on the GPU; none refused). Median pitch in Hz, by librosa's pYIN; a second method
+(`spikes/voices-345/samples.fsx`; 300 s on the GPU; none refused). Median pitch in Hz, by librosa's pYIN (`spikes/voices-345/pitch.py`); a second method
 (autocorrelation) gives every pair the same direction:
 
 | | Old words | New words | |
@@ -221,7 +222,9 @@ Eight made-up people, one voice from the words before #345 and one from the word
 The same words twice differ by 38 to 88 Hz, as much as old and new do. So one voice of each says nothing about the words:
 the new ones are neither shown to help nor to harm. A guard who is a she no longer has the man's voice, by design.
 
-**Next, before the child's words are called a fix:** `samples.fsx <folder> takes` designs each child's voice 8 times from
-each words. Marks, set before the run, on the median pitch of each clip: pooled over the four children, the new words'
-mean is not lower than the old words' by more than 20 Hz (no harm), and is at least 20 Hz higher (a gain). Between the two,
-Ryan's ear decides. If they do harm, the words go back to what they were for children, and the naming by pronouns stays.
+**Next, before the child's words are called a fix:** `samples.fsx <new folder> takes` designs each child's voice 8 times from
+each words, then `spikes/voices-345/pitch.py <folder>` measures them. Marks, set before the run, on new minus old: each
+child's mean first, then the mean of the four, with its 95% interval. The whole interval above 0 is a gain; the whole
+interval below 0 is harm; anything else is not shown, and Ryan's ear decides. (By the spread above, 8 takes can show a
+difference of about 26 Hz or more.) If they do harm, the words go back to what they were for children, and the naming by
+pronouns stays.
