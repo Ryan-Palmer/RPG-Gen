@@ -21,14 +21,8 @@ type ArcWriter =
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
-        /// The beats, shapes and stat blocks a set piece may have, and the prompt (#275).
-        Obstacle:
-            string list
-                -> string list
-                -> string list
-                -> string
-                -> CancellationToken
-                -> Task<Result<ArcDraft.Obstacle, string>>
+        /// The choices (a beat with a shape) and the guards a set piece may have, and the prompt (#275).
+        Obstacle: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
@@ -72,8 +66,8 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Obstacle =
-        fun beats shapes blocks prompt ct ->
-            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle beats shapes blocks) prompt ct
+        fun choices guards prompt ct ->
+            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle choices guards) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Hooks = None
       Odds =
@@ -247,9 +241,33 @@ let private checkedDraft
                 return remade
     }
 
+/// The shapes that suit each beat's place (#275): one yes/no question for each place and shape, the clear yeses kept.
+let fits (calls: ArcWriter) (arc: Arc) (beats: Beat list) (shapes: Shapes.Shape list) (ct: CancellationToken) =
+    task {
+        let placed =
+            beats
+            |> List.choose (fun beat -> StoryArc.obstaclePlace arc beat |> Option.map (fun place -> beat, place))
+
+        let! suited =
+            List.allPairs (placed |> List.map snd |> List.distinctBy _.Key) shapes
+            |> inOrder (fun (place, shape) ->
+                task {
+                    let! odds =
+                        calls.Odds "fitcheck" SetPiecePrompts.fitRule (SetPiecePrompts.fitQuestion place shape) ct
+
+                    return if SetPieces.fits odds then Some(place.Key, shape.Key) else None
+                })
+
+        return
+            [ for beat, place in placed do
+                  for shape in shapes do
+                      if List.contains (Some(place.Key, shape.Key)) suited then
+                          ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
+    }
+
 /// The story's one set piece (#275), at one of these beats: the beats with it, and the cast with its guard. The beats and
-/// cast as they were when the story has one already, no beat has room for one, no shape or guard fits the party, or the
-/// choice is that none fits, or fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
+/// cast as they were when the story has one already, no beat has room for one, no shape is left for the party, no
+/// shape suits a place, or the choice fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
 /// `about` as for `detailWith`.
 let withObstacle
     (about: string option)
@@ -264,25 +282,31 @@ let withObstacle
     task {
         let sites = SetPieces.sites arc.Cast beats
         let shapes = SetPieces.shapesFor world
-        let blocks = SetPieces.guardBlocks world
 
-        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || shapes.IsEmpty || blocks.IsEmpty then
+        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || shapes.IsEmpty then
             return beats, []
         else
-            let! chosen =
-                twice
-                    (calls.Obstacle (sites |> List.map (_.Key >> StoryArc.beatKey)) (shapes |> List.map _.Key) blocks)
-                    (SetPieces.ofDraft world page arc.Cast beats)
-                    (ArcPrompts.obstacleUser about world pages arc sites shapes)
-                    ct
-
-            match chosen with
-            | Ok(made, guards) ->
-                calls.Noted(if guards.IsEmpty then "setPiece none fits" else "setPiece drafted")
-                return made, guards
-            | Error problem ->
-                calls.Noted $"setPiece dropped: {problem}"
+            match! fits calls arc sites shapes ct with
+            | [] ->
+                calls.Noted "setPiece none fits"
                 return beats, []
+            | fits ->
+                let guards = fits |> List.collect (_.Shape >> _.Guards) |> List.map _.Noun |> List.distinct
+
+                let! chosen =
+                    twice
+                        (calls.Obstacle (fits |> List.map SetPieces.choiceKey) guards)
+                        (SetPieces.ofDraft world page arc.Cast beats fits)
+                        (ArcPrompts.obstacleUser about world pages arc fits)
+                        ct
+
+                match chosen with
+                | Ok kept ->
+                    calls.Noted "setPiece drafted"
+                    return kept
+                | Error problem ->
+                    calls.Noted $"setPiece dropped: {problem}"
+                    return beats, []
     }
 
 /// An act's node beats and routes (calls 2 and 3) and the story's set piece, as one `ActDetailed`. `about`: what a sequel's opening tells the

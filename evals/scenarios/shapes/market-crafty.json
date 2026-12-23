@@ -1,0 +1,28 @@
+{
+  "opening": "bell",
+  "setPiece": "market",
+  "setup": [
+    {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Mace","Description":"","Category":"Weapon","SrdKey":"mace","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
+  ],
+  "script": [
+    "Fenn warms a small loose stone over his lit torch, folds it in his scarf and holds the hot bundle against the pulley like a poultice, while Ysolde ties her rope round a great stone from the wall and knots the other end to the dish, so the stone hangs from it.",
+    "Fenn settles himself cross-legged in the iron dish as if it were an armchair, and stays sitting there as the load.",
+    "Ysolde hangs her waterskin beside a lit torch until the water is steaming, then trickles the hot water over the frozen pulley.",
+    "Ysolde pulls off her boots, packs them and her cloak with loose stones and lays the whole lumpy heap in the dish, while Fenn huffs on the pulley through his cupped hands like a man warming his fingers in winter.",
+    "Fenn wraps the pulley in the warm folds of his cloak, presses it against his chest and hugs it there until the frost has turned to drips.",
+    "Ysolde gets into the dish with a heavy stone in her lap and invites Fenn to squeeze in beside her, so that both of them weigh it down together.",
+    "Fenn winds a strip of his bedroll round the end of his mace, sets it alight and holds the burning wad close under the pulley, while Ysolde knots a bedroll full of stones to the rim of the dish and lets it dangle."
+  ]
+}

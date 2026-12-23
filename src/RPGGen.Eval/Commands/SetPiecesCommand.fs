@@ -202,6 +202,110 @@ let private sheetOf (story: string) (arc: Arc) (beats: Beat list) =
               yield! piece.Alarm |> List.mapi (fun index step -> $"- Alarm {index + 1}: {step}")
               yield "" ]
 
+/// One place of the fit question's tuning set (`evals/setpieces/places.json`), as the cast has it, and whether each shape
+/// suits it: YES, NO or EITHER (not scored).
+type private PlaceItem =
+    { Story: string
+      Place: string
+      Role: string
+      Fits: Map<string, string> }
+
+/// `setpieces places`: the question whether a shape suits a place (section 13), on the tuning set, `repeats` times.
+let places (repeats: int) (label: string) =
+    task {
+        let items =
+            Path.Combine(Context.repoRoot, "evals", "setpieces", "places.json")
+            |> File.ReadAllText
+            |> Json.deserialize<PlaceItem list>
+            |> Result.defaultWith failwith
+
+        use http = Cassette.httpClient Cassette.Live
+        let writer = ArcStep.writer (Shared.create http Llm.defaults)
+        let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
+        Directory.CreateDirectory folder |> ignore
+        let! mode = ModelGuard.detect "before the run"
+
+        let asked =
+            [ for repeat in 1..repeats do
+                  for item in items do
+                      for shape in Shapes.all do
+                          repeat, item, shape ]
+
+        let! answers =
+            asked
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun (repeat, item, shape) ->
+                task {
+                    do! ModelGuard.ensure (ModelGuard.live mode) $"before {item.Place}"
+
+                    let place: CastEntry =
+                        { Key = CastKey "k1"
+                          Kind = CastPlace
+                          Name = item.Place
+                          Role = item.Role
+                          Wants = None
+                          Bound = None
+                          Safe = false
+                          Hub = None }
+
+                    let! odds =
+                        writer.Odds
+                            "fitcheck"
+                            SetPiecePrompts.fitRule
+                            (SetPiecePrompts.fitQuestion place shape)
+                            CancellationToken.None
+
+                    // The least sure order decides, as in play.
+                    let sure =
+                        odds |> List.map (Option.bind (Map.tryFind "YES") >> Option.defaultValue 0.0) |> List.min
+
+                    Jsonl.append
+                        (Path.Combine(folder, "places.jsonl"))
+                        {| Repeat = repeat
+                           Story = item.Story
+                           Place = item.Place
+                           Shape = shape.Key
+                           Label = item.Fits[shape.Key]
+                           Odds = odds |}
+
+                    if (item.Fits[shape.Key] = "YES") <> SetPieces.fits odds && item.Fits[shape.Key] <> "EITHER" then
+                        printfn
+                            "r%d %-8s %s %.2f %s: %s"
+                            repeat
+                            shape.Key
+                            item.Fits[shape.Key]
+                            sure
+                            item.Place
+                            item.Role
+
+                    return shape.Key, item.Fits[shape.Key], sure
+                })
+            |> TaskSeq.toListAsync
+
+        let line (name: string) (threshold: float) (answers: (string * string * float) list) =
+            let count label =
+                answers |> List.filter (fun (_, given, sure) -> given = label && sure >= threshold) |> List.length
+
+            let labelled = answers |> List.filter (fun (_, given, _) -> given = "YES") |> List.length
+
+            printfn
+                "%-8s at %.2f: %d of %d yeses found, %d wrong yeses"
+                name
+                threshold
+                (count "YES")
+                labelled
+                (count "NO")
+
+        for threshold in [ 0.5; 0.6; 0.7; 0.8; 0.9; 0.95; 0.99 ] do
+            line "all" threshold answers
+
+        for shape in Shapes.all do
+            answers |> List.filter (fun (key, _, _) -> key = shape.Key) |> line shape.Key SetPieces.fitThreshold
+
+        printfn "written: %s (mode %s)" folder (ModelGuard.modeName mode)
+        return 0
+    }
+
 /// `setpieces fit <run>[,<run>...]`: the choice of a shape for the first act of the runs' first `take` stories that have a
 /// place for a set piece, once each, as play makes it (marks F1b and F5; `fits.md` for the reader of F2b to F4b).
 let fit (runs: string) (take: int) (label: string) =
@@ -245,13 +349,15 @@ let fit (runs: string) (take: int) (label: string) =
                         // LM Studio's log).
                         let replies = ConcurrentQueue<Result<ArcDraft.Obstacle, string>>()
                         let noted = ConcurrentQueue<string>()
+                        let offered = ConcurrentQueue<string list>()
 
                         let writer =
                             { play with
                                 Obstacle =
-                                    fun beats shapes blocks prompt ct ->
+                                    fun choices guards prompt ct ->
                                         task {
-                                            let! reply = play.Obstacle beats shapes blocks prompt ct
+                                            offered.Enqueue choices
+                                            let! reply = play.Obstacle choices guards prompt ct
                                             replies.Enqueue reply
                                             return reply
                                         }
@@ -260,11 +366,17 @@ let fit (runs: string) (take: int) (label: string) =
                                         printfn "%s: %s" story line
                                         noted.Enqueue line }
 
+                        // Every pair counts as offered here: the schema already kept the reply to those that were.
+                        let all: SetPieces.Fit list =
+                            [ for beat in beats do
+                                  for shape in Shapes.all do
+                                      ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
+
                         let problemsOf reply =
                             match reply with
                             | Error error -> [ error ]
                             | Ok draft ->
-                                match SetPieces.ofDraft world 0 arc.Cast beats draft with
+                                match SetPieces.ofDraft world 0 arc.Cast beats all draft with
                                 | Ok _ -> []
                                 | Error problems -> problems
 
@@ -279,6 +391,7 @@ let fit (runs: string) (take: int) (label: string) =
                                Seconds = seconds
                                SetPiece = drafted |> List.tryPick _.SetPiece
                                Noted = List.ofSeq noted
+                               Offered = offered |> List.ofSeq |> List.tryHead |> Option.defaultValue []
                                Replies =
                                 replies
                                 |> List.ofSeq
@@ -292,7 +405,7 @@ let fit (runs: string) (take: int) (label: string) =
                             match shape with
                             | Some shape -> shape
                             | None when noted |> Seq.exists _.Contains("dropped") -> "dropped"
-                            | None -> SetPieces.noShape
+                            | None -> "none"
 
                         return outcome, seconds
                     })

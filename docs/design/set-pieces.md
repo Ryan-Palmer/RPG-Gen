@@ -733,3 +733,10 @@ the tuning run, played with another seed, so the numbers can be set beside run F
 
 **Marks for the two new shapes:** A1 to A3 by a new reader, each shape by itself. Q: a blind set for each with section 10's ten marks, before the shape can be picked in play. The set of `chapel`
 is still to be run, by the same marks. A shape whose set fails leaves the library.
+
+**Before the runs (23 Dec):**
+
+- *Labels:* 36 places by 5 shapes (`evals/setpieces/places.json`): 26 YES, 148 NO, 6 EITHER. The labeller and run F's reader disagree on 9 of the reader's 18, all `draught`, at stairs (5) and
+  customs houses (4): the labeller says NO (8) or EITHER (1), the reader YES. The reader's stand, as the marks say. So how well a reader's judgement of `draught` repeats is not known.
+- *Second reading:* `market` and `quay` pass A1 to A3 (one new reader). The reader's faults led to two changes in what the party sees, made after the reading: at the `market` the key comes free only when
+  the guard falls, and at the `quay` the sleep and the eel came with the guard (which is why beating it frees the barge), and the guard's chain is no longer the barge's.

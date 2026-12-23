@@ -682,14 +682,18 @@ let private beats =
       beatAt "a4" false [] ]
 
 let private choice: ArcDraft.Obstacle =
-    { Beat = "a2"
-      Shape = "chapel"
+    { Choice = "a2 chapel"
       Setting = "the Abbey"
       Feature = "king"
-      Guard = "bell-ringer"
-      GuardBlock = (SetPieces.guardBlocks Fixture.world).Head }
+      Guard = "warden" }
 
-let private made world choice = SetPieces.ofDraft world 0 cast beats choice
+/// Every shape that the party may have, at the one beat with a place for it.
+let private fits (world: World) : SetPieces.Fit list =
+    [ for beat in SetPieces.sites cast beats do
+          for shape in SetPieces.shapesFor world do
+              ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
+
+let private made world choice = SetPieces.ofDraft world 0 cast beats (fits world) choice
 
 /// The shape with its usual nouns.
 let private usual (shape: Shapes.Shape) = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
@@ -812,7 +816,7 @@ let private shapeTests =
               let beat = after |> List.find (fun beat -> beat.Key = BeatKey "a2")
               let piece = beat.SetPiece.Value
               Expect.equal beat.Needs [ CastKey "k2" ] "the needs stand"
-              Expect.equal (guards |> List.map _.Name) [ "Drowned Bell-Ringer" ] "the guard"
+              Expect.equal (guards |> List.map _.Name) [ "Drowned Warden" ] "the guard"
               Expect.equal piece.Guards (guards |> List.map _.Key) "guards it"
               Expect.equal piece.Shape (Some "chapel") "its shape is kept"
               Expect.stringStarts piece.Situation "The abbey stands" "small letters, one article"
@@ -820,15 +824,25 @@ let private shapeTests =
               Expect.equal (after |> List.filter _.SetPiece.IsSome |> List.length) 1 "one"
           }
 
-          test "none is an answer: the act stays plain, whatever the other fields say" {
-              let none =
-                  { choice with
-                      Shape = SetPieces.noShape
-                      Beat = ""
-                      Setting = "" }
+          test
+              "every written guard is a noun of its own that reads, with a stat block for a party of one of the first level" {
+              let alone =
+                  { Fixture.world with
+                      Party = [ mira ]
+                      Characters =
+                          Map
+                              [ mira,
+                                { Fixture.world.Characters[mira] with
+                                    Level = 1 } ] }
 
-              Expect.equal (made Fixture.world none) (Ok(beats, [])) "a plain act"
-              Expect.isNone (Shapes.tryShape SetPieces.noShape) "and no shape has that key"
+              for shape in Shapes.all do
+                  let nouns = shape.Guards |> List.map _.Noun
+                  Expect.isGreaterThanOrEqual nouns.Length 4 shape.Key
+                  Expect.equal (List.distinct nouns) nouns $"{shape.Key}: each once"
+                  Expect.contains nouns shape.Usual.Guard $"{shape.Key}: the usual one"
+
+                  for guard in shape.Guards do
+                      Expect.isSome (SetPieces.blockFor alone guard.Kind) $"{shape.Key}: {guard.Noun}"
           }
 
           test "a faulty choice is refused with a line for the retry" {
@@ -836,9 +850,9 @@ let private shapeTests =
                   let problems = Expect.wantError (made Fixture.world choice) what
                   Expect.isTrue (problems |> List.exists _.Contains(words)) $"{what}: %A{problems}"
 
-              refused "another beat" "no obstacle can stand at a3" { choice with Beat = "a3" }
-              refused "no such shape" "there is no shape nope" { choice with Shape = "nope" }
-              refused "too strong" "stat block ogre" { choice with GuardBlock = "ogre" }
+              refused "another beat" "no choice 'a3 chapel'" { choice with Choice = "a3 chapel" }
+              refused "no such shape" "no choice 'a2 nope'" { choice with Choice = "a2 nope" }
+              refused "another shape's guard" "the Guard of chapel is one of" { choice with Guard = "wolf" }
 
               for bad in
                   [ ""
@@ -850,7 +864,7 @@ let private shapeTests =
                     String.replicate 31 "a" ] do
                   refused bad "Setting" { choice with Setting = bad }
 
-              refused "one noun twice" "three different" { choice with Feature = "bell-ringer" }
+              refused "one noun twice" "three different" { choice with Feature = "abbey" }
 
               let named name =
                   { Fixture.world with
@@ -858,7 +872,7 @@ let private shapeTests =
                           Fixture.world.Characters
                           |> Map.map (fun id who -> if id = mira then who else { who with Name = name }) }
 
-              Expect.wantError (made (named "Drowned Bell-Ringer") choice) "somebody there already"
+              Expect.wantError (made (named "Drowned Warden") choice) "somebody there already"
               |> List.exists _.Contains("is already in the story")
               |> Expect.isTrue
               <| "said so"

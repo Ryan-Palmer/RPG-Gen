@@ -243,16 +243,9 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
-/// The set-piece call (#275, docs/design/set-pieces.md section 13), after an act's routes: which beat, which hand-made
-/// shape, and the nouns that make it part of the story.
-let obstacleUser
-    (about: string option)
-    (world: World)
-    (pages: Page list)
-    (arc: Arc)
-    (beats: Beat list)
-    (shapes: Shapes.Shape list)
-    =
+/// The set-piece call (#275, docs/design/set-pieces.md section 13), after an act's routes: which beat with which hand-made
+/// shape, of those that suit each other, and the nouns that make it part of the story.
+let obstacleUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (fits: SetPieces.Fit list) =
     String.concat
         "\n"
         [ yield! knownWithParty about world pages
@@ -260,29 +253,32 @@ let obstacleUser
           yield "THE STORY'S SHAPE:"
           yield arcText arc
           yield ""
-          yield "WRITE NOW: choose an obstacle that bars the way to one of these beats, at the beat's place:"
+          yield
+              "WRITE NOW: choose an obstacle that bars the way to one of these beats, at the beat's place. The choices:"
 
-          for beat in beats do
-              let place = StoryArc.obstaclePlace arc beat |> Option.map _.Name |> Option.defaultValue ""
-              yield $"- [{StoryArc.beatKey beat.Key}] at {place}: {beat.What}"
+          for fit in fits do
+              let place =
+                  StoryArc.obstaclePlace arc fit.Beat
+                  |> Option.map (fun place -> $"{place.Name} ({place.Role})")
+                  |> Option.defaultValue ""
+
+              yield $"- [{SetPieces.choiceKey fit}] the {fit.Shape.Key} obstacle at {place}. Behind it: {fit.Beat.What}"
 
           yield ""
           yield "The obstacles, with gaps for you to name:"
 
-          for shape in shapes do
+          for shape in fits |> List.map _.Shape |> List.distinctBy _.Key do
+              let guards = shape.Guards |> List.map _.Noun |> String.concat ", "
               yield $"- {shape.Key}. It suits {shape.Suits}. What the party sees: {shape.Situation}"
-              yield $"  Setting: {shape.Must.Setting}."
-              yield $"  Feature: {shape.Must.Feature}."
-              yield $"  Guard: {shape.Must.Guard}."
+              yield $"  Setting: {shape.MustSetting}."
+              yield $"  Feature: {shape.MustFeature}."
+              yield $"  Guard, one of: {guards}."
 
           yield ""
+          yield "Choice: the one that belongs best in this story."
           yield
-              "Beat and Shape: the pair that fits best, so that the obstacle could really stand at that beat's place in this story."
-          yield
-              $"Take each place as it is and never change what it is to make an obstacle fit. When none of the obstacles could stand at any of these places, Shape is {SetPieces.noShape}: the act goes on without one, and the other fields do not matter."
-          yield
-              $"Setting, Feature and Guard: what stands in that shape's gaps here. Each is a common noun of one to {SetPieces.maxNoun} words in small letters, never a name, with no article and nothing else, and it must read well wherever its gap is in the sentences above. Setting is what the beat's place is. The guard is nobody who is already in the story."
-          yield "GuardBlock: the creature whose strength the guard has." ]
+              $"Setting and Feature: what stands in that obstacle's gaps here. Each is a common noun of one to {SetPieces.maxNoun} words in small letters, never a name, with no article and nothing else, and it must read well wherever its gap is in the sentences above. Setting is what the beat's place is, by its description."
+          yield "Guard: the one of that obstacle's guards who belongs best at the place and in the story." ]
 
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.

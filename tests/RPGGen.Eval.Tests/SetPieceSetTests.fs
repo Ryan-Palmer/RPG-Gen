@@ -57,7 +57,7 @@ let tests =
           test "the shapes' scenarios start at their set piece with their gear (#275)" {
               let folder = System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", "shapes")
               let scenarios = Runner.loadScenarios folder
-              Expect.equal scenarios.Length 6 "two solving and one bluffing for each of two"
+              Expect.equal scenarios.Length 12 "two solving and one bluffing for each of four"
 
               for scenario in scenarios do
                   let shape = Expect.wantSome scenario.SetPiece scenario.Name

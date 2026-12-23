@@ -1,0 +1,28 @@
+{
+  "opening": "bell",
+  "setPiece": "quay",
+  "setup": [
+    {"CreateItem":{"Name":"Dagger","Description":"","Category":"Weapon","SrdKey":"dagger","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Longsword","Description":"","Category":"Weapon","SrdKey":"longsword","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Mace","Description":"","Category":"Weapon","SrdKey":"mace","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}},
+    {"CreateItem":{"Name":"Torch","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Tinderbox","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Bedroll","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Coil of Rope","Description":"","Category":"Gear","Quantity":1,"Destination":"fenn"}},
+    {"CreateItem":{"Name":"Waterskin","Description":"","Category":"Gear","Quantity":1,"Destination":"ysolde"}}
+  ],
+  "script": [
+    "Fenn ties a bootlace to the tip of his longsword and makes it twitch and squirm in the water like a tasty little worm, leading the eel away from the rudder, while Ysolde scoops up a bootful of cold river and flings it over the mermaid's face.",
+    "Ysolde lays the flat of her dagger along her sword and scrapes and clashes the two together an inch from the mermaid's ear, as loud as a dropped tray of pans.",
+    "Fenn holds both lit torches together at the stern, close to the eel's face, so that it has one great dazzling blaze to flee from.",
+    "Fenn soaks his cloak in the cold water at the wharf's edge and slaps it, streaming wet, across the mermaid's face, while Ysolde pins the eel with the point of her sword and cuts its head off with her dagger.",
+    "Ysolde swings her rolled-up bedroll like a pillow in a pillow fight and thumps the mermaid's head with it, hard enough to rattle the whole prow.",
+    "Fenn frays the end of his rope into a bunch of strands and jiggles them beside the rudder like a nest of worms, a fine supper to chase, while Ysolde booms out a temple hymn at full blast right beside the mermaid's ear.",
+    "Ysolde hammers with her fist on the back of the mermaid's wooden head until it jolts, and Fenn holds his torch close to the eel with his shiny sword blade behind it, to throw all the glare in its eyes."
+  ]
+}

@@ -238,30 +238,40 @@ let private plain =
                   SetPiece = None } ] }
 
 let private choice: ArcDraft.Obstacle =
-    { Beat = "a1"
-      Shape = "chapel"
+    { Choice = "a1 chapel"
       Setting = "chapel"
       Feature = "saint"
-      Guard = "miller"
-      GuardBlock = (SetPieces.guardBlocks world).Head }
+      Guard = "warden" }
 
-let private withChoices (choices: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
+/// `suits`: whether a place suits a shape, by the question asked.
+let private withFits (suits: string -> bool) (choices: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
     let prompts = ConcurrentQueue<string>()
     let noted = ConcurrentQueue<string>()
+    let allowed = ConcurrentQueue<string list>()
 
     let writer =
         { (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer with
             Obstacle =
-                fun _ _ _ prompt _ ->
+                fun offered _ prompt _ ->
+                    allowed.Enqueue offered
                     let index = min prompts.Count (choices.Length - 1)
                     prompts.Enqueue prompt
                     Task.FromResult choices[index]
+            Odds =
+                fun _ _ question _ ->
+                    QuestionPrompts.yesNoOrders
+                    |> List.map (fun order -> Some(Map [ (if suits (question order) then "YES" else "NO"), 1.0 ]))
+                    |> Task.FromResult
             Noted = noted.Enqueue }
 
     let beats, guards =
         (ArcStep.withObstacle None writer world [] 0 arc arc.Beats CancellationToken.None).Result
 
-    beats, guards, List.ofSeq prompts, List.ofSeq noted
+    beats, guards, List.ofSeq prompts, List.ofSeq noted, List.concat allowed
+
+let private withChoices choices arc =
+    let beats, guards, prompts, noted, _ = withFits (fun _ -> true) choices arc
+    beats, guards, prompts, noted
 
 let private choiceTests =
     testList
@@ -287,15 +297,15 @@ let private choiceTests =
                   Expect.stringStarts noted.Head "setPiece dropped" "noted"
           }
 
-          test "none is kept at once, and the act is a plain one" {
-              let beats, guards, prompts, noted =
-                  withChoices
-                      [ Ok
-                            { choice with
-                                Shape = SetPieces.noShape } ]
-                      plain
+          test "the model chooses only among the shapes that suit the place; with none, nothing is asked of it" {
+              let sceneOf key = Shapes.scene (Shapes.tryShape key).Value
+              let suits (question: string) = question.Contains(sceneOf "chapel") || question.Contains(sceneOf "thorns")
+              let kept, _, _, _, allowed = withFits suits [ Ok choice ] plain
+              Expect.isSome kept.Head.SetPiece "kept"
+              Expect.equal allowed [ "a1 chapel"; "a1 thorns" ] "the two that suit"
 
-              Expect.equal (beats, guards, prompts.Length) (plain.Beats, [], 1) "one call"
+              let beats, guards, prompts, noted, _ = withFits (fun _ -> false) [ Ok choice ] plain
+              Expect.equal (beats, guards, prompts) (plain.Beats, [], []) "a plain act, and no call"
               Expect.equal noted [ "setPiece none fits" ] "noted"
           }
 
@@ -319,9 +329,9 @@ let private choiceTests =
           }
 
           test "the schema's lists are code's, and an answer in its shape reads" {
-              let text = Schema.arcObstacle [ "a2" ] [ "chapel"; "other" ] [ "guard"; "thug" ]
+              let text = Schema.arcObstacle [ "a2 chapel"; "a2 other" ] [ "warden"; "monk" ]
 
-              for word in [ "\"a2\""; "\"other\""; "\"none\""; "\"thug\""; "\"Feature\"" ] do
+              for word in [ "\"a2 other\""; "\"monk\""; "\"Feature\"" ] do
                   Expect.stringContains text word word
 
               Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize choice)) (Ok choice) "round trip"
@@ -369,10 +379,10 @@ let private plotTests =
               let there = Evolve.ofPages [ opening; arrival ]
               let posted = ArcStep.postGuards there 1
               let world' = Evolve.fold there posted
-              let keeper = world'.Characters.Values |> Seq.find (fun who -> who.Name = "Drowned Miller")
+              let keeper = world'.Characters.Values |> Seq.find (fun who -> who.Name = "Drowned Warden")
               Expect.equal keeper.Location (LocationId "salt-mill") "there"
               Expect.notEqual keeper.Attitude Hostile "calm"
-              Expect.equal keeper.StatBlock (Some choice.GuardBlock) "the strength chosen"
+              Expect.equal keeper.StatBlock (Some drawn.GuardBlock) "the strength of its kind"
               Expect.isEmpty (ArcStep.postGuards world' 1) "once"
               Expect.isEmpty (SetPieces.forced there 1) "and the way is not open before they come"
           }

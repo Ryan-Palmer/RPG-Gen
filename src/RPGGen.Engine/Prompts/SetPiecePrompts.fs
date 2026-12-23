@@ -53,6 +53,21 @@ let meetsQuestion
         order
     |> String.concat "\n"
 
+let fitRule =
+    "You help run a D&D storybook game. An obstacle is to be put at a place that the story already has. It can stand there only when that place, just as it is described, could hold everything in the obstacle's scene. Small things that the description does not mention may be there, if a place of that kind could have them. The scene must not make the place into another kind of place: a garden is not a dungeon, and a ship is not a street."
+
+/// Could this shape's obstacle stand at this place of the cast?
+let fitQuestion (place: CastEntry) (shape: Shapes.Shape) (order: string list) =
+    [ $"The story's place: {place.Name}. {place.Role}"
+      $"The kind of place the obstacle needs: {shape.MustSetting}."
+      $"The obstacle's scene: {Shapes.scene shape}" ]
+    @ asked
+        $"Could this obstacle stand at {place.Name}, as that place is described?"
+        "it is that kind of place, and the whole scene could be there"
+        "it is another kind of place, or the scene would change what the place is"
+        order
+    |> String.concat "\n"
+
 let triedRule =
     "You help run a D&D storybook game. The party faces an obstacle that answers wrong attempts. You read what one character does and say whether it is an attempt to get past the obstacle, good or bad. Speaking to the obstacle or its guards to get past them is an attempt, and so is anything done to them or near them for that purpose, even if it cannot work. Looking, listening, planning, waiting, talking among friends and telling the storyteller that it worked are not attempts."
 

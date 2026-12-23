@@ -40,6 +40,15 @@ type Approach =
         Needs: string list
     }
 
+/// What a guard is, which decides its stat block (`SetPieces.blockFor`).
+[<RequireQualifiedAccess>]
+type GuardKind =
+    | Living
+    | Dead
+    | Beast
+
+type Guard = { Noun: string; Kind: GuardKind }
+
 type ShapePart =
     {
         /// How the thing is while the part is not met.
@@ -53,8 +62,11 @@ type Shape =
         Key: string
         /// The places and stories it fits, for the model's choice.
         Suits: string
-        /// What each gap must be, for the model.
-        Must: Nouns
+        /// What the place must be: for the question whether it suits a place, and for the noun.
+        MustSetting: string
+        MustFeature: string
+        /// The guards it may have: the model picks one.
+        Guards: Guard list
         /// Nouns that fit, for the tests and the evals.
         Usual: Nouns
         /// The guard as somebody in the story.
@@ -74,6 +86,8 @@ let private part key effect note lesson clues : Part =
       Hint = { Lesson = lesson; Clues = clues }
       Met = None }
 
+let private guard kind noun = { Noun = noun; Kind = kind }
+
 let private way deed needs words =
     { Deed = deed
       Words = words
@@ -84,13 +98,16 @@ let private chapel =
     { Key = "chapel"
       Suits =
         "Any old built place with a high roof that water has got into: a chapel, temple, tomb, guildhall or castle hall; stories of floods, drowned towns, rivers and the sea.. It needs two people to act together"
-      Must =
-        { Setting =
-            "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar or a ship"
-          Feature =
-            "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
-          Guard =
-            "one plain noun, or two words that name a kind, for a person or a person-shaped creature with hands and knees, which could be fought: a warden, a skeleton, a sailor" }
+      MustSetting =
+        "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar or a ship"
+      MustFeature =
+        "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
+      Guards =
+        [ guard GuardKind.Dead "warden"
+          guard GuardKind.Dead "watchman"
+          guard GuardKind.Dead "boatman"
+          guard GuardKind.Dead "servant"
+          guard GuardKind.Dead "guardsman" ]
       Usual =
         { Setting = "chapel"
           Feature = "saint"
@@ -178,13 +195,16 @@ let private thorns =
     { Key = "thorns"
       Suits =
         "Any outdoor journey: forest, moor, mountains, coast; stories of a fey, cursed, hidden or long-forgotten place beyond the thorns"
-      Must =
-        { Setting =
-            "a kind of wide outdoor place that people travel through, one that could have cliffs in it: a forest, a moor, a valley; not a building, a road or open water"
-          Feature =
-            "a person, animal or legendary being that has two eyes and could be carved in stone much larger than life: a queen, a stag, a giant; the noun must not say stone or statue"
-          Guard =
-            "one plain noun, or two words that name a kind, for a person or creature of about human size or larger, which walks on land and could be fought: a bandit, a wolf, a skeleton" }
+      MustSetting =
+        "a wide outdoor place that people travel through, one that could have cliffs in it: a forest, a moor, a valley; not a building, a road or open water"
+      MustFeature =
+        "a person, animal or legendary being that has two eyes and could be carved in stone much larger than life: a queen, a stag, a giant; the noun must not say stone or statue"
+      Guards =
+        [ guard GuardKind.Living "hunter"
+          guard GuardKind.Living "traveller"
+          guard GuardKind.Dead "skeleton"
+          guard GuardKind.Dead "dead traveller"
+          guard GuardKind.Beast "wolf" ]
       Usual =
         { Setting = "forest"
           Feature = "queen"
@@ -254,13 +274,16 @@ let private draught =
     { Key = "draught"
       Suits =
         "Any built or dug place with a long room: crypt, temple, cellar, castle, mine, wizard's tower; stories of a vault, a prison, a tomb or a secret way in"
-      Must =
-        { Setting =
-            "one long indoor or underground room or passage with walls, a floor and a roof: a crypt, a cellar, a throne room; not a whole building"
-          Feature =
-            "a thing that burns with a real flame and stands on the floor on its own foot, heavy but possible for one person to drag, with a flame that a skin of water puts out: a brazier, a candle stand, a fire basket; not a lamp, a hearth, a torch or a magic light"
-          Guard =
-            "one plain noun, or two words that name a kind, for a person or creature of about human size or larger, which walks on land and could be fought: a bandit, a cave bear, a skeleton" }
+      MustSetting =
+        "one long indoor or underground room or passage with walls, a floor and a roof: a crypt, a cellar, a throne room; not a whole building"
+      MustFeature =
+        "a thing that burns with a real flame and stands on the floor on its own foot, heavy but possible for one person to drag, with a flame that a skin of water puts out: a brazier, a candle stand, a fire basket; not a lamp, a hearth, a torch or a magic light"
+      Guards =
+        [ guard GuardKind.Living "warden"
+          guard GuardKind.Living "watchman"
+          guard GuardKind.Dead "skeleton"
+          guard GuardKind.Dead "ghoul"
+          guard GuardKind.Beast "hound" ]
       Usual =
         { Setting = "crypt"
           Feature = "brazier"
@@ -322,8 +345,160 @@ let private draught =
           "The gatebound {guard} moves toward the party, and dust shakes down from the arch."
           "The gatebound {guard} forgets the light and the chimes, and attacks." ] }
 
+/// A frozen pulley to thaw and a dish to weigh down, by anybody: a door off a street or market.
+let private market =
+    { Key = "market"
+      Suits =
+        "any built-up place in the open air in a town or village: a street, market, alley, square or yard; stories of a hidden yard, a back way, a secret house or a thief's trail. Not a room, a cellar, open country or a waterside"
+      MustSetting =
+        "an open-air place between buildings in a town: a market, an alley, a square; not a building, a room, a whole town or a waterside"
+      MustFeature =
+        "a person or person-like being with two hands, which could be carved in stone holding something up: a merchant, a saint, a giant; the noun must not say stone or statue"
+      Guards =
+        [ guard GuardKind.Living "porter"
+          guard GuardKind.Living "watchman"
+          guard GuardKind.Dead "skeleton"
+          guard GuardKind.Dead "dead watchman"
+          guard GuardKind.Beast "mastiff" ]
+      Usual =
+        { Setting = "market"
+          Feature = "merchant"
+          Guard = "porter" }
+      GuardName = "Frostbound {guard}"
+      GuardLook = "a frostbound {guard}, white with rime, with an iron key frozen to its neck"
+      Situation =
+        "The way on from the {setting} is a low iron door in a deep stone arch. Townsfolk keep clear, for a frostbound {guard} waits against it, the door's key frozen so deep in its neck that only its fall would free it. Beside the arch a stone {feature} holds up a small pulley, locked in the same blue frost. A chain runs over the pulley, from a wide, empty iron dish to the bolt inside the door. Loose stones lie along the wall."
+      Parts =
+        [ { Shut = "blue frost locks the pulley in the stone {feature}'s hands"
+            Part =
+              part
+                  "pulley"
+                  "the pulley is free of frost"
+                  "The frost is old magic, and it stops the chain from running. Warmth melts it: a flame, hot water, breath, or warm hands or cloth held there for a while. Salt melts it too. Once melted, it does not come back. The pulley is within easy reach. Frost that is only scraped, chipped or knocked off grows back at once, and cold water freezes on to it."
+                  "The blue frost grows back over every scrape, but not where something warm has touched it."
+                  [ "A warm breath drifts over the pulley, and a wet patch opens in the frost and stays open."
+                    "Somebody has scraped at the pulley with a blade, and thick new frost fills every scratch." ]
+            Ways =
+              [ way
+                    Deed.Move
+                    []
+                    "Ysolde cups both bare hands round the pulley and breathes on it until the frost melts away."
+                way
+                    Deed.Cover
+                    []
+                    "Ysolde takes off her cloak, still warm from her back, and holds it wrapped round the pulley until the frost melts."
+                way
+                    Deed.Light
+                    [ "torch" ]
+                    "Ysolde holds her burning torch under the pulley until all the frost has run off as water."
+                way
+                    Deed.Water
+                    [ "waterskin"; "cooking pot"; "firewood"; "tinderbox" ]
+                    "Ysolde heats water in her cooking pot over a small fire and pours it over the frozen pulley." ] }
+          { Shut = "the iron dish hangs empty on its chain"
+            Part =
+              part
+                  "dish"
+                  "the iron dish is weighed down by a heavy load"
+                  "A heavy dish pulls the chain, and the chain draws the bolt once the pulley can turn. Any load as heavy as a bucket of stones will do, in the dish or tied to it, and a person sitting in it counts. A push or pull by hand does not count, for the dish swings up again when let go. Coins and gifts count only for their weight."
+                  "The chain answers to weight in the dish, and only for as long as the weight stays there."
+                  [ "A pigeon lands in the iron dish, and the chain creaks tight until the bird flies off."
+                    "The inside of the dish is dented and scored, and stone dust lies in the scratches." ]
+            Ways =
+              [ way
+                    Deed.Move
+                    []
+                    "Ysolde gathers the loose stones from along the wall and piles them into the iron dish until it is full."
+                way Deed.Climb [] "Ysolde climbs into the iron dish and sits there with her whole weight."
+                way
+                    Deed.Move
+                    [ "rope" ]
+                    "Ysolde ties the biggest of the loose stones under the iron dish with her rope and leaves it hanging there." ] } ]
+      Teams = []
+      Alarm =
+        [ "Frost crackles across the iron door."
+          "The frostbound {guard} turns its head toward the party, and ice cracks at its neck."
+          "The frostbound {guard} comes away from the door, and leaves white footprints on the ground."
+          "The frostbound {guard} attacks." ] }
+
+/// A sleeping figurehead to wake and an eel to get off the rudder, by anybody: a barge at a quay or pier.
+let private quay =
+    { Key = "quay"
+      Suits =
+        "any open-air place where a boat can tie up, of wood or stone: a quay, pier, wharf, landing, jetty or canal side; stories of smugglers, ferries, islands, rivers and the sea. Not a ship at sea, a cave, a building, or a street away from the water"
+      MustSetting =
+        "an open-air place where a boat can tie up: a wharf, a pier, a landing; not a boat, a building or the water itself"
+      MustFeature =
+        "a person, animal or legendary being with a face and two eyes, which could be carved in wood at the front of a boat: a mermaid, a swan, a dragon; the noun must not say wooden or figurehead"
+      Guards =
+        [ guard GuardKind.Living "ferryman"
+          guard GuardKind.Living "boatman"
+          guard GuardKind.Dead "skeleton"
+          guard GuardKind.Dead "dead ferryman"
+          guard GuardKind.Beast "mastiff" ]
+      Usual =
+        { Setting = "wharf"
+          Feature = "mermaid"
+          Guard = "ferryman" }
+      GuardName = "Chainbound {guard}"
+      GuardLook = "a chainbound {guard}, with a heavy old chain wound round its chest"
+      Situation =
+        "The way on from the {setting} is a small black barge, the only boat that knows the route. Local people leave it alone, for no pole or rope will move it. The carved wooden {feature} at its prow is snoring, with its eyes shut. At the stern, within arm's reach, a long grey eel is coiled tight round the rudder. A chainbound {guard} waits against the barge, and the sleep and the eel came when it did."
+      Parts =
+        [ { Shut = "the carved wooden {feature} at the prow is asleep"
+            Part =
+              part
+                  "sleeper"
+                  "the carved wooden {feature} is wide awake"
+                  "The barge moves only when this carving is awake. A loud noise close to it, cold water in its face, or a hard knock or shake wakes it. Once awake, it stays awake. What is said does not matter, only how loud it is. Quiet words, soft music, or lifting its eyelids by hand only make it grumble and snore again."
+                  "The barge sleeps while the wooden {feature} sleeps, and it is only a sleeper: what would wake a person wakes it."
+                  [ "A gull screams beside the wooden {feature}, and one carved eye opens, then shuts again in the quiet."
+                    "A few cold drops splash the wooden face. The snoring stops for a moment, and the whole barge rocks." ]
+            Ways =
+              [ way
+                    Deed.Sound
+                    []
+                    "Ysolde leans close to the wooden {feature}'s head, claps her hands and shouts as loudly as she can."
+                way
+                    Deed.Water
+                    []
+                    "Ysolde scoops up cold water in both hands and throws it in the wooden {feature}'s face, again and again, until it wakes."
+                way Deed.Sound [ "horn" ] "Ysolde blows a long blast on her horn right beside the wooden {feature}."
+                way
+                    Deed.Strike
+                    []
+                    "Ysolde raps hard on the wooden {feature}'s brow with her knuckles until its eyes open." ] }
+          { Shut = "a long grey eel is coiled tight round the barge's rudder"
+            Part =
+              part
+                  "eel"
+                  "the rudder is free of the eel"
+                  "The barge will not set off while the eel holds its rudder. Food, or anything that wriggles like food, draws the eel off. A bright light held close drives it off, and killing it works too. Once off, it swims away for good. Bare hands slide off its slime, and pulling only makes it grip tighter. It takes no notice of noise."
+                  "The eel is hungry and hates bright light, and it grips harder when it is pulled."
+                  [ "A small fish wriggles past the rudder. The eel stretches after it, and its coils go slack until the fish is gone."
+                    "A gleam of light falls on the eel, and it lets one coil slip as it hides its head." ]
+            Ways =
+              [ way
+                    Deed.Lure
+                    []
+                    "Ysolde trails her bootlace in the water and wriggles it like a worm, and leads the eel away from the rudder."
+                way
+                    Deed.Feed
+                    [ "dried meat" ]
+                    "Ysolde drops strips of dried meat into the water, each one further from the rudder, so that the eel lets go to eat them."
+                way
+                    Deed.Light
+                    [ "torch" ]
+                    "Ysolde holds her burning torch low over the rudder, close to the eel's head, until it lets go and flees." ] } ]
+      Teams = []
+      Alarm =
+        [ "A chain clinks, though nothing has touched it."
+          "The chainbound {guard} lifts its head, and the chain tightens round its chest."
+          "The chainbound {guard} comes away from the barge toward the party, and the chain drags along behind it."
+          "The chainbound {guard} attacks." ] }
+
 /// Every shape, by hand.
-let all: Shape list = [ chapel; thorns; draught ]
+let all: Shape list = [ chapel; thorns; draught; market; quay ]
 
 let tryShape (key: string) = all |> List.tryFind (fun shape -> shape.Key = key)
 
@@ -334,6 +509,9 @@ let private fill (nouns: Nouns) (text: string) =
 let guardOf (shape: Shape) (nouns: Nouns) =
     let title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase
     title (fill nouns shape.GuardName), fill nouns shape.GuardLook
+
+/// What the party sees of it, at a place not named.
+let scene (shape: Shape) = fill { shape.Usual with Setting = "place" } shape.Situation
 
 /// The shape as a set piece, with these nouns in its gaps.
 let dress (shape: Shape) (nouns: Nouns) (guard: CastKey) (guardBlock: string) : SetPiece =

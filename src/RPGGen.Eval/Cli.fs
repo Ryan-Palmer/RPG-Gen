@@ -217,6 +217,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "setpieces"; "fit" ], [ run ] ->
         let label = text "--label" |> Option.defaultValue "setpieces-fit"
         Ok(fun () -> Context.wait (SetPiecesCommand.fit run (count "--take" 24) label))
+    | [ "setpieces"; "places" ], [] ->
+        let label = text "--label" |> Option.defaultValue "setpieces-places"
+        Ok(fun () -> Context.wait (SetPiecesCommand.places (count "--repeats" 1) label))
     | [ "setpieces"; "story" ], [ run ] -> Ok(fun () -> SetPiecesCommand.story run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).

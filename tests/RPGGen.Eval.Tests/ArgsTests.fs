@@ -73,6 +73,7 @@ let documented =
       "setpieces --set dev --repeats 3 --label 254-dev"
       "setpieces --set blind --check"
       "setpieces fit 20261222-run --take 24 --label 275-fit"
+      "setpieces places --repeats 2 --label 275-places"
       "setpieces story 20261222-run"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"

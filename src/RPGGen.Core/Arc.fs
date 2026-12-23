@@ -110,15 +110,12 @@ module ArcDraft =
     /// The act's set piece (#275): closed choices, and a noun for each gap of the shape.
     type Obstacle =
         {
-            /// A beat key, from an enum.
-            Beat: string
-            /// A shape's key (Shapes.fs), from an enum.
-            Shape: string
+            /// A beat and a shape that suits its place (`SetPieces.choiceKey`), from an enum.
+            Choice: string
             Setting: string
             Feature: string
+            /// One of the shape's written guards, from an enum.
             Guard: string
-            /// The guard's stat block, from an enum of those that fit the party.
-            GuardBlock: string
         }
 
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).

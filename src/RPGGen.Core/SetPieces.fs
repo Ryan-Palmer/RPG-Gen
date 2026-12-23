@@ -21,6 +21,11 @@ let hintAfter = 2
 /// Both questions' threshold: YES in every order by at least this (the notebook's).
 let threshold = 0.8
 
+/// The threshold of the question whether a shape suits a place, tuned on its own set (section 13).
+let fitThreshold = 0.8
+
+let fits (odds: Map<string, float> option list) = Odds.allAtLeast fitThreshold [ "YES"; "NO" ] "YES" odds
+
 let yes (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds
 
 // ---------- Reading a set piece ----------
@@ -429,8 +434,21 @@ let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
             | [ place ] -> place.Bound.IsNone
             | _ -> false))
 
-/// The stat blocks a guard may have: those whose XP fits a moderate fight for this party. The strongest first.
-let guardBlocks (world: World) = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
+/// A guard's stat block: the strongest of its kind whose XP fits a moderate fight for this party.
+let blockFor (world: World) (kind: Shapes.GuardKind) : string option =
+    let blocks =
+        match kind with
+        | Shapes.GuardKind.Living -> [ "scout"; "guard" ]
+        | Shapes.GuardKind.Dead -> [ "skeleton" ]
+        | Shapes.GuardKind.Beast -> [ "brown-bear"; "wolf"; "giant-rat" ]
+
+    let fitting = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
+    blocks |> List.tryFind (fun block -> List.contains block fitting)
+
+/// A shape that suits the place of a beat (`SetPiecePrompts.fitQuestion`).
+type Fit = { Beat: Beat; Shape: Shapes.Shape }
+
+let choiceKey (fit: Fit) = $"{StoryArc.beatKey fit.Beat.Key} {fit.Shape.Key}"
 
 /// The most words, and the most letters in all, a gap's noun may have.
 let maxNoun = 3
@@ -459,15 +477,13 @@ let private noun (text: string) =
     else
         Some joined
 
-/// The answer that no shape suits these beats: the act stays a plain one.
-let noShape = "none"
-
-/// The writer's choice as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
+/// The writer's choice among `fits` as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
 let ofDraft
     (world: World)
     (page: int)
     (cast: CastEntry list)
     (beats: Beat list)
+    (fits: Fit list)
     (draft: ArcDraft.Obstacle)
     : Result<Beat list * CastEntry list, string list> =
     let named gap text =
@@ -475,66 +491,60 @@ let ofDraft
         |> Result.requireSome
             $"{gap} '{text}' is not a plain noun of one to {maxNoun} words and at most {maxNounLength} letters, with letters only"
 
-    if draft.Shape = noShape then
-        Ok(beats, [])
-    else
+    validation {
+        let! fit =
+            fits
+            |> List.tryFind (fun fit -> choiceKey fit = draft.Choice)
+            |> Result.requireSome $"there is no choice '{draft.Choice}'"
 
-        validation {
-            let! _ =
-                sites cast beats
-                |> List.exists (fun beat -> StoryArc.beatKey beat.Key = draft.Beat)
-                |> Result.requireTrue $"no obstacle can stand at {draft.Beat}"
+        and! setting = named "Setting" draft.Setting
+        and! feature = named "Feature" draft.Feature
 
-            and! shape =
-                shapesFor world
-                |> List.tryFind (fun shape -> shape.Key = draft.Shape)
-                |> Result.requireSome $"there is no shape {draft.Shape} to choose"
+        let shape = fit.Shape
+        let nouns = shape.Guards |> List.map _.Noun |> String.concat ", "
 
-            and! _ =
-                guardBlocks world
-                |> List.contains draft.GuardBlock
-                |> Result.requireTrue $"no guard can have the stat block {draft.GuardBlock}"
+        let! guard =
+            shape.Guards
+            |> List.tryFind (fun guard -> guard.Noun = draft.Guard)
+            |> Result.requireSome $"the Guard of {shape.Key} is one of: {nouns}"
 
-            and! setting = named "Setting" draft.Setting
-            and! feature = named "Feature" draft.Feature
-            and! guard = named "Guard" draft.Guard
+        let! block = blockFor world guard.Kind |> Result.requireSome $"no {guard.Noun} fits this party"
 
-            let nouns: Shapes.Nouns =
-                { Setting = setting
-                  Feature = feature
-                  Guard = guard }
+        let nouns: Shapes.Nouns =
+            { Setting = setting
+              Feature = feature
+              Guard = guard.Noun }
 
-            do!
-                (List.distinct [ setting; feature; guard ]).Length = 3
-                |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
+        do!
+            (List.distinct [ setting; feature; guard.Noun ]).Length = 3
+            |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
 
-            let name, look = Shapes.guardOf shape nouns
+        let name, look = Shapes.guardOf shape nouns
 
-            let entries, problems =
-                StoryArc.castOf
-                    "k"
-                    world
-                    page
-                    cast
-                    [ { Name = name
-                        Kind = ArcDraft.Person
-                        Role = look
-                        Wants = ""
-                        Safety = ArcDraft.Dangerous
-                        Hub = ArcDraft.NotHub } ]
+        let entries, problems =
+            StoryArc.castOf
+                "k"
+                world
+                page
+                cast
+                [ { Name = name
+                    Kind = ArcDraft.Person
+                    Role = look
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub } ]
 
-            do! problems |> Result.requireEmpty (String.concat "; " problems)
+        do! problems |> Result.requireEmpty (String.concat "; " problems)
 
-            let! entry =
-                entries
-                |> List.tryFind (fun entry -> entry.Bound.IsNone)
-                |> Result.requireSome $"'{name}' is already in the story: this guard is somebody new"
+        let! entry =
+            entries
+            |> List.tryFind (fun entry -> entry.Bound.IsNone)
+            |> Result.requireSome $"'{name}' is already in the story: this guard is somebody new"
 
-            let piece = Shapes.dress shape nouns entry.Key draft.GuardBlock
+        let piece = Shapes.dress shape nouns entry.Key block
 
-            return
-                beats
-                |> List.map (fun beat ->
-                    if StoryArc.beatKey beat.Key = draft.Beat then { beat with SetPiece = Some piece } else beat),
-                [ entry ]
-        }
+        return
+            beats
+            |> List.map (fun beat -> if beat.Key = fit.Beat.Key then { beat with SetPiece = Some piece } else beat),
+            [ entry ]
+    }

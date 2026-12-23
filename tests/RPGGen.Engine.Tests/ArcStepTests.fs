@@ -115,7 +115,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
           Obstacle =
-            fun _ _ _ prompt _ ->
+            fun _ _ prompt _ ->
                 asked.Enqueue("obstacle", prompt)
                 Task.FromResult(Error "no obstacle here")
           Revise =
