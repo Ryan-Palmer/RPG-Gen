@@ -42,7 +42,7 @@ willingness question: an animal has no view to ask for.
 | Sheet | Its stat block's, for good. No class, kit, features or spells. Wounds, looks and name are kept. |
 | Orders | The player's, as any member's. The DM never asks what it does. |
 | In a fight | On the party's side, with its block's first attack. With no order it goes for the nearest foe; a hero would guard. |
-| Fleeing, yielding | The heroes decide; it goes with them. |
+| Fleeing, yielding | With no order of its own it goes with the heroes. One told to attack instead holds them back, as a hero does. |
 | 0 hp | Down, with death saves, as any member. The story is over when the heroes are dead, whatever the animal does. |
 | Levels | None. It earns no XP, takes no share of a fight's, and does not count in the party's level or the encounter budget. |
 | Places | It is one of the five living members. |
