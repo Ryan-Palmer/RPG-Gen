@@ -10,7 +10,7 @@ open RPGGen.Core
 /// The question about a person in one option order: its rule, its wording and the answers' words, to their odds.
 type Ask = string -> string -> string list -> CancellationToken -> Task<Map<string, float> option>
 
-/// The question to the engine's model. Behind the spoiler toggle: a person's Concept may be the DM's secret.
+/// The question to the engine's model. Behind the spoiler toggle, as everything of the plot step is.
 let asker (engine: Shared.Engine) : Ask =
     fun rule question words ct ->
         task {

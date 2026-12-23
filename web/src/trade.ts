@@ -648,7 +648,7 @@ export class TradeScreen {
 export const traderHere = (person: PersonView, open: () => void): HTMLElement =>
   el(
     "div",
-    { class: "trader-here" },
+    { class: "trader-here", "data-trader": person.Id },
     el("p", {}, el("b", { text: person.Name }), " keeps a shop here."),
     button({ class: "seal-button" }, open, "Trade"),
   );

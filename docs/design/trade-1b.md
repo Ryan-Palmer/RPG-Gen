@@ -1,6 +1,6 @@
 # The trade screen in real stories: step 1b (#328)
 
-23 December 2026. A plan, before any code. The screen itself is in [trade-screen.md](trade-screen.md). Ryan has not tried it yet, so 1b does not touch its looks, its words or its odds, and is not merged until the coordinator says so.
+23 December 2026. Written before any code; section 7 says what is built. The screen itself is in [trade-screen.md](trade-screen.md). Ryan has not tried it yet, so 1b does not touch its looks, its words or its odds, and is not merged until the coordinator says so.
 
 ## 1. What the model must decide
 
@@ -53,7 +53,22 @@ About **25 minutes** in play mode: 3 to tune A on a set of its own, 2 for its ma
 
 **Easy to change later:** the odds and limits of bargaining stay in `Trade.fs`, the trader's lines and looks in `trade.ts`, the slider's width in `trade.css`, the stock in one table for each kind.
 
-## 6. To decide
+## 6. Decided
+
+The coordinator took both proposals as defaults (23 December). Ryan may change them after trying the screen.
 
 1. **Ask what a person sells behind the page (proposed), or at the first press of a button beside everybody?**
 2. A shop's till and stock never refill in 1b. Is that right until step 2? (Proposed: yes.)
+
+## 7. What is built
+
+- **Who is asked about.** `Trade.unasked`: the people here whom the party can see and talk with, who are not hostile. At most three after one page; the rest wait for the next page. Not after a page of a fight. An old story asks about the people already met, in the same way.
+- **The question.** `ShopStep`, in the plot step, before the plotter. It gives the person's name, concept, description and place. A kind must have more than half of the odds in both orders. The first order without a clear kind ends it.
+- **The answer is kept.** `ShopSet` or `SellsNothing`, beside the arc's events in `notebook.jsonl`. If the model does not answer at all, nothing is kept and the person is asked about after the next page.
+- **The button** comes under the page when the last steps are done, without a reload.
+- **The next page** reads "SINCE THE LAST PAGE, bought and sold (settled: ...)" and one line for each deal that stands. The page after that does not.
+- **The waiting words** are now "The ink is still wet: the deal waits for it to dry". An offer waits for the page's last steps and also for an answer of the DM, and these words are true of both.
+- **The sets:** `evals/shops/`, by an author who did not see the question. `tune` (20 traders and 20 others) is for the wording; `blind` is for marks 1 and 2 (40 and 40); `blind2` is a spare, for one more try with new wording. Command: `RPGGen.Eval shops`.
+- **No secret shows.** Someone the DM's arc made is asked about by their look, once it is written, and never by the role the arc gave them.
+- **A stack of healing potions** can be drunk from, one at a time (a shop sells two). Before, only a single potion counted.
+- **Known limits.** A new book of the same story forgets the shops and asks again: time has passed, so stock and till are new. If the page is reloaded in the few seconds between the picture and the end of the last steps, the button comes with the next page or the next reload.

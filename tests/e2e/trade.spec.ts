@@ -314,6 +314,6 @@ test("a shop that comes to light after its page puts the button there without a 
   await expect(page.locator(".trader-here")).toContainText("Osric Vane keeps a shop here.", { timeout: 30_000 });
   const { trade, good, open } = parts(page);
   await open.click();
-  await expect(good("Dagger").first()).toBeVisible();
-  await expect(trade.locator(".good", { hasText: "Rope" })).toHaveCount(0);
+  await expect(trade.getByRole("heading", { name: "Osric Vane" })).toBeVisible();
+  await expect(good("Handaxe").first()).toBeVisible();
 });

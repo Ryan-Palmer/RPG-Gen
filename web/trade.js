@@ -494,4 +494,4 @@ export class TradeScreen {
     }
 }
 /** Under the latest page: who here trades, each with a button. */
-export const traderHere = (person, open) => el("div", { class: "trader-here" }, el("p", {}, el("b", { text: person.Name }), " keeps a shop here."), button({ class: "seal-button" }, open, "Trade"));
+export const traderHere = (person, open) => el("div", { class: "trader-here", "data-trader": person.Id }, el("p", {}, el("b", { text: person.Name }), " keeps a shop here."), button({ class: "seal-button" }, open, "Trade"));

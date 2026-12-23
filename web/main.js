@@ -748,6 +748,7 @@ async function begin(title, ask) {
         if (shown && storyId) {
             await shown;
             pictureDone(storyId, 0);
+            await refreshAfter(storyId);
             // The stream ends after the opening's plot step: a DM screen opened meanwhile was read too soon.
             if (state.panel === "screen")
                 void loadScreen();
@@ -776,6 +777,7 @@ async function begin(title, ask) {
         if (shown && storyId) {
             await shown; // the story began; only its picture's stream broke
             pictureDone(storyId, 0);
+            await refreshAfter(storyId);
             return true;
         }
         failure = error.message;

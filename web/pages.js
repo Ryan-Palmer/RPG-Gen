@@ -139,12 +139,11 @@ const traders = (context) => (context.traders ?? []).map((person) => traderHere(
 /** Draw who trades here again, under page `page` if it is on show: that comes to light a little after the page (#328). */
 export function redrawTraders(container, page, context) {
     container.querySelectorAll(`.text-page[data-number="${page.Number}"]`).forEach((shown) => {
-        const now = traders(context);
-        const before = shown.querySelectorAll(".trader-here");
-        if (now.length === before.length)
-            return; // nothing new: a button that has the focus keeps it
-        before.forEach((trader) => trader.remove());
-        shown.querySelector(".folio")?.before(...now);
+        // Who stands there already stays, so a button that has the focus keeps it.
+        const before = [...shown.querySelectorAll(".trader-here")];
+        const now = traders(context).map((trader) => before.find((old) => old.dataset.trader === trader.dataset.trader) ?? trader);
+        before.filter((old) => !now.includes(old)).forEach((old) => old.remove());
+        now.filter((trader) => !before.includes(trader)).forEach((trader) => shown.querySelector(".folio")?.before(trader));
     });
 }
 /** The right page: running head, the player's action, the dice, then the narration. */

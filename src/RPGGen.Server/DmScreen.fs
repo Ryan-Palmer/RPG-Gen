@@ -369,14 +369,18 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        page.Events
-        |> List.map (fun event ->
-            let told = words after event
+        [ for event in page.Events do
+              let told = words after event
 
-            if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
-                "the DM's arc changes"
-            else
-                told)
+              if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
+                  "the DM's arc changes"
+              else
+                  told
+
+          // Who turned out to keep a shop (#328) is found in the plot step: with its question, for spoilers only.
+          for event in page.Arced |> Option.defaultValue [] do
+              if spoilers && (event.IsShopSet || event.IsSellsNothing) then
+                  words after event ]
       Asides =
         page.Asides
         |> Option.defaultValue []

@@ -178,11 +178,11 @@ let potionHealing (item: Item) =
     elif name.Contains "greater" then Some Greater
     else Some Light
 
-/// The SRD healing potions the actor holds that code can use up (one item, not a stack), each with its size.
+/// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
 let healingPotions (world: World) (actor: Character) =
     world.Items.Values
     |> Seq.filter (fun item ->
-        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
+        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
     |> Seq.choose (fun item -> potionHealing item |> Option.map (fun size -> item, size))
     |> Seq.toList
 
@@ -218,8 +218,8 @@ let drinkAsked (world: World) (action: PlannedAction) =
             |> Option.map (fun (item, _) -> actor, item))
     | _ -> None
 
-/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
-/// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
+/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion,
+/// code heals the actor by its dice and uses it up (of a stack, one). A
 /// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
 /// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
 /// about it ("he will not drink it yet", "is it safe to drink?", #168). With the drink question's answer (#181): YES
@@ -256,7 +256,13 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
+        let usedUp =
+            if item.Quantity > 1 then
+                [ QuantitySet(item.Id, item.Quantity - 1) ]
+            else
+                Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
+
+        healing @ usedUp
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -572,6 +578,8 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
         mechanics
         |> List.choose (function
             | ItemDestroyed(item, reason) when reason = drunkReason -> Some item
+            // One of a stack: nothing else on a page makes a stack smaller.
+            | QuantitySet(item, _) -> Some item
             | _ -> None)
         |> Set.ofList
 

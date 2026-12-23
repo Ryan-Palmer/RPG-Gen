@@ -99,7 +99,7 @@ write a turn to borrow coin, and come back.
 - **Recommended: ask when the button is first pressed.** One closed question, once for each person, kept in the log: does this person keep GENERAL goods, a SMITH's, an
   APOTHECARY's, an INN, or NOTHING? It takes about 0.2 s (other questions of this kind take 0.16 to 0.2 s in play).
 
-So the button stands beside everyone who can be dealt with, until the answer is NOTHING. Then it goes, with "Old Tam keeps no shop. Ask him in your own words."
+**Changed in 1b** (`trade-1b.md`): the question is asked behind the page, so the button stands only beside people who keep a shop, and nobody presses it for nothing. As first planned, the button stood beside everyone who can be dealt with, until the answer was NOTHING. Then it goes, with "Old Tam keeps no shop. Ask him in your own words."
 An unclear answer is NOTHING, but it is not kept, so the player may press again. A person rolled by #327 brings their kind of shop and is not asked about.
 
 **A sale in words.** In step 1 it stays as today. In step 2 the reader of #263, which already runs on such pages, gets one more choice of what is wanted: to trade. Then,
@@ -284,7 +284,7 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
 - After a lost bargain or an insult the goods stay on the counter, at her price.
 - Only general goods. The other kinds come with the question.
 - The face on the screen is one drawing for every trader; the story's own portraits are not used yet.
-- Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. To mend before 1b.
+- Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. Mended in 1b, for new heroes.
 - Treasure for gear is refused as soon as it is laid down.
 - A thing bought and then described by the DM (`/ask`) on the same page loses that description on a reload, as asides fold before deals. Text only.
 - **The next page is not told of a deal** (1b), and a sale in words still pays by its own rules. So 1a must not be given to real traders.

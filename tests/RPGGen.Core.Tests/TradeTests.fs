@@ -580,9 +580,28 @@ let private newShops =
               Expect.equal (asked angry) [ hesper; tam ] "nobody buys from an enemy"
           }
 
+          test "one piece of a kit's stack is named in the singular" {
+              let sold count =
+                  let world = Evolve.fold market [ make mira "Handaxes" (Weapon "handaxe") 4; ShopSet(hesper, shop) ]
+
+                  let _, entry, _ =
+                      taken
+                          []
+                          world
+                          hesper
+                          { empty with
+                              Sold = Map [ ItemId "handaxes", count ]
+                              Coin = -count }
+
+                  entry.Line
+
+              Expect.stringStarts (Expect.wantSome (sold 1) "one") "You gave a handaxe" "one"
+              Expect.stringStarts (Expect.wantSome (sold 3) "three") "You gave 3 handaxes" "three"
+          }
+
           test "a deal at the counter leaves the page's whole limit for the next answer" {
-              // He is paid 30 gold for the garnet, then the next answer gives all that a page may.
-              let _, _, after =
+              // The deal lies on the page before; the next answer then gives all that a page may.
+              let _, entry, _ =
                   taken
                       []
                       market
@@ -590,6 +609,13 @@ let private newShops =
                       { empty with
                           Sold = Map [ ItemId "garnet", 1 ]
                           Coin = -5 }
+
+              let page =
+                  { ArcTests.blank with
+                      Counter = Some [ entry ] }
+
+              let after = Evolve.pageEvents page |> Evolve.fold market
+              Expect.equal (gold after mira) (gold market mira + 5) "the next answer starts after the deal"
 
               let limit = (PageLimit.limits after).Page
 

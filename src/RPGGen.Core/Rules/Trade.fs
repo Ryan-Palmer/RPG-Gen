@@ -350,6 +350,16 @@ let private counted (item: Item) (count: int) =
         elif noun.EndsWith 'x' || noun.EndsWith "ch" then noun + "es"
         else noun + "s"
 
+    // A kit's "Handaxes" are a stack named in the plural.
+    let name =
+        match item.Kind with
+        | Weapon key ->
+            Srd.tryWeapon key
+            |> Option.map _.Name.ToLowerInvariant()
+            |> Option.filter (fun one -> plural one = name)
+            |> Option.defaultValue name
+        | _ -> name
+
     let a (noun: string) = if "aeiou".Contains noun[0] then $"an {noun}" else $"a {noun}"
 
     match item.Kind with
@@ -683,12 +693,18 @@ let openShop (rng: Rng) (world: World) (wares: Wares) (trader: Character) : Shop
 /// At most this many people are asked about after one page (a crowd is asked about over the next pages).
 let private askedAtOnce = 3
 
-/// The people here whom the party can see and deal with, and of whom nobody knows yet whether they keep a shop.
+/// The people here whom the party can see and deal with, and of whom nobody knows yet whether they keep a shop, as the
+/// players may know them: a button beside somebody must not tell the secret role the DM's arc gave them. Someone the arc
+/// made waits until their look is written, for until then there is nothing to tell a trader by.
 let unasked (pages: Page list) (world: World) =
+    let known = PlayersView.roleless pages world
+    let plain = PlayersView.plain pages world
+
     Asked.company (PlayersView.world pages world)
-    |> List.map (fun person -> world.Characters[person.Id])
+    |> List.map (fun person -> known.Characters[person.Id])
     |> List.filter (fun person ->
         person.Attitude <> Hostile
+        && not (List.contains (EntityRef.Character person.Id) plain)
         && not (world.Shops.ContainsKey person.Id || world.Shopless.Contains person.Id))
     |> List.truncate askedAtOnce
 

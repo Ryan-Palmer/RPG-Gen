@@ -893,7 +893,32 @@ let private namingPages (calls: PlotStep.Plotter) (opening: Page) =
 let lookTests =
     testList
         "revealed look step"
-        [ test "once a page names them, what the arc made gets a look written for it, never told the role (#243)" {
+        [ test "what an arc person sells is asked by their look, once it is written, and never by their role (#328)" {
+              let fake = fakeWriter [ spine ]
+              let questions = ConcurrentQueue<string>()
+
+              let calls =
+                  { plotter (fun _ -> false) fake with
+                      Shops =
+                          Some(fun _ question _ _ ->
+                              questions.Enqueue question
+                              Task.FromResult(Some(Map [ "NOTHING", 1.0 ]))) }
+
+              let ofNetta () = questions |> Seq.filter _.Contains("Netta Crane") |> Seq.toList
+              let looking = calls |> withLooks (lookWriter (ConcurrentQueue()) (fun _ -> Ok "a gaunt herb seller"))
+              let named = namingPages calls (openingFrom spine)
+              let after = recordedWithLooks (step looking named) named
+              Expect.isEmpty (ofNetta ()) "not before the page names them, nor before their look"
+              step looking (after @ [ blank 2 ]) |> ignore
+              let asked = ofNetta ()
+              Expect.isNonEmpty asked "then they are asked about"
+
+              for question in asked do
+                  Expect.stringContains question "a gaunt herb seller" "by the look"
+                  Expect.isFalse (question.Contains "role-of") "not the role"
+          }
+
+          test "once a page names them, what the arc made gets a look written for it, never told the role (#243)" {
               let fake = fakeWriter [ spine ]
               let prompts = ConcurrentQueue<string>()
               let look = "a gaunt figure in a sea-grey cloak"
