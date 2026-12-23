@@ -37,8 +37,12 @@ Portraits already drawn stay as they are.
 
 ## 2. Who edits what
 
-Proposed to #373's session, no answer yet: it has `pagePrompt` (weather, time, inside or outside) and who `cast` picks. I have the shot line, `shotOf`,
-`portraitPrompt`, `lead` and the order. I land after it and after #34, and head is v2 with both in.
+Agreed with #373's session (23 Dec; its branch `claude/upbeat-bhaskara-edc4fd`). It has `pagePrompt` (weather, time, inside or outside) and who
+`cast` picks. I have the shot line, `shotOf`, `portraitPrompt`, `lead` and the order, turned after `cast`. I land after it and after #34, and head is v2
+with both in. What its code asks of the new line:
+
+- `cast` will leave out a hero whom the line does not name, so code writes the name of everyone in `People` into the line.
+- Its two questions on inside or outside read the line, the opening's too, so the new call runs before them.
 
 ## 3. Marks, frozen before any run
 
