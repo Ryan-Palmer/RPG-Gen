@@ -2,31 +2,24 @@
 
 Ryan, 23 December: "Depending on the size of the story, we could emulate bg3 in a map per act?"
 
-**Nothing here is built. It waits for Ryan's yes.** The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
+**Ryan's answer, 23 December: "One map per act sounds good."** So each act has a map of its own (section 2). Nothing is built yet. The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
 the map's own name and the leaf of section 4 are added for the mock-up.
 
 ## 1. In short
 
-- A story begins with one map. When an act ends and little of the map is left to find, the next act gets a new map. Else it plays on the map they are on.
+- Each act has a map of its own, made before the party can go there and under cloud except for the places next to where they are.
 - One long road joins two maps. It stays open, so nothing is lost by crossing.
 - Before the first crossing a leaf lists what they leave. It has two buttons: "Set out" and "Not yet".
 - They cross when they choose. A new act never moves them.
 
-## 2. One map or more
+## 2. One map for each act
 
-Nobody says at the start how big a story will be, and an act has no number of pages. So the size is read from play, at each act's end:
+- Act 1 begins on the first map. Each time an act ends, the next act's map is made. A book of three acts has three maps.
+- A map of 14 places is about 60 pages: in the 130 largest saved test stories a party came to a new place about every 4 pages. A player who explores more slowly will take longer; that has not been measured.
+- An act may end with much of its map unseen. That is why the road stays open and the leaf of section 4 names what is left.
+- **Only with a map fixed ahead of time (#327).** Today's stories make places as they go. They keep one map, with a new sheet when one is full.
 
-| At the end of an act | The next act |
-|---|---|
-| 5 or more places that they have not visited | plays on this map |
-| fewer than 5 | gets a new map |
-
-- **Why this rule:** it follows the player. A slow explorer fills the first map and gets up to three. A quick reader stays on one, and nothing they left unseen is taken from them.
-- **Why 5:** an act needs places not yet visited: where they think they must go, where it truly is, and two or three things that can be missed (#288).
-- **How big is that?** In the 130 largest saved test stories a party came to a new place about every 4 pages. So a map of 14 places is about 60 pages. A player who explores more slowly will take longer; that has not been measured.
-- **Only with a map fixed ahead of time (#327).** Today's stories make places as they go, so nobody knows what is left to find. They keep one map, with a new sheet when one is full.
-
-*The other way:* ask on the setup page for a short or a long tale. It is simpler, but the player must know before page 1. It can be added later, to hold a story to one map.
+*Dropped:* the first draft gave a new map only when fewer than 5 places were left to visit, or let the player choose a size at the start.
 
 ## 3. What comes along
 
@@ -65,7 +58,7 @@ Later crossings, either way, show no leaf.
 
 ## 5. How it fits the rest
 
-- **The fixed map (#327):** each region is one roll of about 14 places, with its own cloud. A story of one map is the same thing done once.
+- **The fixed map (#327):** each region is one roll of about 14 places, with its own cloud. The first act's map is the same thing as the later ones.
 - **Travel (#348):** the crossing is a way like any other, a few days long. This is what `travel.md` section 8 already says. New there: the list of places seen and not visited.
 - **The party's goal (#337):** the goal may lie on the next map. On this map the red mark then stands where the road leaves, and on the next one round the place. The goal's true place may
   not be on a map that a road has shut. The mark never tells whether the goal is right.
@@ -76,7 +69,7 @@ Later crossings, either way, show no leaf.
 | | |
 |---|---|
 | There already | several sheets, turning between them, links from one to the other, each place's sheet in the log, the button and its one rule (`Travel.maySetOut`) |
-| New in Core | an event that opens a region (its number, name, the places at both ends of the road), the rule of section 2, what the leaf lists, whether it was shown |
+| New in Core | an event that opens a region (its number, name, the places at both ends of the road), what the leaf lists, whether it was shown |
 | New on the page | the road off the edge, the region's name on the scroll, the leaf |
 | New for the model | the region's name, asked with the names of its places |
 
@@ -84,8 +77,9 @@ It comes after #327's map and #348's play step. No GPU until then.
 
 **Marks for play, to be set before a run:** no crossing without the leaf; the leaf names nothing the players do not know; no page places them on the new map before they set out; after a return, everything that waited still waits.
 
-## 7. For Ryan
+## 7. Still open for Ryan
 
-1. Should a new map come when the old one is nearly explored (section 2), or would you choose the size of the tale at the start? *I would let play decide.*
-2. Should the road always stay open? *I would say yes in the first version.*
-3. Is the leaf right: does it list enough, and does "Seen, and not yet visited" spoil anything for you?
+"One map per act" settles section 2. These two were not answered, so the first version does as the note says until Ryan says otherwise:
+
+1. The road always stays open.
+2. The leaf lists the open quests and debts, and the places "Seen, and not yet visited".
