@@ -430,9 +430,14 @@ become waiting events here or in their own ticket.
 
 ### One arrival mechanism
 
-The turning point (#335), a waiting event, a side job's part (#334) and a set piece (#275) all ask the same question:
-*has the party come to this place since this began, on a page out of a fight?* and then bring what is needed. That is one
-function in Core, `cameTo`, with `gathered`; each owner keeps its own record and what it does on arrival.
+The turning point (#335), a waiting event and a side job's part (#334) ask the same question: *has the party come to this
+place since this began, on a page out of a fight?* and then bring what is needed. That is one function in Core, `cameTo`,
+with `gathered`; each owner keeps its own record and what it does on arrival.
+
+A set piece (#275) is not one of them: it is a standing condition, true on every turn the party is there with its way
+shut, so it keeps its own test. One rule between them: if a thing waiting at a place has a set piece, arrival does not
+tell it while its way is shut. Whichever merges second adds that to the arrival filter, with a test. Nothing here waits
+for #275, which may yet be parked.
 
 ## 13. What I am least sure of
 
