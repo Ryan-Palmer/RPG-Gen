@@ -397,7 +397,7 @@ the same labels on all 24.
   - **Of the 7 stories with a draft, 5 pass.** One climax is the party's own deed. One obstacle and setback have clues that point elsewhere.
   - **No one part goes wrong most.** Over the three runs, the ten failed stories that had a draft have faults in the climax (5),
     the obstacle (4) and the setback (4). A deed, an outcome or a finding: 3, 4, then 1 fault. Clues that point elsewhere: 2 in each run.
-  - **What the changes did:** names no longer sink drafts (first drafts refused: 28 of 60 before, 6 of 30 here, on other situations).
+  - **What the changes did:** names no longer sink drafts (first drafts refused: 28 of 60 before, 7 of 30 here, on other situations).
     Better stories are not shown: 12 of 20 with a draft before, 5 of 7 now, is within chance.
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
