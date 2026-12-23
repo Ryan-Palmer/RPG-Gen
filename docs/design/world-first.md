@@ -463,9 +463,20 @@ So line 2 of the list holds. A plan took 16.2 s against 15.2 s in this run.
 **What this result does not say.** Both readers are the same model. They agreed on 92 of 96 plans and 47 of 48 pairs, so count them as little more than one reader. The rolled trades are in
 the text, so a reader could tell that one kind of plan is different, though not told of arms. Eight plans of a world got eight different threats on purpose: the 1% is what the table does while its rows last.
 
-**The tuning round (proposed, not run).** One change to the request: the rolled danger and its owner run through the whole story, and the danger of a later act is the next step of that
-plan, or is done by someone who serves it or was set moving by it. The list, tables, marks and readers' tasks stay. Tune S alone on the six worlds of run 1, which are now seen (48 plans, about 13 minutes).
-Then S against H once on six new worlds (96 plans, about 26 minutes), with the same marks. If any fails, it stops.
+**The tuning round and the final test** (approved by the coordinator on 23 December; written before either run)
+
+*The change:* one fact in the roll, no new rule for the model. The rolled owner owns the front of **all three acts**. The second person on the list helps them or
+stands in their way; code draws which. Threats, stakes, names, pronouns and trades are those of run 1. With a brief nothing changes, as no owner is rolled there.
+
+*Tuning* (`run1.fsx tune`): S alone on run 1's six worlds, 48 plans, about 13 minutes. They are judged beside run 1's own H plans and briefs, so all the marks can be counted. The same marks must be met.
+If one is not, the short roll stops there: that is the second failure.
+
+*Final* (`run1.fsx final`): H and S on six new worlds by a fresh author (`worlds2.json`), and S on the briefs, 102 plans, about 26 minutes. The same marks. If one fails, the short roll stops.
+
+*Readers:* two fresh ones with run 1's instructions; the marks are counted from them. Since run 1's two agreed too much, a **third, of another model,** reads three of the six worlds in each round (24 plans of each
+arm). It is reported and does not count. If it turns the order of the arms round on mark 2 or 4, that is said beside the result, and Ryan reads those pairs.
+
+*Also reported, not marks:* how often the model keeps the owner in all three acts, and ten pairs read as a slow explorer would: are the rolled plans more fun, or only more different?
 
 **Run 2: L against S** (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
 

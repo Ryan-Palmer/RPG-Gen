@@ -1,7 +1,7 @@
 // #327 run 1: makes the readers' file from the drafts, and scores the readers' answers. Committed before the run.
 // Usage: dotnet fsi spikes/world-first-327/marks1.fsx pack <run folder> <readers' folder>
 //        dotnet fsi spikes/world-first-327/marks1.fsx score <run folder> <answers.json> <answers.json>
-// The key stays in the run folder. No model.
+// The key stays in the run folder. No model. After run 1 only the worlds of worlds2.json were added; no count changed.
 #load "../refs.fsx"
 #load "tables.fsx"
 
@@ -88,7 +88,10 @@ let pairs =
 
 if args[0] = "pack" then
     let samples = [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
-    let node = nonNull (JsonNode.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "worlds.json"))))
+    let written =
+        [ for file in [ "worlds.json"; "worlds2.json" ] do
+              let node = nonNull (JsonNode.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, file))))
+              yield! node.AsArray() |> Seq.choose Option.ofObj ]
     let text (name: string) (node: JsonNode) = (nonNull node[name]).ToString()
     let typed = nonNull (JsonNode.Parse(File.ReadAllText "evals/briefs/typed.json"))
     let about =
@@ -97,7 +100,7 @@ if args[0] = "pack" then
               [ yield $"{spec.Bible.Title}. {spec.Bible.Genre}. Tone: {spec.Bible.Tone}. Magic: {spec.Bible.Magic}. Never: {spec.Bible.Limits}."
                 yield $"Starts at {spec.StartName}: {spec.StartDescription}"
                 for hero in spec.Party do yield $"Hero: {hero.Name}, {hero.Concept}" ]
-          for world in node.AsArray() |> Seq.choose Option.ofObj do
+          for world in written do
               text "Id" world, text "StartName" world,
               [ yield $"""{text "Title" world}. {text "Genre" world}. Tone: {text "Tone" world}. Magic: {text "Magic" world}. Never: {text "Limits" world}."""
                 yield $"""Starts at {text "StartName" world}: {text "StartDescription" world}"""
