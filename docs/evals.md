@@ -270,7 +270,7 @@ Who leaves the party, read from a page's beat. (The sets also hold joinings. Tha
 the command skips those items; section 10 has the results.) The label rules, the metrics and the marks are in
 `docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
 `companions --set blind2 --repeats 2` for the gate (48 items the wording session has not read; `--set blind`, read by it,
-is a seen set, reported only), `--set scratch` for trying a wording (10 pages, never a gate),
+is a seen set, reported only),
 `companions --set play --repeats 1` for false answers on ordinary pages (446 items of a saved run),
 `companions --set class --repeats 2` for the class play picks (16 people).
 
@@ -2121,7 +2121,7 @@ Frozen pages for judging suggested actions: `evals/labelled/options.json` (12 tu
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
 Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
-orders and Ask sets, story runs, the quiz) accepts only these two (`play`, `probe` and `images judge` have no
+orders and Ask sets, story runs, the quiz) accepts only these two (`play` and `images judge` have no
 guard):
 
 | Mode | Context | Parallel | For |
