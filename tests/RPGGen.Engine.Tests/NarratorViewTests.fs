@@ -87,7 +87,8 @@ let tests =
 
               let requests =
                   [ Prompts.resolveUser (Slice.resolversState they pages) "Mira waits." [] "" [ "Mira waited" ]
-                    Prompts.resolveRoundUser (Slice.resolversState they pages) "Mira waits." "TURNS" []
+                    RoundBeat.resolveUser (Slice.resolversState they pages) 1 [ "Mira waits." ]
+                    RoundBeat.narrateUser (Slice.narratorsState seen pages) 1 [ "Mira waits." ] [ "Mira waited" ] ""
                     Prompts.narrateUser
                         (Slice.narratorsState seen pages)
                         "Mira waits."

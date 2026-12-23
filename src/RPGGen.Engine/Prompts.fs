@@ -235,206 +235,6 @@ let roundBlock (world: World) (fight: Combat) =
 
 let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
 
-/// Appended to the Resolver's request on a round page (§7): the turns above are the whole round, and the harm and the
-/// fight's XP are code's. The beat is the turns' lines (#210): one per turn told, its dice and nothing more. `down`:
-/// who is down (`downNote`).
-let combatNote (round: int) (down: string) =
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are the whole round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
-
-/// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
-/// down all round take no part in it, and those who fell take no part after their fall. The dead have lines of their
-/// own (#290). Empty when nobody is down or dead.
-/// Foes are left out: slain foes stay in the order.
-let downNote (before: World) (after: World) (fight: Combat) =
-    let life (world: World) id = world.Characters.TryFind id |> Option.map _.Life
-    let down (world: World) id = life world id = Some Down
-    let dead (world: World) id = life world id = Some Dead
-
-    let ids = fight.Order |> List.filter (fun combatant -> combatant.Side = PartySide) |> List.map _.Id
-    let names (chosen: CharacterId list) = chosen |> List.map (Slice.name after) |> String.concat ", "
-    let allRound = ids |> List.filter (fun id -> down before id && down after id)
-    let fell = ids |> List.filter (fun id -> not (down before id) && down after id)
-    let deadAllRound = ids |> List.filter (dead before)
-    let died = ids |> List.filter (fun id -> not (dead before id) && dead after id)
-
-    [ if not allRound.IsEmpty then
-          $" DOWN ALL ROUND: {names allRound}. They take no part in this round, even if the player's words give them something to do."
-      if not fell.IsEmpty then
-          $" FELL THIS ROUND: {names fell}. They take no part after their fall."
-      if not deadAllRound.IsEmpty then
-          $" DEAD: {names deadAllRound}. They take no part, even if the player's words give them something to do."
-      if not died.IsEmpty then
-          $" DIED THIS ROUND: {names died}. They take no part after their death." ]
-    |> String.concat ""
-
-/// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
-/// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
-let private unrolledAct (world: World) (turn: RoundTurns.Told) =
-    let name = Slice.name world turn.Who
-
-    match turn.Orders |> List.tryFind (fun order -> not (isBonusFeature order.Kind)) with
-    | None -> $"{name} keeps on guard"
-    | Some order ->
-        match order.Kind with
-        | Dodge _
-        | Attack _ -> $"{name} keeps on guard"
-        | Flee _ -> $"{name} heads for the way out"
-        | Yield _ -> $"{name} yields"
-        | Cast(spell, _) ->
-            let spellName =
-                Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
-
-            $"{name} casts {spellName}"
-        | UseFeature(feature, _) ->
-            let featureName =
-                Features.tryUsable (Id.feature feature)
-                |> Option.map _.Name
-                |> Option.defaultValue (Id.feature feature)
-
-            $"{name} uses {featureName}"
-        | _ -> order.Intent.TrimEnd('.')
-
-/// The words of the turn-taker's check order, for its check's result.
-let private checkWords (world: World) (turn: RoundTurns.Told) =
-    turn.Orders
-    |> List.tryFind (fun order -> order.Kind.IsCheck)
-    |> Option.map _.Intent.TrimEnd('.')
-    |> Option.defaultValue (Slice.name world turn.Who)
-
-/// Whether a refusal comes beside another act of the same turn (an extra order after the turn's action).
-let private besideAct (turn: RoundTurns.Told) =
-    turn.Rolls
-    |> List.exists (function
-        | Refused _ -> false
-        | _ -> true)
-
-/// One dice result of a turn as an act (#210 round 2): what was done, from the order code played, never what failed
-/// to happen. `forNarrator`: plain words with no numbers; otherwise the outcomes the Resolver needs. `turn`: None for
-/// the dice after every turn.
-let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option) (result: RollResult) =
-    let name = Slice.name world
-    let taker = turn |> Option.map _.Who
-
-    match result with
-    | Attacked(attacker, target, weapon, _, _, hit, critical, damage) ->
-        let opening = $"{name attacker} attacks {name target} with {weapon}"
-
-        // The fall is told in the turn that caused it (#346).
-        let knocked =
-            if
-                hit
-                && world.Characters.TryFind attacker
-                   |> Option.exists (fun foe -> foe.StatBlock |> Srd.hasTrait (Srd.KnocksProne weapon))
-            then
-                $", and {name target} is on the ground"
-            else
-                ""
-
-        Some(
-            match forNarrator, hit, critical with
-            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}{knocked}"
-            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}{knocked}"
-            | true, false, _ -> $"{opening} and misses"
-            | false, _, true -> $"{opening}: critical hit, {damage} damage{knocked}"
-            | false, true, _ -> $"{opening}: hit, {damage} damage{knocked}"
-            | false, false, _ -> $"{opening}: miss"
-        )
-    | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
-        let caster = taker |> Option.map name |> Option.defaultValue ""
-
-        Some(
-            if resisted then
-                $"{name who} resists {caster}'s spell"
-            else
-                $"{name who} does not resist {caster}'s spell"
-        )
-    | Checked(who, SavingThrow ability, _, _, held) ->
-        Some(
-            match forNarrator, held with
-            | true, true -> $"{name who} holds firm"
-            | true, false -> $"{name who} falters"
-            | false, _ -> $"""{name who}: {ability} saving throw: {(if held then "success" else "failure")}"""
-        )
-    | Checked(_, kind, _, _, ok) ->
-        let words = turn |> Option.map (checkWords world) |> Option.defaultValue ""
-
-        let what =
-            match kind with
-            | SkillCheck skill -> $"{skill} check"
-            | AbilityCheck ability -> $"{ability} check"
-            | SavingThrow ability -> $"{ability} saving throw"
-
-        Some(
-            match forNarrator, ok with
-            | true, true -> $"{words}, and succeeds"
-            | true, false -> $"{words}, and fails"
-            | false, _ -> $"""{words}: {what}: {(if ok then "success" else "failure")}"""
-        )
-    | Contested(actor, _, opponent, _, actorWins) ->
-        if forNarrator then
-            Some
-                $"{name actor} and {name opponent} struggle, and {name (if actorWins then actor else opponent)} prevails"
-        else
-            Some(Slice.rollLine world result)
-    | Unrolled _ -> turn |> Option.map (unrolledAct world)
-    | Refused(who, why) ->
-        match turn with
-        | Some told when besideAct told ->
-            if forNarrator then None else Some $"(a second order is not carried out: {why})"
-        | _ -> Some $"{name who} does nothing this turn ({why})"
-    | Skipped(who, why) -> Some $"{name who} loses the turn ({why})"
-    | DeathSave(who, _, tally) ->
-        if DeathSaves.isDead tally then
-            Some(
-                if forNarrator then
-                    $"{name who} dies"
-                else
-                    $"{name who} dies (death saving throw: {tally.Failures} failures)"
-            )
-        elif forNarrator then
-            None
-        else
-            Some $"{name who} is dying (death saving throw: {tally.Successes} successes, {tally.Failures} failures)"
-    | Closed(who, toward, _) -> Some $"{name who} spends the turn closing on {name toward}"
-    | Initiative _ -> None
-
-/// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing.
-let private turnActs (world: World) (forNarrator: bool) (turn: RoundTurns.Told) =
-    let acts = turn.Rolls |> List.choose (act world forNarrator (Some turn))
-
-    if RoundTurns.struck turn then acts else acts @ [ $"{Slice.name world turn.Who} does not attack" ]
-
-/// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`).
-let turnAct (world: World) (turn: RoundTurns.Told) =
-    $"""- {Id.turn turn.Id}: {String.Join("; ", turnActs world false turn)}"""
-
-/// The round's dice in the Resolver's request (#210), in place of the dice lines: the initiative rolls (round 1), then
-/// one act per turn (`turnAct`), then the dice after every turn as the round's end.
-let roundTurns (world: World) (round: RoundTurns.Round) =
-    let initiative =
-        if round.Initiative.IsEmpty then "" else $"INITIATIVE:\n{Slice.rolls world round.Initiative}\n\n"
-
-    let ending =
-        if round.End.IsEmpty then
-            []
-        else
-            [ $"""- {Id.turn RoundTurns.endId}: after every turn: {String.Join("; ", round.End |> List.choose (act world false None))}""" ]
-
-    let acts = (round.Turns |> List.map (turnAct world)) @ ending |> String.concat "\n"
-    $"{initiative}TURNS, in turn order:\n{acts}"
-
-/// The round's dice as plain facts for the Narrator (#210), misses included, in turn order, with no numbers: each
-/// turn's acts (`turnActs`), then the dice after every turn.
-let roundDice (world: World) (round: RoundTurns.Round) =
-    (round.Turns |> List.collect (turnActs world true))
-    @ (round.End |> List.choose (act world true None))
-
-/// Appended to the narrator's request on a round page (§7): the round's dice in words (`roundDice`, #210) and who is
-/// down (`downNote`).
-let roundNote (round: int) (dice: string list) (down: string) =
-    let lines = dice |> List.map (fun fact -> "\n- " + fact) |> String.concat ""
-    $"\n\nThis page is round {round} of the fight. What each turn's dice did, in turn order:{lines}\nTell the turns in this order; a turn that does not attack harms nobody.{down}"
-
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions
@@ -558,11 +358,6 @@ let resolveUser
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{appliedBlock mechanicsFacts}"
 
-/// The Resolver's request on a round page (#210): the turns (`roundTurns`) carry each order and its dice, in place of
-/// the actions and the dice lines.
-let resolveRoundUser (slice: string) (input: string) (turns: string) (mechanicsFacts: string list) =
-    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\n{turns}{appliedBlock mechanicsFacts}"
-
 /// The quest note (8 Dec), appended after the Resolver's request only while a quest is active (Holly: a short
 /// per-request note naming the drift is the lever that works). In the baselines the Resolver met a quest's goal and
 /// wrote UpdateQuest saying so, and almost never CompleteQuest (main 0/6, confirmation 1/24).
@@ -629,17 +424,18 @@ let wornPhrases (recent: string list) =
 
     (openings @ fourGrams) |> List.distinct |> List.truncate 12
 
+/// The note that names the worn phrases, at the end of the Narrator's request; empty when there are none.
+let wornNote (worn: string list) =
+    if worn.IsEmpty then
+        ""
+    else
+        let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
+        $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
+
 let narrateUser (slice: string) (input: string) (beat: string) (facts: string list) (worn: string list) =
     let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
 
-    let note =
-        if worn.IsEmpty then
-            ""
-        else
-            let list = String.Join("; ", worn |> List.map (fun phrase -> $"\"{phrase}\""))
-            $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
-
-    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
+    $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{wornNote worn}"
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

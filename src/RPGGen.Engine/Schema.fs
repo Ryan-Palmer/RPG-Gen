@@ -45,8 +45,6 @@ type Ids =
         /// `WieldId` (the attack question, #180): the attacker's own weapons; the enum always ends with "IMPROVISED"
         /// and "UNARMED".
         Wielded: string list
-        /// `TurnId` (a round page's Resolver, #210): the turns code names, in turn order (`RoundTurns.ids`).
-        Turns: string list
         /// `PromiseId` (#251): the promises still owed to the party (`Promises.opened`). Empty on most pages, which
         /// leaves `PayPromise` out of the schema.
         Promises: string list
@@ -70,7 +68,6 @@ type Ids =
           Features = []
           AttackTargets = []
           Wielded = []
-          Turns = []
           Promises = []
           Healers = [] }
 
@@ -203,8 +200,6 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Features
     elif dataType = typeof<AttackTargetId> then
         Some(ids.AttackTargets @ [ AttackChoice.Nobody ])
-    elif dataType = typeof<TurnId> then
-        Some ids.Turns
     elif dataType = typeof<WieldId> then
         Some(ids.Wielded @ [ AttackChoice.Improvised; AttackChoice.Unarmed ])
     else
@@ -367,31 +362,8 @@ let capTopList (field: string) (count: int) (schemaJson: string) =
                 list["maxItems"] <- JsonValue.Create(min count maxItems)
                 root.ToJsonString()
 
-/// A schema with one top-level list field held to exactly `count` items (a round page's turn lines, #210: one per
-/// turn code names). The schema unchanged if the field is not a top-level list.
-let exactTopList (field: string) (count: int) (schemaJson: string) =
-    match JsonNode.Parse schemaJson with
-    | null -> schemaJson
-    | root ->
-        match root["properties"] with
-        | null -> schemaJson
-        | properties ->
-            match properties[field] with
-            | null -> schemaJson
-            | list ->
-                list["minItems"] <- JsonValue.Create count
-                list["maxItems"] <- JsonValue.Create count
-                root.ToJsonString()
-
-/// The Resolver's schema on a round page (#210): the world's ids, the turns told as the turn enum, one line each.
-let roundResolution (world: World) (round: RoundTurns.Round) =
-    let turns = RoundTurns.ids round |> List.map Id.turn
-
-    forType<RoundResolution>
-        { Ids.ofWorld world with
-            Turns = turns
-            Healers = [] }
-    |> exactTopList "Turns" turns.Length
+/// The Resolver's schema on a round page (#400): ops, shot and summary, with the world's ids.
+let roundResolution (world: World) = forType<RoundResolution> { Ids.ofWorld world with Healers = [] }
 
 /// Case names of a union that survive with these ids and hidden cases (for prompts that list the allowed ops).
 let casesHiding<'T> (hidden: (Type * string) list) (ids: Ids) =

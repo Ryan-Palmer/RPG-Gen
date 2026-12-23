@@ -466,26 +466,89 @@ let private narrationRequest
     (allEvents: Event list)
     (play: RoundPlay option)
     =
-    let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
+    let writing = String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
     let seen = PlayersView.seenOn pages allEvents writing after
 
-    // The next round's start is the next page's business, not a fact of this one.
-    let facts =
-        Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    // The next round's start is the next page's business, not a fact of this one. A round's own events are in its beat.
+    let factsOf (start: World) (events: Event list) =
+        Slice.playersFacts seen start after (events |> List.filter (fun event -> not event.IsRoundBegan))
 
     let narratorSlice = Slice.narratorsState seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
-    let roundNote =
-        play
-        |> Option.map (fun play ->
-            let shown = Mechanics.hideFallen before play.Orders [] |> fst
-            let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
-            Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
-        |> Option.defaultValue ""
+    match play with
+    | None -> Prompts.narrateUser narratorSlice said resolution.Beat (factsOf before allEvents) worn
+    | Some play ->
+        let later = allEvents |> List.skip play.Outcome.Events.Length
 
-    Prompts.narrateUser narratorSlice said beat facts worn + roundNote
+        RoundBeat.narrateUser
+            narratorSlice
+            play.Round
+            (RoundBeat.lines before play.Outcome)
+            (factsOf play.Outcome.World later)
+            (Prompts.wornNote worn)
+
+/// What `closingLines` did for a round page: the words added after the storyteller's, and the counts of the page's timings.
+type private Closing =
+    {
+        /// Follows the narration, with the space before it; empty when the page tells everything.
+        Added: string
+        Seconds: float
+        /// Losses the storyteller left out, and those of them that code's own sentence had to tell.
+        Missed: int
+        Coded: int
+    }
+
+/// A round page tells who fell, died, gave up or ran (#400, `Losses`). For any it leaves out, one call asks the storyteller
+/// for a sentence or two more; code's own sentence tells whatever those leave out too.
+let private closingLines
+    (engine: Engine)
+    (before: World)
+    (after: World)
+    (allEvents: Event list)
+    (play: RoundPlay option)
+    (narration: string)
+    ct
+    =
+    task {
+        let missed =
+            play
+            |> Option.map (fun play -> Losses.ofRound before after play.Fight allEvents)
+            |> Option.defaultValue []
+            |> List.filter (Losses.isTold after narration >> not)
+
+        if missed.IsEmpty then
+            return
+                { Added = ""
+                  Seconds = 0.0
+                  Missed = 0
+                  Coded = 0 }
+        else
+            use span = Telemetry.span "narrate.closing"
+            let clock = Stopwatch.StartNew()
+            let asked = RoundBeat.missingUser narration (missed |> List.map Losses.sentence)
+            // A call that fails leaves the sentences to code: the page is written, and is not lost for this.
+            let! written =
+                task {
+                    try
+                        let! answer = narrate engine asked ignore ct
+                        return answer |> Result.map fst |> Result.defaultValue ""
+                    with
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
+                    | _ -> return ""
+                }
+
+            let still = missed |> List.filter (Losses.isTold after (narration + " " + written) >> not)
+            let added = written :: List.map Losses.sentence still |> List.filter ((<>) "") |> String.concat " "
+            span.Tag("rpggen.closing", added)
+
+            return
+                { Added = " " + added
+                  Seconds = clock.Elapsed.TotalSeconds
+                  Missed = missed.Length
+                  Coded = still.Length }
+    }
 
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage
@@ -495,6 +558,7 @@ let private timingsStage
     (narrateCall: Llm.CallRecord option)
     (totalSeconds: float)
     (castSeconds: float)
+    (ending: Closing)
     (play: RoundPlay option)
     =
     let timings =
@@ -511,8 +575,9 @@ let private timingsStage
         |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
         |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
-        |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
-        |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
+        |> Map.add "lossmissed" (float ending.Missed)
+        |> Map.add "losscoded" (float ending.Coded)
+        |> Map.add "closing" (Math.Round(ending.Seconds, 2))
 
 /// Why a turn writes no page: the DM asks the player first (#224), or it failed.
 type private Unwritten =
@@ -646,6 +711,13 @@ let private writeTurn
                 ct
             |> TaskResult.mapError Broke
 
+        let! ending = closingLines engine before after allEvents play narration ct
+
+        if ending.Added <> "" then
+            emit (NarrationDelta ending.Added)
+
+        let narration = narration + ending.Added
+
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
         // summary and shot.
@@ -659,7 +731,7 @@ let private writeTurn
             castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
 
         let timings =
-            timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds ending play
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)

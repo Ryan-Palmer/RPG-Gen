@@ -704,113 +704,56 @@ let contestTests =
                       "Grappled for 10 rounds"
           } ]
 
-/// The turns a round records and how they are told (#210, docs/design/beat-dice.md).
+/// The turns a round records (#210, #400, docs/design/round-pages.md).
 let turnTests =
     testList
-        "a round's turns (#210)"
+        "a round's turns (#210, #400)"
         [ property
-              "the turns hold every roll between the initiative and the round's end, in order, one per combatant"
+              "the opening, the turns and the ending hold every event and every roll, in order, one turn per combatant"
               (Gen.choose (1, 200))
               (fun seed ->
-                  let play = roundTwo (uint64 seed) [ flees miraId; flees bramId ]
-                  let turnRolls = play.Outcome.Turns |> List.collect snd
-                  let initiative = play.Outcome.Rolls |> List.takeWhile _.IsInitiative
+                  for orders in [ [ flees miraId; flees bramId ]; [ miraStrikes wolfId "wolf" ]; [ yields miraId ] ] do
+                      let play = roundTwo (uint64 seed) orders
+                      let acts = (play.Outcome.Turns |> List.collect _.Acts) @ [ play.Outcome.Ending ]
+                      let initiative = play.Outcome.Rolls |> List.filter _.IsInitiative
 
-                  Expect.equal
-                      (play.Outcome.Rolls |> List.skip initiative.Length |> List.truncate turnRolls.Length)
-                      turnRolls
-                      "the turns' rolls in order"
+                      Expect.equal
+                          (initiative @ List.collect (fun (played: RoundAct) -> played.Rolls) acts)
+                          play.Outcome.Rolls
+                          "the rolls"
 
-                  Expect.equal
-                      (play.Outcome.Turns |> List.map fst)
-                      (play.Fight.Order |> List.map _.Id)
-                      "one turn per combatant, in initiative order"
+                      Expect.equal
+                          (play.Outcome.Opening @ List.collect (fun (played: RoundAct) -> played.Events) acts)
+                          play.Outcome.Events
+                          "the events"
 
-                  let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
+                      Expect.equal
+                          (play.Outcome.Turns |> List.map _.Who)
+                          (play.Fight.Order |> List.map _.Id)
+                          "one turn per combatant, in initiative order")
 
-                  Expect.equal
-                      (round.End.Length)
-                      (play.Outcome.Rolls.Length - initiative.Length - turnRolls.Length)
-                      "the rolls after every turn are the round's end (opportunity attacks as the party leaves)")
-
-          test "round 1: the initiative is told apart, and a turn's orders go with it" {
+          test "round 1: the fight's start is the opening, and an order goes with what it did" {
               let play = roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
-              let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
-              Expect.isNonEmpty round.Initiative "initiative"
-              Expect.isTrue (round.Initiative |> List.forall _.IsInitiative) "only initiative"
-              let mira = round.Turns |> List.find (fun turn -> turn.Who = miraId)
-              Expect.equal (mira.Orders |> List.map _.Intent) [ "Mira stabs the wolf" ] "Mira's order"
-              Expect.isTrue (RoundTurns.struck mira) "Mira's attack struck"
-              Expect.equal (RoundTurns.ids round |> List.head) (TurnId(Id.character (List.head round.Turns).Who)) "ids"
+              Expect.isTrue (play.Outcome.Opening |> List.exists _.IsFightBegan) "the start"
+              let mira = play.Outcome.Turns |> List.find (fun turn -> turn.Who = miraId)
+              Expect.equal (mira.Acts |> List.choose _.Order |> List.map _.Intent) [ "Mira stabs the wolf" ] "her order"
           }
 
-          test "a turn that only lost its turn to death is not told; one whose combatant lives is" {
-              let skipped = [ Skipped(wolfId, "dead") ]
+          test "a second order is an act of its own, refused; a turn spent down is one with no order" {
+              let twice = [ miraStrikes wolfId "wolf"; act miraId "Mira calls out" (NoRoll "calls") ]
+              let play = roundOne 12UL arena twice |> Option.get
+              let mira = play.Outcome.Turns |> List.find (fun turn -> turn.Who = miraId)
+              let orders = mira.Acts |> List.filter _.Order.IsSome
 
-              let outcome: RoundOutcome =
-                  { World = arena
-                    Rolls = skipped @ [ Skipped(bramId, "stunned") ]
-                    Events = []
-                    Fallbacks = []
-                    Added = []
-                    Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ] }
+              Expect.equal
+                  (orders |> List.map (fun played -> played.Rolls |> List.exists _.IsRefused))
+                  [ false; true ]
+                  "the first is played, the second is not"
 
-              let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
-
-              let round = RoundTurns.ofRound arena slain [] outcome
-              Expect.equal (round.Turns |> List.map _.Who) [ bramId ] "the dead wolf's lost turn is left out"
-              Expect.isEmpty round.End "nothing after the turns"
-          }
-
-          test "a saving throw against the turn's spell is the turn's blow; a refusal is not" {
-              let roll =
-                  { Faces = [ 4 ]
-                    Kept = 4
-                    Modifier = 0
-                    Total = 4
-                    Advantage = Normal }
-
-              let save = Checked(wolfId, SavingThrow Dexterity, 13, roll, false)
-
-              let turn: RoundTurns.Told =
-                  { Id = TurnId "mira"
-                    Who = miraId
-                    Orders = []
-                    Rolls = [ save ] }
-
-              Expect.isTrue (RoundTurns.struck turn) "the wolf's save is Mira's blow"
-
-              Expect.isFalse
-                  (RoundTurns.struck
-                      { turn with
-                          Rolls = [ Refused(miraId, "not holding a longbow") ] })
-                  "a refusal strikes nothing"
-          }
-
-          test "the beat joins the lines in code's order; a line for an unnamed turn or a second line is dropped" {
-              let round: RoundTurns.Round =
-                  { Initiative = []
-                    Turns =
-                      [ for id in [ miraId; wolfId ] ->
-                            { Id = TurnId(Id.character id)
-                              Who = id
-                              Orders = []
-                              Rolls = [] } ]
-                    End = [ Skipped(bramId, "x") ] }
-
-              let line id text = { Turn = TurnId id; Line = text }
-
-              let beat, missing, extra =
-                  RoundTurns.beat
-                      round
-                      [ line "wolf" "The wolf snaps."
-                        line "mira" "Mira lunges."
-                        line "mira" "Again."
-                        line "pip" "Pip?" ]
-
-              Expect.equal beat "Mira lunges. The wolf snaps." "code's order"
-              Expect.equal missing 1 "the round's end has no line"
-              Expect.equal extra 2 "the second Mira line and Pip's are dropped"
+              let fallen = down bramId arena
+              let play = roundOne 12UL fallen [ miraStrikes wolfId "wolf"; flees bramId ] |> Option.get
+              let bram = play.Outcome.Turns |> List.find (fun turn -> turn.Who = bramId)
+              Expect.isTrue (bram.Acts |> List.forall _.Order.IsNone) "no order of his is played"
           } ]
 
 let private guardTests =

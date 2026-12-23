@@ -138,7 +138,12 @@ module Combat =
                     { played with
                         World = Evolve.fold played.World broke
                         Rolls = played.Rolls @ saves
-                        Events = played.Events @ broke }
+                        Events = played.Events @ broke
+                        Opening = startEvents
+                        Ending =
+                            { played.Ending with
+                                Rolls = played.Ending.Rolls @ saves
+                                Events = played.Ending.Events @ broke } }
 
                 let position id =
                     fight.Order

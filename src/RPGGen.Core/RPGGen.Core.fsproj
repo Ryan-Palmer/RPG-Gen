@@ -50,6 +50,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
+    <Compile Include="Refusals.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
@@ -102,7 +103,7 @@
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
-    <Compile Include="Combat/RoundTurns.fs" />
+    <Compile Include="Combat/Losses.fs" />
   </ItemGroup>
 
   <ItemGroup>

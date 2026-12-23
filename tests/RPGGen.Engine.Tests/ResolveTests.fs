@@ -50,7 +50,6 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       SettleCalls = []
       MoveChecks = []
       MoveMade = false
-      TurnGaps = 0, 0
       LegalChecks = []
       KeptSettleCalls = [] }
 

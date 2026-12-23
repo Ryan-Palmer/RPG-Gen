@@ -1,0 +1,339 @@
+/// The beat of a round page as code writes it, and the page checked for what it leaves out (#400,
+/// docs/design/round-pages.md).
+module RPGGen.Engine.Tests.RoundBeatTests
+
+open System
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open Microsoft.Extensions.AI
+open RPGGen.Core
+open RPGGen.Engine
+
+let private miraId = CharacterId "mira"
+let private bramId = CharacterId "bram"
+let private wolfId = CharacterId "wolf"
+let private scoutId = CharacterId "scout"
+
+let private world = FightSchemaTests.fightWorld
+
+let private d20 face =
+    { Faces = [ face ]
+      Kept = face
+      Modifier = 0
+      Total = face
+      Advantage = Normal }
+
+let private attack attacker target hit = Attacked(attacker, target, "Longsword", d20 7, 12, hit, false, 5)
+
+let private act order rolls events : RoundAct =
+    { Order = order
+      Rolls = rolls
+      Events = events }
+
+let private order actor intent kind : PlannedAction option =
+    Some
+        { Actor = actor
+          Intent = intent
+          Kind = kind }
+
+let private nothing = act None [] []
+
+/// The lines of a round from this world with these turns and ending.
+let private linesFrom (start: World) (turns: (CharacterId * RoundAct list) list) (ending: RoundAct) =
+    let acts = (turns |> List.collect snd) @ [ ending ]
+    let events = acts |> List.collect _.Events
+
+    RoundBeat.lines
+        start
+        { World = Evolve.fold start events
+          Rolls = acts |> List.collect _.Rolls
+          Events = events
+          Fallbacks = []
+          Added = []
+          Opening = []
+          Turns = turns |> List.map (fun (who, acts) -> { Who = who; Acts = acts })
+          Ending = ending }
+
+let private lineOf who acts = linesFrom world [ who, acts ] nothing
+
+let private wound id amount = Harm.damage world.Characters[id] amount Slashing "a blade"
+
+let private lineTests =
+    testList
+        "one line for each turn"
+        [ test "a blow is told with the player's words, its result and its harm" {
+              let stab = order miraId "Mira stabs the wolf." (Attack(wolfId, None))
+
+              Expect.equal
+                  (lineOf miraId [ act stab [ attack miraId wolfId true ] (wound wolfId 1) ])
+                  [ "Mira stabs the wolf. The attack with Longsword hits Wolf. Wolf is hurt." ]
+                  "a hit"
+
+              Expect.equal
+                  (lineOf miraId [ act stab [ attack miraId wolfId false ] [] ])
+                  [ "Mira stabs the wolf. The attack with Longsword misses Wolf." ]
+                  "a miss"
+
+              Expect.equal
+                  (lineOf miraId [ act stab [ attack miraId scoutId false ] [] ])
+                  [ "Mira attacks Scout with Longsword and misses." ]
+                  "code found another foe: the old words are not told"
+
+              Expect.equal
+                  (lineOf miraId [ act stab [ attack miraId wolfId true ] (wound wolfId 100) ])
+                  [ "Mira stabs the wolf. The attack with Longsword hits Wolf. Wolf is killed." ]
+                  "a death"
+
+              let unharmed = [ Damaged(wolfId, 0, Slashing, "a blade", world.Characters[wolfId].Hp) ]
+
+              Expect.equal
+                  (lineOf miraId [ act stab [ attack miraId wolfId true ] unharmed ])
+                  [ "Mira stabs the wolf. The attack with Longsword hits Wolf. It does Wolf no harm at all." ]
+                  "a hit that does nothing"
+          }
+
+          test "a contest says what was tried, who won, and that nobody was struck" {
+              let guard =
+                  order bramId "Bram guards Mira" (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+
+              let told won = lineOf bramId [ act guard [ Contested(bramId, d20 9, wolfId, d20 3, won) ] [] ]
+
+              Expect.equal
+                  (told true)
+                  [ "Bram guards Mira. It works: Wolf cannot stop it. No blow is struck in this, and nobody is wounded by it." ]
+                  "won"
+
+              Expect.stringContains (told false).Head "It fails: Wolf gets the better of Bram." "lost"
+          }
+
+          test "a check works or fails; words with no name get the actor's" {
+              let climb = order miraId "climbs the wall." (Check("climb", SkillCheck Athletics, Easy, Normal, None))
+              let told ok = lineOf miraId [ act climb [ Checked(miraId, SkillCheck Athletics, 10, d20 7, ok) ] [] ]
+              Expect.equal (told true) [ "Mira climbs the wall. It works." ] "works"
+              Expect.equal (told false) [ "Mira climbs the wall. It fails." ] "fails"
+          }
+
+          test "a refused order does not happen, and says why; one beside another act leaves the act standing" {
+              let shoot = order miraId "Mira shoots" (Impossible "no")
+              let refused = act shoot [ Refused(miraId, "Mira is not holding Shortbow") ] []
+
+              Expect.equal
+                  (lineOf miraId [ refused ])
+                  [ "Mira shoots: this does not happen, because Mira is not holding Shortbow. Mira does nothing else." ]
+                  "alone"
+
+              let stab = order miraId "Mira stabs the wolf" (Attack(wolfId, None))
+              let extra = act shoot [ Refused(miraId, "one action per round") ] []
+              let line = (lineOf miraId [ act stab [ attack miraId wolfId false ] []; extra ]).Head
+              Expect.stringEnds line "Mira shoots: there is no time for that, and it does not happen." "an extra"
+              Expect.isFalse (line.Contains "nothing else") "the attack stands"
+          }
+
+          test "a spell is named once, and each target resists it or not" {
+              let cast = order miraId "Mira calls up sleep" (Cast(SpellId "sleep", [ wolfId ]))
+              let save held = Checked(wolfId, SavingThrow Wisdom, 12, d20 4, held)
+
+              Expect.equal
+                  (lineOf miraId [ act cast [ save false ] [ ConditionAdded(wolfId, Incapacitated, None) ] ])
+                  [ "Mira calls up sleep. Wolf does not resist it. Wolf can do nothing." ]
+                  "not resisted"
+
+              Expect.stringEnds (lineOf miraId [ act cast [ save true ] [] ]).Head "Wolf resists it." "resisted"
+          }
+
+          test "a foe's dodge, a move in, and a foe's bite that throws its target down" {
+              let bite = order wolfId "Wolf attacks Bram" (Attack(bramId, None))
+
+              Expect.equal
+                  (lineOf wolfId [ act bite [ Unrolled wolfId ] [] ])
+                  [ "Wolf keeps on guard and does not attack." ]
+                  "code's dodge"
+
+              Expect.equal
+                  (lineOf wolfId [ act bite [ Closed(wolfId, bramId, Close) ] [ ZoneChanged(wolfId, Close) ] ])
+                  [ "Wolf moves in on Bram, and there is no time for a blow yet." ]
+                  "closing"
+
+              Expect.equal
+                  (lineOf
+                      wolfId
+                      [ act
+                            bite
+                            [ attack wolfId bramId true ]
+                            (wound bramId 1 @ [ ConditionAdded(bramId, Prone, None) ]) ])
+                  [ "Wolf attacks Bram with Longsword and hits. Bram is hurt. Bram is knocked to the ground." ]
+                  "knocked down"
+          }
+
+          test "who fell before their turn did nothing in it; the down, the dead and the yielded are told as they are" {
+              let bite = order wolfId "Wolf attacks Mira" (Attack(miraId, None))
+              let hp = world.Characters[miraId].Hp.Current
+              let save = { Successes = 0; Failures = 1 }
+              let dying = act None [ DeathSave(miraId, d20 4, save) ] [ DeathSaveRolled(miraId, save) ]
+
+              Expect.equal
+                  (linesFrom
+                      world
+                      [ wolfId, [ act bite [ attack wolfId miraId true ] (wound miraId hp) ]; miraId, [ dying ] ]
+                      nothing)
+                  [ "Wolf attacks Mira with Longsword and hits. Mira collapses, unconscious."
+                    "Mira fell before their turn came, and does nothing in it." ]
+                  "fell first"
+
+              let fallen = Evolve.fold world (wound miraId hp)
+
+              Expect.equal
+                  (linesFrom fallen [ miraId, [ dying ] ] nothing)
+                  [ "Mira lies unconscious, between life and death." ]
+                  "down since before"
+
+              let last = { Successes = 0; Failures = 3 }
+
+              Expect.equal
+                  (linesFrom
+                      fallen
+                      [ miraId, [ act None [ DeathSave(miraId, d20 4, last) ] [ LifeChanged(miraId, Dead) ] ] ]
+                      nothing)
+                  [ "Mira dies. Mira does not move or breathe again." ]
+                  "the last save"
+
+              let dead = Evolve.fold fallen [ LifeChanged(miraId, Dead); LifeChanged(wolfId, Dead) ]
+
+              Expect.equal
+                  (linesFrom
+                      dead
+                      [ miraId, [ act None [ Skipped(miraId, "dead") ] [] ]
+                        wolfId, [ act None [ Skipped(wolfId, "dead") ] [] ]
+                        scoutId, [ act None [ Skipped(scoutId, "yielded") ] [] ] ]
+                      nothing)
+                  [ "Mira is dead, and does not move or breathe."; "Scout has given up and takes no part." ]
+                  "a dead hero is told, a dead foe is not"
+          }
+
+          test "after the last turn: who wavers, who gives up, who runs" {
+              let save who held = Checked(who, SavingThrow Wisdom, 10, d20 4, held)
+
+              Expect.equal
+                  (linesFrom
+                      world
+                      []
+                      (act None [ save wolfId true; save scoutId false ] [ AttitudeChanged(scoutId, Indifferent) ]))
+                  [ "Wolf wavers, but fights on. Scout gives up. Scout stops fighting and is no longer a danger." ]
+                  "a yield"
+
+              Expect.equal
+                  (linesFrom
+                      world
+                      []
+                      (act
+                          None
+                          [ save wolfId false ]
+                          [ CombatantLeft(wolfId, LeftHow.Fled); CharacterMoved(wolfId, LocationId "ledge-cave") ]))
+                  [ "Wolf runs from the fight and is gone." ]
+                  "a flight, with no word of where"
+          }
+
+          test "no line of a real round holds a number, an id or a bare break, whatever the dice" {
+              for seed in 1UL .. 60UL do
+                  let play =
+                      Combat.playRoundWith
+                          None
+                          seed
+                          3
+                          world
+                          []
+                          []
+                          [ (order miraId "Mira stabs the wolf" (Attack(wolfId, None))).Value ]
+                      |> Option.get
+
+                  let lines = RoundBeat.lines world play.Outcome
+                  Expect.isNonEmpty lines "something happened"
+
+                  for line in lines do
+                      Expect.isFalse (line |> Seq.exists Char.IsDigit) line
+                      Expect.isFalse (line.Contains "\n" || line.Contains "..") line
+          } ]
+
+let private answering (reply: string) =
+    { new IChatClient with
+        member _.GetResponseAsync(_, _, _) = Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, reply)))
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = () }
+
+/// A round page on which Mira, with one hit point left, falls: what the storyteller writes is `parts`, for the page and
+/// for the call after it.
+let private fallingPage (parts: string list) =
+    task {
+        // Every side question fails (no server there), which keeps its default.
+        use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
+        let agent name (client: IChatClient) = Llm.agent client name "" 0.0f
+
+        let resolution: RoundResolution =
+            { Ops = []
+              Illustration =
+                { Shot = "Mira and the wolf"
+                  Mood = "grim" }
+              Summary = "The wolf attacks." }
+
+        let engine =
+            { Shared.create http Llm.defaults with
+                Notebook = false
+                Orders = agent "orders" (answering """{"Orders":[]}""")
+                Resolver = agent "resolver" (answering (Json.serialize resolution))
+                Narrator = agent "narrator" (new NarrationTests.StubChat(parts)) }
+
+        let weak =
+            Harm.damage world.Characters[miraId] (world.Characters[miraId].Hp.Current - 1) Slashing "a wolf"
+
+        let pages =
+            [ { NotebookPromptTests.blank 0 with
+                  Events = FightSchemaTests.fightEvents @ weak
+                  Narration = "The wolf came." } ]
+
+        let start = Evolve.ofPages pages
+
+        let falls seed =
+            Combat.playRoundWith None seed 1 start [] [] []
+            |> Option.exists (fun play -> play.Outcome.World.Characters[miraId].Life = Down)
+
+        let header =
+            { PipelineTests.header with
+                Difficulty = None
+                Seed = Seq.initInfinite uint64 |> Seq.find falls }
+
+        let events = Collections.Concurrent.ConcurrentQueue<Shared.TurnEvent>()
+        let! page = Pipeline.turn engine header pages "They wait." events.Enqueue CancellationToken.None
+
+        let streamed =
+            events
+            |> Seq.choose (function
+                | Shared.NarrationDelta delta -> Some delta
+                | _ -> None)
+            |> String.concat ""
+
+        return Expect.wantOk page "played", streamed
+    }
+
+let private pageTests =
+    testList
+        "the page is read for what it leaves out"
+        [ testTask "a page that never tells the fall is asked once, then gets code's sentence, streamed as the rest" {
+              let! (page: Page), (streamed: string) = fallingPage [ "The rain falls." ]
+              Expect.stringEnds page.Narration "Mira had fallen, and lay unconscious." "code's sentence"
+              Expect.equal streamed page.Narration "the reader sees the whole page"
+              Expect.equal page.Timings["lossmissed"] 1.0 "one loss left out"
+              Expect.equal page.Timings["losscoded"] 1.0 "and told by code"
+              Expect.stringContains page.Beat "Mira collapses, unconscious." "the beat is code's"
+          }
+
+          testTask "a page that tells it is left as it is" {
+              let! (page: Page), (_: string) = fallingPage [ "Mira slumped into the mud." ]
+              Expect.equal page.Narration "Mira slumped into the mud." "nothing added"
+              Expect.equal page.Timings["lossmissed"] 0.0 "nothing left out"
+          } ]
+
+[<Tests>]
+let tests = testList "the round's beat (#400)" [ lineTests; pageTests ]

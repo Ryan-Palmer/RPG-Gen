@@ -11,31 +11,26 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 open RPGGen.Engine.Settle
 
-/// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
-/// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
-    task {
-        match told with
-        | None ->
-            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
-            let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
-        | Some round ->
-            let schema = Schema.roundResolution world round
-            let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
+/// One Resolver answer. On a round page the answer has no beat: code's own is put in (`beat`, #400).
+let private resolve (engine: Engine) (world: World) (beat: string option) (prompt: string) ct =
+    match beat with
+    | None ->
+        let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+        Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
+    | Some beat ->
+        task {
+            let! result, raw, call =
+                Llm.runJson<RoundResolution> engine.Resolver "Resolution" (Schema.roundResolution world) prompt ct
 
-            let joined (answer: RoundResolution) =
-                let beat, missing, extra = RoundTurns.beat round answer.Turns
-
+            let told (answer: RoundResolution) =
                 { Beat = beat
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
-                  Summary = answer.Summary },
-                (missing, extra)
+                  Summary = answer.Summary }
 
-            return result |> Result.map joined, raw, call
-    }
+            return Result.map told result, raw, call
+        }
 
 /// One Resolver answer after the rest rule, applied to the world.
 type Attempt =
@@ -152,9 +147,6 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
-        /// on other pages.
-        TurnGaps: int * int
         /// The legality questions asked (#245), on the first answer and the repair, in that order.
         LegalChecks: Legality.Checked list
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
@@ -162,12 +154,10 @@ type Resolved =
         KeptSettleCalls: Llm.CallRecord list
     }
 
-/// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
-/// the page's, not the Resolver's (#115): it would read them as tries. The DM's notebook (#30) is on turn pages only
+/// The Resolver's request for a page. A round page's is code's beat (#400). The DM's notebook (#30) is on turn pages only
 /// and only when switched on: with it off (or nothing to say) the request is byte-identical.
 let private requestFor
-    (fight: Combat option)
-    (told: RoundTurns.Round option)
+    (round: RoundPlay option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -179,43 +169,28 @@ let private requestFor
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
-    let shownActions, shownRolls =
-        match fight with
-        | Some _ -> Mechanics.hideFallen before actions mechanics.Rolls
-        | None -> actions, mechanics.Rolls
-
-    let rollText = Slice.rolls mechanics.World shownRolls
-    let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
-
-    let note =
-        fight
-        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultValue ""
-
-    let pacing =
-        match fight with
-        | Some _ -> ""
-        | None ->
-            if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
-            else
-                ""
-
-    let care =
-        match fight with
-        | Some _ -> ""
-        | None -> Prompts.careNote mechanics.World
-
+    // What a page outside a fight adds: paid care, and the DM's notebook.
     let request =
-        match told with
-        | Some round ->
-            Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
-        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
+        match round with
+        | Some play -> RoundBeat.resolveUser resolverSlice play.Round (RoundBeat.lines before play.Outcome)
+        | None ->
+            let rollText = Slice.rolls mechanics.World mechanics.Rolls
+            let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
+            Prompts.resolveUser resolverSlice input actions rollText mechanicsFacts
+
+    let care, pacing =
+        match round with
+        | Some _ -> "", ""
+        | None ->
+            Prompts.careNote mechanics.World,
+            (if engine.Notebook then
+                 NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+             else
+                 "")
 
     request
     + Prompts.questNote mechanics.World
     + care
-    + note
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
@@ -337,7 +312,6 @@ let private resolvedFrom
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
     (fightDropped: (string * Op) list)
-    (turnGaps: int * int)
     (legalChecks: Legality.Checked list)
     (keptCalls: Llm.CallRecord list)
     =
@@ -355,14 +329,13 @@ let private resolvedFrom
       SettleCalls = settleCalls
       MoveChecks = moveChecks
       MoveMade = moveMade
-      TurnGaps = turnGaps
       LegalChecks = legalChecks
       KeptSettleCalls = keptCalls }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
     (fight: Combat option)
-    (told: RoundTurns.Round option)
+    (beat: string option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -385,7 +358,7 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                    return! resolve engine mechanics.World beat (Prompts.repairUser prompt first.Rejected) ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -394,7 +367,7 @@ let private repairStage
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with
-            | Ok(repair, _) ->
+            | Ok repair ->
                 let undropped, drops = dropFight fight mechanics repair
 
                 settle engine mechanics.World actions input undropped ct
@@ -439,8 +412,7 @@ let private repairStage
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
-/// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
-/// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
+/// round a round page plays (#99), which gives the page code's beat (`RoundBeat`, #400) and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way.
@@ -464,18 +436,11 @@ let resolveWith
         use span = Telemetry.span "resolve"
         let fight = round |> Option.map _.Fight
 
-        let told =
-            round
-            |> Option.map (fun play ->
-                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
-
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
+        let beat = round |> Option.map (fun play -> RoundBeat.lines before play.Outcome |> String.concat " ")
+        let prompt = requestFor round engine before mechanics pages input actions answer joining
         let context = contextFor tier rng before mechanics pages actions round answer joining
 
-        let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World told prompt ct |> Task.map withExtras
-
-        span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
+        let! unsettled, _, resolveCall = resolve engine mechanics.World beat prompt ct |> Task.map withExtras
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
@@ -508,14 +473,13 @@ let resolveWith
                     settleCalls
                     (Option.toList moveCheck, moved moveCheck)
                     firstDrops
-                    turnGaps
                     firstChecks
                     settleCalls
         else
             let! (kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, repairChecks) =
                 repairStage
                     fight
-                    told
+                    beat
                     engine
                     before
                     mechanics
@@ -538,7 +502,6 @@ let resolveWith
                     (settleCalls @ repairSettleCalls)
                     (Option.toList moveCheck @ Option.toList repairMoveCheck, moveMade)
                     drops
-                    turnGaps
                     (firstChecks @ repairChecks)
                     (if obj.ReferenceEquals(kept, first) then settleCalls else repairSettleCalls)
     }

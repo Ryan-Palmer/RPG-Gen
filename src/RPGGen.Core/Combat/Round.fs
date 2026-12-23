@@ -28,7 +28,25 @@ type private State =
         Answers: RulingAnswers
         /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
         PressHome: bool
+        /// What the combatant whose turn it is has done so far (#400).
+        Acts: RoundAct list
     }
+
+/// What `after` holds that `before` did not, as one act (#400).
+let private actSince (order: PlannedAction option) (before: State) (after: State) =
+    { Order = order
+      Rolls = after.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+      Events = after.Outcome.Events |> List.skip before.Outcome.Events.Length }
+
+/// `after` with what it did since `before` noted as an act of the turn; nothing noted when it did nothing.
+let private noted (order: PlannedAction option) (before: State) (after: State) =
+    let act = actSince order before after
+
+    if act.Rolls.IsEmpty && act.Events.IsEmpty then
+        after
+    else
+        { after with
+            Acts = after.Acts @ [ act ] }
 
 let private add (state: State) roll events =
     { state with
@@ -585,11 +603,17 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Events = []
           Fallbacks = []
           Added = []
-          Turns = [] }
+          Opening = []
+          Turns = []
+          Ending =
+            { Order = None
+              Rolls = []
+              Events = [] } }
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers
-      PressHome = StoryDifficulty.foesPressHome difficulty }
+      PressHome = StoryDifficulty.foesPressHome difficulty
+      Acts = [] }
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =
@@ -644,6 +668,7 @@ let private beginTurn (plan: Plan) (combatant: Combatant) (state: State) =
                 Events = state.Outcome.Events @ ended }
         Dodgers = state.Dodgers.Remove combatant.Id }
     |> stabilised plan.DeathSaves
+    |> noted None state
 
 /// An order for a party member who could not act as the round began (a first round's exploration Interpreter can
 /// give one, #115) is refused after their lost turn, with the reason from their state: the page records it
@@ -694,7 +719,8 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         |> List.fold
             (fun state order ->
                 turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order
-                |> fortitude (plan.StreamOf combatant.Id) state)
+                |> fortitude (plan.StreamOf combatant.Id) state
+                |> noted (Some order) state)
             { state with
                 Outcome =
                     { state.Outcome with
@@ -702,21 +728,23 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
 
 /// The combatant's turn: a death save, a skip, or its orders.
 let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
+    let lost played = noted None state played
+
     match state.Outcome.World.Characters.TryFind combatant.Id with
-    | None -> add state (Skipped(combatant.Id, "gone")) []
+    | None -> add state (Skipped(combatant.Id, "gone")) [] |> lost
     // A downed party member's turn is a death save (#26), even if they fell this round.
     | Some character when DeathSaves.rolling character ->
         let roll, events = Harm.deathSave (plan.StreamOf combatant.Id) character
-        add state roll events |> refuseFallen plan combatant
+        add state roll events |> refuseFallen plan combatant |> lost
     | Some character when character.Kind = PlayerCharacter && character.Life = Down ->
-        add state (Skipped(combatant.Id, "stable")) [] |> refuseFallen plan combatant
+        add state (Skipped(combatant.Id, "stable")) [] |> refuseFallen plan combatant |> lost
     | Some character when not (Sheet.canAct character) ->
-        add state (Skipped(combatant.Id, lostTurn character)) [] |> refuseFallen plan combatant
+        add state (Skipped(combatant.Id, lostTurn character)) [] |> refuseFallen plan combatant |> lost
     | Some _ ->
         match outOfFight state.Outcome.World combatant with
-        | Some reason -> add state (Skipped(combatant.Id, reason)) []
+        | Some reason -> add state (Skipped(combatant.Id, reason)) [] |> lost
         | None when plan.Surrender.IsOk && combatant.Side = FoeSide ->
-            add state (Skipped(combatant.Id, "the party yields")) []
+            add state (Skipped(combatant.Id, "the party yields")) [] |> lost
         | None -> playOrders plan combatant state
 
 /// Anything past one action and one Bonus Action is refused, in the order given.
@@ -732,17 +760,29 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
                     bonusSeen, true, (if actionSeen then spare @ [ order, "one action per round" ] else spare))
             (false, false, [])
 
-    extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
+    extras
+    |> List.fold
+        (fun state (order, reason) -> add state (Refused(order.Actor, reason)) [] |> noted (Some order) state)
+        state
 
 let private playCombatant (plan: Plan) (state: State) (combatant: Combatant) =
-    let played = beginTurn plan combatant state |> actOnTurn plan combatant |> refuseExtras plan combatant
-
-    let rolls = played.Outcome.Rolls |> List.skip state.Outcome.Rolls.Length
+    let played =
+        beginTurn plan combatant { state with Acts = [] }
+        |> actOnTurn plan combatant
+        |> refuseExtras plan combatant
 
     { played with
         Outcome =
             { played.Outcome with
-                Turns = played.Outcome.Turns @ [ combatant.Id, rolls ] } }
+                Turns =
+                    played.Outcome.Turns
+                    @ [ { Who = combatant.Id
+                          Acts = played.Acts } ] } }
+
+/// The round after its last turn, with what came after it as the round's ending.
+let private withEnding (turns: State) (ended: State) =
+    { ended.Outcome with
+        Ending = actSince None turns ended }
 
 /// Who is still protected by last round's Dodge as the round begins.
 let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: Combat) =
@@ -788,15 +828,14 @@ let roundAnswered
     | Some start ->
         let plan = startPlan deathSaves streamOf world start orders
 
-        start.Order
-        |> List.fold
-            (playCombatant plan)
-            { empty with
-                Dodgers = startingDodgers dodging world start }
-        |> closeFight plan
-        |> refuseOutsiders plan
-        |> stabilised deathSaves
-        |> _.Outcome
+        let turns =
+            start.Order
+            |> List.fold
+                (playCombatant plan)
+                { empty with
+                    Dodgers = startingDodgers dodging world start }
+
+        turns |> closeFight plan |> refuseOutsiders plan |> stabilised deathSaves |> withEnding turns
 
 /// `roundAnswered` with no answers.
 let roundWith difficulty streamOf dodging world orders =

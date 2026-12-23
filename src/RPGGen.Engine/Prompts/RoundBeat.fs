@@ -1,0 +1,390 @@
+/// The beat of a round page, written by code from the dice (#400, docs/design/round-pages.md): for each turn, in order,
+/// what was tried, what came of it and whom it hurt, felled or killed. The Resolver and the Narrator read the same lines.
+/// The page never holds them word for word: the Narrator retells them.
+module RPGGen.Engine.RoundBeat
+
+open System
+open RPGGen.Core
+
+/// The combatant whose turn it is, and the world as an act of it began and ended.
+type private Scene =
+    { Who: CharacterId
+      Start: World
+      Finish: World }
+
+let private name (scene: Scene) id = Slice.name scene.Finish id
+
+/// A sentence: a capital first, and a full stop unless it has its own end.
+let private sentence (words: string) =
+    let words = words.Trim()
+
+    if words = "" then
+        ""
+    else
+        let ended = if ".!?\"”".Contains words[words.Length - 1] then words else words + "."
+        string (Char.ToUpperInvariant ended[0]) + ended.Substring 1
+
+let private isParty (world: World) id = world.Party |> List.contains id
+
+/// What the order says, with its actor named, and no full stop.
+let private tried (scene: Scene) (order: PlannedAction) =
+    let actor = name scene order.Actor
+    let intent = order.Intent.Trim().TrimEnd('.')
+
+    if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
+    elif Char.IsLower intent[0] then $"{actor} {intent}"
+    else $"{actor}: {intent}"
+
+/// "Hilde casts Bless on Bram": the order's words when they name the spell or the feature, else code's.
+let private opening (scene: Scene) (order: PlannedAction) (verb: string) (thing: string) =
+    if order.Intent.Contains(thing, StringComparison.OrdinalIgnoreCase) then
+        tried scene order
+    else
+        $"{name scene order.Actor} {verb} {thing}"
+
+/// An act that opens with its spell or feature, before what it did; None for any other act.
+let private openingOf (scene: Scene) (order: PlannedAction option) =
+    match order |> Option.map (fun order -> order, order.Kind) with
+    | Some(order, Cast(spell, _)) ->
+        Spells.tryFind (Id.spell spell)
+        |> Option.map _.Name
+        |> Option.defaultValue (Id.spell spell)
+        |> opening scene order "casts"
+        |> Some
+    | Some(order, UseFeature(feature, _)) ->
+        Features.tryUsable (Id.feature feature)
+        |> Option.map _.Name
+        |> Option.defaultValue (Id.feature feature)
+        |> opening scene order "uses"
+        |> Some
+    | _ -> None
+
+/// What an order that rolled nothing did. An Attack order that rolled nothing is code's dodge (a foe with nobody to
+/// fight), so it keeps on guard like a Dodge.
+let private unrolled (scene: Scene) (order: PlannedAction option) =
+    let who = name scene scene.Who
+
+    match order with
+    | None -> [ $"{who} keeps on guard and does not attack" ]
+    | Some order ->
+        match order.Kind with
+        | Cast _
+        | UseFeature _ -> []
+        | Dodge _
+        | Attack _ -> [ $"{who} keeps on guard and does not attack" ]
+        | Flee _ -> [ $"{who} heads for the way out" ]
+        | Yield _ -> [ $"{who} gives up and stops fighting" ]
+        | _ -> [ tried scene order ]
+
+let private withWeapon (weapon: string) =
+    if weapon.Equals("Unarmed Strike", StringComparison.OrdinalIgnoreCase) then "bare hands" else weapon
+
+/// One die of an act in words. `first`: the first die of its act, which tells what was tried.
+let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (alone: bool) (result: RollResult) =
+    let name = name scene
+
+    match result with
+    | Attacked(attacker, target, weapon, _, _, hit, critical, _) ->
+        // A party member's own words are told while the blow goes where they meant it; code may have found another foe.
+        let meant =
+            order
+            |> Option.filter (fun order ->
+                first
+                && isParty scene.Finish order.Actor
+                && (match order.Kind with
+                    | Attack(aimed, _) -> aimed = target
+                    | _ -> false))
+
+        let withWeapon = $"with {withWeapon weapon}"
+
+        match meant with
+        | Some order ->
+            [ tried scene order
+              if critical then $"The attack {withWeapon} hits {name target}, and it is a fierce blow"
+              elif hit then $"The attack {withWeapon} hits {name target}"
+              else $"The attack {withWeapon} misses {name target}" ]
+        | None ->
+            [ if critical then $"{name attacker} lands a fierce blow on {name target} {withWeapon}"
+              elif hit then $"{name attacker} attacks {name target} {withWeapon} and hits"
+              else $"{name attacker} attacks {name target} {withWeapon} and misses" ]
+    | Checked(who, SavingThrow _, _, _, held) when who <> scene.Who ->
+        [ if held then $"{name who} resists it" else $"{name who} does not resist it" ]
+    | Checked(_, _, _, _, works) ->
+        [ if first then
+              yield! order |> Option.map (tried scene) |> Option.toList
+          if works then "It works" else "It fails" ]
+    | Contested(actor, _, opponent, _, actorWins) ->
+        [ if first then
+              yield! order |> Option.map (tried scene) |> Option.toList
+          if actorWins then
+              $"It works: {name opponent} cannot stop it"
+          else
+              $"It fails: {name opponent} gets the better of {name actor}"
+          "No blow is struck in this, and nobody is wounded by it" ]
+    | Unrolled _ -> unrolled scene order
+    | Refused(who, reason) ->
+        let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
+
+        [ if Refusals.isNoTime reason then
+              $"{what}: there is no time for that, and it does not happen"
+          else
+              $"{what}: this does not happen, because {Refusals.plain reason}"
+          if alone then
+              $"{name who} does nothing else" ]
+    | Closed(who, toward, _) -> [ $"{name who} moves in on {name toward}, and there is no time for a blow yet" ]
+    | Skipped(who, _) -> [ $"{name who} finds no foe left standing" ]
+    | DeathSave _
+    | Initiative _ -> []
+
+let private lifeIn (world: World) id = world.Characters.TryFind id |> Option.map _.Life
+
+/// Whether a condition's coming or going is told with who fell or rose, not as a fact of its own.
+let private bodily (condition: Condition) = condition = Prone || condition = Unconscious
+
+/// A condition in story words, as it comes and as it goes.
+let private conditionWords (condition: Condition) =
+    match condition with
+    | Grappled -> "is held fast", "is no longer held"
+    | Restrained -> "is caught and can hardly move", "is free again"
+    | Incapacitated -> "can do nothing", "can act again"
+    | other ->
+        let word = (string other).ToLowerInvariant()
+        $"is {word}", $"is no longer {word}"
+
+/// Who gave up, or ran, by an act's events.
+let private leavers (events: Event list) =
+    events
+    |> List.choose (function
+        | CombatantLeft(who, _) -> Some who
+        | _ -> None)
+
+/// What a wound did beside the hurt itself, from its reason (`Harm.hurt`, `Harm.fortitude`).
+let private woundNote (reasons: string list) =
+    if reasons |> List.exists _.Contains("double harm") then ", for it does double harm"
+    elif reasons |> List.exists _.Contains("half harm") then ", though it does only half harm"
+    else ""
+
+/// What an act did to one person: hurt, felled, killed, woken, out of danger.
+let private fate (scene: Scene) (events: Event list) (who: CharacterId) =
+    let name = name scene who
+
+    let wounds =
+        events
+        |> List.choose (function
+            | Damaged(struck, amount, _, reason, hp) when struck = who -> Some(amount, reason, hp)
+            | _ -> None)
+
+    let reasons = wounds |> List.map (fun (_, reason, _) -> reason)
+
+    let stable =
+        events
+        |> List.exists (function
+            | DeathSaveRolled(saved, tally) -> saved = who && tally.Successes >= 3
+            | _ -> false)
+
+    match lifeIn scene.Start who, lifeIn scene.Finish who with
+    | Some Dead, _ -> []
+    | Some Alive, Some Dead -> [ $"{name} is killed" ]
+    | _, Some Dead -> [ $"{name} dies"; $"{name} does not move or breathe again" ]
+    | Some Alive, Some Down -> [ $"{name} collapses, unconscious" ]
+    | Some Down, Some Alive -> [ $"{name} comes round, awake again" ]
+    | Some Down, _ when not wounds.IsEmpty -> [ $"{name}, already unconscious, is struck again and is closer to death" ]
+    | Some Down, _ when stable -> [ $"{name} is out of danger, but still unconscious" ]
+    | Some Alive, _ when not wounds.IsEmpty ->
+        let _, _, hp = List.last wounds
+
+        if wounds |> List.forall (fun (amount, _, _) -> amount = 0) then
+            [ $"It does {name} no harm at all" ]
+        elif reasons |> List.exists _.Contains("should have felled") then
+            [ $"The blow should have felled {name}, but {name} is still up, badly hurt" ]
+        elif hp.Current * 2 < hp.Max then
+            [ $"{name} is badly hurt{woundNote reasons}" ]
+        else
+            [ $"{name} is hurt{woundNote reasons}" ]
+    | _ -> []
+
+/// What an act's events did, in words: those who fell or were hurt first, then everything else that is news.
+let private consequences (scene: Scene) (events: Event list) =
+    let name = name scene
+    let gone = leavers events
+
+    let touched =
+        events
+        |> List.choose (function
+            | Damaged(who, _, _, _, _)
+            | LifeChanged(who, _)
+            | DeathSaveRolled(who, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+
+    let standing who = lifeIn scene.Finish who = Some Alive
+
+    // The events that are told in words of their own, or are not news.
+    let others =
+        events
+        |> List.filter (function
+            | Damaged _
+            | LifeChanged _
+            | DeathSaveRolled _
+            | ZoneChanged _
+            | CombatantLeft _
+            | AttitudeChanged _
+            | FightBegan _
+            | RoundBegan _ -> false
+            | ConditionAdded _
+            | ConditionRemoved _ -> false
+            | CharacterMoved(who, _) -> not (List.contains who gone)
+            | _ -> true)
+
+    [ yield! touched |> List.collect (fate scene events)
+      for event in events do
+          match event with
+          | ConditionAdded(who, Prone, _) when standing who -> $"{name who} is knocked to the ground"
+          | ConditionAdded(who, condition, _) when not (bodily condition) ->
+              $"{name who} {fst (conditionWords condition)}"
+          | ConditionRemoved(who, condition) when not (bodily condition) ->
+              $"{name who} {snd (conditionWords condition)}"
+          | AttitudeChanged(who, Hostile) -> $"{name who} turns on the party"
+          | AttitudeChanged(who, _)
+          | CombatantLeft(who, LeftHow.Yielded) ->
+              $"{name who} gives up"
+              $"{name who} stops fighting and is no longer a danger"
+          | CombatantLeft(who, LeftHow.Fled) -> $"{name who} runs from the fight and is gone"
+          | _ -> ()
+      yield! Slice.facts scene.Start scene.Finish others ]
+
+/// Who got up before the act (`Mechanics.standUp`).
+let private rising (scene: Scene) (events: Event list) =
+    events
+    |> List.tryHead
+    |> Option.bind (function
+        | ConditionRemoved(who, Prone) -> Some $"{name scene who} gets up from the ground"
+        | _ -> None)
+    |> Option.toList
+
+/// A turn that was lost, or spent between life and death. `fell`: they were up as the round began.
+let private lost (scene: Scene) (fell: bool) (act: RoundAct) =
+    let who = name scene scene.Who
+    let ofParty = isParty scene.Finish scene.Who
+
+    act.Rolls
+    |> List.collect (function
+        | DeathSave _
+        | Skipped(_, ("stable" | "dead" | "down")) when fell && ofParty ->
+            [ $"{who} fell before their turn came, and does nothing in it" ]
+        | DeathSave(_, _, tally) when tally <> DeathSaves.none && tally.Successes < 3 && not (DeathSaves.isDead tally) ->
+            [ $"{who} lies unconscious, between life and death" ]
+        | Skipped(_, "stable") -> [ $"{who} is out of danger, but unconscious" ]
+        | Skipped(_, "dead") when ofParty -> [ $"{who} is dead, and does not move or breathe" ]
+        | Skipped(_, "down") -> [ $"{who} lies unconscious" ]
+        | Skipped(_, "yielded") -> [ $"{who} has given up and takes no part" ]
+        | Skipped(_, "the party yields") -> [ $"{who} stops fighting, for the party has given up" ]
+        | Skipped(_, ("dead" | "gone" | "no order")) -> []
+        | Skipped(_, "cannot act") -> [ $"{who} cannot act, and loses the turn" ]
+        | Skipped(_, condition) -> [ $"{who} is {condition}, and loses the turn" ]
+        // The order of someone who was down as the round began is no try (#115).
+        | _ -> [])
+
+/// One act in words: how it opens, its dice, and what it did. `alone`: nothing else was done on the turn.
+let private act (scene: Scene) (fell: bool) (alone: bool) (act: RoundAct) =
+    let words =
+        match act.Order with
+        | None -> lost scene fell act
+        | Some _ ->
+            let refused = act.Rolls |> List.exists _.IsRefused
+
+            rising scene act.Events
+            @ (if refused then [] else openingOf scene act.Order |> Option.toList)
+            @ (act.Rolls
+               |> List.mapi (fun index roll -> rolled scene act.Order (index = 0) alone roll)
+               |> List.concat)
+
+    words @ consequences scene act.Events
+
+let private joined (words: string list) = words |> List.map sentence |> List.filter ((<>) "") |> String.concat " "
+
+/// One turn as a line, with the world after it; an empty line when there is nothing to tell. `begun`: the world as the
+/// round began.
+let private turnLine (begun: World) (world: World) (turn: RoundTurn) =
+    let fell = lifeIn begun turn.Who = Some Alive && lifeIn world turn.Who <> Some Alive
+    let orders = turn.Acts |> List.filter _.Order.IsSome
+
+    let words, finish =
+        turn.Acts
+        |> List.mapFold
+            (fun world played ->
+                let finish = Evolve.fold world played.Events
+
+                let scene =
+                    { Who = turn.Who
+                      Start = world
+                      Finish = finish }
+
+                act scene fell (orders.Length = 1) played, finish)
+            world
+
+    joined (List.concat words), finish
+
+/// How the fight starts, on round 1.
+let private openingLine (before: World) (begun: World) (events: Event list) =
+    if events |> List.exists _.IsFightBegan then
+        let scene =
+            { Who = CharacterId ""
+              Start = before
+              Finish = begun }
+
+        [ joined ("The fight begins" :: consequences scene events) ]
+    else
+        []
+
+/// What came after the last turn: blows as the party leaves, who wavers, who breaks, and the end of a fight that the
+/// party fled or yielded.
+let private endingLine (world: World) (ending: RoundAct) =
+    let scene =
+        { Who = CharacterId ""
+          Start = world
+          Finish = Evolve.fold world ending.Events }
+
+    let broke =
+        ending.Events
+        |> List.choose (function
+            | AttitudeChanged(who, _)
+            | CombatantLeft(who, _) -> Some who
+            | _ -> None)
+
+    let words =
+        ending.Rolls
+        |> List.collect (function
+            | Checked(who, SavingThrow _, _, _, _) when List.contains who broke -> []
+            | Checked(who, SavingThrow _, _, _, _) -> [ $"{name scene who} wavers, but fights on" ]
+            | Attacked _ as attack -> rolled scene None false false attack
+            | Refused(who, _) -> [ $"{name scene who} takes no part in the fight" ]
+            | _ -> [])
+
+    [ joined (words @ consequences scene ending.Events) ]
+
+/// The round's beat, one line for each turn, in turn order, with the fight's start before them and the round's end after.
+/// `before`: the world as the page began.
+let lines (before: World) (outcome: RoundOutcome) =
+    let begun = Evolve.fold before outcome.Opening
+    let turns, finish = outcome.Turns |> List.mapFold (turnLine begun) begun
+
+    openingLine before begun outcome.Opening @ turns @ endingLine finish outcome.Ending
+    |> List.filter ((<>) "")
+
+let private listed (lines: string list) = lines |> List.map (fun line -> "- " + line) |> String.concat "\n"
+
+/// The Resolver's request on a round page: the beat is written, so the Resolver writes only what the dice do not cover.
+let resolveUser (slice: string) (round: int) (lines: string list) =
+    $"{slice}\nROUND {round} OF A FIGHT. What happened, in turn order:\n{listed lines}\n\nThis is the beat and it is the whole round, so write no Beat. The code has already applied all of it: write no Damage for anyone in the fight and no AwardXp, for the code awards the fight's XP when it is won. Ops are only for what the lines leave open: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs. The Summary tells the round's chief result and the Shot shows one moment of it, both true to the lines."
+
+/// The Narrator's request on a round page (docs/design/round-pages.md section 2). `facts`: what the lines do not hold, from the
+/// Resolver's ops and the fight's end.
+let narrateUser (slice: string) (round: int) (lines: string list) (facts: string list) (worn: string) =
+    let after = if facts.IsEmpty then "" else $"\n\nAND AFTER IT:\n{listed facts}"
+
+    $"{slice}\nROUND {round} OF A FIGHT. What happened, in turn order:\n{listed lines}{after}\n\nTell it in this order and in your own words, never in the words of these lines. Each result above must be plain to the reader: who was hit and who was missed, what worked and what did not, who fell, died, gave up or ran. Nothing else happened: nobody else struck, was hurt or did anything that matters.{worn}"
+
+/// The one call for a page that leaves a loss out: a sentence or two to follow it.
+let missingUser (narration: string) (missing: string list) =
+    $"THE PAGE SO FAR:\n{narration}\n\nIt does not say this, and the reader must know it:\n{listed missing}\n\nWrite one or two short sentences that follow the page's last sentence and say it plainly, in the same voice and tense. Write only those sentences."

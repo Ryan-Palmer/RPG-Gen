@@ -65,10 +65,6 @@ type ObstacleId = ObstacleId of string
 // A schema gives every field of one id type the same enum, so a fight's model-facing types use one wrapper per role,
 // each with its own list (Engine `Schema.Ids.forFight`). Code maps them back to CharacterId / LocationId.
 
-/// One turn of a round page as code names it in the Resolver's request (#210): the turn-taker's id, or the round's end.
-[<Struct>]
-type TurnId = TurnId of string
-
 /// A party member in the fight who can act this round.
 [<Struct>]
 type MemberId = MemberId of string
@@ -160,7 +156,6 @@ module Id =
     let promise (PromiseId id) = id
     let ofHealer (HealerId id) = CharacterId id
     let ofMember (MemberId id) = CharacterId id
-    let turn (TurnId id) = id
     let ofTarget (TargetId id) = CharacterId id
     let ofExit (ExitId id) = LocationId id
     let obstacle (ObstacleId id) = id
