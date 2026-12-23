@@ -613,7 +613,7 @@ export class TradeScreen {
       el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })),
       el(
         "div",
-        { class: "tome", "data-side": this.side },
+        { class: "shop-book", "data-side": this.side },
         el("div", { class: "binding", "aria-hidden": "true" }),
         el("div", { class: "tabs", role: "tablist" }, tab("shop", "The shelves"), tab("packs", "Your packs")),
         el("div", { class: "sheets" }, this.shelves(counter, story.People.find((person) => person.Id === counter.Trader)?.Description), this.packs(counter)),
