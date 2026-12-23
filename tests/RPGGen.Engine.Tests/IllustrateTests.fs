@@ -537,7 +537,7 @@ let tests =
                   "named (party in sheet order first), then the unnamed party"
 
               Expect.equal (castOf "A wide shot of the beach") [ "Mira"; "Bram" ] "the party when nobody is named"
-              Expect.equal (castOf "The Hermit shouts at Mira") [ "Mira"; "Bram" ] "someone elsewhere is not drawn"
+              Expect.equal (castOf "The Hermit shouts at Mira") [ "Mira" ] "someone elsewhere is not drawn"
 
               let many =
                   opened
@@ -745,13 +745,13 @@ let tests =
               let drawn shot chosen = cast five shot (Some chosen) |> List.map _.Name
 
               Expect.equal
-                  (drawn "Corwin wrestles the rudder" [])
+                  (drawn "Corwin wrestles the rudder beside the others" [])
                   [ "Mira"; "Bram"; "Pip"; "Corwin Ash" ]
                   "the fifth, in sheet order"
 
               Expect.equal
                   (drawn "Corwin and Hilde face a burly man" [ CharacterId "guard" ])
-                  [ "Mira"; "Hilde"; "Corwin Ash"; "Customs Guard" ]
+                  [ "Hilde"; "Corwin Ash"; "Customs Guard" ]
                   "and beside one chosen"
           }
 
