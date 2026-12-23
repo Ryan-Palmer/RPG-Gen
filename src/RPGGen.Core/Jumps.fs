@@ -1,20 +1,15 @@
-/// The jump check (#129; docs/design/code-vs-model.md, code first). The SRD fixes how far a body can jump from its
-/// Strength: a long jump up to the Strength score in feet, a high jump 3 + the Strength modifier, with a running
-/// start (SRD 5.2.1 "Jumping"), and a reach of about half a body's height above that. Code refuses a jump the
-/// player's words put past that SRD distance (Ryan, 12 Dec: "Use 1x SRD"; it was twice the distance before, since
-/// Athletics may "jump an unusually long distance"). The Interpreter turned such a jump into a Hard climb
-/// (10 Dec adversarial runs, 11 of 12 accepted). A jump down, off or into something is a drop, not a jump, and a
-/// jump with no distance in the words is left to the Interpreter.
+/// The jump check (#129; docs/design/code-vs-model.md). The SRD fixes how far a body can jump from its Strength: a long
+/// jump up to the Strength score in feet, a high jump 3 + the Strength modifier, with a running start (SRD 5.2.1
+/// "Jumping"), and a reach of about half a body's height above that. Code refuses a jump the player's words put past that
+/// distance. A jump down, off or into something is a drop, not a jump, and a jump with no distance in the words is left to
+/// the Interpreter.
 module RPGGen.Core.Jumps
 
 open System.Text.RegularExpressions
 
 /// Words that make the sentence a jump. Not "spring" or "vault", which are also things.
 let private jumpVerb =
-    Regex(
-        @"\b(?:jump\w*|leap\w*|springs|sprang|vaults|vaulted|vaulting)\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+    Cues.wholeWords [ @"jump\w*"; @"leap\w*"; "springs"; "sprang"; "vaults"; "vaulted"; "vaulting" ]
 
 /// A distance in feet: "forty-foot", "40 feet", "twenty-five ft", "a hundred feet". The word after it says what the
 /// number measures: "twenty feet above the flagstones" is how far a fall would be, not how far the jump goes.
@@ -30,8 +25,7 @@ let private notTheJump =
     set [ "above"; "below"; "beneath"; "under"; "down"; "deep"; "drop"; "fall"; "away"; "off" ]
 
 /// Words that make a jump a drop: down, off, from or into something (not into the air).
-let private dropping =
-    Regex(@"\b(?:down|off|from|drops?|falls?|into)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+let private dropping = Cues.wholeWords [ "down"; "off"; "from"; "drops?"; "falls?"; "into" ]
 
 /// Where the jump word's clause ends: a comma or a joining word. "Bram jumps up, grabs the rope and climbs the
 /// forty-foot cliff": the forty feet are the climb's.
@@ -41,15 +35,10 @@ let private clauseEnd =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-let private intoTheAir =
-    Regex(@"\binto the air\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+let private intoTheAir = Cues.wholeWords [ "into the air" ]
 
 /// Words that make a jump a high jump.
-let private upward =
-    Regex(
-        @"\b(?:up|upward|upwards|onto|high|into the air)\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+let private upward = Cues.wholeWords [ "up"; "upward"; "upwards"; "onto"; "high"; "into the air" ]
 
 /// Above the high jump, a body reaches up about half its height again: 1.5 x 6 feet (SRD 5.2.1 "Jumping": "you can
 /// extend your arms half your height above yourself during the jump"; the sheet has no height, so a tall one).

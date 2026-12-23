@@ -141,6 +141,7 @@ let words (world: World) (event: Event) : string =
     | LongRestEnded at -> $"the long rest ends at {time at}"
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
+    | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
     | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"

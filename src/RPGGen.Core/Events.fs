@@ -63,6 +63,8 @@ type Event =
     | RoadStopped of RoadStop
     | RideOffered of Ride
     | XpGained of who: CharacterId * amount: int
+    /// Code has paid the party XP for these foes (#360): none of them is paid for again.
+    | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
     | Unequipped of who: CharacterId * item: ItemId

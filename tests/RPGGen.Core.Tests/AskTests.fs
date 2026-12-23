@@ -91,6 +91,7 @@ let tests =
               Expect.stringContains text "Fire Bolt is an evocation cantrip" "level and school"
               Expect.stringContains text "1d10 fire damage" "its damage"
               Expect.stringContains text "range 120 feet" "its range"
+              Expect.stringContains text "more at character levels 5, 11 and 17" "a cantrip grows (#360)"
           }
 
           test "a word that is also a spell name stays with the DM unless it asks about a spell" {

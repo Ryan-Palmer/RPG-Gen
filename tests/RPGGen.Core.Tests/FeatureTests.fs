@@ -571,8 +571,8 @@ let usesTests =
 
               Expect.equal
                   (quarterstaff.ToHit, quarterstaff.Damage)
-                  (5, { Count = 1; Sides = 6; Bonus = 3 })
-                  "Dex with a Monk weapon"
+                  (5, { Count = 1; Sides = 8; Bonus = 3 })
+                  "Dex with a Monk weapon, and both hands on it: 1d8 beats the Martial Arts d6"
 
               let mira' = who "mira" party
 
@@ -814,12 +814,12 @@ let hooks =
 
               Expect.isTrue (ClassFeatures.sneakAttackApplies alone mira wolf swordData Advantage) "Advantage does"
 
-              // Poisoned (Disadvantage) against a Stunned wolf (Advantage): the d20 shows Normal, but the SRD wants no
-              // Disadvantage at all, so neither the ally nor the cancelled Advantage will do.
+              // Poisoned (Disadvantage) against a Stunned wolf (Advantage): the roll "has neither" (SRD 5.2.1), so the
+              // ally beside the wolf is enough (#360).
               let cancelled =
                   world |> set [ ConditionAdded(mira.Id, Poisoned, None); ConditionAdded(wolf.Id, Stunned, None) ]
 
-              Expect.isFalse
+              Expect.isTrue
                   (ClassFeatures.sneakAttackApplies
                       cancelled
                       (who "mira" cancelled)

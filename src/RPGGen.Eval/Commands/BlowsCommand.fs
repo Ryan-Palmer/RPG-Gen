@@ -1,53 +1,24 @@
 /// The `blows` command: the blow sets through the attack step (BlowSet, #314).
 module RPGGen.Eval.BlowsCommand
 
-open System.IO
-open System.Text.Json
-open RPGGen.Engine
-
-let private items (set: string) = BlowSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
-
 /// `blows [--set blind|other] [--repeats N] --label L`: prints and saves ids and what became of each blow, never a
 /// line's text.
 let run (set: string) (repeats: int) (label: string) =
     task {
-        let items = items set
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Shared.create http Llm.defaults
-        let runId = RunsRoot.runId label
-        let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-        Directory.CreateDirectory folder |> ignore
-        let! mode = ModelGuard.detect "before the run"
+        let attacks =
+            [ for item in BlowSet.load (SetRun.labelled set) do
+                  for forced, action in BlowSet.attacks item -> item, forced, action ]
 
-        printfn
-            "blows run %s: set %s, %d lines x %d repeats; mode %s"
-            runId
-            set
-            items.Length
-            repeats
-            (ModelGuard.modeName mode)
-
-        let! outcomes = BlowSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
-
-        for outcome in outcomes do
-            Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
-
+        let! run = SetRun.start "blows" set $"{attacks.Length} blows" repeats label
+        let! outcomes = attacks |> SetRun.ask run (BlowSet.ask run.Engine)
         let summary = BlowSet.summarise outcomes
 
-        let report =
-            {| RunId = runId
-               Set = set
-               Repeats = repeats
-               Settings = ModelGuard.recorded mode
-               Summary = summary
-               Readable =
+        return
+            SetRun.finish
+                run
+                summary
                 {| Right = summary.Right |> List.map (fun (group, ratio) -> $"{group}: {Stats.format ratio}")
                    AttacksLost = summary.AttacksLost
                    Wrong = summary.Wrong
-                   SecondsP50 = Stats.median (outcomes |> List.map _.Seconds) |} |}
-
-        File.WriteAllText(Path.Combine(folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
-        printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
-        printfn "written: %s" folder
-        return 0
+                   SecondsP50 = Stats.median (outcomes |> List.map _.Seconds) |}
     }

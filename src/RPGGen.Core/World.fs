@@ -856,6 +856,8 @@ type World =
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
         /// reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
+        /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
+        PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.

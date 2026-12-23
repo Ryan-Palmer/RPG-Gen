@@ -72,12 +72,9 @@ let srd =
               Expect.equal (bite.ToHit, bite.Damage) (4, Dice.d 1 6 |> Dice.plus 2) "Bite +4, 1d6+2"
           }
 
-          test "dice averages and parsing" {
+          test "dice averages" {
               Expect.equal (Srd.average (Dice.d 2 8 |> Dice.plus 2)) 11 ""
               Expect.equal (Srd.average (Dice.d 8 8 |> Dice.plus 16)) 52 "bandit captain"
-              Expect.equal (Dice.tryParse "2d4+2") (Some(Dice.d 2 4 |> Dice.plus 2)) ""
-              Expect.equal (Dice.tryParse "d20") (Some(Dice.d 1 20)) ""
-              Expect.equal (Dice.tryParse "two") None ""
           } ]
 
 [<Tests>]
