@@ -466,7 +466,7 @@ export class TradeScreen {
             this.draw();
         }, text);
         const place = story.Places.find((place) => place.Here)?.Name;
-        this.root.replaceChildren(el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })), el("div", { class: "tome", "data-side": this.side }, el("div", { class: "binding", "aria-hidden": "true" }), el("div", { class: "tabs", role: "tablist" }, tab("shop", "The shelves"), tab("packs", "Your packs")), el("div", { class: "sheets" }, this.shelves(counter, story.People.find((person) => person.Id === counter.Trader)?.Description), this.packs(counter)), this.bench(counter)));
+        this.root.replaceChildren(el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })), el("div", { class: "shop-book", "data-side": this.side }, el("div", { class: "binding", "aria-hidden": "true" }), el("div", { class: "tabs", role: "tablist" }, tab("shop", "The shelves"), tab("packs", "Your packs")), el("div", { class: "sheets" }, this.shelves(counter, story.People.find((person) => person.Id === counter.Trader)?.Description), this.packs(counter)), this.bench(counter)));
         this.root.querySelectorAll(".goods").forEach((goods, index) => (goods.scrollTop = scrolled[index] ?? 0));
         // Laid out as they were, so that they swing from there.
         this.scales.getBoundingClientRect();
