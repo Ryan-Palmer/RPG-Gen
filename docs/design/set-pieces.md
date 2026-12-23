@@ -706,3 +706,30 @@ F2b, F3b and F4b wait for the reader, who sees the 18 obstacles with a shape and
 - Of the 10 bad names, 6 stand where the obstacle does not fit at all. Three of the others are a bandit who guards a customs house's own gate, and one is a cavern called a passage.
 - `draught` took 14 of the 18. Its place, a long passage or cellar, can be claimed anywhere.
 - **Run P was not started.** `chapel`'s question set has not been run either.
+
+### The last fitting round: fit as its own question (23 Dec, marks before the code, the new shapes and any run)
+
+The coordinator's decision, not Ryan's: one more round. F2b and F3b stay recorded as failed. If fitting fails again, the feature is parked.
+
+- **Fit is a yes/no question** for each place and shape: could this obstacle stand here, as the place is described? Asked in both option orders, as the other questions are. Code keeps
+  the clear yeses, and the model chooses among them. With no clear yes there is no set piece and no choice is asked, so "none" goes as an answer of the model's.
+- **The guard comes from a short list written for each shape.** The model no longer names it.
+- **Two more shapes,** one for a street or market and one for a quay or pier: most places that failed were of these kinds.
+
+**Tuning set:** the places of the 24 first acts of `20261222-154046-286-b-new` (seen), each with every shape. The reader's 18 judgements of run F are kept as they are; one more agent, who sees
+neither the question nor its results, labels the other pairs. At most three wordings, each in its own commit with its run. The one frozen is the one with the best share of right yeses among
+those with at least 60% of the YES labels found. The threshold may be moved here only.
+
+**Test,** once, with the wording frozen: the first 24 first acts with a place for a set piece in `20261222-173725-286-b-new-s2`. Nobody has read its places for this ticket. It has the same openings as
+the tuning run, played with another seed, so the numbers can be set beside run F's. A new reader gets the same brief as the last one, word for word.
+
+| # | Mark |
+|---|---|
+| F1c | Of the acts where a choice is asked, the answer is legal after at most one retry: at least 92% (22 of 24, as before) |
+| F2c | Where a shape is picked, it fits its place: at least 80% |
+| F3c | Where a shape is picked, the names make sense: at least 80% |
+| F4c | The situation or a clue gives the solution away: none |
+| F5c | A shape is picked on at least 8 of 24 |
+
+**Marks for the two new shapes:** A1 to A3 by a new reader, each shape by itself. Q: a blind set for each with section 10's ten marks, before the shape can be picked in play. The set of `chapel`
+is still to be run, by the same marks. A shape whose set fails leaves the library.
