@@ -93,6 +93,14 @@ let private owed (world: World) =
 
     world.Combat.IsNone && not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
+/// Whether the last of `pages` is outside the plot: a fight's round, or the aftermath of a fall. Nobody chose anything on it,
+/// so the DM's plot step asks nothing about it, moves no clock, keeps the pending notes for the next page and does not close
+/// the book on it.
+let outsidePlot (pages: Page list) =
+    match List.tryLast pages with
+    | None -> false
+    | Some last -> last.Round.IsSome || owed (Evolve.ofPages (List.truncate (pages.Length - 1) pages))
+
 /// What became of a party with nobody standing, no fight on: every living member is Down. `before`: the state as the page
 /// begins; `shows`: whether the players know of a way out. None on every other page.
 let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) : Aftermath option =

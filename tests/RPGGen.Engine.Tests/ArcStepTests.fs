@@ -716,6 +716,42 @@ let tests =
               Expect.contains result.Arc (BookClosed 2) "closed"
           }
 
+          test "the book does not close on an aftermath (#389): the next page is told to end it, and closes it" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let fall =
+                  { blank 1 with
+                      Events = allFall (Evolve.ofPages opening)
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1); ActEnded(2, 1); ActBegan(3, 1); ActEnded(3, 1) ]
+                      Narration = "one" }
+
+              let made =
+                  Expect.wantSome
+                      (Aftermath.after (fun _ -> true) 7UL 2 (Evolve.ofPages (opening @ [ fall ])))
+                      "an aftermath is owed"
+
+              let pages =
+                  opening
+                  @ [ fall
+                      { blank 2 with
+                          Events = made.Events
+                          Narration = "two" } ]
+
+              let pages = recorded (step calls pages) pages
+              let after = Evolve.ofPages pages
+              Expect.isFalse (StoryArc.closed after) "still open"
+
+              Expect.stringContains
+                  (NotebookPrompts.notebookNote after pages false)
+                  "THE STORY ENDS ON THIS PAGE"
+                  "told"
+
+              let result = step calls (pages @ [ { blank 3 with Narration = "three" } ])
+              Expect.contains result.Arc (BookClosed 3) "closed on the page that was told"
+          }
+
           test
               "the Narrator sees no arc role and nothing the arc made that no words named; the Resolver's slice keeps them (#239)" {
               let fake = fakeWriter [ spine ]

@@ -120,6 +120,10 @@ of, and by one that is neither safe nor another foe's if there is one. They are 
 No such way: the robbers stay as captors. The Resolver writes only the beat, summary and shot;
 any op it asks for goes, so nothing else can happen to the party on that page.
 
+**The plot step** leaves the page alone, as it does a fight's round: `Aftermath.outsidePlot` is the one condition that `PlotStep`
+and `ArcStep` ask. No question reads words that nobody acted on, no clock moves, the pending notes wait for the next page, and
+the book does not close on a page that was not told to end it.
+
 **Replay** of all 126 saved falls (`fell.fsx`): 70 robbed, 39 left for dead, 16 captured; somebody can act after the page in all
 125, and no invariant breaks. In the other one, from before falls were made stable, all die of their saves.
 
