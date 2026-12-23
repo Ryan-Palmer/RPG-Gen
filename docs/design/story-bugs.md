@@ -62,8 +62,8 @@ cassettes change only by the question.
 
 **Cost.** Two short calls on most turn pages, about 0.3 s; a repair, about 4 s, on perhaps 6% of them.
 
-**Risks.** A creature for every creak: the count of new creatures is a mark. A sound from the next place is made here, since
-`CreateCharacter` puts people where the party is; if that reads wrong, the question must ask about here only.
+**Risks.** A creature for every creak: the count of new creatures is a mark. A sound from the next place should be made
+there (`CreateCharacter` names a place); a blow at it is still refused until the party goes, and the refusal must say where.
 
 **Marks.** 40 saved beats labelled by two readers (20 with something alive and near, 20 without): YES on at least 16 and at
 most 1. Then dev stories, head against new: refusals for "nobody here" at most half; new creatures at most 1.3 times
