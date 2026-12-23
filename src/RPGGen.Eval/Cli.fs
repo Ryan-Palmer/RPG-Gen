@@ -325,6 +325,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             |> Option.defaultValue (Path.Combine(Context.repoRoot, "evals", "latency-budgets.json"))
 
         Ok(fun () -> Latency.run Context.repoRoot budgets runs)
+    | [ "sameness" ], [ runs ] -> Ok(fun () -> SamenessMetrics.run Context.repoRoot runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).
