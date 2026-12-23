@@ -418,7 +418,7 @@ type HappeningKey = HappeningKey of string
 type Occasion = OfAct of act: int
 
 /// What makes a waiting event happen. Camp events (#338) add theirs.
-type Trigger = AtPlace of place: CastKey
+type Trigger = OnArrival of place: CastKey
 
 /// Something that happens at a real place when the party comes there, and never if they do not (#336,
 /// docs/design/player-paced.md). No page knows of it until it is told.

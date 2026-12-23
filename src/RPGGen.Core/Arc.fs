@@ -462,7 +462,9 @@ module StoryArc =
                 |> List.tryFind (fun happening ->
                     happening.Of = OfAct act.Number
                     && happening.Told.IsNone
-                    && (tryCast happening.Place arc
+                    && (let (OnArrival key) = happening.When
+
+                        tryCast key arc
                         |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
                     && not (happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world)))))
         | _ -> None
@@ -1027,7 +1029,7 @@ module StoryArc =
 
                 { Key = HappeningKey $"h{number}-{index + 1}"
                   Of = OfAct number
-                  Place = placeKey
+                  When = OnArrival placeKey
                   What = words world cast drafted.What
                   Needs = needs
                   Told = None },
@@ -1037,7 +1039,7 @@ module StoryArc =
                 @ placeProblems
                 @ (if shared.IsEmpty then [] else [ $"{what}: it needs someone the turning point needs" ]))
 
-        let places = made |> List.map (fst >> _.Place)
+        let places = made |> List.map (fst >> _.When)
 
         let problems =
             castProblems
@@ -1182,7 +1184,8 @@ module StoryArc =
                           turnOf act.Number arc |> Option.filter waiting |> Option.bind (placeOf arc) |> Option.toList
                       for happening in world.Happenings do
                           if happening.Of = OfAct act.Number && happening.Told.IsNone then
-                              yield! tryCast happening.Place arc |> Option.toList ])
+                              let (OnArrival place) = happening.When
+                              yield! tryCast place arc |> Option.toList ])
                 |> Option.defaultValue [])
             |> Option.defaultValue []
             |> List.filter _.Bound.IsNone

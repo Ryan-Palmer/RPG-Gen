@@ -372,7 +372,10 @@ let draftWith
                         |> List.collect (fun event ->
                             match event with
                             | HappeningsDrafted(made, _) ->
-                                made |> List.collect (fun happening -> happening.Place :: happening.Needs)
+                                made
+                                |> List.collect (fun happening ->
+                                    let (OnArrival place) = happening.When
+                                    place :: happening.Needs)
                             | _ -> [])
 
                     let keep (entry: CastEntry) =
