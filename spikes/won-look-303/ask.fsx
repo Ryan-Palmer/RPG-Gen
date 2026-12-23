@@ -61,6 +61,7 @@ else
               rows.WriteLine(String.concat "\t" [ label; item.Id; $"{Notebook.yes head}"; $"{Notebook.yes fresh}"; share head; share fresh; item.Clue ])
               label, item, head, fresh ]
 
+    for label, group in answers |> List.groupBy (fun (label, _, _, _) -> label) do
         let yes pick = group |> List.filter (pick >> Notebook.yes) |> List.length
         printfn "%-8s of %3d: YES head %3d, new %3d" label group.Length (yes (fun (_, _, head, _) -> head)) (yes (fun (_, _, _, fresh) -> fresh))
 
