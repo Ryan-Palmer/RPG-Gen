@@ -382,10 +382,24 @@ module StoryArc =
         | Some(Item id) -> World.tryItem id world |> Option.exists (fun item -> item.Tags.Contains "destroyed")
         | _ -> false
 
-    /// The served story is here: someone or something its aim asks for now is in the world and with the party. A clue
-    /// that can turn up anywhere, or a beat brought to the party, does not make it so. A side quest whose aim has nothing
-    /// in the world yet is here with whoever offered the job, or it could never come back. With only its reward left, it
-    /// is here with whom or where the party returns to, or at the reward's place: what the party carries is always here.
+    /// Whether this person or thing travels with the party: a member, or something a member carries.
+    let private travels (world: World) (entry: CastEntry) =
+        let joined (id: CharacterId) = world.Party |> Seq.contains id
+
+        match entityOf entry with
+        | Some(Character id) -> joined id
+        | Some(Item id) ->
+            match
+                World.tryItem id world |> Option.bind (fun item -> Notebook.outermost world Set.empty item.Holder)
+            with
+            | Some(HeldBy holder) -> joined holder
+            | _ -> false
+        | _ -> false
+
+    /// The story is here (#334, §4b): the party stands where its aim happens or its clues are, or with someone or
+    /// something of them that does not travel with the party; what travels is always here, so it says nothing. A side quest
+    /// whose aim has nothing in the world yet is here with whoever offered the job. With only its reward left, it is here
+    /// with whom or where the party returns to, or at the reward's place.
     let private isHere (world: World) (thread: Thread) =
         let returning =
             world.Sides |> List.tryFind (fun side -> Some side.Key = thread.Side && side.Stage.IsSideReturning)
@@ -400,11 +414,12 @@ module StoryArc =
                 | _ -> false
 
         let bound (entry: CastEntry) = entry.Bound.IsSome && counts entry
+        let met (entry: CastEntry) = present world entry && not (travels world entry)
 
         match thread.Aim |> Option.map (asked thread >> List.filter bound) with
         | None -> false
-        | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists (present world)
-        | Some bound -> bound |> List.exists (present world)
+        | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists met
+        | Some bound -> bound |> List.exists met
 
     /// Nothing presses the party now: they stand in a safe place (§7), or the story is a side quest that is not here or
     /// has only its reward left.
@@ -1184,36 +1199,23 @@ module StoryArc =
     /// Whose page the last one was.
     type Served =
         | Serves of SideKey option
-        /// More than one story is here: a side quest, or None for the main arc.
+        /// The place does not say: one of these, a side quest or None for the main arc. The player's words decide.
         | Unsure of SideKey option list
 
-    /// Which story the last of `pages` (a turn page) served, before that is on it (#272 §3, §4): the one that is here,
-    /// else the one before it. But a side quest served `driftAfter` turn pages in a row outside safe places, with nothing
-    /// of it here and no progress, is set aside: the main arc goes on, and the side quest comes back when it is here.
-    let serves (pages: Page list) : Served =
-        let world = Evolve.ofPages pages
-        let isHere (world: World) (story: SideKey option) = threadOf world story |> Option.exists (isHere world)
-
+    /// Which story a turn page served (#334, §4b), from the `world` after it: the only one there is, or the only one that
+    /// is here. No count of pages takes a story away.
+    let serves (world: World) : Served =
         let stories =
             [ for side in world.Sides do
                   if not side.Stage.IsSideEnded then
                       Some side.Key
               None ]
 
-        match stories |> List.filter (isHere world), world.Serving with
-        | [ story ], _ -> Serves story
-        | _ :: _ as several, _ -> Unsure several
-        | [], None -> Serves None
-        | [], story ->
-            let away =
-                turnPages pages
-                |> List.rev
-                |> List.takeWhile (fun (page, world, served) ->
-                    served = story && not (isHere world story) && not (progressed world page story))
-                |> List.filter (fun (_, world, _) -> not (isSafe world))
-                |> List.length
-
-            Serves(if away >= driftAfter then None else story)
+        match stories, stories |> List.filter (threadOf world >> Option.exists (isHere world)) with
+        | [ story ], _
+        | _, [ story ] -> Serves story
+        | _, [] -> Unsure stories
+        | _, several -> Unsure several
 
     /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
     /// opened beats waited at a place the party never went, and the drift push at twice `driftAfter` never came

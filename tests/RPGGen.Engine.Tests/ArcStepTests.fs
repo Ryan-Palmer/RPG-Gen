@@ -576,6 +576,68 @@ let tests =
                   "nothing recorded"
           }
 
+          test "the served question lists the open stories with no hidden truth, and a doubt is no answer (#334)" {
+              let side: SideQuest =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = QuestId "the-lost-net"
+                    Shape = Fetch
+                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
+                    HandIn = None
+                    Cast = []
+                    Beats =
+                      [ { sideBeat "s1b1" None with
+                            What = "hidden-part"
+                            Lead = "hidden-lead" } ]
+                    Drafted = 1
+                    Stage = SideRunning }
+
+              let quest =
+                  { Id = side.Quest
+                    Title = "The Lost Net"
+                    Goal = "Bring back the net."
+                    Notes = []
+                    Status = Active }
+
+              let world =
+                  Evolve.fold
+                      (Evolve.ofPages [ openingPage () ])
+                      (drafted () @ [ QuestStarted quest; SideQuestDrafted side ])
+
+              let arc = world.Arc.Value
+
+              let page =
+                  { openingPage () with
+                      Input = "Back to the bell."
+                      Beat = "They turn for home." }
+
+              let asked = ConcurrentQueue<string>()
+
+              let answering odds =
+                  let ask _ _ words (question: string list -> string) =
+                      asked.Enqueue(question words)
+                      Task.FromResult odds
+
+                  (ArcStep.follows ask world page [ Some side.Key; None ]).GetAwaiter().GetResult()
+
+              let sure word = Some(Map [ word, 1.0 ])
+              Expect.equal (answering [ sure "A"; sure "A" ]) (Some(Some side.Key)) "the job"
+              Expect.equal (answering [ sure "B"; sure "B" ]) (Some None) "the main story"
+              Expect.isNone (answering [ sure "NONE"; sure "NONE" ]) "neither"
+              Expect.isNone (answering [ sure "A"; sure "B" ]) "the orders differ"
+              Expect.isNone (answering []) "the call failed"
+
+              let text = Seq.head asked
+
+              for told in [ "The Lost Net"; "Bring back the net."; arc.Acts.Head.Question; page.Input; page.Beat ] do
+                  Expect.stringContains text told told
+
+              for hidden in
+                  arc.Throughline :: (arc.Beats @ side.Beats |> List.collect (fun beat -> [ beat.What; beat.Lead ])) do
+                  if hidden <> "" then
+                      Expect.isFalse (text.Contains hidden) $"never: {hidden}"
+          }
+
           test
               "a hub's jobs: asked about once, written by the arc writer, offered in the note, taken when the party agrees (#272)" {
               let offers = ConcurrentQueue<string list>()
@@ -592,7 +654,7 @@ let tests =
                               Jobs =
                                   Some
                                       { Which =
-                                          fun words question _ ->
+                                          fun _ _ words question _ ->
                                               fake.Asked.Enqueue("which", question words)
 
                                               match choosing.TryDequeue() with
@@ -831,7 +893,7 @@ let tests =
                   run (
                       ArcStep.taking
                           (fun _ _ _ -> failtest "not one by one")
-                          (fun _ _ -> Task.FromResult(odds |> List.map (Map >> Some)))
+                          (fun _ _ _ _ -> Task.FromResult(odds |> List.map (Map >> Some)))
                           (Evolve.ofPages pages)
                           pages
                   )
@@ -939,7 +1001,7 @@ let tests =
                           { fake.Writer with
                               Jobs =
                                   Some
-                                      { Which = fun _ _ _ -> Task.FromResult []
+                                      { Which = fun _ _ _ _ _ -> Task.FromResult []
                                         Hooks = fun _ _ _ -> Task.FromResult(Error "none")
                                         Quest =
                                           fun shapes handIns prompt _ ->

@@ -108,7 +108,7 @@ module Notebook =
     /// The holder outside every container around a thing (a letter in a box in a pack: whoever carries the pack).
     /// None when the chain is broken or loops, which the invariants forbid.
     [<TailCall>]
-    let rec private outermost (world: World) (seen: Set<ItemId>) (holder: Holder) =
+    let rec outermost (world: World) (seen: Set<ItemId>) (holder: Holder) =
         match holder with
         | InContainer box ->
             match World.tryItem box world with

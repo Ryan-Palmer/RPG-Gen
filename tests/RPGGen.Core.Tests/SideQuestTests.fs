@@ -770,42 +770,45 @@ let private away: Event list =
       PartyMoved(LocationId "moor", opened.Party) ]
 
 let private servedTests =
+    let job = Some withHandIn.Key
+    let start = story false withHandIn
+    let at (events: Event list) (pages: Page list) = Evolve.fold (worldOf pages) events
+
     testList
         "the story a page serves"
-        [ test "the job while its people or places are here; the last one served when nothing is" {
-              let start = story false withHandIn
+        [ test "the one that is here; the player's words where both are, or none" {
+              let both = StoryArc.Unsure [ job; None ]
+              Expect.equal (StoryArc.serves (worldOf start)) both "Tam and the cliff foot"
+              Expect.equal (StoryArc.serves (at away start)) both "nothing of either"
 
-              Expect.equal
-                  (StoryArc.serves start)
-                  (StoryArc.Unsure [ Some withHandIn.Key; None ])
-                  "Tam and the cliff foot"
+              let withTam = away @ [ CharacterMoved(tam, LocationId "moor") ]
+              Expect.equal (StoryArc.serves (at withTam start)) (StoryArc.Serves job) "Tam only"
 
-              let gone = start @ [ page 3 away ]
-              Expect.equal (StoryArc.serves gone) (StoryArc.Serves(Some withHandIn.Key)) "still the job"
+              let noTam = [ CharacterMoved(tam, cave) ]
+              Expect.equal (StoryArc.serves (at noTam start)) (StoryArc.Serves None) "the cliff foot only"
           }
 
-          test "the job is set aside after eight turn pages away; a fight's rounds and safe places do not count" {
-              let gone = story false withHandIn @ [ page 3 away ]
-              let set aside = StoryArc.serves aside = StoryArc.Serves None
-              Expect.isFalse (set (gone @ quiet 4 9)) "seven"
-              Expect.isTrue (set (gone @ quiet 4 10)) "eight"
-
-              let round = { page 10 [] with Round = Some 1 }
-              Expect.isFalse (set (gone @ quiet 4 9 @ [ round ])) "a round"
-
-              let safe = story false withHandIn @ [ page 3 (away @ [ PlaceJudged(LocationId "moor", true) ]) ]
-              Expect.isFalse (set (safe @ quiet 4 30)) "an inn"
+          test "no job, or none open: the main story, and nothing is asked" {
+              Expect.equal (StoryArc.serves opened) (StoryArc.Serves None) "none yet"
+              let over = at [ SideQuestEnded(withHandIn.Key, Broken, 3) ] start
+              Expect.equal (StoryArc.serves over) (StoryArc.Serves None) "over"
           }
 
-          test "a beat that happened starts the count again" {
-              let moved =
-                  story false withHandIn
-                  @ [ page 3 away ]
-                  @ quiet 4 7
-                  @ [ happened withHandIn 8 [ obstacle withHandIn ] ]
+          test "who travels with the party, and what they carry, says nothing" {
+              let world = at away start
 
-              Expect.equal (StoryArc.serves (moved @ quiet 9 15)) (StoryArc.Serves(Some withHandIn.Key)) "seven more"
-              Expect.equal (StoryArc.serves (moved @ quiet 9 16)) (StoryArc.Serves None) "eight more"
+              let joined =
+                  { world with
+                      Party = world.Party @ [ tam ] }
+
+              let along = Evolve.fold joined [ CharacterMoved(tam, LocationId "moor") ]
+              Expect.equal (StoryArc.serves along) (StoryArc.Unsure [ job; None ]) "Tam has joined"
+          }
+
+          test "no count of pages takes the story away" {
+              let gone = start @ [ page 3 away ] @ quiet 4 60
+              Expect.equal (worldOf gone).Serving job "still the job"
+              Expect.equal (StoryArc.serves (worldOf gone)) (StoryArc.Unsure [ job; None ]) "the words can change it"
           } ]
 
 let private waitingTests =

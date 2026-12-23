@@ -508,7 +508,7 @@ let takenQuestion (title: string) (goal: string) (holder: string) (input: string
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
 /// The words that answer the choosing question for `count` jobs: a letter each, in the note's order, and none.
-let chosenWords (count: int) = ([ "A"; "B"; "C" ] |> List.truncate count) @ [ "NONE" ]
+let chosenWords (count: int) = List.init count (fun index -> string (char (int 'A' + index))) @ [ "NONE" ]
 
 /// The choosing question (#272), after a page with several jobs in its note: which one did the party take? `jobs`: title,
 /// goal and holder, in the note's order. `read`: the page the player had read when they wrote, for "the first" or "the
@@ -540,6 +540,30 @@ let chosenQuestion
           yield $"What happened: {told}"
           yield
               "Which of these jobs did the party take on this page? \"The first\" or \"the last\" means the order in what the player had just read. If the party wants more than one, answer the one it begins with, or else the one the player names first."
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
+/// The served question (#334), after a page while a job is open and the place does not say whose page it was.
+let servedRule =
+    "You help run a D&D storybook game. The party has several stories open and may follow any of them, or none, for as long as it likes. Judge by what the player wrote: what the party sets out to do, goes toward, asks about or works at. Rest, meals, shopping and idle talk follow none of them."
+
+/// `stories`: each one's name and what it is about, never a truth the party has not learned. `words`: `chosenWords`.
+let servedQuestion (stories: (string * string) list) (input: string) (told: string) (order: string list) =
+    let lettered = List.zip (List.truncate stories.Length (chosenWords stories.Length)) stories
+
+    let options =
+        Map
+            [ yield! lettered |> List.map (fun (letter, (name, _)) -> letter, $"the party follows {name}")
+              yield "NONE", "it follows none of them on this page, or it is not clear which" ]
+
+    String.concat
+        "\n"
+        [ yield "Open stories:"
+          for letter, (name, about) in lettered do
+              yield $"{letter}. {name}: {about}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield "Which of these stories is the party following on this page?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 

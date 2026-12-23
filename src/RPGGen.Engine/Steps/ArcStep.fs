@@ -13,9 +13,15 @@ open RPGGen.Engine.Shared
 /// The calls that make jobs (#272).
 type JobWriter =
     {
-        /// Which of several jobs a page took: the words that may answer, and the question for an option order. The odds in
-        /// each order.
-        Which: string list -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
+        /// A question with one answer of several (the agent's name, the rule, the words that may answer, the question for an
+        /// option order): the odds in each order.
+        Which:
+            string
+                -> string
+                -> string list
+                -> (string list -> string)
+                -> CancellationToken
+                -> Task<Map<string, float> option list>
         /// Jobs for the hub the party is in, held by one of these ids.
         Hooks: string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>
         /// The small story of a job taken: one of these shapes, handed in to one of these names.
@@ -105,11 +111,11 @@ let private closedOdds (engine: Engine) agent rule (words: string list) (questio
 /// `ArcWriter.Jobs` against the model.
 let jobWriter (engine: Engine) : JobWriter =
     { Which =
-        fun words question ct ->
+        fun agent rule words question ct ->
             task {
-                // A failed question has no odds in either order, so no job is taken.
+                // A failed question has no odds in either order, so it has no answer.
                 try
-                    return! closedOdds engine "takencheck" ArcPrompts.takenRule words question ct
+                    return! closedOdds engine agent rule words question ct
                 with _ ->
                     return []
             }
@@ -701,21 +707,43 @@ let takenQuestion (shown: World) (page: Page) (hook: Hook) : string list -> stri
 let takes (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (page: Page) (hook: Hook) =
     ask "takencheck" ArcPrompts.takenRule (takenQuestion shown page hook)
 
-/// Which of several jobs did the party take on `page`? None: none, or no clear answer. `read`: the page before it.
-let private which ask (shown: World) (read: string) (page: Page) (hooks: Hook list) =
+/// The one of `choices` whose letter the question answers. None: none of them, or no clear answer.
+let private choice ask agent rule question (choices: 'choice list) =
     task {
-        let words = ArcPrompts.chosenWords hooks.Length
-
-        let jobs = hooks |> List.map (fun hook -> hook.Title, hook.Goal, SideQuests.holderName shown hook)
-
-        let! odds = ask words (ArcPrompts.chosenQuestion jobs read page.Input page.Beat)
+        let words = ArcPrompts.chosenWords choices.Length
+        let! odds = ask agent rule words question
 
         return
             Odds.verdict Notebook.threshold words odds
             |> Option.bind (fun word ->
-                List.zip (List.truncate hooks.Length words) hooks |> List.tryFind (fst >> (=) word))
+                List.zip (List.truncate choices.Length words) choices |> List.tryFind (fst >> (=) word))
             |> Option.map snd
     }
+
+/// Which story did the party follow on `page`, of these (#334, `StoryArc.Unsure`)? None: none, or no clear answer.
+/// `world`: after the page.
+let follows ask (world: World) (page: Page) (stories: SideKey option list) =
+    let told (story: SideKey option) =
+        match world.Sides |> List.tryFind (fun side -> Some side.Key = story) with
+        | Some side ->
+            World.tryQuest side.Quest world
+            |> Option.map (fun quest -> $"\"{quest.Title}\"", quest.Goal)
+            |> Option.defaultValue ("a job", "")
+        | None ->
+            "the main story",
+            world.Arc |> Option.bind StoryArc.current |> Option.map _.Question |> Option.defaultValue ""
+
+    choice
+        ask
+        "servedcheck"
+        ArcPrompts.servedRule
+        (ArcPrompts.servedQuestion (stories |> List.map told) page.Input page.Beat)
+        stories
+
+/// Which of several jobs did the party take on `page`? None: none, or no clear answer. `read`: the page before it.
+let private which ask (shown: World) (read: string) (page: Page) (hooks: Hook list) =
+    let jobs = hooks |> List.map (fun hook -> hook.Title, hook.Goal, SideQuests.holderName shown hook)
+    choice ask "takencheck" ArcPrompts.takenRule (ArcPrompts.chosenQuestion jobs read page.Input page.Beat) hooks
 
 /// The job the party took on the last of `pages`: one in the page's note is asked about alone (`takes`), several in one
 /// question (`which`). Turn pages just before it whose step was lost are asked about first, each with its own words, so an
@@ -866,7 +894,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let! taken =
                 match calls.Writer.Jobs with
                 | Some jobs when turnPage last ->
-                    taking calls.Ask (fun words question -> jobs.Which words question ct) world pages
+                    taking
+                        calls.Ask
+                        (fun agent rule words question -> jobs.Which agent rule words question ct)
+                        world
+                        pages
                 | _ -> Task.FromResult []
 
             let world = Evolve.fold world taken
@@ -907,24 +939,35 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            // A job drafted now is served from this page on.
-            let served =
-                if not made.IsEmpty then
-                    made
-                elif turnPage last && not world.Sides.IsEmpty then
-                    let before = (Evolve.ofPages known).Serving
+            // A job drafted now is served from this page on. The answer counts from the next page: a story's next turn waits for
+            // the party to be where it happens, which only this page's end tells (#334, §4b).
+            let! served =
+                task {
+                    if not made.IsEmpty then
+                        return made
+                    elif not (turnPage last) then
+                        return []
+                    else
+                        let world = Evolve.ofPages known
 
-                    let story =
-                        match StoryArc.serves known with
-                        | StoryArc.Serves story -> story
-                        // The question that chooses comes with slice 4 (#272): until then the story of the page before,
-                        // else the first side quest here.
-                        | StoryArc.Unsure several when List.contains before several -> before
-                        | StoryArc.Unsure several -> List.head several
+                        let! story =
+                            match StoryArc.serves world, calls.Writer.Jobs with
+                            | StoryArc.Serves story, _ -> Task.FromResult story
+                            | StoryArc.Unsure _, None -> Task.FromResult world.Serving
+                            | StoryArc.Unsure several, Some jobs ->
+                                task {
+                                    let! followed =
+                                        follows
+                                            (fun agent rule words question -> jobs.Which agent rule words question ct)
+                                            world
+                                            last
+                                            several
 
-                    if story = before then [] else [ QuestServed(story, last.Number) ]
-                else
-                    []
+                                    return followed |> Option.defaultValue world.Serving
+                                }
+
+                        return if story = world.Serving then [] else [ QuestServed(story, last.Number) ]
+                }
 
             return events @ served, draftProblems @ detailProblems @ seedProblems @ questProblems
     }

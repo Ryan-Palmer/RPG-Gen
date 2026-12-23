@@ -279,9 +279,9 @@ let chooseRun (smoke: bool) (repeats: int) (label: string) =
                     let pages = [ opening; page ]
                     let live = ArcStep.jobWriter engine
 
-                    let choose words question =
+                    let choose agent rule words question =
                         task {
-                            let! odds = live.Which words question CancellationToken.None
+                            let! odds = live.Which agent rule words question CancellationToken.None
 
                             Jsonl.append
                                 (Path.Combine(folder, "asked.jsonl"))

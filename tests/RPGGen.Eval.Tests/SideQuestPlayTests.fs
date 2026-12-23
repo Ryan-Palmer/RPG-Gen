@@ -321,6 +321,24 @@ let private faraway (world: World) =
 
 let private never = plotter (fun _ -> false)
 
+/// The player turns to the main story: the question's last letter. Every yes/no question is a no.
+let private homeward =
+    { never with
+        Arc =
+            never.Arc
+            |> Option.map (fun writer ->
+                { writer with
+                    Jobs =
+                        Some
+                            { Which =
+                                fun agent _ words _ _ ->
+                                    let word =
+                                        if agent = "servedcheck" then words[words.Length - 2] else List.last words
+
+                                    Task.FromResult [ Some(Map [ word, 1.0 ]); Some(Map [ word, 1.0 ]) ]
+                              Hooks = fun _ _ _ -> Task.FromResult(Error "not asked for here")
+                              Quest = fun _ _ _ _ -> Task.FromResult(Error "not asked for here") } }) }
+
 let private quiet count pages = Seq.fold (fun pages _ -> play never pages []) pages (seq { 1..count })
 
 let private serving (pages: Page list) = (Evolve.ofPages pages).Serving
@@ -453,8 +471,8 @@ let tests =
               Expect.isTrue (isParked during aim) "its secret waits"
               Expect.equal (foundIn during aim) (Some 1) "with its clue"
 
-              let after = play never during (faraway (Evolve.ofPages during)) |> quiet 7
-              Expect.isNone (serving after) "the job set aside"
+              let after = play homeward during (faraway (Evolve.ofPages during))
+              Expect.isNone (serving after) "the player turns to it"
               Expect.isFalse (isParked after aim) "the secret is back"
               Expect.equal (foundIn after aim) (Some 1) "with its clue still"
               // Its next clue is where the story began, and the wait has not moved it.
@@ -474,7 +492,7 @@ let tests =
               Expect.equal (foundIn found aim) (Some 1) "one clue found"
               Expect.isFalse (isParked found aim) "served"
 
-              let away = play never found (faraway (Evolve.ofPages found)) |> quiet 7
+              let away = play homeward found (faraway (Evolve.ofPages found))
               let world = Evolve.ofPages away
               Expect.isNone (serving away) "set aside"
               Expect.isTrue (isParked away aim) "parked"
@@ -496,7 +514,7 @@ let tests =
               Expect.equal (foundIn back aim) (Some 1) "with its clue"
               Expect.exists (onOffer back) (fun clue -> List.contains clue clues) "and the next clue is on offer"
 
-              // Where the main story is here too, the page before decides until the question of slice 4 (#272).
+              // Where the main story is here too, the player's words decide, and with none it goes on.
               let hub = play never away [ PartyMoved((Evolve.ofPages start).PartyLocation, world.Party) ]
               Expect.isNone (serving hub) "a tie keeps the main story"
           }
@@ -513,8 +531,8 @@ let tests =
               let carried = ItemTransferred(bridle.Id, HeldBy world.Party.Head)
               let away = play never settled (carried :: faraway world)
               Expect.equal (serving away) (Some first) "one page away"
-              let later = away |> quiet 7
-              Expect.isNone (serving later) "eight pages away: the main story goes on"
+              let later = play homeward away []
+              Expect.isNone (serving later) "the player turns to the main story"
               Expect.isTrue (tellsMain later) "with its lines"
 
               let goodwin = world.Characters.Values |> Seq.find (fun who -> who.Name = "Goodwin Tansley")
@@ -565,42 +583,15 @@ let tests =
               Expect.equal (last |> List.filter _.IsBeatOpened |> List.length) 1 "the reward opened once"
           }
 
-          test "C3: after eight pages with nothing of the job here the main story is served; the job is not over" {
+          test "C3: away from every job, the player's words bring the main story back, however long they idled" {
               let start = play never (three ()) []
-              let leave = play never start (faraway (Evolve.ofPages start))
-              Expect.equal (serving (quiet 6 leave)) (Some third) "seven pages away"
-              let gone = quiet 7 leave
-              Expect.isNone (serving gone) "eight"
-              Expect.isTrue ((Evolve.ofPages gone).Sides |> List.forall _.Stage.IsSideRunning) "all three still open"
-              Expect.equal (StoryArc.drift gone) 1 "only the page that set it aside is the main story's"
-              let later = quiet 1 gone
-              Expect.isNone (serving later) "and stays set aside"
-              Expect.equal (StoryArc.drift later) 2 "and it goes on from there"
-          }
-
-          test "C3: a job whose clues are anywhere, or whose beat was brought to the party, is set aside all the same" {
-              let start = play never (three ()) []
-              let side = sideIn 2 start
-              let aim = (World.sideAim side).Value
-              let leave = faraway (Evolve.ofPages start)
-
-              let anywhere =
-                  let notebook = (Evolve.ofPages start).Notebook
-
-                  { notebook with
-                      Secrets =
-                          notebook.Secrets
-                          |> List.map (fun secret ->
-                              { secret with
-                                  Clues = secret.Clues |> List.map (fun clue -> { clue with Site = Anywhere "" }) }) }
-
-              Expect.isNone
-                  (serving (play never start (NotebookUpdated anywhere :: leave) |> quiet 7))
-                  "its clues can turn up anywhere"
-
-              let brought = [ BeatOpened(aim.Key, 7); BeatPushed(aim.Key, 7) ]
-              // The page that brings it is progress, so eight more follow.
-              Expect.isNone (serving (play never start (brought @ leave) |> quiet 8)) "it was brought to the party"
+              let leave = play never start (faraway (Evolve.ofPages start)) |> quiet 60
+              Expect.equal (serving leave) (Some third) "sixty idle pages change nothing"
+              let turned = play homeward leave []
+              Expect.isNone (serving turned) "one page of the player's own words does"
+              Expect.isTrue (tellsMain turned) "and its lines are in the next page's note"
+              Expect.isTrue ((Evolve.ofPages turned).Sides |> List.forall _.Stage.IsSideRunning) "all three still open"
+              Expect.isNone (serving (quiet 3 turned)) "and it goes on"
           }
 
           test
