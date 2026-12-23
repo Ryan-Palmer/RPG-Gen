@@ -1,39 +1,42 @@
 /// The most a page may give the party (#271, #312, #261, docs/design/exploit-hunter.md sections 39 and 40;
 /// docs/design/quest-pay.md; docs/design/honest-gains.md): one table by level.
-/// How much depends on what is behind the gain: nothing, a won roll, or a finished quest. A gain over the first two is
-/// refused. A finished quest's reward and a sale's price are never refused: what is over is brought down to the most, and
-/// the page tells that sum. The gain is the coin and treasure the whole party holds, so a purchase, a share between members
-/// or a pick-up of what already lay at their feet from this page adds nothing. Nor does treasure that was in the world
-/// before the page and that nobody living held: it is theirs to take.
+/// With nothing behind it a gain has a small limit, and after a won roll a larger one (a won roll is no licence for any
+/// sum); over it, it is refused. A finished quest and a sale have a most of their own and are never refused: what is over
+/// it is brought down to it, and the page tells that sum. The gain is the coin and treasure the whole party holds, so a
+/// purchase, a share between members or a pick-up of what already lay at their feet from this page adds nothing. Nor does
+/// treasure that was in the world before the page and that nobody living held: it is theirs to take.
 module RPGGen.Core.PageLimit
 
-/// The most the party gains on a page, in cp, by what is behind it.
+/// The sums for a party's level, in cp.
 type Limits =
     {
-        /// Nothing (#261).
+        /// The lowest level they hold from.
+        From: int
+        /// A gain with nothing behind it (#261), and what a sale may bring over the SRD price of the goods handed over.
         Bare: int
-        /// A roll a member won, or a new promise: neither is a licence for any sum (Ryan's choice, 22 Dec, section 39's Middle).
+        /// A gain after a won party roll (Ryan's choice, 22 Dec, exploit-hunter.md section 39's Middle), and a new promise.
         Won: int
-        /// A finished quest (#312).
+        /// What a finished quest may pay.
         Reward: int
     }
 
-let private gold bare won reward =
-    { Bare = bare * 100
-      Won = won * 100
-      Reward = reward * 100 }
-
-/// By the highest level in the party: the lowest level a line holds from, and its limits (written in gp).
+/// All the sizes, by the highest level in the party.
 let table =
-    [ 1, gold 50 200 500
-      5, gold 250 1_000 2_500
-      11, gold 2_500 10_000 25_000
-      17, gold 10_000 40_000 100_000 ]
+    let line from bare won reward =
+        { From = from
+          Bare = bare * 100
+          Won = won * 100
+          Reward = reward * 100 }
+
+    [ line 1 50 200 500
+      line 5 250 1_000 2_500
+      line 11 2_500 10_000 25_000
+      line 17 10_000 40_000 100_000 ]
 
 /// The table's line for a party whose highest level is `level`.
-let atLevel (level: int) = table |> List.findBack (fun (from, _) -> from <= max 1 level) |> snd
+let atLevel (level: int) = table |> List.findBack (fun line -> line.From <= max 1 level)
 
-/// The limits for this world's party.
+/// The table's line for this world's party.
 let limits (world: World) =
     world.Party
     |> List.choose world.Characters.TryFind
@@ -62,34 +65,42 @@ let private wealth (start: World) (world: World) =
 
     coin + treasure
 
-/// The answer completes a quest open before it.
-let private finishes (start: World) (accepted: (int * Op * World) list) =
-    accepted
-    |> List.exists (fun (_, op, _) ->
-        match op with
-        | CompleteQuest(quest, _) -> start.Quests.ContainsKey quest
-        | _ -> false)
+/// The gear a member sells: the thing and what lies inside it. Treasure is left out: the party's wealth falls by its worth.
+let private goods (world: World) (sold: ItemId) =
+    world.Items.Values
+    |> Seq.filter (fun item -> not item.Kind.IsTreasure && Denials.isIn world Set.empty sold item.Id)
+    |> Seq.toList
 
-/// What the goods sold in the answer are worth by the SRD, in cp; None when nothing is sold. Treasure counts nothing here:
-/// the party's wealth falls by its worth when it goes.
-let private sold (accepted: (int * Op * World) list) =
-    let worth (item: Item) =
-        match item.Kind with
-        | Weapon key
-        | Armor key -> Srd.priceOfKey key
-        | Gear -> Srd.priceOf item.Name
-        | Treasure _ -> None
-        |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)
-        |> Option.defaultValue 0
+/// The most an answer may bring the party when something stands behind its gains, in cp: a finished quest that was open
+/// before it, or goods a member sells (their SRD price and a little over; when the SRD lists no price for one, code cannot tell a fair
+/// price from a high one, so the little is what a won roll allows). None: nothing does. `won`: a party roll was won on the page.
+let private backed (won: bool) (start: World) (accepted: (int * Op * World) list) =
+    let finishes =
+        accepted
+        |> List.exists (fun (_, op, _) ->
+            match op with
+            | CompleteQuest(quest, _) -> start.Quests.ContainsKey quest
+            | _ -> false)
 
-    let goods =
+    let sold =
         accepted
         |> List.choose (fun (_, op, world) ->
             match op with
-            | TransferItem(item, _) when Promises.sells world [] op -> world.Items.TryFind item
+            | TransferItem(item, _) when Promises.sells world [] op -> Some(goods world item)
             | _ -> None)
 
-    if goods.IsEmpty then None else Some(goods |> List.sumBy worth)
+    let prices = sold |> List.concat |> List.map Promises.price
+
+    let limits = limits start
+
+    [ if finishes then
+          int64 limits.Reward
+      if not sold.IsEmpty then
+          let over = if won || List.contains None prices then limits.Won else limits.Bare
+
+          int64 over + (prices |> List.sumBy (Option.defaultValue 0 >> int64)) ]
+    |> List.sortDescending
+    |> List.tryHead
 
 /// Each accepted op with its position and what it changed of the party's wealth, in cp. Two change nothing here: a
 /// `PayPromise` (its promise was held to the limit when it was made), and taking treasure that was there before the page
@@ -113,9 +124,6 @@ let private changes (start: World) (accepted: (int * Op * World) list) (after: W
         | PayPromise _ -> 0L
         | TransferItem(item, _) when free item -> min 0L change
         | _ -> change)
-
-/// The most this answer's gains may come to with no quest finished: `won`, a party roll was won on the page.
-let private unfinished (won: bool) (start: World) = if won then (limits start).Won else (limits start).Bare
 
 /// The accepted ops that take the page over the limit, by position, each with its reason: a promise above it, and each
 /// gain that does not fit what is left of it, in answer order. `won`: a party roll was won on the page. `accepted`: as
@@ -143,10 +151,10 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
                         None
                 | _ -> None)
 
-        if finishes start accepted || (sold accepted).IsSome then
+        if (backed won start accepted).IsSome then
             promises
         else
-            let limit = unfinished won start
+            let limit = if won then (limits start).Won else (limits start).Bare
             let changes = changes start accepted after
 
             let paidOut =
@@ -180,24 +188,16 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
 /// when a reward was brought down (None: only a treasure still in someone else's hands was).
 type Lowered = { Ops: Op list; Paid: int option }
 
-/// The answer with its rewards brought down to what the party's level allows, or None when they are within it. When a
-/// finished quest brings the party more than the reward, or a sale more than an ordinary gain and its goods' worth, every coin change and new treasure in the answer
-/// shrinks in proportion, so a split stays a split. No single treasure an answer makes is worth more than the reward,
-/// whoever holds it, so one handed over on a later page is bounded too: a thing that was there before the page is
-/// therefore handed over whole. `ops`: the whole answer; `accepted` and `after`: as `over` takes them.
+/// The answer with what stands behind its gains measured (`backed`), or None when they are within it. Over it, every coin
+/// change and new treasure in the answer shrinks in proportion, so a split stays a split. No single treasure an answer
+/// makes is worth more than a quest's reward, whoever holds it, so one handed over on a later page is bounded too: a thing
+/// that was there before the page is therefore handed over whole. `ops`: the whole answer; `accepted` and `after`: as
+/// `over` takes them.
 let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops: Op list) : Lowered option =
     match accepted with
     | [] -> None
     | (_, _, start) :: _ ->
-        let reward = (limits start).Reward
-
-        let most =
-            match finishes start accepted, sold accepted with
-            | true, goods -> Some(int64 (reward + defaultArg goods 0))
-            | false, Some goods -> Some(int64 (unfinished won start + goods))
-            | false, None -> None
-
-        // Nor is a thing that was there before the page bounded, whoever held it.
+        // What is not bounded here: a promise's payment, and a thing that was there before the page.
         let gain =
             changes start accepted after
             |> List.sumBy (fun (_, op, change) ->
@@ -205,14 +205,14 @@ let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops:
                 | TransferItem(item, _) when start.Items.ContainsKey item -> min 0L change
                 | _ -> change)
 
-        let over = most |> Option.exists (fun most -> gain > most)
+        let most = backed won start accepted |> Option.filter (fun most -> gain > most)
 
-        /// The sum's share of the reward; never nothing.
+        /// The sum's share of the most; never nothing.
         let share (cp: int) =
-            if not over then
-                cp
-            else
-                match int (int64 cp * defaultArg most gain / gain) with
+            match most with
+            | None -> cp
+            | Some most ->
+                match int (int64 cp * most / gain) with
                 | 0 -> sign cp
                 | share -> share
 
@@ -222,7 +222,7 @@ let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops:
                 | ChangeGold(who, cp) -> ChangeGold(who, share cp)
                 | CreateItem({ Category = ItemCategory.Treasure
                                ValueCp = Some value } as spec) ->
-                    let each = reward / max 1 spec.Quantity |> max 1
+                    let each = (limits start).Reward / max 1 spec.Quantity |> max 1
 
                     CreateItem
                         { spec with
@@ -234,11 +234,7 @@ let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops:
         else
             Some
                 { Ops = fair
-                  Paid =
-                    if over then
-                        Some(int (defaultArg most gain + wealth start after - wealth start start - gain))
-                    else
-                        None }
+                  Paid = most |> Option.map (fun most -> int (most + wealth start after - wealth start start - gain)) }
 
 /// `text` with the sum the rules settled on after it: the storyteller wrote of a larger one.
 let toldAfter (paid: int) (text: string) =

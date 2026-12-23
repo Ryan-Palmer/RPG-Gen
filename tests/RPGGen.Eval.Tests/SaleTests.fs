@@ -211,10 +211,12 @@ let tests =
                   let applied = Decide.applyInOrder context world ops
                   applied.Rejected |> List.map _.Op, applied.World.Characters[fenn].Gold - world.Characters[fenn].Gold
 
-              let most = (PageLimit.limits world).Bare + 200
               let backwards = Sales.turn [ dagger; ChangeGold(fenn, -1000000); ChangeGold(ilse, 1000000) ]
               let right = [ dagger; ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ]
               Expect.equal (judge backwards) (judge right) "the same as the sale written the right way round"
+
+              // A dagger's 2 gp and a little over (#312, #261).
+              let most = 200 + (PageLimit.limits world).Bare
 
               Expect.equal
                   (judge backwards)
