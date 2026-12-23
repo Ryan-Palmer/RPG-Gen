@@ -7,9 +7,7 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-let private setFile set =
-    let name = if set = "blind" then "edges-blind.json" else "edges.json"
-    Path.Combine(Context.repoRoot, "evals", "labelled", name)
+let private setFile (set: string) = Path.Combine(Context.repoRoot, "evals", "edges", set + ".json")
 
 /// `check`: the set's own checks, no model.
 let run (set: string) (check: bool) (repeats: int) (label: string) =

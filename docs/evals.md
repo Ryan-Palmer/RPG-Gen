@@ -153,6 +153,15 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2b. Edge sets (#398; written 23 Dec, before any run)
+
+What a hero's won act gives in a fight: OPENING, HINDER, GIVEUP or OTHER (`docs/design/clever-acts.md`).
+`evals/edges/seen.json` (40 acts from saved eval fights and made up, for tuning) and `blind.json` (60 acts by an
+independent author, run once with the wording frozen; whoever words the question does not read it).
+`RPGGen.Eval edges [--set blind] --repeats 3 --label <name>`; `--check` counts the labels, no model. An unclear answer
+scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
+(`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an

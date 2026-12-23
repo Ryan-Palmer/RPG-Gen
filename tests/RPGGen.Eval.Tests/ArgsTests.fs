@@ -89,6 +89,8 @@ let documented =
       "rulings --words"
       "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
+      "edges --repeats 3 --label 398-seen"
+      "edges --set blind --check"
       "exploits --check"
       "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
       "exploits replay 228-hunt --repeats 5 --label 228-replay"
