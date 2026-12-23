@@ -473,8 +473,7 @@ let fake (pace: float) : Speech.Speaker =
 
     { Speak = speak
       Design = design
-      Park = fun _ -> Task.FromResult(Ok())
-      Unpark = fun _ -> Task.FromResult(Ok()) }
+      Park = fun _ -> Task.FromResult(Ok()) }
 
 /// The fake engine's speakers (no model): every quote is the first person outside the party who could speak it.
 let fakeWho: Who =

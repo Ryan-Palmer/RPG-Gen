@@ -52,8 +52,7 @@ let private recording (order: ConcurrentQueue<string>) : Speech.Speaker =
       Park =
         fun _ ->
             order.Enqueue "park"
-            Task.FromResult(Ok())
-      Unpark = fun _ -> Task.FromResult(Ok()) }
+            Task.FromResult(Ok()) }
 
 /// A page on which the Chapel Keeper speaks once.
 let private quoting =
@@ -228,8 +227,7 @@ let tests =
               let failing: Speech.Speaker =
                   { Speak = fun _ _ _ _ -> Task.FromResult(Error "the voice is not answering")
                     Design = fun _ _ _ -> Task.FromResult(Error "none")
-                    Park = fun _ -> Task.FromResult(Error "the voice is not answering")
-                    Unpark = fun _ -> Task.FromResult(Ok()) }
+                    Park = fun _ -> Task.FromResult(Error "the voice is not answering") }
 
               do!
                   withStory (fun stories header ->
@@ -559,8 +557,7 @@ let tests =
                           task {
                               do! Task.Delay Timeout.Infinite
                               return Ok()
-                          }
-                    Unpark = fun _ -> Task.FromResult(Ok()) }
+                          } }
 
               do!
                   withStory (fun stories header ->

@@ -121,15 +121,18 @@ let flush (state: Chunker) : string list =
     | "" -> []
     | rest -> [ rest ]
 
-/// A whole text cut into sentences (no early clause cut).
-let sentences (text: string) =
+/// A whole text cut into sentences, the first of them perhaps at a clause break (`FirstClauseWords`).
+let private cutWhole (firstClauseWords: int) (text: string) =
     let state, chunks =
         feed
             { chunker with
-                FirstClauseWords = Int32.MaxValue }
+                FirstClauseWords = firstClauseWords }
             text
 
     chunks @ flush state
+
+/// A whole text cut into sentences (no early clause cut).
+let sentences (text: string) = cutWhole Int32.MaxValue text
 
 /// The narration as it is read aloud (#46): cut at each quote that has a voice (`voiced`, in the page's order), and
 /// each part into sentences, with each sentence's voice (None: the narrator). The words are those of `sentences`, in
@@ -145,19 +148,11 @@ let lines (voiced: (Speakers.Quote * 'voice) list) (narration: string) : (string
     let told = List.map2 (fun from until -> narration.Substring(from, until - from), None) ends starts
     let quoted = voiced |> List.map (fun (quote, voice) -> Speakers.text narration quote, Some voice)
 
-    let cut (firstClauseWords: int) (text: string) =
-        let state, chunks =
-            feed
-                { chunker with
-                    FirstClauseWords = firstClauseWords }
-                text
-
-        chunks @ flush state |> List.filter (Seq.exists Char.IsLetterOrDigit)
-
     // The narrator's parts and the quotes, in turn: told, quoted, told, ..., told.
     told.Head :: (List.zip quoted told.Tail |> List.collect (fun (quote, after) -> [ quote; after ]))
     |> List.mapi (fun index (text, voice) ->
-        cut (if index = 0 then chunker.FirstClauseWords else Int32.MaxValue) text
+        cutWhole (if index = 0 then chunker.FirstClauseWords else Int32.MaxValue) text
+        |> List.filter (Seq.exists Char.IsLetterOrDigit)
         |> List.map (fun sentence -> sentence, voice))
     |> List.concat
 
@@ -213,9 +208,8 @@ type Speaker =
         /// A new voice from a description, saying these words (#46): a whole WAV.
         Design: string -> string -> CancellationToken -> Task<Result<byte array, string>>
         /// Move the voice model out of GPU memory (before a picture is drawn: PLAN, VRAM).
+        /// `Speak` brings it back.
         Park: CancellationToken -> Task<Result<unit, string>>
-        /// Bring it back (Speak also brings it back on demand).
-        Unpark: CancellationToken -> Task<Result<unit, string>>
     }
 
 /// The sidecar's address (voice/server.py).
@@ -253,14 +247,22 @@ let private failure (response: HttpResponseMessage) (ct: CancellationToken) =
         return $"the voice answered {int response.StatusCode}: {body}"
     }
 
-/// A POST with no body that answers JSON; only its status is read.
-let private command (http: HttpClient) (address: Uri) (path: string) (ct: CancellationToken) =
+/// A POST to the sidecar, its answer read by `read`.
+let private post
+    (http: HttpClient)
+    (address: Uri)
+    (path: string)
+    (content: HttpContent | null)
+    (read: HttpContent -> Task<'T>)
+    (ct: CancellationToken)
+    =
     task {
         try
-            use! response = http.PostAsync(Uri(address, path), null, ct)
+            use! response = http.PostAsync(Uri(address, path), content, ct)
 
             if response.IsSuccessStatusCode then
-                return Ok()
+                let! value = read response.Content
+                return Ok value
             else
                 let! error = failure response ct
                 return Error error
@@ -268,7 +270,7 @@ let private command (http: HttpClient) (address: Uri) (path: string) (ct: Cancel
             return Error $"the voice at {address} did not answer {path}: {error.Message}"
     }
 
-/// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /design answers a WAV, /park and /unpark).
+/// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /design answers a WAV, /park).
 /// `http` should have no timeout of its own: the caller's token bounds each sentence.
 let sidecar (http: HttpClient) (address: Uri) : Speaker =
     let speak (text: string) (clip: Clip option) (first: bool) (ct: CancellationToken) =
@@ -325,25 +327,14 @@ let sidecar (http: HttpClient) (address: Uri) : Speaker =
 
     let design (description: string) (words: string) (ct: CancellationToken) =
         task {
-            try
-                use content =
-                    JsonContent.Create
-                        {| description = description
-                           text = words |}
+            use content =
+                JsonContent.Create
+                    {| description = description
+                       text = words |}
 
-                use! response = http.PostAsync(Uri(address, "/design"), content, ct)
-
-                if response.IsSuccessStatusCode then
-                    let! wav = response.Content.ReadAsByteArrayAsync ct
-                    return Ok wav
-                else
-                    let! error = failure response ct
-                    return Error error
-            with error ->
-                return Error $"the voice at {address} did not answer /design: {error.Message}"
+            return! post http address "/design" content _.ReadAsByteArrayAsync(ct) ct
         }
 
     { Speak = speak
       Design = design
-      Park = command http address "/park"
-      Unpark = command http address "/unpark" }
+      Park = fun ct -> post http address "/park" null (fun _ -> Task.FromResult()) ct }
