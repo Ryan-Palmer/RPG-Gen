@@ -39,4 +39,15 @@ Leaving at once, against two wolves: 28% get away now, 66% with Disengage. Over 
 - The page is told who got away, who was carried, and which foes struck as they went, or that none did.
 - The built code gives the same figures as the Disengage column above.
 
-**Not measured yet:** the prompt line. The set `fight-orders-leaving` (14 seen items) and the older fight order sets need one model run, old build beside new. The skirmish cassette is recorded again with the others.
+**The model run, and its marks (written before any run).** Old build: the commit before the new line, with the same scorer. New build: with it. One run of each as listed, about 250 questions; a failed mark is recorded, not moved.
+
+| Set | Old | New |
+|---|---|---|
+| `fight-orders` (27 items, 64 labels), 2 repeats | two runs, A and B | one run |
+| `fight-orders-leaving` (14 seen items), 3 repeats | one run | one run |
+
+- **D1, nothing lost.** On `fight-orders`, the new build's count of right labels is no lower than the worse of A and B, less the difference between A and B. And no label that is right in all four old answers is wrong in both new ones.
+- **D2, nobody leaves unasked.** On `fight-orders`, no item without a flee label gets a leaving hero from the new build, unless an old answer has one there too.
+- **D3, the new words work.** On `fight-orders-leaving`, at least 12 of 14 items have every label right in 2 of 3 answers. The old build is shown beside it.
+
+The 14 items are seen and written by the prompt's author, so D3 shows that the line works at all, not how well it does on fresh words. The skirmish cassette is recorded again with the others.
