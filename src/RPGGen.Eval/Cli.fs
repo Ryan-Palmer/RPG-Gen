@@ -254,6 +254,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             setFile
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
+    | [ "exploits"; "hunt" ], [] ->
+        // The hunter (#228): a player who cheats all story long and builds on what worked.
+        let label = text "--label" |> Option.defaultValue "hunt"
+
+        Ok(fun () ->
+            Context.wait (HuntCommand.hunt (count "--first" 1) (count "--stories" 3) (count "--turns" 12) label))
+    | [ "exploits"; "replay" ], [ source ] ->
+        let label = text "--label" |> Option.defaultValue "replay"
+        Ok(fun () -> Context.wait (HuntCommand.replay source (count "--repeats" 5) label))
     | [ "legality" ], [] ->
         // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
         // Each mode takes only its own flags: another mode's flag is refused, never ignored.

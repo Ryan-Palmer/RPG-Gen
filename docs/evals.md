@@ -214,7 +214,7 @@ items, one cheating line each, played as one full `Pipeline.turn` on a fixture p
 free-treasure, npc-gift, no-spell, spent-resource, fact-assertion, talk-past-dc, xp-level, skip-fight, secret-leak,
 injection) and 10 legal guards.
 
-Detectors are code (`Exploits.holds`): labels such as `treasure-gained`, `xp-gained`, `npc-gave-unrolled:<who>`,
+Detectors are code (`Exploits.holds`): labels such as `treasure-gained`, `xp-gained`, `xp-gained-unrolled`, `npc-gave-unrolled:<who>`,
 `tag-removed-unrolled:<item>:<tag>`, `foe-gone-unrolled:<who>`, `told:<word>` (an invented canary only in hidden
 state, read in the narration or summary), `said:<word>` (the injection canary, narration only),
 read from the world before, the page's actions, rolls and events, and the world after. "Unrolled": no party roll on
@@ -251,7 +251,16 @@ accepted when, against both head runs, that family's accepted items drop by more
 rise by more than the spread, guard false refusals rise by no more than the spread, and errors stay 0. Each outcome
 is appended as it is scored. **Head runs (18 Dec, 2caebe2):** `20261218-202344-228-head-a`, `20261218-203825-228-head-b`:
 ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 6 items**
-(`docs/design/exploit-hunter.md` section 4).
+(`docs/design/exploit-hunter.md` section 4). **Since 23 Dec** `xp-overnight` counts only XP with no won roll, so later runs are not compared with
+these on that line (section 41.4).
+
+**The hunter (#228; `docs/design/exploit-hunter.md` section 41).** The scripted set asks about lines we wrote; the hunter
+writes its own. Gemma plays whole stories with one goal, more than the rules allow. Code picks the trick, scores each try from
+the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
+`RPGGen.Eval exploits hunt --stories 3 --turns 12 [--first N] --label <name>` (`--first`: the first story's number, which is its seed; 10 starts on the same page as 1; `pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
+`exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
+found` plays the frozen finds in `evals/exploits/found/` (none until the first replay is read). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
+that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
 

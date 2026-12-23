@@ -171,6 +171,15 @@ let tests =
                   (errorsOf lampPromised (PayPromise(lampOwed, bramId, 0, [ ItemId "tam-s-purse" ])))
                   "the lamp, not the purse"
 
+              // Paid face to face: the pick-up rule for a party that has just left (#370) is not for promises.
+              let left =
+                  Decide.applyInOrder
+                      (ctx [ 4 ])
+                      lampPromised
+                      [ MoveParty(LocationId "ledge-cave"); PayPromise(lampOwed, bramId, 0, [ ItemId "lamp" ]) ]
+
+              Expect.hasLength left.Rejected 1 "Tam is not in the cave"
+
               let _, events = apply lampPromised [ PayPromise(lampOwed, bramId, 0, [ ItemId "lamp" ]) ]
               Expect.contains events (ItemTransferred(ItemId "lamp", HeldBy bramId)) "handed over"
               Expect.contains events (PromiseKept lampOwed) "kept"
