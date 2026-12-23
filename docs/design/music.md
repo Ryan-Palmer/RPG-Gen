@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down are listed in `Music.rejected` and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); a second one looks for the cause of the harsh sound (section 6).
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down are listed in `Music.rejected` and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler is the last thing to try (section 7, a proposal).
 
 ## 1. Decisions
 
@@ -81,44 +81,56 @@ Measured on the CPU, from saved clips and the decoders alone:
 
 Ryan listened on headphones or stereo, so the one-speaker fault did not spoil the ratings, and XL's loss stands. The fault is still there for a reader on a phone.
 
-### The sound test
+### The sound test: full precision without MP3 does not win
 
-Four pieces (Calm 5, Mystery 5, Peril 1, Battle 5), each decoded at both precisions from one saved latent, so that only the sound differs. `RPGGen.Eval music listen` packs them as 16 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published.
+Ryan rated 16 clips blind: four pieces, each decoded at both precisions from one saved latent. The rule was committed before the clips were made (`4e6f543e` has it in full, with the code). Lossless had to be above Today in three pieces of four, below it in none, and half a mark higher on average.
 
-**Made on 23 December.** ComfyUI made each piece and decoded it at bf16, as the library's clips are (about 5 seconds each, peak 11.1 GB in all). Its `VAEComputeDtype` node cannot decode v1 at fp32: it leaves the vocoder's weight-normalised layers in bf16 and stops with an error. So the same latents were decoded at fp32 on the CPU with ComfyUI's own decoder code (about 40 seconds each). The decoder has no randomness. The saved files show that both decodings of a piece start from the same latent of the same run. Only installed software was used. The rule was not changed.
+| Piece | Today (bf16, V0 MP3) | The same file again | Lossless (fp32, no MP3) | Twice (a second MP3 at 192 kbit/s) | Favourite |
+|---|---|---|---|---|---|
+| Calm | OK | OK | OK | OK | Lossless |
+| Mystery | OK | OK | Good | OK | Lossless |
+| Peril | Good | Good | Good | Good | Today's copy |
+| Battle | Good | Good | Good | Good | Twice |
 
-| Arm | Sound |
-|---|---|
-| Today | bf16, V0 MP3: the library now |
-| TodayAgain | The same file again |
-| Twice | Today's MP3 again at 192 kbit/s: the last test |
-| Lossless | fp32, never an MP3 |
+- **The marks count:** the two copies got the same mark in every piece.
+- **Lossless does not win:** above Today in one piece, and 1.75 against 1.5 on average. The library stays as it is, at bf16 and V0.
+- **Twice got Today's marks** and was a favourite once. So the errors measured above are real but are not what Ryan hears as poor: the sound is the model's own.
 
-**The rule (written before any clip is made).** One question: is Lossless better than Today? Bad 0 to Great 3. "Today" is the mean of its two copies.
+If fp32 is ever wanted: ComfyUI's `VAEComputeDtype` node cannot decode v1 at fp32 (it leaves the vocoder's weight-normalised layers in bf16 and stops with an error). Its `--fp32-vae` option can (tried on the CPU, about 40 seconds a clip).
 
-1. If the two copies differ by a mark or more on average over the four pieces, the marks decide nothing. Ryan compares Today and Lossless side by side instead.
-2. Lossless **wins** if it is above Today in at least three pieces, below it in none, and at least half a mark higher on average.
-3. If it wins, `music draw` makes the library that way (decoder at fp32, no MP3), and the kept takes are made again from their seeds.
-4. If it does not, the sound is the model's own: the library stays, and the sampler is the next thing to try.
+## 7. The sampler: a proposal (23 December; not approved, nothing made)
 
-Twice is reported and decides nothing. A fifth version, one channel on both sides, was dropped before the run: on headphones it can only sound flatter. Four pieces is little evidence: this finds a large difference only.
+**What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we use:
 
-**If Lossless wins, the change is small.** Nothing changes in play: the app plays files made once.
+| Setting | Ours | ACE-Step's own | In ComfyUI, with nothing new installed |
+|---|---|---|---|
+| Steps, shift | 50, 5 | 60, 3 | Yes |
+| Guidance | 5 with a tonemap, every step | 15 over the middle half, none outside it | Yes (`CFGOverride`) |
+| Kind of guidance | Plain | APG: momentum -0.75, limit 2.5, nothing along the prediction | Nearly: the `APG` node works on the clean estimate and all channels together, ACE-Step on the velocity and each channel |
+| Extra weakening of words and attention (ERG), omega 10 | None | On | No |
 
-- Start ComfyUI with its own `--fp32-vae` option when music is made. Tried on the CPU, with ComfyUI's own loader: it runs and gives exactly the test's sound. On the GPU it is not tried; the decoder may need more memory there than the 11.1 GB peak of bf16.
-- Save FLAC and not MP3: `music draw`'s save step, the library's file names and the server's file types. A minute is about 6.5 MB, against about 2 MB as an MP3.
-- Make the 24 v1 clips again. Their seeds give the same music (the test's four pieces match their earlier MP3s, correlation 0.999 or more), at about 5 seconds each on the GPU at bf16.
-- The nine XL clips stay as they are: their code is deleted, and XL is not decoded in bf16.
+So this tests settings **like** ACE-Step's own. A loss would not prove that its own program sounds no better; that needs a new install.
 
-Decoding on the CPU instead takes about 40 seconds a clip (10 threads), about 16 minutes for the 24. It needs a tool that is not written, so the option is the simpler way.
+**The test.** Any change of sampler makes other music, so one clip against one clip is mostly luck. Ryan therefore hears pairs, and picks the one they would rather have behind a page.
 
-When it is decided, delete `music listen`.
+- 10 pairs: Calm, Tension, Peril, Battle and Triumph, two new seeds each, never heard and outside the library. Each pair has the same words and seed; order and sides are shuffled.
+- 12 seconds of each clip, at one loudness, encoded as the library is.
+- **Ryan's time:** 4 minutes of sound, about 9 minutes in all. The sound test had 5 minutes 20 of sound and took about 12.
+- **GPU:** 20 clips at about 6 seconds, so about 2 minutes; book 5. Gemma unloaded, about 8 GB. The first clip shows whether ComfyUI takes the workflow. If it fails twice, the test stops.
 
-## 7. Licence
+**The rule.** One pick a pair, always one of the two.
+
+1. The new settings **win** with 8 picks of 10 or more. By luck alone that happens 1 time in 18.
+2. If they win, `music draw` uses them for new clips. The library's clips stay, and the votes (#320) sort old from new.
+3. If they do not, ComfyUI's template stays and the search for a better sound ends. More seeds and the votes are then the way to a better library.
+
+Ten pairs find a large difference only: settings that Ryan truly prefers 8 times in 10 would pass about 2 times in 3. The settings are fixed by the table before any clip is heard, with the `APG` node's limit at 7 (2.5 for each of 8 channels taken together), and are not tuned on these clips.
+
+## 8. Licence
 
 The model card and the repository both give ACE-Step v1 as Apache 2.0. Neither says who owns the output or mentions commercial use. Both ask users to disclose AI involvement and to check that a piece is original. If clips are ever published, say they are AI-made. Some clips in the local library are ACE-Step 1.5 XL's: its model card says MIT, the Comfy-Org repackage we downloaded says Apache 2.0.
 
-## 8. Left out
+## 9. Left out
 
 - **Ambience** (rain, a tavern, fog on the canals). ACE-Step is a music model; ambience by place would be a second layer with its own sounds.
 - **Music in the bound book** (#48's export).
