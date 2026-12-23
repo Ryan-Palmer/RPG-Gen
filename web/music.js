@@ -2,10 +2,12 @@
 // and crossfaded with Web Audio, and turned down while the storyteller speaks. Off unless the reader turns it on in the
 // settings; nothing is fetched until then.
 //
-// A clip has no clean loop point, so each one fades in over the end of the one before; a mood with several clips plays
-// them in turn. In a hidden tab it pauses, unless the storyteller is still reading there. The player's state is on
-// #music for tests: data-state (off, silent: nothing to play, or playing), data-mood (the mood playing), data-clips
-// (clips begun since it began), data-ducked and data-paused.
+// A clip has no clean loop point, so each one fades in over the end of the one before. The next clip of a mood is drawn by
+// how well it is liked, and less often the more lately it played. A button beside the setting asks for another tune at
+// once (#320): that is a vote against the clip playing, and a clip that plays to its end gets a small vote for it.
+// In a hidden tab it pauses, unless the storyteller is still reading there. The player's state is on #music for tests:
+// data-state (off, silent: nothing to play, or playing), data-mood (the mood playing), data-clips (clips set up so far),
+// data-ducked and data-paused.
 import { el } from "./dom.js";
 import { changedEvent } from "./settings.js";
 const volumes = { soft: 0.12, medium: 0.25, full: 0.5 };
@@ -15,6 +17,8 @@ const duckedTo = 0.3;
 const longestFade = 6;
 /** Seconds the old mood takes to leave when the mood changes. */
 const moodFade = 3;
+/** Seconds one clip gives way to another when the reader asks for a new tune. */
+const refreshFade = 0.4;
 /** Every clip is brought to this loudness (root mean square), so no mood is louder than another. */
 const loudness = 0.12;
 /** Fade curves of equal power: two crossing sounds keep their loudness. */
@@ -27,31 +31,39 @@ function evened(buffer) {
     const mean = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
     return mean > 0.001 ? Math.min(4, loudness / mean) : 1;
 }
-/** One mood playing: its clips in turn, each begun before the last one ends, until it is told to leave. */
+/** One mood playing: a clip at a time, each begun before the last one ends, until it is told to leave. */
 class Track {
     context;
     next;
+    ended;
     out;
+    /** The clips set up, in order, and when each is heard over the one before. */
     playing = [];
     nextAt;
     constructor(context, to, 
     /** The next clip to play. */
-    next) {
+    next, 
+    /** A clip has played to its end. */
+    ended, 
+    /** Seconds the first clip takes to fade in, if not as long as the others. */
+    firstFade) {
         this.context = context;
         this.next = next;
+        this.ended = ended;
         this.out = context.createGain();
         this.out.connect(to);
         this.nextAt = context.currentTime + 0.05;
         // Two are always set up ahead, so the audio clock starts the next one, not a timer a hidden tab would slow down.
-        this.queue();
+        this.queue(firstFade);
         this.queue();
     }
-    queue() {
-        const buffer = this.next();
+    queue(fadeIn) {
+        const take = this.next();
+        const { buffer } = take;
         const fade = Math.min(longestFade, buffer.duration / 4);
         const [from, end] = [this.nextAt, this.nextAt + buffer.duration];
         const level = this.context.createGain();
-        level.gain.setValueCurveAtTime(rise, from, fade);
+        level.gain.setValueCurveAtTime(rise, from, fadeIn ?? fade);
         level.gain.setValueCurveAtTime(fall, end - fade, fade);
         level.connect(this.out);
         const even = this.context.createGain();
@@ -61,19 +73,26 @@ class Track {
         source.buffer = buffer;
         source.connect(even);
         source.onended = () => {
-            this.playing = this.playing.filter((other) => other !== source);
+            this.playing = this.playing.filter((other) => other.source !== source);
             this.queue();
+            this.ended(take);
         };
         source.start(from);
-        this.playing.push(source);
+        this.playing.push({ source, take, heardFrom: from + fade / 2 });
         this.nextAt = end - fade;
     }
-    leave() {
+    /** The clip heard now, and the one set up to follow it. */
+    heard() {
         const now = this.context.currentTime;
-        this.out.gain.setValueCurveAtTime(fall, now, moodFade);
-        for (const source of this.playing) {
+        const at = Math.max(0, this.playing.findLastIndex((clip) => clip.heardFrom <= now));
+        return [this.playing[at].take, this.playing[at + 1]?.take];
+    }
+    leave(fade = moodFade) {
+        const now = this.context.currentTime;
+        this.out.gain.setValueCurveAtTime(fall, now, fade);
+        for (const { source } of this.playing) {
             source.onended = null;
-            source.stop(now + moodFade);
+            source.stop(now + fade);
         }
         this.playing = [];
     }
@@ -91,14 +110,19 @@ export class Music {
     library;
     /** Clips decoded so far, by address; only the playing mood's are kept (a minute of sound is some 20 MB). */
     decoded = new Map();
+    /** The playing mood's clips. */
+    takes = [];
     clips = 0;
-    /** Clips begun for each mood, so a mood that comes back goes on with its next clip, not its first again. */
+    /** When each clip was last set up, by address, counted in clips. */
     turns = new Map();
+    refresh = el("button", { type: "button", class: "another-tune" });
     /** `voice`: #voice, whose data-state and data-muted say whether the storyteller is heard. */
     constructor(voice) {
         this.voice = voice;
         this.root.hidden = true;
         document.body.append(this.root);
+        this.refresh.addEventListener("click", () => this.another());
+        document.querySelector("#settings input[name=music]")?.closest("fieldset")?.append(this.refresh);
         this.setState("off");
         document.addEventListener(changedEvent, () => this.follow());
         // Browsers start sound only after a gesture: every click or key lets the context run.
@@ -123,6 +147,10 @@ export class Music {
         this.root.dataset.state = state;
         if (state !== "playing")
             delete this.root.dataset.mood;
+        const only = this.takes.length < 2;
+        this.refresh.hidden = state !== "playing";
+        this.refresh.disabled = only;
+        this.refresh.textContent = only ? "Only one tune for this mood" : "Play another tune";
     }
     get speaking() {
         const { state, muted } = this.voice.dataset;
@@ -170,6 +198,47 @@ export class Music {
         buffer.catch(() => this.decoded.delete(url)); // asked for again the next time the mood plays
         return buffer;
     }
+    /** The playing mood's next clip, drawn by liking. The one set up last cannot follow itself, and the others count for
+     * less until as many clips have played since. */
+    draw() {
+        const shares = this.takes.map(({ clip }) => {
+            const last = this.turns.get(clip.Url);
+            if (last === undefined)
+                return clip.Liking;
+            const since = this.takes.filter((other) => (this.turns.get(other.clip.Url) ?? 0) > last).length;
+            return (clip.Liking * since) / Math.max(1, this.takes.length - 1);
+        });
+        let left = Math.random() * shares.reduce((sum, share) => sum + share, 0);
+        return this.takes.find((_, index) => (left -= shares[index]) < 0) ?? this.takes[0];
+    }
+    /** Play the current mood, from `first` if it is given. */
+    begin(context, duck, first, firstFade) {
+        const next = () => {
+            const take = first ?? this.draw();
+            first = undefined;
+            this.turns.set(take.clip.Url, ++this.clips);
+            this.root.dataset.clips = String(this.clips);
+            return take;
+        };
+        this.track = new Track(context, duck, next, (take) => this.vote(take, "ended"), firstFade);
+    }
+    /** Another tune of the same mood, at once: the one set up to follow, which was drawn already. */
+    another() {
+        if (!this.track || this.takes.length < 2)
+            return;
+        const { context, duck } = this.open();
+        const [heard, following] = this.track.heard();
+        this.track.leave(refreshFade);
+        this.begin(context, duck, following, refreshFade);
+        this.vote(heard, "refreshed");
+    }
+    /** Tell the library how a clip was received. A vote that is lost costs nothing. */
+    vote({ clip }, vote) {
+        fetch(`${clip.Url}/${vote}`, { method: "POST" })
+            .then((response) => (response.ok ? response.json() : clip))
+            .then((now) => (clip.Liking = now.Liking))
+            .catch(() => undefined);
+    }
     /** Follow the setting and the page's mood. */
     follow() {
         const { level, mood } = this;
@@ -187,24 +256,19 @@ export class Music {
         const { context, duck } = this.open();
         try {
             this.library ??= fetch("/api/music").then((response) => response.ok ? response.json() : Promise.reject(new Error(`music: ${response.status}`)));
-            const urls = (await this.library).filter((clip) => clip.Mood === mood).map((clip) => clip.Url);
+            const clips = (await this.library).filter((clip) => clip.Mood === mood);
             // A take that cannot be read is left out; the mood plays the others.
-            const read = await Promise.allSettled(urls.map((url) => this.decode(context, url)));
-            const buffers = read.flatMap((take) => (take.status === "fulfilled" ? [take.value] : []));
+            const read = await Promise.allSettled(clips.map(async (clip) => ({ clip, buffer: await this.decode(context, clip.Url) })));
+            const takes = read.flatMap((take) => (take.status === "fulfilled" ? [take.value] : []));
             // Turned off, or another mood on view, while the clips were read.
             if (this.level === undefined || this.mood !== mood || this.root.dataset.mood === mood)
                 return;
             this.stop("silent");
-            if (!buffers.length)
+            if (!takes.length)
                 return;
-            this.decoded = new Map([...this.decoded].filter(([url]) => urls.includes(url)));
-            this.clips = 0;
-            this.track = new Track(context, duck, () => {
-                const turn = this.turns.get(mood) ?? 0;
-                this.turns.set(mood, turn + 1);
-                this.root.dataset.clips = String(++this.clips);
-                return buffers[turn % buffers.length];
-            });
+            this.decoded = new Map([...this.decoded].filter(([url]) => clips.some((clip) => clip.Url === url)));
+            this.takes = takes;
+            this.begin(context, duck);
             this.root.dataset.mood = mood;
             this.setState("playing");
         }

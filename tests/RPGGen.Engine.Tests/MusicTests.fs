@@ -51,20 +51,69 @@ let tests =
               Expect.equal (committed.Trim()) (Comfy.toApi (Music.graph clip)) "run: RPGGen.Eval music graph"
           }
 
-          test "file names give back their mood, and nothing else does" {
+          test "file names give back their mood and take, and nothing else does" {
               for mood in MusicMoods.all do
-                  Expect.equal (Music.moodOf (Music.fileName { clip with Mood = mood; Take = 12 })) (Some mood) "mood"
+                  Expect.equal
+                      (Music.takeOf (Music.fileName { clip with Mood = mood; Take = 12 }))
+                      (Some(mood, 12))
+                      "mood and take"
 
               for other in [ "calm.mp3"; "loud-1.mp3"; "../calm-1.mp3"; "calm-1.mp3.part"; "calm-1.wav" ] do
-                  Expect.isNone (Music.moodOf other) other
+                  Expect.isNone (Music.takeOf other) other
           }
 
           test "every clip has its own seed" {
               let seeds =
                   [ for mood in MusicMoods.all do
-                        for take in 1..9 -> Music.seed { clip with Mood = mood; Take = take } ]
+                        for take in 1..9 -> Music.seed mood take ]
 
               Expect.equal (List.distinct seeds).Length seeds.Length "distinct"
+          }
+
+          test "a refresh lowers a clip more than playing to its end raises it, and never to nothing" {
+              let liking ended refreshed =
+                  Music.liking
+                      { Mood = clip.Mood
+                        Words = ""
+                        Seed = 0UL
+                        Ended = ended
+                        Refreshed = refreshed }
+
+              Expect.equal (liking 0 0) Music.unheard "no votes"
+              Expect.isGreaterThan (liking 1 0) (liking 0 0) "an end raises it"
+              Expect.isLessThan (liking 3 1) (liking 0 0) "one refresh outweighs three ends"
+              Expect.isLessThan (liking 400 1) (liking 400 0) "a refresh still counts after many ends"
+              Expect.isGreaterThan (liking 0 1000) 0.0 "never silenced"
+          }
+
+          test "votes are kept beside the clip with what it was made from" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+              let kept = Path.Combine(folder, "calm-1.json")
+
+              try
+                  Music.vote folder "calm-1.mp3" Music.Refreshed |> ignore
+                  let last = Music.vote folder "calm-1.mp3" Music.Ended
+                  let read = Music.recordOf folder "calm-1.mp3"
+
+                  Expect.equal
+                      read
+                      (Ok
+                          { Mood = MusicMoods.Calm
+                            Words = Music.tags MusicMoods.Calm
+                            Seed = Music.seed MusicMoods.Calm 1
+                            Ended = 1
+                            Refreshed = 1 })
+                      "the record"
+
+                  Expect.equal last read "the answer is what was kept"
+
+                  File.WriteAllText(kept, "not a record")
+                  Expect.isError (Music.vote folder "calm-1.mp3" Music.Ended) "a record that does not read"
+                  Expect.equal (File.ReadAllText kept) "not a record" "left alone"
+                  Expect.isError (Music.vote folder "../calm-1.mp3" Music.Ended) "no clip"
+              finally
+                  if Directory.Exists folder then
+                      Directory.Delete(folder, true)
           }
 
           testTask "a clip is fetched from its audio output, saved, and its peak memory kept" {
