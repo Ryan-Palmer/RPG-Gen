@@ -32,7 +32,7 @@ module Plot =
     type NextScene = { Scene: Scene }
 
 /// The DM's notebook in motion (#30, docs/design/dm-notebook.md). Pure and with no dice: after each page, `advance`
-/// applies what the page earned and ticks the clocks; `needs` says what the plotter must write; `merge` checks its
+/// applies what the page earned; `needs` says what the plotter must write; `merge` checks its
 /// drafts. Code owns every tick, trigger and reveal; the model only writes words and answers narrow questions.
 module Notebook =
     open FsToolkit.ErrorHandling
@@ -55,11 +55,6 @@ module Notebook =
     let maxOpenSecrets = 2
 
     let maxRunningClocks = 2
-
-    /// Stuck turn pages in a row (Pacing.stuckRun) that call for a complication: one short of a stall (#122), so the
-    /// nudge comes before the metric counts one. Once for each run of stuck pages (#164): the pages that stay stuck
-    /// after it get no second one.
-    let nudgeAfter = Pacing.stallLength - 1
 
     /// Turn pages after which a scene has run long.
     let sceneLong = 6
@@ -214,42 +209,18 @@ module Notebook =
     /// The scene and clue questions' threshold.
     let private threshold = 0.8
 
-    /// The hinder question's own threshold (spike, 12 Dec, DECISIONS): at 0.8 it took 2 of 7 pages that set no plan
-    /// back for a YES (YES shares 0.93 and 0.94); at 0.95 none, with the same 3 of 5 true ones accepted.
-    let private hinderThreshold = 0.95
-
-    /// YES in every order, by at least `atLeast` (normalised over YES and NO, which must hold at least half the
-    /// mass). Any missing odds mean no (nothing changes).
-    let private yesAt (atLeast: float) = Odds.allAtLeast atLeast [ "YES"; "NO" ] "YES"
-
-    /// The scene is answered, or the clue found: YES at `threshold`.
-    let yes (odds: Map<string, float> option list) = yesAt threshold odds
-
-    /// The plan is set back: YES at `hinderThreshold`.
-    let hindered (odds: Map<string, float> option list) = yesAt hinderThreshold odds
+    /// The scene is answered, or the clue found: YES at `threshold` in every order (normalised over YES and NO, which must
+    /// hold at least half the mass). Any missing odds mean no (nothing changes).
+    let yes (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds
 
     /// What the page just written did, as far as the side questions could tell.
     type Answers =
-        {
-            SceneAnswered: bool
-            Found: ClueRef list
-            /// Running clocks (by index) whose plan the party set back.
-            Hindered: int list
-        }
+        { SceneAnswered: bool
+          Found: ClueRef list }
 
-    let noAnswers =
-        { SceneAnswered = false
-          Found = []
-          Hindered = [] }
+    let noAnswers = { SceneAnswered = false; Found = [] }
 
     // ---------- After a page ----------
-
-    let private longRest (page: Page) =
-        page.Actions
-        |> List.exists (fun action ->
-            match action.Kind with
-            | TakeRest LongRest -> true
-            | _ -> false)
 
     let private markFound (number: int) (found: ClueRef list) (notebook: DmNotebook) =
         let secrets =
@@ -336,31 +307,10 @@ module Notebook =
 
         { notebook with Secrets = secrets }
 
-    /// The running clock nearest its end (the largest share filled; the first of equals), `paused` ones left out.
-    let private fullest (paused: ProgressClock -> bool) (clocks: ProgressClock list) =
-        clocks
-        |> List.indexed
-        |> List.filter (fun (_, clock) -> running clock && not (paused clock))
-        |> List.sortByDescending (fun (_, clock) -> float clock.Filled / float clock.Steps.Length)
-        |> List.tryHead
-        |> Option.map fst
-
-    /// One step of a clock: the note it makes and the clock after.
-    let private tick (clock: ProgressClock) =
-        clock.Steps[clock.Filled],
-        { clock with
-            Filled = clock.Filled + 1
-            Waited = 0 }
-
     /// The notebook after the last of `pages` (a turn page), given what the side questions answered about it.
     /// - Found clues are marked; a secret with enough found clues is earned. A stranded secret's unfound clues can
     ///   turn up anywhere from now on (`stranded`).
-    /// - A clock whose owner is dead stops. A hindered clock starts its wait again. Any other running clock waits one
-    ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
-    /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
-    ///   complication. Later stuck pages of the same run bring no other (#164).
-    /// - In a safe place (#211 §7) no clock ticks or waits, a long rest there included, and no nudge comes.
-    /// - While a side quest is served, the main front's clock stands still the same way (#227, `World.waitingFront`).
+    /// - A clock whose owner is dead stops. Nothing else moves a clock: no page, no rest and no stall does (#339).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
     /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
@@ -373,43 +323,13 @@ module Notebook =
         | Some page when page.Round.IsSome || page.Number = 0 -> notebook
         | Some page ->
             let marked = notebook |> resite (stranded pages) |> markFound page.Number answers.Found
-            let rested = longRest page
 
-            let stopped =
+            let clocks =
                 marked.Clocks
                 |> List.map (fun clock ->
                     match clock.Owner with
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
-
-            // In a safe place (#211 §7: a town, an inn, a camp) nothing presses the party: no clock ticks or waits,
-            // and no stall nudge comes.
-            let safe = world.Judged.TryFind world.PartyLocation = Some true
-
-            let waiting = World.waitingFront world
-            let paused (clock: ProgressClock) = Some clock.Name = waiting
-
-            let nudged =
-                if not safe && Pacing.stuckRun pages = nudgeAfter then Some(fullest paused stopped) else None
-
-            let clocks, notes =
-                stopped
-                |> List.mapi (fun index clock ->
-                    if not (running clock) || safe || paused clock then
-                        clock, None
-                    elif nudged = Some(Some index) then
-                        let step, after = tick clock
-                        after, Some(Complication(Some step))
-                    elif List.contains index answers.Hindered then
-                        { clock with Waited = 0 }, None
-                    elif rested || clock.Waited + 1 >= clock.Every then
-                        let step, after = tick clock
-                        after, Some(Meanwhile step)
-                    else
-                        { clock with Waited = clock.Waited + 1 }, None)
-                |> List.unzip
-
-            let complication = if nudged = Some None then [ Complication None ] else []
 
             let scene, over =
                 match marked.Scene with
@@ -423,7 +343,7 @@ module Notebook =
                 Clocks = clocks
                 Agendas = marked.Agendas |> Map.filter (fun owner _ -> planning owner)
                 Scene = scene
-                Pending = over @ complication @ List.choose id notes }
+                Pending = over }
 
     // ---------- The plotter ----------
 

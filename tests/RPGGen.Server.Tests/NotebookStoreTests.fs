@@ -275,12 +275,12 @@ let stepTests =
 
                   Expect.equal afterOpening.Clocks.Length 1 "and the clock"
 
-                  // A turn page: the clock waits one page, by code.
+                  // A turn page that changes nothing is recorded too.
                   let before = (load stories header.Id).Pages
                   let! turned = written stories fake logged.Enqueue before (page 1) events.Enqueue
                   Expect.isOk turned "the turn"
                   let story = load stories header.Id
-                  Expect.equal story.World.Notebook.Clocks[0].Waited 1 "the clock waited a page"
+                  Expect.equal story.World.Notebook.Clocks[0].Filled 0 "the clock stands still"
                   Expect.equal (story.Pages |> List.map _.Plotted.IsSome) [ true; true ] "a line for each page"
                   Expect.isEmpty logged "nothing went wrong"
 

@@ -370,10 +370,13 @@ let playOneFrom
 
                         let arced = step.Arc @ step.Looks
 
+                        // A step that changed nothing is recorded too, as the server does.
+                        let notebook = step.Notebook |> Option.defaultWith (fun () -> (Evolve.ofPages pages).Notebook)
+
                         return
                             List.rev (
                                 { last with
-                                    Plotted = step.Notebook |> Option.orElse last.Plotted
+                                    Plotted = Some notebook
                                     Arced = (if arced.IsEmpty then last.Arced else Some arced)
                                     Timings = last.Timings.Add("plot", seconds) }
                                 :: earlier

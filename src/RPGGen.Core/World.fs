@@ -924,16 +924,6 @@ module World =
 
             Set.ofList (ofMain @ ofSides)
 
-    /// The main arc's front that waits while a side quest is served: the act in play's. Its notebook clock has the
-    /// front's name.
-    let waitingFront (world: World) =
-        match world.Arc, servedSide world with
-        | Some arc, Some _ ->
-            arc.Acts
-            |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
-            |> Option.map _.Front.Name
-        | _ -> None
-
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
 

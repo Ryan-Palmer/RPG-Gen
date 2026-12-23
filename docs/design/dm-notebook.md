@@ -6,17 +6,20 @@ reads a short note made from the notebook. The plan sets pressure and direction,
 
 It follows the code-first rule (PLAN, #130; `docs/design/code-vs-model.md`).
 
+**23 Dec (#339, `clocks-339.md`): no page count or long rest moves a clock, and the stall nudge and the "hindered?" question are gone.** Sections 1 and
+3 are corrected; the rest is the record of how they were measured.
+
 ## 1. Who does what
 
 | Part | Owner |
 |---|---|
-| When a clock ticks, which step happens, when a clock stops | Code |
+| When a clock stops (its owner dies; nothing moves one, #339) | Code |
 | Which clues the party can find on this page (the clue's site is present) | Code |
 | When a secret is earned (enough clues found) and may be told | Code |
-| When a scene has run long; when a stall needs a complication | Code |
+| When a scene has run long | Code |
 | What the plotter must write next (a scene, a secret, a clock) | Code |
 | Secrets, clues, agendas, clock steps, scene questions (the words) | Model: the **plotter**, one call, only when something is missing |
-| "Is the scene question answered?", "Did the page give this clue?", "Did the party hinder this plan?" | Model: narrow yes/no side questions (odds, two option orders), as the quest check does |
+| "Is the scene question answered?", "Did the page give this clue?" | Model: narrow yes/no side questions (odds, two option orders), as the quest check does |
 | How pressure shows on the page | Model: the Resolver's beat and ops, checked by `Decide` as always |
 
 The Resolver's schema does not change. The Interpreter, Narrator and every players'-view prompt (asker,
@@ -77,8 +80,7 @@ the server as in the eval runner (#164).
 
 1. **Side questions** about the page just written (the player's words and the beat):
    - scene answered? (one question);
-   - clue found? (one per clue that was on offer on this page);
-   - plan hindered? (one per running clock).
+   - clue found? (one per clue that was on offer on this page).
    A change needs YES in both option orders at the threshold. Any failure changes nothing.
 2. **Code** (`Core/Notebook.fs`, pure, no dice):
    - a found clue is marked; a secret with 2 found clues is earned (only the clue that was on offer is asked
@@ -86,12 +88,7 @@ the server as in the eval runner (#164).
    - a stranded secret (not earned, and none of its unfound clues on offer for 6 turn pages in a row,
      `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
      every later secret (#163);
-   - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
-     long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
-     owner is dead stops. A full clock is done;
-   - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
-     `Complication` note. With no clock, the note asks for a complication from the scene. Once for each stall:
-     only the page that makes the run 2 pages long nudges; the stuck pages after it bring no other (#164);
+   - a clock whose owner is dead stops. Nothing else moves one (#339);
    - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
@@ -1074,14 +1071,14 @@ condition that its ops record) stands whatever is built next.
 
 1. **Off-page acts change only the notebook.** They reach the world only through the Resolver's ops on a later
    page. The plot step never writes world ops itself (that would add a second writer of state).
-2. **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
+2. (Gone, #339: nothing ticks.) **Clocks tick by turn pages only, for now.** Pages are the reader's pace; game time per page varies from seconds
    to days. A deadline in game time ("at midnight") is not built.
 3. **Pacing stays off by default** until the A/B passes; only then does `--pacing on` become the default.
    **12 Dec:** Ryan turned it on by default in play after reading the A/B (section 7); a few seconds of turn time
    do not matter to him. Eval arms keep their explicit flags.
    **13 Dec:** after round 2 Ryan chose "Notebook only on": the notebook stays on by default, and fail forward
    has its own switch, off by default (section 5). **16 Dec:** fail forward is deleted (section 7).
-4. **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
+4. (Gone, #339.) **The nudge comes after 2 stuck pages** (`Notebook.nudgeAfter`), one short of the 3 that the stall metric counts,
    so that it acts before a stall forms. One nudge for each stall (#164). If the plot step is missed on that one
    page (its deadline, a crash), that stall gets no nudge: no state is kept for it.
 
