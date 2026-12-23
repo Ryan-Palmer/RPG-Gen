@@ -91,6 +91,11 @@ let claims =
               vouched "Bram counts his coins." bramId "his coins"
           }
 
+          test "a hero's own weapon or blade is the one on the sheet" {
+              for thing in [ "his own weapon"; "own blade" ] do
+                  Expect.isEmpty (asked $"Bram draws {thing}." [ claim bramId thing ]) thing
+          }
+
           test "a thing no sheet has is asked about, whoever holds one, and only when the line says it" {
               let dagger = claim bramId "his dagger"
               Expect.equal (asked "Bram draws his dagger." [ dagger; dagger ]) [ dagger ] "once"
