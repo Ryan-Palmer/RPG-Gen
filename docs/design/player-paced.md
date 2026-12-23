@@ -392,6 +392,22 @@ GPU: about 20 minutes (drafting 5, telling 15). A new prompt and schema, so the 
 places the arc names (besides the turning point's) in 33, to one in 25, to two or more in 5. So, as a floor, about half
 of long stories would meet an event. An event at a place next to the start would do better; that is not measured.
 
+**Run plan (frozen 23 December, before the run; it replaces the telling mark above).** One whole-story run does both
+parts on the real play path, and it covers siting the event's place, which 24 saved arrivals would not. Ten frozen
+openings (`spikes/events-336/set.json`) with act 1 not yet detailed: the plot step details it and drafts the events.
+A cooperative player is told to make for the first event's place; a story stops one page after the telling, or at five
+turn pages (`spikes/events-336/play.fsx`, cap 20 minutes, eval mode). Two readers who have not seen the code.
+
+| Mark | Bar |
+|---|---|
+| Openings whose two drafts pass the code check and both readers (each: something visible happens, it asks an answer, it fits the story, the turning point does not need it) | 8 of 10 |
+| Stories where the party reaches the place | at least 7, else the telling marks say nothing |
+| Of those, told exactly once, on the arrival page or the next (both readers) | all but one, none twice; three or more misses: redesign |
+| The happening shows on a page before the party arrives | 0 |
+| Failed turns, broken rules | 0 |
+
+The player is told where to go, so this measures drafting and telling, not finding.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
