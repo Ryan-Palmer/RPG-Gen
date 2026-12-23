@@ -113,7 +113,11 @@ let private outcomes (before: World) (mechanics: Mechanics.Outcome) =
         match before.Characters.TryFind action.Actor with
         | Some actor when Sheet.canAct actor ->
             let inParty = List.contains actor.Id before.Party
-            let intent = action.Intent.Trim().TrimEnd('.')
+
+            // Told of by name: some intents leave the actor out ("tucks his map away").
+            let intent =
+                let said = action.Intent.Trim().TrimEnd '.'
+                if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"
 
             rolls
             |> List.tryPick (function
@@ -144,7 +148,7 @@ let note (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (clai
             | Refused(actor, intent, reason) ->
                 match Refusals.why actor reason with
                 | Refusals.NobodyNear ->
-                    [ $"NOBODY NEAR: {intent}. Nobody it is meant for is close enough. {actor.Name} may stand ready, but no blow is struck." ]
+                    [ $"NOBODY NEAR: {intent}. Nobody it is meant for is close enough, so nobody is struck. {actor.Name} may stand ready." ]
                 | Refusals.Because why when List.contains actor.Id before.Party ->
                     [ $"NOT DONE: {intent}. Why: {why}. {instead before actor}".TrimEnd() ]
                 | Refusals.AboutSomeone why
@@ -179,7 +183,7 @@ let note (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (clai
           yield! looks
           if not looks.IsEmpty then
               yield
-                  $"In plain sight here: {plainSight seen.Value}. Tell something of what is in plain sight. Give no clue, and no hint that there is something to find."
+                  $"In plain sight here: {plainSight seen.Value}.\nTell something of what is in plain sight. Give no clue, and no hint that there is something to find."
           yield! failed
           if not failed.IsEmpty then
               yield "Let the page show what stopped them." ]
