@@ -478,8 +478,9 @@ let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Sp
         |> turned
 
     let answers =
-        [ $"- Casting: the act is {actor.Name} casting {spell.Name} here and now, however the player words it"
-          $"- NotCasting: the act is something else, or the words only speak of {spell.Name}: read, taught, remembered, planned, threatened, refused, cast by another, or an ordinary word" ]
+        [ $"- Casting: the act tells of {actor.Name} casting {spell.Name} here and now, however it is worded"
+          $"- OtherDeed: the words may tell of the cast too, but this act is another deed, done before, after or beside it"
+          $"- OnlyNamed: nobody casts it here and now: {spell.Name} is read, taught, remembered, planned, threatened, refused, asked of another, or an ordinary word" ]
         |> turned
 
     String.Join(

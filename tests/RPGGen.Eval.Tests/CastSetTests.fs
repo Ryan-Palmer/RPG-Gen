@@ -14,7 +14,7 @@ let tests =
     testList
         "missed-cast sets (#333)"
         [ test "the sets load, and code asks about every cast line's spell" {
-              for name, sizes in [ "seen", [ "cast", 12; "other", 14 ]; "blind", [ "cast", 30; "other", 30 ] ] do
+              for name, sizes in [ "seen", [ "cast", 15; "other", 17 ]; "blind", [ "cast", 30; "other", 30 ] ] do
                   let items = load name
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (items |> List.distinctBy _.Id |> List.length) items.Length $"{name}: ids"

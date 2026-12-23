@@ -57,7 +57,8 @@ type AttackReply =
 /// Whether an act is the spell cast now (#333).
 type CastAnswer =
     | Casting
-    | NotCasting
+    | OtherDeed
+    | OnlyNamed
 
 /// The cast question's reply (#333): whether the act is the cast, and on whom ("NOBODY" for a thing or a place).
 type CastReply =

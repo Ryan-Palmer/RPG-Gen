@@ -72,7 +72,7 @@ let private yes (targets: string list) =
 
 let private no =
     Json.serialize
-        {| Answer = "NotCasting"
+        {| Answer = "OtherDeed"
            Targets = [ "NOBODY" ] |}
 
 let private ask input (actions: PlannedAction list) replies =

@@ -49,3 +49,15 @@ Added after the review of the code, still before any run:
 
 Reported, no mark: lines code never asked about, failed calls, the question's seconds, and how often the saved story runs
 would ask it.
+
+## 4. Tuning on the seen set (23 Dec, eval mode)
+
+| Run | Wording | Casts read | Others cast |
+|---|---|---|---|
+| `20261223-160918-333-seen-1` | two answers | 12 of 12 | 1 of 14 (t18) |
+| `20261223-161248-333-seen-2` | a clause on "a different deed" in the second | 12 of 12 | 1 of 14 (t18, every repeat) |
+| `20261223-162305-333-seen-3` | three answers: Casting, OtherDeed, OnlyNamed | 15 of 15 | 1 of 17 (t31) |
+| `20261223-162710-333-seen-4` | the same, the closing question quoting the act | 12 of 15 | 0 of 17 |
+
+Six lines (s27 to s29, t30 to t32) were added after the second run: a cast and another deed in the same words. The third
+wording is frozen. Its known miss: "casts mage armor on himself and talks to Brother Anselm", with the talk as the act.
