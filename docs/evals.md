@@ -433,7 +433,7 @@ worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them i
 - `HouseShare`: the mean of those ten shares. `HouseRate`: uses of the ten in 1,000 words. **Read both:** a shorter page lowers the
   share by being short, and does not lower the rate.
 - `DarkEndings`: last sentences about dark, waiting or something nearing (#358's words).
-- `words quiet`, `words busy`: mean page length with no event that moves the story on (`Pacing.substantive`), and with
+- `words quiet`, `words busy`: mean page length, spoken lines left out, with no event that moves the story on (`Pacing.substantive`), and with
   two or more.
 - Guard `BeatKept`: the share of the beat's image words that are on its page.
 
@@ -443,7 +443,7 @@ The ten are picked for being high, so a set with fewer pages reads a little high
 
 | Run | HouseShare | HouseRate | DarkEndings | quiet / busy | BeatKept |
 |---|---|---|---|---|---|
-| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 53, 49 | 144/145, 146/144 | 54, 55 |
+| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 53, 49 | 144/144, 146/144 | 54, 55 |
 | `253-dev-head-a`, `-b` (one commit) | 50.4, 51.2 | 50.9, 50.0 | 53, 51 | 146/145, 146/145 | 55, 54 |
 | `281-dev-head` | 49.6 | 48.7 | 63 | 145/146 | 54 |
 | `325-dev-new` | 50.7 | 48.9 | 59 | 145/145 | 54 |

@@ -35,7 +35,7 @@ type Sameness =
         HouseRate: float
         /// Pages whose last sentence is about dark, waiting or something nearing (the words of #358).
         DarkEndings: float
-        /// Mean words on pages with no event that moves the story on (`Pacing.substantive`), and on pages with two or more.
+        /// Mean words outside quotation marks on pages with no event that moves the story on (`Pacing.substantive`), and on pages with two or more.
         QuietWords: float
         BusyWords: float
         /// Guard: the share of the beat's image words found on its page.
@@ -49,6 +49,9 @@ let private menace =
         "shadow|dark|silence|loom|wait|closer|approach|depths|gloom|void|unseen|lurk|hungry|fog|mist",
         RegexOptions.IgnoreCase
     )
+
+/// Words in quotation marks, straight or curly.
+let private spoken = Regex("[\"\u201c][^\"\u201c\u201d]*[\"\u201d]")
 
 let private lastSentence (text: string) = Regex.Split(text.Trim(), @"(?<=[.!?])\s+") |> Array.last
 
@@ -85,6 +88,9 @@ let sameness (pages: (string * Page) list) : Sameness =
     let isHouse = house |> List.map _.Word |> Set.ofList
     let length (page: Page) = (Text.words page.Narration).Length
 
+    // A line somebody says does not count for length (#379 adds them).
+    let toldLength (page: Page) = (Text.words (spoken.Replace(page.Narration, " "))).Length
+
     let uses =
         read |> List.sumBy (fun (_, _, words) -> words |> Array.filter isHouse.Contains |> Array.length)
 
@@ -92,7 +98,7 @@ let sameness (pages: (string * Page) list) : Sameness =
         read
         |> List.choose (fun (_, page, _) ->
             let news = page.Events |> List.filter Pacing.substantive |> List.length
-            if test news then Some(float (length page)) else None)
+            if test news then Some(float (toldLength page)) else None)
         |> mean
 
     let kept =

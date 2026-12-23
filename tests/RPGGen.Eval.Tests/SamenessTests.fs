@@ -53,4 +53,13 @@ let tests =
               Expect.equal found.BeatKept 0.75 "the mean of a half and all"
           }
 
+          test "a spoken line does not count for length" {
+              let found =
+                  SamenessMetrics.sameness
+                      [ "Coast", page "" "Tam nods. \"Go by the mill,\" Tam said." []
+                        "Coast", page "" "Tam nods. “Go by the mill,” Tam said." [] ]
+
+              Expect.equal found.QuietWords 4.0 "Tam nods, Tam said"
+          }
+
           test "no pages" { Expect.equal (SamenessMetrics.sameness []).HouseShare 0.0 "nothing to share" } ]
