@@ -284,6 +284,8 @@ because its descriptions have changed since.
    cross-check, because the CPU was not wholly quiet after 20:21 either.
 4. **Quality:** new against head, no class of `images compare` loses more than the bar: the net between base-a and base-b plus
    the judge's flips over head's three judgings.
+   *Changed before new was judged (21:00):* the hour ended with head judged once and 230 of 611 questions twice. Every run is scored on
+   one judging, and the flips are those among the 230, so they are undercounted and the bar is stricter for new.
 5. **By eye:** every page that loses an answer against head, and ten more picked by a fixed seed: no person, likeness or
    action lost.
 
