@@ -14,7 +14,8 @@
 - **One critical event ends each act.** The party knows from the start what it is and where. They choose to go in.
 - **Everything else is missable.** It is tied to one place. Nothing chases, moves or hints the party towards it.
 - **No page moves the plot.** The page clocks on the villain's plan, the long rest tick and the stall nudge go.
-- **First experiment:** 24 saved arrivals, an event told on the page, about 25 GPU minutes.
+- **Start small:** first only the act's turning point fires on arrival. It is one trigger, with no new drafting.
+- **First experiment:** 24 saved arrivals at the turning point's place, about 25 GPU minutes.
 
 ## 2. Why a party that goes for it does not get there
 
@@ -32,6 +33,10 @@ So there are three leaks, and only the first is about the arc:
    4 of the 125. The party moves and the plot does not know.
 2. **A failed roll gives a hint and nothing else:** 45 of the 68.
 3. **The page puts it off:** 21 of the 68 added atmosphere in place of an outcome.
+
+**Waiting events fix the first leak and part of the third, on arrival pages only.** They do nothing for a failed roll or
+for ordinary pages at the place. Those 45 and 21 are their own problem (a failed roll that changes nothing was last
+addressed by fail forward, deleted on 16 December).
 
 Three things are known from the saved stories (`books-end.md` section 1, rechecked on `e4a9fbd8`):
 
@@ -57,8 +62,16 @@ the "this happens now" words. Its people and things are already in the world, pu
 leave them out of what follows. No clue, clock or model question decides.
 
 **It waits for an answer.** While it is open, each page asks one closed question: which of these outcomes happened, or
-none yet? A fight is settled by the rules. If the party leaves, the event stays as it was. Leaving is not an outcome
-unless the list says so and the party plainly chose it.
+none yet? A fight is settled by the rules. That question can fail, and the nearest one we have (the strict beat check)
+misses true cases. So the player also has a button that settles the open event: "this is how we leave it", with the same
+list. A missed answer then costs one press and never the book. If the party leaves, the event stays as it was. Leaving
+is not an outcome unless the list says so and the party plainly chose it.
+
+**What an outcome changes is state:** who is there, what is broken or open, and a journal line. A party that comes back
+sees it. That is how the world reacts without a clock.
+
+**If the party is already there** when the event is made, a missable one waits for the next arrival; a critical one
+shows its threshold at once.
 
 ### How it differs from a beat
 
@@ -75,7 +88,8 @@ I read 40 first arrivals at a new place, one a story (`spikes/player-paced/sampl
 - **Of the 17 destinations, one page gave something that had to be answered** (a cloaked figure and a cry). Three gave a
   small find or sign. The other thirteen ended on mood: "the silence felt heavy".
 
-At those 17, a waiting event would have been what the party went there for. On passing ground it should stay silent.
+A destination is where an event belongs, though with three or four events an act most destinations will hold none. On
+passing ground nothing should fire.
 
 ### How often a wandering party would meet one
 
@@ -100,6 +114,9 @@ be done in any order. Fewer is fine for a short book.
 - **Point of no return.** On arrival the page shows the threshold and says so plainly. The player presses a button to go
   in, or goes elsewhere. The model does not judge this.
 - Going in fires the event. Its outcome ends the act, won or lost.
+- **Something to do there.** A straight walk to the threshold would make a book very short. The event should have an
+  approach: one or two obstacles with more than one way past (set piece parts, #275). They are in the way, not keys
+  held elsewhere.
 
 **Missable** (everything else, however big):
 
@@ -107,6 +124,8 @@ be done in any order. Fewer is fine for a short book.
 - **Nothing depends on it.** The draft check refuses a critical event that needs a missable one, or a person only it
   brings.
 - **No page speaks of it.** Its text is in no prompt until it fires. A person inside it is not known to the party.
+  The place itself is ordinary and may be named. Whether people may mention it when the player asks is Ryan's to say:
+  without that, most missable events will never be heard of.
 - It may help the critical event (an ally, an easier way in). That is read from its recorded outcome, if there is one.
 - Missing it is not a failure, so no mark counts it.
 
@@ -148,6 +167,7 @@ own secrets and clues stay: they are things to find, not keys.
 | | What | For | Against |
 |---|---|---|---|
 | **A. Waiting events (recommended)** | as above | code decides delivery; nothing moves alone; one mechanism for #272 and #275 | the most work; events must be drafted as happenings |
+| **D. Turning point only (the first step of A)** | the existing turning point gets the "this happens now" note when the party arrives at its place; clue gates are ignored for it | a few lines: the push already writes that note (`ArcStep.fs`); no new schema or drafting | some turning points may be weak as happenings; beats and clocks stay until later |
 | B. Keep beats, fire them on arrival | the beat's place triggers "this happens now" | much smaller | beats are props; nine gates and the clue keys remain unless also removed |
 | C. Known goal, told when pursued | a question judges "is the party going for it?" | free of places | the judgement that fails today becomes the trigger |
 
@@ -166,28 +186,32 @@ proposed that shape to #327; it is not yet agreed.
 - **Reachability:** from every state, a way leads to the critical place. A code test.
 - **Freedom:** the player's own action is still played.
 
-## 11. First experiment
+## 11. First experiment (option D)
 
-24 saved destination arrivals. For each, one call drafts an event for the place. The arrival page is then written again
-twice from the same state and input: with the event's note and without it. One more page follows each. Two fresh readers
-mark them blind. The play-on script of `books-end.md` does most of this.
+The saved stories hold 84 first arrivals at the place of act 1's turning point, each with its own turning point
+(`turn-arrivals.fsx`). Take 24 by a fixed seed. Write the arrival page again from the same state and input, with the
+"this happens now" note and without it, then two more pages each. The text was drafted when the act began, as in the
+design. Two fresh readers mark blind. The play-on script of `books-end.md` does most of this.
 
 | Mark (new arm) | Pass |
 |---|---|
-| Both readers see the event on the arrival page | at least 22 of 24; **stop** below 18 |
+| Both readers see the turning point's event on the arrival page | at least 22 of 24; **stop** below 18 |
 | It asks an answer of the party | at least 20 of 24 |
+| It fits the story as told so far | at least 20 of 24 |
 | The player's action is still played | at least 22 of 24 |
-| On the next page it is still open unless the party dealt with it | at least 20 of 24 |
+| The strict question "did it happen?" against the readers | agrees on at least 20 of 24; reported per page |
+| Over the next pages the model does not settle it without the party | at least 20 of 24 |
 | Failed turns and broken rules | 0 |
 
-**Cost: about 25 GPU minutes** (some 100 pages and 24 short calls, eval mode).
+**Cost: about 25 GPU minutes** (144 pages, eval mode).
 
-It tests telling only. The threshold button, the outcome question and drafting a whole act come later, each with its own
-marks.
+It tests telling, and one judgement. It does not test drafting missable events, the threshold button or whether a party
+finds its way there. Each comes later with its own marks.
 
 ## 12. What I am least sure of
 
 - Whether the model tells an event well when it is not asked for by the player's action.
+- Whether acts 2 and 3 feel like act 1 again: read the journal, walk, answer.
 - Whether a list of outcomes can be judged from a page. It needs a labelled set.
 - Whether two or three side events an act are enough to make wandering rewarding.
 - Whether a still world feels dead. Only play can show that.
