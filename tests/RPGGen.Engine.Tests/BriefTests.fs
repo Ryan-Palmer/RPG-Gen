@@ -181,7 +181,7 @@ let tests =
 
                   Expect.stringContains
                       (Illustrate.portraitPrompt "ink" drawn)
-                      "Netta Crane, a dwarf. A one-armed dwarf smith with a red beard. Style:"
+                      "Netta Crane, a dwarf. A one-armed dwarf smith with a red beard. "
                       "the portrait is drawn from them"
 
                   Expect.stringContains

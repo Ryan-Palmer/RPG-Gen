@@ -54,8 +54,7 @@ Heal, AddCondition / RemoveCondition (SRD conditions), AddExhaustion, SetAttitud
 SetFact, AddLore, StartQuest / UpdateQuest / CompleteQuest / FailQuest, AdvanceTime (minutes), SetWeather,
 AwardXp (Low / Moderate / High, for real achievements), Equip / Unequip, SpendResource, ChangeGold (copper),
 UpdateDescription. Use as few ops as the story needs; an empty list is fine.
-Beat: two or three plain sentences saying what happened. Summary: one sentence. Illustration.Shot: one line
-saying who does what, where, from what angle."""
+Beat: two or three plain sentences saying what happened. Summary: one sentence."""
 
 let situations =
     [ "Mira climbs the slick cliff to the ledge. Athletics DC 15: rolled 9, failure."

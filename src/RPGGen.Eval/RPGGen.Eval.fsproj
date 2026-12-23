@@ -56,6 +56,7 @@
     <Compile Include="Images.fs" />
     <Compile Include="BriefSet.fs" />
     <Compile Include="PictureCast.fs" />
+    <Compile Include="ShotSet.fs" />
     <Compile Include="SpeakerSet.fs" />
     <Compile Include="PortraitLabels.fs" />
     <Compile Include="Faults.fs" />
@@ -66,6 +67,7 @@
     <Compile Include="Commands\FightOrdersCommand.fs" />
     <Compile Include="Commands\AskCommand.fs" />
     <Compile Include="Commands\CastCommand.fs" />
+    <Compile Include="Commands\ShotsCommand.fs" />
     <Compile Include="Commands\SpeakersCommand.fs" />
     <Compile Include="Commands\MovesCommand.fs" />
     <Compile Include="Commands\CompanionsCommand.fs" />

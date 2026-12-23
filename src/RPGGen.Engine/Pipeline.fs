@@ -213,14 +213,20 @@ let private openingFrom
                 emit
                 ct
 
+        // The opening's picture (#372): from the storyteller's own words, not a sequel's recall above them.
+        let! written, shotSeconds =
+            ShotStep.write engine (PlayersView.worldWith [ draft ] narration world) narration None ct
+
         let page =
             { draft with
+                Shot = Result.toOption written
                 Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
                 Narration = above + narration
                 Timings =
                     Map
                         [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
                           "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "shot", shotSeconds
                           if writer.IsSome then
                               "arc", arcSeconds
                           "total", seconds total ] }
@@ -456,7 +462,7 @@ let private closeStage
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
-/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
+/// page's beat or summary names is shown, and nothing hidden, unknown or arc-secret beyond it.
 let private narrationRequest
     (before: World)
     (after: World)
@@ -467,7 +473,7 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
+    let writing = String.concat "\n" [ beat; resolution.Summary ]
     let seen = PlayersView.seenOn pages allEvents writing after
 
     // The next round's start is the next page's business, not a fact of this one.
@@ -631,7 +637,7 @@ let private writeTurn
                 Beat = Deaths.toldAfter died answered.Beat
                 Summary = Deaths.toldAfter died answered.Summary }
 
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
         // 4. Narrate
         emit (Stage "narrating")
@@ -646,20 +652,20 @@ let private writeTurn
                 ct
             |> TaskResult.mapError Broke
 
-        // The picture cast (#183): who the picture's shot shows, kept on the page.
-        // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
-        // summary and shot.
-        let seen =
-            PlayersView.worldWith
-                pages
-                (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
-                after
+        // What the picture shows (#371), then its cast (#183): who that line shows, both kept on the page. Asked of the
+        // people the players can see once this page is read (PlayersView.worldWith, #238): its narration and summary.
+        let seen = PlayersView.worldWith pages (String.concat "\n" [ narration; resolution.Summary ]) after
 
-        let! chosen, castSeconds, castCounts =
-            castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
+        let last = pages |> List.tryLast |> Option.bind _.Shot |> Option.map _.Shot
+        let! written, shotSeconds = ShotStep.write engine seen narration last ct
+
+        let shot = written |> Result.defaultValue { Shot = resolution.Summary; Mood = "" }
+
+        let! chosen, castSeconds, castCounts = castChoiceCounted (castOdds engine) seen shot.Shot ct
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            |> Map.add "shot" shotSeconds
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
@@ -689,7 +695,7 @@ let private writeTurn
               Beat = resolution.Beat
               Summary = resolution.Summary
               Narration = narration
-              Shot = Some resolution.Illustration
+              Shot = Some shot
               ImagePrompt = None
               Image = None
               Audio = None

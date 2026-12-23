@@ -236,7 +236,8 @@ let private citation (index: int) (character: Character) =
 /// Who a character is before what they wear (#112): a woman, a man or a person by their pronouns when they are one person
 /// (`Portraits.personNoun`, #311), else "female" or "male", true of a dragon too; then their people, read from their own
 /// words ("a woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the
-/// features outweighed the one word "woman" in the middle. None when neither is known, and the prompt is the look alone.
+/// features outweighed the one word "woman" in the middle. A halfling or gnome who is no child is said to be grown: FLUX
+/// drew "a woman, a halfling" as a child (#377). None when neither is known, and the prompt is the look alone.
 let lead (character: Character) =
     let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
 
@@ -247,10 +248,14 @@ let lead (character: Character) =
             | "elven" -> "elf"
             | word -> word)
 
+    let small = kind |> Option.exists (fun kind -> List.contains kind [ "halfling"; "gnome" ])
+
+    let person noun = if small && not (Portraits.isChild character) then $"a grown {noun}" else article noun
+
     let who =
         match character.Pronouns, Portraits.personNoun character with
-        | None, _ -> Portraits.olderNoun character |> Option.map article
-        | _, Some noun -> Some(article noun)
+        | None, _ -> Portraits.olderNoun character |> Option.map person
+        | _, Some noun -> Some(person noun)
         | Some Pronouns.She, None -> Some "female"
         | Some Pronouns.He, None -> Some "male"
         | Some(Pronouns.They | Pronouns.It), None -> None
@@ -272,9 +277,23 @@ let private named (separator: string) (character: Character) =
     | Some lead -> $"{character.Name}{separator}{lead}."
     | None -> $"{character.Name}{separator}{look}"
 
+/// Every page copies its portraits, so a portrait shows weapons whole and put away, and never in a hand (#376).
+let putAway =
+    "Both hands are empty and open at the sides. Any weapon is whole and in one piece, sheathed or hung at the belt or on the back."
+
+/// Has this one hands? A person, or one of a people who has them; a wolf is told of neither hands nor weapons.
+let private hasHands (character: Character) =
+    match lead character with
+    | None
+    | Some "female"
+    | Some "male" -> false
+    | Some _ -> true
+
 let portraitPrompt (style: string) (character: Character) =
     let who = named ", " character
-    $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
+    let hands = if hasHands character then $"{putAway} " else ""
+
+    $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} {hands}Style: {sentence style} {noText}"
 
 /// The page image's prompt. The cast is in reference order: the first is <ref_image_0>.
 let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Character list) =
@@ -407,6 +426,10 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         let standingParty = unnamed |> List.filter (standing world)
         named @ standingParty |> List.truncate maxCast
 
+/// A page's cast in the order its portraits are given: the other way round on every second page, so the same two people do
+/// not stand in the same places through a book (#378).
+let seated (number: int) (cast: Character list) = if number % 2 = 0 then cast else List.rev cast
+
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
 /// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
 /// name match.
@@ -418,7 +441,8 @@ let chosenFrom (odds: (CharacterId * Map<string, float> option list) list) =
         | None -> None)
     |> Option.map (List.filter snd >> List.map fst)
 
-/// The page's shot, or for the opening page (which has none) the party arriving at the starting place.
+/// The page's shot, or for a page without one (an opening before #372, or whose shot call failed) the party arriving at
+/// the starting place.
 let shotOf (page: Page) (world: World) =
     match page.Shot with
     | Some shot -> shot
@@ -675,7 +699,7 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let shot = shotOf page world
 
         let! cast, portraitSeconds, references =
-            sit client folder story style number (cast world shot.Shot page.Cast) ct
+            sit client folder story style number (cast world shot.Shot page.Cast |> seated number) ct
 
         let width, height = pageSize
 

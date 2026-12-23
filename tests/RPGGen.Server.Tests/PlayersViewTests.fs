@@ -194,8 +194,8 @@ let tests =
                   Expect.isFalse (sent.Contains "companionasked") "no timing of a question"
 
               Expect.equal
-                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2, None)))
-                  (Shared.Resolved("", "summary", 0, None))
+                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2)))
+                  (Shared.Resolved("", "summary", 0))
                   "no beat and no count"
           }
 
@@ -981,7 +981,7 @@ let tests =
                     Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
                     Turn =
                       fun _ _ _ emit _ ->
-                          emit (Shared.Resolved(page.Beat, "summary", 1, None))
+                          emit (Shared.Resolved(page.Beat, "summary", 1))
 
                           emit (
                               Shared.PageReady

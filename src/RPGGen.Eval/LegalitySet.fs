@@ -120,7 +120,6 @@ let judgedFor
         { Beat = ""
           Time = Moments 30
           Ops = ops
-          Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
     let applied = Resolve.attempt context before mechanics pages input raw

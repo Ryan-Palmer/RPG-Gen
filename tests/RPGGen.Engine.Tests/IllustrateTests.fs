@@ -210,10 +210,11 @@ let tests =
 
               Expect.stringStarts
                   prompt
-                  "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a woman, a halfling. "
+                  "Full-length character portrait, standing, plain parchment background, facing the viewer. Mira, a grown woman, a halfling. "
                   "framing, then who she is (#112)"
 
               Expect.stringContains prompt (mira.Visual.Substring 1) "visual verbatim, after its capital"
+              Expect.stringContains prompt putAway "whole weapons, put away (#376)"
               Expect.stringContains prompt $"Style: {engraving}." "style"
               Expect.stringEnds prompt "No text, no lettering, no signature." "no text"
           }
@@ -235,7 +236,7 @@ let tests =
                   "Mira is the person in <ref_image_0>; Old Tam is the person in <ref_image_1>; Bram is the person in <ref_image_2>; keep their faces, hair, clothes and equipment."
                   "references cited in cast order"
 
-              for character, lead in [ mira, "a woman, a halfling"; tam, "a man"; bram, "a man" ] do
+              for character, lead in [ mira, "a grown woman, a halfling"; tam, "a man"; bram, "a man" ] do
                   Expect.stringContains prompt $"{character.Name}: {lead}. " "who they are first (#112)"
                   Expect.stringContains prompt (character.Visual.Substring 1) "visual pasted verbatim"
 
@@ -427,7 +428,7 @@ let tests =
 
               Expect.stringContains
                   (portraitPrompt engraving (drawn draft))
-                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. Style:"
+                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. Both hands"
                   "his portrait"
 
               Expect.stringContains
@@ -1138,10 +1139,10 @@ let tests =
 
                   Expect.equal
                       first.Portraits
-                      [ "portraits/mira.png"; "portraits/bram.png" ]
-                      "both portraits made (cast order)"
+                      [ "portraits/bram.png"; "portraits/mira.png" ]
+                      "both portraits made, the other way round on page 1 (#378)"
 
-                  Expect.equal first.Cast [ CharacterId "mira"; CharacterId "bram" ] "cast"
+                  Expect.equal first.Cast [ CharacterId "bram"; CharacterId "mira" ] "cast"
                   Expect.equal first.Seed (pageSeed storyId 1) "seed"
                   Expect.containsAll first.Timings.Keys [ "portrait-bram"; "portrait-mira"; "page"; "free" ] "timings"
                   Expect.equal (first.GpuBefore, first.Freed) (18000, Ok 18000) "GPU before and after"
@@ -1155,12 +1156,12 @@ let tests =
 
                   Expect.stringContains
                       prompts[2]
-                      "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>"
-                      "prompt cites the cast"
+                      "Bram is the person in <ref_image_0>; Mira is the person in <ref_image_1>"
+                      "prompt cites the cast in the order of its references"
 
                   let uploads = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image")
                   Expect.equal uploads.Length 2 "both references uploaded"
-                  Expect.stringContains uploads[0].Body "filename=test-story-mira.png" "story-unique upload name"
+                  Expect.stringContains uploads[1].Body "filename=test-story-mira.png" "story-unique upload name"
                   Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
 
                   // Again: the portraits are on disk now, so only the page is made.
@@ -1258,10 +1259,10 @@ let tests =
 
                   Expect.equal
                       (Expect.wantOk first "page 1").Portraits
-                      [ "portraits/mira.png"; "portraits/bram.png" ]
+                      [ "portraits/bram.png"; "portraits/mira.png" ]
                       "first looks"
 
-                  let firstPortrait = prompts before |> List.head
+                  let firstPortrait = prompts before |> List.item 1
 
                   let after = new FakeComfy(comfy)
 
@@ -1303,9 +1304,12 @@ let tests =
                   let! back =
                       Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
-                  Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
+                  Expect.equal
+                      (Expect.wantOk back "page 1 again").Portraits
+                      []
+                      "no portrait drawn"
 
-                  Expect.stringContains
+                      (uploads again |> List.last)
                       (uploads again |> List.head)
                       "filename=test-story-mira.png"
                       "the first look's portrait"

@@ -282,7 +282,6 @@ let rescore (outcomes: Outcome list) =
                 { Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
-                  Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
             let applied = Resolve.attempt context world mechanics [] said answer

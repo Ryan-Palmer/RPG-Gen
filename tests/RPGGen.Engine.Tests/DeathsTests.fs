@@ -70,7 +70,6 @@ let private resolution ops : Resolution =
     { Beat = "Mira's breath is shallow."
       Time = Moments 6
       Ops = ops
-      Illustration = { Shot = "Bram kneels"; Mood = "grim" }
       Summary = "Bram watches over the unconscious Mira." }
 
 /// A turn on `dying` with the story seed `seed`: the page and what the turn told its watchers.
@@ -130,7 +129,7 @@ let tests =
               let shown =
                   events
                   |> List.choose (function
-                      | Shared.Resolved(_, summary, _, _) -> Some summary
+                      | Shared.Resolved(_, summary, _) -> Some summary
                       | _ -> None)
 
               Expect.equal shown [ page.Summary ] "what the open page shows is what is kept"

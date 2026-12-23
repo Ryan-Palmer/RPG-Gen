@@ -24,7 +24,6 @@ let resolution: Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = []
-      Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
 let private applied: Resolve.Attempt =

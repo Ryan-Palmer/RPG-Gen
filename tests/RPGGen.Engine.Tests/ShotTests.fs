@@ -1,0 +1,195 @@
+/// The shot line written from the finished page (#371, #372, docs/design/picture-moment.md), with a fake server.
+module RPGGen.Engine.Tests.ShotTests
+
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.ShotLine
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+/// Gives one answer to every call, and keeps the requests.
+type private Server(status: HttpStatusCode, answer: string) =
+    inherit HttpMessageHandler()
+    let bodies = ConcurrentQueue<string>()
+    member _.Bodies = List.ofSeq bodies
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            bodies.Enqueue body
+
+            let reply =
+                Json.serialize
+                    {| id = "shot"
+                       ``object`` = "chat.completion"
+                       created = 0
+                       model = Llm.defaults.Model
+                       choices =
+                        [ {| index = 0
+                             finish_reason = "stop"
+                             message =
+                              {| role = "assistant"
+                                 content = answer |} |} ] |}
+
+            return
+                new HttpResponseMessage(
+                    status,
+                    Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                )
+        }
+
+let private mira, bram = CharacterId "mira", CharacterId "bram"
+let private people = [ mira; bram; tam ] |> List.map (fun id -> world.Characters[id])
+
+let private draft: Draft =
+    { Moment = "Mira pulls a silver compass out of the wet shingle"
+      People =
+        [ { Who = mira
+            Body = "Kneels, both hands among the stones." }
+          { Who = bram
+            Body = "Bram bends over her shoulder" } ]
+      Distance = CloseUp
+      Mood = "sudden hope" }
+
+let private lineOf draft = Expect.wantOk (shot people draft) "a line"
+
+let private lurker =
+    { world.Characters[tam] with
+        Id = CharacterId "grey-lurker"
+        Name = "Grey Lurker"
+        Concept = "lurker-concept"
+        Tags = Set [ "hidden" ] }
+
+let private hidden = Evolve.fold world [ CharacterCreated lurker ]
+let private pages = [ { blank 0 with Events = setupEvents } ]
+
+let private asked (server: Server) (seen: World) narration last =
+    task {
+        use http = new HttpClient(server)
+        let engine = Shared.create http Llm.defaults
+        return! ShotStep.write engine seen narration last CancellationToken.None
+    }
+
+[<Tests>]
+let tests =
+    testList
+        "shot line (#371)"
+        [ test "the distance, the act, then each person by name with what their body does" {
+              Expect.equal
+                  (lineOf draft)
+                  { Shot =
+                      "A close view of hands or a face: Mira pulls a silver compass out of the wet shingle. "
+                      + "Mira kneels, both hands among the stones. Bram bends over her shoulder."
+                    Mood = "sudden hope" }
+                  "one line"
+          }
+
+          test "a pronoun in front of the act gives way to the name, and line breaks go" {
+              let line =
+                  lineOf
+                      { draft with
+                          Moment = "They\nrun!"
+                          People = [ { Who = mira; Body = "She runs" }; { Who = bram; Body = " " } ] }
+
+              Expect.stringEnds line.Shot ": They run! Mira runs. Bram." "names first"
+          }
+
+          test "nobody twice, nobody who is not here, and no line without an act" {
+              let line =
+                  lineOf
+                      { draft with
+                          People =
+                              draft.People @ [ { Who = mira; Body = "waves" }; { Who = lurker.Id; Body = "creeps up" } ] }
+
+              Expect.equal line (lineOf draft) "the same line"
+              Expect.isError (shot people { draft with Moment = " " }) "no act"
+          }
+
+          test "a stored line tells its distance, and the next page is not offered it (#378)" {
+              for distance in distances do
+                  let line = (lineOf { draft with Distance = distance }).Shot
+                  Expect.equal (distanceOf line) (Some distance) "read back"
+                  Expect.equal (offered (Some line)) (List.except [ distance ] distances) "the others"
+                  let schema = ShotStep.schema people (Some line)
+                  Expect.isFalse (schema.Contains $"\"{distance}\"") "barred by the schema"
+
+              Expect.equal (offered (Some "A wide shot: Mira and Bram arrive.")) distances "an older line bars nothing"
+              Expect.equal (offered None) distances "nor does the first page"
+          }
+
+          testTask "the request holds the page's words and those in sight, and nobody hidden" {
+              let server = new Server(HttpStatusCode.OK, Json.serialize draft)
+              let seen = PlayersView.worldWith pages "Mira digs in the shingle." hidden
+              let! (shot: Result<Shot, string>), (_: float) = asked server seen "Mira digs in the shingle." None
+              Expect.equal shot (Ok(lineOf draft)) "the line"
+              let body = Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
+              Expect.stringContains body "Mira digs in the shingle." "the page"
+              Expect.stringContains body "[mira] Mira, [bram] Bram" "the party first"
+
+              for secret in [ "Grey Lurker"; "grey-lurker"; "lurker-concept" ] do
+                  Expect.isFalse (body.Contains secret) $"no '{secret}'"
+          }
+
+          testTask "someone hidden never reaches the line, even if the model names them" {
+              let answer =
+                  { draft with
+                      People = [ { Who = lurker.Id; Body = "creeps up" } ] }
+
+              let server = new Server(HttpStatusCode.OK, Json.serialize answer)
+
+              let! (shot: Result<Shot, string>), (_: float) =
+                  asked server (PlayersView.worldWith pages "" hidden) "Mira digs." None
+
+              Expect.isFalse ((Expect.wantOk shot "a line" |> _.Shot).Contains "Lurker") "left out"
+          }
+
+          testTask "an answer that cannot be read is an error after one call, and the page goes on" {
+              let server = new Server(HttpStatusCode.OK, "{")
+              let! (shot: Result<Shot, string>), (_: float) = asked server world "Mira digs." None
+              Expect.isError shot "no line"
+              Expect.hasLength server.Bodies 1 "asked once"
+          }
+
+          test "a halfling or a gnome is grown, a child of theirs is not, and nobody else changes (#377)" {
+              let withLook visual =
+                  { world.Characters[mira] with
+                      Visual = visual
+                      Concept = "" }
+
+              for look, lead in
+                  [ "small halfling woman, freckles", Some "a grown woman, a halfling"
+                    "an old gnome woman", Some "a grown woman, a gnome"
+                    "a halfling girl of eight", Some "a girl, a halfling"
+                    "a dwarf woman", Some "a woman, a dwarf" ] do
+                  Expect.equal (Illustrate.lead (withLook look)) lead look
+          }
+
+          test "a portrait's hands are empty, and a wolf is given none (#376)" {
+              let prompt = Illustrate.portraitPrompt "ink"
+              Expect.stringContains (prompt world.Characters[bram]) Illustrate.putAway "a man"
+
+              for pronouns in [ None; Some Pronouns.It; Some Pronouns.She ] do
+                  let wolf =
+                      { world.Characters[bram] with
+                          Name = "Grey Wolf"
+                          Class = None
+                          Pronouns = pronouns
+                          Concept = "a hungry wolf"
+                          Visual = "lean grey wolf with yellow eyes" }
+
+                  Expect.isFalse ((prompt wolf).Contains "hands") "no hands"
+          }
+
+          test "the portraits change places on every second page (#378)" {
+              Expect.equal (Illustrate.seated 2 people) people "as they were"
+              Expect.equal (Illustrate.seated 3 people) (List.rev people) "the other way round"
+          } ]

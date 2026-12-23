@@ -161,6 +161,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "cast"
         | "confirm" as set -> Ok(fun () -> Context.wait (CastCommand.run label set ask repeats))
         | other -> Error $"unknown cast set '{other}' (use confirm, or no --set for the main set)"
+    | [ "shots" ], [] ->
+        // Saved pages' shot lines written again by the shot call (#371): the tuning pages, or the frozen image set.
+        let label = text "--label" |> Option.defaultValue "shots"
+
+        match text "--set" with
+        | None -> Ok false
+        | Some "gate" -> Ok true
+        | Some other -> Error $"unknown shots set '{other}' (use gate, or no --set for the tuning pages)"
+        |> Result.map (fun gate -> fun () -> Context.wait (ShotsCommand.run gate label))
     | [ "speakers" ], [] ->
         // Who speaks each quote (#46): `--check` the set's labels alone (no model).
         let set = text "--set" |> Option.defaultValue "dev"

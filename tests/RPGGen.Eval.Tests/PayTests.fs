@@ -89,7 +89,6 @@ let tests =
                       let resolution =
                           { Ops = ops
                             Time = Moments 30
-                            Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "summary"
                             Beat = "Anselm binds the hand." }
 

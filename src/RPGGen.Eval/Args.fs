@@ -110,6 +110,7 @@ let commands =
           []
           [ set; "--tiebreak", Switch; repeats; label ]
           "[--set confirm] [--tiebreak [--repeats N]] [--label L]"
+      spec [ "shots" ] [] [ set; label ] "[--set gate] [--label L]"
       spec
           [ "speakers" ]
           []

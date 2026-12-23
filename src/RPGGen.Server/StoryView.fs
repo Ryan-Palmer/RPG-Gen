@@ -687,7 +687,7 @@ let forPlayers (page: Page) : Page =
 let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
     | Shared.PageReady page -> Shared.PageReady(forPlayers page)
-    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
+    | Shared.Resolved(_, summary, _) -> Shared.Resolved("", summary, 0)
     | other -> other
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
