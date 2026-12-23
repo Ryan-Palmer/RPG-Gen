@@ -85,18 +85,18 @@ let notes (story: Store.Story) =
 
     [ for secret in world.Notebook.Secrets do
           if secret.EarnedOn.IsNone then
-              $"- Secret: {secret.Truth}"
+              yield $"- Secret: {secret.Truth}"
       for KeyValue(who, wants) in world.Notebook.Agendas -> $"- {world.Characters[who].Name} wants: {wants}"
       for KeyValue(key, value) in world.Facts -> $"- Fact: {key} = {value}"
       for lore in world.Lore -> $"- Lore: {lore}"
       match world.Arc with
       | Some arc ->
-          $"- The whole story: {arc.Throughline}"
+          yield $"- The whole story: {arc.Throughline}"
 
           for entry in arc.Cast do
               let known = StoryArc.entityOf entry |> Option.exists (hidden.Contains >> not)
               let role = if known then "in the story now" else "the players have not met or heard of it"
-              $"- {entry.Name} ({role}): {entry.Role}"
+              yield $"- {entry.Name} ({role}): {entry.Role}"
       | None -> () ]
 
 let dmPages =
