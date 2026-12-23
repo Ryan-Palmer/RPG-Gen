@@ -482,15 +482,20 @@ function pictureDone(storyId, number) {
     showPlate(storyId, number);
     updateControls();
 }
-/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come). */
+/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).
+ *  False if it could not be read. */
 async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
-    await refresh(storyId).catch((error) => say(error.message, true));
+    const read = await refresh(storyId).then(() => true, (error) => {
+        say(error.message, true);
+        return false;
+    });
     focusQuill();
+    return read;
 }
 const draft = (number, typed) => ({
     Number: number,
@@ -593,6 +598,10 @@ async function play(typed, answer) {
     let failed = false;
     // Set once the page is stored and shown; the engraver's events after it wait for it.
     let shown;
+    let unread = false; // stored, but it could not be fetched when it was ready
+    const show = async () => {
+        unread = !(await turnShown(storyId, typed));
+    };
     // The stream broke, or closed with neither the page nor a failure. The page counts only if it was stored after all
     // (else the reader would send it twice).
     const storedAnyway = () => api.getStory(storyId).then((stored) => stored.Pages.length > page.Number, () => false);
@@ -609,7 +618,7 @@ async function play(typed, answer) {
             else if (shown)
                 shown = shown.then(() => onPicture(storyId, page.Number, event));
             else if (event.kind === "PageReady")
-                shown = turnShown(storyId, typed);
+                shown = show();
             else if (event.kind === "Questioned")
                 question = event;
             else {
@@ -620,7 +629,7 @@ async function play(typed, answer) {
         }, watched);
         if (!shown && !failed && question === undefined) {
             if (await storedAnyway())
-                shown = turnShown(storyId, typed);
+                shown = show();
             else {
                 failed = true;
                 live.fail("the story stopped answering before the page was written");
@@ -631,7 +640,7 @@ async function play(typed, answer) {
     catch (error) {
         dropped = heard;
         if (!shown && heard && !failed && (await storedAnyway()))
-            shown = turnShown(storyId, typed);
+            shown = show();
         else if (!shown) {
             failed = true;
             live.fail(error.message);
@@ -644,8 +653,8 @@ async function play(typed, answer) {
         if (shown) {
             await shown;
             pictureDone(storyId, page.Number);
-            // The page was ready but could not be fetched then: once more (#361).
-            if (!state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= page.Number)
+            // Once more (#361), unless the reader has gone on meanwhile.
+            if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= page.Number)
                 await refresh(storyId).then((read) => read && say(""), (error) => say(error.message, true));
             if (dropped)
                 void awaitPlate(storyId); // its picture is still drawn, and nobody tells this tab
