@@ -176,6 +176,10 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | MapDrawn(spots, _) ->
+        match spots |> List.map (fun (id, _, _) -> id) with
+        | [] -> "a road is drawn on the map"
+        | gained -> $"""on the map: {String.Join(", ", gained |> List.map place)}"""
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
@@ -210,6 +214,14 @@ let words (world: World) (event: Event) : string =
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
+    | WayMeasured way ->
+        $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
+    | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"
+    | RoadTaken(through, marched) ->
+        let past = through |> List.map place |> String.concat ", "
+        $"the party goes past {past}, and has marched {marched} minutes today"
+    | RoadStopped stop -> $"the journey to {place stop.Goal} stops at {place stop.Place}: {plain stop.Kind}"
+    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Gold} gold or a hand with the load"
     | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
 
 // ---------- Screens ----------

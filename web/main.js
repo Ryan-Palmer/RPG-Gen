@@ -452,7 +452,7 @@ async function refreshJournal(storyId) {
     const view = await api.getStory(storyId).catch(() => undefined);
     if (!view || state.view?.Header.Id !== storyId)
         return;
-    state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People };
+    state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People, Map: view.Map };
     renderPanel();
 }
 /** The book may have closed in the step after its last page: the page then offers the next one (#223). */

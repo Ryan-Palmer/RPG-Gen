@@ -12,7 +12,6 @@ let private withFoes keys =
 
 let private foe (built: World) key = built.Characters[CharacterId key]
 
-let private names (strike: Sheet.Strike) = strike.Lines |> List.map _.Name
 
 [<Tests>]
 let multiattackData =
@@ -67,60 +66,13 @@ let strikes =
               Expect.isNone (Sheet.attackLine (mira' built) "Bite") "a PC has no stat-block lines"
           }
 
-          test "a single-attack foe rolls its one line" {
-              let wolfStrike = Sheet.strike (foe built "wolf") Close "Bite"
-              Expect.equal (names wolfStrike) [ "Bite" ] ""
-              Expect.isFalse wolfStrike.Fallback ""
-          }
+          test "a turn's attacks: one line, or the whole Multiattack (#346)" {
+              let attacks key = Sheet.turnAttacks built (foe built key) |> List.map _.Name
 
-          test "a Strike with any line of the bear's Multiattack rolls Bite then Claw" {
-              for asked in [ "Bite"; "Claw" ] do
-                  let strike = Sheet.strike (foe built "brown-bear") Close asked
-                  Expect.equal (names strike) [ "Bite"; "Claw" ] $"asking for {asked}"
-                  Expect.isFalse strike.Fallback ""
-          }
-
-          test "the captain makes two attacks with the line asked for" {
-              Expect.equal
-                  (names (Sheet.strike (foe built "bandit-captain") Close "Scimitar"))
-                  [ "Scimitar"; "Scimitar" ]
-                  ""
-
-              Expect.equal (names (Sheet.strike (foe built "bandit-captain") Near "Pistol")) [ "Pistol"; "Pistol" ] ""
-          }
-
-          test "an unknown line falls back to the first one that works, and is flagged" {
-              let strike = Sheet.strike (foe built "scout") Close "Claws"
-              Expect.equal (names strike) [ "Shortsword"; "Shortsword" ] "the first line, as a Multiattack"
-              Expect.isTrue strike.Fallback ""
-          }
-
-          test "a melee line at Far falls back to the ranged line" {
-              let strike = Sheet.strike (foe built "bandit-captain") Far "Scimitar"
-              Expect.equal (names strike) [ "Pistol"; "Pistol" ] ""
-              Expect.isTrue strike.Fallback ""
-
-              let ogre = Sheet.strike (foe built "ogre") Far "Greatclub"
-              Expect.equal (names ogre) [ "Javelin" ] "the ogre throws a javelin"
-          }
-
-          test "a foe with only melee lines has no strike at Far" {
-              for key in [ "wolf"; "brown-bear"; "commoner" ] do
-                  let strike = Sheet.strike (foe built key) Far (foe built key).Attacks.Head.Name
-                  Expect.isEmpty strike.Lines $"{key} cannot reach"
-          }
-
-          test "Near and Close allow every line" {
-              for zone in [ Close; Near ] do
-                  Expect.equal (names (Sheet.strike (foe built "ogre") zone "Javelin")) [ "Javelin" ] ""
-          }
-
-          test "an NPC with no recorded stat block makes a plain strike" {
-              let legacy =
-                  { foe built "wolf" with
-                      StatBlock = None }
-
-              Expect.equal (names (Sheet.strike legacy Close "Bite")) [ "Bite" ] ""
+              Expect.equal (attacks "wolf") [ "Bite" ] "one attack"
+              Expect.equal (attacks "brown-bear") [ "Bite"; "Claw" ] "one Bite and one Claw"
+              Expect.equal (attacks "bandit-captain") [ "Scimitar"; "Scimitar" ] "two, of any line: the first"
+              Expect.equal (attacks "scout") [ "Shortsword"; "Shortsword" ] ""
           } ]
 
 [<Tests>]

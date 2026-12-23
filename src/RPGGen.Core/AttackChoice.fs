@@ -21,6 +21,7 @@ let Improvised = "IMPROVISED"
 
 /// The people and creatures the question offers: everyone at the actor's place who is not dead or hidden, except the
 /// actor, sorted by id. Companions stay in, so "Mira stabs Bram" can still be answered as asked and refused by code.
+/// The cast question (#333) offers them too, and the actor.
 let offeredTargets (world: World) (actor: Character) =
     world.Characters.Values
     |> Seq.filter (fun other ->

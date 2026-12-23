@@ -94,6 +94,10 @@ let substantive (event: Event) =
     | LongRestEnded _
     | SecondsPassed _
     | WeatherSet _
+    | WayMeasured _
+    | RoadTaken _
+    | RoadStopped _
+    | RideOffered _
     | Equipped _
     | Unequipped _
     | ArmorClassSet _
@@ -130,6 +134,7 @@ let substantive (event: Event) =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | MapDrawn _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
