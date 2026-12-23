@@ -7,18 +7,17 @@ open RPGGen.Core.Harm
 open RPGGen.Core.Clock
 open RPGGen.Core.Rest
 
-/// A request to cast a spell. Code-side only: the model-facing order that makes one arrives with the wiring ticket.
+/// A request to cast a spell (`Mechanics.castSpell` makes one from an order).
 type Cast =
     { Caster: CharacterId
       Spell: string // SRD key, e.g. "fire-bolt"
       SlotLevel: int option // None: the lowest slot left of the spell's level or higher (a Warlock: their pact slot)
       Targets: CharacterId list }
 
-/// What a cast rolled and did. `SlotLevel` is 0 for a cantrip.
+/// What a cast rolled and did.
 type CastOutcome =
     { Rolls: RollResult list
-      Events: Event list
-      SlotLevel: int }
+      Events: Event list }
 
 /// The cantrip tier at a character level: damage dice (or beams) at levels 1, 5, 11 and 17 (SRD "Cantrip Upgrade").
 let private cantripTier (level: int) =
@@ -159,28 +158,16 @@ let private damageTarget (cast: Casting) (state: Resolving) (target: Character) 
 
 /// A spell attack roll for each ray, with its damage, conditions and the caster's draining heal.
 let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (start: Resolving) =
-    let { Rng = rng
-          Caster = caster
-          Spell = spell
-          Entry = entry
-          Steps = steps
-          Rays = rays
-          Aimed = aimed
-          Dodging = dodging } =
-        cast
-
-    let hurt = damageTarget cast
-
     let line =
-        { Name = spell.Name
-          ToHit = Sheet.spellAttackBonus caster |> Option.defaultValue 0
+        { Name = cast.Spell.Name
+          ToHit = Sheet.spellAttackBonus cast.Caster |> Option.defaultValue 0
           Damage =
-            scaled spell.Scaling steps attack.Damage.Dice
-            |> Dice.plus (if attack.Damage.AddModifier then Sheet.modifier caster entry.Ability else 0)
+            scaled cast.Spell.Scaling cast.Steps attack.Damage.Dice
+            |> Dice.plus (if attack.Damage.AddModifier then Sheet.modifier cast.Caster cast.Entry.Ability else 0)
           DamageType = attack.Damage.Type
           Ranged = not attack.Melee }
 
-    List.init rays (fun ray -> aimed[ray % aimed.Length])
+    List.init cast.Rays (fun ray -> cast.Aimed[ray % cast.Aimed.Length])
     |> List.fold
         (fun state targetId ->
             let target = current state targetId
@@ -190,26 +177,28 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
             else
                 // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
                 let sources =
-                    [ if Active.has InnateSorcery caster then
+                    [ if Active.has InnateSorcery cast.Caster then
                           Advantage
-                      if dodging.Contains targetId && Checks.seesAttacker target (current state caster.Id) then
+                      if
+                          cast.Dodging.Contains targetId && Checks.seesAttacker target (current state cast.Caster.Id)
+                      then
                           Disadvantage ]
 
                 let roll, damageType =
-                    Checks.attackWithLine rng state.World (current state caster.Id) target line sources
+                    Checks.attackWithLine cast.Rng state.World (current state cast.Caster.Id) target line sources
 
                 match roll with
                 | Attacked(_, _, _, _, _, true, _, amount) ->
-                    let damaged = hurt state target amount damageType
+                    let damaged = damageTarget cast state target amount damageType
                     let afterHit = Evolve.fold state.World damaged
 
                     // A target the hit killed takes no conditions and is not angered.
                     let bearer = afterHit.Characters[targetId]
 
                     let conditions, holds =
-                        if bearer.Life = Dead then [], [] else impose afterHit spell bearer attack.OnHit
+                        if bearer.Life = Dead then [], [] else impose afterHit cast.Spell bearer attack.OnHit
 
-                    let drained = if attack.Drain then heal afterHit.Characters[caster.Id] (amount / 2) else []
+                    let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (amount / 2) else []
 
                     push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds
                 | _ -> push state [ roll ] (provoked target) [])
@@ -217,23 +206,15 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
 
 /// A saving throw for each target, against one shared damage roll.
 let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: Resolving) =
-    let { Rng = rng
-          Caster = caster
-          Spell = spell
-          Steps = steps
-          Aimed = aimed
-          Dodging = dodging } =
-        cast
-
-    let hurt = damageTarget cast
-    let dc = Sheet.spellSaveDc caster |> Option.defaultValue 10
+    let dc = Sheet.spellSaveDc cast.Caster |> Option.defaultValue 10
 
     // SRD: a spell that damages several targets at once rolls its damage once for all of them.
     let rolled =
         save.Damage
-        |> Option.map (fun damage -> snd (Rng.roll rng (scaled spell.Scaling steps damage.Dice)), damage.Type)
+        |> Option.map (fun damage ->
+            snd (Rng.roll cast.Rng (scaled cast.Spell.Scaling cast.Steps damage.Dice)), damage.Type)
 
-    aimed
+    cast.Aimed
     |> List.fold
         (fun state targetId ->
             let target = current state targetId
@@ -241,9 +222,9 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
             if target.Life = Dead then
                 state
             else
-                let asked = if save.Ability = Dexterity && dodging.Contains targetId then Advantage else Normal
+                let asked = if save.Ability = Dexterity && cast.Dodging.Contains targetId then Advantage else Normal
 
-                let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc asked
+                let roll = Checks.checkDc cast.Rng state.World target (SavingThrow save.Ability) dc asked
 
                 let saved =
                     match roll with
@@ -252,15 +233,15 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
 
                 let damaged =
                     match rolled with
-                    | Some(amount, damageType) when not saved -> hurt state target amount damageType
-                    | Some(amount, damageType) when save.Half -> hurt state target (amount / 2) damageType
+                    | Some(amount, damageType) when not saved -> damageTarget cast state target amount damageType
+                    | Some(amount, damageType) when save.Half -> damageTarget cast state target (amount / 2) damageType
                     | _ -> []
 
                 let afterDamage = Evolve.fold state.World damaged
                 let bearer = afterDamage.Characters[targetId]
 
                 let conditions, holds =
-                    if saved || bearer.Life = Dead then [], [] else impose afterDamage spell bearer save.OnFail
+                    if saved || bearer.Life = Dead then [], [] else impose afterDamage cast.Spell bearer save.OnFail
 
                 // Charm alone does not anger (Charm Person); harm does.
                 let angered = if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked bearer else []
@@ -270,19 +251,10 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
 
 /// Each dart rolls its own damage, and lands with the others on its target.
 let private resolveAutoHit (cast: Casting) (damage: Spells.SpellDamage) (start: Resolving) =
-    let { Rng = rng
-          Spell = spell
-          Steps = steps
-          Rays = rays
-          Aimed = aimed } =
-        cast
+    let dice = scaled cast.Spell.Scaling cast.Steps damage.Dice
 
-    let hurt = damageTarget cast
-    let dice = scaled spell.Scaling steps damage.Dice
-
-    // Each dart rolls its own damage; a target's darts land together.
     let darts =
-        List.init rays (fun dart -> aimed[dart % aimed.Length], snd (Rng.roll rng dice))
+        List.init cast.Rays (fun dart -> cast.Aimed[dart % cast.Aimed.Length], snd (Rng.roll cast.Rng dice))
         |> List.groupBy fst
         |> List.map (fun (id, hits) -> id, hits |> List.sumBy snd)
 
@@ -290,30 +262,21 @@ let private resolveAutoHit (cast: Casting) (damage: Spells.SpellDamage) (start: 
     |> List.fold
         (fun state (targetId, amount) ->
             let target = current state targetId
-            let damaged = hurt state target amount damage.Type
+            let damaged = damageTarget cast state target amount damage.Type
             let bearer = (Evolve.fold state.World damaged).Characters[targetId]
             push state [] (damaged @ provoked bearer) [])
         start
 
 /// Healing dice for each target.
 let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (start: Resolving) =
-    let { Rng = rng
-          Caster = caster
-          Spell = spell
-          Entry = entry
-          Steps = steps
-          Aimed = aimed } =
-        cast
+    let bonus = if addModifier then Sheet.modifier cast.Caster cast.Entry.Ability else 0
 
-    let bonus = if addModifier then Sheet.modifier caster entry.Ability else 0
-
-    aimed
+    cast.Aimed
     |> List.fold
         (fun state targetId ->
-            let _, amount = Rng.roll rng (scaled spell.Scaling steps dice |> Dice.plus bonus)
+            let _, amount = Rng.roll cast.Rng (scaled cast.Spell.Scaling cast.Steps dice |> Dice.plus bonus)
             push state [] (heal (current state targetId) (max 0 amount)) [])
         start
-
 
 /// Cast a spell (SRD 5.2.1 Spellcasting). Refused unless the caster can act, knows the spell (cantrips included) and
 /// is not in armour they lack training with, a slot of the spell's level or higher is left (a Warlock's pact slot),
@@ -427,7 +390,6 @@ let castPaid
             else
                 request.Targets
 
-
         let cast =
             { Rng = rng
               Caster = caster
@@ -468,8 +430,7 @@ let castPaid
 
         return
             { CastOutcome.Rolls = resolvedState.Rolls
-              Events = resolvedState.Events @ concentration
-              SlotLevel = slotLevel }
+              Events = resolvedState.Events @ concentration }
     }
 
 /// Cast a spell, paying with a slot (see `castPaid`).
