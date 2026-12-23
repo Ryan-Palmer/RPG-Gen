@@ -243,7 +243,8 @@ the same labels on all 24.
 | **D2** | **Fail: a fresh reader passes 6 of 10; the mark is 8** | the same |
 | D3 | Pass: p95 8.6 s | the same |
 | H3 again | Pass: 30 of 30, reader 9 of 10 | `20261223-113032-272-hooks3` |
-| J1, J2 | Not run | |
+| J1 | Pass: 0 wrong jobs and 0 failed turns in 72 | `20261223-145013-272-choose` (eval mode) |
+| J2 | Pass: 14, 14 and 12 of 15 (mark 12) | the same |
 
 - D2: three of the four fails have a part that is a deed, an outcome or something found out, not a situation. The fourth
   has clues that point elsewhere. The main arc's drafts are asked about this (`Situation`, `OnePlace`); a job's are not.
@@ -279,6 +280,13 @@ the same labels on all 24.
 **Its first try** (`20261223-124957-272-choose-smoke2`, 12 lines of our own, 4 of them with the page in reverse order): no
 wrong job, and 7 of 9 agreeing lines take the right one. On both misses the page told something else, and the question held
 back. Nothing was changed, so the wording is **frozen** as it was tried. J1 and J2 run once on it.
+
+**J1 and J2 pass, on their one run.** The set is spent. All five misses took no job; none took a wrong one:
+
+- One line misses on all three repeats: a player who starts on a job without a word of agreement (looks for clues in the
+  mare's stall). The two option orders disagree, so the job stays on offer.
+- On two others the page helped to blur it: it began "both" with the job the player had named second, or it turned away
+  from the job the player asked for.
 
 - H3 again, with its first mark and reader: the job writer now reads only what the players know, so its request changed.
 
