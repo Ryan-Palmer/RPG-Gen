@@ -4,6 +4,10 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
+/// An attack with a weapon (None: the first line, or an Unarmed Strike) and nothing from outside both sheets.
+let private attack rng world attacker target weapon =
+    Checks.attackWithLine rng world attacker target (Sheet.attackWith world attacker weapon) []
+
 [<Tests>]
 let srd =
     testList
@@ -223,7 +227,7 @@ let checks =
               let fighter = bram' world
               let longsword = fighter.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "longsword")
 
-              match Checks.attack (Rng.fixedRolls [ 20; 4; 5 ]) world fighter (wolf world) (Some longsword) with
+              match attack (Rng.fixedRolls [ 20; 4; 5 ]) world fighter (wolf world) (Some longsword) with
               | Attacked(_, _, _, _, _, true, true, damage), Slashing -> Expect.equal damage 12 "4 + 5 + 3"
               | other -> failtestf "%A" other
           }
@@ -231,7 +235,7 @@ let checks =
           test "a natural 1 misses whatever the bonus" {
               let veteran = { bram' world with Level = 20 }
 
-              match Checks.attack (Rng.fixedRolls [ 1 ]) world veteran (wolf world) None with
+              match attack (Rng.fixedRolls [ 1 ]) world veteran (wolf world) None with
               | Attacked(_, _, _, _, _, hit, _, _), _ -> Expect.isFalse hit ""
               | other -> failtestf "%A" other
           }
@@ -273,11 +277,11 @@ let checks =
 
               let longsword = wizard.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "longsword")
 
-              match Checks.attack (Rng.fixedRolls [ 17; 3; 4 ]) world wizard (wolf world) (Some longsword) with
+              match attack (Rng.fixedRolls [ 17; 3; 4 ]) world wizard (wolf world) (Some longsword) with
               | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Disadvantage "attack roll"
               | other -> failtestf "%A" other
 
-              match Checks.attack (Rng.fixedRolls [ 17; 4 ]) world (bram' world) (wolf world) (Some longsword) with
+              match attack (Rng.fixedRolls [ 17; 4 ]) world (bram' world) (wolf world) (Some longsword) with
               | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Normal "a trained fighter"
               | other -> failtestf "%A" other
 
@@ -304,7 +308,7 @@ let checks =
 
               let longsword = weakling.Equipped |> Seq.find (fun item -> world.Items[item].Kind = Weapon "longsword")
 
-              match Checks.attack (Rng.fixedRolls [ 15; 1 ]) world weakling (wolf world) (Some longsword) with
+              match attack (Rng.fixedRolls [ 15; 1 ]) world weakling (wolf world) (Some longsword) with
               | Attacked(_, _, _, _, _, true, false, damage), _ -> Expect.equal damage 0 "1 - 2, floored at 0"
               | other -> failtestf "%A" other
           }
@@ -373,12 +377,12 @@ let checks =
               let down = Evolve.fold armed (Harm.damage (mira' armed) 9 Bludgeoning "fall")
               let archer = wolf down
 
-              match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) (Some(ItemId "shortbow")) with
+              match attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) (Some(ItemId "shortbow")) with
               | Attacked(_, _, _, roll, _, _, _, _), _ ->
                   Expect.equal roll.Advantage Normal "Unconscious advantage cancels Prone"
               | other -> failtestf "%A" other
 
-              match Checks.attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) None with
+              match attack (Rng.fixedRolls [ 15; 3 ]) down archer (mira' down) None with
               | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Advantage "melee"
               | other -> failtestf "%A" other
           }

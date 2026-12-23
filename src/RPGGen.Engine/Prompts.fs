@@ -319,13 +319,24 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Attacked(attacker, target, weapon, _, _, hit, critical, damage) ->
         let opening = $"{name attacker} attacks {name target} with {weapon}"
 
+        // The fall is told in the turn that caused it (#346).
+        let knocked =
+            if
+                hit
+                && world.Characters.TryFind attacker
+                   |> Option.exists (fun foe -> foe.StatBlock |> Srd.hasTrait (Srd.KnocksProne weapon))
+            then
+                $", and {name target} is on the ground"
+            else
+                ""
+
         Some(
             match forNarrator, hit, critical with
-            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}"
-            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}"
+            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}{knocked}"
+            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}{knocked}"
             | true, false, _ -> $"{opening} and misses"
-            | false, _, true -> $"{opening}: critical hit, {damage} damage"
-            | false, true, _ -> $"{opening}: hit, {damage} damage"
+            | false, _, true -> $"{opening}: critical hit, {damage} damage{knocked}"
+            | false, true, _ -> $"{opening}: hit, {damage} damage{knocked}"
             | false, false, _ -> $"{opening}: miss"
         )
     | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
