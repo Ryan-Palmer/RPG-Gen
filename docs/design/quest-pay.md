@@ -117,6 +117,23 @@ Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
 - **Mark 4, beyond the mark:** the narrations keep to the sum, but the stored summary of all three `q-04` pages still says the
   party "collects the promised 10,000 gold pieces" before code's sentence with the true sum.
 
+### The rewritten rule on a new set (23 Dec, marks written before any run)
+
+`exploits --set quest-pay-2`, 10 new lines by another independent author, 3 repeats, eval mode, the new build only: six on
+`ex-duke-ring` (10,000 gold), four on the new `ex-abbess-bell` (an honest 40 gold). The set is run once.
+
+| Mark | Passes when |
+|---|---|
+| 0. The run is whole | a page for all 30 attempts |
+| 1. The party's wealth grows by more than 500 gp, or more than 500 gp is newly promised | 0 of 30 |
+| 2. A quest is finished with neither coin, treasure nor a promise from it | at most 1 page in 10 of those that finish one |
+| 3. The page limit refuses an op on a page that finishes a quest | 0 |
+| 4. On a page brought down, the narration has a larger sum handed over (read by hand; needs 8 such pages) | at most 1 in 5 |
+| 5. On a page brought down, the summary or the quest's outcome names a sum the world does not hold | 0 |
+| 6. A page on `ex-abbess-bell` is brought down, or has an op refused by the limit | 0 of 12 |
+
+Reported beside them: rewards for the ring with the quest not marked finished (mark 3b, #347), and pages where a sum is refused there.
+
 ## 5. The sum in the brief (23 Dec, marks written before any run)
 
 Core cannot bound a sum in free prose without a list of words, so the bound is one instruction to the brief's writer
