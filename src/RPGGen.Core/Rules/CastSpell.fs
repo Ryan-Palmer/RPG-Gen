@@ -322,9 +322,9 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
+/// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
 /// `atThing`: a harmful spell aimed at a thing or a place, with no creature for a target (#119: "Fenn casts burning
 /// hands at the crate"): every other check holds and the slot is spent; nothing is rolled, the story tells the rest.
-/// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
 /// `dodging`: who dodges on a round page.
 let castPaid
     (dodging: Set<CharacterId>)
@@ -355,7 +355,10 @@ let castPaid
                   not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging"
                   // A casting time of a minute or more is a Magic action on every one of its rounds (#360).
                   world.Combat.IsNone || not spell.CastingTime.IsLonger,
-                  $"{spell.Name} takes too long to cast in a fight" ]
+                  $"{spell.Name} takes too long to cast in a fight"
+                  // Nothing in code or in the story's ops brings back the dead, so it would cost the slot for
+                  // nothing (#360).
+                  spell.Key <> "revivify", "the dead cannot be called back" ]
 
         let! slotLevel, pool =
             match free with

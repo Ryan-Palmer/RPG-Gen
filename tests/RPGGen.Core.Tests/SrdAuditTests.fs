@@ -684,7 +684,34 @@ let private inspired name =
 let private featureTests =
     testList
         "features and spells"
-        [ test "a lost contest spends the Bardic Inspiration die, won or not" {
+        [ test "Revivify is refused with a reason and keeps its slot: nothing brings back the dead" {
+              let slot = Spellcasting.slotPool 3
+
+              let current =
+                  party
+                  |> knows "revivify" "wren"
+                  |> set
+                      [ ResourceGranted(
+                            id "wren",
+                            slot,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+                  |> killed "bram"
+
+              let outcome =
+                  Mechanics.run (Rng.fixedRolls []) current [ order "wren" (Cast(SpellId "revivify", [ id "bram" ])) ]
+
+              Expect.equal
+                  outcome.Rolls
+                  [ Refused(id "wren", "no Revivify is cast: the dead cannot be called back") ]
+                  "why"
+
+              Expect.isEmpty outcome.Events "no slot spent, and Bram is as he was"
+          }
+
+          test "a lost contest spends the Bardic Inspiration die, won or not" {
               let contest rolls current =
                   Mechanics.rollContest
                       (Rng.fixedRolls rolls)
