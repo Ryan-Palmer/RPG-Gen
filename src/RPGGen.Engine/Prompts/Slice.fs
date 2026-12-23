@@ -382,6 +382,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =
                   if hp.Current = 0 then "and falls"

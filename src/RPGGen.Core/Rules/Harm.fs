@@ -18,13 +18,18 @@ let partyLevel (world: World) =
 /// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies. Damage to a PC who
 /// is already Down is a death-save failure, two from a Critical Hit (`critical`); a third failure kills (#26).
 let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    let suffers kind = character.StatBlock |> Srd.hasTrait (kind damageType)
+
     // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
-    let amount =
+    // A creature's Vulnerability doubles and its Immunity takes all of it away (#346).
+    let amount, reason =
         match damageType with
         | Bludgeoning
         | Piercing
-        | Slashing when Sheet.raging character -> amount / 2
-        | _ -> amount
+        | Slashing when Sheet.raging character -> amount / 2, reason
+        | _ when suffers Srd.Vulnerable -> amount * 2, reason + ", which does it double harm"
+        | _ when suffers Srd.Immune -> 0, reason
+        | _ -> amount, reason
 
     let fromTemp = min character.Hp.Temp amount
     let rest = amount - fromTemp
@@ -59,7 +64,27 @@ let hurt (critical: bool) (character: Character) (amount: int) (damageType: Dama
 let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     hurt false character amount damageType reason
 
-/// `damage`, then Concentration (#24): a concentrating character who took damage makes the Constitution save, and one
+/// Undead Fortitude (#346, SRD 5.2.1): a wound that kills a creature with the trait leaves it at 1 HP when it makes the
+/// save. Not from a Critical Hit or Radiant damage. As with Concentration, the save has no roll of its own on the page;
+/// the wound's reason tells that it held. Dice are drawn only for such a wound, so no other roll moves.
+let private fortitude (rng: Rng) (world: World) (critical: bool) (character: Character) (hurt: Event list) =
+    let holds amount =
+        match Checks.checkDc rng world character (SavingThrow Constitution) (5 + amount) Normal with
+        | Checked(_, _, _, _, held) -> held
+        | _ -> false
+
+    match hurt with
+    | Damaged(who, amount, damageType, reason, hp) :: LifeChanged(_, Dead) :: _ when
+        character.StatBlock |> Srd.hasTrait Srd.UndeadFortitude
+        && damageType <> Radiant
+        && not critical
+        && holds amount
+        ->
+        [ Damaged(who, amount, damageType, reason + ", which should have felled it", { hp with Current = 1 }) ]
+    | _ -> hurt
+
+/// `damage`, then Undead Fortitude (#346), then Concentration (#24): a concentrating character who took damage makes the
+/// Constitution save, and one
 /// who went down or died loses it. `world` is the world before the damage. Dice are drawn only for a concentrating
 /// character, so no other roll moves.
 let damageRolled
@@ -71,7 +96,7 @@ let damageRolled
     (damageType: DamageType)
     (reason: string)
     =
-    let hurt = hurt critical character amount damageType reason
+    let hurt = hurt critical character amount damageType reason |> fortitude rng world critical character
 
     // The save's DC is half the damage taken: what the Damaged event records, after resistance (Rage halves B/P/S).
     let taken =

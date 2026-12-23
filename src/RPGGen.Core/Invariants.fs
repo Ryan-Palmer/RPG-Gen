@@ -243,7 +243,7 @@ let checkPage (before: World) (page: Page) : string list =
 
     // The rolls are in turn order, so replaying each hit's damage (Harm.damage, with the line's own damage type, since
     // a Rage resists only some) shows who has fallen by each turn: someone downed by an earlier turn this round is
-    // caught too (#96).
+    // caught too (#96). A creature with Undead Fortitude is left out: its save is in the events, not in the rolls (#346).
     let turns =
         if page.Round.IsNone then
             []
@@ -259,9 +259,9 @@ let checkPage (before: World) (page: Page) : string list =
                     match roll with
                     | Attacked(attacker, target, lineName, _, _, true, _, amount) ->
                         match world.Characters.TryFind target with
-                        | Some hit ->
+                        | Some hit when not (hit.StatBlock |> Srd.hasTrait Srd.UndeadFortitude) ->
                             Evolve.fold world (Harm.damage hit amount (damageTypeOf world attacker lineName) ""), found
-                        | None -> world, found
+                        | _ -> world, found
                     | _ -> world, found)
                 (before, [])
             |> snd

@@ -116,6 +116,10 @@ module StoryDifficulty =
     /// (`Harm.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
     let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
 
+    /// Whether creatures play their Multiattack and Pack Tactics (#346): at Hard only. More attacks, or most of them with
+    /// Advantage, are by far the deadliest of the creatures' rules (docs/design/creature-abilities.md, section 6).
+    let foesPressHome (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Hard
+
     /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,
     /// never below Very easy (DC 5); Normal, Hard and a story without a difficulty keep the pick (the SRD gives only
     /// the ladder: "the GM ultimately sets them").
