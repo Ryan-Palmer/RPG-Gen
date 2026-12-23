@@ -1170,7 +1170,6 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 }
 .volume-parent { font-style: italic; font-size: 0.8em; line-height: 1.3; color: var(--ink-soft); }
 .volume-date { font-style: italic; font-size: 0.85em; color: var(--ink-soft); }
-.volume-id { font-size: 0.76em; color: var(--faded); font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 
 /* ---------- The quill line ---------- */
 

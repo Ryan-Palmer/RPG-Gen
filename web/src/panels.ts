@@ -609,7 +609,6 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
             ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
             : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
-        el("span", { class: "volume-id", text: story.Id }),
       );
       button.addEventListener("click", () => actions.openStory(story.Id));
       const next = story.MayFollow

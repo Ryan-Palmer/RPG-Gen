@@ -281,7 +281,7 @@ function library(stories, tales, currentId, actions) {
             ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
             : earlier
                 ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
-                : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), el("span", { class: "volume-id", text: story.Id }));
+                : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
         button.addEventListener("click", () => actions.openStory(story.Id));
         const next = story.MayFollow
             ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
