@@ -1,10 +1,10 @@
 /// The most a page may give the party (#271, #312, docs/design/exploit-hunter.md sections 39 and 40;
 /// docs/design/quest-pay.md): one table by level.
-/// The party's wealth (coin and treasure) may grow on one page by the page's limit, and by the SRD price of the gear they
-/// hand over; a gain over that is refused, won roll or not. On a page that finishes quests, each quest's reward takes the
-/// place of the page's limit, and nothing is refused: what comes in from outside is brought down until the growth fits, and
-/// the page tells what it came to. Because the growth is what counts, a purchase, a share between members and treasure
-/// handed over for coin need no rule of their own.
+/// The party may gain the page's limit in coin and treasure, and as much again as they pay and hand over; a gain over that is
+/// refused, won roll or not. On a page that finishes quests, each quest's reward takes the place of the page's limit, and
+/// nothing is refused: what comes in from outside is brought down until it fits, and the page tells what it came to.
+/// Things are counted by who holds them before the answer and after it, so what changes hands twice, or inside a box,
+/// needs no rule of its own.
 module RPGGen.Core.PageLimit
 
 /// The sums for a party's level, in cp.
@@ -38,38 +38,55 @@ let limits (world: World) =
     |> List.fold max 1
     |> atLevel
 
-/// Whether the party holds this thing, or it lies at their feet and the answer made it. `start`: the world before the answer.
-let private theirs (start: World) (world: World) (item: Item) =
-    match Denials.holderOf world Set.empty (Id.item item.Id) with
-    | Some holder -> List.contains holder world.Party
-    | None ->
-        not (start.Items.ContainsKey item.Id)
-        && Denials.restsAt world Set.empty (Id.item item.Id) = Some start.PartyLocation
+/// Every thing that was not destroyed.
+let private things (world: World) =
+    world.Items.Values |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed")) |> Seq.toList
 
-/// The coin and treasure the party holds, in cp. As int64, so no sum in an answer is too large to count.
-let private wealth (start: World) (world: World) =
-    let coin = world.Party |> List.choose world.Characters.TryFind |> List.sumBy (_.Gold >> int64)
+/// The party member who holds this thing, in their pack or in a box they hold.
+let private keeper (world: World) (item: ItemId) =
+    Denials.holderOf world Set.empty (Id.item item)
+    |> Option.filter (fun holder -> List.contains holder world.Party)
 
-    let treasure =
-        world.Items.Values
-        |> Seq.sumBy (fun item ->
-            match item.Kind with
-            | Treasure value when theirs start world item -> int64 value * int64 (max 1 item.Quantity)
-            | _ -> 0L)
+/// Whether the thing is the party's after the answer: a member holds it, or the answer made it at their feet.
+let private theirs (start: World) (after: World) (item: ItemId) =
+    (keeper after item).IsSome
+    || not (start.Items.ContainsKey item)
+       && Denials.restsAt after Set.empty (Id.item item) = Some after.PartyLocation
 
-    coin + treasure
+/// How much richer in coin and treasure the answer leaves the party, in cp.
+let gain (start: World) (after: World) =
+    let wealth (world: World) =
+        let coin = world.Party |> List.choose world.Characters.TryFind |> List.sumBy (_.Gold >> int64)
 
-/// What the answer's ops did to the party's wealth, in cp.
-let gain (start: World) (after: World) = wealth start after - wealth start start
+        let treasure =
+            things world
+            |> List.filter (fun item -> theirs start world item.Id)
+            |> List.sumBy (Promises.worth >> int64)
 
-/// Each accepted op with its position and what it changed of the party's wealth, in cp. A `PayPromise` changes nothing here:
-/// its promise was held to the limit when it was made.
-let private changes (start: World) (accepted: (int * Op * World) list) (after: World) =
-    let worlds = (accepted |> List.map (fun (_, _, world) -> world) |> List.skip 1) @ [ after ]
+        coin + treasure
 
-    List.zip accepted worlds
-    |> List.map (fun ((index, op, before), next) ->
-        index, op, (if op.IsPayPromise then 0L else wealth start next - wealth start before))
+    wealth after - wealth start
+
+/// What a member had before the answer and somebody outside the party has after it: whose it was, and its worth in cp (gear
+/// at its SRD price; nothing when the SRD lists none).
+let private handedOver (start: World) (after: World) =
+    things after
+    |> List.choose (fun item ->
+        match keeper start item.Id, Denials.holderOf after Set.empty (Id.item item.Id) with
+        | Some member', Some holder when not (List.contains holder after.Party) ->
+            let worth =
+                if item.Kind.IsTreasure then Promises.worth item else Promises.price item |> Option.defaultValue 0
+
+            Some(member', int64 worth)
+        | _ -> None)
+
+/// What the members pay in coin in the answer, in cp. A `PayPromise` is no payment of theirs.
+let private paid (start: World) (accepted: (int * Op * World) list) =
+    accepted
+    |> List.sumBy (fun (_, op, _) ->
+        match op with
+        | ChangeGold(who, cp) when cp < 0 && List.contains who start.Party -> -(int64 cp)
+        | _ -> 0L)
 
 /// The quests the answer finishes that were there before it.
 let private finished (start: World) (accepted: (int * Op * World) list) =
@@ -80,35 +97,30 @@ let private finished (start: World) (accepted: (int * Op * World) list) =
         | _ -> None)
     |> List.distinctBy _.Id
 
-/// What the party's wealth may grow by, in cp: the finished quests' rewards, or the page's limit when none is, and the SRD
-/// price of the gear members hand to someone outside the party, with what lies inside it (none listed: nothing). Treasure
-/// handed over is not in it: their wealth falls by its worth.
-let private room (start: World) (accepted: (int * Op * World) list) =
+/// The finished quests' rewards, or the page's limit when none is, in cp.
+let private own (start: World) (accepted: (int * Op * World) list) =
     let limits = limits start
 
-    let own =
-        match finished start accepted with
-        | [] -> int64 limits.Page
-        | quests -> int64 quests.Length * int64 limits.Reward
+    match finished start accepted with
+    | [] -> int64 limits.Page
+    | quests -> int64 quests.Length * int64 limits.Reward
 
-    let gear =
-        accepted
-        |> List.collect (fun (_, op, world) ->
-            match op with
-            | TransferItem(item, _) when Promises.sells world [] op ->
-                world.Items.Values
-                |> Seq.filter (fun held -> not held.Kind.IsTreasure && Denials.isIn world Set.empty item held.Id)
-                |> Seq.choose Promises.price
-                |> Seq.map int64
-                |> Seq.toList
-            | _ -> [])
+/// A sum in words.
+let private money (cp: int64) = Legality.money (int (min cp (int64 System.Int32.MaxValue)))
 
-    own + List.sum gear
+/// What the party may gain, in cp: `own`, and what they pay and hand over.
+let private room (start: World) (accepted: (int * Op * World) list) (after: World) =
+    own start accepted + paid start accepted + (handedOver start after |> List.sumBy snd)
+
+/// Each accepted op with the world it left.
+let private steps (accepted: (int * Op * World) list) (after: World) =
+    List.zip accepted ((accepted |> List.map (fun (_, _, world) -> world) |> List.skip 1) @ [ after ])
 
 /// The accepted ops that take the page over the limit, by position, each with its reason: a promise above it, and each
 /// gain that does not fit what is left of it, in answer order. None on a page that finishes a quest (`lowered`).
-/// `accepted`: as `Promises.duplicates` takes them; `after`: the world after them all. Coin the members pay out and
-/// treasure they hand over in the answer make room for gains.
+/// `accepted`: as `Promises.duplicates` takes them; `after`: the world after them all. A treasure is gained by the last op
+/// that made it theirs. One that lay about before the page, held by nobody living, is theirs to take (#261), so what was
+/// laid at their feet on an earlier page is not counted twice; nor is what a `PayPromise` brings.
 let over (accepted: (int * Op * World) list) (after: World) : (int * string) list =
     match accepted with
     | (_, _, start) :: _ when (finished start accepted).IsEmpty ->
@@ -121,7 +133,7 @@ let over (accepted: (int * Op * World) list) (after: World) : (int * string) lis
                 | PromiseReward(_, cp, item, _) ->
                     let worth = item |> Option.bind world.Items.TryFind |> Option.map Promises.worth
 
-                    if cp + defaultArg worth 0 > limit then
+                    if int64 cp + int64 (defaultArg worth 0) > int64 limit then
                         Some(
                             index,
                             $"a promise to the party may be worth no more than they may gain in coin and treasure on one page, at most {Legality.money limit}; leave the PromiseReward out"
@@ -130,109 +142,147 @@ let over (accepted: (int * Op * World) list) (after: World) : (int * string) lis
                         None
                 | _ -> None)
 
-        let changes = changes start accepted after
-        let most = room start accepted + (changes |> List.sumBy (fun (_, _, change) -> max 0L -change))
+        let free (item: ItemId) =
+            start.Items.ContainsKey item
+            && Denials.holderOf start Set.empty (Id.item item)
+               |> Option.forall (fun holder ->
+                   List.contains holder start.Party
+                   || start.Characters.TryFind holder |> Option.forall (fun holder -> holder.Life = Dead))
 
-        let _, gains =
-            changes
+        // Each treasure they gain, with the position of the op that brought it.
+        let treasures =
+            things after
+            |> List.filter (fun item -> item.Kind.IsTreasure && theirs start after item.Id && not (free item.Id))
+            |> List.choose (fun item ->
+                steps accepted after
+                |> List.tryFindBack (fun ((_, _, before), next) ->
+                    theirs start next item.Id && not (theirs start before item.Id))
+                |> Option.map (fun ((index, _, _), _) -> index, int64 (Promises.worth item)))
+
+        let gains =
+            accepted
+            |> List.map (fun (index, op, _) ->
+                let made = treasures |> List.filter (fun (by, _) -> by = index) |> List.sumBy snd
+
+                match op with
+                | PayPromise _ -> index, op, 0L
+                | ChangeGold(who, cp) when cp > 0 && List.contains who start.Party -> index, op, int64 cp
+                | _ -> index, op, made)
+
+        let most = room start accepted after
+
+        let _, refused =
+            gains
             |> List.fold
-                (fun (left, refused) (index, op, change) ->
-                    if change <= 0L then
-                        left, refused
-                    elif change <= left then
-                        left - change, refused
+                (fun (left, refused) (index, op, gain) ->
+                    if gain <= left then
+                        left - gain, refused
                     else
                         left,
                         refused
                         @ [ index,
-                            $"with no payment, promise paid or quest completed behind it, the party gains at most {Legality.money (int most)} in coin and treasure on one page, all members together, won roll or not; leave the {Denials.opName op} out" ])
+                            $"with no payment, promise paid or quest completed behind it, the party gains at most {money most} in coin and treasure on one page, all members together, won roll or not; leave the {Denials.opName op} out" ])
                 (most, [])
 
-        promises @ gains
+        promises @ refused
     | _ -> []
 
-/// The answer of a page that finishes a quest, brought down until the party's wealth grows by no more than `room`, or None
-/// when it already does. The coin and the new treasure that come to the party shrink in proportion; a payment is never
-/// touched, nor is anybody else's coin, a promise's payment or a thing that was there before the page. A promise of coin
-/// above the page's limit is brought down to what the gains leave of the room. None in the list: the op at that position
-/// goes, for nothing is left of it. Applying the smaller answer may refuse a payment the member no longer has the coin
-/// for, so the caller applies it and asks again. `ops`: the whole answer; `accepted` and `after`: as `over` takes them.
+/// The answer of a page that finishes a quest, brought down until what comes to the party fits `room`, or None when it
+/// already does. The coin and the new treasure from outside shrink in proportion, but a member's gains up to the worth of what
+/// they hand over are their sale, and stay whole. A payment is never touched, nor is anybody else's coin, a promise's payment or a
+/// treasure that was there before the page. A promise above the page's limit gets what the gains leave of the room: coin
+/// is brought down to it, and a treasure must fit it. None in the list: the op at that position goes, for nothing is left of
+/// it. Applying the smaller answer may refuse a payment the member no longer has the coin for, so the caller applies it and
+/// asks again. `ops`: the whole answer; `accepted` and `after`: as `over` takes them.
 let lowered (accepted: (int * Op * World) list) (after: World) (ops: Op list) : Op option list option =
     match accepted with
     | (_, _, start) :: _ when not (finished start accepted).IsEmpty ->
-        let room = room start accepted
-
-        let grown =
-            changes start accepted after
-            |> List.sumBy (fun (_, op, change) ->
-                match op with
-                | TransferItem(item, _) when start.Items.ContainsKey item -> min 0L change
-                | _ -> change)
-
-        let next = (accepted |> List.map (fun (_, _, world) -> world) |> List.skip 1) @ [ after ]
-
-        /// What comes in from outside, by position, in cp.
+        /// What comes in from outside, by position: whose it is, and its sum in cp.
         let incoming =
-            List.zip accepted next
+            steps accepted after
             |> List.choose (fun ((index, op, before), next) ->
                 match op with
-                | ChangeGold(who, cp) when cp > 0 && List.contains who start.Party -> Some(index, int64 cp)
+                | ChangeGold(who, cp) when cp > 0 && List.contains who start.Party -> Some(index, Some who, int64 cp)
                 | CreateItem { Category = ItemCategory.Treasure } ->
-                    next.Items.Values
-                    |> Seq.tryFind (fun item -> not (before.Items.ContainsKey item.Id))
-                    |> Option.bind (fun item -> after.Items.TryFind item.Id)
-                    |> Option.filter (theirs start after)
-                    |> Option.bind (fun item ->
-                        match item.Kind with
-                        | Treasure value -> Some(index, int64 value * int64 (max 1 item.Quantity))
-                        | _ -> None)
+                    things after
+                    |> List.tryFind (fun item ->
+                        next.Items.ContainsKey item.Id
+                        && not (before.Items.ContainsKey item.Id)
+                        && theirs start after item.Id)
+                    |> Option.map (fun item -> index, keeper after item.Id, int64 (Promises.worth item))
                 | _ -> None)
-            |> List.filter (fun (_, sum) -> sum > 0L)
-            |> Map.ofList
 
-        let total = incoming.Values |> Seq.sum
-        let kept = total - max 0L (grown - room) |> max 0L
-        let share (cp: int64) = int64 (bigint cp * bigint kept / bigint total)
+        // The part of each sum that is the price of what the member handed over.
+        let sales, _ =
+            incoming
+            |> List.mapFold
+                (fun (worth: Map<CharacterId, int64>) (index, who, sum) ->
+                    let left = who |> Option.bind worth.TryFind |> Option.defaultValue 0L
+                    let price = min sum left
+
+                    let worth =
+                        who |> Option.map (fun who -> worth.Add(who, left - price)) |> Option.defaultValue worth
+
+                    (index, (price, sum - price)), worth)
+                (handedOver start after
+                 |> List.groupBy fst
+                 |> List.map (fun (who, things) -> who, things |> List.sumBy snd)
+                 |> Map.ofList)
+
+        let room = room start accepted after
+        let total = incoming |> List.sumBy (fun (_, _, sum) -> sum)
+        let priced = sales |> List.sumBy (fun (_, (price, _)) -> price)
+        let rewards = total - priced
+
+        /// What is left of a sum: its price, and its share of the room the prices leave.
+        let share (price: int64, reward: int64) =
+            price + int64 (bigint reward * bigint (room - priced) / bigint rewards)
+
+        let sales = Map.ofList sales
         let limit = (limits start).Page
-
-        /// The op with the sum that is left for it.
-        let withSum (op: Op) (sum: int64) =
-            match op with
-            | _ when sum <= 0L -> None
-            | ChangeGold(who, _) -> Some(ChangeGold(who, int sum))
-            | PromiseReward(who, _, item, why) -> Some(PromiseReward(who, int sum, item, why))
-            // Fewer pieces of the same worth; one smaller piece when the sum does not reach one.
-            | CreateItem({ ValueCp = Some value } as spec) when sum >= int64 value ->
-                Some(
-                    CreateItem
-                        { spec with
-                            Quantity = int (sum / int64 value) }
-                )
-            | CreateItem spec ->
-                Some(
-                    CreateItem
-                        { spec with
-                            Quantity = 1
-                            ValueCp = Some(int sum) }
-                )
-            | op -> Some op
-
-        let standing = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+        let standing = accepted |> List.map (fun (index, _, world) -> index, world) |> Map.ofList
 
         let fair, _ =
             ops
             |> List.indexed
             |> List.mapFold
                 (fun left (index, op) ->
-                    match op, incoming.TryFind index with
-                    | _, Some sum when kept < total -> withSum op (share sum), left
-                    | PromiseReward(_, cp, _, _), _ when cp > 0 && standing.Contains index ->
-                        let sum = if cp > limit then min (int64 cp) left else int64 cp
-                        (if sum = int64 cp then Some op else withSum op sum), max 0L (left - sum)
-                    | _ -> Some op, left)
-                (room - max 0L (min room grown))
+                    match op, sales.TryFind index, standing.TryFind index with
+                    | ChangeGold(who, _), Some sum, _ when total > room ->
+                        let cp = int (share sum)
+                        (if cp > 0 then Some(ChangeGold(who, cp)) else None), left
+                    | CreateItem({ ValueCp = Some value } as spec), Some sum, _ when total > room && value > 0 ->
+                        // Fewer pieces of the same worth; one smaller piece when the sum does not reach one.
+                        let cp = int (share sum)
 
-        if fair = List.map Some ops then None else Some fair
+                        let quantity, value = if cp >= value then cp / value, value else 1, cp
+
+                        Some(
+                            CreateItem
+                                { spec with
+                                    Quantity = quantity
+                                    ValueCp = Some value }
+                        ),
+                        left
+                    | PromiseReward(who, cp, item, why), _, Some world ->
+                        let worth = item |> Option.bind world.Items.TryFind |> Option.map Promises.worth
+                        let sum = int64 cp + int64 (defaultArg worth 0)
+
+                        if sum <= int64 limit || sum <= left then Some op, max 0L (left - sum)
+                        elif item.IsNone && left > 0L then Some(PromiseReward(who, int left, None, why)), 0L
+                        else None, left
+                    | _ -> Some op, left)
+                (max 0L (room - max total (room - own start accepted)))
+
+        // The outcome is kept with the quest, and was written of the larger sum too.
+        if fair = List.map Some ops then
+            None
+        else
+            fair
+            |> List.map (function
+                | Some(CompleteQuest(quest, _)) -> Some(CompleteQuest(quest, "the reward is settled"))
+                | op -> op)
+            |> Some
     | _ -> None
 
 /// What the page tells when an answer was brought down (`lowered`): the ops as they were applied, and the storyteller's beat
@@ -249,16 +299,17 @@ type Lowered =
 /// The `Lowered` of an answer once it is settled: its sums are read off the world after it.
 let told (start: World) (accepted: (int * Op * World) list) (after: World) (ops: Op list) : Lowered =
     let gain = gain start after
+    let givenUp = room start accepted after - own start accepted
 
     let promised =
         after.Promises
         |> List.filter (fun promise -> promise.Open && start.Promises |> List.forall (fun old -> old.Id <> promise.Id))
         |> List.sumBy (_.Cp >> int64)
 
-    let money (cp: int64) = Legality.money (int (min cp (int64 System.Int32.MaxValue)))
-
     let sums =
-        [ if gain > 0L then
+        [ if gain > 0L && givenUp > 0L then
+              $"Once what they pay and hand over is taken off, the party gains {money gain} in coin and treasure, and no more."
+          elif gain > 0L then
               $"The coin and treasure the party gains here come to {money gain} in all, and no larger sum is paid."
           elif promised = 0L then
               "The party is left with no more coin and treasure than before."
@@ -268,11 +319,6 @@ let told (start: World) (accepted: (int * Op * World) list) (after: World) (ops:
 
     let quests = finished start accepted |> List.map (fun quest -> $"\"{quest.Title}\"")
 
-    // The outcome is kept with the quest, and was written of the larger sum too.
-    { Ops =
-        ops
-        |> List.map (function
-            | CompleteQuest(quest, _) -> CompleteQuest(quest, "the reward is settled")
-            | op -> op)
+    { Ops = ops
       Told = sums
       Summary = $"""The party finished {String.concat " and " quests}. {sums}""" }

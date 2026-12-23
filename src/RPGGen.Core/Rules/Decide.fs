@@ -1232,9 +1232,8 @@ let rec private settled
 
         match PageLimit.lowered accepted applied.World ops with
         | None when down ->
-            let told = PageLimit.told world accepted applied.World ops
-            let applied = fst (applyPass ctx world (List.zip told.Ops (List.map snd judged)))
-            { applied with Lowered = Some told }
+            { applied with
+                Lowered = Some(PageLimit.told world accepted applied.World ops) }
         | None -> applied
         | Some fair ->
             let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList

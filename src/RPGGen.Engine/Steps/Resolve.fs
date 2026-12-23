@@ -93,7 +93,7 @@ let attempt
     let settledOps, beat, summary =
         match paid.Lowered with
         | None -> ops, raw.Beat, raw.Summary
-        | Some fair -> fair.Ops @ (ops |> List.filter _.IsAwardXp), $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
+        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
 
     { Resolution =
         { raw with

@@ -35,15 +35,19 @@ One table in Core (`PageLimit.table`), by the party's highest level, for the who
 The last column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
 proposal: play supports 500 gp as roomy at level 1 and says nothing of the other three. Ryan may change it in the table.**
 
-**What is measured is how much the party's wealth (coin and treasure) grows on the page.** It may grow by the page's limit
-and by the SRD price of the gear they hand over. On a page that finishes quests, their rewards take the place of the page's limit.
+**The party may gain the page's limit in coin and treasure, and as much again as they pay and hand over** (gear at its SRD
+price). On a page that finishes quests, their rewards take the place of the page's limit. Things are counted by who holds
+them before the page and after it, so a box with treasure in it, or a thing handed over and back, needs no rule of its own.
 
 - **No quest finished:** a gain over it is refused with a reason, as in #271. A sale is never cut. At level 1 a dagger may
   bring 202 gp, a ruby its worth and 200 gp, and a thing with no SRD price 200 gp.
 - **A quest finished:** nothing is refused for its size. The coin and new treasure that come to the party shrink in
-  proportion until the growth fits. A payment is never made smaller, nor is another person's coin.
+  proportion until they fit. A payment is never made smaller, nor is another person's coin. What a member gains up to the worth
+  of what they hand over is their sale, and stays whole.
 - **A promise of coin** above the page's limit, on a page that finishes a quest, is brought down to what the coin paid now
-  leaves of the reward. When nothing is left it goes. Elsewhere it is refused, as before.
+  leaves of the reward. When nothing is left it goes, and so does a promise of a treasure that does not fit. Elsewhere it is refused, as before.
+- **Treasure that lay about before the page**, held by nobody living, is theirs to take (as #261 has it). So a reward laid at their feet
+  is counted once, on the page that laid it there.
 - **Treasure in many pieces** loses pieces: 1,500 coins of 1 gp become 500.
 - **What was refused stays refused**, and the smaller answer is judged again, for a member may no longer have the coin to pay.
 - **The page tells the sum in the world after the last pass.** Code adds it to the beat. Code also writes that page's
@@ -52,7 +56,9 @@ and by the SRD price of the gear they hand over. On a page that finishes quests,
 **The first version** (up to 2d42e903) scaled every coin change and cut sales too. A review showed that it underpaid honest
 players and told sums that were not paid: a 200 gp sword cost 10.20, a ruby sold at a good price brought half, 1,500 coins paid 495
 and told 500. Each case the reviewer showed is a test now, and 3,000 random answers check that a payment is whole or
-refused, that the party never gains more than the rule allows, and that the sum told is the sum gained.
+refused, that the party never gains more than the rule allows, and that the sum told is the sum gained. A second review of the
+rewrite found that boxes, things handed over and back, a sale beside a reward and treasure at their feet still broke it,
+because gains were added up op by op. They are counted by holder now, and each of those is a test too.
 
 **Offline replay** (`spikes/gold-limit-271/replay.fsx`, 57,258 saved answers, first and kept):
 
@@ -69,9 +75,13 @@ promise on a page that did not finish the quest, and two are one line, a 2 sp st
 
 - What is bought on the same page is paid whole, and the purse still grows by the reward. So a party may spend part of a
   larger sum on that page. #271 works the same way on every page.
-- When one member collects and passes on a share of a sum that is too large, the share may be refused, for they never had that
-  much. The others still get their part, but the page may ask for a repair.
-- Treasure that somebody already held before the page is handed over whole when a quest is finished.
+- When one member collects a sum that is too large and passes on a share, the split comes out uneven, because the share is a
+  payment and is not made smaller. Of 1,000 gp collected and halved, 500 gp are paid: 166 and 333. When they never had enough for
+  the share it is refused, the others still get a part, and the page may ask for a repair. The total is right either way. Two
+  gains written side by side stay in proportion.
+- Treasure that somebody already held before the page is handed over whole when a quest is finished, and the sum told includes it.
+- A sale paid to another member than the seller shrinks with the reward beside it.
+- A treasure the DM sets down in the scene on one page may be taken on the next, whatever its worth.
 - An item's name may still tell the larger sum. A quest finished on each of several pages pays each time.
 - A thing with no SRD price that is truly worth more than the page's limit sells for no more, unless the price is a stored promise.
 - When the DM leaves out `CompleteQuest`, goods handed to the quest's giver look like a sale (mark 3b, #347).
