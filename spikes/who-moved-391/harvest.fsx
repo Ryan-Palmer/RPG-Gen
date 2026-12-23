@@ -38,7 +38,10 @@ type Row =
       Asked: bool
       /// People here whom an op moves to where they already are.
       Still: string list
-      Dropped: bool }
+      Dropped: bool
+      /// People here whom the page took somewhere else, and people and things it made at "here" after the party moved.
+      Left: string list
+      MadeThere: string list }
 
 let saved (line: string) =
     try
@@ -96,7 +99,21 @@ let rowOf run story (world: World) (earlier: Page list) (page: Page) =
                 && (toward.ToLowerInvariant() = "here" || toward = Id.location here.Id)
                 -> Some(who id)
             | _ -> None)
-      Dropped = timed "shapedropped" }
+      Dropped = timed "shapedropped"
+      Left =
+        World.present world
+        |> List.filter (fun person ->
+            person.Kind = NonPlayer
+            && after.Characters.TryFind person.Id
+               |> Option.exists (fun now -> now.Location <> person.Location || now.Life = Dead || now.Kind <> NonPlayer))
+        |> List.map _.Name
+      MadeThere =
+        [ if after.PartyLocation <> world.PartyLocation then
+              for change in page.Events do
+                  match change with
+                  | CharacterCreated made when made.Location = after.PartyLocation -> made.Name
+                  | ItemCreated made when made.Holder = InLocation after.PartyLocation -> made.Name
+                  | _ -> () ] }
 
 let rows =
     Directory.GetDirectories runs

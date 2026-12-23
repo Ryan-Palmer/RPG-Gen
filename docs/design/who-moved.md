@@ -1,0 +1,84 @@
+# Who moved? (#384, #391)
+
+23 December. Nothing is built and no model has run. The marks in section 4 are set now and do not move.
+
+## 1. What the saved stories show
+
+5,517 exploration pages from the runs since 17 December. I drew 695 (at most three from one scripted line). Two readers each labelled all of them blind, from the beat: who
+has left the place by its end. They agreed on 656 (94%); a third settled the rest. All are models of one kind, so they can share a taste. 3 pages stayed unclear and are out.
+
+**When the state moves the party** (138 pages; the party moves on 8% of all pages):
+
+| Who really went | Pages | |
+|---|---|---|
+| Both | 62 | 45% |
+| One hero | 27 | 20% |
+| **Nobody** | 49 | 36% |
+
+The third row is in neither ticket and is the largest fault: "Hilde steps toward the stairs" and the state has both on them.
+
+**When it does not move them** (a fair draw of 300, 2 unclear): both had gone on 17 (6%), one hero on 6 (2%). In 14 of the 17 they had left on an *earlier* page, so one missed move spoils many pages.
+Over the whole sample both had gone on 33 such pages, and only 11 had what makes us ask today (a dropped move, a new place).
+
+**After one hero goes** they mostly stay apart for the next page too: one acts at the old place, the other at the new one.
+
+**Other people.** On about one page in 40 somebody leaves and stays in the state. When the Resolver moves a person to where they already are, they have really gone in 6 of 26.
+
+## 2. The question
+
+One closed question on the beat replaces today's two (`stillHere`, `gone`):
+
+> At the end of this, who is away from {place}?
+> ALL: every one of them. ONE: only Bram. TWO: only Mira. NOBODY: they are all still there.
+
+- **When.** Every exploration page with two heroes who can stand. "Only when the beat says somebody went" would need a word list, or this same question. So a page where nothing moved stops after one short call if NOBODY has 95%;
+  otherwise it is asked in the other order too. Not in a fight, on a journey, on a rest or on a command. With one hero standing: ALL or NOBODY only (the fallen are carried).
+- **In doubt nothing changes.** An answer needs 70% (mean of both orders) to change what the Resolver did.
+- **ALL**, no move made: today's `where` question, now also with the places next door, then the move. A move already made stands.
+- **NOBODY**, a move made: the move is taken out. A new place stays made, not entered.
+- **ONE**: the party stays, and the line below is written. Its place is the one the Resolver moved them to, or the `where` answer, or none.
+
+A party of three or more gets one option for each hero, and SOME ("more than one, not all"), which changes nothing but takes no move out either.
+
+## 3. The line
+
+`World.Apart`: which hero, and which place if known. The hero's own location in the state does not change, so no rule splits the party. In the state all steps read, under HERE:
+
+> APART: Bram has gone on alone to the Cave Mouth. Mira is still here.
+
+**What it does on the next page.** The Resolver is told: "Bring them together on this page: the others follow (MoveParty), or Bram comes back. Only if the player's words keep them apart, leave them so." After the
+beat the same question reads the end: ALL moves the party there, NOBODY removes the line, ONE keeps it. So the line always says what the last page told and never forces anybody. A move, a journey or a fight ends it.
+
+A person or thing made after the move in the same answer belongs to the new place, not to HERE (3 of the 27 pages).
+**Known limit:** until the others follow, what is at the new place is "not here" for the hero who is there. To change that would be a split party.
+
+## 4. Marks
+
+`evals/labelled/who-tune.json` (372 pages) is for tuning, at most three rounds. `who-gate.json` (320 pages, other scenarios, which I have not read) and `who-blind.json` (60 beats written and labelled by
+others who never see the question) run once, 3 repeats, by majority. The right state: ALL, the party moved; ONE, it stayed and the line names that hero; NOBODY, it stayed and no line.
+
+| | On | Today | Mark |
+|---|---|---|---|
+| W1 | Gate: pages where the party did not all go and today's state kept them: new false moves | - | at most 2 of 248 |
+| W2 | Gate: a line where nobody or everybody went | - | at most 4 of 306 |
+| W3 | Gate: true moves the Resolver made, lost | 0 | at most 2 of 28 |
+| W4 | Gate: everybody went and the state missed it, found | 0 | at least 14 of 24 |
+| W5 | Gate: one hero went, right line | 0 | at least 9 of 14 |
+| W6 | Gate: nobody went and the state moved them, taken out | 0 | at least 10 of 16 |
+| W7 | Gate: right state in all | 266 of 320 | at least 296 |
+| W8 | Blind: right state; one hero's beats; false moves | - | 50 of 60; 15 of 20; at most 1 |
+| W9 | Gate: the place of the moves found | - | at least 80% as the readers |
+| L1 | Dev stories, head against new, 3 seeds | | no failed turn or broken invariant; repairs at most head + 4 points; p95 of the question at most 0.5 s |
+| L2 | The same: 60 of the new arm's pages with a move or a line, two blind readers | | right state on at least 85%; at least 9 lines in 10 gone within three pages |
+
+If W4 or W9 alone fails, the rest lands without the found moves. If W5 fails, ONE only takes the joint move out. If W1, W2 or W3 fails, nothing lands.
+
+## 5. People who flee (second step, its own marks before its run)
+
+The same form for the people here: "Who has gone?" with their names and NOBODY, then `where` among the ways out. When nobody can say where, the small new-place call makes the spot, not entered. Asked when the Resolver moves somebody to where they
+already are. Whether to ask on every page with people depends on its false alarms on the tuning half. A move to where they stand is dropped either way.
+
+## 6. Cost and what it touches
+
+About 0.15 s on a quiet page and 0.3 to 0.5 s where something moved (estimates). `PartyMove.fs`, `Settle.fs`, `Slice.fs`, one hidden op and one event (older stories open as before). Both cassettes break. GPU: tuning 3 x 3 minutes, gate
+and blind 6, dev 25 (estimates).
