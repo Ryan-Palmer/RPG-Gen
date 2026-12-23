@@ -1541,7 +1541,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
-  .table-talk { position: static; width: auto; max-height: none; margin: 0.8rem 0 0; transform: none; }
+  .table-talk { position: relative; right: auto; bottom: auto; width: 100%; max-height: none; margin: 0.8rem 0 0; transform: none; }
 }
 
 /* "Previously..." (#49): the recap laid over the top of the book when a story is reopened. It lets clicks through to
@@ -1571,7 +1571,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .previously-item + .previously-item { margin-top: 0.3rem; }
 .previously-page { font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
-  .previously { position: static; width: auto; max-height: none; margin: 0 0 0.8rem; transform: none; }
+  .previously { position: relative; left: auto; top: auto; order: -1; width: 100%; max-height: none; margin: 0 0 1.2rem; transform: none; }
 }
 
 /* Asides in the Journal (#120): questions asked at the table on a page, under its entry. */

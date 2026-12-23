@@ -22,3 +22,25 @@ test("the leather cover lies evenly behind the open book, and pushes nothing dow
   const [ribbons, plate] = [await box(page, ".ribbons"), await box(page, "#left-page")];
   expect(plate.y - (ribbons.y + ribbons.height)).toBeLessThan(20);
 });
+
+test("on a phone the recap is above the book and the DM's answer below it, each with its own close button", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  const inside = async (card: string, part: string) => {
+    const [outer, inner] = [await box(page, card), await box(page, part)];
+    expect(inner.x).toBeGreaterThan(outer.x);
+    expect(inner.y).toBeGreaterThan(outer.y);
+    expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
+    expect(inner.y + inner.height).toBeLessThan(outer.y + outer.height);
+    return outer;
+  };
+  const recap = await inside("#previously", ".previously-close");
+  expect(recap.y + recap.height).toBeLessThan((await box(page, "#book")).y);
+
+  await page.locator("#input").fill("/ask Is Old Tam lying?");
+  await page.locator("#input").press("Enter");
+  const answer = await inside("#table-talk", ".table-talk-close");
+  const book = await box(page, "#book");
+  expect(answer.y).toBeGreaterThan(book.y + book.height - 1);
+  expect(answer.width).toBeGreaterThan(300);
+});
