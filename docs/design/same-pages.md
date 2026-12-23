@@ -200,5 +200,7 @@ will come right by chance. That is why head plays them again, twice.
 If D1 passes and D3 or D4 fails, the next smaller text is tried. If the beat itself fails, #393 waits for change 2. The changes land in separate commits, so each can be taken back.
 
 **Neighbours that change what the Narrator is sent:** #379 (spoken words), #385 and #386 (who cannot act; the opening's event), #392 (false claims) and #400 (round
-pages). Changes 1 and 3 leave round pages alone, so #400 is untouched. #392 owns the four rows that begin with the player's words. Whoever lands
+pages). #400 rebuilds a round page's request, which
+change 3 leaves alone. Change 1's fixed instructions do reach round pages: they get a length line that keeps 90 to 160 words, and run 3 also plays the
+`combat` set, head and new, with its own round-page marks. #392 owns the four rows that begin with the player's words. Whoever lands
 second runs its gate again.
