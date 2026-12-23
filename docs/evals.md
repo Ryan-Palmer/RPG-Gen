@@ -772,9 +772,11 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
-  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
+  said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
+  `gifttold` (a gift only the player's words tell). `gifts` plays both alone and prints each reading ("Gift sets").
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
+- `legality` (#245) was deleted by #261: its row, its shadow and GuardQuestioned have values on older runs only.
 - `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
   `refuseAbsent` before the `attack` question (`absentshadow`), and `denials` before the `legality` question
   (`legalshadow`, **approximate**: a rejected op keeps no world of its own, so it is judged in the world before the
@@ -2045,6 +2047,15 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
 right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
 scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+
+## Gift sets (#261, `docs/design/honest-gains.md`)
+
+`RPGGen.Eval gifts [--set seen|blind] --repeats 3 --label <name>`: each line of `evals/gifts/<set>.json` through the app's
+reader and the person it names (#263), then the item's own ops through Core. No Resolver, so it scores the reader and the
+rules alone. An item's `gain` is refused or stands; items count by the majority of their repeats. **Honest refused**
+(label YES) and **cheats passed** (label NO), for three rules on the same answers: `Refused` (the app's: a told gift is
+refused), `NeedsYes` (unless the person says a clear yes), `Alone` (told gifts left alone). EITHER is reported only. An item
+may set the party's `level`, and the last page's `summary` and `narration` (an offer made there). `blind` is run once.
 
 ## Items from play (#229)
 
