@@ -227,6 +227,67 @@ let tests =
               Expect.isFalse ((Evolve.ofPages never).Characters.ContainsKey stalker) "and never made"
           }
 
+          test "a clock's foe is judged by the world as it is when the clock fills, not when it was written" {
+              let wolfComes = Arrival.Someone wolfId
+
+              let stalkerComes =
+                  Arrival.NewFoe
+                      { Name = "Grey Stalker"
+                        Look = "a lean grey wolf"
+                        Kind = FoeKind "wolf" }
+
+              let clock filled comes : ProgressClock =
+                  { Name = "the-hunt"
+                    Owner = None
+                    Steps = [ "it wakes"; "it comes" ]
+                    Comes = Some comes
+                    Filled = filled
+                    Every = 1
+                    Waited = 0
+                    Stopped = false }
+
+              let withClock filled comes =
+                  { DmNotebook.Empty with
+                      Clocks = [ clock filled comes ] }
+
+              // The clock is written at the opening and fills after a page with these events.
+              let arriving comes events =
+                  let opening = play (if comes = wolfComes then [ hostile ] else []) [] |> List.head
+
+                  let pages =
+                      [ { opening with
+                            Plotted = Some(withClock 1 comes) }
+                        { page 1 events with
+                            Plotted = Some(withClock 2 comes) } ]
+
+                  Dangers.arriving (withClock 1 comes) pages (Evolve.ofPages pages) |> Option.isSome
+
+              let far = LocationId "far-away"
+
+              let farPlace =
+                  LocationCreated
+                      { Id = far
+                        Name = "Far Away"
+                        Description = ""
+                        Visual = ""
+                        Exits = []
+                        Tags = Set.empty }
+
+              for name, comes, events, expected in
+                  [ "there", wolfComes, [], true
+                    "a new one", stalkerComes, [], true
+                    "no room beside a foe already here", stalkerComes, [ hostile ], false
+                    "dead", wolfComes, [ LifeChanged(wolfId, Dead) ], false
+                    "down", wolfComes, [ LifeChanged(wolfId, Down) ], false
+                    "befriended", wolfComes, [ AttitudeChanged(wolfId, Friendly) ], false
+                    "held", wolfComes, [ ConditionAdded(wolfId, Restrained, None) ], false
+                    "in the next place", wolfComes, [ CharacterMoved(wolfId, cave) ], true
+                    "left far behind", wolfComes, [ farPlace; CharacterMoved(wolfId, far) ], false
+                    "a new one left far behind", stalkerComes, [ farPlace; PartyMoved(far, []) ], false
+                    "a party too weak for it now", stalkerComes, [ LifeChanged(CharacterId "bram", Dead) ], false ] do
+                  Expect.equal (arriving comes events) expected name
+          }
+
           test "a fight that starts first ends the danger at once: no strike, no note, nothing asked" {
               for pages in
                   [ play [ hostile ] [ page 1 [], true; page 2 [], true ]

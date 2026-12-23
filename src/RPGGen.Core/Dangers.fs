@@ -102,14 +102,16 @@ let mayBegin (pages: Page list) (world: World) =
     && not (heroDown world)
     && not (foughtLately pages)
 
+/// The places an exit away from the party's.
+let private nextDoor (world: World) =
+    world.Locations.TryFind world.PartyLocation
+    |> Option.map (fun place -> place.Exits |> List.map _.To |> Set.ofList)
+    |> Option.defaultValue Set.empty
+
 /// The foe already there that may be a danger: a Hostile one with the party, or one in the next place that the page
 /// names (the page has it here, the world does not). The strongest first.
 let private standing (page: Page) (world: World) =
-    let nextDoor =
-        world.Locations.TryFind world.PartyLocation
-        |> Option.map (fun place -> place.Exits |> List.map _.To |> Set.ofList)
-        |> Option.defaultValue Set.empty
-
+    let nextDoor = nextDoor world
     let foes = world.Characters.Values |> Seq.filter mayThreaten |> Seq.toList
     let here, elsewhere = foes |> List.partition (fun foe -> foe.Location = world.PartyLocation)
 
@@ -145,21 +147,36 @@ let kinds (world: World) : string list =
     |> List.filter (fun block -> suits world (Some block.Key))
     |> List.map _.Key
 
-/// Who comes at the party with a clock's last step (#315): a foe the story has, or the one to make. The story's own
-/// foe must be Hostile by now and known to the players, a new one may not have the name of one of the cast, met or
-/// not, and either must be fair beside the foes already here.
+/// Someone free to come at the party: not held, and able to act.
+let private isFree (character: Character) =
+    Sheet.canAct character
+    && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Grappled)
+
+/// Where the party was when the clock was written: a new foe comes from there.
+let private written (pages: Page list) (clock: ProgressClock) =
+    Pacing.worldsOf pages
+    |> List.tryFind (fun world -> world.Notebook.Clocks |> List.exists (fun held -> held.Name = clock.Name))
+    |> Option.map _.PartyLocation
+
+/// Who comes at the party with a clock's last step (#315): a foe the story has, or the one to make. All of it is judged
+/// by the world as it is now, not as it was when the clock was written. The story's own foe must be Hostile, standing,
+/// free and known to the players; a new one may not have the name of one of the cast, met or not. Either must be fair
+/// beside the foes already here, and come from this place or the next: one that the party left further behind stays there.
 let private arrival
     (pages: Page list)
     (world: World)
     (clock: ProgressClock)
     : (string * Choice<CharacterId, Newcomer>) option =
     let step = clock.Steps |> List.tryLast |> Option.defaultValue clock.Name
+    let isNear place = place = world.PartyLocation || (nextDoor world).Contains place
 
     match clock.Comes with
     | Some(Arrival.Someone who) ->
         world.Characters.TryFind who
         |> Option.filter (fun foe ->
             mayThreaten foe
+            && isFree foe
+            && isNear foe.Location
             && not ((PlayersView.unrevealed pages "" world).Contains(Character who))
             && fair world [ foe ])
         |> Option.map (fun _ -> step, Choice1Of2 who)
@@ -174,7 +191,9 @@ let private arrival
         let castName =
             cast world |> List.exists (fun entry -> Names.nameKey entry.Name = Names.nameKey foe.Name)
 
-        if fits && fair world [] && not castName then Some(step, Choice2Of2 foe) else None
+        let near = written pages clock |> Option.exists isNear
+
+        if fits && near && fair world [] && not castName then Some(step, Choice2Of2 foe) else None
     | Some(Arrival.Nobody _)
     | None -> None
 

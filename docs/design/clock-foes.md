@@ -19,8 +19,13 @@ The question reads back, 10 to 30 pages later, what the plotter knew when it wro
 **What code does at the fill** (`Dangers.arriving`). It brings the foe only if a danger may begin (#286's rules: no fight now or lately, no hero down, not a safe place, one
 danger at a time) and:
 
-- `Someone` is Hostile by then, standing, not hidden, known to the players, and not one of the arc's or a side quest's people;
-- `NewFoe` does not have the name of one of those people, and fits the limit beside the foes already there.
+- `Someone` is Hostile, standing, free (not held or unable to act), not hidden, known to the players, and not one of the arc's or a side quest's people;
+- `NewFoe` does not have the name of one of those people, and fits the limit, for the party as it is now, beside the foes already there;
+- it comes from the party's place or the next one: where `Someone` is now, or where the party was when the clock was written. A foe left further behind stays there.
+
+So one who has died, been held, been won over or joined the party brings nothing, with no question asked. In 127 filled clocks of saved play (`fill.fsx`) the party was still
+there 77 times, one place on 30 times and further 20 times; every #286 foe clock that moved was one place on, but for a sentry three places back. The limit fell in 6 (a
+hero had died) and never rose. A foe that no longer fits is left out, not swapped for a weaker one: the clock named that one.
 
 Otherwise the clock keeps today's note. The arc's fronts say nothing (`Comes` is None), so they never strike.
 

@@ -32,8 +32,8 @@
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
-    <Compile Include="Dangers.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Dangers.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
