@@ -963,16 +963,11 @@ let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader
     for id, carried in made do
         let theirs = looks.TryFind id |> Option.defaultValue []
 
-        match theirs |> List.tryFindIndex (fun look -> look.Text = carried) with
+        match Portraits.pathOf id theirs carried with
         | None -> ()
-        | Some index ->
+        | Some path ->
             let copied =
-                tryRead
-                    (copyAs
-                        (folder root earlier.Header.Id)
-                        (folder root sequel.Id)
-                        (Portraits.path id index theirs[index]))
-                    (Portraits.original id)
+                tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) path) (Portraits.original id)
 
             if copied.IsNone then
                 log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"

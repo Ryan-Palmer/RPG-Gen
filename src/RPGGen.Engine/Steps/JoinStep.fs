@@ -108,15 +108,40 @@ let private invited (engine: Engine) (world: World) (input: string) (person: Cha
         let party = world.Party |> List.map (Slice.name world)
         let question = CompanionPrompts.invited party person.Name input
 
-        let put order = askOdds engine "joincheck" CompanionPrompts.invitedRule (question order) Recruit.invitedWords ct
+        let! answers =
+            askClosed
+                engine
+                "joincheck"
+                CompanionPrompts.invitedRule
+                Recruit.invitedWords
+                (List.forall Recruit.again)
+                question
+                Recruit.invitedOrders
+                ct
 
-        let! first, call = put Recruit.invitedOrders.Head
+        return List.map fst answers, List.map snd answers
+    }
 
-        if not (Recruit.again first) then
-            return [ first ], [ call ]
-        else
-            let! second, again = put (List.last Recruit.invitedOrders)
-            return [ first; second ], [ call; again ]
+/// Whom the words ask, of those they may be meant for: the first the question says yes about, else the first it is in doubt
+/// about, else the last. With them, the question's odds and every call made.
+let rec private asksOf (engine: Engine) (world: World) (input: string) (meant: (Character * 'check) list) ct =
+    task {
+        match meant with
+        | [] -> return None
+        | (person, check) :: others ->
+            let! odds, calls = invited engine world input person ct
+            let own = Some(person, check, odds, calls)
+
+            if others.IsEmpty || Recruit.invited odds = Recruit.Asks then
+                return own
+            else
+                match! asksOf engine world input others ct with
+                | Some(_, _, others, more) when
+                    Recruit.invited others <> Recruit.Asks && Recruit.invited odds = Recruit.Doubt
+                    ->
+                    return Some(person, check, odds, calls @ more)
+                | Some(other, check, odds, more) -> return Some(other, check, odds, calls @ more)
+                | None -> return own
     }
 
 /// Typed words: who is asked for what (#263), and whether that is to join the party. The question follows a social check
@@ -134,7 +159,7 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
             |> Option.filter (fun person ->
                 Recruit.mayBeMeant players person && (Recruit.problems world world.Characters[person.Id]).IsEmpty)
             |> Option.bind (fun person ->
-                let check = swayed |> Option.filter (fun (swayed, _) -> swayed.Id = person.Id) |> Option.map snd
+                let check = swayed |> List.tryFind (fun (swayed, _) -> swayed.Id = person.Id) |> Option.map snd
 
                 Recruit.typedAsk world person check actions |> Option.map (fun ask -> ask, check))
 
@@ -153,15 +178,16 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
 
             let meant =
                 match swayed with
-                | Some(person, check) -> Some(person, Some check)
-                | None ->
+                | _ :: _ -> swayed |> List.map (fun (person, check) -> person, Some check)
+                | [] ->
                     read.Reading
                     |> Option.filter (fun reading -> reading.Want = Asked.Want.Deed)
                     |> Option.bind (fun reading -> players.Characters.TryFind(CharacterId reading.Person))
                     |> Option.filter (Recruit.mayBeMeant players)
                     // Nobody reads what an animal is asked for: it is no person (#319).
-                    |> Option.orElseWith (fun () -> Recruit.namedAnimal players input)
+                    |> Option.orElseWith (fun () -> Recruit.namedAnimal players input actions)
                     |> Option.map (fun person -> person, None)
+                    |> Option.toList
 
             let asPlayed odds (calls: Llm.CallRecord list) =
                 task {
@@ -175,40 +201,49 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
                 }
 
             match meant with
-            | None -> return! asPlayed [] []
-            | Some(person, _) when sent.Answering ->
+            | [] -> return! asPlayed [] []
+            | (person, _) :: _ when sent.Answering ->
                 let! played = asPlayed [] [ marker "joinaside" ]
                 return { played with Asking = Aside person.Id }
-            | Some(person, check) ->
-                let! odds, calls = invited engine players input person ct
-                // The person is not asked for the deed as well: a yes to it would read as a yes to joining.
-                let unasked = { read with Ask = None }
+            | meant ->
+                match! asksOf engine players input meant ct with
+                | None -> return! asPlayed [] []
+                | Some(person, check, odds, calls) ->
+                    // They are not asked for the deed as well: a yes to it would read as a yes to joining. Somebody else is.
+                    let outside (actions: PlannedAction list) =
+                        task {
+                            let others =
+                                { read with
+                                    Ask = read.Ask |> Option.filter (fun ask -> ask.Person <> person.Id) }
 
-                let outside (actions: PlannedAction list) =
-                    { nothing actions with
-                        Asking = Outside person.Id
-                        Asked = unasked
-                        Invited = odds
-                        Calls = calls @ [ marker "joinoutside" ] }
+                            let! asked = AskPerson.answerWith asker world pages input others ct
 
-                match Recruit.invited odds, Recruit.typedAsk world person check actions with
-                | Recruit.AsksNot, _ -> return! asPlayed odds calls
-                | Recruit.Doubt, _
-                | _, None -> return outside actions
-                // They cannot join now, or their no still holds: no roll can change that.
-                | Recruit.Asks, Some ask when not (Recruit.problems world world.Characters[person.Id]).IsEmpty ->
-                    let talked =
-                        { Actor = ask.By
-                          Intent = Recruit.intent world ask
-                          Kind = NoRoll "it is not up to the dice" }
+                            return
+                                { nothing (Asked.settle asked.Answer actions) with
+                                    Asking = Outside person.Id
+                                    Asked = asked
+                                    Invited = odds
+                                    Calls = calls @ [ marker "joinoutside" ] }
+                        }
 
-                    return outside (Recruit.placed talked check actions)
-                | Recruit.Asks, Some _ ->
-                    return
-                        { nothing actions with
-                            Asking = Offers person.Id
-                            Invited = odds
-                            Calls = calls }
+                    match Recruit.invited odds, Recruit.typedAsk world person check actions with
+                    | Recruit.AsksNot, _ -> return! asPlayed odds calls
+                    | Recruit.Doubt, _
+                    | _, None -> return! outside actions
+                    // They cannot join now, or their no still holds: no roll can change that.
+                    | Recruit.Asks, Some ask when not (Recruit.problems world world.Characters[person.Id]).IsEmpty ->
+                        let talked =
+                            { Actor = ask.By
+                              Intent = Recruit.intent world ask
+                              Kind = NoRoll "it is not up to the dice" }
+
+                        return! outside (Recruit.placed talked check actions)
+                    | Recruit.Asks, Some _ ->
+                        return
+                            { nothing actions with
+                                Asking = Offers person.Id
+                                Invited = odds
+                                Calls = calls }
     }
 
 /// The stat block an animal joins as (#319): its own, or the nearest for a stray; a dog's when the model gives no answer.

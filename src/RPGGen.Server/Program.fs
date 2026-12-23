@@ -55,6 +55,7 @@ type NewStoryRequest =
 /// holds the same voice: it speaks around each picture).
 type Services =
     { Stories: Store.StoriesRoot
+      Characters: CharacterStore.LibraryRoot
       Backend: Backend
       Pictures: Pictures.Engraver
       Voice: Voice.Voice }
@@ -351,7 +352,17 @@ let createStory (services: Services) : HttpHandler =
                           Beginning = beginning
                           Difficulty = difficulty
                           Follows = None }
-                        ignore
+                        (fun header ->
+                            match beginning with
+                            | Written(spec, _) ->
+                                Setup.opening spec
+                                |> Result.defaultValue []
+                                |> CharacterStore.carryPortraits
+                                    (eprintfn "Characters: %s")
+                                    services.Characters
+                                    services.Stories
+                                    header.Id
+                            | _ -> ())
                         next
                         ctx
         }
@@ -695,12 +706,14 @@ type VoiceSource =
     | FakeVoice
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
-/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
+/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_CHARACTERS, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
 /// RPGGEN_VOICE).
 type Settings =
     {
         Urls: string
         StoriesFolder: string
+        /// The character library's files (#330).
+        CharactersFolder: string
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
@@ -732,6 +745,15 @@ let settings (args: string array) (configuration: IConfiguration) =
         setting "stories" "RPGGEN_STORIES"
         |> Option.defaultValue (
             if fake then Path.Combine(repoRoot, ".run", "fake-stories") else Path.Combine(repoRoot, "stories")
+        )
+        |> Path.GetFullPath
+      CharactersFolder =
+        setting "characters" "RPGGEN_CHARACTERS"
+        |> Option.defaultValue (
+            if fake then
+                Path.Combine(repoRoot, ".run", "fake-characters")
+            else
+                Path.Combine(repoRoot, "characters")
         )
         |> Path.GetFullPath
       Fake =
@@ -783,6 +805,8 @@ let main args =
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
+    Directory.CreateDirectory settings.CharactersFolder |> ignore
+    let characters = CharacterStore.LibraryRoot settings.CharactersFolder
 
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
@@ -854,6 +878,7 @@ let main args =
 
     let services =
         { Stories = stories
+          Characters = characters
           Backend = written
           Pictures = pictures |> Pictures.withVoice voice
           Voice = voice }
@@ -891,6 +916,17 @@ let main args =
     )
     |> ignore
 
+    // The library's portraits (#330): pictures only, never a character's file.
+    app.UseStaticFiles(
+        StaticFileOptions(
+            FileProvider = new PhysicalFileProvider(settings.CharactersFolder),
+            RequestPath = PathString "/character-files",
+            ContentTypeProvider = storyFileTypes,
+            OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
+        )
+    )
+    |> ignore
+
     // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
     let music =
         match settings.Fake with
@@ -899,7 +935,12 @@ let main args =
 
     app
         .UseRouting()
-        .UseGiraffe(endpoints services @ Dictation.endpoints ears (eprintfn "Dictation: %s") @ Music.endpoints music)
+        .UseGiraffe(
+            endpoints services
+            @ Characters.endpoints characters stories
+            @ Dictation.endpoints ears (eprintfn "Dictation: %s")
+            @ Music.endpoints music
+        )
     |> ignore
 
     app.Run(settings.Urls)

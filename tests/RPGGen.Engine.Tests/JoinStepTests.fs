@@ -102,7 +102,10 @@ let private playAnswering
             { Person = "old-tam"
               Way = Asked.Way.Asked
               Want = deed
-              Thing = AskedPrompts.noThing }
+              Thing = if deed = Asked.Want.Thing then Id.item knife.Id else AskedPrompts.noThing }
+
+        // With an animal in the words, whom an unaimed check is for is left open (#319).
+        let target = if input.Contains "wolf" then Obstacles.noTarget else "old-tam"
 
         let calling () = """{"Class":"Ranger"}"""
 
@@ -118,7 +121,7 @@ let private playAnswering
                         "targets"
                         (new Scripted(
                             [ for _ in 1..2 ->
-                                  fun () -> Json.serialize ({ Target = ObstacleId "old-tam" }: Shared.TargetReply) ]
+                                  fun () -> Json.serialize ({ Target = ObstacleId target }: Shared.TargetReply) ]
                         ))
                 Asked = agent "asked" (new Scripted([ for _ in 1..2 -> fun () -> Json.serialize reading ]))
                 Resolver =
@@ -405,6 +408,52 @@ let tests =
               Expect.equal (played.Offered |> Option.map fst) (Some "Ask Grey Wolf to join the party?") "asked first"
               Expect.isTrue (List.contains (CharacterId "grey-wolf") played.After.Party) "one of them"
               Expect.isFalse (played.Asked |> List.exists _.Contains(isStray)) "its block says what it is"
+          }
+
+          testTask "words to a person that only mention an animal ask the person, and words to the animal ask it (#319)" {
+              let vague = Check("", SkillCheck Persuasion, Easy, Normal, None)
+              let asksTam, asksWolf = "ask Old Tam " + invited, "ask Grey Wolf " + invited
+
+              for input, answers, asked in
+                  [ "Mira begs the old fisherman to come with them, away from the wolf.", [ asksTam, "YES" ], "Old Tam"
+                    "Come with us, wolf.", [ asksTam, "NO"; asksWolf, "YES" ], "Grey Wolf"
+                    "Come with us, wolf.", [ asksTam, "MAYBE"; asksWolf, "YES" ], "Grey Wolf" ] do
+                  let! (played: Played) =
+                      playAnswering CarryOn withWolf input vague Asked.Want.Nothing (answers @ eager) []
+
+                  Expect.equal (played.Offered |> Option.map fst) (Some $"Ask {asked} to join the party?") input
+
+              // Doubt about one and a no for the other: the page is told about the one in doubt.
+              let! (played: Played) =
+                  playAfter withWolf "Tam and the wolf come along." vague Asked.Want.Nothing [ asksTam, "MAYBE" ] []
+
+              Expect.stringContains played.Resolver.Head "Old Tam has not joined the party" "told"
+          }
+
+          testTask "an animal the party strikes at is not asked, and doubt about one keeps another's question (#319)" {
+              let! (struck: Played) =
+                  playAfter
+                      withWolf
+                      "Mira shoots the wolf."
+                      (Attack(CharacterId "grey-wolf", None))
+                      Asked.Want.Nothing
+                      [ invited, "MAYBE" ]
+                      []
+
+              Expect.isFalse (struck.Asked |> List.exists _.Contains(invited)) "no question"
+
+              // The reader finds a favour asked of Tam; the animal's question is in doubt.
+              let! (doubted: Played) =
+                  playAfter
+                      withWolf
+                      "Mira calls the wolf, and asks Tam for his knife."
+                      talk
+                      Asked.Want.Thing
+                      [ invited, "MAYBE" ]
+                      []
+
+              Expect.stringContains doubted.Resolver.Head "Grey Wolf has not joined the party" "told"
+              Expect.equal (count "personasked" doubted) 1.0 "Tam is still asked"
           }
 
           testTask "any doubt whether someone is an animal is a person (#319)" {

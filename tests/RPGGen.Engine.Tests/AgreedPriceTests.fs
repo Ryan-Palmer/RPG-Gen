@@ -36,8 +36,8 @@ let tests =
                 { ResolveTests.resolution with
                     Ops = [ torches; ChangeGold(mira, -50) ] }
 
-            (Resolve.attempt (ResolveTests.context ()) world mechanics [ page ] "Done." answer).PriceFixed
+            (Resolve.attempt (ResolveTests.context ()) world mechanics [ page ] "Done." answer).Dropped
 
         Expect.isEmpty (priced "\"Five silver for the lot,\" says the smith.") "the agreed price"
-        Expect.equal (priced "The smith nods.") [ ChangeGold(mira, -50) ] "none agreed"
+        Expect.equal (priced "The smith nods.") [ "pricefixed", ChangeGold(mira, -50) ] "none agreed"
     }

@@ -51,6 +51,8 @@
     <Compile Include="DangerSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
+    <Compile Include="PaymentsTests.fs" />
+    <Compile Include="JsonlTests.fs" />
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
     <Compile Include="PayerGearTests.fs" />

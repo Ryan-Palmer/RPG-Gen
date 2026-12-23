@@ -699,6 +699,50 @@ export async function checkBeginning(beginning: Beginning): Promise<string[]> {
   return body.reasons ?? [body.error ?? response.statusText];
 }
 
+// ---------- The character library (#330) ----------
+
+/** A character kept outside the stories. */
+export interface LibraryCharacter {
+  Id: string;
+  Hero: PcChoice;
+  /** How they talk, for when they are somebody the party meets. */
+  Talk?: string;
+  ClassName: string;
+  /** Under /character-files, while they still look as it shows them. */
+  Portrait?: string;
+  /** What the rules for a new character refuse. */
+  Problems: string[];
+}
+
+export interface CharacterLibrary {
+  Characters: LibraryCharacter[];
+  /** Files that are no character. */
+  Unread: { File: string; Reason: string }[];
+}
+
+export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
+
+/** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
+export async function saveCharacter(character: { Hero: PcChoice; Talk: string }, id?: string): Promise<string[]> {
+  const response = await fetch(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(character),
+  });
+  if (response.ok) return [];
+  const body = (await response.json().catch(() => ({}))) as { reasons?: string[]; error?: string };
+  return body.reasons ?? [body.error ?? response.statusText];
+}
+
+export const changeLibrary = (id: string, what: "copy" | "delete") =>
+  getJson<{ Id: string }>(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
+
+/** Keep a hero of a story in the library, as they stand there. */
+export const keepCharacter = (story: string, who: string) =>
+  getJson<{ Id: string }>(`/api/stories/${encodeURIComponent(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
+
+export const characterFile = (file: string, drawnFrom: string) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
+
 /** A rolled world (#42): the world to fill the wizard with, and every reason Core refuses it (none when it would begin). */
 export interface RolledWorld {
   World: WorldChoice;

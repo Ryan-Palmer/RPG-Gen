@@ -125,9 +125,13 @@ let private animalSheet (block: Srd.StatBlock) (person: Character) =
         Hp = { person.Hp with Max = hp }
         HitDie = block.Hp.Sides
         HitDice =
-            { person.HitDice with
-                Current = block.Hp.Count
-                Max = block.Hp.Count }
+            // One with its own block has spent what it has spent.
+            if World.isAnimal person then
+                person.HitDice
+            else
+                { person.HitDice with
+                    Current = block.Hp.Count
+                    Max = block.Hp.Count }
         Attacks = block.Attacks
         StatBlock = Some block.Key
         // An animal of a story older than #311 has none.
@@ -203,6 +207,13 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
                 Gold = person.Gold
                 Tags = person.Tags
                 Joined = Some world.Clock }
+
+        // An animal has no purse: a hero takes the coin a stray was made with.
+        let kit =
+            match World.heroes world |> List.tryFind Sheet.canAct with
+            | Some hero when World.isAnimal joined && joined.Gold > 0 ->
+                kit @ [ GoldChanged(person.Id, -joined.Gold); GoldChanged(hero.Id, joined.Gold) ]
+            | _ -> kit
 
         let after = Evolve.fold world (CompanionJoined joined :: kit)
         let armorClass = Sheet.armorClass after after.Characters[person.Id]

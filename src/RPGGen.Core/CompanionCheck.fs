@@ -99,7 +99,7 @@ let asked (after: World) (ops: Op list) (held: Op list) (text: string) : Charact
                 | _ -> false)
 
         Companions.leavable after
-        |> List.filter (fun member' -> PlayersView.named member'.Name text || isHeld member')
+        |> List.filter (fun member' -> Recruit.isNamed text member' || isHeld member')
 
 /// Why a held op was not carried out: nobody parted by it.
 let stayed = "the companion stays with the party"

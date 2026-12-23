@@ -45,10 +45,10 @@ function inventory(character) {
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), pack("The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
-function portrait(character, storyId) {
-    if (!character.Portrait)
+const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
+export function cameo(character, url) {
+    if (!url)
         return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
-    const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
     return el("a", { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` }, el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }));
 }
 /** How the character looked before (#44): their earlier portraits, oldest first, as small cameos. */
@@ -58,7 +58,18 @@ function likenesses(character, storyId) {
         return null;
     return el("div", { class: "likenesses" }, el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }), el("ul", { class: "likenesses-list" }, ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId)))));
 }
-function memberCard(character, storyId) {
+/** Keep this hero for other stories (#330). */
+function keepButton(character, actions) {
+    if (!character.ClassName)
+        return null;
+    const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library" });
+    keep.addEventListener("click", () => {
+        keep.disabled = true;
+        void actions.keep(character.Id).then(() => (keep.textContent = "Kept in the character library"), () => (keep.disabled = false));
+    });
+    return keep;
+}
+function memberCard(character, storyId, actions) {
     const animal = character.Animal;
     const classLine = animal
         ? `Animal companion (${animal.Kind})`
@@ -68,13 +79,13 @@ function memberCard(character, storyId) {
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
         ]))
-        : null, inventory(character));
+        : null, inventory(character), keepButton(character, actions));
 }
-function party(view) {
+function party(view, actions) {
     return [
         title("The Party", icons.people),
         el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
+        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
     ];
 }
 // ---------- Quests, places, journal ----------
@@ -385,10 +396,14 @@ function library(stories, tales, currentId, actions) {
         next?.addEventListener("click", () => actions.sequel(story.Id));
         return el("li", {}, button, next);
     }));
+    const characters = el("button", { type: "button", class: "plain-button", "data-characters": "", text: "Open the character library" });
+    characters.addEventListener("click", () => actions.characters());
     return [
         title("The Library", icons.book),
         el("h4", { class: "library-heading", text: "Begin a new tale" }),
         el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
+        el("h4", { class: "library-heading", text: "Your characters" }),
+        el("p", { class: "library-characters" }, characters),
         el("h4", { class: "library-heading", text: "On the shelves" }),
         stories.length ? shelf : empty("The shelves are bare."),
     ];
@@ -401,7 +416,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
         return [empty("Open a story from the library first.")];
     switch (name) {
         case "party":
-            return party(view);
+            return party(view, actions);
         case "quests":
             return [
                 title("Quests", icons.quill),

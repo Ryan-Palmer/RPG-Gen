@@ -132,6 +132,30 @@ let tests =
               Expect.equal (Invariants.check dressed joined) [] "invariants"
           }
 
+          test "one that leaves in lower case is asked about" {
+              let asked text = CompanionCheck.asked joinedWolf [] [] text |> List.map _.Id
+              Expect.equal (asked "The wolf turns and trots away.") [ wolfId ] "named"
+              Expect.isEmpty (asked "The tide turns.") "not named"
+          }
+
+          test "it has no purse, and coming back is no rest" {
+              let rich = world |> change stray (fun who -> { who with Gold = 70 })
+              let joined, _ = apply rich [ JoinParty(stray, "mastiff") ]
+              Expect.equal joined.Characters[stray].Gold 0 "the dog has none"
+              Expect.equal joined.Characters[mira].Gold (rich.Characters[mira].Gold + 70) "a hero took it"
+              Expect.equal (Invariants.check rich joined) [] "invariants"
+
+              let spent =
+                  joinedWolf
+                  |> change wolfId (fun who ->
+                      { who with
+                          HitDice = { who.HitDice with Current = 0 } })
+
+              let back, _ = apply spent [ LeaveParty(wolfId, Friendly); JoinParty(wolfId, "wolf") ]
+              Expect.isTrue (List.contains wolfId back.Party) "back again"
+              Expect.equal back.Characters[wolfId].HitDice.Current 0 "still spent"
+          }
+
           test "what a mule carried is sold for a hero's purse" {
               let paid = [ ChangeGold(wolfId, 50); ChangeGold(wolfId, -5); ChangeGold(bram, 5) ]
 
@@ -288,25 +312,36 @@ let tests =
                           Kind = Check("", SkillCheck AnimalHandling, Medium, Normal, against) }
 
                     let swayed input against =
-                        Recruit.swayed world input [ handle against ] |> Option.map (fun (animal, _) -> animal.Id)
+                        Recruit.swayed world input [ handle against ] |> List.map (fun (animal, _) -> animal.Id)
 
-                    Expect.equal (swayed "come here" (Some(ObstacleId "wolf"))) (Some wolfId) "aimed at it"
-                    Expect.equal (swayed "I call the wolf" None) (Some wolfId) "named"
-                    Expect.equal (swayed "come here" None) (Some wolfId) "the only animal"
+                    Expect.equal (swayed "come here" (Some(ObstacleId "wolf"))) [ wolfId ] "aimed at it"
+                    Expect.equal (swayed "I call the wolf" None) [ wolfId ] "named"
+                    Expect.equal (swayed "come here" None) [ wolfId ] "the only animal"
 
                     let persuade =
                         { handle None with
                             Kind = Check("", SkillCheck Persuasion, Medium, Normal, None) }
 
-                    let asked input =
-                        Recruit.swayed world input [ persuade ] |> Option.map (fun (person, _) -> person.Id)
+                    let asked input = Recruit.swayed world input [ persuade ] |> List.map (fun (person, _) -> person.Id)
 
-                    Expect.equal (asked "Tam, come with us, away from the wolf") (Some stray) "the one who talks"
-                    Expect.equal (asked "Come with us, wolf") (Some wolfId) "words said to the animal"
-                    let named input = Recruit.namedAnimal world input |> Option.map _.Id
+                    for input in
+                        [ "Tam, come with us, away from the wolf"
+                          "I beg the old fisherman to come with us, away from the wolf"
+                          "Come with us, wolf" ] do
+                        Expect.equal (asked input) [ stray; wolfId ] $"the one who talks, then the animal: {input}"
+
+                    Expect.equal (asked "Come with us") [ stray ] "an animal nobody names is not spoken to"
+
+                    let named input = Recruit.namedAnimal world input [] |> Option.map _.Id
+
+                    let shot =
+                        { handle None with
+                            Kind = Attack(wolfId, None) }
+
+                    Expect.isNone (Recruit.namedAnimal world "I shoot the wolf" [ shot ]) "struck at, not asked"
                     Expect.equal (named "I call the wolf to come along") (Some wolfId) "with no check"
                     Expect.equal (named "I call Old Tam") None "a person is no animal"
-                    Expect.equal (Recruit.namedAnimal joinedWolf "I call the wolf") None "one of the party already"
+                    Expect.equal (Recruit.namedAnimal joinedWolf "I call the wolf" []) None "one of the party already"
 
                     let byWolf = { handle None with Actor = wolfId }
 

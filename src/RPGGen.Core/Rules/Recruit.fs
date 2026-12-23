@@ -184,29 +184,45 @@ let mayBeMeant (world: World) (person: Character) =
     && Sheet.canAct person
     && (Srd.canTalk person || World.isAnimal person)
 
-/// Do the player's words name them? An animal's name is a plain word ("the wolf"), a person's is written as a name.
-let private isNamed (input: string) (person: Character) =
+/// Does the text name them? An animal's name is a plain word ("the wolf"), a person's is written as a name.
+let isNamed (text: string) (person: Character) =
     if World.isAnimal person then
-        Cues.namesSomeone person.Name (Id.character person.Id) input
+        Cues.namesSomeone person.Name (Id.character person.Id) text
     else
-        PlayersView.named person.Name input
+        PlayersView.named person.Name text
 
-/// The party's first social check that such a person may be meant by, and them: whom it is aimed at, or when it names
-/// nobody, the one the player's words name, or the only one here (of those who talk, or with Animal Handling of the animals).
-/// `world`: the players' view.
-let swayed (world: World) (input: string) (actions: PlannedAction list) =
+/// The animal here that the words name, unless the party strikes at it on this page (`actions`): an ask of one may be read
+/// as no check at all, and it is no answer to a question. `world`: the players' view.
+let namedAnimal (world: World) (input: string) (actions: PlannedAction list) =
+    let struck = actions |> List.choose (_.Kind >> Targets.aimedAt)
+
+    PlayersView.present world
+    |> List.tryFind (fun person ->
+        World.isAnimal person
+        && mayBeMeant world person
+        && isNamed input person
+        && not (List.contains person.Id struck))
+
+/// Whom the party's first social check may be meant for, the likeliest first, and that check: the one it is aimed at. When
+/// it names nobody, words are for those who talk and Animal Handling is for animals: the one of them the player's words
+/// name, or the only one here. An animal the words name may be spoken to as well ("Come with us, wolf") or only be
+/// mentioned ("away from the wolf"): it comes second, for the question to tell.
+let swayed (world: World) (input: string) (actions: PlannedAction list) : (Character * PlannedAction) list =
     let people = PlayersView.present world |> List.filter (mayBeMeant world)
 
     let unnamed (skill: Skill) =
-        // Animal Handling is for animals first, and words for those who talk: the others may only be mentioned.
         let likely, others =
             people |> List.partition (fun person -> World.isAnimal person = (skill = AnimalHandling))
 
         let named group = group |> List.filter (isNamed input) |> List.tryExactlyOne
 
-        named likely
-        |> Option.orElse (named others)
-        |> Option.orElse (List.tryExactlyOne (if likely.IsEmpty then others else likely))
+        let first =
+            named likely
+            |> Option.orElse (List.tryExactlyOne likely)
+            |> Option.orElse (named others)
+            |> Option.orElse (if likely.IsEmpty then List.tryExactlyOne others else None)
+
+        Option.toList first @ Option.toList (namedAnimal world input actions) |> List.distinctBy _.Id
 
     actions
     |> List.tryPick (fun action ->
@@ -217,15 +233,13 @@ let swayed (world: World) (input: string) (actions: PlannedAction list) =
                 _,
                 against) when List.contains action.Actor world.Party ->
             match against with
-            | Some(ObstacleId id) -> people |> List.tryFind (fun person -> person.Id = CharacterId id)
+            | Some(ObstacleId id) -> people |> List.filter (fun person -> person.Id = CharacterId id)
             | None -> unnamed skill
-            |> Option.map (fun person -> person, action)
+            |> function
+                | [] -> None
+                | meant -> Some(meant |> List.map (fun person -> person, action))
         | _ -> None)
-
-/// The animal here that the words name: an ask of one may be read as no check at all, and it is no answer to a question.
-let namedAnimal (world: World) (input: string) =
-    PlayersView.present world
-    |> List.tryFind (fun person -> World.isAnimal person && mayBeMeant world person && isNamed input person)
+    |> Option.defaultValue []
 
 /// Who asks, and how: the member who rolls to sway them, with that skill when it is one of the ways to ask; else the
 /// first member who acts on the page, or the first who can. An animal asks nobody.

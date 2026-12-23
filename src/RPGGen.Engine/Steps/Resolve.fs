@@ -44,34 +44,16 @@ type Attempt =
         World: World
         Events: Event list
         Rejected: Rejection list // by the rules (Decide)
-        FallDropped: Op list // bludgeoning Damage ops dropped because the same character's Fall does that damage
-        ShapeDropped: Op list // moves to where the party already is (Mechanics.shapeMoves, #131)
-        CompanionHeld: Op list // a companion's own move or attitude, for the companion question (#224)
-        /// Ops for results code already applied by rule (#133: Rulings.dropApplied, Rulings.dropXp), or that code alone starts (#272: SideQuests.dropStarts).
-        RuleDropped: Op list
-        /// Charges for SRD gear code set to the SRD price, as the Resolver wrote them (#133: Rulings.fixPrices).
-        PriceFixed: Op list
+        /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
+        /// "companionheld" (for the companion question, #224), "ruledropped" and "pricefixed".
+        Dropped: (string * Op) list
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
         Accepted: (Op * World) list
-        /// Ops the page's denials rejected that the legality question would have asked about (`legalShadow`, #259).
-        LegalShadow: int
     }
 
-/// A shadow count (#259): ops the page's denials rejected (#244, `Denials.contradiction`; not the legality question's
-/// own refusals) that the legality question (#245) would otherwise have asked about (`Legality.asked`). Each is judged
-/// in `world`, the world before the answer's ops, with the answer's accepted ops: a rejected op keeps no world of its
-/// own, so this is close to, not exactly, what the question would see. Pure code; 0 off an exploration page.
-let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op list) (rejected: Rejection list) =
-    match denials with
-    | None -> 0
-    | Some denials ->
-        rejected
-        |> List.filter (fun rejection ->
-            rejection.Errors
-            |> List.exists (fun error -> Denials.isDenial error && not (error.Contains Legality.questionWords))
-            && (Legality.asked denials accepted world rejection.Op).IsSome)
-        |> List.length
+/// Ops under their counter's name (`Nets`).
+let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> name, op)
 
 /// Apply one answer: drop any bludgeoning Damage to
 /// someone who falls on the page (Mechanics.fallDamage), and fix the shape of its moves (Mechanics.shapeMoves: a party
@@ -111,13 +93,13 @@ let attempt
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected
-      FallDropped = fallDropped |> List.map _.Op
-      ShapeDropped = shapeDropped |> List.map _.Op
-      CompanionHeld = companionHeld
-      RuleDropped = startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op)
-      PriceFixed = priceFixed
-      Accepted = paid.Accepted
-      LegalShadow = legalShadow context.Denials timed (paid.Accepted |> List.map fst) paid.Rejected }
+      Dropped =
+        under "falldropped" (fallDropped |> List.map _.Op)
+        @ under "shapedropped" (shapeDropped |> List.map _.Op)
+        @ under "companionheld" companionHeld
+        @ under "ruledropped" (startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op))
+        @ under "pricefixed" priceFixed
+      Accepted = paid.Accepted }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -138,20 +120,10 @@ type Resolved =
         World: World // after mechanics and the accepted ops
         Events: Event list // the page's time and the accepted ops (mechanics events are in the Mechanics.Outcome)
         Rejected: Rejection list
-        FallDropped: Op list // of the kept answer (Attempt.FallDropped)
-        ShapeDropped: Op list // of the kept answer (Attempt.ShapeDropped)
-        CompanionHeld: Op list // of the kept answer (Attempt.CompanionHeld, #224)
-        RuleDropped: Op list // of the kept answer (Attempt.RuleDropped, #133)
-        PriceFixed: Op list // of the kept answer (Attempt.PriceFixed, #133)
-        SlipDropped: Op list // bludgeoning Damage the slip check dropped, from the first answer and the repair
-        /// On a round page (#99), the kept answer's Damage to combatants, dropped before anything else (the dice did
-        /// the harm); empty on other pages.
-        HarmDropped: Op list
-        /// On a round page, the kept answer's AwardXp ops, dropped (code awards the fight's XP); empty on other pages.
-        XpDropped: Op list
-        /// On a round page (#117), the kept answer's Prone on combatants who lost no contest, dropped (code owns Prone
-        /// in a fight: Combat.dropResolverProne); empty on other pages.
-        ProneDropped: Op list
+        /// Ops code dropped or changed itself, each under its counter's name (`Nets`): the kept answer's
+        /// (`Attempt.Dropped`, and on a round page those `dropFight` took), and "slipdropped", the bludgeoning Damage
+        /// the slip check dropped from the first answer and the repair.
+        Dropped: (string * Op) list
         Repaired: bool
         FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
         First: Attempt // the first answer applied
@@ -172,9 +144,6 @@ type Resolved =
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
         /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
         KeptSettleCalls: Llm.CallRecord list
-        /// Ops the page's denials rejected on the kept answer that the legality question would have asked about
-        /// (#259, `Attempt.LegalShadow`).
-        LegalShadow: int
     }
 
 /// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
@@ -272,11 +241,13 @@ let private contextFor
 /// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
 let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
     match fight with
-    | None -> resolution, ([], [], [])
+    | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
         let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
-        { resolution with Ops = kept }, (harm, xp, prone)
+
+        { resolution with Ops = kept },
+        under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
 /// The legality question on an applied answer (#245, Core/Legality.fs): ask about the risky ops Core accepted; when
 /// any is refused, apply the same answer again with those refused (`Denials.withQuestioned`), so they are rejected and
@@ -331,15 +302,11 @@ let judgedWith
 let private judged (engine: Engine) = judgedWith (legalityOdds engine)
 
 /// The first answer's results as span tags.
-let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: Op list) =
+let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: (string * Op) list) =
     span.Tag("rpggen.beat", first.Resolution.Beat)
     span.Tag("rpggen.ops", Json.serialize first.Resolution.Ops)
     span.Tag("rpggen.rejected", Json.serialize first.Rejected)
-    span.Tag("rpggen.falldropped", Json.serialize first.FallDropped)
-    span.Tag("rpggen.shapedropped", Json.serialize first.ShapeDropped)
-    span.Tag("rpggen.ruledropped", Json.serialize first.RuleDropped)
-    span.Tag("rpggen.pricefixed", Json.serialize first.PriceFixed)
-    span.Tag("rpggen.slipdropped", Json.serialize slipDropped)
+    span.Tag("rpggen.dropped", Json.serialize (first.Dropped @ slipDropped))
 
 let private moved (check: MoveCheck option) = check |> Option.exists _.Moved
 
@@ -350,10 +317,10 @@ let private resolvedFrom
     (resolveCall: Llm.CallRecord)
     (kept: Attempt)
     (repairCall: Llm.CallRecord option)
-    (slipDropped: Op list)
+    (slipDropped: (string * Op) list)
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
-    (harm, xp, prone)
+    (fightDropped: (string * Op) list)
     (turnGaps: int * int)
     (legalChecks: Legality.Checked list)
     (keptCalls: Llm.CallRecord list)
@@ -362,15 +329,7 @@ let private resolvedFrom
       World = kept.World
       Events = kept.Events
       Rejected = kept.Rejected
-      FallDropped = kept.FallDropped
-      ShapeDropped = kept.ShapeDropped
-      CompanionHeld = kept.CompanionHeld
-      RuleDropped = kept.RuleDropped
-      PriceFixed = kept.PriceFixed
-      SlipDropped = slipDropped
-      HarmDropped = harm
-      XpDropped = xp
-      ProneDropped = prone
+      Dropped = kept.Dropped @ slipDropped @ fightDropped
       Repaired = repairCall.IsSome
       FirstOps = firstRaw.Ops
       First = first
@@ -382,8 +341,7 @@ let private resolvedFrom
       MoveMade = moveMade
       TurnGaps = turnGaps
       LegalChecks = legalChecks
-      KeptSettleCalls = keptCalls
-      LegalShadow = kept.LegalShadow }
+      KeptSettleCalls = keptCalls }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -398,7 +356,7 @@ let private repairStage
     (context: Decide.Context)
     (prompt: string)
     (first: Attempt)
-    (firstDrops: Op list * Op list * Op list)
+    (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
     (emit: TurnEvent -> unit)
     ct
@@ -416,8 +374,9 @@ let private repairStage
                 let undropped, drops = dropFight fight mechanics repair
 
                 settle engine mechanics.World actions input undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls) -> Ok settled, dropped, moveCheck, calls, drops)
-            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], ([], [], []))
+                |> Task.map (fun (settled, dropped, moveCheck, calls) ->
+                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
+            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
 
         // A repair that fails keeps the first. The repair's own risky ops are asked about too (#245).
         let! judgedRepair, legalChecks, legalCalls =
@@ -497,6 +456,8 @@ let resolveWith
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
             settle engine mechanics.World actions input undropped ct
+
+        let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair. The legality question (#245) may reject risky ops.
         let! first, context, firstChecks, legalCalls =
             judged
@@ -563,26 +524,11 @@ let resolveWith
 let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
-/// A turn page's timings: seconds per stage, plus counts kept with them ("restadded": the rest check added a
-/// rest; "hostilecheck", "questcheck", "slipcheck": seconds of those side questions; "legalcheck": seconds of the legality question, #245, and "legalasked", "legalrefused", "legalunclear" (some order with missing odds or too little mass) and "legalnear" (NO at least half in every order, not refused): its questions; "falldropped": its Damage ops dropped because a Fall does that damage, and "shapedropped": its moves to where the party already is (#131), and "ruledropped": its ops for results code already applied by rule (#133), which are in neither Requested (and "pricefixed": its charges for SRD gear set to the SRD price, #133)
-/// nor Rejected; "slipdropped": Damage ops the slip check dropped, first answer and repair; "movecheck": seconds of the party-move question and its new-place call, "movemade": 1 when that question made the kept answer's party move (#182); "resampled": model calls whose first reply did not parse, the repair call included; "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats dropped, #187; "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again, #231).
-/// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about), "companionheld"
-/// (a companion's own moves and attitudes held for them, not in "shapedropped") and "companionstayed" (of those, the ones nobody parted by).
-/// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
-/// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "blowasked"/"blowplayed" (#314, and "blowcheck" seconds), "magicasked"/"magicrefused" (and
-/// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
-/// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
-/// "saleasked"/"saleturned" (#274, and "salecheck" seconds), "coinsdropped" (coins that repeat a seller's gain, #282),
-/// "caredropped" (coin that repeats paid care's price, #250),
-/// "gearasked"/"geardropped" (#280, and "gearcheck" seconds; "gearfound": dropped in the first answer and the repair together)
-/// (asked: both passes; demoted, held, changed and turned: the kept answer only, `Resolved.KeptSettleCalls`); and two shadow
-/// counts, where an earlier layer hides a later one: "absentshadow" (attacks the first named-target check refused that
-/// the attack question would have asked about) and "legalshadow" (`Attempt.LegalShadow`).
-/// The person asked (#263): "askedcheck" and "personcheck" seconds (the reader; the person's two orders), and the counts
-/// "personasked" (a question put to somebody), "persontold" (of those, the player's words told the answer), "personyes",
-/// "personno" and "personunclear".
-/// Someone asked to join the party (#224): "joincheck" seconds (whether typed words ask it, and how willing they are) and
-/// "joinclass" (the class they take up), and the counts "joinasked", "joinyes", "joinno" and "joinoutside" (words that may say so, and nobody asked).
+/// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
+/// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;
+/// "salvaged": of those, the ones whose two replies were repetition loops and whose second was kept with its repeats
+/// dropped (#187); "retried": structured calls that hit a transport failure, waited for LM Studio's model and ran again
+/// (#231).
 let pageTimings
     (interpretCall: Llm.CallRecord)
     (extraCalls: Llm.CallRecord list)
@@ -590,108 +536,17 @@ let pageTimings
     (narrateCall: Llm.CallRecord option)
     (totalSeconds: float)
     =
-    let byAgent name = extraCalls |> List.filter (fun call -> call.Agent = name)
-    let secondsOf name = byAgent name |> List.sumBy _.Seconds
-    let count name = float (byAgent name).Length
+    let counted: Nets.Counted =
+        { Calls = extraCalls @ resolved.SettleCalls
+          Kept = resolved.KeptSettleCalls
+          Dropped = resolved.Dropped
+          Legal = resolved.LegalChecks }
 
-    let settled name = resolved.SettleCalls |> List.filter (fun call -> call.Agent = name) |> List.length |> float
-
-    let kept name = resolved.KeptSettleCalls |> List.filter (fun call -> call.Agent = name) |> List.length |> float
     let structured = interpretCall :: resolved.ResolveCall :: Option.toList resolved.RepairCall @ extraCalls
 
     Map
         [ "interpret", interpretCall.Seconds
-          "objects", secondsOf "objects"
-          "targets", secondsOf "targets"
-          "targetasked", float (byAgent "targets").Length
-          "ownercheck", secondsOf "ownercheck"
-          "ownerasked", count "ownerasked"
-          "ownerother", count "ownerother"
-          "objectrefused", count "objectrefused"
-          "attacker", secondsOf "attacker"
-          "attackasked", count "attacker"
-          "attackchanged", count "attackchanged"
-          "absentshadow", count "absentshadow"
-          "blowcheck", secondsOf "blowcheck"
-          "blowasked", count "blowasked"
-          "blowplayed", count "blowplayed"
-          "magiccheck", secondsOf "magiccheck"
-          "magicasked", count "magicasked"
-          "magicrefused", count "magicrefused"
-          "askedcheck", secondsOf "asked"
-          "personcheck", secondsOf "personcheck"
-          "personasked", count "personasked"
-          "persontold", count "persontold"
-          "personyes", count "personyes"
-          "personno", count "personno"
-          "personunclear", count "personunclear"
-          "joincheck", secondsOf "joincheck"
-          "joinclass", secondsOf "joinclass"
-          "joinasked", count "joinasked"
-          "joinyes", count "joinyes"
-          "joinno", count "joinno"
-          "joinoutside", count "joinoutside"
-          "joinaside", count "joinaside"
-          "rollasked", count "rollasked"
-          "rollsettled", count "rollsettled"
-          "restasked", count "restasked"
-          "rulingasked", count "rulingasked"
-          "rulingused", count "rulingused"
-          "rollcheck", secondsOf "rollcheck"
-          "restcheck", secondsOf "restcheck"
-          "rulingcheck", secondsOf "rulingcheck"
-          "restadded", float (byAgent "restadded").Length
-          "dckept", float (byAgent "dckept").Length
-          "dcchanged", float (byAgent "dcchanged").Length
-          "falldropped", float resolved.FallDropped.Length
-          "shapedropped", float resolved.ShapeDropped.Length
-          "ruledropped", float resolved.RuleDropped.Length
-          "pricefixed", float resolved.PriceFixed.Length
           "resolve", resolved.ResolveCall.Seconds
-          "hostilecheck",
-          resolved.SettleCalls
-          |> List.filter (fun call -> call.Agent = "hostilecheck")
-          |> List.sumBy _.Seconds
-          "questcheck",
-          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "questcheck") |> List.sumBy _.Seconds
-          "slipcheck",
-          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "slipcheck") |> List.sumBy _.Seconds
-          "slipdropped", float resolved.SlipDropped.Length
-          "hostileasked", settled "hostileasked"
-          "hostiledemoted", kept "hostiledemoted"
-          "questasked", settled "questasked"
-          "questheld", kept "questheld"
-          "slipasked", settled "slipasked"
-          "slipchanged", kept "slipchanged"
-          "salecheck",
-          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "salecheck") |> List.sumBy _.Seconds
-          "saleasked", settled "saleasked"
-          "saleturned", kept "saleturned"
-          "gearcheck",
-          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "gearcheck") |> List.sumBy _.Seconds
-          "gearasked", settled "gearasked"
-          "geardropped", kept "geardropped"
-          "gearfound", settled "geardropped"
-          "coinsdropped", kept "coinsdropped"
-          "caredropped", kept "caredropped"
-          "legalshadow", float resolved.LegalShadow
-          "legalcheck",
-          resolved.SettleCalls |> List.filter (fun call -> call.Agent = "legalcheck") |> List.sumBy _.Seconds
-          "legalasked", float resolved.LegalChecks.Length
-          "legalrefused", resolved.LegalChecks |> List.filter _.Refused |> List.length |> float
-          "legalunclear", resolved.LegalChecks |> List.filter Legality.unclear |> List.length |> float
-          "legalnear", resolved.LegalChecks |> List.filter Legality.near |> List.length |> float
-          "movecheck",
-          resolved.SettleCalls
-          |> List.filter (fun call -> call.Agent = "movecheck" || call.Agent = "newplace")
-          |> List.sumBy _.Seconds
-          "companioncheck",
-          resolved.SettleCalls
-          |> List.filter (fun call -> call.Agent = "companioncheck")
-          |> List.sumBy _.Seconds
-          "companionheld", float resolved.CompanionHeld.Length
-          "companionasked", settled "companionasked"
-          "companionstayed", settled "companionstayed"
           "movemade", (if resolved.MoveMade then 1.0 else 0.0)
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
@@ -699,4 +554,5 @@ let pageTimings
           "resampled", structured |> List.filter _.Resampled |> List.length |> float
           "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
-          "total", totalSeconds ]
+          "total", totalSeconds
+          yield! Nets.read counted ]

@@ -47,7 +47,7 @@ willingness question: an animal has no view to ask for.
 | Levels | None. It earns no XP, takes no share of a fight's, and does not count in the party's level or the encounter budget. |
 | Places | It is one of the five living members. |
 | Things | It can carry them (a mule's load, a stick). It equips nothing. |
-| Coin | None: code refuses to pay one, so a reward is shared among the heroes. |
+| Coin | None: code refuses to pay one, a promised payment goes to the heroes, and a hero takes the coin a stray was made with. |
 | Talk | It has no voice of its own and is never asked for a favour. It cannot ask others to join. |
 | Leaving | As any companion. What it was given to carry goes back to a hero. |
 | Sequel | Comes along, as any living member. |
@@ -64,6 +64,14 @@ stray a class, as before.
 
 - **#297** (`CombatOrders.leftOut`): must leave animals out, or `/attack wolf; bram: /dodge` asks "What does Rex do?".
 - **#311**: an animal keeps the pronouns it was made with. Nothing to do.
+
+### Whom typed words ask (after the review of 23 Dec)
+
+A check to sway that is aimed at nobody may be meant for the one person here who talks, or for an animal the words name:
+"I beg the ferryman to come, away from the wolf" and "Come with us, wolf" look the same to code. So the join question is
+put about the person first, and about the animal only if the first answer is not a clear ask. The animal is left out on a
+page where the party strikes at it. Doubt about one keeps a question the reader found for somebody else.
+Known limit: when the player is offered the second and carries on, the page is told only that the first has not joined.
 
 ## 5. Marks (committed before the questions are worded, and before any run)
 

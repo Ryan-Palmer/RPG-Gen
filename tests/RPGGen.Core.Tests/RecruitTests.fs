@@ -290,8 +290,8 @@ let tests =
 
               for check in [ sway; vague ] do
                   Expect.equal
-                      (Recruit.swayed world "Come with us!" [ check ] |> Option.map (fun (person, _) -> person.Id))
-                      (Some tam)
+                      (Recruit.swayed world "Come with us!" [ check ] |> List.map (fun (person, _) -> person.Id))
+                      [ tam ]
                       "aimed at him, or he is the only one here who talks"
 
               Expect.equal

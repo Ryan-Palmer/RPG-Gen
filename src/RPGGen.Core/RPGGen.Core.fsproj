@@ -49,9 +49,11 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Payments.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />

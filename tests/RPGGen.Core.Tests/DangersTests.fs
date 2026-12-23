@@ -170,6 +170,8 @@ let tests =
                               if one.Kind = PlayerCharacter then { one with Class = Some "wizard" } else one) }
 
               Expect.isFalse (Dangers.suits casters (Some "skeleton")) "no skeleton against casters alone"
+              let withDog = fst (apply casters [ JoinParty(CharacterId "old-tam", "mastiff") ])
+              Expect.isFalse (Dangers.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
               Expect.isTrue (Dangers.suits casters (Some "wolf")) "a wolf is fair"
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
