@@ -1,5 +1,5 @@
 // #357: the fight study's figures. Usage: dotnet fsi spikes/fight-study-357/sim.fsx <table> [seeds a cell]
-// Tables: solo, party, boss, foes, players, health, budget. No model; the same seeds for every cell.
+// Tables: solo, party, boss, foes, one, flee, health, same, crowd, budget. No model; the same seeds for every cell.
 #load "play.fsx"
 
 open RPGGen.Core
@@ -18,8 +18,10 @@ let three cells = cells |> List.map (sprintf "%.0f") |> String.concat " / "
 let run (jobs: (Player * StoryDifficulty * World) list) =
     jobs
     |> List.toArray
-    |> Array.Parallel.map (fun (player, difficulty, start) -> [ for seed in 1..seeds -> play player (Some difficulty) start (uint64 seed) ])
-    |> Array.toList
+    |> fun jobs -> System.Linq.ParallelEnumerable.AsOrdered(System.Linq.ParallelEnumerable.AsParallel jobs)
+    |> fun jobs -> System.Linq.ParallelEnumerable.WithDegreeOfParallelism(jobs, 6)
+    |> fun jobs -> System.Linq.ParallelEnumerable.Select(jobs, fun (player, difficulty, start) -> [ for seed in 1..seeds -> play player (Some difficulty) start (uint64 seed) ])
+    |> Seq.toList
 
 /// All the fights of one party at one difficulty: every line-up that spends the budget counts the same.
 let atBudget player classes level health ups difficulty =
@@ -154,6 +156,20 @@ match table with
                 let rounds = cells |> List.map (average _.Rounds >> sprintf "%.1f") |> String.concat " / "
                 let broke fights = 100.0 * float (fights |> List.sumBy _.Broke) / float (max 1 (fights |> List.sumBy (fun fight -> fight.Broke + fight.Felled)))
                 printfn $"| {size} | {level} | {player} | {line (percent lost)} | {line (percent downed)} | {line (percent died)} | {rounds} | {line broke} |"
+
+| "crowd" ->
+    // The same budgets, split by how many foes stand against each hero.
+    printfn "Lost, in %%, at Gentle / Normal / Hard, able player, line-ups that spend the budget, by how many more foes than heroes\n"
+    printfn "| Heroes | Level | Any | No more foes than heroes | One more | Two more | Three or more |"
+    printfn "|---|---|---|---|---|---|---|"
+    for size in 1..4 do
+        for level in [ 1; 2; 3; 5 ] do
+            let split =
+                [ for difficulty in difficulties ->
+                      let jobs = mixesOf size |> List.collect (fun classes -> atBudget Able classes level 1.0 (full size) difficulty)
+                      List.zip (jobs |> List.map (fun (foes, _) -> foes.Length - size)) (jobs |> List.map snd |> run) ]
+            let line test = split |> List.map (fun cell -> match cell |> List.filter (fst >> test) |> List.collect snd with [] -> "-" | fights -> sprintf "%.0f" (percent lost fights)) |> String.concat " / "
+            printfn $"| {size} | {level} | {line (fun _ -> true)} | {line (fun more -> more <= 0)} | {line ((=) 1)} | {line ((=) 2)} | {line (fun more -> more >= 3)} |"
 
 | "budget" ->
     printfn "The budget in XP, Gentle / Normal / Hard, and the line-ups that spend it\n"

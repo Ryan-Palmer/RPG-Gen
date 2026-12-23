@@ -154,4 +154,71 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
         let name, run, scenario, seed, first, last = cells[0], cells[1], cells[2], int cells[3], int cells[4], int cells[5]
         let _, _, pages = get' (Images.readSet (Path.Combine(runs, run, "pages.jsonl"))) |> List.find (fun (which, number, _) -> which = scenario && number = seed)
         File.WriteAllText(Path.Combine(out, name + ".txt"), written pages first last))
-| _ -> failwith "list or write"
+| [ "count"; folder; from ] ->
+    // What code can count, on every round page of the stories that are not scripted fights.
+    let runs =
+        Directory.GetDirectories folder
+        |> Array.filter (fun path -> let name = Path.GetFileName path in name.Length > 8 && System.String.CompareOrdinal(name.Substring(0, 8), from) >= 0 && File.Exists(Path.Combine(path, "pages.jsonl")))
+        |> Array.Parallel.collect (fun path -> match Images.readSet (Path.Combine(path, "pages.jsonl")) with Ok set -> List.toArray set | Error _ -> [||])
+        |> Array.distinctBy (fun (_, _, pages) -> pages |> List.filter _.Round.IsSome |> List.map _.Narration)
+
+    for title, stories in [ "scripted fights", runs |> Array.filter (fun (name, _, _) -> scripted.Contains name); "other stories", runs |> Array.filter (fun (name, _, _) -> not (scripted.Contains name)) ] do
+        let rounds =
+            stories
+            |> Array.toList
+            |> List.collect (fun (_, _, pages) ->
+                let worlds = pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+                List.zip (worlds |> List.take pages.Length) pages |> List.filter (fun (_, page) -> page.Round.IsSome))
+
+        let isHero (world: World) id = List.contains id world.Party
+        let share ups downs = $"{ups} of {downs} ({100.0 * float ups / float (max 1 downs):F0}%%)"
+        let quiet event = (match event with Damaged(_, amount, _, _, _) -> amount = 0 | RoundBegan _ | ZoneChanged _ | TimeAdvanced _ | DeathSaveRolled _ | RoundTimerSet _ | RoundTimerCleared _ -> true | _ -> false)
+        printfn $"\n== {title}: {rounds.Length} round pages"
+        printfn $"nobody hurt and nothing changed: {share (rounds |> List.filter (fun (_, page) -> page.Events |> List.forall quiet) |> List.length) rounds.Length}"
+        let kinds = rounds |> List.collect (fun (_, page) -> page.Events |> List.map (fun event -> event.ToString().Split([| ' '; '\n' |])[0]) |> List.distinct) |> List.countBy id |> List.sortByDescending snd
+        printfn "events, by pages: %A" kinds
+        let attacks side = rounds |> List.collect (fun (world, page) -> page.Rolls |> List.choose (function Attacked(who, _, _, roll, _, hit, _, _) when isHero world who = side -> Some(roll.Advantage, hit) | _ -> None))
+        for name, side in [ "heroes", true; "foes", false ] do
+            let all = attacks side
+            printfn $"{name}: {all.Length} attacks, hit {share (all |> List.filter snd |> List.length) all.Length}, Disadvantage {share (all |> List.filter (fst >> (=) Disadvantage) |> List.length) all.Length}, Advantage {share (all |> List.filter (fst >> (=) Advantage) |> List.length) all.Length}"
+        let conditions =
+            rounds |> List.collect (fun (world, page) -> let after = Evolve.fold world (Evolve.pageEvents page) in after.Party |> List.collect (fun id -> after.Characters[id].Conditions |> Map.toList |> List.map fst)) |> List.countBy id |> List.sortByDescending snd
+        printfn "heroes' conditions, by hero and page: %A of %d" conditions (rounds |> List.sumBy (fun (world, _) -> world.Party.Length))
+        let turns = rounds |> List.sumBy (fun (world, page) -> page.Rolls |> List.filter (function Skipped(who, _) | DeathSave(who, _, _) -> isHero world who | _ -> false) |> List.length)
+        printfn $"hero turns lost to being down: {share turns (rounds |> List.sumBy (fun (world, _) -> world.Party.Length))}"
+        let orders = rounds |> List.collect (fun (world, page) -> page.Actions |> List.filter (fun act -> isHero world act.Actor) |> List.map (fun act -> kindOf act.Kind)) |> List.countBy id |> List.sortByDescending snd
+        printfn "hero orders: %A" orders
+
+        // Why a hero's order was refused, with the names taken out.
+        let reasons =
+            rounds
+            |> List.collect (fun (world, page) ->
+                let after = Evolve.fold world (Evolve.pageEvents page)
+                let plain (reason: string) =
+                    let names = [ for one in after.Characters.Values -> one.Name ] @ [ for item in after.Items.Values -> item.Name ]
+                    names |> List.sortByDescending _.Length |> List.fold (fun (text: string) name -> if name = "" then text else text.Replace(name, "X")) reason
+                page.Rolls |> List.choose (function Refused(who, reason) when isHero world who -> Some(plain reason) | _ -> None))
+        printfn $"refused hero orders: {reasons.Length}"
+        for reason, count in reasons |> List.countBy id |> List.sortByDescending snd |> List.truncate 14 do printfn $"  {count} {reason}"
+
+        // A hero who fell in the first round before their own turn.
+        let firsts = rounds |> List.filter (fun (_, page) -> page.Round = Some 1)
+        let early =
+            firsts
+            |> List.filter (fun (world, page) ->
+                world.Party |> List.exists (fun id ->
+                    world.Characters[id].Life = Alive
+                    && page.Rolls |> List.exists (function DeathSave(who, _, _) -> who = id | Skipped(who, reason) -> who = id && (reason = "down" || reason = "dead" || reason = "stable") | _ -> false)))
+        printfn $"fights in which a hero fell before their first turn: {share early.Length firsts.Length}"
+
+        // A won check or contest that was not about a companion's wounds: did any event but the blows' follow on the page?
+        let won =
+            rounds
+            |> List.choose (fun (world, page) ->
+                let wins = page.Rolls |> List.filter (function Checked(who, SkillCheck _, _, _, true) | Contested(who, _, _, _, true) | Checked(who, AbilityCheck _, _, _, true) -> isHero world who | _ -> false)
+                if wins.IsEmpty then None
+                else
+                    let blows event = quiet event || (match event with Damaged _ | LifeChanged _ | FightBegan _ | ConditionAdded(_, (Prone | Unconscious), _) | ConditionRemoved(_, Prone) | XpGained _ | LevelGained _ -> true | _ -> false)
+                    Some(page.Events |> List.exists (blows >> not)))
+        printfn $"pages with a won check or contest: {won.Length}; something other than the blows changed on {share (won |> List.filter id |> List.length) won.Length}"
+| _ -> failwith "list, write or count"

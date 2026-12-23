@@ -4,6 +4,9 @@
 
 open RPGGen.Core
 
+// The machine is shared: below-normal priority (and at most six threads, in sim.fsx).
+System.Diagnostics.Process.GetCurrentProcess().PriorityClass <- System.Diagnostics.ProcessPriorityClass.BelowNormal
+
 let get result =
     match result with
     | Ok value -> value
