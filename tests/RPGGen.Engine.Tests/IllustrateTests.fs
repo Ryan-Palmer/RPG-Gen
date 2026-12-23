@@ -692,6 +692,24 @@ let tests =
                   (cast fullParty "A wide shot" (Some []) |> List.map _.Name)
                   [ "Mira"; "Bram"; "Pip"; "Hilde" ]
                   "nobody chosen: the whole party"
+
+              // A companion makes five (#224): the one the shot is about is never the one left out (#324).
+              let five =
+                  { fullParty with
+                      Party = fullParty.Party @ [ CharacterId "ferryman" ] }
+                  |> withCharacters [ npc "ferryman" "Corwin Ash" "a bent old ferryman" ]
+
+              let drawn shot chosen = cast five shot (Some chosen) |> List.map _.Name
+
+              Expect.equal
+                  (drawn "Corwin wrestles the rudder" [])
+                  [ "Mira"; "Bram"; "Pip"; "Corwin Ash" ]
+                  "the fifth, in sheet order"
+
+              Expect.equal
+                  (drawn "Corwin and Hilde face a burly man" [ CharacterId "guard" ])
+                  [ "Mira"; "Hilde"; "Corwin Ash"; "Customs Guard" ]
+                  "and beside one chosen"
           }
 
           test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {
