@@ -907,13 +907,25 @@ function renderPanel() {
             void goTo(latest()).then(() => {
                 if (input.disabled)
                     return say("Go to the latest page to do that.", true);
-                input.value = typed;
-                void quill.submit(typed, play);
+                void quill.submit(typed, play); // not written in the quill, which may hold words not sent yet (#341)
             });
         },
     });
     const scroll = panelBody.scrollTop;
+    // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
+    const choices = () => new Map([...panelBody.querySelectorAll("select")].map((select) => [`${select.closest("[data-id]")?.dataset.id} ${select.getAttribute("aria-label")}`, select]));
+    const before = choices();
+    const focused = document.activeElement;
     panelBody.replaceChildren(...content);
+    for (const [key, select] of choices()) {
+        const old = before.get(key);
+        if (!old)
+            continue;
+        if ([...select.options].some((option) => option.value === old.value))
+            select.value = old.value;
+        if (old === focused)
+            select.focus();
+    }
     panelBody.scrollTop = scroll;
 }
 /** What had the focus before a panel opened, to give it back when the panel closes. */
@@ -934,6 +946,7 @@ function openPanel(name) {
     // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
     if (name === "screen" && state.screen)
         state.screen.readAt = undefined;
+    panelBody.replaceChildren(); // opened anew: no choice is kept from last time
     renderPanel();
     if (name === "library")
         void loadLibrary();
