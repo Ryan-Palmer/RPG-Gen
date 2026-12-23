@@ -450,12 +450,21 @@ type FrontScreen =
       Steps: string list
       Filled: int option }
 
+/// What the party believes of an act, first to last, beside the truth (#337). `Roll` is code's: "sound", "half right" or
+/// "mistaken"; `Lead` is what waits at a mistaken place.
+type BeliefScreen =
+    { Roll: string
+      Believed: string list
+      Truth: string option
+      Lead: string option }
+
 /// An act: `State` is "done", "in play" or "to come"; a `Sketch` has only its turning point so far.
 type ActScreen =
     { Number: int
       Question: string
       State: string
       Sketch: bool
+      Belief: BeliefScreen option
       Front: FrontScreen
       Beats: BeatScreen list }
 
@@ -512,6 +521,23 @@ let arc (world: World) : ArcScreen option =
                 | Some _, None -> "in play"
                 | None, None -> "to come"
               Sketch = not act.Detailed
+              Belief =
+                world.BeliefPlans
+                |> List.tryFind (fun plan -> plan.Act = act.Number)
+                |> Option.map (fun plan ->
+                    { Roll =
+                        match plan.Soundness with
+                        | Sound -> "sound"
+                        | HalfRight -> "half right"
+                        | Mistaken -> "mistaken"
+                      Believed =
+                        world.Beliefs
+                        |> List.filter (fun belief -> belief.Act = act.Number)
+                        |> List.map (fun belief ->
+                            let words, told = Beliefs.words world belief
+                            $"{words} {told}")
+                      Truth = Beliefs.truthWords world act.Number
+                      Lead = plan.Lead })
               Front =
                 { Name = act.Front.Name
                   Wants = act.Front.Wants

@@ -22,6 +22,33 @@ let private planOf (world: World) (act: int) = world.BeliefPlans |> List.tryFind
 /// The goal in code's own words: true whatever the turning point is.
 let plainGoal = "find out what this is about"
 
+/// What the party believes of the act in play, the latest first, then what they believed before.
+let ofAct (world: World) : Belief list =
+    match world.Arc |> Option.bind StoryArc.current with
+    | Some act -> world.Beliefs |> List.filter (fun belief -> belief.Act = act.Number) |> List.rev
+    | None -> []
+
+let private nameOf (world: World) (key: CastKey) = world.Arc |> Option.bind (StoryArc.tryCast key) |> Option.map _.Name
+
+/// A goal and a place as the journal says them.
+let private sentence (world: World) (goal: string) (place: CastKey option) =
+    let where =
+        match place |> Option.bind (nameOf world) with
+        | Some name -> $"at {name}"
+        | None -> "somewhere we have not been"
+
+    $"We think we must {goal}, {where}."
+
+/// The belief as the journal says it, and who told them.
+let words (world: World) (belief: Belief) : string * string =
+    let told =
+        match belief.From with
+        | SaidBy key -> nameOf world key |> Option.map (fun name -> $"{name} told us.")
+        | SeenAt key -> nameOf world key |> Option.map (fun name -> $"We saw it at {name}.")
+        | OwnReckoning -> None
+
+    sentence world belief.Goal belief.Place, told |> Option.defaultValue "We worked it out."
+
 /// The words were written for this turning point, at this place.
 let private holds (arc: Arc) (turn: Beat) (plan: BeliefPlan) =
     plan.Turn = turn.What && plan.Place = (StoryArc.placeOf arc turn |> Option.map _.Key)
@@ -40,6 +67,10 @@ let private truth (world: World) (act: int) : (string * CastKey option) option =
                 |> Option.defaultValue plainGoal
 
             goal, StoryArc.placeOf arc turn |> Option.map _.Key))
+
+/// The truth of an act in the journal's words, for the DM only: what the party would believe if they knew better.
+let truthWords (world: World) (act: int) : string option =
+    truth world act |> Option.map (fun (goal, place) -> sentence world goal place)
 
 /// Two places of the cast are one: the same entry, or two bound to one place of the world.
 let private samePlace (world: World) (one: CastKey option) (other: CastKey option) =

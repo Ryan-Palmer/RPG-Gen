@@ -214,6 +214,13 @@ function actBlock(act: ArcAct): HTMLElement {
     { class: "screen-section arc-act", "data-act": act.Number, "data-state": act.State },
     el("h4", { text: `Act ${act.Number}: ${act.State}${act.Sketch ? " (a sketch: its turning point only)" : ""}` }),
     el("p", { class: "arc-question", text: act.Question }),
+    ...(act.Belief
+      ? [
+          el("p", { class: "arc-belief", text: `The party's belief (at first ${act.Belief.Roll}): ${act.Belief.Believed.join(" Then: ")}` }),
+          act.Belief.Truth === undefined ? null : el("p", { class: "arc-belief", text: `The truth: ${act.Belief.Truth}` }),
+          act.Belief.Lead === undefined ? null : el("p", { class: "arc-belief", text: `Waiting where they are wrong: ${act.Belief.Lead}` }),
+        ]
+      : []),
     el("p", {
       class: "arc-front",
       text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,

@@ -104,6 +104,43 @@ let arc (page: int) (here: LocationId) : Arc =
           entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page)) ]
       Closed = None }
 
+/// What the party believes of the fake arc's first act (#337), and the place it names. The plan is the DM's, and marked.
+let belief (page: int) : Event list =
+    let ferry = LocationId "fake-ferry-house"
+
+    [ LocationCreated
+          { Id = ferry
+            Name = "The Ferry House"
+            Description = "Fake arc: nobody has been here."
+            Visual = ""
+            Exits = []
+            Tags = Set.empty }
+      BeliefFormed(
+          { Act = 1
+            Soundness = Mistaken
+            Turn = "Fake arc: the casks are found in the cave."
+            Place = None
+            Truth = "Fake arc: find the casks"
+            Lead = Some "Fake arc: a bill for the casks." },
+          { Act = 1
+            Goal = "get the lamp oil back from the ferrymen"
+            Place = Some(CastKey "c3")
+            From = OwnReckoning
+            Since = page },
+          [ { Key = CastKey "c3"
+              Kind = CastPlace
+              Name = "The Ferry House"
+              Role = "Fake arc: where it is not."
+              Wants = None
+              Bound = Some(EntityRef.Location ferry, page)
+              Safe = false
+              Hub = None
+              Pronouns = None } ]
+      ) ]
+
+/// A turn whose words say "we were mistaken" turns the fake belief.
+let private turnsBelief (input: string) = input.Contains("we were mistaken", StringComparison.OrdinalIgnoreCase)
+
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
@@ -469,10 +506,21 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             if arcStarts input then
                                 let drafted =
                                     [ ArcDrafted(arc page.Number world.PartyLocation)
-                                      PlaceJudged(world.PartyLocation, true) ]
+                                      PlaceJudged(world.PartyLocation, true)
+                                      yield! belief page.Number ]
 
                                 { page with
                                     Events = page.Events @ drafted }
+                            elif turnsBelief input && (Beliefs.current world).IsSome then
+                                { page with
+                                    Events =
+                                        page.Events
+                                        @ [ BeliefTurned
+                                                { Act = 1
+                                                  Goal = "find out who is burning the oil"
+                                                  Place = None
+                                                  From = SeenAt(CastKey "c3")
+                                                  Since = page.Number } ] }
                             else
                                 page
 

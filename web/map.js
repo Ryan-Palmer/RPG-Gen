@@ -201,13 +201,18 @@ function broken(name) {
         return rows.length && longer.length <= size + 5 ? [...rows.slice(0, -1), longer] : [...rows, word];
     }, []);
 }
+/** The party's red chalk (#337): a rough ring twice round, and a stroke through it once they know better. */
+const chalk = {
+    believed: path("map-chalk", "M-70-22C-62-66 58-70 76-22C88 20-54 34-74-6C-82-46 42-76 80-30"),
+    crossed: path("map-chalk old", "M-70-22C-62-66 58-70 76-22C88 20-54 34-74-6M-62 16L66-60"),
+};
 const known = { visited: "we have been here", sight: "in sight", heard: "we have heard of it" };
 /** A place's name and the ground a click may fall on. */
 function spot(place) {
-    const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/><text class="map-label" y="42"></text></g></svg>`).firstElementChild;
+    const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/>${place.Chalk ? chalk[place.Chalk] : ""}<text class="map-label" y="42"></text></g></svg>`).firstElementChild;
     group.dataset.place = place.Id;
     group.classList.add(place.State, ...(place.Here ? ["here"] : []));
-    group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}`);
+    group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}${place.Chalk === "believed" ? ", where we think we must go" : place.Chalk ? ", where we thought we must go" : ""}`);
     group.querySelector("text").append(...broken(place.Name).map((row, index) => {
         const text = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
         text.setAttribute("x", "0");
@@ -253,6 +258,8 @@ function about(place, view, actions, look) {
         el("p", { class: "map-when" }, ...(place.State === "visited"
             ? [place.Here ? "We are here \u00b7 " : "We were here on ", ...pageLinks(place.Pages, actions)]
             : [place.State === "sight" ? "We have not been there" : "We have only heard of it"])),
+        place.Chalk === "believed" && view.Beliefs[0] ? el("p", { class: "map-belief", text: view.Beliefs[0].Words }) : null,
+        place.Chalk === "crossed" ? el("p", { class: "map-belief", text: "We thought we must go there. We know better now." }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
             ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", end(way.To, way.ToName))))

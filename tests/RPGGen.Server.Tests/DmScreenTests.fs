@@ -665,6 +665,59 @@ let spoilers =
               Expect.equal (arc.Acts.Head.Beats[2].State, arc.Acts.Head.Beats[2].Page) ("lost", Some 4) "lost"
           }
 
+          test
+              "what the party believes is shown the same whether it is right or wrong, and the truth only on the DM screen (#337)" {
+              let last = Fixture.story.Pages.Length
+
+              let storyWith soundness truth lead : Store.Story =
+                  let formed =
+                      FakeEngine.belief last
+                      |> List.map (fun event ->
+                          match event with
+                          | BeliefFormed(plan, first, cast) ->
+                              BeliefFormed(
+                                  { plan with
+                                      Soundness = soundness
+                                      Truth = truth
+                                      Lead = lead },
+                                  first,
+                                  cast
+                              )
+                          | other -> other)
+
+                  let page =
+                      { List.last Fixture.story.Pages with
+                          Number = last
+                          Events = ArcDrafted(FakeEngine.arc last Fixture.story.World.PartyLocation) :: formed }
+
+                  { Fixture.story with
+                      Pages = Fixture.story.Pages @ [ page ] }
+
+              let sent (story: Store.Story) =
+                  System.Text.Json.JsonSerializer.Serialize(StoryView.ofStory story, Json.options)
+
+              let mistaken = storyWith Mistaken "find the hidden-truth" (Some "a hidden-lead")
+              let view = StoryView.ofStory mistaken
+
+              Expect.equal
+                  view.Beliefs.Head.Words
+                  "We think we must get the lamp oil back from the ferrymen, at The Ferry House."
+                  "the journal"
+
+              let ferry = view.Map.Places |> List.find (fun place -> place.Name = "The Ferry House")
+              Expect.equal (ferry.State, ferry.Chalk, ferry.Description) ("heard", Some "believed", "") "the map"
+
+              Expect.equal
+                  (sent mistaken)
+                  (sent (storyWith Sound "get the lamp oil back from the ferrymen" None))
+                  "the same either way"
+
+              Expect.isFalse ((sent mistaken).Contains "hidden-") "nothing of the plan"
+              let screen = (DmScreen.arc mistaken.World).Value.Acts.Head.Belief.Value
+              Expect.equal (screen.Roll, screen.Lead) ("mistaken", Some "a hidden-lead") "the DM's side"
+              Expect.equal screen.Believed.Length 1 "one belief"
+          }
+
           test "a run that wrote no page is shown after the pages, until a later run writes it" {
               let next = Fixture.story.Pages.Length
               let failed = [ line next "failed" "interpret" 1; line next "failed" "resolve" 2 ]

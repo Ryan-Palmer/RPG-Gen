@@ -8,8 +8,15 @@ type State =
     | Visited
     /// A way the players know leads there from a place they have been to, or a journey went past it (#348).
     | InSight
-    /// A page named it, and no known way leads there.
+    /// A page or the journal named it, and no known way leads there.
     | HeardOf
+
+/// The party's own mark, in red chalk (#337). It may be wrong.
+type Chalk =
+    /// They think the act leads there.
+    | WeBelieve
+    /// They thought so, and know better.
+    | CrossedOut
 
 type Place =
     {
@@ -26,6 +33,7 @@ type Place =
         /// The pages the party was there on.
         Pages: int list
         MaySetOut: bool
+        Chalk: Chalk option
     }
 
 type Chart =
@@ -48,13 +56,15 @@ let private knownAfter (pages: Page list) (world: World) =
 
     let inSight = visited |> Seq.collect (waysFrom seen visited) |> Seq.map _.To |> Set.ofSeq
 
+    let believed = believed world
+
     let state (location: Location) =
         // A stop on the road is a mark on it, not a place of the map (#348).
         if World.isRoadside world location.Id then None
         elif visited.Contains location.Id then Some Visited
-        elif seen.Unknown.Contains location.Id then None
+        elif seen.Unknown.Contains location.Id && not (believed.Contains location.Id) then None
         elif inSight.Contains location.Id || world.Passed.Contains location.Id then Some InSight
-        elif told pages location.Name then Some HeardOf
+        elif believed.Contains location.Id || told pages location.Name then Some HeardOf
         else None
 
     { Seen = seen
@@ -218,6 +228,12 @@ let ofPages (pages: Page list) (world: World) : Chart =
     let sheets = laid pages known
     let standing = spots sheets
     let stays = stays pages
+    let beliefs = Beliefs.ofAct world |> List.map (placeOfBelief world)
+
+    let chalk id =
+        if List.tryHead beliefs = Some(Some id) then Some WeBelieve
+        elif beliefs |> List.contains (Some id) then Some CrossedOut
+        else None
 
     { Places =
         [ for KeyValue(id, state) in known.States do
@@ -232,7 +248,8 @@ let ofPages (pages: Page list) (world: World) : Chart =
                 Ways =
                   waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
-                MaySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk } ]
+                MaySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk
+                Chalk = chalk id } ]
       Roads =
         Map.toList (bends sheets)
         |> List.filter (fun ((one, other), _) -> known.States.ContainsKey one && known.States.ContainsKey other)

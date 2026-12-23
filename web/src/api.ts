@@ -134,6 +134,14 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** The party's own mark: where they think the act leads, or thought so. It may be wrong. */
+  Chalk?: "believed" | "crossed";
+}
+
+/** What the party believes an act asks of them (#337), and who told them. */
+export interface BeliefView {
+  Words: string;
+  Told: string;
 }
 
 export interface MapView {
@@ -251,6 +259,8 @@ export interface StoryView {
   Party: MemberView[];
   Quests: QuestView[];
   Map: MapView;
+  /** What they believe now, then what they believed before. */
+  Beliefs: BeliefView[];
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
@@ -411,6 +421,8 @@ export interface ArcAct {
   Question: string;
   State: "done" | "in play" | "to come";
   Sketch: boolean;
+  /** What the party believes of it, first to last, beside the truth (#337). */
+  Belief?: { Roll: string; Believed: string[]; Truth?: string; Lead?: string };
   Front: { Name: string; Wants: string; Owner?: string; Steps: string[]; Filled?: number };
   Beats: ArcBeat[];
 }

@@ -164,7 +164,10 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   await expect(beats.nth(2)).toHaveAttribute("data-state", "not reached");
   await expect(beats.nth(3).locator(".arc-state")).toContainText("turning point");
   const cast = arc.locator(".arc-cast");
-  await expect(cast).toHaveCount(2);
+  // The party's belief beside the truth (#337).
+  await expect(arc.locator(".arc-belief").nth(0)).toContainText("The party's belief (at first mistaken): We think we must get the lamp oil back");
+  await expect(arc.locator(".arc-belief").nth(1)).toContainText("The truth: We think we must");
+  await expect(cast).toHaveCount(3);
   await expect(cast.nth(0)).toContainText("Old Keeper");
   await expect(cast.nth(0).locator("strong")).toHaveText(`${mark} Old Keeper`);
   await expect(cast.nth(0)).toContainText("Old Keeper's part in it.");

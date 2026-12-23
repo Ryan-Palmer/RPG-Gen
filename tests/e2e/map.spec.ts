@@ -1,8 +1,11 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 
 const story = "silver-compass";
+const screens = process.env.RPGGEN_SCREENS === "1" ? path.join(path.dirname(fileURLToPath(import.meta.url)), "screens") : "";
 const panel = (page: BrowserPage) => page.locator("#panel");
 
 async function openMap(page: BrowserPage, id: string) {
@@ -79,6 +82,49 @@ test("Go back there takes a turn", async ({ page, request }) => {
   await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
   const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
+});
+
+test("what the party believes: the journal's top line, the red ring, and both crossed out when they know better (#337)", async ({ page, request }) => {
+  const made = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await made.body();
+  const id = made.headers()["x-story-id"]!;
+  const turn = async (words: string) => (await request.post(`/api/stories/${id}/turns`, { data: { Input: words } })).body();
+  const journal = async () => {
+    await page.goto(`/#/${id}`);
+    await page.reload();
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "Journal" }).click();
+  };
+  await journal();
+  await expect(panel(page).locator(".belief")).toHaveCount(0);
+
+  await turn("We ask about the prophecy.");
+  await journal();
+  const first = "We think we must get the lamp oil back from the ferrymen, at The Ferry House.";
+  await expect(panel(page).locator(".belief-now")).toHaveText(first);
+  await expect(panel(page).locator(".belief-told")).toHaveText("We worked it out.");
+  if (screens) await panel(page).screenshot({ path: `${screens}/belief-journal.png` });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Places" }).click();
+  const ferry = panel(page).locator(".map-spot.heard");
+  await expect(ferry.locator(".map-chalk:not(.old)")).toHaveCount(1);
+  await expect(panel(page).locator(".map-chalk")).toHaveCount(1);
+  await clear(page);
+  await ferry.click();
+  await expect(panel(page).locator(".map-belief")).toHaveText(first);
+  if (screens) await panel(page).screenshot({ path: `${screens}/belief-map.png` });
+
+  await turn("We see that we were mistaken.");
+  await journal();
+  await expect(panel(page).locator(".belief-now")).toHaveText("We think we must find out who is burning the oil, somewhere we have not been.");
+  await expect(panel(page).locator(".belief-told")).toHaveText("We saw it at The Ferry House.");
+  await expect(panel(page).locator(".belief-before s")).toHaveText(first);
+  if (screens) await panel(page).screenshot({ path: `${screens}/belief-journal-turned.png` });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Places" }).click();
+  await expect(panel(page).locator(".map-chalk.old")).toHaveCount(1);
+  await expect(panel(page).locator(".map-chalk")).toHaveCount(1);
+  if (screens) await panel(page).screenshot({ path: `${screens}/belief-map-turned.png` });
 });
 
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {

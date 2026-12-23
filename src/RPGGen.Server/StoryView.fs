@@ -109,6 +109,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// The party's red chalk (#337): "believed", "crossed" or none.
+        Chalk: string option
     }
 
 type RoadView =
@@ -121,6 +123,10 @@ type MapView =
     { Places: MapPlace list
       Roads: RoadView list
       Party: SpotView option }
+
+/// What the party believes an act asks of them (#337), as the Journal says it, and who told them. It may be wrong: nothing here
+/// says which.
+type BeliefView = { Words: string; Told: string }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
@@ -232,6 +238,8 @@ type StoryView =
         Party: MemberView list
         Quests: QuestView list
         Map: MapView
+        /// Of the act in play: what they believe now, then what they believed before, latest first.
+        Beliefs: BeliefView list
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -429,7 +437,13 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           To = Id.location way.To
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
-                SetOut = place.MaySetOut } ]
+                SetOut = place.MaySetOut
+                Chalk =
+                  place.Chalk
+                  |> Option.map (fun chalk ->
+                      match chalk with
+                      | Chart.WeBelieve -> "believed"
+                      | Chart.CrossedOut -> "crossed") } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
@@ -835,6 +849,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
+      Beliefs =
+        [ for belief in Beliefs.ofAct world do
+              let words, told = Beliefs.words world belief
+              { Words = words; Told = told } ]
       Journal =
         story.Pages
         |> List.map (fun page ->

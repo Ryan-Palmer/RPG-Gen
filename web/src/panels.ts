@@ -284,12 +284,26 @@ function contents(chapters: ChapterView[], current: number): HTMLElement | null 
   );
 }
 
+/** The goal as the party sees it (#337), at the Journal's top; what they thought before is struck through. */
+function beliefs(view: StoryView): HTMLElement | null {
+  const [now, ...before] = view.Beliefs ?? [];
+  if (!now) return null;
+  return el(
+    "section",
+    { class: "belief", "aria-label": "What we think we must do" },
+    el("p", { class: "belief-now", text: now.Words }),
+    el("p", { class: "belief-told", text: now.Told }),
+    ...before.map((old) => el("p", { class: "belief-before" }, el("span", { class: "visually-hidden", text: "We thought before: " }), el("s", { text: old.Words }))),
+  );
+}
+
 function journal(view: StoryView, actions: PanelActions, current: number): HTMLElement[] {
   const chapters = view.Chapters ?? [];
   const beginning = (number: number) => chapters.find((chapter) => chapter.First === number);
   return [
     title("The Journal", icons.book),
     bindLink(view.Header.Id),
+    beliefs(view),
     contents(chapters, current),
     el(
       "ol",
