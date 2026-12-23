@@ -81,7 +81,7 @@ let duplicates (accepted: (int * Op * World) list) =
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
 
     let again =
-        "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
+        "this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: leave it out; a member's part of the reward goes in the Shares of the KeepPromise"
 
     // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
     let unspent, uncovered =

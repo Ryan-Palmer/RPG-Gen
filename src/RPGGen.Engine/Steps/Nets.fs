@@ -154,7 +154,9 @@ let private others =
       count "joinaside"
       // Damage the slip check dropped and gear the payer's check dropped, both passes together.
       drops "slipdropped"
-      countOf "gearfound" "geardropped" ]
+      countOf "gearfound" "geardropped"
+      // Promises the kept answer pays only in part (#270).
+      kept "promisepart" ]
     |> List.choose id
 
 let private keysOf (net: Net) = List.choose id [ net.Asked; net.Seconds; net.Fired; net.Changed ]
