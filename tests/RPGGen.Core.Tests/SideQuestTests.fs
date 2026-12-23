@@ -900,5 +900,164 @@ let private waitingTests =
               Expect.contains (Invariants.check over wrong) "the story serves a side quest that is over" "caught"
           } ]
 
+/// A story whose job was taken on page 2 and whose climax happened on page 5, with these events in words, the pay, and
+/// what code then makes of it.
+let private paying (pay: JobPay) (events: (int * Event list) list) (side: SideQuest) =
+    let on number = events |> List.filter (fst >> (=) number) |> List.collect snd
+
+    let pages =
+        [ page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ])
+          page 1 (HooksSeeded(here, 1, [ { hook with Pay = pay } ]) :: on 1)
+          page 2 (taking @ SideQuests.drafted side 2 @ on 2)
+          page 3 (on 3)
+          { happened side 4 [ obstacle side; setback side ] with
+              Events = on 4 }
+          page 5 (on 5) ]
+
+    let world = Evolve.fold (worldOf pages) (SideQuests.reached side 5 (climax side))
+    let made = JobPayment.after pages world 5
+    pages, Evolve.fold world made, made
+
+let private owes id (cp: int) =
+    PromiseMade
+        { Id = PromiseId id
+          From = tam
+          Cp = cp
+          Item = None
+          For = "said in words"
+          Made = world.Clock
+          Open = true }
+
+let private payTests =
+    testList
+        "pay"
+        [ test "the table is whole gold for each party level, for the whole party" {
+              let levels level =
+                  { world with
+                      Characters = world.Characters |> Map.map (fun _ who -> { who with Level = level }) }
+
+              let row level = [ Unpaid; Small; Fair; Rich ] |> List.map (JobPayment.gold (levels level))
+              Expect.equal (row 1) [ 0; 5; 15; 40 ] "level 1"
+              Expect.equal (row 4) [ 0; 20; 60; 160 ] "level 4"
+
+              for level in 1..20 do
+                  Expect.isLessThanOrEqual
+                      (JobPayment.gold (levels level) Rich * 100)
+                      (PageLimit.limit (levels level))
+                      $"one job's pay is within a page's limit at level {level}"
+          }
+
+          test "code promises the pay when the climax has happened, once" {
+              let pages, owed, made = paying Fair [] withHandIn
+
+              match made with
+              | [ PromiseMade promise ] ->
+                  Expect.equal (promise.From, promise.Cp, promise.Item) (tam, 1500, None) "Tam owes 15 gold"
+              | other -> failtestf "one promise: %A" other
+
+              Expect.isEmpty (JobPayment.after pages owed 5) "not twice on the page"
+              Expect.isEmpty (JobPayment.after (pages @ [ page 6 [] ]) owed 6) "nor on the next"
+
+              let running = worldOf pages
+              Expect.isEmpty (JobPayment.after pages running 5) "nothing before the climax"
+          }
+
+          test "no promise from a place, from nobody, for no pay, or from a member of the party" {
+              let none name (_, _, made) = Expect.isEmpty made name
+              none "unpaid" (paying Unpaid [] withHandIn)
+              none "no hand-in" (paying Fair [] noHandIn)
+
+              none
+                  "a notice board"
+                  (paying
+                      Fair
+                      []
+                      { withHandIn with
+                          HandIn = Some(ContactPlace here) })
+
+              let pages, _, _ = paying Fair [] withHandIn
+              let world = Evolve.fold (worldOf pages) (SideQuests.reached withHandIn 5 (climax withHandIn))
+
+              Expect.isEmpty
+                  (JobPayment.after
+                      pages
+                      { world with
+                          Party = tam :: world.Party }
+                      5)
+                  "a companion owes the party nothing new"
+          }
+
+          test "a sum agreed or paid in words stands, and code adds none" {
+              let none name events =
+                  let _, _, made = paying Fair events withHandIn
+                  Expect.isEmpty made name
+
+              let coin = GoldChanged(CharacterId "mira", 1500)
+              none "agreed at the offer and still owed" [ 1, [ owes "old-tam-1" 2500 ] ]
+              none "paid in advance" [ 1, [ owes "old-tam-1" 2500 ]; 3, [ coin; PromiseKept(PromiseId "old-tam-1") ] ]
+              none "coin on the climax's page, with Tam there" [ 5, [ coin ] ]
+
+              none
+                  "coin on the page that finished the quest"
+                  [ 4, [ coin; QuestEnded(QuestId "the-salt-mill", Completed "Pell is home.") ] ]
+
+              let some name events =
+                  let _, _, made = paying Fair events withHandIn
+                  Expect.hasLength made 1 name
+
+              some
+                  "a debt paid before the job is no pay for it"
+                  [ 1, [ owes "old-tam-1" 1500; PromiseKept(PromiseId "old-tam-1") ] ]
+
+              some "coin found earlier" [ 3, [ coin ] ]
+
+              some "coin on the climax's page, far from Tam" [ 5, [ PartyMoved(cave, world.Party); coin ] ]
+          }
+
+          test "a second job by the same person is owed its own pay" {
+              let _, owed, _ = paying Fair [] withHandIn
+              let first = JobPayment.promiseId tam withHandIn.Key
+              let second = JobPayment.promiseId tam (SideKey "s2")
+              Expect.notEqual first second "its own id"
+
+              // The first job's pay handed over on the page that settles a second job.
+              let paid = Evolve.fold owed [ PromiseKept first ]
+              let pages, _, _ = paying Fair [ 5, [ PromiseKept first ] ] withHandIn
+
+              let two =
+                  { paid with
+                      Sides =
+                          paid.Sides
+                          @ [ { withHandIn with
+                                  Key = SideKey "s2"
+                                  Stage = SideReturning 5 } ] }
+
+              Expect.exists
+                  (JobPayment.after pages two 5)
+                  (function
+                  | PromiseMade promise -> promise.Id = second
+                  | _ -> false)
+                  "the first job's pay is not this one's"
+          }
+
+          test "pay handed over ends the job; a quest that fails is owed nothing" {
+              let pages, owed, _ = paying Fair [] withHandIn
+              let id = JobPayment.promiseId tam withHandIn.Key
+              let part = Evolve.fold owed [ PromisePaid(id, 500) ]
+              Expect.isEmpty (JobPayment.after pages part 6) "a part is not all of it"
+              let paid = Evolve.fold owed [ PromiseKept id ]
+              let ended = JobPayment.after pages paid 6
+              Expect.contains ended (SideQuestEnded(withHandIn.Key, Rewarded, 6)) "over"
+              Expect.isEmpty (JobPayment.after pages (Evolve.fold paid ended) 7) "once"
+
+              let failed = Evolve.fold owed [ QuestEnded(QuestId "the-salt-mill", Failed "Pell died.") ]
+              let failed = Evolve.fold failed (SideQuests.after failed 6)
+              Expect.equal (JobPayment.after pages failed 6) [ PromiseLapsed id ] "owed no more"
+
+              let rewarded = Evolve.fold owed (SideQuests.reached withHandIn 6 (reward withHandIn))
+              Expect.isEmpty (JobPayment.after pages rewarded 6) "thanked but not paid: still owed"
+          } ]
+
 [<Tests>]
-let tests = testList "SideQuests" [ hookTests; draftTests; playTests; servedTests; waitingTests ]
+let tests =
+    testList "SideQuests" [ hookTests; draftTests; playTests; servedTests; waitingTests; payTests ]
