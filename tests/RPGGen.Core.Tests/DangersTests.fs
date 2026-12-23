@@ -267,8 +267,50 @@ let tests =
                     ItemTransferred(ItemId "meat", HeldBy wolfId) ] do
                   Expect.isEmpty (Dangers.attack now [ event ]) $"held: {event}"
 
-              for event in [ GoldChanged(mira, 500); ConditionAdded(mira, Prone, None); TagSet(Character mira, "wet") ] do
+              for event in
+                  [ GoldChanged(mira, 500)
+                    ConditionAdded(mira, Prone, None)
+                    TagSet(Character mira, "wet")
+                    TagSet(Location here, "slippery") ] do
                   Expect.isNonEmpty (Dangers.attack now [ event ]) $"no answer: {event}"
+          }
+
+          test "a won roll on the answer page ends it when it was aimed at the foe, or at hiding or a way out" {
+              let mira = CharacterId "mira"
+
+              let roll: D20 =
+                  { Faces = [ 18 ]
+                    Kept = 18
+                    Modifier = 4
+                    Total = 22
+                    Advantage = Normal }
+
+              let answer check against won =
+                  { page 2 [] with
+                      Actions =
+                          [ { Actor = mira
+                              Intent = "try"
+                              Kind = Check("", check, Medium, Normal, against) } ]
+                      Rolls = [ Checked(mira, check, 12, roll, won) ] }
+
+              let after page2 = stageAfter (play [ hostile ] [ page 1 [], true; page2, true ])
+              let over, strikes = Some(DangerStage.Over 2), Some(DangerStage.Striking(1, 0))
+              let persuasion, athletics = SkillCheck Persuasion, SkillCheck Athletics
+              let exit = Some(ObstacleId(Id.location cave))
+              Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) true)) over "talked to the foe"
+              Expect.equal (after (answer (SkillCheck Stealth) None true)) over "hid"
+              Expect.equal (after (answer athletics exit true)) over "a way out"
+              Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) false)) strikes "a lost roll"
+              Expect.equal (after (answer (SkillCheck Perception) None true)) strikes "a won search"
+
+              let hit target =
+                  { page 2 [] with
+                      Rolls = [ Attacked(mira, target, "dagger", roll, 12, true, false, 1) ] }
+
+              Expect.equal (after (hit wolfId)) over "hit the foe"
+              Expect.equal (after (hit (CharacterId "bram"))) strikes "hit someone else"
+              let contest = Contested(mira, roll, wolfId, roll, true)
+              Expect.equal (after { page 2 [] with Rolls = [ contest ] }) over "won a contest with it"
           }
 
           test "a completed long rest ends it" {

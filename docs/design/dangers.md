@@ -256,3 +256,25 @@ Played again in full from the same frozen builds (v2 at `660b4305`, before the m
 - Two of the three fights were still going at the story's last page, so they say little about how such fights end.
 - **Pages with no news rose** above all three heads. Most of it is in the 19 stories where no danger was ever set, and the change adds nothing to their requests: 72, against 55 to 67.
   The five danger stories have 20, against 11 to 13. One run cannot tell this from chance; worth a look in the next story run. No story stalled in any arm.
+
+## 14. The review's fixes (23 Dec)
+
+An Opus review of `cf9a6d03` kept the design and found five holes. Every fix only takes strikes away; no prompt wording changed.
+
+1. **A foe that cannot attack does not.** It must be able to act, not Restrained or Charmed, and carry no tag that says hidden, captive, asleep, dead or fled. This holds for the foe that threatens, for
+   the strike, and for everyone else who would join the fight. Captive is no condition in Core and tags are free words, so that list is only a net.
+2. **None on the page that closes the book**, and no danger begins there.
+3. **An answer without a roll holds the strike** (coordinator): a condition or a tag on the foe, an item it gets, coin it gets or a member pays. The page is then judged like any other, and
+   after two waits the danger is let go.
+4. **A won roll on the answer page ends it** when its own kind or target says it was for the foe: a check, contest or attack against it, a Stealth check, or a check against a way out.
+5. **A completed long rest ends it**, and the page of the rest is not told of an attack.
+
+**Fixes 3 and 4 were narrowed after a replay** of the 16 saved strikes, 13 from part B and 3 from part C (`spikes/dangers-286/held.fsx`). As first asked they touched 12: every tag on the place was scenery (`slippery`,
+`blood-slicked`), and most won rolls had nothing to do with the foe (a search). As built, 10 still strike, 2 are let go on the answer page and 4 are held on the strike page.
+
+**What this does to the marks.** Parts B and C were not played again (coordinator: they stand, with the replay as evidence). Of part B's 13 strikes 8 are certain to remain, 3 are held and may come a page later, 2 are
+gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On seed 1 one strike is gone and one held, so at worst 30 of 40 stand-offs end (27 needed).
+
+**Known limits**
+- A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
+- When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.

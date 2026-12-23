@@ -39,13 +39,16 @@ for run in fsi.CommandLineArgs[1..] do
                             | Attacked(who, _, _, _, _, true, _, _) -> member' who
                             | _ -> false)
 
-                    // The same, counting only a roll whose action was aimed at this foe.
-                    let aimed =
-                        won
-                        |> List.filter (fun roll ->
-                            let hero = match roll with Checked(who, _, _, _, _) | Contested(who, _, _, _, _) | Attacked(who, _, _, _, _, _, _, _) -> Some who | _ -> None
-                            answerPage.Actions |> List.exists (fun action -> Some action.Actor = hero && (sprintf "%A" action.Kind).Contains(Id.character foe)))
+                    // The rules as built: was the answer page let go, was the strike held?
+                    let upto = pages |> List.filter (fun earlier -> earlier.Number <= on + 1)
+                    let warned = upto |> List.map (fun p -> if p.Number = on + 1 then { p with Plotted = None; Arced = None } else p)
+                    let stage = Dangers.after warned (Dangers.question warned) true |> fst |> Option.map _.Stage
+                    let resolved = Evolve.fold world (page.Events |> List.takeWhile (_.IsFightBegan >> not))
+                    let events = page.Events |> List.takeWhile (_.IsFightBegan >> not)
+                    let verdict =
+                        if stage |> Option.exists _.IsOver then "LET GO on the answer page"
+                        elif (Dangers.attack resolved events).IsEmpty then "HELD on the strike page"
+                        else "strikes"
 
-                    printfn "    rolls %A aimed at the foe %d" (won |> List.map (fun roll -> (sprintf "%A" roll).Split('\n')[0])) aimed.Length
-                    printfn "%s s%O p%d: held by %A; won on the answer page p%d: %d %s" name seed page.Number changes (on + 1) won.Length answerPage.Input
+                    printfn "%s s%O p%d: %s | place tags counted too: %A; any won roll on p%d: %d" name seed page.Number verdict changes (on + 1) won.Length
                 | _ -> ()

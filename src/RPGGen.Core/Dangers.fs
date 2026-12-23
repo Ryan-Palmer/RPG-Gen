@@ -162,6 +162,29 @@ let private bring (world: World) (foe: CharacterId) =
     | Some character when character.Location <> world.PartyLocation -> [ CharacterMoved(foe, world.PartyLocation) ]
     | _ -> []
 
+/// A member's won roll on the page that by its own kind or target answers the foe: a check, contest or attack against
+/// it, a Stealth check (hiding), or a check against a way out of here (fleeing, or barring the door). Any other won
+/// roll, such as a search, is no answer.
+let private wonAnswer (world: World) (foe: CharacterId) (page: Page) =
+    let isExit id =
+        Obstacles.here world |> List.exists (fun candidate -> candidate.Id = id && candidate.Obstacle.IsWay)
+
+    let answers actor check =
+        page.Actions
+        |> List.exists (fun action ->
+            match action.Kind with
+            | Check(_, asked, _, _, against) when action.Actor = actor && asked = check ->
+                check = SkillCheck Stealth
+                || against |> Option.exists (fun id -> id = ObstacleId(Id.character foe) || isExit id)
+            | _ -> false)
+
+    page.Rolls
+    |> List.exists (function
+        | Checked(actor, check, _, _, true) -> List.contains actor world.Party && answers actor check
+        | Contested(actor, _, opponent, _, true) -> List.contains actor world.Party && opponent = foe
+        | Attacked(attacker, target, _, _, _, true, _, _) -> List.contains attacker world.Party && target = foe
+        | _ -> false)
+
 /// The danger after the last of `pages`, given `question` and whether its answer was a sure one (`threatened` for
 /// Threatens, `unanswered` for Answered), and the events that bring its foe here. `world` is the state after the
 /// page. Nothing moves after the opening or a round page.
@@ -188,7 +211,8 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
         | Some danger, _ ->
             // A long rest that ended on the page lets it go: the foe left them a whole night.
             match (live pages world).IsSome && not (page.Events |> List.exists _.IsLongRestEnded), danger.Stage with
-            | true, DangerStage.Warned on when sure -> at (DangerStage.Striking(on, 0)) danger, []
+            | true, DangerStage.Warned on when sure && not (wonAnswer world danger.Foe page) ->
+                at (DangerStage.Striking(on, 0)) danger, []
             | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
                 at (DangerStage.Striking(on, waits + 1)) danger, []
             | _ -> over danger, []
@@ -205,9 +229,8 @@ let private won (world: World) (rolls: RollResult list) =
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
 /// page no hero is down, none has won a roll (that too may be an answer; the page after the question decides) and no
-/// long rest ended. The
-/// last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing strikes. `world`: the
-/// state after the page's dice, before the Resolver, so the Resolver can be told.
+/// long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
+/// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
 let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
     | Some(DangerStage.Striking(on, waits)), Some last ->
@@ -218,7 +241,8 @@ let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
     | _ -> false
 
 /// What the page did to the foe, or gave it, that may be the party's answer though no dice were rolled: a condition or
-/// a tag on it, an item it now holds, coin it got or a member paid.
+/// a tag on it, an item it now holds, coin it got or a member paid. A tag on the place is not one: saved strike pages
+/// had only scenery there ("slippery"; spikes/dangers-286/held.fsx).
 let private mayAnswer (world: World) (foe: CharacterId) (event: Event) =
     match event with
     | ConditionAdded(who, _, _)
