@@ -947,24 +947,27 @@ let mayFollow root (id: string) =
         File.Exists path && tryReadText path |> Option.exists _.Contains($"\"{nameof BookClosed}\""))
     && (load root id |> Result.exists (fun story -> Sequel.mayFollow story.World))
 
-/// Copy the people of a closed book into its sequel (#223): the portrait of each one's first look, the one the carried
-/// world describes, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
+/// Copy the people of a closed book into its sequel (#223): the portrait of the look the carried world describes them by
+/// (not always their first: a look can be written after they were drawn, #243), as their first there, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
 /// left out: it is made when it is needed. A copy that fails costs only that file; it is told to `log`.
 let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
     let made =
         setup
         |> List.choose (fun event ->
             match event with
-            | CharacterCreated character -> Some character.Id
+            | CharacterCreated character -> Some(character.Id, Portraits.looks character)
             | _ -> None)
-        |> Set.ofList
 
-    for KeyValue(id, paths) in Portraits.paths earlier.Pages do
-        if made.Contains id then
+    let looks = Portraits.looksOf earlier.Pages
+
+    for id, carried in made do
+        let theirs = looks.TryFind id |> Option.defaultValue []
+
+        match Portraits.pathOf id theirs carried with
+        | None -> ()
+        | Some path ->
             let copied =
-                tryRead
-                    (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) (List.head paths))
-                    (Portraits.original id)
+                tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) path) (Portraits.original id)
 
             if copied.IsNone then
                 log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"

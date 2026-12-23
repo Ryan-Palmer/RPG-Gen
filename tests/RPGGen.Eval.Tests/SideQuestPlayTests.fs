@@ -135,6 +135,7 @@ let private made (world: World) : Event list =
             | CastCreature ->
                 CreateCharacter
                     { Name = entry.Name
+                      Pronouns = None
                       Concept = entry.Role
                       Visual = entry.Role
                       Description = entry.Role

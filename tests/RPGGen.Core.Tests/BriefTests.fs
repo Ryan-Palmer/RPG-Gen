@@ -11,6 +11,7 @@ let private brief: QuestBrief =
       MainQuest = "Find the lost bell."
       People =
         [ { Name = "Oriel"
+            Pronouns = None
             Nature = "a fence with a warm smile" } ]
       Places =
         [ { Name = "The Split Oar"
@@ -39,6 +40,7 @@ let private spine: ArcDraft.Spine =
       Ending = "will it ring?"
       Cast =
         [ { Name = "Oriel"
+            Pronouns = None
             Kind = ArcDraft.Person
             Role = "the model's own idea of Oriel"
             Wants = ""
@@ -93,7 +95,10 @@ let tests =
 
               let shared =
                   { brief with
-                      People = [ { Name = "MIRA"; Nature = "a stranger" } ] }
+                      People =
+                          [ { Name = "MIRA"
+                              Pronouns = None
+                              Nature = "a stranger" } ] }
 
               Expect.equal (Brief.partyProblems [ "Mira"; "Bram" ] shared).Length 1 "Mira is in the party"
 
@@ -149,6 +154,7 @@ let tests =
                           world
                           [ CreateCharacter
                                 { Name = name
+                                  Pronouns = None
                                   Concept = "the maker's concept"
                                   Visual = "the maker's look"
                                   Description = "the maker's words"
@@ -169,7 +175,10 @@ let tests =
                   worldWith (
                       Some
                           { brief with
-                              People = [ { Name = "Oriel"; Nature = words + "." } ] }
+                              People =
+                                  [ { Name = "Oriel"
+                                      Pronouns = None
+                                      Nature = words + "." } ] }
                   )
 
               let plain = "the maker's look", "the maker's words", "the maker's concept"

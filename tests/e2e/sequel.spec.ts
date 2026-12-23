@@ -20,12 +20,19 @@ async function newStory(request: APIRequestContext): Promise<string> {
 
 interface View {
   Header: { Title: string; Follows?: { Story: string; Book: number }; MayFollow: boolean };
-  Party: { Name: string; Concept: string; Gold: number; Items: { Name: string }[] }[];
+  Party: { Name: string; Pronouns?: string; Concept: string; Gold: number; Items: { Name: string }[] }[];
   Ended: boolean;
 }
 
 const viewOf = async (request: APIRequestContext, id: string) =>
   (await (await request.get(`/api/stories/${id}`)).json()) as View;
+
+/** "They" for every hero the next book's form asks about. */
+async function choosePronouns(page: BrowserPage): Promise<void> {
+  const choices = page.locator(".next-book select");
+  await expect(choices.first()).toBeVisible();
+  for (const choice of await choices.all()) await choice.selectOption("They");
+}
 
 const storyIn = (page: BrowserPage) => new URL(page.url()).hash.split("/")[1]!;
 
@@ -50,6 +57,11 @@ test("a closed book offers the next one, which opens with the same party and its
   const lines = page.locator(".next-book textarea");
   await expect(lines).toHaveCount((await viewOf(request, first)).Party.length);
   await lines.first().fill("keeper of the light");
+  // The canned story is older than #311, so nobody in it has pronouns: the book does not begin until each is chosen.
+  await page.locator(".next-book .begin").click();
+  expect(storyIn(page)).toBe(first);
+  await expect(page.locator(".next-book select:invalid")).toHaveCount(await lines.count());
+  await choosePronouns(page);
   await snap(page, "sequel-form");
   await page.locator(".next-book .begin").click();
   await expect.poll(() => storyIn(page), { timeout: 20_000 }).not.toBe(first);
@@ -67,6 +79,7 @@ test("a closed book offers the next one, which opens with the same party and its
   expect(after.Header.MayFollow).toBe(false);
   const carried = (view: View) => view.Party.map(({ Name, Gold, Items }) => ({ Name, Gold, Items: Items.map((item) => item.Name) }));
   expect(carried(after)).toEqual(carried(before));
+  expect(after.Party.map((member) => member.Pronouns)).toEqual(after.Party.map(() => "they/them"));
   expect(after.Party.map((member) => member.Concept)).toEqual([
     "keeper of the light",
     ...before.Party.slice(1).map((member) => member.Concept),
@@ -92,6 +105,7 @@ test("the library offers the next book under a closed volume only, and shelves i
   await scrollTo(next);
   await snap(page, "sequel-library-offer");
   await next.click();
+  await choosePronouns(page);
   await page.locator(".next-book .begin").click();
 
   await expect(page.locator("#story-title")).toHaveText(/, book 2$/, { timeout: 20_000 });
@@ -117,13 +131,15 @@ test("a closed book offers another next book when one has been begun already", a
   await page.goto(`/#/${first}`);
   await expect(page.locator("#end-next")).toBeVisible({ timeout: 20_000 });
   await page.locator("#end-next").click();
+  await choosePronouns(page);
   await page.locator(".next-book .begin").click();
   await expect(page.locator("#story-title")).toHaveText(/, book 2, tale 2$/, { timeout: 20_000 });
   const third = storyIn(page);
   expect([first, second]).not.toContain(third);
   const [one, other] = [await viewOf(request, second), await viewOf(request, third)];
   expect(other.Header.Follows).toEqual({ Story: first, Book: 2 });
-  expect(other.Party).toEqual(one.Party);
+  // The second was begun with nothing chosen (the plain request above), so only the third has pronouns.
+  expect(other.Party.map((member) => ({ ...member, Pronouns: undefined }))).toEqual(one.Party.map((member) => ({ ...member, Pronouns: undefined })));
 
   // The library offers it still, and shelves both after it.
   await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });

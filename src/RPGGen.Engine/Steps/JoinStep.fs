@@ -76,15 +76,18 @@ let private invited (engine: Engine) (world: World) (input: string) (person: Cha
         let party = world.Party |> List.map (Slice.name world)
         let question = CompanionPrompts.invited party person.Name input
 
-        let put order = askOdds engine "joincheck" CompanionPrompts.invitedRule (question order) Recruit.invitedWords ct
+        let! answers =
+            askClosed
+                engine
+                "joincheck"
+                CompanionPrompts.invitedRule
+                Recruit.invitedWords
+                (List.forall Recruit.again)
+                question
+                Recruit.invitedOrders
+                ct
 
-        let! first, call = put Recruit.invitedOrders.Head
-
-        if not (Recruit.again first) then
-            return [ first ], [ call ]
-        else
-            let! second, again = put (List.last Recruit.invitedOrders)
-            return [ first; second ], [ call; again ]
+        return List.map fst answers, List.map snd answers
     }
 
 /// Typed words: who is asked for what (#263), and whether that is to join the party. The question follows a social check

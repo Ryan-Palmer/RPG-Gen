@@ -1,0 +1,202 @@
+/// The server stopped after a page was stored and before its last steps (its picture, its plot step) were done: they
+/// are done before the next turn, and never twice (#324).
+module RPGGen.Server.Tests.LastPageTests
+
+open System
+open System.Collections.Concurrent
+open System.IO
+open System.Text
+open System.Threading.Tasks
+open Expecto
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
+open Giraffe
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+
+let private request (body: string) =
+    let context = DefaultHttpContext()
+
+    context.RequestServices <-
+        ServiceCollection()
+            .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(RPGGen.Engine.Json.options))
+            .BuildServiceProvider()
+
+    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
+    context.Request.ContentType <- "application/json"
+    context.Response.Body <- new MemoryStream()
+    context
+
+let private answer (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
+
+/// The canned page as it was stored: its last steps leave their lines in the side files, not here.
+let private stored (page: Page) =
+    { page with
+        Image = None
+        ImagePrompt = None
+        Asides = None
+        Chronicle = None
+        Arced = None
+        Plotted = None }
+
+/// Run `test` on a story whose two pages are stored and nothing more, as a server that stopped leaves it. `plotted`
+/// is what records a plot step. The order of what runs is told in the queue.
+let private withStopped
+    (plotted: Store.StoriesRoot -> Plots.Plotter)
+    (test: Program.Services -> string -> ConcurrentQueue<string> -> Task<unit>)
+    =
+    task {
+        let root = Path.Combine(Path.GetTempPath(), $"rpggen-last-page-{Guid.NewGuid():N}")
+        let stories = Store.StoriesRoot root
+        let id = $"stopped-{Guid.NewGuid():N}"
+        let order = ConcurrentQueue<string>()
+        let canned = FakeEngine.create "The Silver Compass" Fixture.story.Pages 0.0
+        let drawn = Pictures.fake stories TimeSpan.Zero
+
+        let illustrator: Pictures.Illustrator =
+            fun story number ct ->
+                order.Enqueue $"picture {number}"
+                drawn story number ct
+
+        let plotter: Plots.Plotter =
+            fun header pages ->
+                order.Enqueue $"plot {(List.last pages).Number}"
+                plotted stories header pages
+
+        let backend =
+            { canned with
+                Turn =
+                    fun header pages input emit ct ->
+                        order.Enqueue $"turn {pages.Length}"
+                        canned.Turn header pages input emit ct }
+
+        try
+            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+
+            for page in Fixture.story.Pages |> List.truncate 2 do
+                Expect.isOk (Store.append stories id (stored page)) $"page {page.Number}"
+
+            do!
+                test
+                    { Stories = stories
+                      Characters = Fixture.noCharacters
+                      Backend = backend
+                      Pictures = Pictures.engraver illustrator ignore |> Pictures.withPlotter plotter
+                      Voice = Voice.silent () }
+                    id
+                    order
+        finally
+            if Directory.Exists root then
+                Directory.Delete(root, true)
+    }
+
+/// Take a turn, and what the browser is sent.
+let private turn (services: Program.Services) (id: string) =
+    task {
+        let context = request """{"Input":"look around"}"""
+        let! _ = Program.takeTurn services id finish context
+        return answer context
+    }
+
+let private load (services: Program.Services) id = Expect.wantOk (Store.load services.Stories id) "loads"
+
+[<Tests>]
+let tests =
+    testList
+        "the last page's work"
+        [ testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
+              do!
+                  withStopped
+                      (fun stories -> Plots.recorder FakeEngine.plotter stories ignore)
+                      (fun services id order ->
+                          task {
+                              let! told = turn services id
+                              Expect.stringContains told "event: PageReady" "the turn is taken"
+
+                              Expect.equal
+                                  (List.ofSeq order)
+                                  [ "picture 1"; "plot 1"; "turn 2"; "picture 2"; "plot 2" ]
+                                  "page 1 is finished first"
+
+                              Expect.stringContains told "waiting" "the reader is told what they wait for"
+
+                              let! _ = turn services id
+
+                              Expect.equal
+                                  (List.ofSeq order |> List.skip 5)
+                                  [ "turn 3"; "picture 3"; "plot 3" ]
+                                  "never twice"
+
+                              let pages = (load services id).Pages
+
+                              Expect.equal
+                                  (pages |> List.map _.Image)
+                                  [ None; Some "pages/1.png"; Some "pages/2.png"; Some "pages/3.png" ]
+                                  "each picture"
+
+                              Expect.equal
+                                  (pages |> List.map _.Plotted.IsSome)
+                                  [ false; true; true; true ]
+                                  "each plot step"
+                          })
+          }
+
+          testTask "a plot step that changed nothing has run all the same: it is not run again" {
+              let idle: PlotStep.Plotter =
+                  { FakeEngine.plotter with
+                      Plan = fun _ _ _ -> Task.FromResult(Error "the model is away")
+                      Scene = fun _ _ -> Task.FromResult(Error "the model is away") }
+
+              do!
+                  withStopped (fun stories -> Plots.recorder idle stories ignore) (fun services id order ->
+                      task {
+                          let! _ = turn services id
+                          let! _ = turn services id
+
+                          Expect.equal
+                              (order |> Seq.filter _.StartsWith("plot") |> List.ofSeq)
+                              [ "plot 1"; "plot 2"; "plot 3" ]
+                              "once a page"
+
+                          Expect.equal (load services id).World.Notebook DmNotebook.Empty "and nothing is written"
+                      })
+          }
+
+          testTask "a plot step that fails again does not stop the turn" {
+              do!
+                  withStopped (fun _ _ _ -> failwith "no plot step") (fun services id order ->
+                      task {
+                          let! told = turn services id
+                          Expect.stringContains told "event: PageReady" "the turn is taken"
+                          Expect.contains order "turn 2" "after the failed step"
+                      })
+          }
+
+          testTask "a last page that closes the book closes it before the next turn, which is refused" {
+              let closes (stories: Store.StoriesRoot) : Plots.Plotter =
+                  fun header pages ->
+                      task {
+                          let number = (List.last pages).Number
+
+                          Expect.isOk
+                              (Store.appendPlot
+                                  stories
+                                  header.Id
+                                  number
+                                  DmNotebook.Empty
+                                  [ ArcDrafted FakeEngine.finishedArc; BookClosed number ])
+                              "closed"
+                      }
+
+              do!
+                  withStopped closes (fun services id order ->
+                      task {
+                          let! told = turn services id
+                          Expect.stringContains told "the book is closed" "refused, and why"
+                          Expect.equal (List.ofSeq order) [ "picture 1"; "plot 1" ] "no turn is written"
+                          Expect.equal (load services id).Pages.Length 2 "no page after the last"
+                      })
+          } ]

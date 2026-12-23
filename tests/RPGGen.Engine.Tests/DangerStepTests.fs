@@ -20,6 +20,7 @@ let private setup =
         CreateCharacter
             { Name = "Grey Wolf"
               Concept = "a hungry wolf"
+              Pronouns = Some Pronouns.It
               Visual = "a lean grey wolf"
               Description = "a lean grey wolf"
               StatBlock = Some "wolf"

@@ -19,6 +19,7 @@ let private world =
 
     let entry: CastEntry =
         { Key = CastKey "k1"
+          Pronouns = None
           Kind = CastPerson
           Name = "Old Tam"
           Role = "a wrecker"
@@ -111,7 +112,7 @@ let private answered engine (start: World) (beat: string) (ops: Op list) =
         { ResolveTests.resolved None with
             World = first.World
             Resolution = first.Resolution
-            CompanionHeld = first.CompanionHeld }
+            Dropped = first.Dropped }
 
 let private joinedWorld =
     (ResolveTests.attempt

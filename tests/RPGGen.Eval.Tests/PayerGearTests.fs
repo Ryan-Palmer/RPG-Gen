@@ -87,8 +87,9 @@ let tests =
               Expect.equal kept [ twoSilver; Heal(CharacterId "bram", "a poultice", Light) ] "the payment stays"
 
               Expect.equal
-                  (asked |> List.map (fun (item, odds: Map<string, float> option list) -> item, odds.Length))
-                  [ ItemId "mira-thieves-tools", 2 ]
+                  (asked
+                   |> List.map (fun (op: Op, odds: Map<string, float> option list, dropped) -> op, odds.Length, dropped))
+                  [ tools, 2, true ]
                   "two orders"
 
               Expect.equal
@@ -97,8 +98,13 @@ let tests =
                   "counted in the page timings"
 
               for word in [ "HAND"; "UNCLEAR"; "BANANA" ] do
-                  let! left, _, _ = judge word payment ops
+                  let! left, asked, _ = judge word payment ops
                   Expect.equal left ops $"{word}: as written"
+
+                  Expect.equal
+                      (asked |> List.map (fun (_, odds: Map<string, float> option list, _) -> odds.Length))
+                      [ 1 ]
+                      "one order settles it"
 
               let! _, none, calls = judge "KEEP" payment [ twoSilver ]
               Expect.isEmpty none "a plain payment"

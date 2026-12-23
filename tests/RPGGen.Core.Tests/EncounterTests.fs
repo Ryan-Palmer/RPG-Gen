@@ -11,6 +11,7 @@ let private budgetCtx budget : Decide.Context = { ctx [ 4 ] with Budget = budget
 let private hostile name statBlock : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = name
           Visual = name
           Description = name

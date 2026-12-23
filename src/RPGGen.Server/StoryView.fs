@@ -40,6 +40,8 @@ type MemberView =
         Concept: string
         Description: string
         Visual: string
+        /// "they/them" (#311); None in a story older than that.
+        Pronouns: string option
         ClassName: string option // "Rogue"
         Level: int
         Xp: int
@@ -297,6 +299,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Concept = character.Concept
       Description = character.Description
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       ClassName = character.Class |> Option.bind Srd.tryClass |> Option.map _.Name
       Level = character.Level
       Xp = character.Xp
@@ -622,6 +625,10 @@ let private unnamedArcMade (pages: Page list) (world: World) =
         | EntityRef.Item id -> Id.item id
         | EntityRef.Quest id -> Id.quest id)
 
+/// After a name in what a model reads (#311, as Slice.bracket): " (they/them)".
+let bracket (written: string option) =
+    written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
+
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
@@ -663,7 +670,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"
@@ -826,6 +833,9 @@ type DifficultyView =
       Name: string
       About: string }
 
+/// Pronouns as the wizard offers them (#311).
+type PronounsView = { Key: Pronouns; Name: string }
+
 /// A question of the quest builder (#222).
 type QuestionView =
     { Topic: Brief.Topic; Question: string }
@@ -839,6 +849,8 @@ type ScaleView =
 type CreationView =
     {
         Classes: ClassView list
+        /// A hero's pronouns (#311): the player always chooses, so there is no default.
+        Pronouns: PronounsView list
         Abilities: AbilityChoice list
         StandardArray: int list
         /// The art style presets (#10), the default first; the new-story request names one by its key.
@@ -883,6 +895,11 @@ let classes: ClassView list =
 /// The wizard's offer.
 let creation: CreationView =
     { Classes = classes
+      Pronouns =
+        [ Pronouns.She; Pronouns.He; Pronouns.They; Pronouns.It ]
+        |> List.map (fun pronouns ->
+            { Key = pronouns
+              Name = Pronouns.written pronouns })
       Abilities =
         [ Strength, "Str"
           Dexterity, "Dex"

@@ -50,6 +50,7 @@ let private withStory (id: string) (test: Program.Services -> Task<unit>) =
             do!
                 test
                     { Stories = stories
+                      Characters = Fixture.noCharacters
                       Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0
                       Pictures = Pictures.none ()
                       Voice = Voice.silent () }

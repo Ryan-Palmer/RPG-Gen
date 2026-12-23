@@ -58,6 +58,14 @@ let group =
           "others"
           "rest" ]
 
+/// This pronoun does something of its own ("and she shoots it", "while he holds the rope"), rather than being talked about
+/// ("whether he is lying", "unless she steps aside").
+let doer (subject: string) =
+    Regex(
+        $@"(?:^|[.;,]|\b(?:and|then|but|while))\s*\b{subject}\b(?!['’])",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// Words that could mean a rest (the rest check).
 let rest =
     wholeWords

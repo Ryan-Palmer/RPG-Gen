@@ -241,14 +241,22 @@ let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
     | _ -> false
 
 /// What the page did to the foe, or gave it, that may be the party's answer though no dice were rolled: a condition or
-/// a tag on it, an item it now holds, coin it got or a member paid. A tag on the place is not one: saved strike pages
+/// a tag on it, an item it now holds, coin it got or a member paid (not to another member, #324). A tag on the place is not one: saved strike pages
 /// had only scenery there ("slippery"; spikes/dangers-286/held.fsx).
-let private mayAnswer (world: World) (foe: CharacterId) (event: Event) =
+let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (event: Event) =
+    let inParty who = List.contains who world.Party
+
+    let gotByMember paid =
+        events
+        |> List.exists (function
+            | GoldChanged(who, cp) -> inParty who && cp >= paid
+            | _ -> false)
+
     match event with
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe
-    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && List.contains who world.Party)
+    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && inParty who && not (gotByMember -cp))
     | _ -> false
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every foe there that can
@@ -259,7 +267,7 @@ let attack (world: World) (events: Event list) : Op list =
     | Some danger when
         stands world danger
         && not (heroDown world)
-        && not (events |> List.exists (mayAnswer world danger.Foe))
+        && not (events |> List.exists (mayAnswer world danger.Foe events))
         ->
         let foes = Encounter.foesAt world world.PartyLocation |> List.filter mayThreaten |> List.map _.Id
 

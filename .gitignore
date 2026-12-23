@@ -421,6 +421,7 @@ v1/POC/images/
 # RPGGen v2
 evals/runs/
 stories/
+/characters/
 voice/.venv/
 voice/native/
 voice/data/candidates/
