@@ -72,6 +72,40 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(page.locator("#input")).toHaveValue("");
 });
 
+test("the text page shows the DM's question and sends the answer (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto("/text.html");
+  await page.locator("#stories").selectOption(id);
+  const send = async (words: string) => {
+    await page.locator("#input").fill(words);
+    await page.locator("#input").press("Enter");
+  };
+  await send("Wolves come out of the dusk: Mira draws her sword");
+  await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
+  await send("We keep fighting.");
+  await expect(page.locator("#status")).toContainText("What do Mira and Bram do?", { timeout: 20_000 });
+  await expect(page.locator("#input")).toHaveValue("We keep fighting.");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
+});
+
+test("a question the reader was never shown is asked again (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  // The story cannot be read again after the DM's question, so the card never shows it.
+  await page.route(`**/api/stories/${id}`, (route) => route.fulfill({ status: 500, body: "{}" }));
+  const asked = page.waitForResponse((response) => response.url().includes("/turns"));
+  await page.locator("#input").fill("We keep fighting.");
+  await page.locator("#input").press("Enter");
+  await (await asked).finished();
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(0);
+  await page.unroute(`**/api/stories/${id}`);
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(1, { timeout: 20_000 });
+});
+
 test("a command that leaves a hero out: the DM asks about them, and an order after a semicolon answers (#297)", async ({ page, request }) => {
   const id = await newStory(request);
   await page.goto(`/#/${id}`);
