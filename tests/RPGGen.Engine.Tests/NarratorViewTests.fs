@@ -63,7 +63,7 @@ let tests =
               Expect.stringContains narrator "Old Mill" "a known place is shown"
           }
 
-          test "the storyteller is not told that someone is Indifferent; who is Friendly or Hostile it is (#316)" {
+          test "neither the storyteller nor the Resolver is told that someone is Indifferent (#316)" {
               let line (attitude: Attitude) (slice: PlayersView.Seen -> Page list -> string) =
                   let turned = Evolve.fold hidden [ AttitudeChanged(oldTam.Id, attitude) ]
 
@@ -75,6 +75,10 @@ let tests =
                   "no word for the storyteller to copy"
 
               Expect.stringContains (line Indifferent Slice.storytellerSlice) "; HP " "the line is whole"
+
+              let turned = Evolve.fold hidden [ AttitudeChanged(oldTam.Id, Indifferent) ]
+              Expect.isFalse ((Slice.resolverSlice turned pages).Contains "Indifferent") "nor for the Resolver's beat"
+              Expect.stringContains (Slice.stateSlice turned pages) "Indifferent; HP " "the side questions keep it"
               Expect.stringContains (line Indifferent Slice.playersSlice) "Indifferent; HP " "the Interpreter keeps it"
               Expect.stringContains (line Friendly Slice.storytellerSlice) "Friendly; HP " "a friend"
               Expect.stringContains (line Hostile Slice.storytellerSlice) "Hostile; HP " "a foe"

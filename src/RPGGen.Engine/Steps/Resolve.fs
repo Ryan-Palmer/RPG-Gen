@@ -185,7 +185,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     =
-    let resolverSlice = Slice.stateSlice mechanics.World pages
+    let resolverSlice = Slice.resolverSlice mechanics.World pages
 
     let shownActions, shownRolls =
         match fight with

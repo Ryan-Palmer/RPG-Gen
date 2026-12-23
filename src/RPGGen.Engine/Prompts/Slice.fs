@@ -83,9 +83,10 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
-/// arc's secret role, #238). `storyteller`: Indifferent goes unsaid (#316: the storyteller wrote the word as a look, "an
-/// indifferent gaze"; no word means neither Friendly nor Hostile).
-let private npcLine (storyteller: bool) (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
+/// arc's secret role, #238). `unsaid`: Indifferent is left out (#316: the word was written into the prose as a look, "an
+/// indifferent gaze", by way of the storyteller's request and the Resolver's beat; no word means neither Friendly nor
+/// Hostile).
+let private npcLine (unsaid: bool) (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter (fun item -> live item && shows item.Id)
@@ -96,7 +97,7 @@ let private npcLine (storyteller: bool) (shows: ItemId -> bool) (concept: bool) 
 
     let attitude =
         match character.Attitude with
-        | Indifferent when storyteller -> ""
+        | Indifferent when unsaid -> ""
         | said -> $"{said}; "
 
     $"- {character.Name} [{Id.character character.Id}]: {concept}{attitude}HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
@@ -133,8 +134,8 @@ let storySoFar (pages: Page list) : string list =
               yield! lines since ]
 
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
-/// `storyteller`: for the request that writes prose (see `npcLine`).
-let private slice (storyteller: bool) (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
+/// `unsaid`: for a request whose words reach the page (see `npcLine`).
+let private slice (unsaid: bool) (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
     let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
 
     let showsItem id = seen |> Option.forall (fun seen -> PlayersView.showsItem seen id)
@@ -202,7 +203,7 @@ let private slice (storyteller: bool) (seen: PlayersView.Seen option) (world: Wo
           $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}"
       if not others.IsEmpty then
           yield "  People and creatures here:"
-          for character in others -> "  " + npcLine storyteller showsItem (concept character) world character
+          for character in others -> "  " + npcLine unsaid showsItem (concept character) world character
       if not loose.IsEmpty then
           yield "  Things here:"
           for item in loose -> $"  - {itemLine showsItem world None item}"
@@ -257,6 +258,9 @@ let private slice (storyteller: bool) (seen: PlayersView.Seen option) (world: Wo
 /// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
 /// (storySoFar) over `pages`, the pages before the one being written.
 let stateSlice (world: World) (pages: Page list) = slice false None world pages
+
+/// The Resolver's slice (#316): the state slice, with Indifferent unsaid; its beat is what the storyteller tells.
+let resolverSlice (world: World) (pages: Page list) = slice true None world pages
 
 /// The players' slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
