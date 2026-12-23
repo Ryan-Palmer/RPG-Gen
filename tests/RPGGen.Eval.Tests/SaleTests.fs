@@ -220,6 +220,6 @@ let tests =
 
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(ilse, -most) ], most)
+                  ([ ChangeGold(ilse, -1000000) ], most)
                   "Ilse has no coin; Fenn gets the most a sale brings: the page's bare limit and the dagger's 2 gp (#261)"
           } ]

@@ -148,10 +148,17 @@ let tests =
                   let outcome = told Asked.Way.Told want free
                   Expect.equal outcome.Told (Some tamId) $"{want}: told"
                   Expect.contains (outcome.Calls |> List.map _.Agent) "gifttold" "counted"
-                  Expect.isNone (told Asked.Way.Told want page0).Told $"{want}: he owes the party, so it is the debt"
                   Expect.isNone (told Asked.Way.Asked want free).Told $"{want}: asked"
 
               Expect.isNone (told Asked.Way.Told Asked.Want.Deed free).Told "a deed is left alone"
+
+              for want in [ Asked.Want.Reward; Asked.Want.Owed ] do
+                  Expect.isNone (told Asked.Way.Told want page0).Told $"{want}: he owes the party, so it is the debt"
+
+              Expect.equal
+                  (told Asked.Way.Told Asked.Want.Thing page0).Told
+                  (Some tamId)
+                  "his knife is no part of a debt in coin"
           }
 
           test "a told gift stands unless the last page clearly made no such offer (#261)" {
@@ -370,9 +377,7 @@ let turns =
               Expect.stringContains requests.Head "Old Tam agrees to let the party have the Fishing Knife" "told"
               Expect.equal (holder page) (HeldBy world.Party.Head) "hers now"
 
-              Expect.isFalse
-                  (asked |> List.exists _.Contains("which Old Tam holds"))
-                  "the legality question does not ask again"
+              Expect.isFalse (asked |> List.exists _.Contains("which Old Tam holds")) "nothing else asks about it"
           }
 
           testTask "a no holds through the repair" {

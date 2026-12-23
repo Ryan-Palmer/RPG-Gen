@@ -30,6 +30,11 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
+        /// The people a party member won a roll against: a contest, a check made against them, a hit.
+        WonAgainst: Set<CharacterId>
+        /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
+        /// failed contest or attack, or a failed check of that kind (`takesOrSways`).
+        FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
         /// The items that existed before the page: anything else was made on it.
@@ -60,6 +65,36 @@ let partyWinners (world: World) (rolls: RollResult list) =
 
 /// Some party member's roll on the page succeeded.
 let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
+
+/// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
+/// closes no hand.
+let private takesOrSways (check: CheckKind) =
+    match check with
+    | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
+    | AbilityCheck(Strength | Dexterity | Charisma) -> true
+    | _ -> false
+
+/// Whom each party action rolled against, with its check (None: an attack) and whether the roll succeeded.
+let private rolledAgainst (before: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.filter (fun (action, _) -> before.Party |> List.contains action.Actor)
+    |> List.collect (fun (action, rolls) ->
+        let against =
+            match action.Kind with
+            | Contest(check, opponent, _) -> Some(opponent, Some check)
+            | Check(_, check, _, _, Some(ObstacleId id)) -> Some(CharacterId id, Some check)
+            | Attack(target, _) -> Some(target, None)
+            | _ -> None
+
+        match against with
+        | Some(who, check) when before.Characters.ContainsKey who ->
+            rolls
+            |> List.choose (function
+                | Checked(actor, _, _, _, success)
+                | Contested(actor, _, _, _, success)
+                | Attacked(actor, _, _, _, _, success, _, _) when actor = action.Actor -> Some(who, check, success)
+                | _ -> None)
+        | _ -> [])
 
 /// Every feature and spell name, for reading which one a refusal or a heal names.
 let private knownNames =
@@ -109,6 +144,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | _ -> None)
 
     let rolls = played |> List.collect snd
+    let against = rolledAgainst before played
 
     { Claims = claims
       Puppeted =
@@ -118,6 +154,12 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
+      WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
+      FailedAgainst =
+        against
+        |> List.choose (fun (who, check, success) ->
+            if not success && check |> Option.forall takesOrSways then Some who else None)
+        |> Set.ofList
       Failed =
         rolls
         |> List.exists (function

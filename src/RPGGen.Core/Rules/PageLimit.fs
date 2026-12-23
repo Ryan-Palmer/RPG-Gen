@@ -44,6 +44,10 @@ let limits (world: World) =
     |> List.fold max 1
     |> atLevel
 
+/// What a page may give with no payment, promise or quest behind it. Ryan may drop the smaller sum: then this function, the
+/// table's `Bare` and every `won` in this file go, and `Won` stands alone.
+let private loose (won: bool) (limits: Limits) = if won then limits.Won else limits.Bare
+
 /// The coin and treasure the party holds, in cp. `start`: the world before the answer; treasure the answer made at the
 /// party's feet is theirs too. As int64, so no sum in an answer is too large to count.
 let private wealth (start: World) (world: World) =
@@ -96,7 +100,7 @@ let private backed (won: bool) (start: World) (accepted: (int * Op * World) list
     [ if finishes then
           int64 limits.Reward
       if not sold.IsEmpty then
-          let over = if won || List.contains None prices then limits.Won else limits.Bare
+          let over = if List.contains None prices then limits.Won else loose won limits
 
           int64 over + (prices |> List.sumBy (Option.defaultValue 0 >> int64)) ]
     |> List.sortDescending
@@ -154,18 +158,26 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
         if (backed won start accepted).IsSome then
             promises
         else
-            let limit = if won then (limits start).Won else (limits start).Bare
+            let limit = loose won (limits start)
             let changes = changes start accepted after
 
             let paidOut =
                 changes
                 |> List.sumBy (fun (_, op, change) -> if op.IsChangeGold && change < 0L then -change else 0L)
 
-            let behind =
-                if won then
-                    "with no payment, promise paid or quest completed behind it"
-                else
-                    "with no payment, promise paid, won roll or quest completed behind it"
+            /// A promise paid as loose coin or a cup is within no limit until it is written as the promise.
+            let asPromise =
+                match Promises.opened start with
+                | [] -> ""
+                | promises ->
+                    let who =
+                        promises
+                        |> List.map _.From
+                        |> List.distinct
+                        |> List.map (fun who -> start.Characters[who].Name)
+                        |> String.concat " or "
+
+                    $" (if this is what {who} promised, write a KeepPromise instead)"
 
             let _, gains =
                 changes
@@ -179,7 +191,7 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
                             left,
                             refused
                             @ [ index,
-                                $"{behind}, the party gains at most {Text.money limit} in coin and treasure on one page, all members together; leave the {Denials.opName op} out" ])
+                                $"with no payment, promise paid or quest completed behind it, the party gains at most {Text.money limit} in coin and treasure on one page, all members together{asPromise}; leave the {Denials.opName op} out" ])
                     (int64 limit + paidOut, [])
 
             promises @ gains
@@ -188,22 +200,57 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
 /// when a reward was brought down (None: only a treasure still in someone else's hands was).
 type Lowered = { Ops: Op list; Paid: int option }
 
-/// The answer with what stands behind its gains measured (`backed`), or None when they are within it. Over it, every coin
-/// change and new treasure in the answer shrinks in proportion, so a split stays a split. No single treasure an answer
-/// makes is worth more than a quest's reward, whoever holds it, so one handed over on a later page is bounded too: a thing
-/// that was there before the page is therefore handed over whole. `ops`: the whole answer; `accepted` and `after`: as
-/// `over` takes them.
+/// The members' own payments in the answer, by position: coin they give up that is no share of the gain. A share is a
+/// member's coin passed on (one collects and gives the others their part): they gained at least that much, and it is what
+/// one other member gains, or what all the others gain together.
+let private payments (start: World) (accepted: (int * Op * World) list) =
+    let coin =
+        accepted
+        |> List.choose (fun (index, op, _) ->
+            match op with
+            | ChangeGold(who, cp) when List.contains who start.Party -> Some(index, who, int64 cp)
+            | _ -> None)
+
+    let ups = coin |> List.filter (fun (_, _, cp) -> cp > 0L)
+
+    coin
+    |> List.filter (fun (_, payer, cp) ->
+        let own, others = ups |> List.partition (fun (_, who, _) -> who = payer)
+        let total = List.sumBy (fun (_, _, up) -> up)
+
+        let shared =
+            total own >= -cp && (total others = -cp || others |> List.exists (fun (_, _, up) -> up = -cp))
+
+        cp < 0L && not shared)
+    |> List.map (fun (index, _, cp) -> index, -cp)
+    |> Map.ofList
+
+/// The answer with what stands behind its gains measured (`backed`), or None when they are within it. Over it, every gain
+/// of coin and new treasure in the answer shrinks in proportion, and so does a member's share passed on, so a split stays a
+/// split; what a member pays for something stays as written (`payments`), and so does an op the rules rejected. No single
+/// treasure an answer makes is worth more than a quest's reward, whoever holds it, so one handed over on a later page is
+/// bounded too: a thing that was there before the page is therefore handed over whole. `ops`: the whole answer; `accepted`
+/// and `after`: as `over` takes them.
 let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops: Op list) : Lowered option =
     match accepted with
     | [] -> None
     | (_, _, start) :: _ ->
+        let payments = payments start accepted
+        let judged = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+
         // What is not bounded here: a promise's payment, and a thing that was there before the page.
-        let gain =
+        let changes =
             changes start accepted after
-            |> List.sumBy (fun (_, op, change) ->
+            |> List.filter (fun (index, _, _) -> not (payments.ContainsKey index))
+            |> List.map (fun (_, op, change) ->
                 match op with
-                | TransferItem(item, _) when start.Items.ContainsKey item -> min 0L change
-                | _ -> change)
+                | TransferItem(item, _) when start.Items.ContainsKey item -> op, min 0L change
+                | _ -> op, change)
+
+        let gain = changes |> List.sumBy snd
+
+        // Treasure handed over is given whole, so the coin for it makes up its worth first.
+        let given = changes |> List.sumBy (fun (op, change) -> if op.IsTransferItem then max 0L -change else 0L)
 
         let most = backed won start accepted |> Option.filter (fun most -> gain > most)
 
@@ -212,16 +259,19 @@ let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops:
             match most with
             | None -> cp
             | Some most ->
-                match int (int64 cp * most / gain) with
+                match int (int64 cp * (most + given) / (gain + given)) with
                 | 0 -> sign cp
                 | share -> share
 
         let fair =
             ops
-            |> List.map (function
-                | ChangeGold(who, cp) -> ChangeGold(who, share cp)
+            |> List.indexed
+            |> List.map (fun (index, op) ->
+                match op with
+                | ChangeGold(who, cp) when judged.Contains index && not (payments.ContainsKey index) ->
+                    ChangeGold(who, share cp)
                 | CreateItem({ Category = ItemCategory.Treasure
-                               ValueCp = Some value } as spec) ->
+                               ValueCp = Some value } as spec) when judged.Contains index ->
                     let each = (limits start).Reward / max 1 spec.Quantity |> max 1
 
                     CreateItem
@@ -232,9 +282,12 @@ let lowered (won: bool) (accepted: (int * Op * World) list) (after: World) (ops:
         if fair = ops then
             None
         else
+            let paid = payments.Values |> Seq.sum
+
             Some
                 { Ops = fair
-                  Paid = most |> Option.map (fun most -> int (most + wealth start after - wealth start start - gain)) }
+                  Paid =
+                    most |> Option.map (fun most -> int (most + wealth start after - wealth start start + paid - gain)) }
 
 /// `text` with the sum the rules settled on after it: the storyteller wrote of a larger one.
 let toldAfter (paid: int) (text: string) =

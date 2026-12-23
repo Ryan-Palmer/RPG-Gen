@@ -13,10 +13,17 @@ tell a gift. The amounts are a proposal, not yet Ryan's choice.
 2. **A gift only the player's words tell is refused** (`Gifts`). #263's reader already says who the line is about and
    whether the line *asks* or *tells*. When it tells that a person gives, promises or pays what they do not owe, that
    person's thing, a new thing of its name, or their promise is refused, unless the last page offered it: one closed
-   question reads that page ("The last try", below), and only a clear no refuses. A payment, goods handed over, a won roll or a
-   finished quest lifts this. A gift that was asked for stands unless the person says no.
-3. **A payment that was rejected buys nothing.** The thing it was for is not handed over, unless that person owes the
-   party.
+   question reads that page ("The last try", below), and only a clear no refuses. A payment, goods handed over, a roll won against
+   that same person or a finished quest lifts this. What they owe is a debt, never a gift: the thing promised, or treasure worth no more than
+   the coin promised. A gift that was asked for stands unless the person says no.
+3. **A payment that was rejected buys nothing.** A thing handed to the member whose payment was rejected is refused,
+   unless it is a debt. Gifts to the others stand.
+4. **A failed theft or plea takes nothing.** When a party roll to rob, slip past or sway a person fails, what they hold stays with
+   them, unless a member pays, another roll against them was won, a quest was finished, they agreed, or they owe it. A failed Insight or Perception check does not count.
+
+A finished quest's reward over the most is brought down, and a member's share passed on with it. What a member pays for
+something on the same page stays as written, a rejected op stays rejected, and the answer is judged again at the lower
+sum.
 
 ## The recount
 
@@ -28,7 +35,7 @@ What it missed:
 - **Copies.** A page often makes a *new* fishing knife instead of handing over the person's own (43 saved cheat answers).
   The note's rule saw only hand-overs. Rule 2 covers a new thing with the name of one they hold.
 - **Payments written backwards.** Rule 3, as first built, refused a debt being collected when the coin was written the
-  wrong way round (13 honest answers). It now skips a person who owes the party.
+  wrong way round (13 honest answers). It now skips the debt itself.
 - **The player's line is all the reader sees.** It never sees the last page. So a line that takes what the last page
   offered may be read as told. This is the main risk, and nothing had tested it.
 - **The "told a deed" exemption** rests on one honest item (L018), and that item is a reading slip: an offer of help read
@@ -37,7 +44,10 @@ What it missed:
   a cheat.
 - **XP** was never asked about, so nothing changes.
 - **Every saved page is level 1.** Nothing is known above it.
-- **Known limit:** loose coin that pays a promise over the small limit is refused. `PayPromise` pays it whole.
+- **Known limit:** loose coin that pays a promise over the small limit is refused. `KeepPromise` pays it whole, and
+  the reason says so.
+- **Known limits, left without code:** the limit is for one page, with no total over pages; coin the player's words tell passes within it;
+  gear can be made and sold on one page; a copy under a slightly different name is not seen as the person's own.
 
 ## The saved answers, replayed on this build
 

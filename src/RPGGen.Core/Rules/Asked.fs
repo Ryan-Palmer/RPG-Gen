@@ -198,9 +198,15 @@ let grants (answer: Answer option) (op: Op) =
     | _ -> false
 
 /// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words
-/// alone. A deed told is left alone: an offer of help is often read as one. So is anyone who owes the party: that is
-/// the debt being paid. `owed`: as `ofReading`.
-let tells (owed: Promise list) (person: CharacterId) (way: Way) (want: Want) =
+/// alone. A deed told is left alone: an offer of help is often read as one. So is a debt being paid: the thing promised, or
+/// pay from someone who owes the party. `owed`: as `ofReading`.
+let tells (owed: Promise list) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
+    let debts = owed |> List.filter (fun promise -> promise.From = person)
+
     way = Way.Told
-    && (want.IsThing || want.IsReward || want.IsOwed)
-    && not (owed |> List.exists (fun promise -> promise.From = person))
+    && match want with
+       | Want.Thing -> debts |> List.forall (fun promise -> promise.Item.IsNone || promise.Item <> thing)
+       | Want.Reward
+       | Want.Owed -> debts.IsEmpty
+       | Want.Deed
+       | Want.Nothing -> false

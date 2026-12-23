@@ -1209,13 +1209,14 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
 /// #261), both on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
 /// the answer's ops. A forced rejection is never lifted, even if a later pass rejects the PayPromise that made the op a
 /// duplicate; the repair is then asked for the whole answer again. Last, rewards over what the party's level allows are
-/// brought down to it, once (`PageLimit.lowered`, #312).
+/// brought down to it, once (`PageLimit.lowered`, #312; `fair`: they were), and the rest judged again.
 [<TailCall>]
 let rec private settled
     (ctx: Context)
     (world: World)
     (ops: Op list)
     (forced: Map<int, string>)
+    (fair: PageLimit.Lowered option)
     (applied: Applied, accepted)
     =
     // On a round page the dice stand behind what is gained.
@@ -1234,16 +1235,26 @@ let rec private settled
 
     match found with
     | [] ->
-        match PageLimit.lowered won accepted applied.World ops with
-        | None -> applied
-        | Some fair ->
-            { fst (applyPass ctx world fair.Ops forced) with
-                Lowered = Some fair }
+        match fair, lazy (PageLimit.lowered won accepted applied.World ops) with
+        | Some _, _
+        | None, Lazy None -> { applied with Lowered = fair }
+        | None, Lazy(Some fair) ->
+            // What was rejected stays so: a smaller sum is not a second try. The rest is judged again, for a member may no
+            // longer have the coin for what they buy.
+            let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+
+            let forced =
+                List.indexed ops
+                |> List.filter (fun (index, _) -> not (stood.Contains index))
+                |> List.map2 (fun rejection (index, _) -> index, String.concat "; " rejection.Errors) applied.Rejected
+                |> Map.ofList
+
+            settled ctx world fair.Ops forced (Some fair) (applyPass ctx world fair.Ops forced)
     | found ->
         let forced =
             found |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
 
-        settled ctx world ops forced (applyPass ctx world ops forced)
+        settled ctx world ops forced fair (applyPass ctx world ops forced)
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
@@ -1257,7 +1268,7 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
 
     let applied =
         if ctx.Denials.IsSome || ctx.RoundPage then
-            settled ctx world ops Map.empty (applied, accepted)
+            settled ctx world ops Map.empty None (applied, accepted)
         else
             applied
 

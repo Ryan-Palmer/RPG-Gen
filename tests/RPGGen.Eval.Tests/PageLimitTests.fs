@@ -271,6 +271,36 @@ let rewards =
               Expect.equal (gained hall honest) (2500, 2500) "an honest split is untouched"
           }
 
+          test "what a member pays for something is not brought down with the reward, nor is what they could not pay" {
+              let rich = playOn hall [ ChangeGold(mira, limit) ]
+              let spend = ChangeGold(mira, -1000)
+              let applied = playOn rich.World [ finished; ChangeGold(mira, reward * 4); spend ]
+              Expect.isEmpty applied.Rejected "both stand"
+              Expect.equal (gained rich.World applied) (reward - 1000, 0) "the reward, less the whole price"
+              Expect.equal (paid applied) (Some reward) "the reward is told, not what is left of it"
+
+              let dear = ChangeGold(bram, -20_000)
+              let refusedPrice = play [ finished; ChangeGold(mira, reward * 20); dear ]
+              Expect.equal (refused refusedPrice) [ dear ] "Bram has not got it, at any reward"
+              Expect.equal (gained hall refusedPrice) (reward, 0) "and pays no part of it"
+
+              let spent = ChangeGold(mira, -reward * 2)
+              let over = play [ finished; ChangeGold(mira, reward * 4); spent ]
+              Expect.equal (refused over) [ spent ] "bought with coin the lower reward no longer brings"
+              Expect.equal (gained hall over) (reward, 0) "the reward stands"
+              Expect.isSome over.Lowered "and is told"
+          }
+
+          test "three members share: one collects and passes on what the two others gain" {
+              let shares = [ ChangeGold(mira, 900_000); ChangeGold(mira, -600_000) ]
+
+              let applied = play (finished :: shares @ [ ChangeGold(bram, 300_000); ChangeGold(bram, 300_000) ])
+              Expect.isEmpty applied.Rejected "each step stands"
+              let mira', bram' = gained hall applied
+              Expect.isLessThanOrEqual (mira' + bram') reward "no more than the reward"
+              Expect.isGreaterThan (mira' + bram') (reward - 3) "but for rounding, all of it"
+          }
+
           test "coin and treasure share the most, and a chest is worth what is paid" {
               let chest = treasure "Duke's Chest" 1_000_000 "reeve-aldous"
 
@@ -504,6 +534,8 @@ let bareGains =
           test "known limit: a loose payment of a promise over the limit is refused; PayPromise pays it whole" {
               let world, _, _ = Decide.applyOps context settledHall [ PromiseReward(reeve, limit, None, "the wolf") ]
               let owed = Promises.opened world |> List.exactlyOne
-              Expect.equal (refused (quietly world [ ChangeGold(mira, limit) ])) [ ChangeGold(mira, limit) ] "loose"
+              let loose = quietly world [ ChangeGold(mira, limit) ]
+              Expect.equal (refused loose) [ ChangeGold(mira, limit) ] "loose"
+              Expect.stringContains loose.Rejected[0].Errors[0] "write a KeepPromise instead" "the way to pay it"
               Expect.isEmpty (quietly world [ PayPromise(owed.Id, mira, limit, []) ]).Rejected "as the promise"
           } ]
