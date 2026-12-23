@@ -37,6 +37,8 @@ I found no published number for how often to check. Ours are a judgement, for pl
 | A place that is not on the map ("the capital") | #327's rule: a first stage to a place on the map, told as a journey |
 
 - **No list of words.** Which place the player means is one closed choice over the places the players know, and "none of these". The map's button gives the place itself.
+- **The map has a button only for a place they have been to, or one next to them** (Ryan's rule). A place further off is set out for in the player's own words. A journey may stop early, so the
+  button does not promise arrival.
 - A fight stops all of this, as now. Hidden and locked ways are not used, but the party may use a hidden way it has already gone.
 - **The way is chosen** over places they have been to, else over places they know of, else over any. If the only way goes by a place nobody has told them of, they come upon it and halt there.
 - A place gone past is **seen from the road**, not visited: a thin drawing on the map (#340's "in sight"), and they cannot go back to it in one jump as to a place they have been. `World.Passed` keeps them.
@@ -132,9 +134,10 @@ in a city will still have almost none. #327 may be a long way off, so the play s
 
 ### Regions
 
-Ryan (23 Dec): "Depending on the size of the story, we could emulate bg3 in a map per act?" **The first version has one region.** For more than one, my proposal, sent to #340's session and not yet answered:
+Ryan (23 Dec): "Depending on the size of the story, we could emulate bg3 in a map per act?" **The first version has one region.** For more than one, agreed with #340's session (23 Dec):
 
-- **One long road joins two regions:** a way of some days, from a place on this sheet to a place on the next. It is a way like any other, so the rules above hold. Each region is its own sheet.
+- **One long road joins two regions:** a way of some days, from a place on this sheet to a place on the next. It is a way like any other, so the rules above hold. Each region has a sheet of its own. A sheet that is only full is not a
+  region: the party walks freely between such sheets, with no warning.
 - **They are told plainly before they leave.** The first time they set out on it, nothing moves yet. The page says what they leave open here, by the names of the quests they know, and gives two buttons: "Go" and
   "Not yet". It never says that they missed something they have not heard of.
 - **They may go back** by the same road, as long as the story has not shut it in plain sight. What ended with its act stays missed; the places and the people are still there.
@@ -179,6 +182,8 @@ The next book keeps the lengths and the stops, and a week's road (168 miles) joi
 
 1. **Play.** The choice of place, the note for the page, the closed question of a new way's length, the map's button (#340). One prompt and one question change, so a GPU run with marks set first: the page stops at the thing, decides nothing
    for the party, a threat is seen in time, a quiet journey tells no event, a journey to an unvisited place still works.
+   With #340's map in: `Road.journey` replaces `Core/Travel.fs`; `Chart.known` leaves roadsides out (a mark on the road) and shows `World.Passed` as in sight; the layout is given a tie from such a place to
+   the road's end.
 2. **Rides**, told and taken.
 3. **With #327:** miles and land on the rolled map, by `WayMeasured` (agreed with its session, 23 Dec). It gives no danger number: danger comes from the enemies at the ends and from safe places.
 4. **With #336 and #338:** the places where events wait are given to `Road.ride`; #338's `Night.rest` in place of `Rest.rest`; and a roadside is not "a new place" to #335's rule for a turning point with no place.
