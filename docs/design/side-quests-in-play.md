@@ -263,6 +263,11 @@ the same labels on all 24.
     where the party stands. Code can look those names up. D1's failures have the same cause.
   - The request asks for "what turns out to be worse or different than it seemed" as the setback. That invites a
     finding: "The thief is not a monster, but a starving man" here, "not a beast, but a spirit" in the first run.
+- **D1 to D3, the third and last run, on new situations** (written before the change they score). The set is
+  `situations2.json`: ten situations by a blind author who saw no plan, prompt or older set. The first ten have shaped two
+  rounds, so they no longer count. The marks do not change: D1 at least 27 of 30, D2 at least 8 of 10 by a new reader, D3
+  p95 at most 30 s. The set runs once. If D2 fails, the drafts stop, and the next idea is that code drafts a job from a
+  table.
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
 

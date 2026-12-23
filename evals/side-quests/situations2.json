@@ -1,0 +1,155 @@
+{"situations":[
+{"Key":"new-01",
+"Place":{"Name":"The Tarred Gull","Description":"A low-beamed inn on a shingle harbour, smelling of rope and fried herring. Fishing crews dry their socks along the hearth rail."},
+"People":[
+{"Name":"Oda Pellwick","Concept":"innkeeper who keeps every sailor's tab in her head","Pronouns":"She","Attitude":"Friendly"},
+{"Name":"Corrin Vash","Concept":"pilot who guides ships past the reef, sleepless and short-tempered","Pronouns":"He","Attitude":"Indifferent"}],
+"Party":[
+{"Name":"Tamsin Reck","Concept":"halfling rogue who used to mend nets","Pronouns":"She","Level":1},
+{"Name":"Bruno Oakhand","Concept":"human fighter with a farmer's patience","Pronouns":"He","Level":1}],
+"Main":{"Throughline":"The tide has stopped turning along the whole coast, and somebody made a bargain to hold it still.","Question":"Who struck the bargain with the sea?","Needed":[
+{"Name":"The Salt Ledger","Kind":"Thing","Role":"a book that records every bargain made on this shore"},
+{"Name":"Widow's Stair","Kind":"Place","Role":"the drowned steps where the bargain was spoken"}]},
+"Story so far":"The party walked into the harbour three days after the tide stopped. They found boats stranded on dry mud and a silver coin nailed to the quay. An old deckhand told them the coin is the mark of a bargain.",
+"Job":{"Title":"The Lamp That Lies","Goal":"Find out why the reef lamp has been shining from the wrong rock at night, and tell Corrin Vash who or what is moving it.","Holder":"Corrin Vash"},
+"LastShapes":[]},
+
+{"Key":"new-02",
+"Place":{"Name":"Hallowmere Green","Description":"A village of thatched cottages around a duck pond, busy with bunting for the harvest fair. A painted job board leans against the pump."},
+"People":[
+{"Name":"Wilfred Stoat","Concept":"nervous fair warden with too many lists","Pronouns":"He","Attitude":"Friendly"},
+{"Name":"Peg Larkin","Concept":"cheesemaker and three-time winner of the fair's gold ribbon","Pronouns":"She","Attitude":"Friendly"},
+{"Name":"Dunstan Crake","Concept":"retired soldier who judges the pies and trusts nobody","Pronouns":"He","Attitude":"Indifferent"}],
+"Party":[
+{"Name":"Iselle Fernway","Concept":"elf druid who talks to hedgehogs","Pronouns":"She","Level":2},
+{"Name":"Gorm Tatterhelm","Concept":"dwarf bard with a dented tuba","Pronouns":"He","Level":2}],
+"Main":{"Throughline":"The scarecrows of the valley are walking north by night, carrying something away piece by piece.","Question":"What are the scarecrows building in the north?","Needed":[
+{"Name":"Mother Thresh","Kind":"Person","Role":"the hermit who sewed the first scarecrow"}]},
+"Story so far":"The party followed a trail of straw from an empty field to Hallowmere Green. They saw two scarecrows cross the river at midnight with a church bell between them. Nobody in the village will speak of it before the fair is over.",
+"Job":{"Title":"Wanted: Legs for the Barrel Run","Goal":"Roll the village's marked barrel to the mill at Upper Hallow and back before the rival village's team does; it is done when the barrel crosses the green first.","Holder":"Hallowmere Green"},
+"LastShapes":["Race","Fetch"]},
+
+{"Key":"new-03",
+"Place":{"Name":"Cinderlock Hall","Description":"The guild hall of the glassblowers, warm all winter from nine furnaces. Coloured light from the high windows lies across the long tables."},
+"People":[
+{"Name":"Maestra Yolenne Dray","Concept":"head of the glassblowers' guild, exact and proud","Pronouns":"She","Attitude":"Indifferent"},
+{"Name":"Fitch","Concept":"soot-faced apprentice who hears everything","Pronouns":"They","Attitude":"Friendly"},
+{"Name":"Ansel Quoy","Concept":"travelling lens-seller with a bright waistcoat","Pronouns":"He","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Sable Winterbourne","Concept":"tiefling warlock with excellent manners","Pronouns":"She","Level":4},
+{"Name":"Harl Dunmarrow","Concept":"half-orc cleric of a hearth god","Pronouns":"He","Level":4}],
+"Main":{"Throughline":"A mirror that shows tomorrow has been broken, and each noble house is killing time by hoarding a shard.","Question":"Which house holds the shard that shows the king's last day?","Needed":[
+{"Name":"The Ninth Shard","Kind":"Thing","Role":"the piece that shows the king's last day"},
+{"Name":"Lord Percival Astley","Kind":"Person","Role":"the only noble willing to name who bought the shards"}]},
+"Story so far":"The party holds two shards of the mirror and has seen a burning bridge in one of them. A coachman told them that the houses buy their glass through Cinderlock Hall. Someone has followed them since the capital.",
+"Job":{"Title":"The Borrowed Recipe","Goal":"Get the guild's stolen recipe for blue glass out of a rival workshop's strongroom without a fuss, and put it back in Maestra Yolenne Dray's hands.","Holder":"Maestra Yolenne Dray"},
+"LastShapes":["Heist","Mystery","Escort"]},
+
+{"Key":"new-04",
+"Place":{"Name":"Stonewether Refuge","Description":"A stout shelter kept by monks below a snowy pass, with bunks, soup and a bell for the lost. Travellers leave their skis stacked by the door."},
+"People":[
+{"Name":"Brother Emmerich","Concept":"cheerful monk who rings the storm bell","Pronouns":"He","Attitude":"Friendly"},
+{"Name":"Ragna Holt","Concept":"goatherd with frostbitten fingers and a loud laugh","Pronouns":"She","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Quill Ashdown","Concept":"gnome wizard who writes letters to his aunt","Pronouns":"He","Level":3},
+{"Name":"Maret Sorrel","Concept":"human ranger raised on the high pastures","Pronouns":"She","Level":3}],
+"Main":{"Throughline":"The mountain giants have gone silent, and an avalanche falls each time one of their old names is forgotten.","Question":"Who is stealing the names of the giants?","Needed":[
+{"Name":"Old Skerra","Kind":"Person","Role":"the white wolf who remembers every giant's name and will tell the party"},
+{"Name":"The Listening Cairn","Kind":"Place","Role":"where a stolen name can be given back"}]},
+"Story so far":"The party dug a caravan out of an avalanche and heard a voice in the snow ask what it was called. The caravan master sent them up to the refuge. There they learned that a white wolf called Old Skerra has been seen near the pass.",
+"Job":{"Title":"The White Wolf's Pelt","Goal":"Stop the great white wolf that has taken nine of Ragna Holt's goats, so that the flock can go back to the upper pasture.","Holder":"Ragna Holt"},
+"LastShapes":["Defence"]},
+
+{"Key":"new-05",
+"Place":{"Name":"The Shrine of Small Mercies","Description":"A wayside shrine with a slate roof and a carved wooden box where people post their troubles. A tidy garden and two guest cells stand behind it."},
+"People":[
+{"Name":"Sister Anwen","Concept":"young shrine keeper who reads each posted trouble aloud to the bees","Pronouns":"She","Attitude":"Friendly"},
+{"Name":"Tobiah Glass","Concept":"blind pilgrim who carves spoons","Pronouns":"He","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Dorrin Flax","Concept":"human paladin who gave up a title","Pronouns":"He","Level":2},
+{"Name":"Nettle","Concept":"goblin rogue who collects buttons","Pronouns":"They","Level":2}],
+"Main":{"Throughline":"The dead of one small county are waking politely and asking for their houses back.","Question":"What did the county promise its dead?","Needed":[
+{"Name":"The Burial Charter","Kind":"Thing","Role":"the signed promise between the county and its dead"},
+{"Name":"Sexton Mabry Lune","Kind":"Person","Role":"the gravedigger who hid the charter"},
+{"Name":"Candlewick Barrow","Kind":"Place","Role":"where the first of the dead woke"}]},
+"Story so far":"The party shared supper with a dead grandfather who would not leave his kitchen. He told them that a promise had been broken and that the sexton knew of it. The sexton's cottage was empty, so they took the shrine road.",
+"Job":{"Title":"A Trouble in a Child's Hand","Goal":"An unsigned note in the shrine's box says that the writer's big brother went down the dry well for a dare and has not come up; bring him out safe.","Holder":"The Shrine of Small Mercies"},
+"LastShapes":["Rescue","Hunt"]},
+
+{"Key":"new-06",
+"Place":{"Name":"Lantern Wharf","Description":"A floating market of roped barges on a slow river, lit by paper lamps after dusk. The river wardens allow no drawn blades here."},
+"People":[
+{"Name":"Shu Merrin","Concept":"tea seller who settles quarrels between barges","Pronouns":"She","Attitude":"Friendly"},
+{"Name":"Captain Baldric Moss","Concept":"grumbling master of a barge that carries pigs","Pronouns":"He","Attitude":"Indifferent"},
+{"Name":"Ivo Tressel","Concept":"puppeteer with one glove and a careful smile","Pronouns":"He","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Kestrel Amaro","Concept":"half-elf bard who owes money in four towns","Pronouns":"They","Level":5},
+{"Name":"Thessaly Grubb","Concept":"dwarf monk who dislikes boats","Pronouns":"She","Level":5}],
+"Main":{"Throughline":"A travelling magistrate is swapping prisoners for perfect wooden doubles, and the doubles now sit on half the councils of the river.","Question":"Who carves the doubles for the magistrate?","Needed":[
+{"Name":"Ivo Tressel","Kind":"Person","Role":"he once taught the carver, and he can say where the workshop is"},
+{"Name":"The Sawdust Court","Kind":"Place","Role":"the hidden workshop where the doubles are made"}]},
+"Story so far":"The party unmasked a wooden mayor when he fell in the river and floated. In his chest they found a maker's mark shaped like a glove. The river wardens believe them, but the council does not.",
+"Job":{"Title":"Settle with the Puppeteer","Goal":"Catch the thief who has been robbing the barges by night, whom the captain swears is Ivo Tressel, and hand him to the river wardens.","Holder":"Captain Baldric Moss"},
+"LastShapes":["Feud","Fetch"]},
+
+{"Key":"new-07",
+"Place":{"Name":"Brackenfold","Description":"A hill village of round stone houses, with a well, a smithy and one very steep street. Two family crests are painted on facing barns."},
+"People":[
+{"Name":"Elder Joss Tarrant","Concept":"weary village elder who wants one quiet spring","Pronouns":"He","Attitude":"Friendly"},
+{"Name":"Hesper Vane","Concept":"beekeeper at the head of one proud family","Pronouns":"She","Attitude":"Indifferent"},
+{"Name":"Rowley Goss","Concept":"cider maker at the head of the other proud family","Pronouns":"He","Attitude":"Indifferent"}],
+"Party":[
+{"Name":"Linnet Cray","Concept":"human sorcerer whose hair sparks when she is cross","Pronouns":"She","Level":1},
+{"Name":"Ugo Pebblebrook","Concept":"halfling cleric with a bottomless lunch bag","Pronouns":"He","Level":1}],
+"Main":{"Throughline":"A star has fallen into the moor, and everyone who sleeps near it dreams the same stranger's life.","Question":"Whose life is everyone dreaming?","Needed":[
+{"Name":"The Star's Crater","Kind":"Place","Role":"where the dream is strongest"},
+{"Name":"Nurse Philippa Orme","Kind":"Person","Role":"a woman who appears in the dream and is still alive"}]},
+"Story so far":"The party woke on the moor with the same dream of a blue nursery. In the next hamlet they met six others who had dreamed it too. One of them drew the nurse's face, and a pedlar knew her name.",
+"Job":{"Title":"Bees in the Orchard","Goal":"Get the Vane and Goss families to agree who may use the orchard wall for hives, and have both heads of family shake hands on it before the elder.","Holder":"Elder Joss Tarrant"},
+"LastShapes":["Mystery"]},
+
+{"Key":"new-08",
+"Place":{"Name":"The Copper Kettle","Description":"A roadside inn where four trade roads meet, famous for plum dumplings. Drivers chalk the state of the roads on a slate by the bar."},
+"People":[
+{"Name":"Benno Hask","Concept":"round, anxious innkeeper with a good memory for faces","Pronouns":"He","Attitude":"Friendly"},
+{"Name":"Professor Idony Wren","Concept":"elderly scholar of eggs, forgetful about danger","Pronouns":"She","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Vesna Rook","Concept":"human fighter who guarded caravans for ten years","Pronouns":"She","Level":3},
+{"Name":"Alder Swift","Concept":"wood elf druid who sleeps standing up","Pronouns":"He","Level":3}],
+"Main":{"Throughline":"An empire that fell a hundred years ago has begun to send out tax collectors again, and they cannot be hurt.","Question":"Who is signing the orders of a dead empire?","Needed":[
+{"Name":"The Seal of Orrimund","Kind":"Thing","Role":"the only stamp that makes an imperial order binding"}]},
+"Story so far":"The party watched a grey collector walk through a locked gate and take a miller's shadow for unpaid tax. The order he carried had fresh ink on it. They are following his route from inn to inn.",
+"Job":{"Title":"One Egg, Handle Warmly","Goal":"See Professor Idony Wren and the warm griffon egg in her satchel safely along the ridge road to the hatchery at Tolmin Heights, before it hatches if possible.","Holder":"Professor Idony Wren"},
+"LastShapes":["Escort","Rescue","Race"]},
+
+{"Key":"new-09",
+"Place":{"Name":"The Cartographers' Rest","Description":"A members' lodge for map makers, with deep chairs, a globe and a wall of pinned requests. The cat sleeps in the drawer for unfinished maps."},
+"People":[
+{"Name":"Lucan Ferrow","Concept":"steward of the lodge, polite and fond of rules","Pronouns":"He","Attitude":"Indifferent"},
+{"Name":"Zadie Umber","Concept":"mapmaker who has mapped every cave but one","Pronouns":"She","Attitude":"Friendly"}],
+"Party":[
+{"Name":"Osric Penhallow","Concept":"human wizard who is afraid of the dark","Pronouns":"He","Level":4},
+{"Name":"Brindle","Concept":"dragonborn barbarian who paints watercolours","Pronouns":"She","Level":4}],
+"Main":{"Throughline":"Whole villages are vanishing from the land as soon as somebody rubs them off a certain map.","Question":"Where is the map that unmakes places?","Needed":[
+{"Name":"The Unmaking Map","Kind":"Thing","Role":"the map whose blank spots become real"},
+{"Name":"Hollis Greave","Kind":"Person","Role":"the disgraced mapmaker who last held it"}]},
+"Story so far":"The party stood in a wheat field where a village had been the week before. They found one signpost, half rubbed out as if it were a pencil drawing. A postman told them to ask among the map makers.",
+"Job":{"Title":"Request 41: Ink Moss","Goal":"Bring back a full jar of glowing ink moss from the flooded cellars under the old dye works, and leave it on the lodge's desk.","Holder":"The Cartographers' Rest"},
+"LastShapes":["Defence","Feud"]},
+
+{"Key":"new-10",
+"Place":{"Name":"Saffron Court","Description":"A walled oasis garden where caravans rest under fig trees, sworn to peace by an old custom. Water runs in tiled channels between the tents."},
+"People":[
+{"Name":"Nadira Solane","Concept":"keeper of the water, calm and hard to fool","Pronouns":"She","Attitude":"Friendly"},
+{"Name":"Pim","Concept":"small clockwork gardener that speaks in questions","Pronouns":"It","Attitude":"Friendly"},
+{"Name":"Jorah Teck","Concept":"spice trader who is counting the days to a wedding","Pronouns":"He","Attitude":"Indifferent"}],
+"Party":[
+{"Name":"Cassia Thorne","Concept":"human warlock who bargains with a sandstorm","Pronouns":"She","Level":5},
+{"Name":"Edric Vole","Concept":"gnome artificer with singed eyebrows","Pronouns":"He","Level":5}],
+"Main":{"Throughline":"A buried city is rising out of the desert one street at a time, and its lamps are already lit.","Question":"Who lit the lamps in the buried city?","Needed":[
+{"Name":"The Lamplighter's Key","Kind":"Thing","Role":"it opens the only gate that has risen so far"},
+{"Name":"Sefu the Diver","Kind":"Person","Role":"he has swum in the cisterns below the city and come back"}]},
+"Story so far":"The party crossed the dunes toward a row of lights that no map shows. They found a clean street with supper laid on every table and nobody there. They fell back to the oasis for water and advice.",
+"Job":{"Title":"Three Nights at the Water Gate","Goal":"Keep the glass beetles that come up at night from breaking the oasis's water gate, until the new bronze grille is fitted on the third morning.","Holder":"Nadira Solane"},
+"LastShapes":["Hunt","Defence"]}
+]}
