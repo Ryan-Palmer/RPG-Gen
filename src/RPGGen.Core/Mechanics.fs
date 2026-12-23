@@ -433,7 +433,7 @@ let private act
         | Some reason -> refuse outcome actor.Id reason
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Rest.rest rng world kind
+            let events = if outcome.Rested then [] else Night.rest rng world kind
 
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }

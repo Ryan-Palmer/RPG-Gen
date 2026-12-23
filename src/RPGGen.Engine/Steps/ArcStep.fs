@@ -22,6 +22,9 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+        /// An act's events in the night (#338): what each may wait for and who may come, in words.
+        Nights:
+            string list -> string list -> string -> CancellationToken -> Task<Result<Night.NightDraft.Nights, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
         Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
@@ -64,6 +67,9 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
+      Nights =
+        fun afters people prompt ct ->
+            run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
       Hooks = None
       Odds =
         fun agent rule question ct ->
@@ -418,46 +424,6 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
         Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
         Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
-/// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
-/// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
-/// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
-/// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
-/// writer, never told the role, gave a fog and a haunted armour the looks of party members.
-let private creation (entry: CastEntry) : Op =
-    let character look =
-        CreateCharacter
-            { Name = entry.Name
-              Pronouns = entry.Pronouns
-              Concept = entry.Role
-              Visual = look
-              Description = look
-              StatBlock = None
-              Attitude = Indifferent
-              Place = Place "here"
-              Carrying = [] }
-
-    match entry.Kind with
-    | CastPerson -> character PlayersView.publicLook
-    | CastCreature -> character entry.Name
-    | CastPlace ->
-        CreateLocation
-            { Name = entry.Name
-              Description = entry.Name
-              Visual = entry.Name
-              ConnectTo = Some(Place "here")
-              WayThere = $"the way to {entry.Name}"
-              WayBack = "the way back"
-              PartyEntersNow = false }
-    | CastThing ->
-        CreateItem
-            { Name = entry.Name
-              Description = entry.Name
-              Category = ItemCategory.Gear
-              SrdKey = None
-              ValueCp = None
-              Destination = Destination "here"
-              Quantity = 1 }
-
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
 /// the story starts, and no longer hidden.
 let private openingArrivals (world: World) (arc: Arc) : Event list =
@@ -483,24 +449,16 @@ let openingPeople (world: World) : Event list =
     match world.Arc with
     | None -> []
     | Some arc ->
-        let ops =
+        let entries =
             arc.Opening.Present
             |> List.choose (fun key -> StoryArc.tryCast key arc)
             |> List.filter (fun entry -> entry.Bound.IsNone && StoryArc.canAct entry.Kind)
-            |> List.map creation
 
-        if ops.IsEmpty then
+        if entries.IsEmpty then
             openingArrivals world arc
         else
-            let context: Decide.Context =
-                { Rng = Rng.seeded 11UL
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let after, events, _ = Decide.applyOps context world ops
+            let events = CastMade.made 11UL world entries
+            let after = Evolve.fold world events
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
 /// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
@@ -517,22 +475,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         entries
         |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
 
-    let ops = made |> List.map creation
-
-    let created =
-        if ops.IsEmpty then
-            []
-        else
-            let context: Decide.Context =
-                { Rng = Rng.seeded (uint64 (13 + page))
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let _, events, _ = Decide.applyOps context world ops
-            events
+    let created = CastMade.made (uint64 (13 + page)) world made
 
     let pickedBinds =
         picked

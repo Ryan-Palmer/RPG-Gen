@@ -60,6 +60,8 @@
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
+    <Compile Include="CastMade.fs" />
+    <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Mechanics.fs" />

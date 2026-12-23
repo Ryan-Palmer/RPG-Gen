@@ -405,6 +405,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
           | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
           | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
+          | NightTold _ ->
+              match Night.told after [ change ] |> Option.map _.Moment with
+              | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
+              | _ -> "the party has slept, and wakes"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"

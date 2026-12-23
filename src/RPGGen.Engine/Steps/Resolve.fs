@@ -203,6 +203,7 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
+    + NightPrompts.resolverNote mechanics.World mechanics.Events
 
 /// What the rules need to judge an answer.
 let private contextFor

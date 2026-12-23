@@ -176,6 +176,9 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | NightsWritten _
+    | NightReady _ -> "the DM's plans for the nights change"
+    | NightTold _ -> "an event in the night is told"
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"

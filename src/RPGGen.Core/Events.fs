@@ -149,6 +149,13 @@ type Event =
     /// The job is settled, and only the reward is left.
     | SideQuestReturning of side: SideKey * page: int
     | SideQuestEnded of side: SideKey * how: SideEnd * page: int
+    // Events in the night (#338, docs/design/night-events.md). Night.fs decides each before it is made.
+    /// Those written for this act, once; none is an answer too.
+    | NightsWritten of act: int * nights: NightEvent list
+    /// The party has done what it waits for: a long rest may tell it.
+    | NightReady of night: NightKey * page: int
+    /// Told on this page, by the long rest that ends (or would) at `morning`.
+    | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

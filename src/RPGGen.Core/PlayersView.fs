@@ -50,7 +50,16 @@ let private arcMadeOn (page: Page) =
             (page.Events |> List.choose created |> List.filter (fst >> carried.Contains))
             @ (afterDraft |> List.choose created |> List.filter (fun (entity, _) -> bound.Contains entity))
 
-    opening @ (page.Arced |> Option.defaultValue [] |> List.choose created)
+    // Whoever a long rest brought from the arc's cast (#338, Night.rest).
+    let visitors =
+        page.Events
+        |> List.pairwise
+        |> List.choose (fun (event, next) ->
+            match event with
+            | NightTold _ -> created next
+            | _ -> None)
+
+    opening @ visitors @ (page.Arced |> Option.defaultValue [] |> List.choose created)
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
