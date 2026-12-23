@@ -84,7 +84,7 @@ let won
             { On = who
               Kind = kind
               By = action.Actor
-              EndsAfterRound = combat.Round + 1 }
+              EndsAfterRound = combat.Round + (if kind = EdgeKind.Hindered then 2 else 1) }
 
     if not success then
         [], None
@@ -104,20 +104,22 @@ let won
         | Asks foe, Some(EdgeAnswer GiveUp) -> [ edge foe EdgeKind.Hindered ], Some foe
         | Asks foe, _ -> [ edge foe EdgeKind.Hindered ], None
 
-/// The edges an attack uses up: Open on its target when a hero makes it, and the attacker's own Unbalanced or Hidden.
+/// The edges an attack uses up: the attacker's own Unbalanced or Hidden.
 let spent (world: World) (roll: RollResult) =
     match roll, world.Combat with
-    | Attacked(attacker, target, _, _, _, _, _, _), Some combat ->
+    | Attacked(attacker, _, _, _, _, _, _, _), Some combat ->
         combat.Edges
         |> Option.defaultValue []
         |> List.filter (fun edge ->
-            match edge.Kind with
-            | EdgeKind.Open -> edge.On = target && List.contains attacker world.Party
-            | EdgeKind.Unbalanced
-            | EdgeKind.Hidden -> edge.On = attacker
-            | EdgeKind.Hindered -> false)
+            edge.On = attacker && (edge.Kind = EdgeKind.Unbalanced || edge.Kind = EdgeKind.Hidden))
         |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
     | _ -> []
+
+/// Whether this foe has already held its nerve when told to give up: it is not asked again this fight.
+let steeled (combat: Combat) id =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.exists (fun edge -> edge.On = id && edge.Kind = EdgeKind.Steeled)
 
 /// The edges that are over when this round ends.
 let ending (combat: Combat) =

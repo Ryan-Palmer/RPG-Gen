@@ -424,10 +424,12 @@ let facts (before: World) (after: World) (events: Event list) =
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
           | EdgeWon edge ->
               match edge.Kind with
-              | EdgeKind.Open -> $"{characterName edge.On} is open to the next blow, thanks to {characterName edge.By}"
+              | EdgeKind.Open ->
+                  $"{characterName edge.On} is open to the party's blows, thanks to {characterName edge.By}"
               | EdgeKind.Hindered -> $"{characterName edge.On} is hampered by {characterName edge.By} and strikes badly"
               | EdgeKind.Unbalanced -> $"{characterName edge.On} is pushed back off balance by {characterName edge.By}"
               | EdgeKind.Hidden -> $"{characterName edge.On} is out of the foes' sight"
+              | EdgeKind.Steeled -> $"{characterName edge.On} refuses to give up"
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"

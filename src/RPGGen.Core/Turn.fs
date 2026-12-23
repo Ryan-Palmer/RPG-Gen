@@ -104,7 +104,7 @@ type ContestEffect =
 
 /// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md section 2).
 type ActEdge =
-    /// The party's next attack on the foe has Advantage.
+    /// The party's attacks on the foe have Advantage.
     | Opening
     /// The foe's attacks have Disadvantage.
     | Hinder

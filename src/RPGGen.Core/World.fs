@@ -631,7 +631,7 @@ type RoundTimer =
 /// What a hero's won act gave (#398, docs/design/clever-acts.md): something the dice of the next attacks use.
 [<RequireQualifiedAccess>]
 type EdgeKind =
-    /// On a foe: the party's next attack on it has Advantage.
+    /// On a foe: the party's attacks on it have Advantage.
     | Open
     /// On a foe: its attacks have Disadvantage.
     | Hindered
@@ -639,9 +639,11 @@ type EdgeKind =
     | Unbalanced
     /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
     | Hidden
+    /// On a foe that held its nerve when told to give up: it is not asked again this fight.
+    | Steeled
 
-/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; all but Hindered end sooner, with
-/// the attack that uses them.
+/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; Unbalanced and Hidden end sooner,
+/// with the attack that uses them.
 type Edge =
     { On: CharacterId
       Kind: EdgeKind

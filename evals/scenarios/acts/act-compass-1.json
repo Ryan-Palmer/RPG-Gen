@@ -1,0 +1,14 @@
+{
+  "opening": "compass",
+  "setup": [{"CreateCharacter": {"Name": "Lean Wolf", "Concept": "a lean, hungry wolf", "Visual": "lean grey wolf with bared teeth", "Description": "", "StatBlock": "wolf", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateLocation": {"Name": "Old Ferry Landing", "Description": "A rotten jetty and a boathouse along the shore path.", "Visual": "rotten wooden jetty and boathouse on a grey shore", "ConnectTo": "here", "WayThere": "along the shore path", "WayBack": "back along the shore to the cliff foot", "PartyEntersNow": false}}],
+  "script": [
+    "Bram swings his longsword at the lean wolf.",
+    "Mira kicks a spray of shingle into the lean wolf's eyes.",
+    "Bram throws his cloak over the wolf's head.",
+    "Mira tosses a strip of dried meat past the wolf so it turns its head.",
+    "We keep fighting.",
+    "Bram roars and beats his sword on his shield to drive the wolf off.",
+    "We keep fighting.",
+    "We catch our breath on the shingle."
+  ]
+}

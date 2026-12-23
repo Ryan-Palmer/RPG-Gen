@@ -194,7 +194,7 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
                   foe.Id,
                   foe.Hp.Current + foe.Hp.Temp,
                   Bludgeoning,
-                  "struck down as the fight was won",
+                  "the heroes' last blows",
                   { foe.Hp with Current = 0; Temp = 0 }
               )
               LifeChanged(foe.Id, Dead) ])
@@ -256,6 +256,7 @@ let moraleWith
                     && (Tactics.checksMorale temperament bloodied leaderFell
                         || List.contains foe.Id demanded
                            && temperament <> Srd.Mindless
+                           && not (Edges.steeled current foe.Id)
                            && (2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral))
                     ->
                     let rng = streamOf foe.Id
@@ -264,6 +265,13 @@ let moraleWith
                     let broke =
                         match save with
                         | Checked(_, _, _, _, false) -> breaks rng world foe now.Zone
+                        // It held when told to give up, and is not asked again.
+                        | _ when List.contains foe.Id demanded ->
+                            [ EdgeWon
+                                  { On = foe.Id
+                                    Kind = EdgeKind.Steeled
+                                    By = foe.Id
+                                    EndsAfterRound = System.Int32.MaxValue } ]
                         | _ -> []
 
                     Evolve.fold world broke, rolls @ [ save ], events @ broke

@@ -1,5 +1,5 @@
 // #398 and #401: the simulation marks S1 to S4 of docs/design/clever-acts.md. No model; Core alone at fixed seeds.
-// Usage, after a build: dotnet fsi spikes/clever-acts-398/marks.fsx <fights a cell>
+// Usage, after a build: dotnet fsi spikes/clever-acts-398/marks.fsx <fights a cell> [first seed]
 // One hero (the first who can act) does the arm's act; the others attack. The edge answers are given, so this measures
 // the edges and not the question. The hero rolls their best skill. A won fight is played on to its end, so that ending it
 // early (S4) cannot colour S1 to S3.
@@ -8,7 +8,11 @@
 open RPGGen.Core
 open Play
 
-let fights = fsi.CommandLineArgs |> Array.last |> int
+let fights, first =
+    match fsi.CommandLineArgs |> Array.toList |> List.tail with
+    | [ fights ] -> int fights, 1
+    | [ fights; first ] -> int fights, int first
+    | _ -> failwith "fights a cell, first seed"
 
 type Act =
     | Strike
@@ -121,7 +125,7 @@ let starts level size =
 let run arm watch (starts: World list) =
     let starts = List.toArray starts
 
-    System.Linq.Enumerable.Range(1, fights)
+    System.Linq.Enumerable.Range(first, fights)
     |> System.Linq.ParallelEnumerable.AsParallel
     |> fun jobs -> System.Linq.ParallelEnumerable.WithDegreeOfParallelism(jobs, 6)
     |> fun jobs -> System.Linq.ParallelEnumerable.Select(jobs, fun seed -> playOut arm watch starts[seed % starts.Length] (uint64 seed))
@@ -140,7 +144,7 @@ let edges difficulty =
       "push", Strength PushAway ]
 
 let cells = [ for level in [ 1; 3 ] do for size in 1..3 -> level, size, starts level size ]
-printfn $"{fights} fights a cell; lost, in %%; cells: level/heroes (starts)"
+printfn $"{fights} fights a cell from seed {first}; lost, in %%; cells: level/heroes (starts)"
 let header = cells |> List.map (fun (level, size, starts) -> $"{level}/{size} ({starts.Length})") |> String.concat " | "
 printfn $"| Arm | {header} | Mean |"
 printfn "|---|---|---|---|---|---|---|---|"
@@ -158,7 +162,7 @@ let wasted = row (once "round 1 wasted" Wait)
 
 for difficulty in [ Medium; Easy ] do
     let every = [ for name, act in edges difficulty -> name, row (always $"{name} every round, {difficulty}" act) ]
-    let first = [ for name, act in edges difficulty -> name, row (once $"{name} in round 1, {difficulty}" act) ]
+    let opened = [ for name, act in edges difficulty -> name, row (once $"{name} in round 1, {difficulty}" act) ]
     let known = List.map2 min shove grapple
 
     printfn $"\n{difficulty}:"
@@ -167,9 +171,9 @@ for difficulty in [ Medium; Easy ] do
         printfn $"S1 {name}: at best {margin:F1} points fewer lost than attacking (mark: no more than 3)"
     for name, shares in every do
         printfn $"S2 {name}: {(List.average known) - (List.average shares):F1} points fewer lost than the better of shove and grapple, on average (mark: no more than 3)"
-    for name, shares in first do
+    for name, shares in opened do
         printfn $"S3 {name}: {(List.average wasted) - (List.average shares):F1} points fewer lost than a wasted round"
-    let mean = first |> List.averageBy (snd >> List.average)
+    let mean = opened |> List.averageBy (snd >> List.average)
     printfn $"S3 all edges: {(List.average wasted) - mean:F1} (mark: 3 or more)\n"
 
 printfn "| Cell | Fights ended early | Won if played on, %% |"

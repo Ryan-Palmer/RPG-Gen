@@ -131,7 +131,7 @@ let wonActs =
                   |> won
 
               Expect.equal (edge Opening) [ banditId, EdgeKind.Open, miraId, 2 ] "an opening"
-              Expect.equal (edge Hinder) [ banditId, EdgeKind.Hindered, miraId, 2 ] "hindered"
+              Expect.equal (edge Hinder) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered"
               Expect.equal (edge NoEdge) [] "nothing to do with the fight"
           }
 
@@ -141,7 +141,7 @@ let wonActs =
                       .Events
                   |> won
 
-              Expect.equal (edges 20) [ banditId, EdgeKind.Hindered, miraId, 2 ] "hindered"
+              Expect.equal (edges 20) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered"
               Expect.equal (edges 1) [] "lost"
           }
 
@@ -164,19 +164,19 @@ let wonActs =
               Expect.equal (on "kicks over the brazier") [ zombieId ] "the one who is Close"
           }
 
-          test "an opening gives the next hero's attack Advantage and is used up" {
+          test "an opening gives every hero's attack Advantage" {
               let strike actor = order actor "strikes" (Attack(banditId, None))
 
               let outcome =
                   play
                       RulingAnswers.none
-                      [ miraId, [ 2; 3 ]; bramId, [ 4 ] ]
+                      [ miraId, [ 2; 3 ]; bramId, [ 4; 5 ] ]
                       (oneBandit |> give [ banditId, EdgeKind.Open ])
                       [ strike miraId; strike bramId; dodge banditId ]
 
               Expect.equal (advantageOf miraId outcome) Advantage "the first attack"
-              Expect.equal (advantageOf bramId outcome) Normal "it is used up"
-              Expect.equal (ended outcome.Events) [ banditId, EdgeKind.Open ] "ended by the attack"
+              Expect.equal (advantageOf bramId outcome) Advantage "the next hero's too"
+              Expect.equal (ended outcome.Events) [] "it lasts its time"
           }
 
           test "a hindered foe attacks with Disadvantage all the while; an unbalanced one once" {
@@ -317,7 +317,7 @@ let wonActs =
                           start
                           [ threat; dodge bramId; dodge banditId ]
 
-                  Expect.equal (won outcome.Events) [ banditId, EdgeKind.Hindered, miraId, 2 ] "hindered meanwhile"
+                  Expect.equal (won outcome.Events) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered meanwhile"
                   Expect.equal outcome.Demanded [ banditId ] "told to give up"
 
                   FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) outcome.Demanded start outcome.World
@@ -327,6 +327,20 @@ let wonActs =
               let most = oneBandit.Characters[banditId].Hp.Max
               Expect.equal (saves (most / 2)) 1 "hurt to half"
               Expect.equal (saves most) 0 "unhurt"
+          }
+
+          test "a foe that holds when told to give up is not asked again" {
+              let start = oneBandit |> withHp banditId 1
+              let rolls, held = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) [ banditId ] start start
+              Expect.equal rolls.Length 1 "one save"
+
+              Expect.equal
+                  (won held |> List.map (fun (on, kind, _, _) -> on, kind))
+                  [ banditId, EdgeKind.Steeled ]
+                  "it held"
+
+              let again = Evolve.fold start held
+              Expect.isEmpty (FoeAi.moraleWith None (dice []) [ banditId ] again again |> fst) "not again"
           } ]
 
 [<Tests>]
