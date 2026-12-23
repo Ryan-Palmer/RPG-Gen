@@ -95,7 +95,8 @@ How the live runs go (written before the first one). Two arms, each from its own
 
 - New, in this order: `run lone --seeds 3` (mark 5), the twelve looks (11), `labelled` (6), `resolver-labelled` (7),
   `run talk --seeds 1` (8 and 9), `briefs --repeats 3` (10). Head beside it: `labelled`, then `resolver-labelled`.
-- Each part is read as soon as it ends, and the first failed mark stops both arms before their next part.
+- Changed 23 Dec, before the first run (the coordinator): every part runs, and all are scored afterwards. Each arm stops after
+  35 minutes; a part cut off by that has no result.
 - The six arcs of mark 9 are those of the three `lone` and three `talk` stories. Head draws no arcs: an arc that fails to
   draft counts as a failure of the mark.
 - Mark 8 counts people made in play (by the Resolver or the arc), not those a scenario's own setup makes.
