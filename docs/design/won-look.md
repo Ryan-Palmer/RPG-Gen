@@ -123,5 +123,7 @@ Resolver or Narrator reads changes on the page itself.
 ## 7. Fit with #288
 
 My reading of `player-paced.md`: slice 4 takes the arc's route clues away and keeps the notebook's own secrets and clues, so the clue
-check stays. The change touches neither where clues are placed nor what is on offer. Asked of #288's session on 23 December;
-its answer is not in yet.
+check stays. The change touches neither where clues are placed nor what is on offer.
+
+**Agreed by #288's session (23 December):** it fits. That session does not change the clue check or that part of `PlotStep.fs`, and
+its arrival and waiting events do not read found clues. Slice 4 will later remove clock and stall code near it.
