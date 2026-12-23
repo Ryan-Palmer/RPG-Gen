@@ -15,7 +15,7 @@ let rows = File.ReadAllLines source |> Array.map (fun line -> (JsonDocument.Pars
 let text (row: JsonElement) (name: string) = match row.TryGetProperty name with | true, found -> found.GetString() | _ -> ""
 
 /// The arms this replay holds.
-let arms = [ "Head"; "Code"; "New"; "Quiet" ] |> List.filter (fun arm -> text rows.Head (arm + "Page") <> "")
+let arms = [ "Head"; "Code"; "New"; "Quiet"; "Asked" ] |> List.filter (fun arm -> text rows.Head (arm + "Page") <> "")
 let caseOf row = $"""{text row "Run"} {text row "Key"}"""
 let lost (row: JsonElement) = row.GetProperty("Lost").EnumerateArray() |> Seq.map _.GetString() |> Seq.toList
 

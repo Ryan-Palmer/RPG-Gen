@@ -128,7 +128,21 @@ worse at the fault itself and is not used: told to keep the draft "word for word
 half handed over, and left sentences that rest on the gain ("a significant sum"). It also copied the player's words into the beat.
 
 The third wording says for each case (given, taken, shown as one's own, promised) what happens instead, has the rest of the draft checked for
-what rests on the gain, and takes no words from the player. **It has not been run.** The approval covered two tuning runs; a third needs a new one.
+what rests on the gain, and takes no words from the player. 
+
+### The third and last tuning run, set before it is played (23 Dec)
+
+Of the 87 drafts, 28 were already right (head's page and summary both clean). The rewrite's harm falls on both kinds: in run 1, 3 of 17 notices and
+3 of 11 changes were on right drafts; in run 2, 1 of 1 notice was on a wrong draft and 5 of 14 changes on right ones. So sparing the right drafts
+removes about a third of the harm, and the wording must cure the rest. The coordinator asked for that shape to be compared, so the run plays both:
+
+- **new**: the third wording, on every draft;
+- **asked**: a closed question first (`AmendPrompts.givesQuestion`, YES or NO, both orders): does the draft tell of the gain? Under 0.5 for YES the
+  draft is kept, and the Narrator still has the note. Otherwise the same rewrite as *new*.
+
+**Choice:** the one with fewer pages with any fault (page or summary says they got it, page reads like a notice, beat changed something else); on
+a tie *new*, which is less code. **To go to the gate** it must meet the gate marks' rates on these 87: page at most 7, summary at most 2,
+notice at most 4, changed at most 7. If neither does, the work stops here and is reported.
 
 ## 5. Not covered
 
