@@ -456,12 +456,14 @@ let private closeStage
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
-/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
+/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
+/// reads; `given`: whom the player gave an act.
 let private narrationRequest
     (before: World)
     (after: World)
     (pages: Page list)
     (said: string)
+    (given: CharacterId list)
     (resolution: Resolution)
     (allEvents: Event list)
     (play: RoundPlay option)
@@ -483,7 +485,7 @@ let private narrationRequest
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
             let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before after)
+        |> Option.defaultWith (fun () -> Prompts.unableNote before after given)
 
     Prompts.narrateUser narratorSlice said beat facts worn + roundNote
 
@@ -552,10 +554,16 @@ let private writeTurn
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
+        let cannotAct (action: PlannedAction) =
+            before.Characters.TryFind action.Actor |> Option.exists (Sheet.canAct >> not)
+
         let! joining =
             match Commands.recruit players input with
             | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
+            // Nobody answers an ask by somebody who cannot act (#385).
+            | None when not actions.IsEmpty && actions |> List.forall cannotAct ->
+                Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None -> JoinStep.ofWords engine before pages sent actions ct
 
@@ -580,12 +588,11 @@ let private writeTurn
 
         // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
         // player's words (#115): the orders name only members who can act, so words that give a downed member an act
-        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words). On a turn page the words
-        // go only when they gave an act to somebody who could not act (#385).
+        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
         let said =
             match play with
             | Some _ -> Commands.roundSaid before played
-            | None -> Commands.turnSaid before mechanics actions said
+            | None -> said
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
@@ -638,10 +645,17 @@ let private writeTurn
         emit (Stage "narrating")
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
+        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `requestFor`
+        // has it for the Resolver.
+        let told =
+            match play with
+            | Some _ -> said
+            | None -> Commands.turnSaid before mechanics actions said
+
         let! narration, narrateCall =
             narrate
                 engine
-                (narrationRequest before after pages said resolution allEvents play
+                (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
                  + CompanionPrompts.joinNote after joinAnswer)
                 emit
                 ct

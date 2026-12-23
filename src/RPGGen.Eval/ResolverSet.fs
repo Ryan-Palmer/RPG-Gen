@@ -168,9 +168,7 @@ let playedItem (rng: Rng) (world: World) (item: Item) =
     let seed = item.Dice |> List.tryHead |> Option.defaultValue 1 |> uint64
 
     match Combat.playRoundWith None seed 4 world [] [] item.Actions with
-    | None ->
-        let mechanics = Mechanics.run rng world item.Actions
-        mechanics, None, Commands.turnSaid world mechanics item.Actions item.Input, item.Actions
+    | None -> Mechanics.run rng world item.Actions, None, item.Input, item.Actions
     | Some play -> Pipeline.roundMechanics play, Some play, Commands.roundSaid world play.Orders, play.Orders
 
 let run

@@ -1,3 +1,4 @@
+/// #385: the same on a turn page (`Mechanics.hideUnable`, `Commands.turnSaid`), at the end of the file.
 /// #115: on a round page the Resolver and the Narrator read the party's orders (`Commands.roundSaid`), never the
 /// player's words, and nothing of a member who could not act as the round began (`Mechanics.hideFallen`). The
 /// requests are built as `Pipeline` builds them.
@@ -160,13 +161,43 @@ let turnPages =
                   turnAfter
                       (compass @ fallen)
                       "Bram pulls a blade of light from the void."
-                      [ order bramId "Bram pulls a blade of light" (NoRoll "ordinary") ]
+                      [ order bramId "Bram pulls a blade of light" (NoRoll "ordinary")
+                        order miraId "Mira cheers him on" (NoRoll "ordinary") ]
 
               for request: string in [ resolve; narrate ] do
                   Expect.isFalse (request.Contains "blade of light") "not the words"
                   Expect.stringContains request "Nobody in the party can act." "nobody"
                   Expect.stringContains request "Mira (dead)" "Mira"
                   Expect.stringContains request "Bram (stunned)" "Bram"
+          }
+
+          testTask "a downed member's act alone does not make the other unable" {
+              let! _, resolve, narrate =
+                  turnAfter
+                      (compass @ [ LifeChanged(miraId, Down) ])
+                      "Mira drinks from a dark pool."
+                      [ order miraId "drinks from a dark pool" (NoRoll "ordinary") ]
+
+              for request: string in [ resolve; narrate ] do
+                  Expect.isFalse (request.Contains "dark pool") "no act of Mira's"
+                  Expect.stringContains request "Nothing for those who can act." "Bram can"
+          }
+
+          test "the acts left carry their actors' names; the dead are named only when given an act" {
+              let acts =
+                  [ order bramId "moves toward the wreck" (NoRoll "ordinary")
+                    order miraId "Mira stands" (NoRoll "ordinary") ]
+
+              let outcome = Mechanics.run (Rng.fixedRolls []) miraDown acts
+
+              Expect.equal
+                  (Commands.turnSaid miraDown outcome acts "WORDS")
+                  "Bram: moves toward the wreck."
+                  "Bram's, by name"
+
+              let miraDead = Evolve.fold miraDown [ LifeChanged(miraId, Dead) ]
+              Expect.equal (Prompts.unableNote miraDead miraDead [ bramId ]) "" "not on every later page"
+              Expect.stringContains (Prompts.unableNote miraDead miraDead [ miraId ]) "Mira (dead)" "given an act"
           }
 
           testTask "with everyone able to act the words are sent as typed" {

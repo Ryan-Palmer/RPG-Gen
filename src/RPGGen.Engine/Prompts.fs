@@ -268,8 +268,9 @@ let downNote (before: World) (after: World) (fight: Combat) =
     |> String.concat ""
 
 /// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
-/// it began and still cannot, with why. Empty when everyone can, so the request is then as it was.
-let unableNote (before: World) (after: World) =
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
     let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
 
     let state (character: Character) =
@@ -282,7 +283,12 @@ let unableNote (before: World) (after: World) =
             |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
             |> Option.defaultValue "unable to act"
 
-    match before.Party |> List.filter (unable before >> Option.isSome) |> List.choose (unable after) with
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
     | [] -> ""
     | fallen ->
         let names =

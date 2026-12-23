@@ -190,7 +190,7 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World)
+        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
 
     let pacing =
         match fight with
@@ -210,7 +210,9 @@ let private requestFor
         match told with
         | Some round ->
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
-        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
+        | None ->
+            let words = Commands.turnSaid before mechanics actions input
+            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
 
     request
     + Prompts.questNote mechanics.World

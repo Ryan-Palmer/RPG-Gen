@@ -665,13 +665,14 @@ let hideFallen (world: World) (actions: PlannedAction list) (rolls: RollResult l
 
 /// What the Resolver and the Narrator are told of a turn page's acts (#385), as `hideFallen` for a round: without the acts
 /// refused because their actor could not act, nor those refusals, which they told as tries. The page keeps everything.
-/// `world`: the world before the page. `actions` is as given when nothing was refused so.
+/// `world`: the world before the page. Party members only. `actions` is as given when nothing was refused so.
 let hideUnable (world: World) (outcome: Outcome) (actions: PlannedAction list) =
     let hidden =
         outcome.Played
         |> List.filter (fun (action, rolls) ->
-            world.Characters.TryFind action.Actor
-            |> Option.exists (fun actor -> not (Sheet.canAct actor) && rolls = [ unableToAct actor ]))
+            List.contains action.Actor world.Party
+            && world.Characters.TryFind action.Actor
+               |> Option.exists (fun actor -> not (Sheet.canAct actor) && rolls = [ unableToAct actor ]))
 
     let acts, refusals = List.map fst hidden, List.collect snd hidden
 
