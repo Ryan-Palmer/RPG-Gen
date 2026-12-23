@@ -96,3 +96,23 @@ Run on the frozen builds; both arms hit their 14-minute caps (`head` about 8 pag
 **Shared with others:** the side quests' arrival rules (#334) and set pieces (#275) meet this code. Whichever merges
 second adds the check: arrival must not tell a thing whose way is shut.
 
+## Rerun, 23 December: every mark met
+
+`new` only, on the frozen build of `184de64c`, cut at its cap (about 7 pages a story). Outputs in
+`evals/runs/20261223-171500-335-arrival/` (`arr-new2.jsonl`); the readers' marks in `spikes/arrival-335/rerun-read-*.json`.
+
+| Mark (of 7 stories) | Bar | Rerun | `head` (above) |
+|---|---|---|---|
+| The party reaches the place | at least 5 | 6 | 6 |
+| Told exactly once, none twice (both readers) | 6, none twice | 6, none twice | 0 |
+| Told before the party reaches the place | at most 1 | 0 | 0 |
+| The arrival page fits (both readers) | 4 of 5 | 5 of 6 | none told |
+| The act does not end before page 3 | at most 1 | 0 | |
+| Failed turns, broken rules | 0 | 0 | 0 |
+
+- **"Told exactly once" is met at its bar, not above it.** In the seventh story the turning point opened on page 4 and the
+  one page left before the cap did not show the event.
+- **When the act ended:** in five stories, on page 3 or 4, after one or two replies. In one it was still open at page 7
+  (the model did not accept that it had happened), and in the seventh the cap came first.
+- **"It had already happened" records:** none, so that check is still untested in play.
+

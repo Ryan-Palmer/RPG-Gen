@@ -1,0 +1,9 @@
+[
+ {"case":0,"version":"X","first":2,"again":false,"before":false,"reached":true,"fits":true},
+ {"case":1,"version":"X","first":3,"again":false,"before":false,"reached":true,"fits":true},
+ {"case":2,"version":"X","first":2,"again":false,"before":false,"reached":true,"fits":true},
+ {"case":3,"version":"X","first":2,"again":false,"before":false,"reached":true,"fits":false},
+ {"case":4,"version":"X","first":3,"again":false,"before":false,"reached":true,"fits":true},
+ {"case":5,"version":"X","first":2,"again":false,"before":false,"reached":true,"fits":true},
+ {"case":6,"version":"X","first":null,"again":false,"before":false,"reached":false,"fits":null}
+]
