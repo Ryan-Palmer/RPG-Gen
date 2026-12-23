@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down are listed in `Music.rejected` and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); a second one looks for the cause of the harsh sound (section 6).
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); a second one looks for the cause of the harsh sound (section 6).
 
 ## 1. Decisions
 
@@ -37,7 +37,7 @@ So the music changes about every four or five pages. Tension and Calm need the m
 - **Mood change:** the old mood fades out over 3 seconds while the new one fades in.
 - **Under the narrator:** the music drops to 30% while the storyteller speaks, unless the storyteller is muted.
 - **Loudness:** each clip is brought to the same average level, so Battle is not louder than Calm.
-- **Memory:** only the playing mood's clips stay decoded (some 20 MB a minute of sound).
+- **Memory:** only the clip playing and the next one are decoded (some 20 MB a minute of sound).
 - **Hidden tab:** the music pauses, unless the storyteller is still reading there.
 - **A take that cannot be read** is skipped; the mood plays its others.
 - **Without a library** the page stays silent. The fake engine serves two short tones for each mood, and one for Battle.
