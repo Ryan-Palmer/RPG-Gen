@@ -79,3 +79,20 @@ Run on the frozen builds; both arms hit their 14-minute caps (`head` about 8 pag
 - **This measures telling, not finding.** A wandering player was not tested.
 - `head` reached the place in 6 stories and told nothing: its turning point waits for beats and clues.
 
+## The fix for the missed mark, 23 December (frozen before the rerun)
+
+- **The telling page is not asked about.** "Did it happen?" is asked first after the player's reply, about the telling
+  page and the reply's page (`StoryArc.judged`). The telling page stays in the question because a reply rarely tells the
+  event again: asked about the reply alone, the act could stay open for good. So an act ends at the earliest after one
+  reply.
+- **Once told, it is asked about wherever the party is** (`StoryArc.toJudge`): in one saved story the telling page moved
+  the party to a second copy of the place, and the act would not have ended there.
+- **Offline (`spikes/arrival-335/telling.fsx`, a model that says yes to everything):** in all seven saved stories no act
+  ends on its telling page, and each ends on the next.
+- **The last act:** a final event told on the last page ends the act after the reply, and the page after closes the book
+  (a test).
+- **Rerun:** the seven openings, `new` only, the same marks, compared with the `head` arm above. At most 15 GPU minutes.
+
+**Shared with others:** the side quests' arrival rules (#334) and set pieces (#275) meet this code. Whichever merges
+second adds the check: arrival must not tell a thing whose way is shut.
+
