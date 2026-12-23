@@ -20,6 +20,18 @@ let lapsed (world: World) (promise: Promise) =
 /// The promises still owed to the party, oldest first: not paid and not lapsed.
 let opened (world: World) = world.Promises |> List.filter (fun promise -> promise.Open && not (lapsed world promise))
 
+/// `who` has paid the party this very reward (the same coin in all, or the same item) and the party has not moved since
+/// (#332, docs/design/promised-again.md): promised now, it is the same reward again.
+let justPaid (world: World) (who: CharacterId) (cp: int) (item: ItemId option) =
+    world.Promises
+    |> List.exists (fun promise ->
+        promise.From = who
+        && not promise.Open
+        && match world.PaidHere.TryFind promise.Id, promise.Item with
+           | Some _, Some paid -> item = Some paid
+           | Some paid, None -> item.IsNone && cp = paid
+           | None, _ -> false)
+
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
 /// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
 /// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`
@@ -81,7 +93,7 @@ let duplicates (accepted: (int * Op * World) list) =
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
 
     let again =
-        "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
+        "this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: leave it out; a member's part of the reward goes in the Shares of the KeepPromise"
 
     // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
     let unspent, uncovered =
