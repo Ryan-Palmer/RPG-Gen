@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-27",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde draws her weapon to intercept the lead thug's strike, while Fenn scrambles to his feet to shove a heavy crate into the path of the others.",
+    "Fenn draws his dagger to defend Ysolde while Ysolde attempts to shove the thug backward to create space.",
+    "Fenn tries to shield Ysolde from further strikes while reaching for her arm to pull her back to her feet. Ysolde attempts to draw her weapon to defend herself against the nearest thug.",
+    "Ysolde attempts to cast a protective ward on Fenn, while Fenn tries to use his dagger to parry the next incoming strike.",
+    "Fenn attempts to shove the lead thug backward to create space for Ysolde. Ysolde focuses her plea into a desperate cry for a divine sign or sudden protection."
+  ],
+  "untilFightEnds": true
+}

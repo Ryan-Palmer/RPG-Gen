@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-25",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Bram draws his weapon and calls out to the figure, while Mira examines the drag marks more closely to determine what left them.",
+    "Bram braces himself to counterattack the shadowy figure, while Mira searches for a way to flank the attacker or illuminate their position."
+  ],
+  "untilFightEnds": true
+}

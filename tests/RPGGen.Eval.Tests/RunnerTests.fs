@@ -27,7 +27,8 @@ let private scenario: Runner.Scenario =
       Opening = "compass"
       Setup = []
       Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ]
-      From = None }
+      From = None
+      UntilFightEnds = false }
 
 /// An opening page with these events.
 let private opening events : Page =
@@ -92,7 +93,8 @@ let tests =
                     Opening = "bell"
                     Setup = []
                     Player = Runner.Bot(EvalPrompts.Cooperative, 24)
-                    From = None }
+                    From = None
+                    UntilFightEnds = false }
 
               let scripted =
                   { bot with
@@ -422,6 +424,19 @@ let tests =
                           $"{scenario.Name}: a way to fall back"
 
                       Expect.equal scenario.Player.Turns 10 $"{scenario.Name}: ten lines"
+          }
+
+          test "the round-page fights (#400, #399) play on from a saved page and stop with the fight" {
+              for set, count in [ "rounds", 43; "rounds-aims", 22 ] do
+                  let scenarios =
+                      Runner.loadScenarios (System.IO.Path.Combine(Context.repoRoot, "evals", "scenarios", set))
+
+                  Expect.equal scenarios.Length count set
+
+                  for scenario in scenarios do
+                      Expect.isTrue scenario.UntilFightEnds $"{scenario.Name} stops"
+                      Expect.isSome scenario.From $"{scenario.Name} starts from a page"
+                      Expect.isLessThanOrEqual scenario.Player.Turns 6 $"{scenario.Name} plays at most six rounds"
           }
 
           test "the dev and heldout scenarios have no setup" {

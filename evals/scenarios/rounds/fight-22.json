@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-19",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde scrambles to grab her mace while Fenn attempts to use the canister as a shield or weapon against the first approaching worker.",
+    "Ysolde swings her mace at the nearest dockworker to create space, while Fenn attempts to scramble toward the edge of the canal to find an escape route.",
+    "Ysolde swings her mace wildly at the man who wounded Fenn while Fenn tries to scramble toward the water's edge to escape the circle.",
+    "Ysolde drops her mace and lunges to shield Fenn's body with her own, while Fenn reaches for his dagger in a desperate attempt to defend himself."
+  ],
+  "untilFightEnds": true
+}

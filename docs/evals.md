@@ -2194,3 +2194,6 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+
+**Round pages** (#400, #399; `docs/design/round-pages.md`). `run rounds --seeds 1 --no-notebook` plays 43 saved fights on from the page before each,
+with the player's saved words and new dice, until the fight ends (`untilFightEnds`). `run rounds-aims --seeds 2 --no-notebook` plays 22 others. They need the local runs they name.

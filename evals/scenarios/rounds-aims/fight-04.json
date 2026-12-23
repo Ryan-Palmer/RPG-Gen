@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261218-144442-arc-dev-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "We deal with whatever we meet, carefully.",
+    "We search the room beyond.",
+    "We take a short rest to tend any hurts.",
+    "We press on deeper into the hold."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-19",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde draws her weapon and prepares to defend Fenn, while Fenn attempts to use the canister to create a distraction.",
+    "Ysolde grabs Fenn's arm to pull him toward the edge of the canal while Fenn tries to find his bearings in the smoke.",
+    "Fenn and Ysolde turn toward the source of the ringing sound to investigate the dark waters.",
+    "Ysolde attempts to stem her bleeding while Fenn prepares to plunge into the water to find the source of the ringing.",
+    "Ysolde attempts to pull Fenn from the canal while scanning the dockworkers for an opening to flee."
+  ],
+  "untilFightEnds": true
+}

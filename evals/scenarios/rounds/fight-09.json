@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261216-101855-r5-nb-b",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her hammer at the lunging creature, and Pip draws his weapon to meet the charge.",
+    "Hilde swings her shield at the Drowned Stalker while Pip attempts to recover and strike at the Drowned Guard.",
+    "Hilde and Pip continue to strike at the Drowned Stalker and the Drowned Guard."
+  ],
+  "untilFightEnds": true
+}

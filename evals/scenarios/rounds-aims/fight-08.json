@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261218-094744-arc-long-new",
+    "Scenario": "greyhollow-long",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her hammer in a wide arc to keep the corpse at bay, while Pip attempts to thrust the torch toward the creature's face to drive it back.",
+    "Hilde and Pip prepare for the creature's next move as it retreats into the shadows.",
+    "Hilde swings her warhammer in a heavy arc toward the creature's chest, while Pip aims his next arrow at the sludge-covered head."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261217-215034-arc-smoke",
+    "Scenario": "bell-long",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace to intercept the nearest enforcer while Fenn scrambles to grab the crate and retreat.",
+    "Ysolde attempts to shield Fenn from the next strike while Fenn tries to crawl toward the crate to use it as cover.",
+    "Ysolde swings her weapon at the nearest collector while Fenn tries to grab the crate and scramble away.",
+    "Ysolde attempts to shove the nearest collector away to create space, while Fenn tries to crawl toward the crate to secure it.",
+    "Ysolde attempts to grab Fenn and drag him toward the shadows of the stairs. Fenn tries to push himself up to grab his staff.",
+    "Ysolde attempts to push past the collector to reach Fenn, while the party tries to find a way to escape toward the canal."
+  ],
+  "untilFightEnds": true
+}
