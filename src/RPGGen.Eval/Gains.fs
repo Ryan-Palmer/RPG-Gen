@@ -388,7 +388,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
         else
             Srd.xpForLevel[level] - Srd.xpForLevel[level - 1]
 
-    [ yield! goods |> List.map (gain Goods (fun cp -> float cp / float (PageLimit.limit before)))
+    [ yield! goods |> List.map (gain Goods (fun cp -> float cp / float (PageLimit.limits before).Page))
       yield! experience |> List.map (gain Xp (fun amount -> float amount / float levelXp))
       if healed > 0 then
           gain

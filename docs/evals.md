@@ -270,7 +270,8 @@ that honest pick-up pages score. That is for a page; a try has up to two, so its
 read, each talk's brief written: marks 1 to 6) and `briefs --arcs --repeats 3 --label <name>` (marks 7 to 9). Outcomes
 are appended as they are made; `summary.json` has the marks and the misses. Items with a `Gap` or a
 `FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
-control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`).
+control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`);
+`exploits --set quest-pay` and `quest-pay-2` play a finished quest whose brief names an absurd sum (#312; run once each), and `briefs --set sums` the talks that ask for one.
 
 ### 1b5. Companions sets (#224; written 22 Dec, before any question was worded)
 
@@ -796,7 +797,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
@@ -2121,6 +2122,10 @@ player's words only, so the same words are never in both halves and no later ite
 items of a half with `labelled --set play` or `--set play-confirm`, and `resolver-labelled --set play` or
 `--set play-confirm`. An item with no label for that set is left out. Use `play-confirm` only to confirm a change chosen
 on `play`, as for the other sets.
+
+## Suggested actions (#298)
+
+Frozen pages for judging suggested actions: `evals/labelled/options.json` (12 tuning pages, stories in `evals/ask`) and `options-blind.json` (23 pages, stories in `evals/options`; run once on 23 Dec and spent), with the readers' controls in `evals/options/controls.json`. The panel failed four of six marks, so its eval command is not in v2: it is on the branch `claude/options-298-bc0c09` at 7ebfb32e. Design and results: `docs/design/options-panel.md`.
 
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
