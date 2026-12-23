@@ -632,6 +632,12 @@ let jobHooks (holders: string list) =
     |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
     |> enumAt [ "Hooks"; "Holder" ] holders
 
+/// The words of `count` rolled side jobs (#272), each at one of these kinds of place.
+let jobWords (kinds: string list) (count: int) =
+    forType<JobDraft.Jobs> Ids.Empty
+    |> sizeAt [ "Jobs" ] count count
+    |> enumAt [ "Jobs"; "Kind" ] kinds
+
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

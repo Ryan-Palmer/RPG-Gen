@@ -1,0 +1,112 @@
+/// Side jobs in words (#272, docs/design/jobs.md): code rolls the facts, the model names them.
+module RPGGen.Engine.JobPrompts
+
+open RPGGen.Core
+
+let writer =
+    [ "You are the dungeon master of an illustrated D&D storybook. Code has rolled the facts of some small jobs, and you put them into words in secret. Write only what you are asked for under WRITE NOW."
+      ""
+      "A job is a reason to go somewhere and meet somebody. You write who and what is there, never what will happen: the players decide what they do."
+      ""
+      "- Keep every rolled fact. Where two facts do not fit well together, find the plain, everyday reason why both are so."
+      "- Be concrete: a thing one could draw, a name on a door, a sum somebody owes. Plain words, short sentences. No mood words."
+      "- People have ordinary reasons for what they want, and nobody there is a villain."
+      "- Nothing hurries. A job can wait, so it has no deadline."
+      "- Keep to the world's tone and limits, and give new people and places names that suit it."
+      "- No job is a part of the main story, or needs its people and things." ]
+    |> String.concat "\n"
+
+let private taskLine (task: JobTask) (thing: string) =
+    match task with
+    | JobTask.Deliver ->
+        $"Take {thing} from the one who asks to the person at the place. It is done when that person has it. Object: this thing."
+    | JobTask.Fetch ->
+        $"Get {thing} from the place and bring it back. It is done when the one who asks has it. Object: this thing."
+    | JobTask.Bring ->
+        "Bring somebody from the place to the one who asks. It is done when they are together. Object: the one to be brought, who is somebody else than the person at the place."
+    | JobTask.Hunt ->
+        "Deal with a wild animal or a beast that does harm and lies up at the place. It is done when it is dead, or gone for good. Object: this creature, by the name people give it."
+    | JobTask.FindOut ->
+        "Find something out at the place. It is done when the one who asks has been told the answer. Object: empty. Hidden: the true answer, exactly."
+    | JobTask.WinOver -> "Get the person at the place to agree to something. It is done when they agree. Object: empty."
+    | JobTask.MakePeace ->
+        "Make peace between two people at the place. It is done when both agree. Object: the second of the two, who is somebody else than the person at the place."
+    | JobTask.Guard ->
+        $"Keep {thing} safe at the place from whoever is after it. It is done when nobody is after it any more. Object: this thing."
+    | JobTask.PutRight ->
+        $"Put something right at the place, to do with {thing}. It is done when it works, or is as it should be. Object: this thing."
+
+let private howLine (how: JobHow) =
+    match how with
+    | JobHow.AnyWay -> []
+    | JobHow.Unseen ->
+        [ "- How: nobody at the place may learn that the party did it, or who sent them. Say so in the goal, and why." ]
+    | JobHow.Unharmed -> [ "- How: nobody and nothing may be hurt over it. Say so in the goal, and why." ]
+
+let private twistLine (twist: JobTwist) =
+    match twist with
+    | JobTwist.GoodReason -> "the person at the place has a good reason not to give up what the party comes for."
+    | JobTwist.Rival -> "somebody else is after the same thing, for a reason of their own. Say who, and what they do about it."
+    | JobTwist.LeftOut -> "the one who asks has left something out that matters, and is ashamed or afraid to say it."
+    | JobTwist.Mistaken -> "it is not what the one who asks thinks it is. Say what it really is."
+    | JobTwist.Unwilling -> "the one to be brought does not want to come. Say why."
+    | JobTwist.KnowsGiver ->
+        "the person at the place knows the one who asks from before, and not fondly. Say what lies between them."
+    | JobTwist.Closed -> "strangers are not let in at the place. Say why, and who keeps them out."
+
+let private rolled (world: World) (index: int) (roll: JobRoll) =
+    let thing = roll.Thing |> Option.defaultValue "a thing"
+
+    let want =
+        roll.Want
+            .Replace("{other}", "the person at the place")
+            .Replace("{thing}", thing)
+            .Replace("{place}", "the place")
+
+    let giver = world.Characters[roll.Giver]
+
+    [ $"JOB {index + 1}"
+      $"- The one who asks: {giver.Name}, {giver.Concept}. They want {want}."
+      $"- The task: {taskLine roll.Task thing}"
+      "- The place it leads to is new, outside where the party is now. Take the one of these kinds that suits this country and this job best:"
+      for place in roll.Places do
+          let people = String.concat ", " place.Trades
+          $"  - {place.Kind} (people there: {people}). {place.See} {place.Ask}"
+      $"- The person at the place wants something for themselves: {roll.Theirs}."
+      yield! howLine roll.How
+      match roll.Twist with
+      | Some twist -> $"- Hidden, what the party does not know: {twistLine twist}"
+      | None when roll.Task = JobTask.FindOut -> ()
+      | None -> "- Hidden: nothing. Leave it empty: this job is what it seems." ]
+
+/// The request for `rolls`, at the party's place.
+let user (world: World) (pages: Page list) (rolls: JobRoll list) =
+    [ yield (Slice.stateSlice world pages).TrimEnd()
+      match world.Arc with
+      | Some arc ->
+          yield ""
+          yield $"THE MAIN STORY, which no job touches: {arc.Throughline}"
+
+          for entry in arc.Cast do
+              yield $"- {entry.Name}: {entry.Role}"
+      | None -> ()
+      yield ""
+      yield "THE ROLLED JOBS:"
+
+      for index, roll in List.indexed rolls do
+          yield! rolled world index roll
+
+      yield ""
+      yield $"WRITE NOW: these {rolls.Length} jobs, in this order. Each field is one short sentence, or a name."
+      yield "- Kind: the kind of place you took, copied exactly."
+      yield "- PlaceName: its own name. PlaceLook: what one sees on coming there."
+      yield "- PersonName, PersonLook: the person at the place, their work and how they look."
+      yield "- PersonWants: what they want for themselves, worded for this place."
+      yield "- ObjectName, ObjectLook: the object that the task names, and how it looks. Both empty when it says so."
+      yield "- Why: why it matters to the one who asks. An ordinary reason that a stranger would understand."
+      yield
+          "- Hidden: exactly what the party does not know, as plain fact: who did what, and why. It is for the game master alone."
+      yield
+          "- Goal: what the one who asks would tell a stranger: what to do, where, and when it is done. Name the place, and the person or object if the one who asks knows of them. Never tell or hint at anything in Hidden."
+      yield "- Title: the job's name, two to five words. It never gives away what is hidden." ]
+    |> String.concat "\n"
