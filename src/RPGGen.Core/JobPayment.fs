@@ -35,8 +35,8 @@ let private promiseOf (world: World) (side: SideQuest) =
 
 /// The story has settled this job's pay itself, so code adds none: `who` still owes the party something they promised in
 /// words (the sum they agreed stands), or has paid such a promise since the job was taken; or a member's coin went up
-/// with them there, on the last page or the page that finished the quest.
-let private settledInWords (pages: Page list) (world: World) (side: SideQuest) (taken: int) (who: CharacterId) =
+/// with them there, on the page that settled the job or the one that finished the quest.
+let private settledInWords pages (world: World) (side: SideQuest) (taken: int) (settled: int) (who: CharacterId) =
     let jobs =
         world.Sides
         |> List.choose (fun other -> giver other |> Option.map (fun giver -> promiseId giver other.Key))
@@ -54,8 +54,6 @@ let private settledInWords (pages: Page list) (world: World) (side: SideQuest) (
             | PromiseKept id -> theirs |> List.exists (fun promise -> promise.Id = id)
             | _ -> false)
 
-    let last = pages |> List.tryLast |> Option.map _.Number
-
     let paidLoose =
         pages
         |> List.indexed
@@ -66,7 +64,7 @@ let private settledInWords (pages: Page list) (world: World) (side: SideQuest) (
                     | QuestEnded(quest, Completed _) -> quest = side.Quest
                     | _ -> false)
 
-            (Some page.Number = last || finishes)
+            (page.Number = settled || finishes)
             && (let after = Evolve.ofPages (List.truncate (index + 1) pages)
 
                 let coin =
@@ -80,7 +78,8 @@ let private settledInWords (pages: Page list) (world: World) (side: SideQuest) (
     theirs |> List.exists _.Open || paidSince || paidLoose
 
 /// What code does about the jobs' pay after page `page`. `world`: after it, with what the step made of the side quests
-/// (`SideQuests.reached`, `SideQuests.after`). A job settled on this page is owed, by a person outside the party; a job
+/// (`SideQuests.reached`, `SideQuests.after`). A settled job is owed by a person outside the party, one who has left it
+/// since included; a job
 /// whose pay was handed over is over, with no question asked; and a job whose quest failed is owed nothing more.
 let after (pages: Page list) (world: World) (page: int) : Event list =
     world.Sides
@@ -88,10 +87,10 @@ let after (pages: Page list) (world: World) (page: int) : Event list =
         let hook = world.Hooks |> List.tryFind (fun hook -> hook.Key = side.Hook)
 
         match side.Stage, promiseOf world side, giver side, hook with
-        | SideReturning settled, None, Some who, Some({ Taken = Some(_, taken) } as hook) when settled = page ->
+        | SideReturning settled, None, Some who, Some({ Taken = Some(_, taken) } as hook) ->
             let sum = gold world hook.Pay
 
-            if sum = 0 || List.contains who world.Party || settledInWords pages world side taken who then
+            if sum = 0 || List.contains who world.Party || settledInWords pages world side taken settled who then
                 []
             else
                 [ PromiseMade

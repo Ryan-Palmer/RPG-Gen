@@ -1129,6 +1129,10 @@ let private payTests =
                           Party = tam :: world.Party }
                       5)
                   "a companion owes the party nothing new"
+
+              match JobPayment.after (pages @ [ page 6 [] ]) world 6 with
+              | [ PromiseMade promise ] -> Expect.equal promise.Cp 1500 "owed once they have left it"
+              | other -> failtestf "one promise: %A" other
           }
 
           test "a sum agreed or paid in words stands, and code adds none" {

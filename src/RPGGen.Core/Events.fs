@@ -46,7 +46,8 @@ type Event =
     | PromiseKept of promise: PromiseId
     /// Part of a promise of coin was paid (#245): it owes `cp` less.
     | PromisePaid of promise: PromiseId * cp: int
-    /// A promise can no longer be kept (#251): its promiser died or the promised item left them. It stays closed.
+    /// A promise can no longer be kept (#251): its promiser died, the promised item left
+    /// them, or the job it was for has failed (#334). It stays closed.
     | PromiseLapsed of promise: PromiseId
     | TimeAdvanced of minutes: int
     /// Under a minute of game time (#1): added to `World.Seconds`, carrying whole minutes into the clock.

@@ -248,7 +248,7 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
     }
 
 /// `jobs choose`: J1 and J2, every line played as one full turn on the page where its jobs were offered, then the part of
-/// the step after the page that takes a job. Every job is asked about, so a wrong one shows what the right one got.
+/// the step after the page that takes a job. One question names every job offered.
 /// Prints keys only.
 let chooseRun (smoke: bool) (repeats: int) (label: string) =
     task {
