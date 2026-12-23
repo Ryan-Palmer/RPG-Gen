@@ -587,14 +587,15 @@ let evolve (world: World) (event: Event) : World =
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
-/// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
-/// while it was the latest page), then the story arc's events of the plot step (#211), then the DM's notebook as the plot
-/// step left it (#30).
+/// Everything a page committed to the log, in order: its own events, then the story arc's events of the plot step (#211),
+/// then the DM's notebook as the plot step left it (#30), then its asides' (#120: facts told at the table while it was
+/// the latest page). The asides come last because the player asks after the plot step: a look it wrote does not wipe
+/// what the table was told about it (#341).
 let pageEvents (page: Page) =
     page.Events
-    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
     @ (page.Arced |> Option.defaultValue [])
     @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
+    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty

@@ -320,8 +320,8 @@ type Page =
         Image: string option // path relative to the story folder
         Audio: string option
         Timings: Map<string, float> // stage -> seconds
-        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
-        /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
+        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold last of the
+        /// page's (Evolve.pageEvents). Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
         Asides: Aside list option
         /// A model-written title for the chapter this page begins (#113), set by the Server when the page is written, if
         /// it begins one and the model answered; None otherwise (and in older logs): the chapter keeps its code-made name.
@@ -331,11 +331,11 @@ type Page =
         /// chronicle.jsonl on load). Missing = None.
         Chronicle: Chronicle option
         /// The DM's notebook as the plot step left it after this page (#30), if the step ran; it is folded after the
-        /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
+        /// page's events and `Arced` (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
         /// load), and never shown to the players. Missing = None.
         Plotted: DmNotebook option
         /// The story arc's events of the plot step after this page (#211, docs/design/story-arc.md §9): binds, beats,
-        /// acts, judged places, revisions. Folded after the page's events and asides, before `Plotted`
+        /// acts, judged places, revisions. Folded after the page's events, before `Plotted`
         /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on load), never shown to the
         /// players. Missing = None.
         Arced: Event list option
