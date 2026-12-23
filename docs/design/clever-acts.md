@@ -70,6 +70,8 @@ S4: 98.1% of 1,956 fights ended early would have been won. A blow in round 1 is 
 
 How it got there. Three earlier versions were scored on the way: S3 1.3 with S2 broken by give up (5.2), then 1.7 (3.9), then 1.6 with S2 held. Then, all on the seeds from 200001: edges for the whole fight (S3 2.2, hinder over S2 at 3.2), and a give up that also opens the foe (S3 2.7, but S2 3.6 to 3.8). The last breaks S2, so give up stays weak. **S3 at 3 needs give up over S2, or a Hide stronger than the SRD's.**
 
+**Ryan accepts S3 as it is (23 Dec: "Yes, accept it").** It is an exception: the mark stays failed, and the edges are judged again in play-testing.
+
 If S1 or S2 fails, the edge gets weaker; the mark stays.
 
 **The question,** on a blind set of 60 acts written by a fresh agent that sees neither the prompt nor this page, run once:
