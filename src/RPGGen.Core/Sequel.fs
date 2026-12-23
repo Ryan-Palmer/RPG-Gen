@@ -421,12 +421,14 @@ type Picks =
         Earlier: string list
     }
 
-/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first.
+/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first. Never someone
+/// in the party: a companion who owes is no one from the past (#324).
 let private threadOf (sequel: Sequel) : Thread option =
     let world = sequel.World
 
     let promised () =
         world.Promises
+        |> List.filter (fun promise -> not (List.contains promise.From world.Party))
         |> List.tryPick (fun promise ->
             World.tryCharacter promise.From world
             |> Option.map (fun who ->

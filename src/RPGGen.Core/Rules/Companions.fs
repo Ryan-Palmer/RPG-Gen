@@ -229,6 +229,52 @@ let private takenBack (world: World) (person: Character) : Event list =
           if armorClass <> after.Characters[who].ArmorClass then
               ArmorClassSet(who, armorClass) ]
 
+/// What the accepted ops of one answer, each with the world it was decided against, gave the party for good out of what
+/// a companion brought (§4, #324), with everything inside it: a thing that pays a promise, or one handed to a member who
+/// pays coin in the same answer, but not to somebody else. Anything else handed over is a loan.
+let givenForGood (accepted: (Op * World) list) : Event list =
+    let coin =
+        accepted
+        |> List.choose (function
+            | ChangeGold(who, cp), _ -> Some(who, cp)
+            | _ -> None)
+
+    let paysFor (keeper: CharacterId option) (taker: CharacterId) =
+        coin
+        |> List.exists (fun (who, paid) ->
+            who = taker
+            && paid < 0
+            && not (coin |> List.exists (fun (other, cp) -> cp = -paid && Some other <> keeper)))
+
+    /// The things the op gives to a member for good, and that member.
+    let given (op: Op) (before: World) =
+        match op with
+        | PayPromise(_, taker, _, items) -> items |> List.map (fun item -> item, taker)
+        | TransferItem(item, Destination target) ->
+            let promised = before.Promises |> List.exists (fun promise -> promise.Open && promise.Item = Some item)
+
+            Denials.holderOf before Set.empty target
+            |> Option.filter (fun taker ->
+                List.contains taker before.Party
+                && (promised || paysFor (World.keeperOf before before.Items[item]) taker))
+            |> Option.map (fun taker -> item, taker)
+            |> Option.toList
+        | _ -> []
+
+    [ for op, before in accepted do
+          for item, taker in given op before do
+              let after = Evolve.fold before [ ItemTransferred(item, HeldBy taker) ]
+              let has (world: World) (who: CharacterId) (id: ItemId) = World.keeperOf world world.Items[id] = Some who
+
+              for owner in before.Party |> List.choose before.Characters.TryFind do
+                  let gone =
+                      owner.Brought
+                      |> Option.defaultValue Set.empty
+                      |> Set.filter (fun id -> has before owner.Id id && not (has after owner.Id id))
+
+                  if not gone.IsEmpty then
+                      BroughtGiven(owner.Id, Set.toList gone) ]
+
 /// The companion leaves the party (§4), standing where it stands, with everything they hold and what they brought.
 let leave (world: World) (attitude: Attitude) (person: Character) : Checked<Event list> =
     match leaveProblems world person with

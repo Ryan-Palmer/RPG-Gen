@@ -89,7 +89,7 @@ let attempt context (world: World) (rested: bool) raw =
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world mechanics "" raw
+    Resolve.attempt context world mechanics [] "" raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
 let withTam (promised: bool) =
@@ -133,7 +133,7 @@ let private judge odds (world: World) (context: Decide.Context) raw =
           Rested = false
           Played = [] }
 
-    let applied = Resolve.attempt context world mechanics "" raw
+    let applied = Resolve.attempt context world mechanics [] "" raw
 
     (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
 

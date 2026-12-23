@@ -32,6 +32,7 @@
     <Compile Include="TableAnswerTests.fs" />
     <Compile Include="SpeechTests.fs" />
     <Compile Include="NotebookPromptTests.fs" />
+    <Compile Include="AgreedPriceTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
     <Compile Include="BriefTests.fs" />

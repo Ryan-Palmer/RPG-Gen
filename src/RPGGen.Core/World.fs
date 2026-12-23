@@ -83,7 +83,8 @@ type Character =
         /// everyone outside the party, and in logs written before #224.
         Joined: GameTime option
         /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
-        /// them when they leave. None wherever `Joined` is.
+        /// them when they leave. Without what they sold to a member or paid as a promised reward (#324). None wherever
+        /// `Joined` is.
         Brought: Set<ItemId> option
     }
 
