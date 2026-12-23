@@ -1,0 +1,85 @@
+# The picture shows the page's act (#371, #372, #376, #377, #378)
+
+23 Dec 2026. A design; nothing is built or run. The faults and their numbers are in `picture-reading.md`.
+
+## 1. The changes, in order of gain
+
+**A. One act, written from the finished page (#371, #372).** Today the Resolver writes the shot line before the page exists,
+and code writes the opening's. I propose one short Gemma call after the text, for every page, the opening too. It reads the page's own
+words, the place's name and the names of the people the players can see. It gives typed fields, and code joins them into the line:
+
+| Field | What it is |
+|---|---|
+| `Moment` | The one act the page turns on, in one sentence. Not what was tried and did not happen |
+| `People` | Up to four. `Who`: a choice among those present. `Body`: what the body and hands do (kneels, hauls on a rope) |
+| `Distance` | A choice: close on hands or a face, waist up, whole bodies, far and small. Code leaves out the last page's |
+
+No weather, no light, no camera angle: #373 gives the first two, and readers seldom saw an angle that was asked for.
+
+- *Why not only a better Resolver line?* It cannot serve the opening, and it cannot be tested on the frozen set. The new call can: those pages have their text.
+- *Then `Illustration` leaves the Resolver.* The speed study puts that at about .25 s sooner to the first words. The plate comes about .5 s later
+  (my estimate). This breaks the cassettes: one shared recording. The empty plate has no caption while the text is being written.
+- *If the call fails:* the page's summary is the line; the opening keeps today's.
+- The line is stored in `Page.Shot` as now, so the cast question, the caption and old stories do not change.
+
+**B. Whole weapons in portraits (#376).** `portraitPrompt` gains: weapons whole, sheathed or hung at the belt or back; both hands empty and open.
+Then Gemma is asked one closed question on a new portrait: are both hands empty? On a NO it is drawn once more with another seed, and the second is kept.
+The question goes in only if it passes mark 3.
+
+**C. Grown small people (#377).** `lead` says "a grown woman, a halfling" for a halfling or gnome who is not a child (`Portraits.isChild`). In #112
+the lead alone did not change Hilde, so three wordings are tried on Mira: that one; "an adult woman of about thirty, a halfling, with a grown woman's
+face and proportions"; and the second with "short" in place of "halfling". The simplest that passes is kept.
+
+**D. The portraits change places (#378).** On every second page the references, and the people described with them, go in the
+opposite order. `Illustrate.cast` still picks who; only its result is turned.
+
+Portraits already drawn stay as they are.
+
+## 2. Who edits what
+
+Proposed to #373's session, no answer yet: it has `pagePrompt` (weather, time, inside or outside) and who `cast` picks. I have the shot line, `shotOf`,
+`portraitPrompt`, `lead` and the order. I land after it and after #34, and head is v2 with both in.
+
+## 3. Marks, frozen before any run
+
+**Pages.** Wording is tuned only on 40 pages that code picks from recent saved dev runs, 10 of them fight rounds. The gate is 48 pages of
+`evals/images/dev.jsonl`: of each of the 8 stories the opening and pages 2, 4, 6, 9 and 11. Its new lines are written once, with the wording frozen.
+Readers are two Claude subagents for each pack, blind to the arm, using the sheet of #369. Both arms are read afresh.
+
+| # | Mark | Needs |
+|---|---|---|
+| 1 | Lines, no drawing: both readers say the line shows one act that the page tells | at least 43 of 48 |
+| 2 | Lines: people only look, stand or watch / something the page does not tell | at most 5 of 48 / at most 2 of 48 |
+| 3 | Hands question, on the saved portraits, against labels made first by two readers | agrees on 80%, finds 2 in 3 of the full hands |
+| 4 | Portraits, 6 heroes, 4 seeds, head and new: `held` marked 1 or 2 by either reader | at most half of head's |
+| 5 | The same portraits: things in the look that are not drawn | no more than 2 above head |
+| 6 | Mira, 8 seeds: both readers say a grown woman | at least 6 of 8 |
+| 7 | Blind, once: a gnome woman and a halfling man, 4 seeds each: grown | at least 6 of 8 |
+| 8 | **Pages, 48 pairs, same seeds: which picture shows the page's act better?** Pairs where both readers choose the same side | new wins at least two in three, and a one-sided sign test is under 5% |
+| 9 | `moment` marked 2, both readers' marks added | falls by at least a third |
+| 10 | The 8 openings, within mark 8 | new wins more than it loses |
+| 11 | Whole bodies at one distance (`framing` = `full`) | at most 65% (82% in the study) |
+| 12 | Pages in the opposite order that show two heroes: they stand the other way round from head | at least half |
+| 13 | Every other fault class of the sheet, page by page, new against head | not worse (sign test, 5%) |
+
+- **If 1 or 2 fails,** nothing is drawn. The wording goes back to the tuning pages, and a second try needs new gate pages.
+- **If 3 fails,** B goes in without the second drawing. **If 11 fails,** `Distance` comes out. **If 12 fails,** D comes out. Each removal is
+  redrawn on its pages before the change lands.
+- **On 13:** eleven classes at 5% give a false alarm often. A class that fails is drawn again in both arms with other seeds, and it fails for good only
+  if it is worse there too.
+- Marks 8 and 9 test A to D together. If they pass and 13 fails, the parts are taken out one at a time to find the cause.
+- The readers are the same model as each other, so they show a repeatable reading, not Ryan's taste. The 48 pairs go on one local sheet for Ryan.
+
+## 4. Cost
+
+Estimates, from 11 s a portrait and 15 s a page (less with #34).
+
+| Run | Which | Minutes |
+|---|---|---|
+| Lines: tuning (up to 3 rounds), then the gate once | Gemma | 10 |
+| Hands question on the saved portraits | Gemma | 3 |
+| Portraits: 3 wordings, weapons, the blind two | ComfyUI | 15 |
+| 48 pages in both arms, with their portraits | ComfyUI | 30 |
+| Held back: a second drawing for mark 13 | ComfyUI | 25 |
+
+The first Gemma run needs no drawing and does not wait for #373. No fight has ever been illustrated, so fights are read as lines only.
