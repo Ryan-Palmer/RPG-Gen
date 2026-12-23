@@ -1,5 +1,6 @@
 /// The side-quest situations (#272, docs/design/side-quests-in-play.md section 8): ten frozen places with people, a main
-/// story and a job on offer (evals/side-quests/situations.json, whose words an independent author wrote), each made into
+/// story and a job on offer (evals/side-quests/situations.json, and situations2.json for the last run of D1 to D3; an
+/// independent author wrote the words of each), each made into
 /// a story whose next page can be played. The set changes only in a commit of its own.
 module RPGGen.Eval.SideQuestSet
 
@@ -12,11 +13,13 @@ type Place = { Name: string; Description: string }
 type Person =
     { Name: string
       Concept: string
+      Pronouns: Pronouns option // None in the first set, which is older than #311
       Attitude: Attitude }
 
 type Hero =
     { Name: string
       Concept: string
+      Pronouns: Pronouns option
       Level: int }
 
 /// Someone or something the main story still needs.
@@ -67,7 +70,7 @@ let private bible: WorldBible =
 /// A hero of the set as a fighter: the set gives a name and a concept, and no rule of a side quest reads the class.
 let private hero (hero: Hero) : Setup.PcSpec =
     { Name = hero.Name
-      Pronouns = None // the frozen set is older than #311
+      Pronouns = hero.Pronouns
       Concept = hero.Concept
       Visual = hero.Concept
       Description = ""
@@ -203,7 +206,7 @@ let opening (situation: Situation) : Event list =
         |> List.map (fun person ->
             CreateCharacter
                 { Name = person.Name
-                  Pronouns = None
+                  Pronouns = person.Pronouns
                   Concept = person.Concept
                   Visual = person.Concept
                   Description = person.Concept

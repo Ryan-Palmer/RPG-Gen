@@ -13,6 +13,9 @@ open RPGGen.Engine
 let private file (name: string) = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
 
 let situations () = SideQuestSet.load (file "situations")
+
+/// Ten more, for the last run of D1 to D3: the first ten have shaped the draft twice.
+let draftSituations () = SideQuestSet.load (file "situations2")
 let hubs () = JobSets.hubs (file "hubs")
 
 /// The frozen player lines: `agree` (spent: H4 failed on it, 22 Dec) or `agree2`.
@@ -397,7 +400,7 @@ let sideRun (smoke: bool) (repeats: int) (label: string) =
                 outcome.Seconds
                 error
 
-        let situations = situations () |> List.truncate (if smoke then 2 else System.Int32.MaxValue)
+        let situations = if smoke then List.truncate 2 (situations ()) else draftSituations ()
 
         let! outcomes = JobDrafts.run draft repeats record situations
         File.WriteAllText(Path.Combine(folder, "reader.md"), JobDrafts.sheet situations outcomes)

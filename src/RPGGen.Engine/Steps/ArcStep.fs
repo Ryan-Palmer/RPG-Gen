@@ -612,7 +612,8 @@ let seed
 
 /// The small story of a job the party took (`hook`: `SideQuests.undrafted`). Core's checks (`SideQuests.ofQuest`) refuse a
 /// draft; the main arc's questions on each part, and clues that lead past their part, only ask for a better one. One retry
-/// carries all of it, and the first draft is kept if only the second is refused. `pages`: the job taken on them.
+/// carries all of it. The second draft is asked the same questions, and of two that Core takes the one with fewer faults is
+/// kept, the second when they are equal. `pages`: the job taken on them.
 let quest
     (calls: ArcWriter)
     (jobs: JobWriter)
@@ -647,34 +648,37 @@ let quest
             return (failed |> List.map (fun (name, check) -> $"{name}: {failedWords check}")) @ strayed
         }
 
+    // A draft as Core sees it, with what the questions and the clues say against it.
+    let judged (drafted: Result<SideDraft.Quest, string>) =
+        task {
+            match drafted with
+            | Error error -> return Error [ error ], []
+            | Ok draft ->
+                let made = SideQuests.ofQuest pages hook draft
+                let! faults = faults draft made
+                return made, faults
+        }
+
     task {
-        let! first, faults =
-            task {
-                match! write prompt with
-                | Error error -> return Error [ error ], []
-                | Ok draft ->
-                    let made = SideQuests.ofQuest pages hook draft
-                    let! faults = faults draft made
-                    return made, faults
-            }
+        let! drafted = write prompt
 
-        match first, faults with
+        match! judged drafted with
         | Ok side, [] -> return Ok side
-        | _ ->
-            let problems =
-                match first with
-                | Ok _ -> faults
-                | Error problems -> problems @ faults
+        | first, firstFaults ->
+            let refused =
+                (match first with
+                 | Ok _ -> []
+                 | Error problems -> problems)
 
-            let! second = write (againWith prompt problems)
+            let! redrafted = write (againWith prompt (refused @ firstFaults))
+            let! second, secondFaults = judged redrafted
 
             return
-                match
-                    second |> Result.mapError List.singleton |> Result.bind (SideQuests.ofQuest pages hook), first
-                with
-                | Ok side, _
-                | Error _, Ok side -> Ok side
-                | Error problems, Error _ -> Error(String.concat "; " problems)
+                match first, second with
+                | Ok side, Ok _ when firstFaults.Length < secondFaults.Length -> Ok side
+                | _, Ok side
+                | Ok side, Error _ -> Ok side
+                | Error _, Error problems -> Error(String.concat "; " problems)
     }
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone

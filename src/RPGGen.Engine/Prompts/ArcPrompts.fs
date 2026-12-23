@@ -350,11 +350,11 @@ let questUser (world: World) (pages: Page list) (hook: Hook) =
               "WRITE NOW: this job as a small story near here in three parts, then its reward. Doing the job gets done exactly what was asked, no less and nothing else."
           yield $"- Shape: the kind of job. One of: {shapes}."
           yield
-              $"- Cast: two to five people, creatures, places and things that the parts need: new ones, or from HERE by their exact names. {holder} is in the cast already, so do not list that name. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe or Dangerous. Hub: NotHub, unless it is a place where strangers could hear of paid work. Include at least one new place."
+              $"- Cast: two to five people, creatures, places and things that the parts need: new ones, or from HERE by their exact names. {holder} is in the cast already, so do not list that name. Name: an exact name. Role: one line. Kind: Person, Creature, Place or Thing. Wants: a person's or creature's aim in one sentence, else empty. Safety: Safe or Dangerous. Hub: NotHub, unless it is a place where strangers could hear of paid work. Pronouns: a person's or creature's, She, He, They or It (They for a band; It for an animal or a thing); It for a place or a thing. Include at least one new place."
           yield
               "- Who: the cast name of the person or creature the job matters to most. Loses: what they lose if it fails."
           yield
-              "- Obstacle: what stands in the way. Setback: what turns out to be worse or different than it seemed. Climax: where the job is decided, with the one or the thing that it is about."
+              "- Obstacle: what stands in the way. Setback: a new trouble that comes on top of it: something that happens, or someone or something that is there. Climax: the scene just before the job is decided, with the one or the thing that it is about in it, and never how it ends."
           yield
               "  For each of the three. What: one page-sized sentence of at most 25 words saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names that What names."
           yield

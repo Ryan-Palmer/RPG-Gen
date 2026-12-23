@@ -143,10 +143,14 @@ let tests =
           }
 
           test "a job taken waits for its draft, in every situation" {
-              for situation in situations.Value do
-                  let hook = SideQuests.undrafted (Evolve.ofPages (JobDrafts.taken template situation)) 1
+              let fresh = JobsCommand.draftSituations ()
+              Expect.equal fresh.Length 10 "the last run's set"
 
-                  Expect.equal (hook |> Option.map _.Title) (Some situation.Job.Title) situation.Key
+              for situation in situations.Value @ fresh do
+                  let world = Evolve.ofPages (JobDrafts.taken template situation)
+                  let hook = SideQuests.undrafted world 1
+                  // No titles in the message: the new set is read by nobody before its run.
+                  Expect.isTrue (hook |> Option.exists (fun hook -> hook.Title = situation.Job.Title)) situation.Key
           }
 
           test "D2's reader gets the job, each part and its clues, and is told of a missing draft" {

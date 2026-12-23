@@ -268,6 +268,14 @@ the same labels on all 24.
   rounds, so they no longer count. The marks do not change: D1 at least 27 of 30, D2 at least 8 of 10 by a new reader, D3
   p95 at most 30 s. The set runs once. If D2 fails, the drafts stop, and the next idea is that code drafts a job from a
   table.
+- **What changed for the third run.**
+  - A person or place of the story that a draft names, but does not list, is put in its cast by code. On the 60 saved first
+    drafts Core now refuses 2 and not 28.
+  - The second draft is asked the same questions. Of two drafts that Core takes, the one with fewer faults is kept, the
+    second when they are equal. Faults still never refuse the only draft.
+  - The request asks for a setback that happens or is there, and for a climax just before the job is decided, never how it
+    ends. The climax's words are changed too because 3 of the 8 fails had a climax that told the outcome or the deed.
+  - The request says what `Pronouns` are, in the main arc's words (#311).
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
 

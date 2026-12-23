@@ -1006,6 +1006,23 @@ let tests =
                   "the first is kept"
 
               Expect.equal asked.Count 2 "one retry in all"
+
+              let worse =
+                  { deed with
+                      Setback = part "The party finds a hole." "Wat Blueing" }
+
+              Expect.equal
+                  (climaxOf (checking "The party finds" [ Ok deed; Ok worse ]))
+                  deed.Climax.What
+                  "the second is asked too, and has more faults"
+
+              Expect.equal (climaxOf (checking "The party finds" [ Ok worse; Ok deed ])) deed.Climax.What "fewer faults"
+
+              Expect.equal
+                  (climaxOf (checking "The party finds" [ Ok misnamed; Ok worse ]))
+                  worse.Climax.What
+                  "faults never refuse the only draft"
+
               Expect.isError (checking "The party finds" [ Ok misnamed; Error "away" ]) "neither draft can be used"
 
               let failed = failedStep

@@ -348,6 +348,37 @@ let private hookTests =
                   "nobody asks about it there, so the party must not agree and get nothing"
           }
 
+          test "a known person or place that a draft names is cast by code; a stranger is refused" {
+              let at (via: string) (part: SideDraft.Beat) =
+                  { part with
+                      Routes = { part.Routes.Head with Via = via } :: part.Routes.Tail }
+
+              let made via =
+                  sideOf
+                      []
+                      { draft with
+                          Obstacle = at via draft.Obstacle }
+
+              let sited (name: string) (entity: EntityRef) =
+                  let side = Expect.wantOk (made name) name
+
+                  let entry =
+                      Expect.wantSome (side.Cast |> List.tryFind (fun entry -> StoryArc.sameName entry.Name name)) name
+
+                  Expect.equal (entry.Bound |> Option.map fst) (Some entity) "the one in the story"
+                  Expect.equal side.Beats.Head.Routes.Head.Via (Some entry.Key) "the clue is there"
+
+              sited "cliff foot" (Location here)
+              sited "Wolf" (Character wolf)
+              Expect.isError (made "Nobody Known") "a stranger"
+              Expect.isError (made "Mira") "never one of the party"
+
+              Expect.isFalse
+                  ((Expect.wantOk (made "anywhere") "as drafted").Cast
+                   |> List.exists (fun entry -> entry.Name = "Wolf"))
+                  "nobody the draft does not name"
+          }
+
           test "a part strays when two of its clues are with what only a later part needs" {
               let side = withHandIn
               let key name = (side.Cast |> List.find (fun entry -> entry.Name = name)).Key

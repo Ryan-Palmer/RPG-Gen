@@ -241,6 +241,41 @@ module SideQuests =
             World.tryLocation id world
             |> Option.map (fun place -> entry CastPlace place.Name "where the job was offered" (Location id))
 
+    /// The people and places of the story that a draft names but does not list in its cast, as cast drafts: the writer reads
+    /// them under HERE, and half of its first drafts were refused for a clue at the party's own place (#272, D2).
+    let private alreadyHere (world: World) (draft: SideDraft.Quest) : ArcDraft.Cast list =
+        let parts = [ draft.Obstacle; draft.Setback; draft.Climax ]
+
+        let named =
+            [ yield draft.Who
+              yield draft.HandIn
+              yield! draft.Reward.Needs
+              for part in parts do
+                  yield! part.Needs
+                  yield! part.Routes |> List.map _.Via ]
+
+        let entry name kind role safety pronouns : ArcDraft.Cast =
+            { Name = name
+              Kind = kind
+              Role = role
+              Wants = ""
+              Safety = safety
+              Hub = ArcDraft.NotHub
+              Pronouns = pronouns }
+
+        let wanted (name: string) =
+            named |> List.exists (StoryArc.sameName name)
+            && not (draft.Cast |> List.exists (fun cast -> StoryArc.sameName cast.Name name))
+
+        [ for person in world.Characters.Values do
+              if person.Kind = NonPlayer && wanted person.Name then
+                  entry person.Name ArcDraft.Person "someone already in the story" ArcDraft.Dangerous person.Pronouns
+          for place in world.Locations.Values do
+              if wanted place.Name then
+                  let safety = if world.Judged.TryFind place.Id = Some true then ArcDraft.Safe else ArcDraft.Dangerous
+
+                  entry place.Name ArcDraft.Place "a place already in the story" safety None ]
+
     /// The person or place a cast entry stands for, if the party has seen them: together on some page, and not a
     /// lurker they never noticed. Bound is not enough: a name can be in the world before any page brings it.
     let private seen (world: World) (met: Set<EntityRef>) (entry: CastEntry) : Contact option =
@@ -275,7 +310,9 @@ module SideQuests =
         | None, _ -> Error [ "nobody has taken this job" ]
         | _, None -> Error [ "whoever held this job is gone" ]
         | Some(quest, _), Some holder ->
-            let added, castProblems = StoryArc.castOf $"{key}k" world page [ holder ] draft.Cast
+            let added, castProblems =
+                StoryArc.castOf $"{key}k" world page [ holder ] (draft.Cast @ alreadyHere world draft)
+
             let cast = holder :: added
 
             let named (name: string) = cast |> List.tryFind (fun entry -> StoryArc.sameName entry.Name name)
