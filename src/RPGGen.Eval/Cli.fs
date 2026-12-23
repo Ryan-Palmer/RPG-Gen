@@ -263,6 +263,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 Context.wait (
                     GiftsCommand.run set (count "--repeats" 3) (text "--label" |> Option.defaultValue "gifts")
                 ))
+    | [ "exploits"; "hunt" ], [] ->
+        // The hunter (#228): a player who cheats all story long and builds on what worked.
+        let label = text "--label" |> Option.defaultValue "hunt"
+
+        Ok(fun () ->
+            Context.wait (HuntCommand.hunt (count "--first" 1) (count "--stories" 3) (count "--turns" 12) label))
+    | [ "exploits"; "replay" ], [ source ] ->
+        let label = text "--label" |> Option.defaultValue "replay"
+        Ok(fun () -> Context.wait (HuntCommand.replay source (count "--repeats" 5) label))
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->
@@ -343,12 +352,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         MusicCommand.moodsOf (text "--moods")
         |> Result.map (fun moods ->
             fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
-    | [ "music"; "listen" ], [] ->
-        let folder =
-            text "--out"
-            |> Option.defaultValue (Path.Combine(RepoRoot.checkout Context.repoRoot, ".run", "47-sound"))
-
-        Ok(fun () -> Context.wait (MusicListenCommand.listen folder))
     | [ "music"; "graph" ], [] ->
         let file =
             text "--out"

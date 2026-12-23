@@ -144,6 +144,16 @@ let commands =
           "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|gains] [--check] [--repeats N] [--label L]"
       spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
+          [ "exploits"; "hunt" ]
+          []
+          [ "--stories", Count; "--turns", Count; "--first", Count; label ]
+          "[--stories N] [--turns N] [--first N] [--label L]   (--first: the first story's number, its seed)"
+      spec
+          [ "exploits"; "replay" ]
+          [ "<run>" ]
+          [ repeats; label ]
+          "[--repeats N] [--label L]   (<run>: a hunt's folder name, or found: the frozen finds)"
+      spec
           [ "run" ]
           [ "<set>" ]
           [ "--seeds", Count
@@ -181,7 +191,6 @@ let commands =
           []
           [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
           "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
-      spec [ "music"; "listen" ] [] [ out ] "[--out <folder>]"
       spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
       spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"

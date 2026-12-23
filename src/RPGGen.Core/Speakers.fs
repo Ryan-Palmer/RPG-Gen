@@ -33,13 +33,10 @@ let text (narration: string) (quote: Quote) = narration.Substring(quote.Start, q
 let quotes (narration: string) : Quote list =
     quotations narration |> List.filter (text narration >> endsAsSpeech.IsMatch)
 
-/// Creatures of the SRD that cannot talk (#253).
-let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
-
-/// Those who can talk, people of one name and the same pronouns once: they share a voice (#345).
+/// Those who can talk (`Srd.talks`), people of one name and the same pronouns once: they share a voice (#345).
 let talkers (people: Character list) =
     people
-    |> List.filter (fun person -> person.StatBlock |> Option.forall (speechless.Contains >> not))
+    |> List.filter (fun person -> Srd.talks person.StatBlock)
     |> List.distinctBy (fun person -> Names.nameKey person.Name, person.Pronouns)
 
 /// Everyone the players could see before the last page or after it (a person can come or go on the page itself), and
