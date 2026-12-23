@@ -85,7 +85,7 @@ Ryan listened on headphones or stereo, so the one-speaker fault did not spoil th
 
 Four pieces (Calm 5, Mystery 5, Peril 1, Battle 5), each decoded at both precisions from one saved latent, so that only the sound differs. `RPGGen.Eval music listen` packs them as 16 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published.
 
-**Made on 23 December.** ComfyUI made each piece and decoded it at bf16, as the library's clips are (about 5 seconds each, peak 11.1 GB in all). Its `VAEComputeDtype` node cannot decode v1 at fp32: it leaves the vocoder's weight-normalised layers in bf16 and stops with an error. So the same latents were decoded at fp32 on the CPU with ComfyUI's own decoder code (about 40 seconds each). The decoder has no randomness. The rule was not changed.
+**Made on 23 December.** ComfyUI made each piece and decoded it at bf16, as the library's clips are (about 5 seconds each, peak 11.1 GB in all). Its `VAEComputeDtype` node cannot decode v1 at fp32: it leaves the vocoder's weight-normalised layers in bf16 and stops with an error. So the same latents were decoded at fp32 on the CPU with ComfyUI's own decoder code (about 40 seconds each). The decoder has no randomness. The saved files show that both decodings of a piece start from the same latent of the same run. Only installed software was used. The rule was not changed.
 
 | Arm | Sound |
 |---|---|
@@ -103,7 +103,14 @@ Four pieces (Calm 5, Mystery 5, Peril 1, Battle 5), each decoded at both precisi
 
 Twice is reported and decides nothing. A fifth version, one channel on both sides, was dropped before the run: on headphones it can only sound flatter. Four pieces is little evidence: this finds a large difference only.
 
-If Lossless wins, the library needs fp32 without that node: ComfyUI started with `--fp32-vae` (not tried yet), or the same decoding on the CPU.
+**If Lossless wins, the change is small.** Nothing changes in play: the app plays files made once.
+
+- Start ComfyUI with its own `--fp32-vae` option when music is made. Tried on the CPU, with ComfyUI's own loader: it runs and gives exactly the test's sound. On the GPU it is not tried; the decoder may need more memory there than the 11.1 GB peak of bf16.
+- Save FLAC and not MP3: `music draw`'s save step, the library's file names and the server's file types. A minute is about 6.5 MB, against about 2 MB as an MP3.
+- Make the 24 v1 clips again. Their seeds give the same music (the test's four pieces match their earlier MP3s, correlation 0.999 or more), at about 5 seconds each on the GPU at bf16.
+- The nine XL clips stay as they are: their code is deleted, and XL is not decoded in bf16.
+
+Decoding on the CPU instead takes about 40 seconds a clip (10 threads), about 16 minutes for the 24. It needs a tool that is not written, so the option is the simpler way.
 
 When it is decided, delete `music listen`.
 
