@@ -576,11 +576,11 @@ async function play(typed, answer) {
                     await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
                 const ask = question;
                 const invites = ask?.invites;
-                if (ask && invites === undefined)
-                    questioned = turn;
                 await refresh(storyId).then(() => {
                     if (ask === undefined)
                         return;
+                    if (invites === undefined)
+                        questioned = turn; // only once the reader is shown it
                     const choices = invites === undefined
                         ? []
                         : [

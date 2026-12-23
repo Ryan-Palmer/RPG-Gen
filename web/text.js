@@ -59,8 +59,12 @@ async function loadStories(select) {
   if (storiesEl.value) await openStory(storiesEl.value);
 }
 
+/// The DM asked about the words (#224, #297) and wrote no page: what is sent next is the answer.
+let asked = false;
+
 async function openStory(id) {
   storyId = id;
+  asked = false;
   const v = await api(`/api/stories/${encodeURIComponent(id)}`);
   pagesEl.replaceChildren(...v.Pages.map(renderPage));
   $("sheet-text").textContent = v.Sheet;
@@ -100,16 +104,18 @@ async function play(path, body) {
   const dice = el("p", "dice"), text = el("div", "narration");
   live.append(dice, text);
   pagesEl.append(live);
-  let finished = null;
+  let finished = null, question = null;
   const r = await streamPost(path, body, (name, v) => {
     if (name === "Stage") statusEl.textContent = stageWords[v.name] ?? v.name;
     if (name === "Rolled") dice.textContent = v.text;
     if (name === "NarrationDelta") { text.textContent += v.text; pagesEl.scrollTop = pagesEl.scrollHeight; }
     if (name === "PageReady") finished = v;
+    if (name === "Questioned") question = v.question;
     if (name === "Failed") statusEl.textContent = `Something went wrong: ${v.error}`;
   });
   if (finished) live.replaceWith(renderPage(finished));
-  return r;
+  if (question) live.remove();
+  return { r, question };
 }
 
 $("turn").addEventListener("submit", async (e) => {
@@ -118,7 +124,11 @@ $("turn").addEventListener("submit", async (e) => {
   if (!input || !storyId) return;
   busy(true, "Reading your words…");
   try {
-    await play(`/api/stories/${encodeURIComponent(storyId)}/turns`, { Input: input });
+    const { question } = await play(`/api/stories/${encodeURIComponent(storyId)}/turns`, { Input: input, Answering: asked });
+    if (question) {
+      asked = true;
+      return busy(false, `The DM asks: ${question} Add to your words, or send them again as they are.`);
+    }
     $("input").value = "";
     await openStory(storyId);
     busy(false);
@@ -133,7 +143,7 @@ $("new").addEventListener("click", async () => {
   busy(true, "Opening a new story…");
   pagesEl.replaceChildren();
   try {
-    const r = await play("/api/stories");
+    const { r } = await play("/api/stories");
     await loadStories(r.headers.get("X-Story-Id"));
     busy(false);
   } catch (err) { busy(false, err.message); }
