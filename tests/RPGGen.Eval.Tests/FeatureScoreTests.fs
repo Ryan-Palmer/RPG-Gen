@@ -192,23 +192,8 @@ let tests =
 
                       Expect.isTrue (Labelled.score item.Label actions rolls) $"refused by code: %A{rolls}"
                   | [ "refuse" ] ->
-                      // A member whose class lacks the feature is offered nothing; the feature check (#177) refuses
-                      // whatever the Interpreter writes for them instead, live (`Interpret.answerChecks`) and in a
-                      // rescore (`Labelled.recheck`, in `resolve`).
+                      // A member whose class lacks the feature is offered nothing.
                       Expect.isEmpty offered $"nothing offered: {item.Input}"
-                      let actor = if item.Input.StartsWith "Shen" then "shen" else "korga"
-                      let guess = [ act actor item.Input (Check("faith", SkillCheck Religion, Medium, Normal, None)) ]
-
-                      let live =
-                          RPGGen.Engine.Interpret.answerChecks
-                              world
-                              (RPGGen.Engine.Interpret.view world [])
-                              item.Input
-                              guess
-
-                      Expect.isTrue (live |> List.forall _.Kind.IsImpossible) $"refused live: %A{live}"
-                      let actions, rolls = resolve world item.Input guess
-                      Expect.isTrue (Labelled.score item.Label actions rolls) $"refused by code: %A{actions}"
                   | _ -> failtest $"unexpected label {item.Label}"
           }
 
@@ -231,7 +216,7 @@ let tests =
                               $"offered: {item.Input}"
                       | _ -> ()
 
-                  // Through the orders call's code checks, as live: the feature check (#177) refuses none of them.
+                  // Through the orders call's code checks, as live: they refuse none of them.
                   let actions =
                       answers[item.Input]
                       |> List.collect Orders.toActions
@@ -243,41 +228,6 @@ let tests =
                       Expect.isTrue (FightOrders.score label answered) $"{item.Input}: {text} -> %A{answered}"
 
                   Expect.equal (FightOrders.recheck item answered) answered $"a rescore changes nothing: {item.Input}"
-          }
-
-          test
-              "the feature check (#177) in the fight's orders: a member without the feature is refused, live and rescored" {
-              let world = Fixtures.world "lantern-fight"
-              let input = "Shen lays his hands on Korga to heal him by faith."
-              let guess = [ act "shen" input (Check("faith", SkillCheck Religion, Medium, Normal, None)) ]
-
-              let live = RPGGen.Engine.Interpret.orderChecks world (RPGGen.Engine.Interpret.view world []) input guess
-
-              Expect.isTrue (live |> List.forall _.Kind.IsImpossible) $"refused live: %A{live}"
-
-              let item: FightOrders.Item =
-                  { Fixture = "lantern-fight"
-                    Input = input
-                    Labels = [ "refuse:shen" ] }
-
-              let saved = FightOrders.answered world guess
-              Expect.isTrue (saved |> List.exists (fun answer -> answer.Kind <> "impossible")) "saved as a check"
-              let rescored = FightOrders.recheck item saved
-              Expect.isEmpty (FightOrders.accepted "shen" rescored) $"rescored as refused: %A{rescored}"
-          }
-
-          test "the feature check (#177) leaves Ryan's two rulings to the Interpreter, live" {
-              let world = Fixtures.world "lantern-road"
-              let slice = RPGGen.Engine.Interpret.view world []
-              // Ryan, 13 Dec: a cleric's hands laid on by faith may be a healing spell; a patient defense is a stance.
-              for actor, input, kind in
-                  [ "odo",
-                    "Odo lays his hands on Korga to heal him by faith.",
-                    Check("faith", SkillCheck Religion, Medium, Normal, None)
-                    "lysa", "Lysa settles into a patient defense.", Dodge "settles in" ] do
-                  let guess = [ act actor input kind ]
-                  let live = RPGGen.Engine.Interpret.answerChecks world slice input guess
-                  Expect.isFalse (live |> List.exists _.Kind.IsImpossible) $"kept: {input} -> %A{live}"
           }
 
           test "the fight scorer tells a refused feature from the action beside it" {

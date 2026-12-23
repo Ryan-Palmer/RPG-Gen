@@ -43,7 +43,7 @@ The three records are stored in logs, so the field is an option there. A model i
 | `Objects.weaponMatch` | "never behind an its" | never behind a possessive that is not the attacker's | as today |
 | `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she" or "he" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6). Never "it": "kicks the door and it falls" | as today |
 | `Cues.group` ("they", "them") | always the whole party | the same, a named hero who is they or not (section 9) | as today |
-| `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
+| `ClassFeatures.lacking` (removed by #326) | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
 | The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here; the Resolver and the Narrator get a line of their own that says whom to call what (section 11) | left out |
 
 Left alone, because they are lists of English words and give nobody a pronoun: the stop words (`Objects`, `Pacing`, `Spellcasting`,

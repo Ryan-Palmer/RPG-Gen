@@ -24,11 +24,6 @@ let supposedOf (holders: CharacterId list) (others: CharacterId list) (world: Wo
         |> List.exists (fun (holder, other) -> record.Supposed.Contains { Holder = holder; Other = other }))
     |> List.map _.Link
 
-/// The links `holders` take as true and think none of `others` knows: what they can hide, or reveal.
-let secretFrom (holders: CharacterId list) (others: CharacterId list) (world: World) : Link list =
-    let supposed = supposedOf holders others world |> Set.ofList
-    believedBy holders world |> List.filter (supposed.Contains >> not)
-
 // ---------- Walking them ----------
 // Over any of the lists above. A link is followed both ways.
 
