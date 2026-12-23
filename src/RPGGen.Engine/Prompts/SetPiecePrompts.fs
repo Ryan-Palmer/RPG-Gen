@@ -54,7 +54,7 @@ let meetsQuestion
     |> String.concat "\n"
 
 let fitRule =
-    "You help run a D&D storybook game. An obstacle is to be put at a place that the story already has. It can stand there only when that place, just as it is described, could hold everything in the obstacle's scene. Small things that the description does not mention may be there, if a place of that kind could have them. The scene must not make the place into another kind of place: a garden is not a dungeon, and a ship is not a street."
+    "You help run a D&D storybook game. An obstacle is to be put at a place that the story already has, and it needs a certain kind of place. Judge what the place itself is, by its name and description. What may lie near it, beside it or somewhere inside it does not count: a garden with a well is not a well, and a farm beside a wood is not a wood. The obstacle's scene may add things that the description does not mention, if the place stays the same place."
 
 /// Could this shape's obstacle stand at this place of the cast?
 let fitQuestion (place: CastEntry) (shape: Shapes.Shape) (order: string list) =
@@ -62,9 +62,9 @@ let fitQuestion (place: CastEntry) (shape: Shapes.Shape) (order: string list) =
       $"The kind of place the obstacle needs: {shape.MustSetting}."
       $"The obstacle's scene: {Shapes.scene shape}" ]
     @ asked
-        $"Could this obstacle stand at {place.Name}, as that place is described?"
-        "it is that kind of place, and the whole scene could be there"
-        "it is another kind of place, or the scene would change what the place is"
+        $"Is {place.Name} itself the kind of place the obstacle needs, so that this whole scene could be there?"
+        "the place itself is of that kind, and the scene fits it as described"
+        "the place itself is something else, even if such a spot could be near it or inside it"
         order
     |> String.concat "\n"
 

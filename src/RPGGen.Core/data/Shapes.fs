@@ -99,7 +99,7 @@ let private chapel =
       Suits =
         "Any old built place with a high roof that water has got into: a chapel, temple, tomb, guildhall or castle hall; stories of floods, drowned towns, rivers and the sea.. It needs two people to act together"
       MustSetting =
-        "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar or a ship"
+        "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar, a ship or a building of many rooms"
       MustFeature =
         "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
       Guards =
@@ -427,7 +427,7 @@ let private quay =
       Suits =
         "any open-air place where a boat can tie up, of wood or stone: a quay, pier, wharf, landing, jetty or canal side; stories of smugglers, ferries, islands, rivers and the sea. Not a ship at sea, a cave, a building, or a street away from the water"
       MustSetting =
-        "an open-air place where a boat can tie up: a wharf, a pier, a landing; not a boat, a building or the water itself"
+        "an open-air place where a boat can tie up: a wharf, a pier, a landing; not a boat, a building, a street or the water itself"
       MustFeature =
         "a person, animal or legendary being with a face and two eyes, which could be carved in wood at the front of a boat: a mermaid, a swan, a dragon; the noun must not say wooden or figurehead"
       Guards =

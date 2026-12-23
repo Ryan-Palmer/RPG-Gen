@@ -740,3 +740,12 @@ is still to be run, by the same marks. A shape whose set fails leaves the librar
   customs houses (4): the labeller says NO (8) or EITHER (1), the reader YES. The reader's stand, as the marks say. So how well a reader's judgement of `draught` repeats is not known.
 - *Second reading:* `market` and `quay` pass A1 to A3 (one new reader). The reader's faults led to two changes in what the party sees, made after the reading: at the `market` the key comes free only when
   the guard falls, and at the `quay` the sleep and the eel came with the guard (which is why beating it frees the barge), and the guard's chain is no longer the barge's.
+
+**Tuning of the fit question** (36 places, 26 YES; threshold 0.8 in both orders):
+
+| Wording | Run | Yeses found | Wrong yeses | Right yeses |
+|---|---|---|---|---|
+| 1: could it stand here, as described? | `20261223-125203-275-places-w1` | 21 (81%) | 25 | 46% |
+
+Wording 1 says yes when such a spot could be near the place or inside it: a quay at every market (16 of the 25), a hall in a customs house. Even at 0.99, 13 are wrong. Wording 2 asks what the place
+itself is, and the kinds of place for `chapel` and `quay` each rule out one thing more.
