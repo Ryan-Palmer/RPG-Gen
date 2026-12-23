@@ -1,0 +1,375 @@
+# World first: make the world, then weave the story through it (#327)
+
+23 December 2026. Design and offline counts only: no GPU, no model calls, nothing built. The idea is Ryan's: places and
+terrain first, then people with pasts, then items, and only then a story woven around them, "a fractal of detail, from
+macro to micro".
+
+## 1. In short
+
+- **The sameness is real, and the names are not from our scenarios.** "Vane" is in the cast of 43% of 644 saved plans, over
+  three worlds. None of the three worlds names him.
+- **Code should roll the parts, and the model should put them into words.** What we leave to the model comes back the same. The
+  evidence that rolled parts give new *plots* is only a hint so far (section 3), so it is tested first.
+- **Recommendation: two steps.**
+  1. **A short roll** in today's one call: the threat, the stake, whose plan it is, and six people with names, pronouns and
+     trades. No extra wait and little code. It can fix the names and #323 on its own.
+  2. **The layers,** Ryan's idea in full: places, people, things and the ties between them, made before the story. It must beat step 1.
+- **Wait at the start:** about 18 s today; the same with step 1; about 24 s with step 2, by estimate. If #288 removes the beats,
+  step 2 takes about 16 s.
+- **First experiment:** today's plan against the short roll, 96 plans, no app code, about 15 GPU minutes.
+- **Also proposed:** a character library in local files (section 8). It is worth building whatever the experiment says.
+
+## 2. How alike the plans are
+
+Counted by `spikes/world-first-327/plans.fsx` and `sameness.fsx`. The saved runs hold 738 distinct plans; 644 are first books of our
+three sample worlds. The rest are sequels, one brief, and 51 replays with no world in the file.
+
+**The measure for names.** Take two plans at random. How often do they share a name word that the plan was not given? A word
+that plans often write in lower case ("captain") is no name. "Captain" itself slips through, as plans nearly always write it
+with a capital; so the people column for The Drowned Bell is a little high.
+
+| World | Plans | Two plans share a person's name word | A place's name word | Most common |
+|---|---|---|---|---|
+| The Drowned Bell | 245 | 91% (76 to 100) | 51% (30 to 76) | Vane 95%, Silas 27%, "Gilded" 71% |
+| The Silver Compass | 233 | 36% (23 to 52) | 6% (2 to 12) | Silas 39%, Kaelen 34%, Elias 19%, Vane 18% |
+| Under Greyhollow | 166 | 9% (3 to 18) | 95% (86 to 100) | "Hall" 90%, "Deep" 69% |
+| Two plans of different worlds | | 12% | 4% | |
+
+In brackets is the noise: the range that holds 95% of random groups of 24 plans. So a test with 24 plans can see a fall from 91%
+to 40%, but not one from 36% to 25%.
+
+- **Not from the scenario:** Vane, Silas, Kaelen, "Gilded". The words a plan was given are left out of every count.
+- **From the scenario:** Saint Orla's Steps, the Customs House and the Fish Market are in most Bell plans, because the start place
+  names them. They are the same world, so that is right.
+- **Naming people in a brief helps, but not enough.** With the players' own people in the cast, Vane still came into 6 of 17 plans
+  (`20261222-023828-222-arcs`).
+
+**The plots.** I read 48 plans, 16 a world (one reader, not blind). Nearly all of a world's plans are one story:
+
+| World | The one story |
+|---|---|
+| The Drowned Bell | The stolen bell uncovers a conspiracy that uses relics against the city |
+| The Silver Compass | A search for a missing man, or a debt, leads to smugglers with old charms and a tide |
+| Under Greyhollow | Restore the runes before the dead take the mountain |
+
+**Part of this we ask for.** The spine's request says "Tie at least one act to a party member's concept". Ysolde's concept is
+"sent to recover a stolen chapel bell". The magic line of Greyhollow says that the dead walk where runes are broken. So the goal comes from the
+world, and it should stay. What should change is who is behind it, why, where, and who else is in the way.
+
+**Men.** 967 of 1,566 people have no word that tells. Of the 577 with words for one sex only, 512 are men (89%). This is a word count of
+name, role and wants, so it is rough. It agrees with #323.
+
+### A measure that is hard to game
+
+| Part | How | How it could be gamed | What stops that |
+|---|---|---|---|
+| Plot | A fresh reader sorts one world's plans into groups that are the same story: the same threat, cause or question under other words. The score is the share of pairs that land together; its noise is in section 9. **Every invented name is masked** ("Person 1", "Place 2") | New names on the old story | The mask |
+| Names | The table above | Random syllables: once code picks names it is nearly free | It is a check that the roll works, never proof of a better story |
+| People | Share of women, men and others, and of trades that repeat | The same: code sets it | The same |
+| Sense | A fresh reader: does the plan hang together, and does it suit this world? | A dull, safe plan | It is always read beside the plot measure |
+
+**A word count cannot stand in for the reader.** On #223's 124 pairs with readers' verdicts, shared plot words rank a retold story
+above a new one 76% of the time, where a coin gives 50% (`judged.fsx`). The three wordings of a model question tried in #223 had 74 to 83%.
+
+**The reader is noisy too.** In #223's step 1 the winning request had 21 of 24, but 14 if every close call went the other way. So
+two readers judge.
+
+## 3. Where variety comes from
+
+**What #223's picks did** (`20261222-065418-223-step1`: six finished books, 24 plans each):
+
+| | Today's request | With code's picks |
+|---|---|---|
+| Plans that are not their own first book again, by a fresh reader | 6 of 24 | **21 of 24** |
+| Shared plot words, two plans of one world | 13.7% | 7.2% |
+| Two plans of one world share a person's name word | 56% | 76% |
+| Two plans of one world share a place's name word | 51% | 73% |
+| Vane; Silas; a place called Oakhaven | 17%; 46%; 0 | 46%; 54%; 33% |
+
+**This is a hint, not proof:**
+
+- It asked whether a sequel repeats its *first book*, not whether two plans of one world are alike. The shared plot words come nearer to our
+  question, and they fell by half.
+- It changed three things at once: a short request, the picks and a new place. #223 says that it cannot tell which of them did it.
+- When it was built, the gate gave 9 new stories of 12, and 10 were needed. Ryan accepted that.
+- **The names did not get better, and may have got worse.** There are 8 plans a world, so the rise may be noise. Nobody rolled the names.
+
+**The roll.** Seeded by the story, so a fork and a replay get the same world. Tables of kinds, never of finished sentences about our samples:
+
+| Table | Examples |
+|---|---|
+| Kinds of place, with terrain, safe, hub and the trades found there | ferry landing, bathhouse, quarry, mushroom farm |
+| One odd thing about a place | two families share it and do not speak |
+| Want | to be forgiven by *someone*; to keep *a place* from being sold |
+| Secret | took *a thing* and hid it at *a place*; is paid to watch *someone* |
+| Nature of a thing | a ledger with a page cut out; a map with one false road |
+| Threat and stake | `Sequel.threats` and `Sequel.stakes`, as they are |
+
+Wants and secrets **point at other rolled parts**. That is what makes it a world and not a list: a secret joins a person, a thing and
+a place.
+
+**Does it make sense?** I rolled three worlds with small sample tables (`roll.fsx`) and read them. One person from seed 2:
+
+> Alro (she), gnome innkeeper at the inn. Wants to be rid of Elra without harm. Secret: caused the trouble at the quarry.
+
+- **Good:** most people make a small story at once, and the ties cross.
+- **Bad:** a lighthouse in pine hills, a beehive wood on a shingle shore and an underground lake in a gorge (3 of 18 places); two places in the open where
+  "nobody will use the back door"; two of three rolled parents of another people than their child. So terrain and the odd thing must belong to the
+  kind of place, and a parent needs a rule.
+- **Too few rows, and the sameness only moves.** With these tables two worlds share 4 of 6 places, 5 of 7 wants and 6 of 7 secrets. To share
+  fewer than one, a world needs about 40 kinds of place and 50 each of wants and secrets that suit it. Over all the tags that is **well over 100 rows of places**.
+  This is the largest cost of the layers, and it is work by hand.
+
+**To suit the player's world,** each row carries tags (city, coast, farm, mountain, underground, wild). One closed question at the
+start picks the tags that this world has, and one of about eight sound families for names. Code then rolls only from rows that fit. The
+world's own limits ("no gods", "the dead stay dead") are in the wording call too.
+
+### Names
+
+- **People: code makes the whole name.** Two parts from a sound family. One family of 35 by 38 parts gives 1,330 names, and two
+  worlds of 7 people then share one 3.6% of the time (`names.fsx`), against 9 to 91% today. Samples: Quilsten, Hadwen, Jorla, Tamfred. Some are poor
+  (Issten), so a person should strike out bad parts once.
+- **Places: the model writes the name** from the kind, the terrain and the odd thing. Code refuses a word used in the player's
+  last 20 books, or a stock one (Oakhaven, Gilded). #223 already does this for one place (`Sequel.unheard`). After two refusals code
+  names it after a person: "Hadwen's Quarry".
+- A name the player or the brief gave is never touched.
+
+## 4. The layers
+
+| Layer | Code rolls | The model writes | It may see | Calls | Time |
+|---|---|---|---|---|---|
+| 0. Fit | nothing | closed: the world's tags, the sound family | the world, the brief | 1 small | about 1 s |
+| 1. Places | 6 beside the start for act 1: kind, terrain, odd thing, safe, hub, ways between them | name, one line each | layer 0 | | |
+| 2. People | 7: name, pronouns, people, age, trade, home, want, secret | one line of past each | the places | 1 for layers 1 to 3 | about 5 s |
+| 3. Things | 3: nature, type, worth, where | name, one line of history each | places and people | | |
+| 4. Ties | all of them: they are the wants and secrets | nothing | | 0 | 0 |
+| 5. Story | threat, stake, whose plan it is | the spine, as today but with no cast to write | everything above | 1, as today | about 4 s |
+| 6. Events | | #288's event writer | the world's ids | #288 | #288 |
+
+**Why one call for layers 1 to 3?** The order Ryan asked for is in the roll: code rolls places, then people who live in them, then
+things they hold. Each rolled layer already knows the one before. So the wording needs no call for each layer. If the readers find
+the parts do not fit each other, splitting the call is the first thing to try, at about 3 s a call.
+
+**How many places?** #288 needs 9 to 12 in a book that can hold an event, and more that hold none. So code rolls about 14 at the start,
+as kinds, with the ways between them. The 6 nearest are put into words before page 0. The rest are worded, behind a page, before the act
+that needs them. A place that a book cannot end without has two ways to it. (The sample roll leaves some places with one.)
+
+**The measured start** (`start.fsx`, page 0 of saved stories):
+
+| | Play mode, 16 starts | Eval mode, 328 starts |
+|---|---|---|
+| Before the first page, all | 18.4 s (95%: 26.8) | 30.7 s (51.6) |
+| Of it, the plan: usually 4 writer calls and their checks | 17.5 s | 28.9 s |
+| One writer call | 3.9 s | 7.2 s |
+| The page's own words | 0.9 s | 1.6 s |
+
+**With this:** about 6 s more, so **about 24 s**. This is an estimate from the size of the answers; run 2 measures it. Two
+things take time off it:
+
+- #288 removes beats and routes. They are two of today's calls, about 8 s. The start is then about 16 s, before what its events cost.
+- Layers 0 to 4 do not need the heroes. They can run while the player makes their party. That is a later step.
+
+## 5. The fractal: big first, small when near
+
+| Fixed before page 0 | Filled in when the party first comes near |
+|---|---|
+| Each place: kind, name, one line, safe, hub, ways between places | Its rooms (2 to 4), its look, what it smells and sounds like |
+| Each person: name, pronouns, people, age, trade, home, want, secret | Their look (the look step does this now, #243) and one habit |
+| Each thing: name, type, worth, where it is | Its look |
+| The ties, the threat, whose plan it is | Two more locals and one small find, rolled from the same tables |
+
+- **Near** means one way from the party. It runs after a page, behind the picture, as the chronicle does. So there is no wait.
+- **The seed is the story's and the place's.** What is in the mill does not depend on when the party gets there.
+- **Late detail may add. It never changes, moves or removes what is fixed.** Code checks this: the late call has no way to name a
+  fixed part but as a thing to join to.
+- The late call sees its own place, those who live there, and one line for each neighbour. It does not see the plan. So it cannot give it
+  away, and a slow explorer finds more world and not more plot.
+- Places nobody goes to cost nothing after page 0.
+
+**Contradictions that remain:** the page may still invent a mill that is not ours. #288 counted look-alikes at 43 of 891 visits. The
+`Within` link (section 6) covers a room; a second mill in the same town is not covered.
+
+## 6. Fit with what exists
+
+**One data shape, agreed with #288** (`player-paced.md` section 9):
+
+- The world is **real from page 0**: `LocationCreated`, `CharacterCreated`, `ItemCreated`, links. A sequel's page 0 does this now.
+  No new record type for a world.
+- An event of #288 names a location id and entity ids. #327 writes no events, clocks, beats or acts.
+- One new kind of link, `Within` (a place in a place), for rooms made later. Whoever builds first adds it.
+- Late detail never touches what an event names, never moves a person or thing away from the event's place, and never says
+  that an event exists.
+
+| Feature | How it fits |
+|---|---|
+| The player's premise and brief (#222) | First, always. The brief's people and places are put in before the roll, which only fills the seats left. With a main quest from the player no threat is rolled |
+| Cast and links (#226) | Rolled ties become link records where a kind exists (`Serves`, `ParentOf`, `HostileTo`). The rest stay words in the person's secret |
+| Companions (#224) | Nothing new: a rolled person can be asked to join. A want and a secret give them something to be asked about |
+| Side quests (#272) | A hub's jobs come from the wants of the people there, in place of invented ones |
+| Set pieces (#275) | Unchanged: an event may hold one |
+| The Places map (#37) | Shows only what the players know, as now |
+| Sequels (#223) | The same roll makes the new place's region. `Sequel.Picks` stays for threat, stake and thread |
+| What the players may know | The world is hidden until a page names it: page 0 lists it in `SecretsCarried`, as a sequel does. The only code that takes that event to mean "a sequel" is the DM screen's, which would hide the names as we want; its line "secrets of the earlier book" needs other words |
+
+**The layers need #288 first.** Today's arc offers only cast that is *not* in the world yet (`StoryArc.due`), and a turning point waits until every
+person it needs is with the party (`StoryArc.nextTurn`). With everybody real from page 0, at homes of their own, today's story would be harder to
+reach, which is the wrong way for an explorer. #288's first step (its option D) lifts that wait.
+
+**A cost:** the Resolver's view lists every other place and who is there. Six more places are roughly 300 tokens a page, and the
+Resolver may bring in a far person too soon. If it does, the view should list only the places near the party.
+
+### Items cannot be a cheat
+
+- **Code sets the type, the worth and where it is. The model writes a name and one line of history.** It is never asked for a type, a price or a power.
+- The type is plain gear, an SRD weapon or armour by its key, or treasure with a worth from the table.
+- A treasure is worth at most half of what one page may give at the party's level (`PageLimit`: 100 gp at levels 1 to 4). So the page
+  that hands it over is not refused, and it is no fortune.
+- **`PageLimit` counts coin and treasure only, so plate armour would slip past it.** The table for a rolled weapon or shield therefore holds only plain ones, by a
+  fixed list of SRD keys: nothing heavier than a chain shirt.
+- No item has an effect beyond its SRD line. Core has no magic items now, and this adds none.
+- **The risk is the line of history:** "a blade that killed a god" invites "I use its power". The no-magic question and the legality question stand
+  against that today, but were not tested with such a line. Before play: a few lines of that kind in the exploit set.
+
+### What it replaces
+
+About **260 lines** exist only because the cast is words until a page makes it real: casting and binding by name (`Arc.fs`, about 150) and
+making entries one by one (`ArcStep.fs`, about 110). The three arc files are 3,239 lines.
+
+- They can go only when the **later acts' new cast** and side quests are made real at once too. Until then most of them stay.
+- Old stories must still replay, so the event cases stay.
+- New code, by guess: about 100 lines for the short roll; for the layers about 400 more of tables and 350 of roll, call, schema and checks. **So the layers
+  add more than they remove.** The saving is in #288.
+
+## 7. People's variety (#323)
+
+- Code rolls the pronouns with the name: she 4, he 4, they 1. **The shares are Ryan's.**
+- The roll does not look at the trade, so a smith is as likely to be a woman as an innkeeper.
+- The pronouns go where #311 puts them. Someone the player described keeps what was said.
+- People, age and trade are rolled too. Most are human (6 of 14 in the sample table) unless the world says otherwise.
+- **People the page invents in play** are the other half of #323, and this does not fix them. A later step: the page's note holds two or three
+  spare people (name, pronouns, trade) to use when it needs someone new.
+
+## 8. A character library, and famous faces
+
+Ryan's ideas: a library where the player designs, saves and loads characters, who may then turn up in any world; and known D&D characters
+in it, such as Volo, Drizzt, Elminster, Minsc and Boo, great mentors, and the companions of Baldur's Gate 3 (Lae'zel, Astarion, Gale,
+Shadowheart, Karlach).
+
+**One library does both.** It is one JSON file for each character, in a local folder that git ignores, beside the stories.
+
+| Part | What |
+|---|---|
+| Who gets in | Made in a form; saved from a story ("keep this person"), hero or not; or put in the folder as a file |
+| What it holds | What the new-story form sends for a hero now (`Creation.PcChoice`: name, class, abilities, looks). For someone met in the world also pronouns, one line on who they are, how they talk, and the tags of worlds they suit |
+| Use as a hero | Load into the new-story form. The class rules check it, as for any hero |
+| Use as a person in the world | "Put them in this story" (certain), or "they may turn up" (rolled) |
+
+**How one turns up**
+
+- **Rolled: at most one in a book, and not in every book.** Code rolls whether, who, and as what: a mentor, a guide, a rival, a customer, someone in
+  trouble. They take one of the seats for people, at a hub, and can be missed like any other.
+- **Only if they suit the world:** the tags, then one closed yes-or-no question with the world's limits. A NO means that they stay away. They are never changed to fit. Someone
+  the player puts in by hand is not asked about.
+- **The story never hangs on them.** They own no front and the ending does not need them, so they may be ignored, robbed or killed.
+- **The file is a master copy.** A story takes a copy at page 0. What happens to them there stays there.
+- **They may be asked to join** by the rules of #224, at the party's level. The look and pronouns are fixed, so that pictures and pages agree.
+- **No cheat:** level, gear and coin come from the rules for a new character, never from the file.
+- How well Gemma knows any of the famous ones, or keeps their way of talking, is not tested.
+
+**The famous names stay out of the repo.** They belong to Wizards of the Coast. What was read on 23 December (not legal advice):
+
+- The free rules licence does not cover them: the SRD's page leaves the Forgotten Realms out.
+- The Fan Content Policy allows free, unofficial work with characters, **but not in other games, free or not**. This app may well be one.
+- So the repo gets the feature and none of these files. Ryan's folder can be filled with them once, locally. Stories, pictures and eval runs with them are not
+  published either.
+
+It needs nothing from the roll or the layers: "load a hero" and "put them in this story" work without them. So it should have a ticket of its own.
+
+## 9. The smallest experiment
+
+A spike (`.fsx`) that calls the real client. No app code changes. Two runs; the second happens only if the first passes.
+
+| Arm | What | Calls |
+|---|---|---|
+| H | Today's spine | 1 |
+| S | The short roll, put into today's spine request: threat, stake, whose plan it is, six people (name, pronouns, trade). No places, wants or secrets | 1 |
+| L | The layers: fit, the wording call, then the spine over that world | 3 |
+
+**The same in every arm:** the line that ties an act to a party member's concept, and all of the rest of today's request. Where a concept holds a quest (the
+stolen bell), the rolled threat is told as what stands in its way, and never replaces it.
+
+**Worlds:** six, all **without a main quest from the player**. A quest makes a world's plans one story on purpose, so such worlds could not show a fall. They are the three samples
+and three new ones by a fresh author. The brief is tested apart: 6 plans of S from the typed briefs, for mark 3 only.
+**Plans:** 8 of each world in each arm. Worlds, tables, prompts and seeds are committed before the run.
+
+**Readers:** two fresh ones, no GPU, not told that there are arms.
+
+- *Task 1:* a world's 16 plans, shuffled, invented names masked: sort them into groups that are the same story under other words.
+- *Task 2:* each plan alone, with its world: does it hang together? Does it suit the world and the party? A plan passes if both readers pass it.
+- *Task 3:* 48 pairs, one of each arm: which would you rather play?
+
+**Run 1: S against H**
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | Pairs of plans of one world that are the same story (mean of the readers) | S at least 20 points below H |
+| 2 | Hangs together | at least 42 of 48 in S, and at most 3 fewer than H |
+| 3 | Suits the world and the party; with a brief, keeps what the player asked for | at least 44 of 48, and 6 of 6 |
+| 4 | Rather play S than H | at least 31 of 48 for each reader (a coin does that 3% of the time) |
+| 5 | The rolled people are in the plan under their exact names | at least 42 of 48 |
+| 6 | Two plans of one world share a person's name word | at most 10% in S |
+
+The first line that fits is what happens:
+
+1. Mark 1 fails: **stop.** A roll does not make new stories. Names and pronouns may still be rolled for their own sake (marks 5 and 6).
+2. Mark 2, 3, 5 or 6 fails: one round of tuning on other worlds, then once more on new ones. A second failure stops it.
+3. Only mark 4 fails: the plans are different but not better. Ryan reads ten pairs and decides.
+4. All pass: build S. Then run 2.
+
+**How strong is mark 1?** By simulation (`power.fsx`; a world's usual story is told by 85% of H's plans, and a reader is wrong 1 time in 10): with 8 plans a world,
+no change at all passes 6% of the time, a true fall of 31 points passes 82%, and one of 43 points 98%. A small gain of 17 points passes only 41%. So the run finds a
+large effect and can miss a small one. With 4 plans a world it would be too weak.
+
+**Run 2: L against S** (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
+
+- Marks 2, 3, 5 and 6 for L, as above. Mark 1: L at most 10 points *above* S.
+- Mark 4: rather play L than S, at least 31 of 48 for each reader.
+- Time: 8 starts of L in play mode, middle one at most 14 s to the end of the spine.
+- All pass: build the layers. Any fails: keep S. #288's events then use places made when they are drafted, as that note already allows.
+
+**GPU:** run 1 about 15 minutes, run 2 about 15 to 20 with the timed starts. Estimates, from 7 s a spine in eval mode.
+
+**What it cannot show:** whether a page uses the world well, whether detail made later is any good, or whether Ryan likes it more. It reads plans, not play. If places are worth
+having for exploring alone, run 2 cannot see that. Then it is Ryan's call after playing #288.
+
+## 10. The order of work
+
+1. Run 1. If it passes: the short roll, with names and pronouns.
+2. The character library, at any time.
+3. #288's first step (option D). It needs nothing from here, and the layers need it.
+4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
+5. Detail when near. Things in people's hands.
+6. Delete the binding, when later acts and side quests are real at once too.
+
+## 11. What Ryan must decide
+
+1. **Run the first experiment?** About 15 GPU minutes. The names, trades and three new worlds are written first.
+2. **The full world:** may it wait until the short roll is proven? It needs well over 100 hand-written rows, and #288's first step.
+3. **The wait,** if the layers come: is about 24 s before page 1 all right, until #288 brings it down?
+4. **She, he and they:** 4, 4 and 1 of 9?
+5. **The character library:** its own ticket now? And how often may someone from it turn up unasked: one book in four?
+6. **The map:** empty until a page names a place (as now, and what I propose), or the places' names from page 0? The second suits an explorer and gives away names only.
+
+## 12. What I am least sure of
+
+- That a plan written over rolled parts is better, and not only different. A model that writes its own villain may write a tighter plot.
+- That rolled wants are more than decoration. If the spine ignores them, the world is a list of strangers.
+- That sameness in our samples is sameness for Ryan. We play three worlds hundreds of times; Ryan plays each world once. Two plans of
+  different worlds share a person's name word 12% of the time. The plots of different worlds were not compared.
+- The times in section 4 for the new calls.
+
+## 13. Read against by a fresh agent
+
+One fresh agent read the draft and reran the scripts; the tables held. It changed the note in these ways: the experiment (half its worlds
+had a set quest, 4 plans a world were too few, and one build rule could not be scored); the cheap rival, now tried first; #223's result, now
+called a hint; plate armour and the page limit; the need for #288 first; and the true size of the tables. It did not check the 260 lines or the words for men.
