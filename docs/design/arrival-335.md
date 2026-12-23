@@ -1,0 +1,50 @@
+# The turning point is told on arrival: the whole-story eval (#335, #288 option D)
+
+23 December 2026. Frozen before any run; waits for the coordinating session's go.
+
+## What is built
+
+The act's turning point is told when the party arrives at its place. No clue, count of pages or push opens or delivers
+it. The place stands from the act's start; with no place, any place new since the act began counts. A turning point the
+story has already told (the strict question, on the last three pages) is recorded and not told again. The people and
+things it needs are brought or made there. Its clues stay as things to find: they point the way and open nothing.
+
+## Offline, before the run (`spikes/arrival-335/replay.fsx`)
+
+| Saved stories | 8+ turn pages (697) | 20+ (63) |
+|---|---|---|
+| Act 1's turning point reached as played | 3 | 3 |
+| Told on arrival by this rule | 153 (22%) | 13 (21%) |
+| Not told: place never made (this build makes it at the act's start) | 168 | 15 |
+| Not told: the party never came or never left it | 370 | 35 |
+| Told twice by the rule | 0 (once by construction; a test holds it) | 0 |
+
+So this is a floor. "Twice" in the story's words (told before the arrival) needs the model: 1 of 24 in the first
+experiment.
+
+## The run
+
+`head` is v2 `cd3240b8`, `new` is `c8531c4f`, each its own build, both in eval mode at once. Seven openings
+(`set.json`), ten turn pages each, by a cooperative player told to make for the turning point's place (the same words
+in both arms). `spikes/arrival-335/play.fsx <out> 14` for each arm: **at most 28 GPU minutes** (154 pages and opening
+steps). Page 1 of every story is played before any page 2.
+
+Two fresh readers get each story of both arms, shuffled and unnamed, with the event's words. For each they mark: the
+page where the event first happens (or none); whether it happens again later as if new; whether it happened before the
+party reached the place; and whether that page fits the story.
+
+| Mark (`new`) | Bar |
+|---|---|
+| Stories where the party reaches the place | at least 5 of 7, else the run says nothing |
+| **The event is told exactly once** in a story that reached the place (both readers) | all but one at most, and none twice |
+| The same, `new` against `head` | at least 3 more stories |
+| Told before the party reaches the place | at most 1 |
+| The arrival page fits (both readers) | at least 4 of 5, scaled |
+| The act does not end before page 3 | at most 1 |
+| Every "it had already happened" record | both readers agree |
+| Failed turns, broken rules | 0 |
+
+Stop: fewer than 3 of the arrivals told in `new`.
+
+**What it cannot show:** whether a player who is not told where to go gets there. That is the journal and map of
+option A.

@@ -1,0 +1,51 @@
+[
+  {
+    "Event": "A frantic Captain Vane is found tied to a mooring post in the Fish Market, his gondola ransacked.",
+    "Place": "The Fish Market",
+    "Run": "20261218-092032-arc-smoke7-45",
+    "Scenario": "bell-long",
+    "Seed": 2
+  },
+  {
+    "Event": "A frantic merchant collapses in the Fish Market, clutching a ledger that lists Fenn as a primary debtor to a man who doesn\u0027t exist.",
+    "Place": "The Fish Market",
+    "Run": "20261218-161907-arc-fix-smoke",
+    "Scenario": "bell-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A frantic informant is found dead in the Fish Market, clutching a piece of silver-tarnished rope.",
+    "Place": "The Fish Market",
+    "Run": "20261222-080325-288-head1",
+    "Scenario": "bell-long",
+    "Seed": 2
+  },
+  {
+    "Event": "The crate breaks open against a rock, spilling a strange, humming silver coin into the surf.",
+    "Place": "The Hollow Cave",
+    "Run": "20261222-095902-288-place",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A flare goes up from the Pine Woods, signaling the crew\u0027s presence.",
+    "Place": "The Pine Woods",
+    "Run": "20261217-220609-arc-smoke2",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A group of animated, rusted shields and swords rises from a pile of debris in the dark.",
+    "Place": "The Low Hall",
+    "Run": "20261217-223309-arc-smoke4",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A sudden tremor shakes the stairs, causing a pile of rubble to slide and reveal a cluster of glowing, cracked runes.",
+    "Place": "The Descent",
+    "Run": "20261217-221926-arc-smoke3",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  }
+]
