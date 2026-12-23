@@ -205,7 +205,7 @@ things take time off it:
 | The player's premise and brief (#222) | First, always. The brief's people and places are put in before the roll, which only fills the seats left. With a main quest from the player no threat is rolled |
 | Cast and links (#226) | Rolled ties become link records where a kind exists (`Serves`, `ParentOf`, `HostileTo`). The rest stay words in the person's secret |
 | Companions (#224) | Nothing new: a rolled person can be asked to join. A want and a secret give them something to be asked about |
-| Side quests (#272) | A hub's jobs come from the wants of the people there, in place of invented ones |
+| Side jobs (#272) | They will no longer be drafted plots. A job is a reason to go somewhere and meet somebody, made of the world's own things: bring this to X, fetch that from Y, get into place Z and learn of event K. So wants, secrets and places with a history are worth more than before. #272 writes the design |
 | Trade screen (#328) | Proposed there on 23 December, and it fits: a rolled thing gets its price from code (`Item.Worth`; treasure keeps its own worth), at most half the page limit. A trader's rolled thing is for sale only if code marks it so, never one that a secret or an event names. A trade in the table may name a kind of shop |
 | Set pieces (#275) | Unchanged: an event may hold one |
 | The Places map (#37) | The whole map is fixed; it starts under a shroud. See below |
@@ -276,7 +276,7 @@ The journal also says which way the path to the believed place starts (#288).
 - The pick of the true place is never a place where a missable event still waits, and one that the party has not visited is preferred.
 - If only the short roll is built, there is no fixed map, and #288 makes the place itself.
 
-**Off the map.** It never grows a new region. Code gives the model one closed choice, and the page tells the result as something found, never as a refusal:
+**Off the map.** Within a region it never grows (a long story may have more regions: see below). Code gives the model one closed choice, and the page tells the result as something found, never as a refusal:
 
 | The player | What happens | The page |
 |---|---|---|
@@ -288,6 +288,17 @@ The limit: a player who says "north" three times will see that the land comes ro
 words name no place on the map, and it has not been tested.
 
 A small place is listed on the card of the place it is in, and is not drawn on the map. So the map stays readable, and 14 dots are its most (more only with the brief's own places).
+
+**A long story: a region for each act.** Ryan, 23 December: "Depending on the size of the story, we could emulate bg3 in a map per act?" This is the way past the size
+limit. #340's trial of the layout is clean up to 14 places and bad at 30. The first version stays at one region.
+
+- Each region is a roll of its own, of about 14 places, with its own map and shroud. A story of one region is the same thing done once, so it needs no other code path.
+- The next region may be rolled only when its act is near, from what the story has become: who lives, who is owed, what the party believes. The threat and
+  whose plan it is stay as they were. People of the first region may turn up in it.
+- It is made behind a page, before the party can leave, so there is no wait. The guess is 6 s, as for the first one.
+- #288 would then pick the act's true and believed places from the new region, not from the first map.
+- **Open:** can the party go back? In an explorer's story it should be able to, unless the story has closed the way in plain sight. Then events that wait in the old
+  region go on waiting. #288 has not been asked.
 
 **What the Places ribbon needs** (`panels.ts`, `StoryView.fs`; about 60 to 80 lines, by reading the code):
 
