@@ -246,21 +246,26 @@ let tests =
               Expect.stringContains (asks |> List.exactlyOne).Given "which Old Tam holds" "from Old Tam's hands"
           }
 
-          test "a payment is judged as coin for its receiver by the page denials" {
-              let puppet =
-                  [ { Actor = tamId
-                      Intent = "Old Tam pays Mira"
-                      Kind = Impossible "only the party acts on the player's word" },
-                    [ Refused(tamId, "only the party acts on the player's word") ] ]
+          test
+              "a payment is denied to a member whose own act was refused, not for words that acted for a non-player (#270)" {
+              let rejected actor =
+                  let refused =
+                      [ { Actor = actor
+                          Intent = "Old Tam pays Mira"
+                          Kind = Impossible "not theirs to do" },
+                        [ Refused(actor, "not theirs to do") ] ]
 
-              let context =
-                  { ctx [ 4 ] with
-                      Denials = Some(Denials.ofPage promised puppet) }
+                  let context =
+                      { ctx [ 4 ] with
+                          Denials = Some(Denials.ofPage promised refused) }
 
-              let _, _, rejected = Decide.applyOps context promised [ PayPromise(owedId, miraId, 2000, []) ]
+                  let _, _, rejected = Decide.applyOps context promised [ PayPromise(owedId, miraId, 2000, []) ]
+                  rejected
+
+              Expect.isEmpty (rejected tamId) "the promise is open, whoever the words acted for"
 
               Expect.stringContains
-                  (rejected |> List.exactlyOne |> _.Errors |> List.last)
+                  (rejected miraId |> List.exactlyOne |> _.Errors |> List.last)
                   "leave the KeepPromise out"
                   "denied"
           }

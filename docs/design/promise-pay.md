@@ -144,3 +144,13 @@ Turns that needed a repair: new 9 of 45, head 22 and 20.
 
 **Proposed, not built:** that denial should not judge `PayPromise`. An open promise is Core state, not the player's claim. The change comes after this result, so the frozen set has to run
 again, and it is no longer unseen for this fault. Blind set 3 has not been run; it stays the unseen test.
+
+## 9. The denial mended, and how the second run is judged (23 Dec, written before it)
+
+Agreed with the coordinator. The failed mark in section 8 stays as recorded.
+
+- **`PayPromise` is no longer refused for words that acted for a non-player.** It is still refused for a member whose own act was refused, and loose coin is refused as before.
+- **v2 is merged in** (`e5c3b77d`: #324 and #311, characters' pronouns), so the prompts differ from the first run's by more than this change.
+- **A promiser who has joined the party** (#324) takes no share of their own payment, and their own coin going out is not a member's payout.
+- **The frozen set runs once more, new build only,** with the same marks. Marks 4 and 5 are judged against the two head runs of section 8, which are from before the merge.
+- **If every mark passes, blind set 3 runs once,** new and head (`e5c3b77d`) side by side. It is the unseen test.

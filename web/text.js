@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const pagesEl = $("pages"), storiesEl = $("stories"), statusEl = $("status");
 let storyId = null;
+let lastPage = null; // the last page shown, sent with a turn or a tear-out (#324: another tab may have moved on)
 
 const stageWords = {
   interpreting: "Reading your words…", rolling: "Rolling the dice…", resolving: "Deciding what happens…",
@@ -63,6 +64,8 @@ async function openStory(id) {
   storyId = id;
   const v = await api(`/api/stories/${encodeURIComponent(id)}`);
   pagesEl.replaceChildren(...v.Pages.map(renderPage));
+  const { Number, Narration } = v.Pages.at(-1);
+  lastPage = { Number, Narration };
   $("sheet-text").textContent = v.Sheet;
   pagesEl.scrollTop = pagesEl.scrollHeight;
 }
@@ -118,7 +121,7 @@ $("turn").addEventListener("submit", async (e) => {
   if (!input || !storyId) return;
   busy(true, "Reading your words…");
   try {
-    await play(`/api/stories/${encodeURIComponent(storyId)}/turns`, { Input: input });
+    await play(`/api/stories/${encodeURIComponent(storyId)}/turns`, { Input: input, LastPage: lastPage });
     $("input").value = "";
     await openStory(storyId);
     busy(false);
@@ -142,7 +145,9 @@ $("new").addEventListener("click", async () => {
 $("undo").addEventListener("click", async () => {
   if (!storyId || !confirm("Tear out the last page?")) return;
   try {
-    await api(`/api/stories/${encodeURIComponent(storyId)}/undo`, { method: "POST" });
+    await api(`/api/stories/${encodeURIComponent(storyId)}/undo`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ LastPage: lastPage }),
+    });
     await openStory(storyId);
   } catch (err) { statusEl.textContent = err.message; }
 });

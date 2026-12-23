@@ -20,6 +20,7 @@ let private answered question =
 let private casters =
     let wren: Setup.PcSpec =
         { Name = "Wren"
+          Pronouns = None
           Concept = "wizard"
           Visual = "wizard"
           Description = "wizard"

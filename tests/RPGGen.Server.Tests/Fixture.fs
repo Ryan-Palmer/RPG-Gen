@@ -42,7 +42,11 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       Pending =
         [ RPGGen.Core.Meanwhile(line "meanwhile")
           RPGGen.Core.Complication(Some(line "complication"))
-          RPGGen.Core.SceneOver(line "over") ] },
+          RPGGen.Core.SceneOver(line "over") ]
+      Danger =
+        Some
+            { Foe = who
+              Stage = RPGGen.Core.DangerStage.Warned 1 } },
     [ "truth"
       "clue"
       "site"

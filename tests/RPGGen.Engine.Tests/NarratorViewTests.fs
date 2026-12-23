@@ -48,7 +48,77 @@ let private secret =
 let tests =
     testList
         "narrator's view (#239)"
-        [ test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
+        [ test "a hero who is they is (they/them) on every slice, and a world before #311 says nothing (#311)" {
+              let miraAs pronouns (world: World) =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun id who ->
+                              { who with
+                                  Pronouns = (if id = CharacterId "mira" then pronouns else None) }) }
+
+              let slices world =
+                  [ Slice.stateSlice world pages; Slice.playersSlice (PlayersView.seen pages "" world) pages ]
+
+              for slice in slices (miraAs (Some Pronouns.They) hidden) do
+                  Expect.stringContains slice "- Mira [mira] (they/them): " "after the name"
+
+              for slice in slices (miraAs None hidden) do
+                  Expect.stringContains slice "- Mira [mira]: " "nothing after the name"
+          }
+
+          test "the steps that write prose are told the pronouns in a line of its own, with no brackets or ids (#311)" {
+              let withPronouns (choose: Character -> Pronouns option) =
+                  { hidden with
+                      Characters = hidden.Characters |> Map.map (fun _ who -> { who with Pronouns = choose who }) }
+
+              let they = withPronouns (fun _ -> Some Pronouns.They)
+              let seen = PlayersView.seen pages "" they
+
+              for state, slice in
+                  [ Slice.resolversState they pages, Slice.stateSlice they pages
+                    Slice.narratorsState seen pages, Slice.playersSlice seen pages ] do
+                  Expect.stringStarts state slice "the slice, unchanged"
+                  let line = state.Substring slice.Length
+                  Expect.stringStarts line "\nPRONOUNS, always: Mira" "on a line of its own, the party first"
+                  Expect.stringEnds line ".\n" "and ended by a line break"
+                  Expect.stringContains line "Mira: they, them, their, one person." "a hero is one person"
+                  Expect.isFalse (line.IndexOfAny [| '['; ']'; '('; ')' |] >= 0) "nothing in brackets"
+
+              let requests =
+                  [ Prompts.resolveUser (Slice.resolversState they pages) "Mira waits." [] "" [ "Mira waited" ]
+                    Prompts.resolveRoundUser (Slice.resolversState they pages) "Mira waits." "TURNS" []
+                    Prompts.narrateUser
+                        (Slice.narratorsState seen pages)
+                        "Mira waits."
+                        "Mira waits."
+                        [ "Mira waited" ]
+                        []
+                    Prompts.openingUser (Slice.narratorsState seen []) ]
+
+              for request in requests do
+                  Expect.stringContains request "\nPRONOUNS, always: Mira" "the request holds the line, on its own"
+                  Expect.isFalse (request.Contains @"\n") "no backslash and n where a line break belongs"
+
+              // Nobody the players may not see is named to the Narrator.
+              for who in they.Characters.Values do
+                  if not (PlayersView.showsCharacter seen who.Id) then
+                      Expect.isFalse
+                          ((Slice.narratorsState seen pages).Contains $"{who.Name}: they")
+                          "hidden from the Narrator"
+
+              for prompt in [ Prompts.narrator; Prompts.resolver ] do
+                  Expect.isFalse (prompt.Contains "after a name") "the standing instructions say nothing of brackets"
+
+              let older = withPronouns (fun _ -> None)
+
+              Expect.equal
+                  (Slice.resolversState older pages)
+                  (Slice.stateSlice older pages)
+                  "an older log: the slice alone"
+          }
+
+          test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
               let full = Slice.stateSlice hidden pages
 
               for words in secret do

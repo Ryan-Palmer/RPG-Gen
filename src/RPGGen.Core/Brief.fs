@@ -99,8 +99,9 @@ let clean (brief: QuestBrief) : QuestBrief =
         People =
             brief.People
             |> List.map (fun person ->
-                { Name = oneLine person.Name
-                  Nature = oneLine person.Nature })
+                { person with
+                    Name = oneLine person.Name
+                    Nature = oneLine person.Nature })
         Places =
             brief.Places
             |> List.map (fun place ->

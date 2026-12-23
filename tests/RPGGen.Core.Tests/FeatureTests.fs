@@ -12,6 +12,7 @@ open RPGGen.Core.Tests.Fixture
 
 let private pc name classKey abilities skills gear : Setup.PcSpec =
     { Name = name
+      Pronouns = None
       Concept = classKey
       Visual = classKey
       Description = classKey

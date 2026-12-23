@@ -1,0 +1,1296 @@
+[
+  {
+    "Foe": true,
+    "Id": "q01",
+    "LastPage": "Fenn recovers his satchel while Ysolde's attempt to question the dockworker yields only terrified, incoherent rambling.",
+    "Name": "The Debt Collector",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "Vane lingers near the docks watching the party.",
+      "Vane's associates begin harassing travelers in the Fish Market.",
+      "Vane corners the party to demand payment in blood or gold."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q02",
+    "LastPage": "Hilde stabilizes Pip and discovers a metal canister and a sludge-filled tunnel amidst the rubble of the Broken Gate.",
+    "Name": "The Unfinished Vigil",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "Rusted armor clatters in the darkness below.",
+      "The sound of metal scraping stone rises up the stair.",
+      "A patrol of guardians blocks the first landing.",
+      "The guardians become a relentless tide of steel."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q03",
+    "LastPage": "Fenn successfully hears the heavy movement behind the door, while Ysolde fails to distinguish the sounds through the cellar's ambient noise.",
+    "Name": "The Debt Collectors",
+    "Place": "Customs House Storage Cellar",
+    "PlaceText": "A cramped, dimly lit room filled with stacked wooden crates, smelling of dried fish and wet cedar.",
+    "Steps": [
+      "Vane sends thugs to intimidate anyone seen near the chapel.",
+      "A local informant is threatened into silence.",
+      "Vane's enforcers corner a witness in the fish market.",
+      "The debt collectors seize a local merchant's property."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q04",
+    "LastPage": "Mira's torchlight reveals a presence in the cave and the scent of fresh steel, while Elowen retreats in terror.",
+    "Name": "The Tide's Hunger",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The tide rises rapidly against the cliffs.",
+      "The shingle beach becomes impassable.",
+      "The Low Tide Cave floods completely."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q05",
+    "LastPage": "Hilde's defensive swing misses the darkness as Pip retreats and slips on the spreading slime.",
+    "Name": "The Unraveling",
+    "Place": "The First Landing",
+    "PlaceText": "A wide, circular stone platform halfway down the staircase. The air is thick with dust and the smell of old iron.",
+    "Steps": [
+      "The runes in the walls begin to flicker and dim.",
+      "The air grows heavy with the scent of ozone and rot.",
+      "The dead rise from the rubble in the stairwells.",
+      "The hold's internal structure begins to collapse."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q06",
+    "LastPage": "Fenn struggled through the market crowd while Ysolde's search of the Shrouded Stall yielded no clues.",
+    "Name": "The Smuggler's Trail",
+    "Place": "Fish Market",
+    "PlaceText": "A chaotic, sprawling expanse of stalls and hanging nets, smelling of salt and gutting-knives.",
+    "Steps": [
+      "Vane hides the bell in a shipment of fish.",
+      "Vane hires thugs to watch the Silt Market docks.",
+      "Vane attempts to bribe the Customs House to look the other way.",
+      "Vane escapes the city limits with the relic."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q07",
+    "LastPage": "The party's desperate strikes miss their targets, leaving them vulnerable as the Men in Grey close in.",
+    "Name": "The Smuggler's Run",
+    "Place": "Drainage Pipe",
+    "PlaceText": "A narrow, rusted, and partially submerged pipe that leads out into the dark canal waters.",
+    "Steps": [
+      "A bribe is offered to the dockworkers to look the other way.",
+      "The bell is hidden within a shipment of salted fish.",
+      "The shipment is moved into the Customs House vaults.",
+      "The bell is smuggled out of the city entirely."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q08",
+    "LastPage": "Fenn loses the glowing trail in the fog while Ysolde finds a strange wooden relic on the sleeping gondolier.",
+    "Name": "The Smuggler's Trail",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "Small boats move under the cover of the drizzle.",
+      "Guards at the Customs House turn a blind eye to specific hulls.",
+      "The smell of brine and stolen silver fills the air near the fish market."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q09",
+    "LastPage": "Hilde protected Pip as he approached the gear, and they discovered a faintly glowing rune in the darkness.",
+    "Name": "The Echoing Dead",
+    "Place": "The Descent Stairs",
+    "PlaceText": "A narrow, winding stone staircase leading into the pitch black.",
+    "Steps": [
+      "The dead rise from the rubble of the gate.",
+      "Scavengers pick through the bones in the Deep Hall.",
+      "The dead form a wall of rusted iron and bone."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q10",
+    "LastPage": "The party prepared for an ambush in the alleyway but found only the unsettling sounds of a nearby gondola in the fog.",
+    "Name": "The Smugglers' Trail",
+    "Place": "The Narrow Alleyway",
+    "PlaceText": "A claustrophobic passage between salt-crusted warehouses, choked with rotting crates and smelling of brine.",
+    "Steps": [
+      "Vane hides the bell in a shallow canal crawlspace.",
+      "Vane hires thugs to watch the Fish Market entrance.",
+      "Vane attempts to spirit the bell away via the Customs House docks.",
+      "The bell is successfully sold to a foreign vessel."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q11",
+    "LastPage": "Fenn's attempt to move the Captain fails, and Ysolde's search of the shoreline turns up no new clues.",
+    "Name": "The Black Market Auction",
+    "Place": "The Narrow Alleyway",
+    "PlaceText": "A claustrophobic passage between salt-crusted warehouses, choked with rotting crates and smelling of brine.",
+    "Steps": [
+      "The Collector hosts a secret meeting in the slums.",
+      "The Collector's agents bribe the local watch.",
+      "The Collector prepares a ritual site using the bell's resonance.",
+      "The ritual succeeds, causing a magical surge that alerts the Doge."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q12",
+    "LastPage": "As Hilde prepares for combat and Pip searches for magic, a heavy scraping sound echoes from the stairs and the runes flare wildly.",
+    "Name": "The Gatekeepers",
+    "Place": "The Rune Landing",
+    "PlaceText": "A wide, circular stone platform at the base of the stairs. The floor is etched with intricate, circular runes that pulse with a rhythmic blue light.",
+    "Steps": [
+      "The Silent Sentinels observe the party from the shadows of the gate.",
+      "A sudden activation of the runes causes the sentinels to stir.",
+      "The sentinels block the descent into the lower levels.",
+      "The sentinels crumble into dust, leaving the way open but the runes unstable."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q13",
+    "LastPage": "The Runic Brute looms over the incapacitated party as the Watcher's Eye flares with light.",
+    "Name": "The Unseen Scraper",
+    "Place": "The Rune Landing",
+    "PlaceText": "A wide, circular stone platform at the base of the stairs. The floor is etched with intricate, circular runes that pulse with a rhythmic blue light.",
+    "Steps": [
+      "A heavy, rhythmic scraping sound echoes from the Echoing Stair.",
+      "The blue runes on the landing flare wildly in response to the sound.",
+      "A shadow, larger than a man, stretches down the steps into the light.",
+      "The Scraper reaches the landing, blocking the only exit."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q14",
+    "LastPage": "Fenn recovers the ritual focus from the canal while Ysolde uncovers Vane's connection to a dangerous debt involving the 'Sanctified Resonance'.",
+    "Name": "The Debt Collectors",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "They harass the gondoliers at Saint Orla's Steps.",
+      "They demand tribute from the tavern-goers at The Gilded Eel.",
+      "They seize the cargo of any captain unable to pay."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q15",
+    "LastPage": "Ysolde and Fenn's attempt to reposition fails, leaving them both prone and vulnerable to the debt collectors' assault.",
+    "Name": "The Saint's Awakening",
+    "Place": "The Fish Market Square",
+    "PlaceText": "A wide, wet intersection of stalls where the fog clings thickest. The air smells of brine, old blood, and something metallic.",
+    "Steps": [
+      "The rhythmic vibration in the canal grows louder and more physical.",
+      "The water begins to churn and froth with iridescent sludge.",
+      "A ghostly, translucent shape rises from the depths of the canal.",
+      "The bell tolls a final, deafening note that shatters glass in the district."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q16",
+    "LastPage": "Ysolde recovers her mace while Fenn readies the pulsing crystal, discovering traces of unlicensed magic in the alleyway.",
+    "Name": "The Debt Collector's Shadow",
+    "Place": "Fish Market Alley",
+    "PlaceText": "A narrow, damp passage between stone buildings, smelling of salt and rotting scales. The fog clings heavily here.",
+    "Steps": [
+      "Vane hides the bell in a shallow canal cove.",
+      "Vane leaves a trail of wet silk and silver shavings.",
+      "Vane seeks refuge in the Fish Market to meet a buyer.",
+      "The buyer turns out to be a trap set by the Guild."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q17",
+    "LastPage": "Ysolde's strike shatters the indigo light into a mist of ozone, leaving Fenn stunned as the magical surge dissipates.",
+    "Name": "The Ritual's Crescendo",
+    "Place": "Fish Market Alley",
+    "PlaceText": "A narrow, damp passage between stone buildings, smelling of salt and rotting scales. The fog clings heavily here.",
+    "Steps": [
+      "The rhythmic humming from the sigils grows louder and more constant.",
+      "The canal water begins to recede unnaturally, exposing silt and wreckage.",
+      "The fog turns a sickly, bioluminescent indigo color.",
+      "A massive, spectral bell tolls from deep beneath the waves, summoning the tide."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q18",
+    "LastPage": "Bram draws his dagger while Mira realizes she lacks a bow to investigate the noise.",
+    "Name": "The Rising Tide",
+    "Place": "The Shadowed Thicket",
+    "PlaceText": "A dense, dark thicket of pine trees, choked by fallen branches and slick from the driving rain. The ground is a mess of mud and needles.",
+    "Steps": [
+      "The rain turns to heavy spray.",
+      "The waves begin to sweep the shingle.",
+      "The beach becomes impassable."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q19",
+    "LastPage": "Hilde illuminates the darkness with her torch while Pip realizes his shortsword has been lost in the scramble.",
+    "Name": "The Scavengers",
+    "Place": "the-deep-stairs",
+    "PlaceText": "A long, winding descent into the heart of the mountain.",
+    "Steps": [
+      "The rust-maggots infest the entrance rubble.",
+      "They follow the sound of metal clanking down the stairs.",
+      "They swarm any gear that remains stationary for too long."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q20",
+    "LastPage": "Fenn fails to decipher the smeared ledger, and as Ysolde investigates the distant shouting, the party moves toward the fish market.",
+    "Name": "The Syndicate's Payment",
+    "Place": "Fish Market Alley",
+    "PlaceText": "A narrow, slippery passage choked with the smell of gutted fish and the sounds of distant shouting. The fog pools deeply here, making visibility poor.",
+    "Steps": [
+      "The bell is loaded onto a gondola.",
+      "The gondola passes the Customs House unnoticed in the fog.",
+      "The bell is moved into a locked cellar in the fish market district.",
+      "The bell is gone, and the trail goes cold."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q21",
+    "LastPage": "Fenn successfully stalks the hooded figure into the warehouse shadows while Ysolde detects magical residue on the recovered relic.",
+    "Name": "The Tide of Silence",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "The drizzle turns into a heavy downpour, obscuring vision to ten feet.",
+      "A gondola drifts aimlessly through the fog, its occupant unseen.",
+      "The water level rises, flooding the lower steps of the chapel.",
+      "The thieves complete the ritual, silencing the bells of the city forever."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q22",
+    "LastPage": "Fenn fails to steady himself while Ysolde's divine intervention fails, causing a tremor that reveals a cracked Academy seal.",
+    "Name": "The Unlicensed Ritual",
+    "Place": "Customs House Wharf",
+    "PlaceText": "A stone landing used for unloading heavy cargo, currently slick with rain and vibrating with a deep, rhythmic thudding.",
+    "Steps": [
+      "The hooded figure completes the incantation's first movement, causing the water to churn.",
+      "The vibrations through the stone steps turn into a low, humming drone.",
+      "A pale, ghostly light flickers beneath the surface of the canal.",
+      "The bell rings once with a hollow, unnatural sound, signaling the ritual's completion."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q23",
+    "LastPage": "Mira discovers the brass dials are machinery controls while Bram spots a watcher in the shadows.",
+    "Name": "The Rising Tide",
+    "Place": "Inner Chamber",
+    "PlaceText": "A wider cavern where the stone walls are lined with massive, rusted iron gears and brass mechanisms. The floor is a treacherous mess of seawater, grease, and strange, etched metalwork.",
+    "Steps": [
+      "The rain turns to a heavy downpour, making visibility poor.",
+      "The waves begin to crash violently against the black cliff.",
+      "The shingle beach disappears under churning, icy foam.",
+      "The low-lying cave entrances are completely flooded."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q24",
+    "LastPage": "Pip identifies a massive, wet-sounding silhouette approaching from the darkness while Hilde prepares for combat.",
+    "Name": "The Echoing Hunger",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The humming from the runes grows louder and more frequent.",
+      "Shadows in the stairwell seem to move independently of the torchlight.",
+      "The first undead scavenger emerges from the dark to test the party.",
+      "A wave of restless spirits rises from the deep to reclaim the gate."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q25",
+    "LastPage": "Hilde fails to catch Pip as a violent tremor destabilizes the Ember Circle, causing the stairs to begin collapsing into the darkness.",
+    "Name": "The Shadow's Hunger",
+    "Place": "The Ember Circle",
+    "PlaceText": "A small clearing on the landing where rusted plate armor is laid out in a precise ring around a glowing, heatless ember.",
+    "Steps": [
+      "The air grows noticeably colder and heavier near the descent.",
+      "Faint, distorted whispers echo the party's own thoughts back to them.",
+      "The shadows cast by the party's torches begin to move independently of their light.",
+      "The darkness at the bottom of the stairs rises like a tide, snuffing out all light."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q26",
+    "LastPage": "Ysolde fails to extract information from Vane, but Fenn discovers that the thief's movements are timed to the market's patrol whistles.",
+    "Name": "The Smuggler's Trail",
+    "Place": "The Fish Market",
+    "PlaceText": "A chaotic, salt-stained district filled with competing vendors.",
+    "Steps": [
+      "A thief drops an official ledger scrap near the chapel.",
+      "Vane's hired muscle scouts the Fish Market for safe passage.",
+      "The Bell-Ringer's Ghost manifests near the canal to point the way.",
+      "The smugglers attempt to move the bell through the Customs House docks."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q27",
+    "LastPage": "Fenn successfully sneaks toward the thudding sounds while Ysolde observes Vane's nervous behavior, leading them toward a suspicious transaction under a leaking awning.",
+    "Name": "The Watch's Sweep",
+    "Place": "The Fish Market",
+    "PlaceText": "A chaotic, salt-stained district filled with competing vendors.",
+    "Steps": [
+      "A distant lantern light appears at the end of the alley.",
+      "The rhythmic thud of boots echoes on the marble steps.",
+      "A whistle pierces the fog, signaling the patrol's arrival.",
+      "The party is intercepted by the Doge's Watch."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q28",
+    "LastPage": "Ysolde restrains the frantic fishmonger while Fenn discovers unnatural ripples in the water within the Pier Gap.",
+    "Name": "The Smugglers' Debt",
+    "Place": "The Fish Market",
+    "PlaceText": "A labyrinthine sprawl of wet cobblestones and gutted scales.",
+    "Steps": [
+      "Silas Vane hires thugs to watch the docks.",
+      "The stolen bell is moved through the fish market.",
+      "The smugglers establish a temporary sanctuary in the slums.",
+      "The city's economy suffers a shock as the relic's power is activated."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q29",
+    "LastPage": "Hilde identifies the badge as a Warden's crest, and Pip discovers the badge reacts to the pulsing violet light in the masonry.",
+    "Name": "The Rising Silence",
+    "Place": "The Echoing Vestibule",
+    "PlaceText": "A narrow ledge overlooking the first bend of the stairs.",
+    "Steps": [
+      "Flickering torches attract the attention of the dark.",
+      "Cold winds carry the scent of old copper and rot.",
+      "The silence grows heavy and physical.",
+      "The darkness begins to move against the light."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q30",
+    "LastPage": "Ysolde successfully sneaks to the edge of the plaza, witnessing hooded figures performing a rhythmic ritual with heavy mallets.",
+    "Name": "The Melting of Saint Orla",
+    "Place": "Fish Market Mouth",
+    "PlaceText": "The wide, wet entrance to the market where the alley opens into a plaza of slick cobblestones and overturned crates.",
+    "Steps": [
+      "The thief secures the bell in a secure workshop.",
+      "The workshop fires are lit and the heat rises.",
+      "The bell begins to lose its shape and sanctification.",
+      "The bell is recast into a profane relic."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q31",
+    "LastPage": "Both Fenn and Ysolde fail to find their footing in the receding canal, leaving them prone and vulnerable before the advancing sentry.",
+    "Name": "The Toll of the Unseen",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "A low, rhythmic thrumming vibrates through the canal walls.",
+      "The water in the canal begins to recede unnaturally far from the steps.",
+      "A heavy, metallic tolling echoes from deep beneath the city, despite no bell being visible.",
+      "The canal surges into a violent, frothing whirlpool that floods the steps."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q32",
+    "LastPage": "Bram spots smugglers in the cave while Mira's attempt to climb fails, leaving her prone as the tide rises.",
+    "Name": "The Tide Rises",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The rain intensifies, making the shingle slope slicker and harder to climb.",
+      "The tide reaches the base of the black cliff, cutting off the path to the ferry landing.",
+      "The water begins to swirl aggressively into the mouth of the cave.",
+      "The cove becomes a trap of churning, freezing water."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q33",
+    "LastPage": "Hilde checks on Pip after the tremor, but Pip fails to see anything through the rising dust of the glowing fissure.",
+    "Name": "The Unraveling Seal",
+    "Place": "The First Landing",
+    "PlaceText": "A narrow stone platform halfway down the stairs, smelling of wet iron and unnaturally warm.",
+    "Steps": [
+      "The runes on [the-broken-gate] glow with a sickly pale light for a moment.",
+      "A sudden, freezing gust of wind rushes up from the stairs, smelling of ancient dust.",
+      "The sound of scraping metal echoes from deep within the descent.",
+      "The shadows in the stairwell begin to move independently of the torchlight.",
+      "The dead rise from the rubble to block the path upward."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q34",
+    "LastPage": "The divine plea fails and the dead remain dead as the canal's current pulls Ysolde into the abyss.",
+    "Name": "The Rising Silt",
+    "Place": "The Deep Reach",
+    "PlaceText": "A dark, swirling abyss beneath the marble steps where the canal currents pull with unnatural strength.",
+    "Steps": [
+      "The water level rises to the top of the marble steps.",
+      "The fog thickens, turning the canal into an impenetrable wall of white.",
+      "The tremor from the bell tower becomes a violent, rhythmic pounding.",
+      "The canal surges upward, washing over the steps in a sudden, violent swell."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q35",
+    "LastPage": "Ysolde and Fenn remain unconscious in the Fish Market Alley as footsteps approach through the fog.",
+    "Name": "The Syndicate's Silence",
+    "Place": "Fish Market Alley",
+    "PlaceText": "A narrow, slick alleyway between the customs house and the fish market, smelling of brine and rot.",
+    "Steps": [
+      "A gondola is seen skimming the fog near the customs house without lanterns.",
+      "The sound of heavy crates being dragged over stone echoes from the fish market alley.",
+      "The Blackwater Syndicate agents begin patrolling the steps to ensure no witnesses remain.",
+      "The bell is loaded onto a deep-sea vessel and lost to the fog forever."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q36",
+    "LastPage": "The party's reflexive, delirious movements fail to defend them, leaving them completely vulnerable to their attackers.",
+    "Name": "The Enforcer's Return",
+    "Place": "Fish Market Alley",
+    "PlaceText": "A narrow, slick alleyway between the customs house and the fish market, smelling of brine and rot.",
+    "Steps": [
+      "The enforcer recovers from his wounds and wipes the muck from his eyes.",
+      "The enforcer signals his companions with a low, rhythmic whistle.",
+      "A second enforcer emerges from the fog at the mouth of the alley.",
+      "The party is surrounded by the Blackwater Syndicate's cleaners."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q37",
+    "LastPage": "Ysolde identifies the rhythmic vibrations as magical in nature, but Fenn fails to find an escape before the rising tide sweeps over the ledge.",
+    "Name": "The Tide Rises",
+    "Place": "The Low Ledge",
+    "PlaceText": "A narrow, moss-slicked stone outcrop protruding from the chamber wall, just above the rising, violent tide.",
+    "Steps": [
+      "The fog thickens, reducing visibility to a few paces.",
+      "Water begins to lap over the bottommost marble steps.",
+      "The alleyway toward the fish market becomes impassable due to rising water.",
+      "The lower canal levels flood the Customs House cellar, completing the ritual."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q38",
+    "LastPage": "Fenn fails to find footing in the muck and Ysolde's attempt to ward the ceiling fails as the vibrations intensify.",
+    "Name": "The Saint's Awakening",
+    "Place": "The Silt Pocket",
+    "PlaceText": "A small, hollow cavity within a collapsed section of the tunnel, filled with a pocket of stale, muddy air.",
+    "Steps": [
+      "The thudding rhythm becomes a continuous, bone-shaking drone.",
+      "The water in the chamber begins to glow with a pale, necrotic light.",
+      "Cracks appear in the stone walls of the chamber, weeping salt-water and silt.",
+      "The bell's resonance reaches a pitch that shatters glass and stone alike.",
+      "The seal breaks, flooding the city's veins with divine, drowning wrath."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q39",
+    "LastPage": "Mira's magic fails and Bram finds no relic as the tide rises and the predator draws near.",
+    "Name": "The Rising Tide",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The rain intensifies and the waves begin to lap at the party's boots.",
+      "The shingle beach becomes partially submerged, making movement difficult.",
+      "The tide reaches the base of the cliff, making the cave entrance inaccessible from the beach.",
+      "The cave mouth is completely submerged under the churning gray sea."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q40",
+    "LastPage": "Mira's attempt at magic and Bram's attempt to find a legendary weapon both fail, leaving them helpless against the rising tide.",
+    "Name": "The Predator's Hunger",
+    "Place": "The Sunken Maw",
+    "PlaceText": "A dark, water-filled cavern at the base of the cliffs where the tide rushes in with violent force. The air is thick with salt spray and the smell of rotting kelp.",
+    "Steps": [
+      "A low, hungry growl echoes from the edge of the pine woods.",
+      "The sound of heavy paws crunching through wet shingle approaches.",
+      "The predator emerges from the treeline into the rain.",
+      "The predator lunges at the party."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q41",
+    "LastPage": "Mira fails to catch a raft and is knocked prone by the tide, while Bram successfully swims toward the cave mouth.",
+    "Name": "The Rising Tide",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The rain intensifies and the sea spray reaches the cliff base.",
+      "The shingle beach becomes partially submerged.",
+      "The cave mouth is cut off from the beach by rising water.",
+      "The cave fills with water, drowning anyone inside."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q42",
+    "LastPage": "Bram pulls Mira onto the ledge, where they both realize the rhythmic thrumming is the sound of something massive breathing within the cave.",
+    "Name": "The Rising Surge",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The water reaches the high-tide line of the shingle.",
+      "The ferry landing becomes partially submerged.",
+      "The cave mouth at the cliff base is cut off by deep water.",
+      "The beach is completely underwater, leaving no dry footing."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q43",
+    "LastPage": "Mira and Bram fail to secure themselves against the surging tide and end up dangling precariously over the churning surf.",
+    "Name": "The Deep Inhale",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The rhythm of the vibrations quickens, turning from a thrum to a frantic pulse.",
+      "A massive swell is drawn toward the cave, pulling the water level up the cliff face.",
+      "The tide reaches the ledge, making it impossible to stay without being swept away.",
+      "The cave mouth swallows a massive surge of water, creating a vacuum that pulls everything toward the dark."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q44",
+    "LastPage": "Bram's desperate cries are lost to the rhythmic thrumming as he struggles through the warm, organic silt of the Fevered Chamber.",
+    "Name": "The Great Exhale",
+    "Place": "The Fevered Chamber",
+    "PlaceText": "A vast, hollowed-out pocket within the Maw, filled with thick, warm, pulsing silt and a low, rhythmic thrumming.",
+    "Steps": [
+      "The thrumming in the cliff becomes a constant, bone-shaking roar.",
+      "The cave mouth sprays a thick, gelatinous mist of salt and rot into the air.",
+      "The water level in the cave drops momentarily as the creature draws a massive breath.",
+      "A violent, pressurized surge of brine and sludge erupts from the cave mouth like a geyser."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q45",
+    "LastPage": "Hilde's attempt at magic and Pip's search for a magical bag fail, leaving them staring into the dark as a scraping sound rises from the heat.",
+    "Name": "The Echoing Hunger",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The cold wind from the stairs grows unnaturally warm and smells of wet copper.",
+      "The shadows cast by the party's torches begin to flicker even when they stand still.",
+      "A rhythmic, heavy scraping sound echoes up from the bottom of the stairs.",
+      "Something pale and many-limbed emerges from the darkness below the stairs."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q46",
+    "LastPage": "Hilde's divine plea fails and Pip's search yields nothing as the many-limbed horror lunges from the darkness.",
+    "Name": "The Fading Seal",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The rhythmic thrumming increases in tempo and volume.",
+      "The runes on the gate flicker and turn from blue to a bruised purple.",
+      "The warm draft from the stairs turns into a hot, sulfurous gust.",
+      "The runes shatter, releasing a shockwave of necrotic energy into the hall."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q47",
+    "LastPage": "Hilde's desperate plea to the heavens goes unanswered as the horror emerges from the darkness to claim the unconscious travelers.",
+    "Name": "The Siphon's Feast",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The runes flicker and dim as a localized chill sweeps through the heat.",
+      "The thrumming shifts from a pulse to a frantic, jagged vibration.",
+      "A thick, black ichor seeps from the cracks between the runes.",
+      "The seal shatters, and the Hunger steps into the light."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q48",
+    "LastPage": "Pip's attempt to catch the magical light fails, and Hilde's attempt to hide behind a helmet is a pathetic failure as a monster approaches.",
+    "Name": "The Unbinding",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "A tremor shakes the mountain, loosening more stones from the gate.",
+      "The wind from the depths turns warm and smells of old copper.",
+      "The runes on the gate begin to glow with a sickly, flickering light.",
+      "The seal breaks, allowing the shadows from below to climb the stairs."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q49",
+    "LastPage": "Pip's makeshift slippers fail and Hilde's attempt at thumb wrestling is ignored as the shadow surges forward.",
+    "Name": "The Hunger Ascends",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "A wet, dragging sound echoes from just below the first landing.",
+      "The flickering runes on the gate pulse with a rhythmic, sickly light.",
+      "A pale, elongated hand grips the edge of the stone stairs.",
+      "The creature emerges fully into the light of the gate."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q50",
+    "LastPage": "Hilde's attempt to find cover fails as a massive, metallic presence looms over her and the fallen Pip.",
+    "Name": "The Hunger of the Core",
+    "Place": "The Chasm",
+    "PlaceText": "A jagged, broken section of the staircase where the stone has fallen away into a pitch-black void.",
+    "Steps": [
+      "The rhythmic thrumming in the stone grows louder and more rapid.",
+      "The shadows on the walls begin to stretch and move independently of the torchlight.",
+      "The temperature in the stairwell drops sharply, frosting the iron chain.",
+      "A surge of runic energy erupts from the floor, draining the party's vitality."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q51",
+    "LastPage": "Hilde frantically searches the suffocating darkness for Pip, finding only stone and silt.",
+    "Name": "The Sentry's Descent",
+    "Place": "The Silt Abyss",
+    "PlaceText": "A vertical shaft of loose, choking dust and pulverized stone, plunging into absolute darkness.",
+    "Steps": [
+      "The scraping sound stops as the sentry pauses on a stable ledge.",
+      "A massive, heavy shadow falls over the opening of the Deep Sump.",
+      "Metallic scraping begins to descend directly into the silt pit.",
+      "The sentry reaches the bottom of the pit, crushing everything within."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q52",
+    "LastPage": "The party's attempts at divine and magical intervention fail, leaving only the sounds of a struggle echoing from the alley.",
+    "Name": "The Debt Collection",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "Vane tracks Fenn to the docks.",
+      "Vane shakes down a local informant.",
+      "Vane corners Fenn near Saint Orla's Steps."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q53",
+    "LastPage": "The party's desperate attempts at miracles and bribery fail as the law approaches and a struggle breaks out in the alley.",
+    "Name": "The Watchman's Patrol",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "A lantern light flickers through the thick fog at the end of the steps.",
+      "The rhythmic, heavy tread of boots on marble echoes from the customs house.",
+      "A whistle pierces the drizzle, signaling the arrival of the patrol.",
+      "The party is cornered by the Doge's law in the narrow alley."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q54",
+    "LastPage": "Ysolde's attempt to eat canal sludge fails miserably, and Fenn's shouting goes unheeded by the empty market shadows.",
+    "Name": "The Relic Smugglers",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "They hide the bell in a shallow silt-bed.",
+      "They hire local thugs to guard the perimeter.",
+      "They attempt to smuggle the bell out of the city through the Customs House."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q55",
+    "LastPage": "The Watchman hesitates at the sound of the crash, leaving the unconscious adventurers vulnerable in the fog.",
+    "Name": "The Doge's Purge",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "A patrol is seen questioning merchants near the fish market.",
+      "The fog thickens with the smell of burning paper from a nearby alley.",
+      "Watchmen begin setting up barricades at the canal exits.",
+      "A heavy crackdown results in the mass arrest of all scavengers and unlicensed mages."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q56",
+    "LastPage": "Fenn realizes he is unarmed as the gondola begins to rock violently, and Ysolde's attempt to investigate the chest is thwarted by a sudden surge in the rhythmic chanting.",
+    "Name": "The Smuggler's Trail",
+    "Place": "The Drifting Gondola",
+    "PlaceText": "A low-slung, black-painted gondola that drifts aimlessly in the fog, its hull scarred by use. It smells of old river silt and stale wine.",
+    "Steps": [
+      "Vane hires local gondoliers to watch the canal exits.",
+      "The thieves move the bell through the narrow fish market alleys.",
+      "The thieves hide the bell in a submerged vault.",
+      "The bell's divine resonance causes localized flooding."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q57",
+    "LastPage": "Ysolde successfully keeps Fenn's head above the rising water, but Fenn fails to find his quarterstaff in the murky dark as the gondola sinks deeper.",
+    "Name": "The Drowning Rite",
+    "Place": "The Drifting Gondola",
+    "PlaceText": "A low-slung, black-painted gondola that drifts aimlessly in the fog, its hull scarred by use. It smells of old river silt and stale wine.",
+    "Steps": [
+      "The chanting from the shore becomes a deafening, synchronized roar.",
+      "The water in the canal begins to swirl in a localized, unnatural vortex.",
+      "A heavy, bronze shape rises from the silt directly beneath the gondola.",
+      "The bell is rung, triggering a localized flood that drowns the lower district."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q58",
+    "LastPage": "The party's attempts to use magic fail utterly, leaving them and the smuggler vulnerable as pursuers approach from the woods.",
+    "Name": "The Debt Collectors",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The Guild sends a messenger to the Old Ferry Landing.",
+      "A group of thugs arrives at Cliff Foot to harass Kaelen.",
+      "The Guild demands Mira's compliance to settle the debt.",
+      "The Guild's enforcers seize Kaelen's cargo by force."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q59",
+    "LastPage": "The party's attempts at magic fail completely, leaving them vulnerable as the Debt Collector seizes the crate.",
+    "Name": "The Shadow in the Trees",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "A heavy branch snaps in the darkness of the pine woods.",
+      "A lantern light flickers momentarily between the tree trunks.",
+      "A large, hooded silhouette steps onto the shingle beach.",
+      "The pursuer strikes from the shadows to seize the crate."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q60",
+    "LastPage": "Mira's attempt to rewind time and Bram's attempt to summon a legendary sword both fail against the magic-dead air.",
+    "Name": "The Silent Void",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "Small household charms and folk trinkets lose their luster and fail to glow.",
+      "Animals in the nearby woods fall into an eerie, unnatural silence.",
+      "The air grows unnaturally cold, even for a northern coast.",
+      "A localized magical vacuum forms, causing spells to actively pull energy from the caster instead of the environment."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q61",
+    "LastPage": "The party's desperate attempts to summon magic and weapons fail, leaving them ignored by the Sentinels who march past toward a scent of blood.",
+    "Name": "The Sentinel's March",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The Sentinels halt their advance, standing in a tight, silent semicircle.",
+      "The oily mist thickens, obscuring the Sentinels' feet.",
+      "The Sentinels begin a rhythmic, metallic clanking of shields.",
+      "The Sentinels close the gap, forcing a fight in the narrow pass."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q62",
+    "LastPage": "Hilde's failed prayer and Pip's fruitless search leave the party alone in the thickening, ozone-scented mist as the Sentinels march onward.",
+    "Name": "The Scent's Trail",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The Sentinels pause, sniffing the air with metallic rasping.",
+      "The Sentinels begin to march with increased, rhythmic urgency.",
+      "The Sentinels reach the source and begin a violent, mindless frenzy.",
+      "The scent is consumed, and the Sentinels turn their hollow gaze toward the party."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q63",
+    "LastPage": "Hilde's failed resurrection and Pip's failed transmutation leave the party stranded as the black sludge continues to rise against the pulsing runes.",
+    "Name": "The Runes' Breach",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The rhythmic pulsing in the runes grows louder and more frequent.",
+      "The black sludge begins to seep faster from the cracks in the gate.",
+      "A low, vibrating hum shakes the loose rubble on the ground.",
+      "The heavy pressure of the stone gate begins to groan and shift.",
+      "The runes shatter, releasing a flood of liquid shadow into the hold."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q64",
+    "LastPage": "Hilde finds no snacks in Pip's pockets as his hand accidentally triggers a glowing lever, causing the Rusted Scavengers to vibrate with arcane energy.",
+    "Name": "The Guardian's Vow",
+    "Place": "The Sentinel's Hallway",
+    "PlaceText": "A narrow, sloping corridor just below the stairs, littered with the debris of ancient wars and smelling of old oil.",
+    "Steps": [
+      "The Sentinel clatters into life as the runes flicker.",
+      "The Sentinel blocks the path down the stairs.",
+      "The Sentinel calls to the shadows to assist.",
+      "The hold is sealed shut by the Sentinel's command."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q65",
+    "LastPage": "A massive Clockwork Sentinel enters the hallway, its arrival accompanied by a rhythmic blue light pulsing along the walls.",
+    "Name": "The Sentinel's Wake",
+    "Place": "The Sentinel's Hallway",
+    "PlaceText": "A narrow, sloping corridor just below the stairs, littered with the debris of ancient wars and smelling of old oil.",
+    "Steps": [
+      "The Rusted Scavengers' vibrations increase the humming in the walls.",
+      "The glowing lever emits a high-pitched, piercing whine.",
+      "The heavy, rhythmic thumping from below stops abruptly.",
+      "A massive shadow looms over the entrance to the hallway."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q66",
+    "LastPage": "Pip and Hilde fail to react to the approaching Sentinel, leaving them vulnerable to the frenzied Scavengers.",
+    "Name": "The Sentinel's Awakening",
+    "Place": "The Sentinel's Hallway",
+    "PlaceText": "A narrow, sloping corridor just below the stairs, littered with the debris of ancient wars and smelling of old oil.",
+    "Steps": [
+      "The rhythmic thumping stops at the edge of the hallway.",
+      "A massive, unblinking eye of blue light scans the corridor.",
+      "The Sentinel's heavy shadow falls over the unconscious party.",
+      "The Sentinel raises a massive, rusted arm to strike."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q67",
+    "LastPage": "Hilde shields Pip from an unseen attacker as Pip's vision fails him in the dark.",
+    "Name": "The Spreading Blight",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The Rune-Sickness cracks a minor ward in a side tunnel.",
+      "The Rune-Sickness awakens a squad of The Hollowed.",
+      "The Rune-Sickness reaches the main thoroughfare.",
+      "The Rune-Sickness collapses the mountain's structural integrity."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q68",
+    "LastPage": "Hilde's wide swing misses the darkness and Pip fails to find footing, leaving them vulnerable as the clicking sounds grow louder.",
+    "Name": "The Rising Echo",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The rhythmic thudding becomes a constant, bone-shaking vibration.",
+      "The air grows thick with the scent of ozone and wet earth.",
+      "A series of heavy, wet clicks echoes from the bottom of the stairs.",
+      "The silhouette reaches the Broken Gate, breaking the seal of the mountain."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q69",
+    "LastPage": "Ysolde protects the merchant while Fenn investigates the canal, causing a distraction that draws the Debt Collector's attention.",
+    "Name": "The Debt Collection",
+    "Place": "The Spice Stall",
+    "PlaceText": "A small, wooden stall overflowing with jars of colorful powders and dried herbs, now overturned and smelling strongly of saffron.",
+    "Steps": [
+      "Vane marks the faces of those in debt with red ink.",
+      "Vane's thugs harass debtors in the Fish Market.",
+      "Vane seizes assets to pay off his own masters.",
+      "The district's economy collapses under the weight of unpaid blood-debts."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q70",
+    "LastPage": "Ysolde intimidates the Debt Collector into revealing the shipment was dumped in the canal, while Fenn discovers the pulsing light is coming from beneath the water.",
+    "Name": "The Syndicate's Arrival",
+    "Place": "The Fish Market Alley",
+    "PlaceText": "A narrow, claustrophobic passage choked with the stench of brine and rotting scales. Slick cobblestones and discarded guts make the footing treacherous.",
+    "Steps": [
+      "The Debt Collector finishes his rhythmic signaling.",
+      "A black-sailed gondola emerges from the thick fog of the canal.",
+      "Syndicate enforcers step onto the slippery cobblestones.",
+      "The party is cornered by armed men in the narrow alleyway."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q71",
+    "LastPage": "The Brine-Stained Brute retreats toward the dark cave mouth, leaving the fallen adventurers behind.",
+    "Name": "The Debt Collectors",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The Guild sends thugs to harass the travelers at the beach.",
+      "The Guild's enforcer intercepts the party near the pine woods.",
+      "The Guild demands the contents of the crate washed up in the cove.",
+      "The Guild's men attempt to seize the party's belongings by force."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q72",
+    "LastPage": "Elowen abandons the fallen adventurers to pursue the Brute into the darkness of the cave.",
+    "Name": "The Crushing Tide",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The rain turns into a torrential downpour.",
+      "The waves begin to lap at the edges of the shingle.",
+      "The tide surges, washing over the fallen adventurers.",
+      "The shingle beach is completely submerged in freezing surf."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q73",
+    "LastPage": "Elowen lunged for the sobbing crate, managing to pry the lid open just as the Brute's mechanical frenzy and the rising tide converged.",
+    "Name": "The Clockwork Heartbeat",
+    "Place": "Cave Interior",
+    "PlaceText": "A damp, echoing cavern where the tide pools and the walls are slick with salt and strange, oily residue.",
+    "Steps": [
+      "The rhythmic thumping in the cave grows faster and more frantic.",
+      "A thick, black oil begins to seep from the cave mouth, mixing with the rising tide.",
+      "The sound of metal grinding against metal echoes loudly from the cave.",
+      "The Brute emerges from the cave, its movements jerky and uncontrolled."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q74",
+    "LastPage": "Hilde fails to identify the militia crest, and Pip struggles to his feet.",
+    "Name": "The Scavenger's Ambush",
+    "Place": "The Scavenger's Cache",
+    "PlaceText": "A cluttered pile of debris and stolen goods blocking a narrow alcove.",
+    "Steps": [
+      "Grimm-Tooth sends a group of Hollowed to patrol the upper stairs.",
+      "The Hollowed begin to sing a mournful, distracting dirge.",
+      "Grimm-Tooth emerges from the rubble to demand tribute.",
+      "The Hollowed swarm the intruders in the narrow stairwell."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q75",
+    "LastPage": "Mira successfully calms the salt-stained man, who reveals the approach of a 'Deep-Stalker' just as the tide rises aggressively.",
+    "Name": "The Rising Tide",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The tide creeps steadily up the shingle.",
+      "The waves grow more violent as the storm intensifies.",
+      "The shore path becomes completely submerged."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q76",
+    "LastPage": "Pip's attempt to freeze the lava and Hilde's attempt to summon a holy sword both fail, leaving them trapped amidst rising heat and violent tremors.",
+    "Name": "The Sentinel Protocol",
+    "Place": "The Descent Stairs",
+    "PlaceText": "A steep, circular staircase of heavy, dark stone descends into a vast and lightless abyss, where the air is thick with the scent of wet iron and ancient dust. The worn steps lead downward toward a wide, circular stone platform at the base of the pit.",
+    "Steps": [
+      "The Sentinels begin rhythmic clanking in the dark.",
+      "A Sentinel emerges from a side-passage to block the path.",
+      "The Sentinels surround the party in the open hall.",
+      "The Sentinels crush the intruders under heavy iron boots."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q77",
+    "LastPage": "Pip's plea for a goddess and Hilde's attempt to tear reality both fail, leaving the party trapped in the choking soot-slurry.",
+    "Name": "The Forge's Overheat",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The sulfurous heat becomes a stifling, humid wall of air.",
+      "A thick, black soot begins to fall like snow from the ceiling.",
+      "The metallic ringing rises to a deafening, bone-shaking scream.",
+      "A torrent of molten metal breaches the lower landing."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q78",
+    "LastPage": "Ysolde fails to reel Fenn in with the seaweed rope, but Fenn successfully signals his location through a series of bubbles.",
+    "Name": "The Smuggler's Trail",
+    "Place": "The Shallow Inlet",
+    "PlaceText": "A quiet, silt-heavy pocket of the canal where the current slows, filled with debris and half-submerged cargo.",
+    "Steps": [
+      "The syndicate hides the bell in a shipment of salt.",
+      "Milo witnesses the transfer near the fish market.",
+      "The syndicate uses unlicensed magic to mask the bell's aura.",
+      "The syndicate's route is intercepted by Captain Vane's men."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q79",
+    "LastPage": "Mira's magic fails to manifest and Bram's legendary blade remains a phantom as the creature closes in.",
+    "Name": "The Approaching Shadow",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The heavy thuds and wet scraping grow louder and more frequent.",
+      "A large, dark shape begins to break through the salt-stunted pines.",
+      "The entity reaches the edge of the shingle beach, sniffing the air.",
+      "The entity strikes the abandoned crate, spilling more glowing oil into the tide."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q80",
+    "LastPage": "Mira regains her footing while Bram's desperate attempt to summon his brother fails, leaving them alone as the sound of sobbing drifts from the ferry landing.",
+    "Name": "The Hunger in the Pines",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The creature's heavy thuds grow louder and more frequent.",
+      "The smell of rotting lilies and ozone becomes overpowering.",
+      "The entity breaks through the tree line and enters the beach.",
+      "The entity strikes the abandoned crate, spilling more glowing oil into the tide."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q81",
+    "LastPage": "Hilde braces for an attack as Pip's torchlight fails to reveal the skittering shadows, just as a tremor shakes the gate.",
+    "Name": "the-runic-blight",
+    "Place": "The Broken Gate",
+    "PlaceText": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+    "Steps": [
+      "The blight leaks from a cracked rune in the stairwell.",
+      "Small creatures in the tunnels become twisted and aggressive.",
+      "The very walls of the hold begin to shift and lose form.",
+      "The mountain's structural integrity fails, collapsing the entrance."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q82",
+    "LastPage": "Hilde fails to catch Pip as the stairs shift, and a sudden draft brings the stench of blood from the depths.",
+    "Name": "The Runic Awakening",
+    "Place": "The Shadowed Stair",
+    "PlaceText": "A steep, narrow descent where the stone is slick with ancient moisture and the air is thick with the smell of wet dust.",
+    "Steps": [
+      "The blue vibrations grow louder and more frequent.",
+      "The silvered-inscription on the stairs pulses with blinding intensity.",
+      "A mechanical grinding sound echoes from deep within the mountain.",
+      "The rune-construct's eyes ignite in the darkness below."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q83",
+    "LastPage": "As the Hollow Guard approaches, a tremor causes the stairs to shift, sending Pip tumbling down a short distance.",
+    "Name": "The Scavenger's Approach",
+    "Place": "The Shadowed Stair",
+    "PlaceText": "A steep, narrow descent where the stone is slick with ancient moisture and the air is thick with the smell of wet dust.",
+    "Steps": [
+      "The skittering sounds move closer to the middle of the stairs.",
+      "A shadow flickers across the pulsing blue runes on the wall.",
+      "A low, hungry hiss echoes up from the darkness.",
+      "The scavenger emerges from the gloom to claim its prize."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q84",
+    "LastPage": "Mira's offering and Bram's dance fail to appease the darkness, provoking a violent surge of water from the cave's depths.",
+    "Name": "The Tide's Toll",
+    "Place": "Dark Cave Mouth",
+    "PlaceText": "A yawning shadow in the black cliff, damp and smelling of salt and old rot.",
+    "Steps": [
+      "The Iron Tide sends scouts to monitor the coast.",
+      "The Iron Tide blocks the ferry landing.",
+      "The Iron Tide demands a heavy tribute from all travelers.",
+      "The Iron Tide burns the ferry landing to stop all movement."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q85",
+    "LastPage": "Mira finds her footing through the rhythm of the docks, while Bram tastes only the bitter salt of the rising tide.",
+    "Name": "The Rising Surge",
+    "Place": "Dark Cave Mouth",
+    "PlaceText": "A yawning shadow in the black cliff, damp and smelling of salt and old rot.",
+    "Steps": [
+      "A thin layer of seawater coats the cave floor.",
+      "The rhythmic sloshing sound becomes a constant, heavy thrum.",
+      "The wet surge from the darkness reaches the cave ledge.",
+      "The cave mouth is completely submerged by the tide."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q86",
+    "LastPage": "Ysolde and Fenn both fail to regain their footing, leaving them prone and vulnerable as the Sergeant advances and reinforcements approach.",
+    "Name": "The Harbor's Grasp",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "The Debt-Collectors intercept the gondolier.",
+      "A chase erupts through the narrow alleys of the Fish Market.",
+      "The syndicate's thugs set a blockade at the canal mouth.",
+      "The Debt-Collectors corner a witness in the Fish Market."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q87",
+    "LastPage": "Bram moves Silas toward the trees while Mira readies her blade as a dark figure emerges from the sea, leaving a trail of heavy prints toward the cave.",
+    "Name": "Smugglers' Shadow",
+    "Place": "Cliff Foot",
+    "PlaceText": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+    "Steps": [
+      "The Guild increases patrols along the shore.",
+      "The Guild plants misinformation in local villages.",
+      "The Guild uses violence to silence witnesses.",
+      "The Guild establishes a permanent, untraceable trade route."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q88",
+    "LastPage": "Ysolde and Fenn watch in horror as a massive, metallic shape drags Silas into the depths, leaving only bubbles and a heavy, rhythmic thudding behind.",
+    "Name": "The Debt Collector",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "The Silent Tide increases pressure on the dockworkers.",
+      "Thugs begin patrolling the canals at night.",
+      "A public shaming of a debtor leads to a fatal incident.",
+      "The Silent Tide seizes a key warehouse to control the flow of goods."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q89",
+    "LastPage": "Fenn's attempt to stabilize the relic fails, causing the device to pulse violently as something rises from the canal.",
+    "Name": "The Debt Collectors",
+    "Place": "Saint Orla's Steps",
+    "PlaceText": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+    "Steps": [
+      "Threaten local merchants near the fish market.",
+      "Search the docks near Saint Orla's Steps.",
+      "Intercept the bell before it can be moved past the Customs House.",
+      "The collectors seize the bell by force in a canal-side brawl."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q90",
+    "LastPage": "Mira finds a temporary refuge on a high ledge as the tide rapidly floods the echoing chamber.",
+    "Name": "The Smugglers",
+    "Place": "Echoing Chamber",
+    "PlaceText": "A wider cavern where the sound originates, the floor slick with seawater and the air smelling of rot.",
+    "Steps": [
+      "Establish a lookout at the ferry landing.",
+      "Secure the cave entrance against intruders.",
+      "Transport the latest shipment through the hidden cove.",
+      "Eliminate any witnesses to the Saltmarsh Guild's presence."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q91",
+    "LastPage": "Bram's defensive strike and Mira's search for light fail to reveal the source of the noise as the tide continues to rise.",
+    "Name": "The Rising Surge",
+    "Place": "Echoing Chamber",
+    "PlaceText": "A wider cavern where the sound originates, the floor slick with seawater and the air smelling of rot.",
+    "Steps": [
+      "Water reaches the base of the High Ledge.",
+      "The current creates a violent undertow in the chamber.",
+      "The Echoing Chamber is completely submerged.",
+      "The party is swept out into the freezing sea."
+    ]
+  },
+  {
+    "Foe": false,
+    "Id": "q92",
+    "LastPage": "Hilde's command fails to steady Pip as they struggle to find cover from the ascending mechanical limb.",
+    "Name": "The Shadow in the Stairs",
+    "Place": "The Echoing Staircase",
+    "PlaceText": "A steep, winding stone staircase descending into the gloom. The steps are worn smooth by centuries of use and are currently damp and slippery.",
+    "Steps": [
+      "The cold wind carries the scent of rot up the stairs.",
+      "A rusted helmet rolls down the steps from the dark.",
+      "The shadows on the wall move independently of the torchlight.",
+      "The darkness itself seems to lean toward the light."
+    ]
+  },
+  {
+    "Foe": true,
+    "Id": "q93",
+    "LastPage": "Pip's unsteady torchlight fails to reveal the lurker, and a sudden clatter echoes from the darkness below.",
+    "Name": "The Unfinished Guard",
+    "Place": "The Echoing Shaft",
+    "PlaceText": "A steep, winding section of the stairs where the thrumming is loudest and the shadows seem to dance to the beat.",
+    "Steps": [
+      "Thrain the Unfinished begins patrolling the stairs.",
+      "The sound of metal clanking echoes through the tunnels.",
+      "Thrain the Unfinished blocks the path to the lower levels."
+    ]
+  }
+]

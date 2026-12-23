@@ -40,6 +40,8 @@ type MemberView =
         Concept: string
         Description: string
         Visual: string
+        /// "they/them" (#311); None in a story older than that.
+        Pronouns: string option
         ClassName: string option // "Rogue"
         Level: int
         Xp: int
@@ -147,8 +149,9 @@ type CombatantView =
         /// A foe's distance from the party as the page ends (#198): close | a move away | far off. None for party
         /// members, the dead, and fights saved before zones.
         Zone: string option
-        /// A party member whose order this round came from code, not the player.
-        Defaulted: bool
+        /// What code had a party member do who was given no order this round (#301): "pressed the attack" or "kept on
+        /// guard". None for one given an order, and for one who lost the turn and so did neither.
+        Defaulted: string option
     }
 
 type PageDice =
@@ -296,6 +299,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Concept = character.Concept
       Description = character.Description
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       ClassName = character.Class |> Option.bind Srd.tryClass |> Option.map _.Name
       Level = character.Level
       Xp = character.Xp
@@ -500,6 +504,23 @@ let healthWord (character: Character) =
     | Alive when character.Hp.Current * 2 > character.Hp.Max -> "hurt"
     | Alive -> "bloodied"
 
+/// What a member with no order did on a round page (#301): the order code gave them (the page's Actions), if their
+/// dice say it was played.
+let private byCode (page: Page) (who: CharacterId) =
+    let attacked =
+        page.Rolls
+        |> List.exists (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = who
+            | Closed(mover, _, _) -> mover = who
+            | _ -> false)
+
+    page.Actions
+    |> List.tryPick (fun order ->
+        match order.Kind with
+        | Attack _ when order.Actor = who && attacked -> Some "pressed the attack"
+        | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
+        | _ -> None)
+
 /// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
@@ -532,7 +553,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Side = sideWord combatant.Side
                   Health = healthWord character
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
-                  Defaulted = List.contains combatant.Id defaulted })
+                  Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
         { Number = page.Number
           Rolls = rollViewsIn world page.Round sideOf page.Rolls
@@ -604,6 +625,10 @@ let private unnamedArcMade (pages: Page list) (world: World) =
         | EntityRef.Item id -> Id.item id
         | EntityRef.Quest id -> Id.quest id)
 
+/// After a name in what a model reads (#311, as Slice.bracket): " (they/them)".
+let bracket (written: string option) =
+    written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
+
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
@@ -645,7 +670,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"
@@ -808,6 +833,9 @@ type DifficultyView =
       Name: string
       About: string }
 
+/// Pronouns as the wizard offers them (#311).
+type PronounsView = { Key: Pronouns; Name: string }
+
 /// A question of the quest builder (#222).
 type QuestionView =
     { Topic: Brief.Topic; Question: string }
@@ -821,6 +849,8 @@ type ScaleView =
 type CreationView =
     {
         Classes: ClassView list
+        /// A hero's pronouns (#311): the player always chooses, so there is no default.
+        Pronouns: PronounsView list
         Abilities: AbilityChoice list
         StandardArray: int list
         /// The art style presets (#10), the default first; the new-story request names one by its key.
@@ -865,6 +895,11 @@ let classes: ClassView list =
 /// The wizard's offer.
 let creation: CreationView =
     { Classes = classes
+      Pronouns =
+        [ Pronouns.She; Pronouns.He; Pronouns.They; Pronouns.It ]
+        |> List.map (fun pronouns ->
+            { Key = pronouns
+              Name = Pronouns.written pronouns })
       Abilities =
         [ Strength, "Str"
           Dexterity, "Dex"

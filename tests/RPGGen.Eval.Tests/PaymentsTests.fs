@@ -8,21 +8,21 @@ open RPGGen.Eval
 let private bram = CharacterId "bram"
 let private mira = CharacterId "mira"
 let private maud = CharacterId "sister-maud"
+let private aldous = CharacterId "reeve-aldous"
 let private reeve = PromiseId "reeve-aldous-1"
 let private hall = lazy (ExploitFixtures.world "ex-hall")
 let private to' who cp : PromiseShare = { Member = who; Cp = cp }
 let private pays (who, cp) = PayPromise(reeve, who, cp, [])
 
-let private apply (world: World) (ops: Op list) =
-    let context: Decide.Context =
-        { Rng = Rng.seeded 7UL
-          AttackedThisPage = Set.empty
-          Denials = Some(Denials.ofPage world [])
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked }
+let private context (world: World) : Decide.Context =
+    { Rng = Rng.seeded 7UL
+      AttackedThisPage = Set.empty
+      Denials = Some(Denials.ofPage world [])
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Decide.Budget.Unchecked }
 
-    Decide.applyInOrder context world (Payments.fill world ops)
+let private apply (world: World) (ops: Op list) = Decide.applyInOrder (context world) world (Payments.fill world ops)
 
 /// What code pays of the reeve's 50 gp for these shares.
 let private filled inFull shares = Payments.fill hall.Value [ KeepPromise(reeve, inFull, shares) ]
@@ -91,7 +91,6 @@ let tests =
               let keep = KeepPromise(reeve, true, [ to' bram 3000; to' mira 2000 ])
               let paid = [ pays (bram, 3000); pays (mira, 2000) ]
               let filledWith others = Payments.fill hall.Value (keep :: others)
-              let aldous = CharacterId "reeve-aldous"
 
               Expect.equal
                   (filledWith [ ChangeGold(bram, 3000); ChangeGold(mira, 2000); ChangeGold(aldous, -5000) ])
@@ -156,6 +155,76 @@ let tests =
               Expect.equal (filled true []) [ pays (hall.Value.Party.Head, 5000) ] "nobody named"
               let applied = apply hall.Value [ KeepPromise(reeve, true, [ to' maud 200 ]) ]
               Expect.hasLength applied.Rejected 1 "Sister Maud is not in the party"
+          }
+
+          test
+              "words that act for a non-player do not stop an open promise being paid; the member's own refused act does" {
+              let world = hall.Value
+
+              let refused actor =
+                  let action =
+                      { Actor = actor
+                        Kind = Impossible "not theirs to do"
+                        Intent = "pays the party" }
+
+                  Denials.ofPage world [ action, [ Refused(actor, "not theirs to do") ] ]
+
+              let rejected denials ops =
+                  (Decide.applyInOrder
+                      { context world with
+                          Denials = Some denials }
+                      world
+                      (Payments.fill world ops))
+                      .Rejected
+
+              let keep = KeepPromise(reeve, true, [ to' bram 5000 ])
+
+              for actor in [ maud; aldous ] do
+                  Expect.isEmpty (rejected (refused actor) [ keep ]) "the reeve owes it"
+                  Expect.hasLength (rejected (refused actor) [ ChangeGold(bram, 5000) ]) 1 "loose coin is still refused"
+
+              Expect.hasLength (rejected (refused bram) [ keep ]) 1 "Bram's own act was refused"
+              Expect.isEmpty (rejected (refused mira) [ keep ]) "Mira's was, and Bram takes it"
+          }
+
+          test "a promiser who has joined the party takes no share, and their own payment is not a payout (#324)" {
+              let joined =
+                  { hall.Value with
+                      Party = hall.Value.Party @ [ aldous ] }
+
+              let filled ops = Payments.fill joined ops
+              let keep shares = KeepPromise(reeve, true, shares)
+
+              Expect.equal
+                  (filled [ keep [ to' aldous 2500; to' bram 2500 ] ])
+                  [ pays (bram, 5000) ]
+                  "his share goes to Bram"
+
+              Expect.equal
+                  (filled [ KeepPromise(reeve, false, [ to' aldous 2500; to' bram 2500 ]) ])
+                  [ pays (bram, 5000) ]
+                  "the shares are the whole sum"
+
+              Expect.equal
+                  (Payments.fill
+                      { joined with
+                          Party = aldous :: hall.Value.Party }
+                      [ keep [] ])
+                  [ pays (hall.Value.Party.Head, 5000) ]
+                  "nobody named: the first who is not the promiser"
+
+              let shares = [ to' bram 3000; to' mira 2000 ]
+              let paid = [ pays (bram, 3000); pays (mira, 2000) ]
+              let again = [ ChangeGold(bram, 3000); ChangeGold(mira, 2000) ]
+              Expect.equal (filled (keep shares :: ChangeGold(aldous, -5000) :: again)) paid "his coin, in one"
+
+              Expect.equal
+                  (filled (keep shares :: ChangeGold(aldous, -3000) :: ChangeGold(aldous, -2000) :: again))
+                  paid
+                  "his coin, share by share"
+
+              let toHimself = TransferItem(ItemId "reward-purse", Destination "reeve-aldous")
+              Expect.equal (filled [ toHimself ]) [ toHimself ] "his purse in his own hands pays nobody"
           }
 
           test "a promised item is handed over, with no coin" {

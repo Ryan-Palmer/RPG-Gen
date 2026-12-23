@@ -30,16 +30,19 @@ let private quayside: Setup.OpeningSpec =
         Party =
             [ { known "compass" "Bram" with
                   Name = "Mira"
+                  Pronouns = Some Pronouns.She
                   Concept = "a human fighter who left the king's wars"
                   Visual = "a tall woman with cropped hair in a dented breastplate" }
               { known "bell" "Ysolde" with
                   Name = "Bram"
+                  Pronouns = Some Pronouns.He
                   Concept = "a human cleric of the drowned saints"
                   Visual = "a broad man in sea-grey robes over a chain shirt" } ] }
 
 let private person name concept visual description attitude carrying : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None // the frozen set is older than #311
           Concept = concept
           Visual = visual
           Description = description

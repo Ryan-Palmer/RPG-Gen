@@ -1,7 +1,7 @@
 // The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
-import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
+import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, Pronouns, RolledWorld, WorldChoice, Written } from "./api.js";
 import { createTalk } from "./builder.js";
 import type { TalkActions } from "./builder.js";
 import { el, svg } from "./dom.js";
@@ -53,6 +53,7 @@ class CharacterCard {
   readonly root: HTMLElement;
   private readonly number = ++cards;
   private readonly name: HTMLInputElement;
+  private readonly pronouns: HTMLSelectElement;
   private readonly concept: HTMLInputElement;
   private readonly looks: HTMLTextAreaElement;
   private readonly classSelect: HTMLSelectElement;
@@ -76,6 +77,12 @@ class CharacterCard {
     this.heading = el("h4", { class: "character-heading", text: "A new character" });
     this.name = line("name", offer.MaxName, "Wren");
     this.name.addEventListener("input", () => (this.heading.textContent = this.name.value.trim() || "A new character"));
+    this.pronouns = el(
+      "select",
+      { name: "pronouns" },
+      el("option", { value: "", text: "Choose…" }),
+      ...offer.Pronouns.map((choice) => el("option", { value: choice.Key, text: choice.Name })),
+    );
     this.concept = line("concept", offer.MaxLine, "a quiet thief who owes the wrong people");
     this.looks = lines("looks", offer.MaxLine, "a thin young woman, cropped black hair, grey hooded cloak, a scar across her chin");
     this.classSelect = el("select", { name: "class" }, ...offer.Classes.map((view) => el("option", { value: view.Key, text: view.Name })));
@@ -92,6 +99,7 @@ class CharacterCard {
       { class: "character-card" },
       el("header", { class: "character-top" }, this.heading, remove),
       field("Name", this.name),
+      field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."),
       field("Concept", this.concept, "Who they are, in a line."),
       field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."),
       field("Class", this.classSelect),
@@ -239,6 +247,7 @@ class CharacterCard {
     this.setClass(choice.Class);
     this.name.value = choice.Name;
     this.heading.textContent = choice.Name.trim() || "A new character";
+    this.pronouns.value = choice.Pronouns ?? "";
     this.concept.value = choice.Concept;
     this.looks.value = choice.Looks;
     const fields = this.offer.Abilities.map((ability) => ability.Field);
@@ -264,6 +273,7 @@ class CharacterCard {
   choice(): PcChoice {
     return {
       Name: this.name.value,
+      Pronouns: (this.pronouns.value || undefined) as Pronouns | undefined,
       Concept: this.concept.value,
       Looks: this.looks.value,
       Class: this.chosenClass.Key,
