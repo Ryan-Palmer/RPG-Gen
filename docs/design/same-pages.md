@@ -7,8 +7,9 @@ pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used
 
 - **"Heavy" is the model's own voice.** It is on 95% of opening pages, 94% of pages 1 to 3 and 92% after page 25, and on 85% of the pages where nothing in the
   Narrator's request holds it. Our own three worlds (533 words) never use it.
-- **The rhythmic thud builds up.** In the long stories "rhythm" goes from 50% of pages (1 to 8) to 78% (9 to 24), and thuds and scrapes from 38% to 71%. The
-  plan, the state and the beat carry these on. So there are two faults, and one cure may not reach both.
+- **The rhythmic thud builds up.** In the 18 stories of about 20 pages or more, "rhythm" goes from 65% of pages (1 to 8) to 78% (9 and later), and thuds and scrapes from
+  52% to 69% (means over stories, `build-up.fsx`). The first version of this line said 50% to 78% and 38% to 71%. That was five stories only, with a sixth left out that
+  falls, so it was too strong. The stories differ widely: the rise is 13 points give or take 6 for "rhythm", and 17 give or take 8 for thuds. The plan, the state and the beat carry these on. So there are two faults, and one cure may not reach both.
 - **Every page is the same length.** The beat has 63 words and the page 144, whether nothing happened or four things did. The added 80 words are more of the
   same prose as the beat, no more scenic than the beat itself.
 - **Proposal:** two changes of wording, a length set by code, and the last page's beat shown to both writers (#393). What follows about *why* is a guess
@@ -52,7 +53,8 @@ and asking for plain words may do little too. The one-line texts use the word a 
   "rhythmic": 24%, 43% and 54%. Part of that is the same story telling of the same thud.
 - **The worn-phrase note goes with fewer repeats** of some words. Of pages with the word on one of the last eight pages, "rhythm" is on 66% if the note holds it and
   79% if not; "silence" 22% and 45%; "heavy" 92% and 95%; "shadow" and thuds hardly differ. #381 asks to name single words there. That was ruled out for this
-  ticket (Gemma then uses them more, `holly-lessons.md`), but these counts and the note's own history point the other way for some words. It is the coordinator's call.
+  ticket (Gemma then uses them more, `holly-lessons.md`), and these counts do not overturn it: the note picks words that have just
+  peaked, so part of the fall would come by itself. The coordinator kept the rule for this round (section 5, G11).
 
 **Endings (#387).** 56% of last sentences are dark, against 30% of all other sentences, so about 26 points are special to the ending. The beats, which have no line about
 endings, show 45% against 33%. If the beat ends dark the page does 66% of the time, and if not 48%. Beats end dark 49% of the time when the DM note holds such a word
@@ -118,8 +120,18 @@ apart by more than 10 points in G8 or G10, the reading is not used. Length is co
 G9 has a margin because without one a page just as good would fail about half of the time.
 
 **Run 3, in play:** the dev set, 3 seeds, head and new: G1 to G6, no failed turn, first op rejections within the spread of the saved dev runs, and the `resolver-labelled` sets
-against head for change 2. Then the long set, for the thud that builds up: "rhythm" and thuds on pages 9 to 24 at most 10 points above pages 1 to 8 (today 28 and 33).
-Six long stories are noisy, so this one is read with its spread and is no gate. #388 is about whole stories: two readers also compare 12 stories whole.
+against head for change 2. Then the long set, 2 seeds (six stories of 24 turns), head and new, for the mark that the coordinator asked for on 23 December, before any run:
+
+| Mark | Passes when |
+|---|---|
+| G11 the long story | on pages 9 and later (each story counts the same), "rhythm" and "thud, scrape" are each on at least 15 points fewer pages than with head, and are used no more often in 1,000 words |
+
+Two sets of six stories from the same build differ by luck: 19 times in 20 the fall is under 14 points for "rhythm" and under 12 for thuds (`build-up.fsx`), so 15 is just outside the noise.
+The rise from pages 1 to 8 is reported and is no mark, because it differs too much from story to story (standard deviation 26 and 34 points).
+If changes 1 to 3 pass the rest and fail G11, one arm that names single worn words may be proposed. It needs a control that shows regression to the mean,
+because the note picks words that have just peaked. Today's worn note stays as it is in this round.
+
+#388 is about whole stories: two readers also compare 12 stories whole.
 `LengthOk` (90 to 160 words) becomes G5 for the new build.
 
 **Refusals and failed rolls** (added 23 December, before any run; #392 asked). The length rule counts events, and a refusal or a failed roll is no event.
@@ -175,7 +187,7 @@ The beat has the stock words as often as the page (section 2), so it is a risk t
 
 **Nothing hidden may reach the storyteller through it.** Of 1,035 saved beats, 4 name something that the players' view of the next page still hides (a fish market not
 yet found, a man not yet named). So the storyteller's copy goes through the same check as facts and lore (`PlayersView.namesHidden`): a beat that names something hidden is
-left out and the summary line stands alone. A test covers it. The Resolver sees everything already.
+left out and the summary line stands alone. A test covers it. This is a condition for landing, whatever the marks say. The Resolver sees everything already.
 
 **Proposal: change 3.** In the Resolver's and the storyteller's request, the last page's beat stands after the story so far, as what happened just before this
 page. Nothing new is written or stored. The paragraph and the whole page are tried beside it, and **the smallest text that passes is taken**.
