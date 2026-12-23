@@ -464,6 +464,14 @@ let private turnInput (ctx: HttpContext) =
             | Some words -> Ok words
     }
 
+/// The story when it can take a turn, or why not. The tale is over when every player character is dead (#126): no new
+/// page, no model call; tear-out and fork are not refused, so the reader can go back. The book closed after the story's
+/// ending (#211 §6): no more turns.
+let private playable (story: Store.Story) =
+    if World.partyDead story.World then Error tellEnded
+    elif StoryArc.closed story.World then Error tellClosed
+    else Ok story
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
@@ -487,16 +495,13 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         match loadOpened services id with
                         | Error error -> return! problem 404 error next ctx
                         | Ok story when isBehind story.Pages lastPage -> return! problem 409 tellMovedOn next ctx
-                        // The tale is over when every player character is dead (#126): no new page, no model call.
-                        // Tear-out and fork are not refused, so the reader can go back.
-                        | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
-                        // The book closed after the story's ending (#211 §6): no more turns.
-                        | Ok story when StoryArc.closed story.World -> return! problem 409 tellClosed next ctx
                         | Ok story ->
-                            let watched = screenWanted ctx
+                            match playable story with
+                            | Error ended -> return! problem 409 ended next ctx
+                            | Ok story ->
+                                let watched = screenWanted ctx
 
-                            do!
-                                Sse.streamWith ctx (fun emit show ->
+                                let turn emit show (story: Store.Story) =
                                     underScreen watched id story.Pages.Length show (fun () ->
                                         Pictures.turnThenPicture
                                             services.Pictures
@@ -506,9 +511,30 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                                             (services.Backend.Turn story.Header story.Pages sent)
                                             (fun () -> Scribe.release scribe claim)
                                             (forPlayersAndScreen watched story.Pages emit show)
-                                            ctx.RequestAborted))
+                                            ctx.RequestAborted)
 
-                            return Some ctx
+                                do!
+                                    Sse.streamWith ctx (fun emit show ->
+                                        taskResult {
+                                            let! finished =
+                                                Pictures.finishLastPage
+                                                    services.Pictures
+                                                    services.Stories
+                                                    story.Header
+                                                    story.Pages
+                                                    (forPlayers emit)
+
+                                            // Its plot step may have moved the world, or closed the book.
+                                            let! story =
+                                                if finished then
+                                                    loadOpened services id |> Result.bind playable
+                                                else
+                                                    Ok story
+
+                                            return! turn emit show story
+                                        })
+
+                                return Some ctx
                     finally
                         Scribe.release scribe claim
         }
