@@ -358,44 +358,6 @@ let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
         | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
         | _ -> action)
 
-/// Words just after "cast" that name no spell: "casts a healing spell", "casts her magic", "casts at the bandit".
-let private genericWords =
-    set
-        [ "spell"
-          "spells"
-          "magic"
-          "cantrip"
-          "cantrips"
-          "prayer"
-          "ritual"
-          "incantation"
-          "charm"
-          "healing"
-          "heal" ]
-
-let private openingWords =
-    set
-        [ "his"
-          "her"
-          "their"
-          "its"
-          "my"
-          "our"
-          "your"
-          "at"
-          "on"
-          "upon"
-          "toward"
-          "towards"
-          "against"
-          "over"
-          "into"
-          "again"
-          "it"
-          "them"
-          "something"
-          "whatever" ]
-
 /// Lower-case words, apostrophes dropped, one space apart and one at each end: " hunters mark ".
 let private wordsOf (text: string) =
     " "
@@ -437,87 +399,6 @@ let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
 
     if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
 
-/// What the words after one "cast" ask for.
-type private Asked =
-    /// An SRD spell, by its full name.
-    | Named of Spells.SpellData
-    /// Some other words that may name a spell: up to the first four, lower case ("cone of cold", "mage armour").
-    | Unnamed of string list
-
-/// Where clauses start: after sentence marks and commas, and at a joining word ("and", "then", "while", "but", "as").
-let private clauseBreak =
-    Regex(@"[.!?;,]|\b(?:and|then|while|but|as)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// The party member named first in a piece of text, and where.
-let private firstNamedAt (party: Character list) (text: string) =
-    party
-    |> List.choose (fun character -> namedAt character text |> Option.map (fun at -> at, character))
-    |> List.sortBy fst
-    |> List.tryHead
-
-/// The party member named first in a piece of text.
-let private firstNamed (party: Character list) (text: string) = firstNamedAt party text |> Option.map snd
-
-/// The text cut into clauses at `clauseBreak`.
-let private clauses (text: string) =
-    let starts =
-        0 :: (clauseBreak.Matches text |> Seq.map (fun found -> found.Index + found.Length) |> Seq.toList)
-
-    List.zip starts ((starts |> List.tail) @ [ text.Length ])
-    |> List.map (fun (first, last) -> text.Substring(first, max 0 (last - first)))
-
-/// Who casts at `cue` (#162): the party member named first in the nearest clause up to the cue that names one, so
-/// "Fenn casts fire bolt and Ysolde heals Bram" gives Fenn, and "Wren sneaks to Bram's side and casts fire bolt" gives
-/// Wren. None when the words name no party member before the cue.
-let private casterAt (party: Character list) (voice: string) (cue: int) =
-    clauses (voice.Substring(0, cue)) |> List.rev |> List.tryPick (firstNamed party)
-
-/// The party members the words make act: each named first in some clause and followed there by more words
-/// ("Ysolde" in "Ysolde casts sanctuary on Fenn"; Fenn is only acted on, and so is Wren in "on Bram and Wren"), or
-/// addressed by name and a comma at the start of a sentence ("Cora, heal Bram!", #167).
-let private subjects (party: Character list) (voice: string) =
-    let addressed =
-        Regex.Matches(voice, @"(?:^|[.!?;:])\s*([\w'’-]+)\s*,")
-        |> Seq.choose (fun found ->
-            let word = found.Groups[1].Value.ToLowerInvariant()
-
-            party
-            |> List.tryFind (fun character -> nameWords character |> List.contains word)
-            |> Option.map _.Id)
-        |> Set.ofSeq
-
-    clauses voice
-    |> List.choose (fun clause ->
-        firstNamedAt party clause
-        |> Option.filter (fun (at, _) -> Regex.IsMatch(clause.Substring at, @"^[\w'’-]+\W+[a-zA-Z]"))
-        |> Option.map (fun (_, character) -> character.Id))
-    |> Set.ofList
-    |> Set.union addressed
-
-/// What the player's words ask to cast, for each "cast" outside quotes, with who casts it (`casterAt`); left out when
-/// the words name no spell at all ("casts a spell", "casts her magic", "casts at the bandit").
-let private askedFor (party: Character list) (input: string) =
-    let voice = Cues.outsideQuotes input
-
-    castCue.Matches voice
-    |> Seq.toList
-    |> List.choose (fun cue ->
-        let after = voice.Substring(cue.Index + cue.Length)
-
-        let asked =
-            match spellAtStart after with
-            | Some spell -> Some(Named spell)
-            | None ->
-                let words = Text.words after |> Seq.truncate 4 |> Seq.toList
-
-                match words with
-                | [] -> None
-                | first :: _ when openingWords.Contains first -> None
-                | _ when words |> List.exists genericWords.Contains -> None
-                | _ -> Some(Unnamed words)
-
-        asked |> Option.map (fun asked -> casterAt party voice cue.Index |> Option.map _.Id, asked))
-
 /// The SRD spells the text names by their full names, longest first, a word in one name never counted for another:
 /// "shield of faith" names Shield of Faith, not Shield (#162), "lightning bolt" names Lightning Bolt, not Light.
 let private namedSpells (text: string) =
@@ -534,68 +415,6 @@ let private namedSpells (text: string) =
         (wordsOf text, [])
     |> snd
     |> Set.ofList
-
-/// Loose words for the spell: one of them shares its first four letters or more with a word of the name ("mage armour"
-/// for Mage Armor, "a blessing" for Bless, "fire at the guard" for Fire Bolt). "Cone of cold" shares none with Fire Bolt.
-let private loosely (words: string list) (name: string) =
-    let nameWords = (wordsOf name).Trim().Split(' ') |> Array.filter (fun word -> word.Length >= 4)
-
-    let shared (word: string) (other: string) =
-        Seq.zip word other |> Seq.takeWhile (fun (left, right) -> left = right) |> Seq.length
-
-    words
-    |> List.exists (fun word -> nameWords |> Array.exists (fun other -> shared (word.Replace("'", "")) other >= 4))
-
-/// The spell check's other half (#119): the cast kind's spell is an enum of the party's known spells, so a cast the
-/// words ask for by a name nobody here knows ("Fenn casts cone of cold") can only come back as some other spell. A
-/// cast becomes Impossible when the words name a spell after a "cast" of its own caster's (#162: "Fenn casts fire bolt
-/// and Ysolde heals Bram" does not refuse Ysolde's Cure Wounds; a "cast" naming nobody before it counts for every
-/// caster, and every "cast" counts for a caster the words do not make act, as Fenn in "Ysolde casts sanctuary on
-/// Fenn") and name the chosen one nowhere: not by its whole name (Shield is not named in "shield of faith"), and not
-/// loosely after such a "cast" whose words are not an SRD name. A cast the words leave open ("Ysolde casts a healing
-/// spell on Fenn") is kept.
-let refuseMismatch (world: World) (input: string) (actions: PlannedAction list) =
-    let party = world.Party |> List.choose world.Characters.TryFind
-    let asked = askedFor party input
-    let named = namedSpells input
-    let acting = subjects party (Cues.outsideQuotes input)
-
-    actions
-    |> List.map (fun action ->
-        match action.Kind with
-        | Cast(chosen, _) ->
-            let own =
-                asked
-                |> List.choose (fun (caster, asked) ->
-                    if not (acting.Contains action.Actor) || caster |> Option.forall ((=) action.Actor) then
-                        Some asked
-                    else
-                        None)
-
-            let key = Id.spell chosen
-            let name = Spells.tryFind key |> Option.map _.Name |> Option.defaultValue key
-
-            let looseMatch =
-                own
-                |> List.exists (function
-                    | Unnamed words -> loosely words name
-                    | Named _ -> false)
-
-            if own.IsEmpty || named.Contains key || looseMatch then
-                action
-            else
-                let reason =
-                    match
-                        own
-                        |> List.tryPick (function
-                            | Named spell -> Some spell
-                            | Unnamed _ -> None)
-                    with
-                    | Some spell -> $"the words ask for {spell.Name}, not {name}"
-                    | None -> $"the words ask for a spell other than {name}"
-
-                { action with Kind = Impossible reason }
-        | _ -> action)
 
 /// The text names a spell that heals ("Cora's Cure Wounds").
 let namesHealing (text: string) =

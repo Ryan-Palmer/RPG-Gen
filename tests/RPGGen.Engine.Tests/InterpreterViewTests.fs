@@ -341,7 +341,6 @@ let tests =
                   fired
                   [ "dropUnasked", 0
                     "refuseUnknown", 0
-                    "refuseMismatch", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
                     "partyOnly", 1 ]
