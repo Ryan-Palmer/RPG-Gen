@@ -594,14 +594,11 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                     let! pages, failures, retries = playOneFrom start engine arm.Difficulty scenario seed log
 
                     for page in pages do
-                        File.AppendAllText(
-                            pagesFile,
-                            Json.serialize
-                                {| Scenario = scenario.Name
-                                   Seed = seed
-                                   Page = page |}
-                            + "\n"
-                        )
+                        Jsonl.append
+                            pagesFile
+                            {| Scenario = scenario.Name
+                               Seed = seed
+                               Page = page |}
 
                     let story =
                         { Scenario = scenario.Name
