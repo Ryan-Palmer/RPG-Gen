@@ -54,7 +54,7 @@ let composer
                     idle ()
 
                     let outcome =
-                        match made |> Result.bind (fun _ -> Music.keepNew folder file clip.Words) with
+                        match made |> Result.bind (fun _ -> Music.keepNew folder clip) with
                         | Ok() -> Made
                         | Error error -> Failed $"{file}: {error}"
 

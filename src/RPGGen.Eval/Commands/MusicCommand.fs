@@ -11,16 +11,6 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// A clip to make: its file name, its words and its workflow.
-type Job =
-    { File: string
-      Words: string
-      Graph: Comfy.Graph }
-
-let job (clip: Music.Clip) =
-    { File = Music.fileName clip
-      Words = clip.Words
-      Graph = Music.graph clip }
 
 /// The library's clips, each from its mood's own words.
 let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
@@ -48,14 +38,15 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
 /// Make the clips the folder does not hold yet and nobody turned down, one at a time, then free ComfyUI's memory. With none to make it
 /// touches nothing, so models the app has loaded stay. It does not start when the
 /// card has too little room, and stops at a clip that fails or goes over the target.
-let drawJobs (needed: int) (folder: string) (jobs: Job list) =
+let draw (folder: string) (clips: Music.Clip list) =
     task {
         let ct = CancellationToken.None
 
         let missing =
-            jobs
-            |> List.filter (fun job ->
-                not (File.Exists(Path.Combine(folder, job.File)) || Music.turnedDown folder job.File))
+            clips
+            |> List.filter (fun clip ->
+                let file = Music.fileName clip
+                not (File.Exists(Path.Combine(folder, file)) || Music.turnedDown folder file))
 
         match! (if missing.IsEmpty then Task.FromResult(Ok 0) else Gpu.used ct) with
         | Ok _ when missing.IsEmpty ->
@@ -64,11 +55,11 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
         | Error error ->
             eprintfn "ERROR: %s" error
             return 1
-        | Ok before when before + needed > Music.targetMiB ->
+        | Ok before when before + Music.neededMiB > Music.targetMiB ->
             eprintfn
                 "ERROR: %d MiB in use: a clip may need %d more, over the target of %d"
                 before
-                needed
+                Music.neededMiB
                 Music.targetMiB
 
             return 1
@@ -80,17 +71,24 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
             let! outcomes =
                 missing
                 |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun job ->
+                |> TaskSeq.mapAsync (fun clip ->
                     task {
+                        let file = Music.fileName clip
+
                         let! outcome =
-                            Music.make client Gpu.used Music.targetMiB (Path.Combine(folder, job.File)) job.Graph ct
+                            Music.make
+                                client
+                                Gpu.used
+                                Music.targetMiB
+                                (Path.Combine(folder, file))
+                                (Music.graph clip)
+                                ct
 
                         match outcome with
-                        | Ok clip ->
-                            printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
-
-                            Music.keepNew folder job.File job.Words |> Result.defaultWith (eprintfn "%s: %s" job.File)
-                        | Error error -> eprintfn "%s failed: %s" job.File error
+                        | Ok made ->
+                            printfn "%s: %.1f s, peak %d MiB" file made.Seconds made.PeakMiB
+                            Music.keepNew folder clip |> Result.defaultWith (eprintfn "%s: %s" file)
+                        | Error error -> eprintfn "%s failed: %s" file error
 
                         return outcome
                     })
@@ -105,8 +103,6 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
 
             return if List.forall Result.isOk outcomes && Result.isOk after then 0 else 1
     }
-
-let draw (folder: string) (clips: Music.Clip list) = drawJobs Music.neededMiB folder (List.map job clips)
 
 /// Write the workflow for one mood's first take, as ComfyUI's API JSON.
 let graph (file: string) =

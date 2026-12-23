@@ -89,7 +89,7 @@ let tests =
               let kept = Path.Combine(folder, "calm-1.json")
 
               try
-                  Music.keepNew folder "calm-1.mp3" "other words" |> ignore
+                  Music.keepNew folder { clip with Words = "other words" } |> ignore
                   Expect.isTrue (File.Exists kept) "a new clip's record"
                   Music.vote folder "calm-1.mp3" Music.Refreshed |> ignore
                   let last = Music.vote folder "calm-1.mp3" Music.Ended
@@ -121,7 +121,7 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
-          test "a clip drawn again starts afresh, whatever its old record said; the sound test's clips have none" {
+          test "a clip drawn again starts afresh, whatever its old record said" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
 
               let old: Music.ClipRecord =
@@ -134,7 +134,7 @@ let tests =
               try
                   Store.writeWhole (Path.Combine(folder, "calm-1.json")) (Encoding.UTF8.GetBytes(Json.serialize old))
                   Expect.equal (Music.recordOf folder "calm-1.mp3") (Ok old) "the old record"
-                  Expect.isOk (Music.keepNew folder "calm-1.mp3" clip.Words) "kept"
+                  Expect.isOk (Music.keepNew folder clip) "kept"
 
                   Expect.equal
                       (Music.recordOf folder "calm-1.mp3")
@@ -146,8 +146,6 @@ let tests =
                             Refreshed = 0 })
                       "a fresh one"
 
-                  Expect.isOk (Music.keepNew folder "calm-1-half.flac" clip.Words) "no error"
-                  Expect.equal (Directory.GetFiles folder).Length 1 "and no record"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)
@@ -180,12 +178,18 @@ let tests =
 
                   // Takes 3 on have had every mix but the last; the sound of none is left.
                   for index, words in List.indexed (List.take 74 mixes) do
-                      Expect.isOk (Music.keepNew folder $"calm-{index + 3}.mp3" words) "kept"
+                      Expect.isOk
+                          (Music.keepNew
+                              folder
+                              { clip with
+                                  Take = index + 3
+                                  Words = words })
+                          "kept"
 
                   Expect.isTrue (Music.turnedDown folder "calm-3.mp3") "a record with no sound"
                   let next = calm ()
                   Expect.equal (next.Take, next.Words) (77, List.last mixes) "after the highest, with the unused mix"
-                  Expect.isOk (Music.keepNew folder "calm-77.mp3" next.Words) "kept"
+                  Expect.isOk (Music.keepNew folder next) "kept"
                   Expect.contains mixes (calm ()).Words "all used: any of them"
               finally
                   Directory.Delete(folder, true)

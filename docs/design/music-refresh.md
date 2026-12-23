@@ -56,7 +56,7 @@ Expected from old figures: 20.6 GB idle (Gemma and the desktop, voice parked, S4
 
 If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made only after a long quiet time, measured again.
 
-**#47's sound test is decided:** Lossless did not win, so the library, the model and the decoder stay as they are, and the figures above hold.
+**#47 is decided.** The lossless sound did not win Ryan's test (`music.md` section 6), so clips are made as today and the 8.0 GB above stands.
 
 **If it fails:** `RPGGen.Eval music draw` makes the clips when nobody plays. The counts of refreshes show which moods need more. It has none of the risks above, but the reader waits for the next batch.
 

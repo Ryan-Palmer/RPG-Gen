@@ -214,12 +214,9 @@ let private keep (folder: string) (file: string) (record: ClipRecord) : Result<C
     with _ ->
         Error "the clip's record could not be kept"
 
-/// Keep a fresh record of a library clip just made from `words`, over any its name had before: it is a new clip. Any
-/// other file (the sound test's) gets none.
-let keepNew (folder: string) (file: string) (words: string) : Result<unit, string> =
-    match takeOf file with
-    | Some take -> keep folder file (fresh words take) |> Result.map ignore
-    | None -> Ok()
+/// Keep a fresh record of a clip just made, over any its name had before: it is a new clip.
+let keepNew (folder: string) (clip: Clip) : Result<unit, string> =
+    keep folder (fileName clip) (fresh clip.Words (clip.Mood, clip.Take)) |> Result.map ignore
 
 /// A clip turned down for good: its sound was deleted and its record kept, so that it is never made again.
 let turnedDown (folder: string) (file: string) =
