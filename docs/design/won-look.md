@@ -1,6 +1,6 @@
 # A won look that finds no clue (#303)
 
-23 December 2026. Offline counts and a proposal. Nothing is built, no GPU was used. Scripts and labels: `spikes/won-look-303/`.
+23 December 2026. Offline counts, a change and its eval. Scripts and labels: `spikes/won-look-303/`.
 
 ## 1. In short
 
@@ -103,22 +103,32 @@ player already knows, so the next clue can come. The cost is about 200 more word
 **Not proposed:** paying a won look with the clue on offer. It could be right on 12 of the 104 pages, and the page already told it on 5
 of those.
 
-## 6. Eval plan (marks fixed before any run)
+## 6. Eval plan (marks fixed before any run; approved by the coordinator, 23 December)
 
-- **Seen set, for wording only:** the 138 clues of section 3. At most two wordings.
-- **Blind set, run once:** other saved runs since 20 December, picked by the same counts and labelled by two readers before the run:
-  50 told and not recorded, 50 not told, 30 recorded finds. Only items on which both readers agree.
-- Head and new ask the same items in one run, in eval mode.
+The first version had three marks. A fresh review before the run found that they missed the likeliest wrong finds, so marks 2 to 4 are now
+stricter. Nothing was run in between.
+
+- **Seen set, for the wording only:** 108 of section 3's clues (one clue on offer on the page, readers agree). At most two wordings.
+- **Blind set, run once:** six other runs since 20 December (`blind.fsx`), labelled by two readers before the run (`blind-readers.txt`,
+  `blind-labels.txt`). No run, page or clue is shared with the seen set.
+- Head and new ask the same items in one run, in eval mode, as play asks them (`ask.fsx`).
 
 | Mark (new wording, blind set) | Pass |
 |---|---|
-| 1. Told and not recorded: YES | at least 40 of 50 |
-| 2. Not told: YES | at most 2 of 50, and at most 1 more than head |
-| 3. Recorded finds: YES | at most 1 fewer than head |
+| 1. `told`: the page gives the clue, not recorded: YES | at least 38 of 47 |
+| 2. `noteasy`, `nothard`: the page does not give it: YES | 0 of 39 and at most 1 of 11 |
+| 3. `partial`: the thing is there, the point of the clue is not: YES | at most 2 of 9 |
+| 4. `kept`: recorded finds: YES | at most 1 of 30 fewer than head |
+| 5. `reworded`: recorded finds that the page tells in other words: YES | at most 1 of 13 fewer than head |
 
-**GPU:** about 270 clues, two wordings, two orders: some 1,100 short questions. At about 0.15 s each that is 3 minutes;
-allow 10. The cassettes hold no clue question, so nothing is recorded again. No story run: nothing the
-Resolver or Narrator reads changes on the page itself.
+Reported, no mark: `aside` (3), where only the storyteller tells the clue and nobody in the party hears it. The player knows it, but the
+rule asks for the party, so either answer can be defended.
+
+**Why mark 2 is hard:** about 620 clues in the nine runs were on offer and not told. At 1 wrong in 25 that would be 25 wrong finds beside some
+43 right ones, and two finds earn a secret.
+
+**GPU:** about 250 clues, two wordings, two orders: some 1,000 short questions, within the 10 minutes. The cassettes hold no clue
+question, so nothing is recorded again. No story run: what the Resolver and Narrator read on the page itself does not change.
 
 ## 7. Fit with #288
 
