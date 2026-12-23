@@ -234,7 +234,7 @@ let private roundOne (world: World) (number: int) (input: string) =
     | [] -> Error "nobody in the party can fight"
 
 /// Round 2: the leader slays the grey wolf (whose turn is lost); the scarred wolf drops the bitten member, who makes
-/// a death save on their turn.
+/// a death save on their turn. Words that do not name the leader give them no order: they repeat last round's attack.
 let private roundTwo (world: World) (combat: Combat) (number: int) (input: string) =
     let inOrder side = combat.Order |> List.filter (fun combatant -> combatant.Side = side) |> List.map _.Id
 
@@ -273,7 +273,7 @@ let private roundTwo (world: World) (combat: Combat) (number: int) (input: strin
                 number
                 input
                 2
-                []
+                (if input.Contains(leader.Name, StringComparison.OrdinalIgnoreCase) then [] else [ leader.Id ])
                 script
                 $"The grey wolf falls; {bitten.Name} goes down under the scarred wolf."
                 $"{leader.Name} drove the blade home and the grey wolf lay still. The scarred wolf did not stop: it hit {bitten.Name} at the knees and bore them down into the frost. {bitten.Name} lay there, breath ragged, holding on."

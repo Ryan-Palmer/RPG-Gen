@@ -2,7 +2,7 @@
 // (5080 is the live app). Runs the built server DLL rather than `dotnet run`, so stopping this process tree
 // stops only what the tests started.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +15,15 @@ rmSync(stories, { recursive: true, force: true });
 mkdirSync(stories, { recursive: true });
 // Every canned story in tests/fixtures (silver-compass: the fake engine's log; cliff-climb: a hurt, prone, frightened rogue).
 cpSync(path.join(root, "tests", "fixtures"), stories, { recursive: true });
+
+// Each of their pages is finished, as in play: an empty plot step (#324, Pictures.finishLastPage). Without its line the
+// next turn would draw the last page's plate and write its chronicle first.
+for (const story of readdirSync(stories)) {
+  const pages = readFileSync(path.join(stories, story, "pages.jsonl"), "utf8").split("\n").filter((line) => line.trim());
+  const Notebook = { Secrets: [], Agendas: {}, Clocks: [], Pending: [] };
+  const lines = pages.map((page) => JSON.stringify({ Number: JSON.parse(page).Number, Notebook }) + "\n");
+  writeFileSync(path.join(stories, story, "notebook.jsonl"), lines.join(""));
+}
 
 // scripts/test.ps1 has just built it, and two groups must not build at once.
 if (!process.env.RPGGEN_E2E_BUILT)

@@ -239,3 +239,19 @@ line. It is fixed here because the new test (`LineBreakTests`) covers every stri
 measures a fight,** so that change is untested by an eval. It is one line
 break and only on round pages, so the coordinator decided it needs no A/B (23 Dec): a few round pages of the new `skirmish` cassette are read
 instead, when it is recorded. The test on that cassette fails until then.
+
+## 13. The rerun with real line breaks: every mark passes
+
+Runs `20261223-142043-311e-lone`, `-142506-311e-talk` and `-142116-311e-res-new`, all finished, exit 0.
+
+| Mark | Result |
+|---|---|
+| 17 | no id in 27 `lone` and 33 `talk` pages, or in their beats |
+| 5 | 0 of 24 turn pages call the "they" hero he or she (limit 1) |
+| 7 | 174 of 195 (head 171). Two lines are under head: the goblin told to drop its blade 1 of 3 (head 3), the rune door 1 of 3 (head 2). Both have scored as low in runs from before this ticket |
+| 8 | the eight people made have pronouns, and no page that calls one of them he, she or they contradicts them |
+| 9 | the six arcs of these stories are drafted, and no Role or Wants uses another pronoun |
+| 12 to 14, 16 | stand from sections 10 and 12: their requests are unchanged |
+
+Mark 6 failed on the first version, and that stays recorded (section 7); marks 12 and 13 judge what replaced it. Not measured: the round's line break
+(section 12).

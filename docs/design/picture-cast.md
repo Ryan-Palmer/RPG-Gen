@@ -43,7 +43,8 @@ fallen party member is outside the standing party, so the question decides wheth
   Missing reads as None, so every stored page still loads.
 - `Illustrate.cast world shot chosen` (Engine, still pure). With `Some ids`: the standing party (sheet order),
   then the chosen people present outside it in the places left, at most `maxCast` (4) in all. At least one chosen
-  person always gets a place, so a party of four then loses its last member. With `None`: today's name match.
+  person always gets a place, so a party of four then loses a member: the last one whom the shot does not name
+  (#324; the same for the fifth member that a companion makes). With `None`: today's name match.
   Old pages and the frozen picture set keep their casts.
   - Why the party first: in the combat run `20261211-171116-combat27-head`, 33 of 90 turn pages had three or four
     people outside the party present. Today an unnamed party can be pushed out by four named foes; with this

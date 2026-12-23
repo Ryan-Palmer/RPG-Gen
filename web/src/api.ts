@@ -208,7 +208,7 @@ export interface CombatantView {
   Health: "unhurt" | "hurt" | "bloodied" | "down" | "dead";
   /** A foe's distance from the party as the page ends (#198); absent for party members, the dead and older fights. */
   Zone?: "close" | "a move away" | "far off";
-  Defaulted: boolean; // a party member given no order this round
+  Defaulted?: string; // given no order this round: what code had them do
 }
 
 export interface PageDice {
@@ -432,8 +432,17 @@ export const listTales = () => getJson<Tale[]>("/api/tales");
 
 export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}`);
 
-export const tearOut = (id: string) =>
-  getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+/** The last page this tab shows, as the requests that change the story send it: the server refuses them (409) when
+ *  another tab has moved the story on (#324). */
+export type ShownPage = Pick<Page, "Number" | "Narration">;
+const shownPage = ({ Number, Narration }: ShownPage): ShownPage => ({ Number, Narration });
+
+export const tearOut = (id: string, last: ShownPage) =>
+  getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ LastPage: shownPage(last) }),
+  });
 
 /** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
 export const forkStory = (id: string, page: number) =>
@@ -529,12 +538,19 @@ async function streamPost(
 /** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
 export type Answer = { Invites?: string };
 
-/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+/** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, answer: Answer | undefined, onEvent: (event: TurnEvent) => void, screen = false) =>
+export const takeTurn = (
+  id: string,
+  last: ShownPage,
+  input: string,
+  answer: Answer | undefined,
+  onEvent: (event: TurnEvent) => void,
+  screen = false,
+) =>
   streamPost(
     `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
-    { Input: input, Answering: answer !== undefined, ...answer },
+    { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) },
     onEvent,
   );
 

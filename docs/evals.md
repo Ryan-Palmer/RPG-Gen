@@ -25,6 +25,7 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
 | `refuse` | an Impossible action, or the rules refused it |
+| `played` | nothing refused and nobody attacked: a check, or no roll (#314, a blow at a thing) |
 | `rest` | a TakeRest action |
 
 Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no
@@ -179,6 +180,14 @@ section 10.
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
 only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. `sale-coins.json` (`--set coins`, #282) was run once, on 22 Dec, and passed: a thing handed over with coins about. Marks: `docs/design/sale-direction.md` section 8.
+
+### 1b2b2. Blow sets (#314; written 22 Dec, before the question was worded)
+
+`evals/labelled/interpreter-blows.json` (34 lines, seen), `interpreter-blows-blind.json` (36, by an author who saw neither
+the change nor the seen set; run and read on 23 Dec, so spent) and `interpreter-blows-other.json` (6, reported only): blows at
+things, attacks on people who are not here, ordinary attacks. `RPGGen.Eval blows [--set blind|other] --repeats 3 --label
+<name>` puts each line's attack through the attack step alone and prints ids, never text; `labelled --set
+blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Marks: `docs/design/blow-at-thing.md`.
 
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
 
@@ -2149,3 +2158,12 @@ Phase 1 gate:
 
 The first sanity run (1 repeat, before the baseline, run 20261207-224418-sanity) showed missed-roll 0%,
 false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expected to fail at baseline.
+
+## Danger questions and saved starts (#286)
+
+`RPGGen.Eval dangers [--set tune|gate] --repeats 3 --label <name>` asks the two danger questions of `docs/design/dangers.md` (does the page show a foe threatening the party,
+did the party leave it unanswered) through the code play uses; `--check` counts the items (no model). `tune` was used to word them, `gate` is blind. The `clocks-*.json` files there belong to
+the clock question, which failed its gate and is not built.
+
+A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
+plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.

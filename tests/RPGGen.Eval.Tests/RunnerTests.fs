@@ -26,7 +26,8 @@ let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
       Setup = []
-      Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ] }
+      Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ]
+      From = None }
 
 /// An opening page with these events.
 let private opening events : Page =
@@ -89,7 +90,8 @@ let tests =
                   { Name = "b"
                     Opening = "bell"
                     Setup = []
-                    Player = Runner.Bot(EvalPrompts.Cooperative, 24) }
+                    Player = Runner.Bot(EvalPrompts.Cooperative, 24)
+                    From = None }
 
               let scripted =
                   { bot with
@@ -142,6 +144,46 @@ let tests =
               let! (short: Runner.Progress) = Runner.playTurns turn 3 logged.Add start
               Expect.equal short.Pages.Length 4 "with a hero left, every turn is played"
               Expect.isEmpty logged "and nothing ended"
+          }
+
+          test "a scenario can play on from a saved page, without what was written after it (#286)" {
+              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-from-{Guid.NewGuid():N}")
+              Directory.CreateDirectory folder |> ignore
+
+              try
+                  let saved seed number =
+                      Json.serialize
+                          {| Scenario = "tale"
+                             Seed = seed
+                             Page =
+                              { opening [] with
+                                  Number = number
+                                  Plotted = Some DmNotebook.Empty
+                                  Arced = Some [] } |}
+
+                  File.WriteAllLines(
+                      Path.Combine(folder, "pages.jsonl"),
+                      [ saved 1 0; saved 1 1; saved 2 0; saved 2 1; saved 2 2 ]
+                  )
+
+                  let from page : Runner.Scenario =
+                      { scenario with
+                          From =
+                              Some
+                                  { Run = folder
+                                    Scenario = "tale"
+                                    Seed = 2
+                                    Page = page } }
+
+                  let pages = Runner.startPages folder (from 1)
+                  Expect.equal (pages |> List.map _.Number) [ 0; 1 ] "that story's pages up to the page"
+                  Expect.isSome pages[0].Plotted "an earlier page as it was"
+                  Expect.isNone pages[1].Plotted "the last page's plot step is taken again"
+                  Expect.isNone pages[1].Arced "and its arc step"
+                  Expect.isEmpty (Runner.startPages folder scenario) "no start: the story writes its own opening"
+                  Expect.throws (fun () -> Runner.startPages folder (from 3) |> ignore) "a page the run never had"
+              finally
+                  Directory.Delete(folder, true)
           }
 
           testTask "an opening that fails twice is a failed story, not a crashed run" {

@@ -63,7 +63,7 @@ let private act question front owner what needs : ArcDraft.Act =
           Lead = $"the way to: {what}"
           Needs = needs } }
 
-let private spine: ArcDraft.Spine =
+let spine: ArcDraft.Spine =
     { Throughline = "A fence ships the drowned bell out of Cliff Foot."
       Ending = "Will the bell ring again?"
       Cast =

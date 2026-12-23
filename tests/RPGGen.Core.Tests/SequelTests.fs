@@ -489,6 +489,12 @@ let tests =
                   | _ -> None
 
               Expect.equal (comesBack (quest @ [ promise ]) []) (Some tam) "the promise"
+
+              // A companion who owes is no one from the past: they stand in the party (#324).
+              Expect.isTrue
+                  (thread (quest @ [ promise ] @ played [ JoinParty(tam, "fighter") ]) []).Value.IsErrand
+                  "a companion's promise"
+
               Expect.isTrue (thread quest []).Value.IsErrand "the quest"
 
               let foes =

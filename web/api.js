@@ -18,7 +18,12 @@ async function getJson(path, init) {
 export const listStories = () => getJson("/api/stories");
 export const listTales = () => getJson("/api/tales");
 export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
-export const tearOut = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+const shownPage = ({ Number, Narration }) => ({ Number, Narration });
+export const tearOut = (id, last) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ LastPage: shownPage(last) }),
+});
 /** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
 export const forkStory = (id, page) => getJson(`/api/stories/${encodeURIComponent(id)}/fork`, {
     method: "POST",
@@ -108,9 +113,9 @@ async function streamPost(path, body, onEvent, onOpen) {
     }
     return response;
 }
-/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+/** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too. */
-export const takeTurn = (id, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer }, onEvent);
+export const takeTurn = (id, last, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning) {

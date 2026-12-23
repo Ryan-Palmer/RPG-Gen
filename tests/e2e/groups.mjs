@@ -11,6 +11,7 @@ const seconds = {
   "dictation.spec.ts": 162,
   "book.spec.ts": 86,
   "music.spec.ts": 57,
+  "stale-tab.spec.ts": 42,
   "chapters.spec.ts": 40,
   "review.spec.ts": 38,
   "ended.spec.ts": 36,

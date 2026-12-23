@@ -33,6 +33,7 @@
     <Compile Include="TableAnswerTests.fs" />
     <Compile Include="SpeechTests.fs" />
     <Compile Include="NotebookPromptTests.fs" />
+    <Compile Include="AgreedPriceTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
     <Compile Include="BriefTests.fs" />
@@ -42,9 +43,11 @@
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
+    <Compile Include="BlowTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="DeathsTests.fs" />
+    <Compile Include="DangerStepTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />

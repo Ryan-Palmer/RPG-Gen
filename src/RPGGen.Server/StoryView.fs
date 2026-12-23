@@ -149,8 +149,9 @@ type CombatantView =
         /// A foe's distance from the party as the page ends (#198): close | a move away | far off. None for party
         /// members, the dead, and fights saved before zones.
         Zone: string option
-        /// A party member whose order this round came from code, not the player.
-        Defaulted: bool
+        /// What code had a party member do who was given no order this round (#301): "pressed the attack" or "kept on
+        /// guard". None for one given an order, and for one who lost the turn and so did neither.
+        Defaulted: string option
     }
 
 type PageDice =
@@ -503,6 +504,23 @@ let healthWord (character: Character) =
     | Alive when character.Hp.Current * 2 > character.Hp.Max -> "hurt"
     | Alive -> "bloodied"
 
+/// What a member with no order did on a round page (#301): the order code gave them (the page's Actions), if their
+/// dice say it was played.
+let private byCode (page: Page) (who: CharacterId) =
+    let attacked =
+        page.Rolls
+        |> List.exists (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = who
+            | Closed(mover, _, _) -> mover = who
+            | _ -> false)
+
+    page.Actions
+    |> List.tryPick (fun order ->
+        match order.Kind with
+        | Attack _ when order.Actor = who && attacked -> Some "pressed the attack"
+        | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
+        | _ -> None)
+
 /// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
@@ -535,7 +553,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Side = sideWord combatant.Side
                   Health = healthWord character
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
-                  Defaulted = List.contains combatant.Id defaulted })
+                  Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
         { Number = page.Number
           Rolls = rollViewsIn world page.Round sideOf page.Rolls

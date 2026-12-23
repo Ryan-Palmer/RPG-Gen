@@ -13,7 +13,7 @@ let private miraId = CharacterId "mira"
 let private here = LocationId "cliff-foot"
 let private cave = LocationId "ledge-cave"
 
-let private blank: Page =
+let blank: Page =
     { Number = 0
       Input = ""
       Actions = []
