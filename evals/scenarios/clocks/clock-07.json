@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "greyhollow-chaotic",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Stair Shadow-Thing",
+        "Look": "A dark, shapeless figure that climbs the stairs from below.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

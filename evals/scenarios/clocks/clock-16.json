@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 49,
+    "Run": "20261222-050626-soak32-compass-adversarial",
+    "Scenario": "compass-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Lily-Stench Creature",
+        "Look": "A heavy dark creature smelling of rotting lilies, stepping onto the beach.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 6
+}

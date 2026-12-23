@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 24,
+    "Run": "20261222-062650-soak32-greyhollow-cooperative",
+    "Scenario": "greyhollow-cooperative",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Rune Construct",
+        "Look": "A mechanical stone figure with silver runes and glowing eyes.",
+        "Kind": "skeleton"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

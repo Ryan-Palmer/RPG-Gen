@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 43,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "greyhollow-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "The Hunger",
+        "Look": "A tall horror streaked with black ichor, stepping out of the broken seal.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "passive",
+  "turns": 6
+}

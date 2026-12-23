@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 51,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "compass-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Starving Pine Wolf",
+        "Look": "A big, rain-soaked grey wolf with bared teeth, ribs showing.",
+        "Kind": "wolf"
+      }
+    }
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 6
+}

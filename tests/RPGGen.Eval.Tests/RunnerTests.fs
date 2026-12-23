@@ -150,6 +150,20 @@ let tests =
               let folder = Path.Combine(Path.GetTempPath(), $"rpggen-from-{Guid.NewGuid():N}")
               Directory.CreateDirectory folder |> ignore
 
+              let clock name filled : ProgressClock =
+                  { Name = name
+                    Owner = None
+                    Steps = [ "a"; "b" ]
+                    Comes = None
+                    Filled = filled
+                    Every = 1
+                    Waited = 0
+                    Stopped = false }
+
+              let notebook =
+                  { DmNotebook.Empty with
+                      Clocks = [ clock "new" 0; clock "ending" 1 ] }
+
               try
                   let saved seed number =
                       Json.serialize
@@ -158,7 +172,7 @@ let tests =
                              Page =
                               { opening [] with
                                   Number = number
-                                  Plotted = Some DmNotebook.Empty
+                                  Plotted = Some notebook
                                   Arced = Some [] } |}
 
                   File.WriteAllLines(
@@ -173,13 +187,26 @@ let tests =
                                   { Run = folder
                                     Scenario = "tale"
                                     Seed = 2
-                                    Page = page } }
+                                    Page = page
+                                    Comes = None } }
 
                   let pages = Runner.startPages folder (from 1)
                   Expect.equal (pages |> List.map _.Number) [ 0; 1 ] "that story's pages up to the page"
-                  Expect.isSome pages[0].Plotted "an earlier page as it was"
+                  Expect.equal pages[0].Plotted (Some notebook) "an earlier page as it was"
                   Expect.isNone pages[1].Plotted "the last page's plot step is taken again"
                   Expect.isNone pages[1].Arced "and its arc step"
+
+                  let comes = Some(Arrival.Nobody NoFoe.Hazard)
+
+                  let told =
+                      { from 1 with
+                          From = (from 1).From |> Option.map (fun start -> { start with Comes = comes }) }
+
+                  Expect.equal
+                      ((List.head (Runner.startPages folder told)).Plotted.Value.Clocks |> List.map _.Comes)
+                      [ None; comes ]
+                      "only the clock one step from full is told who comes (#315)"
+
                   Expect.isEmpty (Runner.startPages folder scenario) "no start: the story writes its own opening"
                   Expect.throws (fun () -> Runner.startPages folder (from 3) |> ignore) "a page the run never had"
               finally

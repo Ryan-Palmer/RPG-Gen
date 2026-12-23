@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 22,
+    "Run": "20261218-102022-arc-long-head-b",
+    "Scenario": "greyhollow-long",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Risen Gate Skeleton",
+        "Look": "A dusty skeleton clawing out of the rubble, rusted metal scraping at its joints.",
+        "Kind": "skeleton"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

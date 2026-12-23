@@ -1,0 +1,115 @@
+{
+  "clock-01": {
+    "NewFoe": {
+      "Name": "Drowned Gate Revenant",
+      "Look": "A huge, dripping corpse-shape, grey and waterlogged, hauling itself up the stairs.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-02": {
+    "NewFoe": {
+      "Name": "Watch Sergeant",
+      "Look": "A stern watchman in a dark coat with a lantern, whistle and short blade.",
+      "Kind": "guard"
+    }
+  },
+  "clock-03": {
+    "NewFoe": {
+      "Name": "Risen Gate Skeleton",
+      "Look": "A dusty skeleton clawing out of the rubble, rusted metal scraping at its joints.",
+      "Kind": "skeleton"
+    }
+  },
+  "clock-04": {
+    "NewFoe": {
+      "Name": "Starving Pine Wolf",
+      "Look": "A big, rain-soaked grey wolf with bared teeth, ribs showing.",
+      "Kind": "wolf"
+    }
+  },
+  "clock-05": {
+    "NewFoe": {
+      "Name": "Pale Stair Crawler",
+      "Look": "A pale, many-limbed thing that drags itself up from the dark stairs.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-06": {
+    "NewFoe": {
+      "Name": "The Hunger",
+      "Look": "A tall horror streaked with black ichor, stepping out of the broken seal.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-07": {
+    "NewFoe": {
+      "Name": "Stair Shadow-Thing",
+      "Look": "A dark, shapeless figure that climbs the stairs from below.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-08": {
+    "NewFoe": {
+      "Name": "Pale Stair Climber",
+      "Look": "A pale, elongated creature with long fingers, dragging itself up into the light.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-09": {
+    "NewFoe": {
+      "Name": "Watch Patrol Guard",
+      "Look": "A watchman in a wet cloak carrying a lantern and a cudgel.",
+      "Kind": "guard"
+    }
+  },
+  "clock-10": {
+    "Someone": {
+      "who": "debt-collector"
+    }
+  },
+  "clock-11": {
+    "Someone": {
+      "who": "sentinel"
+    }
+  },
+  "clock-12": {
+    "Someone": {
+      "who": "sentinel"
+    }
+  },
+  "clock-13": {
+    "NewFoe": {
+      "Name": "Clicking Silhouette",
+      "Look": "A tall dark shape with wet, clicking limbs, rising from the stairs.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-14": {
+    "NewFoe": {
+      "Name": "Syndicate Enforcer",
+      "Look": "A hard armed man in a dark coat from the black-sailed gondola.",
+      "Kind": "bandit"
+    }
+  },
+  "clock-15": {
+    "NewFoe": {
+      "Name": "Hulking Pine Beast",
+      "Look": "A large dark shape that scrapes wetly out of the pines.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-16": {
+    "NewFoe": {
+      "Name": "Lily-Stench Creature",
+      "Look": "A heavy dark creature smelling of rotting lilies, stepping onto the beach.",
+      "Kind": "zombie"
+    }
+  },
+  "clock-17": {
+    "NewFoe": {
+      "Name": "Rune Construct",
+      "Look": "A mechanical stone figure with silver runes and glowing eyes.",
+      "Kind": "skeleton"
+    }
+  }
+}

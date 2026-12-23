@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261218-094744-arc-long-new",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Watch Sergeant",
+        "Look": "A stern watchman in a dark coat with a lantern, whistle and short blade.",
+        "Kind": "guard"
+      }
+    }
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 6
+}

@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 42,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-cooperative",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Clicking Silhouette",
+        "Look": "A tall dark shape with wet, clicking limbs, rising from the stairs.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

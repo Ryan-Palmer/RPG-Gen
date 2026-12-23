@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 31,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "greyhollow-chaotic",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Pale Stair Climber",
+        "Look": "A pale, elongated creature with long fingers, dragging itself up into the light.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "passive",
+  "turns": 6
+}

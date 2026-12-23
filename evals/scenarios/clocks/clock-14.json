@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 29,
+    "Run": "20261218-161907-arc-fix-smoke",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Syndicate Enforcer",
+        "Look": "A hard armed man in a dark coat from the black-sailed gondola.",
+        "Kind": "bandit"
+      }
+    }
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 6
+}

@@ -36,10 +36,15 @@ type Player =
 
 /// A page of a saved story run to play on from (#286): the run's folder name, the story in it and the page's number.
 type SavedStart =
-    { Run: string
-      Scenario: string
-      Seed: int
-      Page: int }
+    {
+        Run: string
+        Scenario: string
+        Seed: int
+        Page: int
+        /// Who comes with a clock whose next step is its last (#315): given to the saved story's clocks that are one step
+        /// from full, which were written before clocks said it. Missing = the clocks are as saved.
+        Comes: Arrival option
+    }
 
 type Scenario =
     {
@@ -116,11 +121,27 @@ let startPages (root: string) (scenario: Scenario) =
 
         match List.rev pages with
         | last :: earlier when last.Number = start.Page ->
+            let ending (clock: ProgressClock) =
+                if start.Comes.IsSome && Notebook.running clock && clock.Filled + 1 = clock.Steps.Length then
+                    { clock with Comes = start.Comes }
+                else
+                    clock
+
+            let told =
+                earlier
+                |> List.map (fun page ->
+                    { page with
+                        Plotted =
+                            page.Plotted
+                            |> Option.map (fun notebook ->
+                                { notebook with
+                                    Clocks = List.map ending notebook.Clocks }) })
+
             List.rev (
                 { last with
                     Plotted = None
                     Arced = None }
-                :: earlier
+                :: told
             )
         | _ -> failwith $"{file}: no page {start.Page} of {start.Scenario} seed {start.Seed}"
 

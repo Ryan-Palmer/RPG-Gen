@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 19,
+    "Run": "20261218-094743-arc-long-head-a",
+    "Scenario": "greyhollow-long",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Drowned Gate Revenant",
+        "Look": "A huge, dripping corpse-shape, grey and waterlogged, hauling itself up the stairs.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

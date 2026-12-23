@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 33,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "bell-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Watch Patrol Guard",
+        "Look": "A watchman in a wet cloak carrying a lantern and a cudgel.",
+        "Kind": "guard"
+      }
+    }
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 6
+}

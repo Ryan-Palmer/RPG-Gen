@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "greyhollow-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "NewFoe": {
+        "Name": "Pale Stair Crawler",
+        "Look": "A pale, many-limbed thing that drags itself up from the dark stairs.",
+        "Kind": "zombie"
+      }
+    }
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

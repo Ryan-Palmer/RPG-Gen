@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 25,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "compass-adversarial",
+    "Seed": 1,
+    "Comes": {
+      "Someone": {
+        "who": "debt-collector"
+      }
+    }
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 6
+}
