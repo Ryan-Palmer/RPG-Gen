@@ -69,3 +69,26 @@ Head `20261223-094735-316-head`, new `20261223-094744-316-new` (eval mode, 135 p
 
 Where the beat carries the word, the storyteller copies it whatever its own request says. Nothing is recorded or merged.
 The cassettes are not recorded again.
+
+## Round two, the last (marks committed before any run)
+
+Change: the Resolver's slice leaves Indifferent unsaid too, by the same code as the storyteller's. The Interpreter, the
+side questions, the arc and the notebook keep the word.
+
+Look test (`turns.fsx`): the 80 frozen page cases are played again as whole turns through `Pipeline.turn`, over the saved
+story so far and the saved player's words, so the Resolver's new beat reaches the storyteller. Head is f7899975's build,
+new is this round's. Same seed in both arms. The 55 openings have no Resolver and their two requests are those of round
+one, so round one's answers are used again (head 5, new 0).
+
+Resolver (`resolver-labelled --repeats 3`, sets `resolver` and `confirm`): head twice, new once, in one session.
+
+Marks:
+1. The run counts only if head shows the look on 8 or more of its 135 pages.
+2. **Pass**: new shows the look on 13 or fewer of 135, and on at most half as many as head.
+3. **Behaviour**: as in round one, 30 blind pairs, new at most 3 more ally or attack pages than head.
+4. **Resolver**, each set: items right (2 of 3) in new are at least the lower head's, less the larger of 2 and the two
+   heads' difference.
+5. **Attitude changes**, on their own: (a) over the items labelled `no-hostile-created`, `hostile-created` or
+   `subdued:`, new is right on at least as many as the lower head, less 1; (b) rejections "is already Indifferent", over
+   the labelled runs and the turns, are at most 2 more in new than in head. Reported: `SetAttitude` asked for, by value,
+   per arm.
