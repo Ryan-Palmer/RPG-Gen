@@ -74,6 +74,8 @@ let private replyOf (text: string) =
     | Error error -> failtest error
 
 /// The story as stored: no page written, no time passed. Its asides, if any.
+/// The story's asides, with no page or time gone by. The fixture is from before the map (#340), so its first aside also
+/// keeps where the places stand; that event is left out here.
 let private unchanged (stories: Store.StoriesRoot) (id: string) =
     match Store.load stories id with
     | Ok story ->
@@ -83,7 +85,12 @@ let private unchanged (stories: Store.StoriesRoot) (id: string) =
             "no page written"
 
         Expect.equal story.World.Clock Fixture.story.World.Clock "no time passed"
-        story.Pages |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
+
+        story.Pages
+        |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
+        |> List.map (fun aside ->
+            { aside with
+                Events = aside.Events |> List.filter (_.IsMapDrawn >> not) })
     | Error error -> failtest error
 
 [<Tests>]

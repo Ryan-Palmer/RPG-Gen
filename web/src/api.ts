@@ -115,13 +115,27 @@ export interface ExitView {
   ToName: string;
 }
 
-export interface PlaceView {
+/** A place on the book's map (#340). The server sends only what the party knows of it. */
+export interface MapPlace {
   Id: string;
   Name: string;
-  Description: string;
+  State: "visited" | "sight" | "heard";
   Here: boolean;
-  Visited: boolean;
-  Exits: ExitView[];
+  At?: { X: number; Y: number };
+  /** The place on whose slip this one is told, when the sheet had no room for it. */
+  Inside?: string;
+  Description: string; // "" until visited
+  Ways: ExitView[]; // none until visited
+  Pages: number[]; // the pages the party was there on
+  /** Whether the party may set out for it now. */
+  SetOut: boolean;
+}
+
+export interface MapView {
+  Places: MapPlace[];
+  Roads: { From: string; To: string; Bend: number }[];
+  /** Where the party's figures stand. */
+  Party?: { X: number; Y: number };
 }
 
 /** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
@@ -223,7 +237,7 @@ export interface StoryView {
   Pages: Page[];
   Party: MemberView[];
   Quests: QuestView[];
-  Places: PlaceView[];
+  Map: MapView;
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;

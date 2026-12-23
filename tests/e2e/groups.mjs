@@ -24,6 +24,7 @@ const seconds = {
   "characters.spec.ts": 14,
   "chronicle.spec.ts": 13,
   "suggest.spec.ts": 10,
+  "map.spec.ts": 10,
   "commands.spec.ts": 9,
   "covers.spec.ts": 8,
   "ready.spec.ts": 3,

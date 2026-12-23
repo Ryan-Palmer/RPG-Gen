@@ -128,6 +128,7 @@ let substantive (event: Event) =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | MapDrawn _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _

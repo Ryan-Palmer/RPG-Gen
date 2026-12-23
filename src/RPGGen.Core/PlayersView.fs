@@ -270,6 +270,20 @@ let showsExit (seen: Seen) (from: LocationId) (way: Exit) =
     not (seen.Unknown.Contains way.To)
     && (not (way.Tags.Contains "hidden") || seen.Used.Contains(from, way.To))
 
+/// The ways out of `from` that the players know. Only a place they have been to (`visited`) shows its ways. The log does
+/// not say which of two ways to a place the party took: where an open one leads there, a hidden one stays hidden.
+let waysFrom (seen: Seen) (visited: Set<LocationId>) (from: LocationId) : Exit list =
+    if visited.Contains from then
+        let hidden (way: Exit) = way.Tags.Contains "hidden"
+        let ways = seen.World.Locations[from].Exits |> List.filter (showsExit seen from)
+        let opened = ways |> List.filter (hidden >> not) |> List.map _.To |> Set.ofList
+        ways |> List.filter (fun way -> not (hidden way && opened.Contains way.To))
+    else
+        []
+
+/// Whether a page's words name `name`.
+let told (pages: Page list) (name: string) = pages |> List.exists (shown >> List.exists (named name))
+
 /// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
 /// not hidden (in `Seen.World`) and not in an unknown place.
 let showsCharacter (seen: Seen) (id: CharacterId) =

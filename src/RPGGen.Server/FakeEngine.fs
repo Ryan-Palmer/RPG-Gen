@@ -108,7 +108,7 @@ let arc (page: int) (here: LocationId) : Arc =
 let private followsCanned (canned: Page list) (pages: Page list) =
     pages.Length < canned.Length
     && List.forall2
-        (fun (page: Page) (cannedPage: Page) -> page.Events = cannedPage.Events)
+        (fun (page: Page) (cannedPage: Page) -> (page.Events |> List.filter (_.IsMapDrawn >> not)) = cannedPage.Events)
         pages
         (List.take pages.Length canned)
 

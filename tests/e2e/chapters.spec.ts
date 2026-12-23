@@ -23,7 +23,7 @@ interface Chapter {
 interface View {
   Pages: { Number: number }[];
   Chapters: Chapter[];
-  Places: { Name: string }[];
+  Map: { Places: { Name: string }[] };
   Quests: { Title: string }[];
 }
 
@@ -64,7 +64,7 @@ test.describe("chapters", () => {
     canned.Chapters.slice(1).forEach((chapter, index) => expect(chapter.First).toBe(canned.Chapters[index].Last + 1));
     expect(canned.Chapters.at(-1)!.Last).toBe(canned.Pages.at(-1)!.Number);
     // Players only: every title names a place they have seen or a quest of theirs.
-    const known = [...canned.Places.map((place) => place.Name), ...canned.Quests.map((quest) => quest.Title.replace(/^The /, "the "))];
+    const known = [...canned.Map.Places.map((place) => place.Name), ...canned.Quests.map((quest) => quest.Title.replace(/^The /, "the "))];
     for (const chapter of canned.Chapters) expect(known.some((name) => chapter.Title.includes(name))).toBeTruthy();
   });
 

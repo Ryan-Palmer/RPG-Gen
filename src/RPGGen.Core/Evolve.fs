@@ -568,6 +568,7 @@ let evolve (world: World) (event: Event) : World =
             Scale = Some brief.Scale }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
+    | MapDrawn _
     | SecretsCarried _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->
