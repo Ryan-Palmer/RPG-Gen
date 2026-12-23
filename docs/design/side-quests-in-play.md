@@ -84,8 +84,8 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 
 ## 4b. Which story a page belongs to (23 Dec, built in #334)
 
-Built and tested without a model. The question has not been measured (P0). Points 3 and 4 are in a commit of their own (`1825377f`),
-because Ryan has not approved them as such yet.
+Built and tested without a model. The question has not been measured (P0). Points 3 and 4 are in two commits of their own
+(`1825377f` and `dc3b77b7`), because Ryan has not approved them as such yet.
 
 Ryan's rules, 23 Dec (`player-paced.md`, #288): no forced clocks, an event waits at its place until the party arrives,
 nothing chases the player, and dithering is a fine way to play. Parts of §3 and §4 break them: jobs that push after 8 and
@@ -128,11 +128,18 @@ ever. So a part opens when two of its clues are found (as now) **or when the par
 clue is given unearned: the party walked there. If it is a later part's place, that part opens and the ones before it are behind the
 party. The explorer who finds the climax first has a shorter job.
 
-Two rules were added while building:
+Rules added while building, the last two after a fresh review of slices 3 and 4 (23 Dec):
 
 - **Only a place the party has never been skips parts.** Coming home to the town where the climax happens is not finding it.
-- **A part that needs no place opens with whom or what it needs,** the giver not counted. In the 87 usable drafts of the two D runs,
-  about half of the parts name no place (for the climax, 21 of 41 and 21 of 46). Those would have had no key but their clues.
+- **A part that needs no place opens when the party comes upon whom or what it needs.** About half of the parts in the 87 usable
+  drafts of the two D runs name no place. Whoever stood by when the job was taken does not count until the party comes back to them.
+- **A job's people and things are made where their part waits,** not at the party's feet. In 8 of 27 saved drafts the first part
+  opened in the tavern where the job was taken, 7 of them because code had just made its people there. Now none does.
+- **When the party comes to an open part, its missing people and things are brought there.** The part's line needs all of them. In 5 of
+  27 jobs somebody was still elsewhere, and with no push the job could not go on. Now none stops there.
+
+**What is left:** a party that goes to every part and finds no clue reaches the climax in 36 of those 54 jobs (saved drafts, no model).
+The other 18 wait at a part whose person or thing is in no place and not yet in the world. Only clues open it. The clues stay on offer.
 
 **How this agrees with #288.** Its waiting event is one happening at one real place, fired by arrival, and it names side quests as a
 short chain of them. Point 4 is that trigger, on the beats that exist. If #288's experiment passes, a job's parts take
@@ -219,6 +226,9 @@ story runs of 23 Dec give the same result as v2 (`cd3240b8`; `unchanged.fsx`, no
   - **Pay handed over ends the job,** with no question. A part of it does not. Thanks without pay leave the promise open.
   - **A notice board pays nothing by code:** a promise needs a person. Such a job is paid as any finished quest is today, within
     #312's limit. Slice 4 counts them.
+  - **A giver who travels with the party** owes nothing until they have left it.
+  - **Known limit:** a job whose first draft fails, with a fight on the next pages, may get no second draft (`draftTries` counts
+    pages). It stays an ordinary quest, and code pays nothing for it.
   - **Still to do:** the note does not tell what a job on offer pays. Until it does, the page invents a sum.
 - **#271's limit** (200 gp a page at levels 1 to 4, 1,000 at 5 to 10) is never reached by one job's pay: the most is 160 gp
   at level 4 and 400 gp at level 10. One Core test pins this for levels 1 to 20.
