@@ -24,13 +24,14 @@ lines, two reviews each found wrong casts in it, and it still missed "kneels and
    does not already hold by Concentration and has not cast on this page. The action is an act with no roll or an easy
    one, or an attack when the spell harms: a cast must not replace a blow it only goes with ("casts hunter's mark and
    shoots"), nor a harder roll ("casts guidance and picks the lock"). Nothing else in the words is read. Not in a fight.
-2. **One closed question** (`caster`): is this act the member casting that spell now, and on whom of the people here, or
-   nobody? When the answer is yes it is asked again, with the answers and the people in the other order.
-3. **When both say it is a cast on the same people,** the action becomes a `Cast` on them. `CastSpell.cast` checks the
-   slot, the armour and the targets, as for any cast. Anything else leaves the action as it was: a miss is cheap.
+2. **One closed question** (`caster`): is this act the member casting that spell now, and on what? Five answers: on people here
+   (which), on a thing or a place, on somebody who is not here, another deed, or the spell only named. When the answer is a
+   cast it is asked again, with the answers and the people in the other order.
+3. **When both say it is a cast on the same people, or on a thing,** the action becomes a `Cast` on them. `CastSpell.cast`
+   checks the slot, the armour and the targets, as for any cast. Anything else leaves the action as it was: a miss is cheap.
 
-Code also leaves the action alone when nobody here is the target of healing or of a harmful spell that costs a slot (the
-person may only be in the story), and when a harmful spell is aimed at someone not hostile whom the words do not name.
+Code also leaves the action alone when healing is aimed at nobody here (the rules would refuse it), and when a harmful spell
+is aimed at someone not hostile whom the words do not name.
 
 `Rulings.dropApplied` drops the Resolver's `Heal` when it names a healing spell and a spell healed that person on the page.
 
@@ -107,3 +108,22 @@ act is the other deed, the cast can take the act's place (t31, t32). The act's w
 wording against this lost real casts in round 1.
 
 Before the run it is known that code never asks about c21 of the second blind set, a cast: it counts as missed, unread.
+
+## 7. The second blind run (23 Dec, `20261223-170741-333-blind2`, eval mode, 3 repeats)
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| C1 casts read | 27 of 30 | 28 of 30 | passed |
+| C2 others cast, in any repeat | at most 1 of 30 | 0 of 30 | passed |
+| C3 on the people named | 95% | 84 of 84 | passed |
+
+No call failed; median 0.7 s a line. The set is spent. The two misses:
+
+- c21, "Fenn fire bolts the rope": code asks only when the name stands as it is, and "fire bolts" does not. Not fixed: "lights" and
+  "sleeps" would then be asked about too.
+- c09, Hunter's Mark on nobody in particular: the answer changed between repeats, and the two orders did not agree.
+
+**How often play would ask** (`spikes/casts-333/asked.fsx`, saved story runs, exploration pages): 275 of 20,041 with a caster in the
+party (1.4%); 236 are one scripted line, "Ysolde prays for guidance while we wait", and the other 39 are the word "light".
+
+Not measured: whole turns with the question in play. The marks score the question alone, on acts with no roll.
