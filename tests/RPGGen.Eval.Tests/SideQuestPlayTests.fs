@@ -404,7 +404,7 @@ let tests =
     testList
         "side quests in play"
         [ testList
-              "C2: every situation's job goes by its clues to its reward"
+              "C2: every situation's job goes by its clues and places to its reward"
               [ for situation in situations.Value ->
                     test situation.Key {
                         let pages = whole situation
@@ -417,15 +417,7 @@ let tests =
                         Expect.isTrue (side.Beats |> List.forall _.Reached.IsSome) "every beat happened"
                         Expect.isTrue (side.Beats |> List.forall _.Pushed.IsNone) "none was brought to the party"
 
-                        let notebook = (Evolve.ofPages pages).Notebook
-
-                        for beat in side.Beats |> List.truncate 3 do
-                            let found =
-                                StoryArc.secretOf notebook beat
-                                |> Option.map (fun secret ->
-                                    secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
-
-                            Expect.isTrue (found >= Some Notebook.cluesToEarn) $"{StoryArc.beatKey beat.Key}'s clues"
+                        Expect.isTrue (side.Beats |> List.forall _.Opened.IsSome) "every part opened"
 
                         Expect.isNone (serving pages) "the main story goes on"
 
@@ -595,30 +587,23 @@ let tests =
           }
 
           test
-              "a job left on a safe page is not counted; one that is here and stuck gets the main arc's push, elsewhere none" {
+              "a job never chases: thirty pages stuck in its own dangerous place, or away from it, bring nothing (#334)" {
               let start = play never (three ()) []
-              let safe = PlaceJudged(elsewhere, true)
-              let resting = play never start (faraway (Evolve.ofPages start) @ [ safe ]) |> quiet 20
-              Expect.equal (serving resting) (Some third) "a rest in a safe place"
-
-              // Unsafe from now on, with its people present: sixteen pages without progress bring the beat.
               let here = (Evolve.ofPages start).PartyLocation
-              let stuck = play never start [ PlaceJudged(here, false) ] |> quiet (2 * StoryArc.driftAfter)
+
+              let brought (pages: Page list) = events pages |> List.exists _.IsBeatPushed
+
+              let stuck = play never start [ PlaceJudged(here, false) ] |> quiet 30
               Expect.equal (serving stuck) (Some third) "it is here"
+              Expect.isFalse (brought stuck) "here"
 
-              Expect.isTrue
-                  (events stuck
-                   |> List.exists (function
-                       | BeatPushed(key, _) -> StoryArc.beatKey key = "s3b1"
-                       | _ -> false))
-                  "brought"
 
-              let away = play never start (faraway (Evolve.ofPages start)) |> quiet 20
+              let sites (pages: Page list) =
+                  let aim = (World.sideAim (sideIn 2 pages)).Value
 
-              Expect.isFalse
-                  (events away
-                   |> List.exists (function
-                       | BeatPushed(key, _) -> (StoryArc.beatKey key).StartsWith "s"
-                       | _ -> false))
-                  "never one that is not here"
+                  StoryArc.secretOf (Evolve.ofPages pages).Notebook aim |> Option.map (_.Clues >> List.map _.Site)
+
+              Expect.isSome (sites start) "its clues are out"
+              Expect.equal (sites stuck) (sites (quiet 1 start)) "and stay where they were"
+              Expect.isFalse (brought (play never start (faraway (Evolve.ofPages start)) |> quiet 30)) "away"
           } ]

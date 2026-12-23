@@ -692,7 +692,11 @@ let plotLines (world: World) (pages: Page list) =
                       | Some entry when
                           entry.Kind = CastPlace && entry.Bound.IsSome && not (StoryArc.present world entry)
                           ->
-                          yield $"- It waits at {entry.Name}: let the scene give the party a reason to go there."
+                          // A job waits; nothing leads the party back to it (#334).
+                          if (World.servedSide world).IsSome then
+                              yield $"- It waits at {entry.Name}."
+                          else
+                              yield $"- It waits at {entry.Name}: let the scene give the party a reason to go there."
                       | _ -> ()
           | None -> ()
           match StoryArc.callback pages with

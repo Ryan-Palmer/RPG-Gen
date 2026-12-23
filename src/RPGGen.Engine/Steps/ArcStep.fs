@@ -890,6 +890,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world settled
             let paid = JobPayment.after pages world last.Number
             let world = Evolve.fold world paid
+            let arrived = if turnPage last then SideQuests.arrived pages world else []
+            let world = Evolve.fold world arrived
 
             let! taken =
                 match calls.Writer.Jobs with
@@ -920,7 +922,18 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | _ -> Task.FromResult([], [])
 
             let events =
-                drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ paid @ taken @ seeded
+                drafted
+                @ bound
+                @ judged
+                @ reached
+                @ closed
+                @ lost
+                @ detailed
+                @ settled
+                @ paid
+                @ arrived
+                @ taken
+                @ seeded
 
             let known =
                 List.truncate (pages.Length - 1) pages

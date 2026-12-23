@@ -498,6 +498,53 @@ module SideQuests =
             elif beat.Key = (List.last side.Beats).Key then [ SideQuestEnded(side.Key, Rewarded, page) ]
             else [])
 
+    /// The parts that open after the last of `pages`, a turn page, because the party came to where they wait (#334, §4b):
+    /// nothing else brings a job on when its clues are missed. A part waits at the places it needs; with none, with whom
+    /// or what it needs besides the one who offered the job. The job's next part opens whenever the party is there; a later
+    /// one only in a place the party has never been, and the parts before it are then behind them. `world`: after the page
+    /// and this step's events so far.
+    let arrived (pages: Page list) (world: World) : Event list =
+        let page = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
+
+        let newPlace =
+            let earlier = pages |> List.truncate (pages.Length - 1) |> List.collect _.Events
+            not ((Evolve.visited earlier).Contains world.PartyLocation)
+
+        let needs (side: SideQuest) (part: Beat) =
+            side.Cast |> List.filter (fun entry -> List.contains entry.Key part.Needs)
+
+        let atPlace (side: SideQuest) (part: Beat) =
+            needs side part |> List.exists (fun entry -> entry.Kind = CastPlace && StoryArc.present world entry)
+
+        let waitsHere (side: SideQuest) (part: Beat) =
+            let giver = side.Cast |> List.tryHead |> Option.map _.Key
+            let needed = needs side part
+
+            if needed |> List.exists _.Kind.IsCastPlace then
+                atPlace side part
+            else
+                match needed |> List.filter (fun entry -> Some entry.Key <> giver) with
+                | [] -> needed |> List.exists (StoryArc.present world)
+                | others -> others |> List.exists (StoryArc.present world)
+
+        openSides world
+        |> List.filter _.Stage.IsSideRunning
+        |> List.collect (fun side ->
+            // The reward, the last beat, opens when the job is settled.
+            let left = side.Beats |> List.truncate (side.Beats.Length - 1) |> List.filter _.Reached.IsNone
+
+            let found = if newPlace then left |> List.tryFind (atPlace side) else None
+
+            let next = found |> Option.orElse (left |> List.tryHead |> Option.filter (waitsHere side))
+
+            match next with
+            | Some part when part.Opened.IsNone ->
+                (left
+                 |> List.takeWhile (fun earlier -> earlier.Key <> part.Key)
+                 |> List.map (fun earlier -> BeatReached(earlier.Key, page)))
+                @ [ BeatOpened(part.Key, page) ]
+            | _ -> [])
+
     /// What code does about the side quests after page `page`, a turn page or not. `world`: after it, with its binds and
     /// its reached beat. A reward that can no longer happen; a quest that is over (read from the world, so a step that
     /// was lost is made up on the next page); an obstacle or setback whose guardian fell (it is behind the party: a

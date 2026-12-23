@@ -421,13 +421,9 @@ module StoryArc =
         | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists met
         | Some bound -> bound |> List.exists met
 
-    /// Nothing presses the party now: they stand in a safe place (§7), or the story is a side quest that is not here or
-    /// has only its reward left.
-    let waits (world: World) =
-        isSafe world
-        || (match World.servedSide world with
-            | Some side -> not side.Stage.IsSideRunning || serving world |> Option.forall (isHere world >> not)
-            | None -> false)
+    /// Nothing presses the party now: they stand in a safe place (§7), or the story is a side quest, which never chases them
+    /// (#334, §4b).
+    let waits (world: World) = isSafe world || (World.servedSide world).IsSome
 
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
@@ -1843,8 +1839,7 @@ module StoryArc =
             // Never in a safe place (§7: lingering there is the player's choice), nor while a side quest is served.
             let drifted =
                 match drift pages with
-                | pages when pages >= driftAfter && pages % driftAfter = 0 && world.Serving.IsNone && not (waits world) ->
-                    Some(Drift pages)
+                | pages when pages >= driftAfter && pages % driftAfter = 0 && not (waits world) -> Some(Drift pages)
                 | _ -> None
 
             match lostBeat with

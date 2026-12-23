@@ -769,6 +769,94 @@ let private away: Event list =
             Tags = Set.empty }
       PartyMoved(LocationId "moor", opened.Party) ]
 
+let private mill = LocationId "salt-mill"
+
+let private toMill: Event list =
+    [ LocationCreated
+          { Id = mill
+            Name = "Salt Mill"
+            Description = ""
+            Visual = ""
+            Exits = []
+            Tags = Set.empty }
+      PartyMoved(mill, opened.Party) ]
+
+let private arrivalTests =
+    /// What arriving opens after the last page, once the cast is bound.
+    let opens (pages: Page list) =
+        let world = worldOf pages
+        let last = List.last pages
+        SideQuests.arrived pages (Evolve.fold world (StoryArc.bind world last.Number last.Events))
+
+    let keys (events: Event list) =
+        events
+        |> List.choose (function
+            | BeatOpened(key, _) -> Some $"open {StoryArc.beatKey key}"
+            | BeatReached(key, _) -> Some $"past {StoryArc.beatKey key}"
+            | _ -> None)
+
+    let atMill = withHandIn |> binding "Salt Mill" (Location mill)
+
+    testList
+        "arriving opens a job's part (#334)"
+        [ test "its next part opens at its place, with no clue found; nothing opens elsewhere or twice" {
+              let start = story false withHandIn
+              Expect.isEmpty (opens start) "where the job was taken"
+              Expect.isEmpty (opens (start @ [ page 3 away ])) "a place of no part"
+              let there = start @ [ page 3 toMill ]
+              Expect.equal (keys (opens there)) [ "open s1b1" ] "the obstacle, at the mill"
+
+              let known =
+                  { List.last there with
+                      Arced = Some [ CastBound(CastKey "s1k2", Location mill, 3); BeatOpened(BeatKey "s1b1", 3) ] }
+
+              Expect.isEmpty (opens (start @ [ known; page 4 [] ])) "once"
+          }
+
+          test "the party is already there when the part before it is over: the next opens" {
+              let there = story false atMill @ [ page 3 toMill; happened atMill 4 [ obstacle atMill ] ]
+              Expect.equal (keys (opens there)) [ "open s1b2" ] "the setback"
+          }
+
+          test "a later part's place, found first, puts the parts before it behind the party; a known place does not" {
+              let side =
+                  { atMill with
+                      Beats =
+                          atMill.Beats
+                          |> List.map (fun beat ->
+                              if beat.Turn || beat.Key = (reward atMill).Key then
+                                  beat
+                              else
+                                  { beat with Needs = [ CastKey "s1k9" ] }) }
+
+              let found = story false side @ [ page 3 toMill ]
+              Expect.equal (keys (opens found)) [ "past s1b1"; "past s1b2"; "open s1b3" ] "the climax, found first"
+
+              let back =
+                  found @ [ page 4 [ PartyMoved(here, opened.Party) ]; page 5 [ PartyMoved(mill, opened.Party) ] ]
+
+              Expect.isEmpty (opens back) "a place they have been to is no find"
+          }
+
+          test "a part with no place waits with whom it needs, not with the one who offered the job" {
+              let needing keys (side: SideQuest) =
+                  { side with
+                      Beats =
+                          side.Beats
+                          |> List.map (fun beat ->
+                              if beat.Key = (obstacle side).Key then { beat with Needs = keys } else beat) }
+
+              let tamKey = withHandIn.Cast.Head.Key
+              let pell = (withHandIn.Cast |> List.find (fun entry -> entry.Name = "Pell")).Key
+              let withPell = withHandIn |> needing [ tamKey; pell ]
+              Expect.isEmpty (opens (story false withPell)) "Tam is here, Pell is not"
+
+              // Someone who is here stands in for Pell.
+              let met = withPell |> binding "Pell" (Character tam)
+              Expect.equal (keys (opens (story false met))) [ "open s1b1" ] "whoever it needs is here"
+              Expect.equal (keys (opens (story false (withHandIn |> needing [ tamKey ])))) [ "open s1b1" ] "Tam alone"
+          } ]
+
 let private servedTests =
     let job = Some withHandIn.Key
     let start = story false withHandIn
@@ -859,14 +947,11 @@ let private waitingTests =
               Expect.isNone (StoryArc.trigger (eighth (SideQuests.drafted withHandIn 8))) "but a job is served"
           }
 
-          test "a job served in place without progress grows its own drift, a safe place or the way back aside" {
-              let grown safe = StoryArc.drift (story safe withHandIn @ quiet 3 9)
-              Expect.equal (grown false) 7 "pages 3 to 9: the draft was progress"
-              Expect.equal (grown true) 0 "a safe place"
-
-              let settled = story false withHandIn @ [ happened withHandIn 3 (job withHandIn) ] @ quiet 4 9
-              Expect.isTrue (StoryArc.waits (worldOf settled)) "only the reward is left"
-              Expect.isNone (StoryArc.comesHome settled) "so nothing is pushed"
+          test "a job never chases the party: sixteen idle pages in its own dangerous place push nothing (#334)" {
+              let idle = story false withHandIn @ quiet 3 (2 * StoryArc.driftAfter + 3)
+              Expect.isTrue (StoryArc.waits (worldOf idle)) "it waits"
+              let opened = idle @ [ page 20 [ BeatOpened((obstacle withHandIn).Key, 20) ] ]
+              Expect.isNone (StoryArc.comesHome (opened @ quiet 21 30)) "an open part is not brought to them"
           }
 
           test "the front's clock stands still, a long rest included; others tick" {
@@ -1063,4 +1148,4 @@ let private payTests =
 
 [<Tests>]
 let tests =
-    testList "SideQuests" [ hookTests; draftTests; playTests; servedTests; waitingTests; payTests ]
+    testList "SideQuests" [ hookTests; draftTests; playTests; arrivalTests; servedTests; waitingTests; payTests ]
