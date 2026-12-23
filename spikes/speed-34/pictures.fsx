@@ -1,6 +1,7 @@
 // #34: the picture evals, head against new, inside one hour (marks: docs/design/speed-pass.md, "Marks for the picture evals").
 // dotnet fsi spikes/speed-34/pictures.fsx            checks the builds, touches no GPU
 // dotnet fsi spikes/speed-34/pictures.fsx --go       new draws, head draws, then four judgings; stops over 30,500 MiB or at 57 min
+// dotnet fsi spikes/speed-34/pictures.fsx --quiet    the speed mark on a quiet machine, about 6 min
 open System
 open System.Diagnostics
 open System.IO
@@ -32,7 +33,7 @@ let watched (program: string) (arguments: string) (limit: int) =
             if used > limit || clock.Elapsed > TimeSpan.FromMinutes 57.0 then
                 child.Kill true
                 use http = new HttpClient(Timeout = TimeSpan.FromSeconds 5.0)
-                if fsi.CommandLineArgs |> Array.contains "--go" then
+                if fsi.CommandLineArgs |> Array.exists (fun flag -> flag = "--go" || flag = "--quiet") then
                   for path, body in [ "interrupt", "{}"; "free", """{"unload_models":true,"free_memory":true}""" ] do
                     try http.PostAsync($"http://127.0.0.1:8188/{path}", new StringContent(body)).Wait() with _ -> ()
                 say $"STOP: {used} MiB (limit {limit}), {clock.Elapsed.TotalMinutes:F0} min"
@@ -63,7 +64,31 @@ let summary label peak =
 for arm in [ "new"; "head" ] do
     if not (File.Exists(exe arm)) then failwith $"no build: {exe arm}"
 
-if fsi.CommandLineArgs |> Array.contains "--go" then
+/// The quiet test of the speed mark: eight pages of the two bell stories, in the order new, head, head, new. The first page of each block draws
+/// the portraits too and is not counted.
+let quiet () =
+    let seconds arm name scenario pages =
+        say $"{arm} {scenario}"
+        let code, peak = watched (exe arm) $"images draw --label {name} --scenarios {scenario} --pages {pages}" limit
+        if code <> 0 then (say $"stopped: exit {code}, peak {peak} MiB"; exit 1)
+        [ for line in File.ReadAllLines(Path.Combine(runs, folder name, "drawn.jsonl")) |> Array.skip 1 do
+            let drawn = JsonDocument.Parse(line).RootElement
+            let time (key: string) = match drawn.GetProperty("Timings").TryGetProperty key with | true, value -> value.GetDouble() | _ -> 0.0
+            time "page" + time "words" ]
+    let canals, night = "1,3,4,5,6", "1,2,3,4,5"
+    let newCanals = seconds "new" "34-quiet-1" "bell-canals" canals
+    let headCanals = seconds "head" "34-quiet-2" "bell-canals" canals
+    let headNight = seconds "head" "34-quiet-3" "bell-night" night
+    let newNight = seconds "new" "34-quiet-4" "bell-night" night
+    let ours, heads = newCanals @ newNight, headCanals @ headNight
+    let middle (values: float list) = let sorted = List.sort values in (sorted[(sorted.Length - 1) / 2] + sorted[sorted.Length / 2]) / 2.0
+    say $"new %A{ours}"
+    say $"head %A{heads}"
+    say (sprintf "%d and %d pages; medians: new %.2f s, head %.2f s, gain %.2f s; paired %.2f s; %.0f min" ours.Length heads.Length (middle ours) (middle heads) (middle heads - middle ours) (List.map2 (-) heads ours |> middle) clock.Elapsed.TotalMinutes)
+
+if fsi.CommandLineArgs |> Array.contains "--quiet" then
+    quiet ()
+elif fsi.CommandLineArgs |> Array.contains "--go" then
     let step name code = if code <> 0 then (say $"{name}: exit {code}, stopped"; exit 1)
     for arm in [ "new"; "head" ] do
         say $"{arm} draws"
