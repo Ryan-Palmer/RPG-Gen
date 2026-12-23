@@ -182,8 +182,7 @@ The next book keeps the lengths and the stops, and a week's road (168 miles) joi
 
 1. **Play.** The choice of place, the note for the page, the closed question of a new way's length, the map's button (#340). One prompt and one question change, so a GPU run with marks set first: the page stops at the thing, decides nothing
    for the party, a threat is seen in time, a quiet journey tells no event, a journey to an unvisited place still works.
-   With #340's map in: `Road.journey` replaces `Core/Travel.fs`; `Chart.known` leaves roadsides out (a mark on the road) and shows `World.Passed` as in sight; the layout is given a tie from such a place to
-   the road's end.
+   `Road.journey` replaces `Core/Travel.fs` (the map's button), and the stop is drawn as a mark on the road. `Chart.fs` already leaves stops out and shows places gone past as in sight, by the road that went there.
 2. **Rides**, told and taken.
 3. **With #327:** miles and land on the rolled map, by `WayMeasured` (agreed with its session, 23 Dec). It gives no danger number: danger comes from the enemies at the ends and from safe places.
 4. **With #336 and #338:** the places where events wait are given to `Road.ride`; #338's `Night.rest` in place of `Rest.rest`; and a roadside is not "a new place" to #335's rule for a turning point with no place.

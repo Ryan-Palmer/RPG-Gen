@@ -819,6 +819,19 @@ type Temperament =
     /// Enjoys it (cultists, ogres): goes for the weakest and may strike a downed member (#107); breaks and runs.
     | Cruel
 
+/// What a stat block gives its creature beyond its attack lines (#346, docs/design/creature-abilities.md): rules about an
+/// attack or a wound, so code applies them whenever they fit and nobody chooses.
+type Trait =
+    /// Advantage on an attack while another able foe is beside the target.
+    | PackTactics
+    /// "If the target is a Medium or smaller creature, it has the Prone condition": a hit with this line.
+    | KnocksProne of line: string
+    /// "If damage reduces the zombie to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken)
+    /// unless the damage is Radiant or from a Critical Hit. On a successful save, the zombie drops to 1 Hit Point instead."
+    | UndeadFortitude
+    | Vulnerable of DamageType
+    | Immune of DamageType
+
 type StatBlock =
     { Key: string
       Name: string
@@ -831,6 +844,7 @@ type StatBlock =
       Attacks: AttackProfile list
       Gear: string list // SRD weapon/armour keys
       Multiattack: Multiattack option // None: one attack per turn
+      Traits: Trait list
       Xp: int
       Temperament: Temperament }
 
@@ -865,6 +879,7 @@ let private statBlock
       Attacks = attacks
       Gear = gear
       Multiattack = None
+      Traits = []
       Xp = xp
       Temperament = temperament }
 
@@ -878,6 +893,8 @@ let private attack name toHit dice damageType ranged =
 let private withMultiattack multiattack (block: StatBlock) =
     { block with
         Multiattack = Some multiattack }
+
+let private withTraits traits (block: StatBlock) = { block with Traits = traits }
 
 let statBlocks: StatBlock list =
     [ statBlock
@@ -1018,6 +1035,7 @@ let statBlocks: StatBlock list =
           [ "shortbow"; "shortsword" ]
           50
           Mindless
+      |> withTraits [ Vulnerable Bludgeoning; Immune DamageType.Poison ]
       statBlock
           "zombie"
           "Zombie"
@@ -1031,6 +1049,7 @@ let statBlocks: StatBlock list =
           []
           50
           Mindless
+      |> withTraits [ UndeadFortitude; Immune DamageType.Poison ]
       statBlock
           "ogre"
           "Ogre"
@@ -1060,6 +1079,7 @@ let statBlocks: StatBlock list =
           200
           Pack
       |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
+      |> withTraits [ KnocksProne "Claw" ]
       statBlock
           "giant-rat"
           "Giant Rat"
@@ -1073,6 +1093,7 @@ let statBlocks: StatBlock list =
           []
           25
           Pack
+      |> withTraits [ PackTactics ]
       statBlock
           "wolf"
           "Wolf"
@@ -1085,7 +1106,8 @@ let statBlocks: StatBlock list =
           [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ]
           []
           50
-          Pack ]
+          Pack
+      |> withTraits [ PackTactics; KnocksProne "Bite" ] ]
 
 let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 
@@ -1093,6 +1115,11 @@ let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 /// which is code's plain spread of attacks (#118).
 let temperament (key: string option) =
     key |> Option.bind tryStatBlock |> Option.map _.Temperament |> Option.defaultValue Disciplined
+
+/// Whether a character's stat block has this trait (#346). Read by key, so a creature in a saved story has it too; a
+/// hero, who has no stat block, has none.
+let hasTrait (it: Trait) (key: string option) =
+    key |> Option.bind tryStatBlock |> Option.exists (fun block -> List.contains it block.Traits)
 
 /// The default for a person with no stat block of their own.
 let commoner =

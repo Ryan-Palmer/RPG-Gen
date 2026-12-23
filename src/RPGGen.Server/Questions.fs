@@ -84,7 +84,7 @@ let prompt (story: Store.Story) (question: string) =
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
     TablePrompts.askUser
-        view.Sheet
+        view.TableSheet
         (present view)
         (view.Journal |> List.map _.Summary)
         latestPage
@@ -125,6 +125,20 @@ let settle (world: World) (question: string) (answer: Schema.TableAnswer) =
     match answer with
     | Schema.Told told -> Ask.settle world question told.Answer told.NewFacts
     | Schema.NeedsCheck needed -> Ask.settle world question needed.Answer []
+
+/// The aside with what its answer uncovered on the map (#340): it may name a place for the first time.
+let private onTheMap (pages: Page list) (aside: Aside) =
+    let told =
+        pages
+        |> List.mapi (fun index page ->
+            if index = pages.Length - 1 then
+                { page with
+                    Asides = Some((page.Asides |> Option.defaultValue []) @ [ aside ]) }
+            else
+                page)
+
+    { aside with
+        Events = aside.Events @ (Chart.drawn told |> Option.toList) }
 
 /// The reply for a stored aside: a check becomes the `/check` command code writes (Ask.checkOffer).
 let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
@@ -204,7 +218,7 @@ let ask
                                             | Error error ->
                                                 return! problem 502 (Failures.ofError "no answer" error) next ctx
                                             | Ok answer ->
-                                                let aside = settle latest.World question answer
+                                                let aside = settle latest.World question answer |> onTheMap latest.Pages
 
                                                 match Store.appendAside stories id page aside with
                                                 | Ok() -> return! json (ofAside page answer aside) next ctx

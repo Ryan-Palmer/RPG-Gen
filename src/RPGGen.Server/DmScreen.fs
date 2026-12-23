@@ -176,6 +176,10 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | MapDrawn(spots, _) ->
+        match spots |> List.map (fun (id, _, _) -> id) with
+        | [] -> "a road is drawn on the map"
+        | gained -> $"""on the map: {String.Join(", ", gained |> List.map place)}"""
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"

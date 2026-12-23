@@ -608,7 +608,7 @@ export class TradeScreen {
         },
         text,
       );
-    const place = story.Places.find((place) => place.Here)?.Name;
+    const place = story.Map.Places.find((place) => place.Here)?.Name;
     this.root.replaceChildren(
       el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })),
       el(

@@ -228,7 +228,7 @@ test("on a phone: one page at a time, and everything in reach", async ({ page, r
 test("who carries it: apart from the pack in view, a list for six long names, and nothing for one hero", async ({ page, request }) => {
   await meetHesper(page, request);
   await dry(page);
-  const { trade, good, get, give, open } = parts(page);
+  const { trade, good, open } = parts(page);
   const carriers = trade.getByLabel("Who carries what you get");
   const names = ["Mira Thistledown of the Fens", "Bram Oakenshield", "Tamfred", "Jorla Ironmantle", "Wilhelmina Quickfoot", "Ser Aldous Penhaligon"];
   let heroes = 6;
@@ -250,11 +250,20 @@ test("who carries it: apart from the pack in view, a list for six long names, an
     await expect(trade.locator('[data-part="gets"]')).toHaveText("worth 1 gold");
     await screen(page, `trade-six-${name}`);
     // The list is not under the worth, and the trays still side by side.
-    const worth = (await trade.locator('[data-part="gets"]').boundingBox())!;
-    const box = (await carriers.boundingBox())!;
-    expect(box.x + box.width <= worth.x || box.y >= worth.y + worth.height - 1).toBe(true);
+    // Measured at one moment, as the lines above them may still move.
+    const clear = () =>
+      trade.locator(".half").first().evaluate((half) => {
+        const [box, worth] = ["select", '[data-part="gets"]'].map((part) => half.querySelector(part)!.getBoundingClientRect());
+        return box!.right <= worth!.left || box!.top >= worth!.bottom - 1 ? "clear" : JSON.stringify({ box, worth });
+      });
+    await expect.poll(clear).toBe("clear");
     expect((await trade.locator(".sheet.right .goods").boundingBox())!.height).toBeGreaterThan(100); // room to shop
-    expect(Math.abs((await get.boundingBox())!.y - (await give.boundingBox())!.y)).toBeLessThan(2);
+    const apart = () =>
+      trade.evaluate((element) => {
+        const [get, give] = ["get", "give"].map((part) => element.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect().y);
+        return Math.abs(get! - give!);
+      });
+    await expect.poll(apart).toBeLessThan(2);
     expect(await trade.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(false);
     await page.keyboard.press("Escape");
   }
