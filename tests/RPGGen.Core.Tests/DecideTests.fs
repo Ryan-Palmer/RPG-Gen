@@ -794,6 +794,55 @@ let tests =
                   "Tam drops the coin"
           }
 
+          test "a thing within reach when the page began can be taken after the party has left (#370)" {
+              let gift name destination =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let stocked, _ =
+                  apply
+                      world
+                      [ gift "Mirror" "here"; gift "Bone" "ledge-cave"; gift "Lamp" "old-tam"; gift "Pouch" "mira" ]
+
+              let leave = MoveParty(LocationId "ledge-cave")
+              let take item toward = TransferItem(ItemId item, Destination toward)
+              let refused ops = (Decide.applyInOrder (ctx [ 4 ]) stocked ops).Rejected |> List.map _.Op
+
+              let holderAfter ops item = (Decide.applyInOrder (ctx [ 4 ]) stocked ops).World.Items[ItemId item].Holder
+
+              let mira = HeldBy(CharacterId "mira")
+              Expect.equal (holderAfter [ leave; take "mirror" "mira" ] "mirror") mira "left, then taken"
+              Expect.equal (holderAfter [ take "mirror" "mira"; leave ] "mirror") mira "taken, then left"
+
+              Expect.equal
+                  (holderAfter [ leave; take "mirror" "pouch" ] "mirror")
+                  (InContainer(ItemId "pouch"))
+                  "into a member's pouch"
+
+              Expect.equal (holderAfter [ leave; take "lamp" "mira" ] "lamp") mira "given as they left"
+
+              // Never within reach: in the cave while the party stayed, or passed on by someone who then took it away.
+              Expect.equal (refused [ take "bone" "mira" ]) [ take "bone" "mira" ] "in another place"
+
+              let away = [ MoveCharacter(CharacterId "old-tam", Place "ledge-cave"); take "lamp" "mira" ]
+
+              Expect.equal (refused away) [ take "lamp" "mira" ] "Tam took the lamp away"
+
+              // Only the party takes: nothing is left behind, or given to others, from afar.
+              for toward in [ "old-tam"; "cliff-foot" ] do
+                  Expect.equal (refused [ leave; take "mira-rope" toward ]) [ take "mira-rope" toward ] toward
+
+              // The next page begins in the cave, so the mirror is out of reach.
+              let gone, _ = apply stocked [ leave ]
+              decide [ 1 ] gone (take "mirror" "mira") |> rejectedWith 1
+          }
+
           test "containers cannot contain themselves" {
               let withContainers, _ =
                   apply
