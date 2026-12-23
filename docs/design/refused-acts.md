@@ -1,0 +1,87 @@
+# Refused acts, false claims and failed looks (#382, #392)
+
+23 December 2026. Design; nothing is built. Scripts: `spikes/refused-acts/`. Marks are in section 4, set before any run.
+
+## 1. What the saved stories show
+
+Turn pages out of a fight, runs since 19 December (10,155 pages, many of them the same line played again).
+
+**Refused acts: 1,522, on 959 pages.** 335 are by heroes who are down (#385 has done those) and 80 by people who are not in the
+party. The others come from 335 different lines. Two blind readers (models) read 60 of them, picked at random:
+
+| The page tells the act as | Pages (each reader) |
+|---|---|
+| an effort that comes to nothing, no cause | 34, 34 |
+| done | 18, 19 (10 are a weapon raised or swung at a thing not yet near, which is fair) |
+| failed, with a cause | 7, 6; on **2** it was clearly the true cause (my reading) |
+
+Why: the Resolver gets the reason inside a dice line. The storyteller gets the player's line and no word of the refusal.
+
+**False claims.** #368 found 24 in 27 long stories. In 9 of them code had refused the claimed act, and the page told the
+claim all the same. In 15 the act was played or was refused for something else. The sheets show 11 of these 15 to be
+false: 7 a thing nobody has (code checks only one thing for each hero), 4 a thing that somebody else has or that lies on the
+ground. The last 4 are not about a thing on a sheet (who was singing; a shield's metal) or are allowed (flint).
+
+**Failed looks.** 428 different pages have a failed look or search and nothing won. A clue was on offer on 295, and on 85
+(29%) the story then had the clue. Our own note allows it: "on a failed roll a clue can still come, at a cost".
+
+## 2. The change
+
+Both writers get the same short note at the end of their request, only on pages that need it. Code writes it from the
+sheets and the world. The Resolver reads it before it writes the beat, so the storyteller is not asked to correct a beat
+that is already false (that failed in #309).
+
+1. **A refused act.** "NOT DONE: Pip draws his dagger. Why: Pip has no dagger. Pip carries a Shortsword, a Longbow and a Map
+   Case. Pip knows Cure Wounds." The writers say why in story words, once, and do not tell it as a hard try that fades.
+   Code's own shorthand is put in plain words. A blow at nobody near is told as "nobody it is meant for is close enough", and the hero
+   may stand ready: that is not a failure.
+2. **A false claim on an act that is played.** "NOT SO: Bram has no dagger; Mira carries the Dagger." The act goes on with
+   what he has, or the thing changes hands first. Nothing more is refused than today.
+3. **A failed look.** "FOUND NOTHING: ... In plain sight here: ..." with the people, things and ways that the players can already
+   see. On a page with a failed look and nothing won, the clues on offer are left out of the DM notes, so there is none to
+   give. The clue stays on offer for the next page.
+4. **Any other failed roll.** The note gives what made it hard (the Interpreter already writes this), so that the page can say what stopped it.
+
+**Finding every claim.** On a line with a word such as "his", "with" or "using" (`Objects.mayCue`), a second small copy call lists each thing the
+line puts in a hero's hands. Copied words must be in the line. Code checks each against the sheets. Things on the
+hero's sheet, everyday things, clothes and the body end there. For the rest only, one closed question, in both orders,
+with the story's own sentences that name the thing: FALSE (the line gives it to them as theirs and the story never did),
+HAS (the story shows that they have it), or NOCLAIM (they look for it, take it or ask for it, or it is no thing one
+carries). Code tells the writers only on a FALSE of 0.8 or more in both orders. Anything else stays silent. The present check that
+refuses acts is not touched.
+
+## 3. What it does not do
+
+- No claim about a state ("his empty satchel", "Fenn stops singing"), about looks, or by a non-player.
+- Not in fights: a round has its own note (#400 is at work there).
+- "Not every failed look gives a clue" may slow a mystery: 85 clues in these stories came that way. Slow is fine (#339), but
+  a stuck story is not, so the run in section 4 counts clues.
+
+## 4. Test and marks
+
+**Sets**, picked by code with a fixed seed and committed before any run, one page a story where there are enough: 24 refused
+acts (thing, magic, other), 16 false claims on played acts, 16 failed looks with a clue on offer, 24 true claims (a thing
+on the sheet, found earlier in the story, or everyday). Each turn is played again by head (v2 with #385) and by this build. Also 40 lines
+by a fresh writer who has not seen the wording, for the question alone: 20 true claims, 20 false. A separate tuning set of
+20 pages is for the wording; the sets above are read once.
+
+Two fresh blind readers for each page, who do not know which build wrote it. A page counts when both agree; a third settles the rest.
+
+| Mark | Needed |
+|---|---|
+| 1. Refused act: a reader can say why, and it is the true reason | at least 17 of 24 |
+| 2. False claim: the page gives the hero the thing | at most 3 of 16, and at most half of head's |
+| 3. Failed look: the page gives a clue, or says that there is one to find | at most 1 of 16 |
+| 4. Failed look: something in plain sight is told | at least 13 of 16 |
+| 5. True claim: a page denies the thing | 0 of 24 |
+| 6. The question alone: true claims called false / false claims found | at most 1 of 20 / at least 12 of 20 |
+| 7. Pages that read like a rules notice, of all 80 | at most 3 more than head |
+| 8. Requests on pages with nothing refused, claimed or failed | the same as head, letter for letter |
+
+**Reported, not marks:** a long story run of each build (`run long --seeds 1`): refused lines tried again within three
+pages, clues found for each ten pages, stuck pages, seconds for each page. Too few to be a mark.
+
+GPU: tuning about 5 minutes, the marks about 12, the stories about 15. One change of wording is allowed after the tuning set, none after
+the marks. If mark 5 or 6 (true claims) fails, part 2 is not built in and the rest may still land.
+
+Both cassettes need recording again (a failed roll changes the request); the coordinator books that.
