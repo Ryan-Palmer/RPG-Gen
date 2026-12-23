@@ -70,17 +70,24 @@ let tests =
           testTask "a clip is fetched from its audio output, saved, and its peak memory kept" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
 
+              let file = Path.Combine(folder, "calm-1.mp3")
               let fake = new FakeComfy(finishes)
 
               try
                   let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
 
                   let! made =
-                      Music.make client (fun _ -> Task.FromResult(Ok 21000)) 30500 folder clip CancellationToken.None
+                      Music.make
+                          client
+                          (fun _ -> Task.FromResult(Ok 21000))
+                          30500
+                          file
+                          (Music.graph clip)
+                          CancellationToken.None
 
                   let made: Music.Made = Expect.wantOk made "made"
                   Expect.equal made.PeakMiB 21000 "peak"
-                  Expect.equal (File.ReadAllBytes(Path.Combine(folder, "calm-1.mp3"))) [| 1uy; 2uy |] "saved"
+                  Expect.equal (File.ReadAllBytes file) [| 1uy; 2uy |] "saved"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)
@@ -95,7 +102,16 @@ let tests =
                   let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
                   let fake = new FakeComfy(neverFinishes)
                   let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
-                  let! made = Music.make client (readings (Ok 21000) bad) 30500 folder clip CancellationToken.None
+
+                  let! made =
+                      Music.make
+                          client
+                          (readings (Ok 21000) bad)
+                          30500
+                          (Path.Combine(folder, "a.mp3"))
+                          (Music.graph clip)
+                          CancellationToken.None
+
                   Expect.equal made (Error expected) "dropped"
                   Expect.isFalse (Directory.Exists folder) "nothing saved"
                   let paths = fake.Seen |> List.map _.Path
@@ -106,7 +122,16 @@ let tests =
           testTask "a clip that finishes over the limit is an error too" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
               let client = Comfy.client (new HttpClient(new FakeComfy(finishes))) Comfy.defaults
-              let! made = Music.make client (readings (Ok 21000) (Ok 31000)) 30500 folder clip CancellationToken.None
+
+              let! made =
+                  Music.make
+                      client
+                      (readings (Ok 21000) (Ok 31000))
+                      30500
+                      (Path.Combine(folder, "a.mp3"))
+                      (Music.graph clip)
+                      CancellationToken.None
+
               Expect.equal made (Error "dropped at 31000 MiB, over 30500") "dropped"
               Expect.isFalse (Directory.Exists folder) "nothing saved"
           }
@@ -114,7 +139,16 @@ let tests =
           testTask "nothing is queued when the first reading is bad" {
               let fake = new FakeComfy(finishes)
               let client = Comfy.client (new HttpClient(fake)) Comfy.defaults
-              let! made = Music.make client (readings (Ok 31000) (Ok 0)) 30500 "unused" clip CancellationToken.None
+
+              let! made =
+                  Music.make
+                      client
+                      (readings (Ok 31000) (Ok 0))
+                      30500
+                      "unused"
+                      (Music.graph clip)
+                      CancellationToken.None
+
               Expect.isError made "refused"
               Expect.isEmpty fake.Seen "no request"
           } ]
