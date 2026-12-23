@@ -205,7 +205,10 @@ let private resolverInputs (before: World) (page: Page) =
 
     let replays () =
         try
-            (Mechanics.run (Rng.fixedRolls dice) before page.Actions).Rolls = page.Rolls
+            let links = page.Interpreted |> Option.bind _.Links |> Option.defaultValue []
+
+            (Mechanics.runLinked None RulingAnswers.none links (Rng.fixedRolls dice) before page.Actions).Rolls =
+                page.Rolls
         with _ ->
             false
 
