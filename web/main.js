@@ -425,6 +425,7 @@ function pictureDone(storyId, number) {
 async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
+    sessionStorage.removeItem(sentKey);
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     await refresh(storyId).catch((error) => say(error.message, true));
@@ -494,6 +495,18 @@ function onScreen(storyId, number, event) {
     if (state.panel === "screen")
         renderPanel();
 }
+// A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
+const sentKey = "rpggen.sent";
+const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+/** Put the words of a page that was never written back in the quill, once. */
+function giveBackSent() {
+    const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
+    sessionStorage.removeItem(sentKey);
+    if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
+        return;
+    input.value = sent.typed;
+    say("That page was not written. Your words are kept: send them again.");
+}
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
 async function play(typed, answer) {
     const view = state.view;
@@ -508,6 +521,7 @@ async function play(typed, answer) {
     state.writing = true;
     state.index = latest();
     const storyId = view.Header.Id;
+    keepSent(storyId, page.Number, typed);
     let question;
     // The server holds this turn until the last page's picture is drawn.
     const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
@@ -961,6 +975,7 @@ async function start() {
         if (chosen) {
             try {
                 asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                giveBackSent();
                 return;
             }
             catch (error) {

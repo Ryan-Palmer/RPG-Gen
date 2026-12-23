@@ -127,3 +127,35 @@ test("no ribbon's panel is wider than a phone", async ({ page }) => {
     await page.locator("#panel-close").click();
   }
 });
+
+test("a long title leaves the masthead's buttons on one line", async ({ page }) => {
+  await open(page);
+  const height = (await box(page, "#new-story")).height;
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator("#story-title").evaluate((title) => (title.textContent = "The Lantern Road and the Salt of the Seven Sisters, book 2, tale 2"));
+    expect((await box(page, "#new-story")).height).toBeCloseTo(height, 0);
+    const buttons = await box(page, "#new-story");
+    expect(buttons.x + buttons.width).toBeLessThanOrEqual(width);
+  }
+});
+
+test("the words of a page left while it was written are back in the quill after a reload", async ({ page, request }) => {
+  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await begun.body();
+  await open(page, `/#/${begun.headers()["x-story-id"]}`);
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator(".live .stage")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+  await expect(page.locator("#status")).toContainText("Your words are kept");
+  // Sent again, they make the page, and are not given back a second time.
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("");
+});

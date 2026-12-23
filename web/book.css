@@ -62,13 +62,14 @@ button { font: inherit; color: inherit; }
 
 .masthead {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
   padding: 0.55rem 1.5rem 0.3rem;
   color: #e9d9b4;
 }
 .masthead-title { text-align: center; }
+.masthead h1, .almanac { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .masthead h1 {
   margin: 0;
   font-size: 1.35rem;
@@ -1493,7 +1494,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   body { grid-template-columns: minmax(0, 1fr); }
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.6rem 0.3rem; }
-  .masthead h1 { font-size: 1.05rem; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .masthead h1 { font-size: 1.05rem; letter-spacing: 0.08em; }
   .almanac { font-size: 0.72rem; }
   /* Icon-only masthead buttons (the words stay for screen readers). */
   .masthead-button { padding: 0.4rem 0.5rem; }
