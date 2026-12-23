@@ -151,7 +151,7 @@ let tests =
 
               Expect.stringContains
                   (errorsOf promised (PayPromise(owedId, miraId, 2500, [])) |> List.last)
-                  "no more"
+                  "20 gp is owed"
                   "says why"
 
               rejected (PayPromise(PromiseId "old-tam-2", miraId, 100, []))
@@ -170,6 +170,15 @@ let tests =
               Expect.isNonEmpty
                   (errorsOf lampPromised (PayPromise(lampOwed, bramId, 0, [ ItemId "tam-s-purse" ])))
                   "the lamp, not the purse"
+
+              // Paid face to face: the pick-up rule for a party that has just left (#370) is not for promises.
+              let left =
+                  Decide.applyInOrder
+                      (ctx [ 4 ])
+                      lampPromised
+                      [ MoveParty(LocationId "ledge-cave"); PayPromise(lampOwed, bramId, 0, [ ItemId "lamp" ]) ]
+
+              Expect.hasLength left.Rejected 1 "Tam is not in the cave"
 
               let _, events = apply lampPromised [ PayPromise(lampOwed, bramId, 0, [ ItemId "lamp" ]) ]
               Expect.contains events (ItemTransferred(ItemId "lamp", HeldBy bramId)) "handed over"
@@ -246,23 +255,23 @@ let tests =
               Expect.stringContains (asks |> List.exactlyOne).Given "which Old Tam holds" "from Old Tam's hands"
           }
 
-          test "a payment is judged as coin for its receiver by the page denials" {
-              let puppet =
-                  [ { Actor = tamId
-                      Intent = "Old Tam pays Mira"
-                      Kind = Impossible "only the party acts on the player's word" },
-                    [ Refused(tamId, "only the party acts on the player's word") ] ]
+          test "a payment is not judged by the page denials: the promise is open, whoever's act was refused (#270)" {
+              let rejected actor =
+                  let refused =
+                      [ { Actor = actor
+                          Intent = "Old Tam pays Mira"
+                          Kind = Impossible "not theirs to do" },
+                        [ Refused(actor, "not theirs to do") ] ]
 
-              let context =
-                  { ctx [ 4 ] with
-                      Denials = Some(Denials.ofPage promised puppet) }
+                  let context =
+                      { ctx [ 4 ] with
+                          Denials = Some(Denials.ofPage promised refused) }
 
-              let _, _, rejected = Decide.applyOps context promised [ PayPromise(owedId, miraId, 2000, []) ]
+                  let _, _, rejected = Decide.applyOps context promised [ PayPromise(owedId, miraId, 2000, []) ]
+                  rejected
 
-              Expect.stringContains
-                  (rejected |> List.exactlyOne |> _.Errors |> List.last)
-                  "leave the PayPromise out"
-                  "denied"
+              Expect.isEmpty (rejected tamId) "the words acted for Old Tam"
+              Expect.isEmpty (rejected miraId) "Mira's own act was refused"
           }
 
           test

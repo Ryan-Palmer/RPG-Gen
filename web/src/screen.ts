@@ -119,6 +119,7 @@ function pageBody(page: PageScreen, notebook: NotebookLine | undefined): HTMLEle
         aside.Rejected.length > 0 && rejections(aside.Rejected),
       ),
     ),
+    ...page.Counter.map((events) => section("At the counter", lines(events, "screen-lines screen-events"))),
     (page.Beat || page.Summary) &&
       section("Beat and summary", page.Beat ? el("p", { class: "screen-beat", text: page.Beat }) : undefined, el("p", { text: page.Summary })),
     timings.length > 0 && section("Stage times", el("p", { class: "screen-timings", text: timings.join(" · ") })),

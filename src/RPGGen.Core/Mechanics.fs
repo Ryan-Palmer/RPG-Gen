@@ -33,9 +33,51 @@ let private names (character: Character) (text: string) =
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
 
-/// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
-/// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
-/// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
+/// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
+/// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
+let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
+    let roll, damageType = Checks.attackWithLine rng world actor target line sources
+
+    let angered =
+        if target.Kind = NonPlayer && target.Attitude <> Hostile then
+            [ AttitudeChanged(target.Id, Hostile) ]
+        else
+            []
+
+    match roll with
+    | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
+        let extra = extraOn roll
+        let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
+
+        // "plus 7 (2d6) Poison damage" (#367), its dice doubled on a Critical Hit as the line's own are.
+        let added =
+            Srd.addedDamage name actor.StatBlock
+            |> List.map (fun (dice, damageType) ->
+                snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
+
+        let hurt = Harm.woundsRolled rng world critical target ((amount + extra, damageType) :: added) reason
+
+        let after = (Evolve.fold world hurt).Characters[target.Id]
+
+        let knocked =
+            if
+                actor.StatBlock |> Srd.hasTrait (Srd.KnocksProne name)
+                && after.Life = Alive
+                && not (after.Conditions.ContainsKey Prone)
+            then
+                [ ConditionAdded(target.Id, Prone, None) ]
+            else
+                []
+
+        let total = amount + extra + List.sumBy fst added
+        Attacked(attacker, struck, name, d20, armorClass, true, critical, total), hurt @ knocked @ angered
+    | _ -> roll, angered
+
+/// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
+let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0)
+
+/// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the attack
+/// (`land`). Shared by the party's turn and a round page's turns, with `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
 /// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
 /// (`UseFeature.sneakAttack`) the Rogue's extra d6s, doubled on a Critical Hit, are rolled and added to the hit: one
 /// damage of the weapon's type, and the roll shows the total.
@@ -62,23 +104,8 @@ let strikeWith
 
     weaponHeld
     |> Result.map (fun () ->
-        let roll, damageType = Checks.attackWithSources rng world actor target weapon sources
-
-        let angered =
-            if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                [ AttitudeChanged(target.Id, Hostile) ]
-            else
-                []
-
-        match roll with
-        | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
-            let extra = if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0
-
-            let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
-
-            Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra),
-            Harm.damageRolled rng world critical target (amount + extra) damageType reason @ angered
-        | _ -> roll, angered)
+        land rng world actor target (Sheet.attackWith world actor weapon) sources (fun roll ->
+            if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
 
 /// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
 /// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
@@ -406,7 +433,7 @@ let private act
             let sneaked =
                 outcome.Events
                 |> List.exists (function
-                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.EndsWith sneakMark
+                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
             match strikeWith (not sneaked) rng world actor target weapon [] with

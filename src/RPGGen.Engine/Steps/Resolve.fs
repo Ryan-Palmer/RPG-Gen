@@ -45,7 +45,8 @@ type Attempt =
         Events: Event list
         Rejected: Rejection list // by the rules (Decide)
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
-        /// "companionheld" (for the companion question, #224), "ruledropped" and "pricefixed".
+        /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
+        /// "idledropped" (refused, and would have changed nothing: `Decide.Applied.Idle`, #325).
         Dropped: (string * Op) list
         /// Each op the rules accepted with the world it was decided against, in the order applied (#251): the
         /// legality question judges it there.
@@ -63,8 +64,11 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// apply the rest.
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
-/// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
-/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
+/// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
+/// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
+/// would have changed nothing goes last, so it calls for no repair (#325, Decide.Applied.Idle).
+/// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
+/// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 let attempt
     (context: Decide.Context)
@@ -79,7 +83,8 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
@@ -87,9 +92,19 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
+    let requested, beat, summary =
+        match paid.Lowered with
+        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
+        | None ->
+            let idle = paid.Idle |> List.map fst |> Set.ofList
+            let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
+            kept, raw.Beat, raw.Summary
+
     { Resolution =
         { raw with
-            Ops = ops |> List.filter (fun op -> not (List.contains op lateDropped)) }
+            Beat = beat
+            Summary = summary
+            Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
       Rejected = paid.Rejected
@@ -97,8 +112,9 @@ let attempt
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
-        @ under "ruledropped" (startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op))
+        @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
+        @ under "idledropped" (paid.Idle |> List.map snd)
       Accepted = paid.Accepted }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
@@ -365,8 +381,16 @@ let private repairStage
         emit (Stage "repairing")
         use repairSpan = Telemetry.span "repair"
 
+        // A repair call that throws is a repair that failed, not a lost turn (#341).
         let! unsettledRepair, _, repairCall =
-            resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+            task {
+                try
+                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                with
+                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                    return raise (OperationCanceledException ct)
+                | error -> return Error error.Message, "", marker engine.Resolver.Name
+            }
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with

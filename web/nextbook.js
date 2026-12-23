@@ -16,7 +16,7 @@ export function nextBookForm(title, heroes, begin) {
         line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2 }), { value: hero.Concept }),
         pronouns: hero.Pronouns ? undefined : chooser(hero),
     }));
-    const form = el("form", { class: "wizard next-book" }, el("h2", { text: "The next book" }), el("p", {
+    const form = el("form", { class: "wizard next-book" }, el("h2", { class: "panel-title", text: "The Next Book" }), el("p", {
         class: "wizard-intro",
         text: `About a week after "${title}", the party comes to a new place, and a new story finds them. Who are they now? Change any line that is no longer true.`,
     }), ...written.flatMap(({ hero, line, pronouns }) => [

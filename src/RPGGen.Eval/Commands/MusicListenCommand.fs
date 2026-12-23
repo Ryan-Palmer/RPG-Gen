@@ -211,7 +211,7 @@ let private pack (folder: string) =
                     {| id = entry.Id
                        arm = string entry.Arm
                        take = entry.Clip.Take
-                       seed = Music.seed entry.Clip |})
+                       seed = Music.seed entry.Clip.Mood entry.Clip.Take |})
 
             File.WriteAllText(Path.Combine(folder, "clips.json"), Json.serialize list)
             File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize key)

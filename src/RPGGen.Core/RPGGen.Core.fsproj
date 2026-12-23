@@ -13,6 +13,7 @@
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />
     <Compile Include="Ops.fs" />
+    <Compile Include="Layout.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
     <Compile Include="Cues.fs" />
@@ -32,6 +33,8 @@
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
+    <Compile Include="Travel.fs" />
+    <Compile Include="Chart.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
@@ -49,6 +52,7 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Payments.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
@@ -57,9 +61,12 @@
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/Trade.fs" />
+    <Compile Include="Road.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
+    <Compile Include="CastChoice.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />

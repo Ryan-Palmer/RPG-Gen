@@ -432,20 +432,6 @@ let private isBehind (pages: Page list) (shown: ShownPage option) =
     | Some shown, Some last -> shown.Number <> last.Number || shown.Narration <> last.Narration
     | _ -> false
 
-/// The request's JSON body, or None when it is missing or does not read.
-let private bodyOf<'Body> (ctx: HttpContext) =
-    task {
-        try
-            let! body = ctx.BindJsonAsync<'Body>()
-
-            return
-                match box body with
-                | null -> None
-                | _ -> Some body
-        with _ ->
-            return None
-    }
-
 /// What the player sent in a turn's body, with the last page their tab shows: the words trimmed; an Error with the reason for a body that is not JSON with
 /// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
@@ -665,6 +651,10 @@ let endpoints (services: Services) =
             routef
                 "/api/stories/%s/ask"
                 (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
+            routef "/api/stories/%s/counter" (Replies.storyId (Counter.look services.Stories))
+            routef "/api/stories/%s/counter/terms" (Replies.storyId (Counter.terms services.Stories))
+            routef "/api/stories/%s/counter/offer" (Replies.storyId (Counter.offer services.Pictures services.Stories))
+            routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services))

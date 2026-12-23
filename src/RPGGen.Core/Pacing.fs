@@ -93,12 +93,18 @@ let substantive (event: Event) =
     | LongRestEnded _
     | SecondsPassed _
     | WeatherSet _
+    | WayMeasured _
+    | RoadTaken _
+    | RoadStopped _
+    | RideOffered _
     | Equipped _
     | Unequipped _
     | ArmorClassSet _
     | ResourceSet _
     | HitDiceSet _
     | GoldChanged _
+    | QuantitySet _
+    | ShopSet _
     | BroughtGiven _
     | PromiseKept _
     | PromisePaid _
@@ -129,6 +135,7 @@ let substantive (event: Event) =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | MapDrawn _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
