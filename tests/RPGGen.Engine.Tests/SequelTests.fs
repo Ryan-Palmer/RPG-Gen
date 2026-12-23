@@ -282,6 +282,40 @@ let tests =
               Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
+          testTask "page 0's summary keeps the event the book opens with, so page 1 is told of it (#386)" {
+              let begin' (situation: string) (writer: ArcStep.ArcWriter) engine =
+                  let opens (spine: ArcDraft.Spine) =
+                      { spine with
+                          Opening =
+                              { spine.Opening with
+                                  Situation = situation } }
+
+                  let writer =
+                      { writer with
+                          Spine =
+                              fun request ct ->
+                                  task {
+                                      let! spine = writer.Spine request ct
+                                      return spine |> Result.map opens
+                                  } }
+
+                  Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None
+
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (begin' "A frantic fisherman runs up the shore path.")
+
+              let later = Slice.stateSlice (Evolve.ofPages [ page ]) [ page ]
+              Expect.stringContains later "Under way as it began: A frantic fisherman runs up the shore path." "told"
+
+              // The storyteller's one line names nobody, so an event that names one of the arc's people is not told, in
+              // the world (Netta) or not yet (Oriel).
+              for name in [ "Netta Crane"; "Oriel Vane" ] do
+                  let! (page: Page), (_: (string * string) list), (_: string) =
+                      open' (begin' $"A frantic fisherman runs from {name}.")
+
+                  Expect.isFalse (page.Summary.Contains "fisherman") $"{name}, whom the page did not show"
+          }
+
           test "a sequel is titled by its number" {
               Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 

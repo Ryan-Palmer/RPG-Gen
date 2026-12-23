@@ -84,6 +84,20 @@ type private Following =
         Told: Event list
     }
 
+/// Page 0's summary with the event the book opens with (#386), which only the opening's storyteller is told of otherwise.
+/// Without it when it names somebody or something of the arc's that the page did not.
+let openingSummary (world: World) (summary: string) (narration: string) =
+    let untold (arc: Arc) =
+        arc.Cast
+        |> List.exists (fun entry ->
+            PlayersView.named entry.Name arc.Opening.Situation
+            && not (PlayersView.named entry.Name $"{summary} {narration}"))
+
+    match world.Arc with
+    | Some arc when arc.Opening.Situation <> "" && not (untold arc) ->
+        $"{summary} Under way as it began: {arc.Opening.Situation}"
+    | _ -> summary
+
 /// The opening page: the setup's events, then the story arc drafted by `writer` (#211 §6: before the opening,
 /// which is written from the arc's opening; its people are made where the story starts), then the storyteller sets
 /// the scene. A spine that fails twice leaves the story with no arc: it is asked for after the next turn page.
@@ -216,6 +230,7 @@ let private openingFrom
         let page =
             { draft with
                 Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
+                Summary = openingSummary world draft.Summary narration
                 Narration = above + narration
                 Timings =
                     Map
