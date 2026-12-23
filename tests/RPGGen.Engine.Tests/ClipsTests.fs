@@ -37,8 +37,7 @@ let tests =
                   { unknown "Guard 2" with
                       Pronouns = Some Pronouns.She }
 
-              Expect.equal (Clips.paths she) [ "clips/guard-she.wav"; "clips/guard.wav" ] "her own, else the older one"
-              Expect.equal (Clips.paths (unknown "Guard")) [ "clips/guard.wav" ] "no pronouns"
+              Expect.equal (Clips.path she) "clips/guard-she.wav" "a voice of her own"
 
               for name in [ "O'Dell"; "../up"; "a/b: c?"; "Élan" ] do
                   Expect.isFalse
@@ -95,7 +94,7 @@ let tests =
                   { NotebookPromptTests.blank 0 with
                       Events = [ CharacterCreated(person "Chapel Keeper" look) ] }
 
-              Expect.isTrue ((Clips.allPaths [ page "stooped" ]).Contains "clips/chapel-keeper.wav") "a look"
+              Expect.equal (Clips.allPaths [ page "stooped" ]) (set [ Clips.path (person "Chapel Keeper" "") ]) "a look"
               Expect.isEmpty (Clips.allPaths [ page PlayersView.publicLook ]) "the plain look"
           }
 

@@ -65,7 +65,7 @@ let design (words: string) =
     wait (speaker.Design words Clips.words CancellationToken.None)
     |> Result.map (fun wav -> { Text = Clips.words; Wav = wav }: Speech.Clip)
 
-/// The line in this voice, as a WAV.
+/// The line in this voice, as a WAV. Fails when the sidecar does.
 let say (clip: Speech.Clip) =
     let sentences = Speech.lines (Speakers.quotes line |> List.map (fun quote -> quote, clip)) line
 
@@ -86,48 +86,53 @@ let say (clip: Speech.Clip) =
     }
     |> wait
 
-/// Save the line and give its index line. A refused design is said, and has no file.
+/// Save the line and give its index line. A refused design or a failed line is said there, and the run goes on.
 let save (name: string) (words: string) clip =
     match clip with
     | Error error -> $"{name}: REFUSED ({error}); {words}"
     | Ok clip ->
-        File.WriteAllBytes(Path.Combine(folder, $"{name}.wav"), say clip)
-        $"{name}.wav: {words}"
+        try
+            File.WriteAllBytes(Path.Combine(folder, $"{name}.wav"), say clip)
+            $"{name}.wav: {words}"
+        with error ->
+            $"{name}: NOT SPOKEN ({error.Message}); {words}"
 
 let clock = Stopwatch.StartNew()
+let index = Path.Combine(folder, "index.txt")
+File.WriteAllLines(index, [ $"Every file says: {line}" ])
 
 /// Before #345 the second guard spoke in the first one's voice, so the first's old clip is carried along.
-let index, _ =
-    people
-    |> List.mapFold
-        (fun (firstGuard: (string * Result<Speech.Clip, string>) option) (file, name, pronouns, look, before) ->
-            let person =
-                { anyone with
-                    Id = CharacterId(Slug.ofName name)
-                    Name = name
-                    Pronouns = Some pronouns
-                    Class = None
-                    StatBlock = None
-                    Concept = ""
-                    Visual = look }
+people
+|> List.fold
+    (fun (firstGuard: (string * Result<Speech.Clip, string>) option) (file, name, pronouns, look, before) ->
+        let person =
+            { anyone with
+                Id = CharacterId(Slug.ofName name)
+                Name = name
+                Pronouns = Some pronouns
+                Class = None
+                StatBlock = None
+                Concept = ""
+                Visual = look }
 
-            let newWords = Clips.description None person |> Option.get
-            let ownWords = $"{before}, {look}"
+        let newWords = Clips.description None person |> Option.get
+        let ownWords = $"{before}, {look}"
 
-            let oldWords, oldClip =
-                match firstGuard with
-                | Some(words, clip) -> $"the voice of 7-guard-he-old ({words})", clip
-                | None -> ownWords, design ownWords
+        let oldWords, oldClip =
+            match firstGuard with
+            | Some(words, clip) -> $"the voice of 7-guard-he-old ({words})", clip
+            | None -> ownWords, design ownWords
 
-            let lines =
-                [ save $"{file}-old" oldWords oldClip
-                  save $"{file}-new" newWords (design newWords)
-                  if firstGuard.IsNone && ownWords = newWords then
-                      "  (the same words twice: any difference is chance)" ]
+        let lines =
+            [ save $"{file}-old" oldWords oldClip
+              save $"{file}-new" newWords (design newWords)
+              if firstGuard.IsNone && ownWords = newWords then
+                  "  (the same words twice: any difference is chance)" ]
 
-            lines |> List.iter (printfn "%s")
-            lines, (if name = "Guard" then Some(ownWords, oldClip) else None))
-        None
+        lines |> List.iter (printfn "%s")
+        File.AppendAllLines(index, lines)
+        if name = "Guard" then Some(ownWords, oldClip) else None)
+    None
+|> ignore
 
-File.WriteAllLines(Path.Combine(folder, "index.txt"), $"Every file says: {line}" :: List.concat index)
 printfn "done in %.0f s" clock.Elapsed.TotalSeconds

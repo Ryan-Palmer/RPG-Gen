@@ -93,7 +93,8 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 - **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
-  is to sound like a real person), and never the concept (for arc-made people it is their secret role).
+  is to sound like a real person), and never the concept's words (for arc-made people it is their secret role); it only says
+  child or grown-up when the look does not.
 - **One bounded try.** The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
   too short for its words, because a bad clip would be kept. When the server gives up, the design stops, so the
   narrator's next sentence or a park does not wait for it.
@@ -112,9 +113,10 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 
 ## 5. Where clips live
 
-`clips/<name key>-<he, she, they or it>.wav` in the story folder (the name key alone for someone with no pronouns, and for every clip
-made before #345: that one is used while the person has none of their own, so nobody in a saved story changes voice; a second
-person of the name in such a story still shares it): the voice is part of the story. Every clip says the same words
+`clips/<name key>-<he, she, they or it>.wav` in the story folder (the name key alone for someone with no pronouns, so
+everyone in a story from before #311 keeps their file and their voice). Clips of people with pronouns had the name alone for one day (22 to 23 Dec) and are
+not looked for: the 26 saved stories held no clip at all on 23 Dec, and a fallback would have left a new she-Guard in
+an older story with the first Guard's voice. The rest of this section holds for both kinds of name: the voice is part of the story. Every clip says the same words
 (`Clips.words`), which must never change. A fork copies the
 clips of the people its pages have; a tear-out deletes those of people no longer in the story, or who have no look again.
 A sequel keeps a person's clip if they still have the look it was made from. That look is read from the log: if the people of

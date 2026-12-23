@@ -436,26 +436,37 @@ let tests =
               Expect.equal clip "A man, stooped, grey robe" "kept in the story folder"
           }
 
-          testTask "a voice saved before #345, by the name alone, is still theirs" {
+          testTask "a he and a she of one name have a voice each on one page (#345)" {
               do!
                   withStory (fun stories header ->
                       task {
-                          let older = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper.wav")
-                          Store.writeWhole older "the voice they had"B
-                          let order = ConcurrentQueue<string>()
+                          let she =
+                              { keeper with
+                                  Id = CharacterId "chapel-keeper-2"
+                                  Name = "Chapel Keeper 2"
+                                  Pronouns = Some Pronouns.She }
 
-                          do!
-                              Voice.readPage
-                                  (Voice.start (recording order) (speaks keeper) stories ignore)
-                                  header.Id
-                                  [ quoting ]
+                          let both: Voice.Who =
+                              fun pages _ ->
+                                  List.zip (Speakers.quotes (List.last pages).Narration) [ keeper; she ]
+                                  |> Task.FromResult
+
+                          let page =
+                              { quoting with
+                                  Narration = "\"The bell is gone.\" he mutters.\n\"Then we go home.\" she says." }
+
+                          let order = ConcurrentQueue<string>()
+                          do! Voice.readPage (Voice.start (recording order) both stories ignore) header.Id [ page ]
 
                           Expect.equal
-                              (List.ofSeq order)
-                              [ "say first: The Keeper looks up."
-                                "say as [the voice they had]: \"The bell is gone.\""
-                                "say: he mutters." ]
-                              "no new design"
+                              (order
+                               |> Seq.filter (fun line -> line.Contains "[" || line.StartsWith "design")
+                               |> List.ofSeq)
+                              [ "design: A man, stooped, grey robe"
+                                "design: A woman, stooped, grey robe"
+                                "say as [A man, stooped, grey robe]: \"The bell is gone.\""
+                                "say as [A woman, stooped, grey robe]: \"Then we go home.\"" ]
+                              "each their own"
                       })
           }
 

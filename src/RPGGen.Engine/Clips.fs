@@ -13,7 +13,8 @@ let words =
 let folder = "clips"
 
 /// Where a person's clip lives in the story folder. People of one name and the same pronouns share it ("Gondolier",
-/// "Gondolier 2"; #345), as they are one person to the speaker question (`Speakers.talkers`).
+/// "Gondolier 2"; #345), as they are one person to the speaker question (`Speakers.talkers`). The name alone for someone
+/// with no pronouns: a log before #311, whose clips keep their place.
 let path (person: Character) =
     let name =
         match (Names.nameKey person.Name).Replace(' ', '-').Replace("'", "") with
@@ -22,9 +23,6 @@ let path (person: Character) =
 
     let which = person.Pronouns |> Option.map (Pronouns.subject >> (+) "-") |> Option.defaultValue ""
     $"{folder}/{name}{which}.wav"
-
-/// Where a person's clip may be, their own first: before #345 it had the name alone, and they keep that voice.
-let paths (person: Character) = List.distinct [ path person; path { person with Pronouns = None } ]
 
 /// Who a voice belongs to, said before the look, which rarely says it and never for "they" (#311): a woman, a boy, a person
 /// (`Portraits.personNoun`, as in pictures; #345), or only the voice's kind for someone who may be no person, or several.
@@ -41,7 +39,8 @@ let private speaker (sounds: Pronouns option) (person: Character) =
     | Some Pronouns.They, None -> Some "An androgynous voice"
 
 /// What a person's voice is designed from: who speaks (`speaker`), then their look. Never the name (no voice is to sound
-/// like a real person) nor the concept (for an arc-made person it is their secret role). None while they have no look, still wear the plain one (#243) or have only their name for one
+/// like a real person) nor the concept (for an arc-made person it is their secret role), but for a child or a grown-up
+/// when the look does not say (`Portraits.personNoun`). None while they have no look, still wear the plain one (#243) or have only their name for one
 /// (an arc's creature, #258): the narrator speaks for them, since a frozen voice made from it would fit nobody.
 let description (sounds: Pronouns option) (person: Character) : string option =
     let look = person.Visual.Replace("(", "").Replace(")", "").Trim()
@@ -56,7 +55,7 @@ let description (sounds: Pronouns option) (person: Character) : string option =
 let allPaths (pages: Page list) : Set<string> =
     (Evolve.ofPages pages).Characters.Values
     |> Seq.filter (description None >> Option.isSome)
-    |> Seq.collect paths
+    |> Seq.map path
     |> Set.ofSeq
 
 /// Every clip `events` may have made, each with the looks it may be of: more than one when its people changed, or when
@@ -65,9 +64,7 @@ let private looksOf (events: Event list) : Map<string, Set<string>> =
     events
     |> List.scan (fun world event -> Evolve.fold world [ event ]) Evolve.empty
     |> List.collect (fun world -> List.ofSeq world.Characters.Values)
-    |> List.collect (fun person ->
-        [ for look in Option.toList (description None person) do
-              for path in paths person -> path, look ])
+    |> List.choose (fun person -> description None person |> Option.map (fun look -> path person, look))
     |> List.groupBy fst
     |> List.map (fun (path, found) -> path, found |> List.map snd |> Set.ofList)
     |> Map.ofList
