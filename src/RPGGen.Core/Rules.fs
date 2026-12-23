@@ -154,7 +154,7 @@ type DamageType =
     | Slashing
     | Thunder
 
-/// SRD 5.2.1 travel pace: Slow 2, Normal 3, Fast 4 miles an hour (18, 24 or 30 miles in a day of 8 hours).
+/// SRD 5.2.1 travel pace: Slow 2, Normal 3, Fast 4 miles an hour (its table's miles a day, 18, 24 and 30, are rounded).
 [<RequireQualifiedAccess>]
 type Pace =
     | Slow
