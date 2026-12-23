@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#406 the creature question (23 Dec, branch `claude/creature-question-406`, not merged; `docs/design/more-creatures.md` section 7). After the Resolver, a new creature is asked about by its look and gets one of the 59 blocks, within the encounter budget; a person keeps a person's. Marks and sets are committed. **Next:** the tuning and blind runs (queued as 406 in `.run/gpu.sh`; results in `.run/406/*.log` and `evals/runs/*-406-*`), then a report to the coordinator before any dev A/B.
+
 #356 the arc's own person is not made twice (23 Dec, branch `claude/quirky-blackwell-95ee78`, not merged; DECISIONS 23 Dec). When the Resolver makes a living, named person of the arc's cast again, the one who exists comes to the scene, as themselves. Core only: no prompt or schema change, no GPU used. On 33,270 saved pages it changes 48 and makes none of their 45 copies. Not shown: a live run.
 #370 a real find is kept when the party leaves on the same page (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; DECISIONS 23 Dec). A member may take a thing that was where they stood when the page began. Offline: 4 of 39,550 saved pages come out differently, 3 of them lost finds; Core only, both cassettes replay as they are, full gate passes.
 
