@@ -51,14 +51,24 @@ let fighters (world: World) (combat: Combat) =
         |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation))
     |> List.map _.Id
 
-/// A foe's default target:the standing party member with the lowest current HP; ties go to the earlier in the
+/// A foe's default target: of the standing party members who count, the one with the lowest current HP; ties go to the earlier in the
 /// initiative order (§6; the downed are left out while anyone stands, as D2 proposes).
-let foeTarget (world: World) (combat: Combat) =
+let foeTargetAmong (counts: CharacterId -> bool) (world: World) (combat: Combat) =
     standingOn world combat PartySide
+    |> List.filter (fun combatant -> counts combatant.Id)
     |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
     |> List.sortBy fst
     |> List.tryHead
     |> Option.map snd
+
+/// `foeTargetAmong` every standing member.
+let foeTarget (world: World) (combat: Combat) = foeTargetAmong (fun _ -> true) world combat
+
+/// Where a Flee order leaves to.
+let fleesTo (order: PlannedAction) =
+    match order.Kind with
+    | Flee toward -> Some toward
+    | _ -> None
 
 /// A party member's new target when theirs fell earlier in the round: a standing foe, Close ones first, then in
 /// initiative order.
@@ -103,7 +113,8 @@ let spreadTarget
     |> Option.map snd
 
 /// Fill in an order for every combatant who can act and has none. A party member repeats last round's attack
-/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call). A foe attacks a standing
+/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call); when another member flees, they
+/// go too (#397: the party leaves together). A foe attacks a standing
 /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
 /// too), else Dodges. Those who cannot act get
 /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
@@ -126,6 +137,8 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
             && (outOfFight world combatant).IsNone)
 
     let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
+
+    let wayOut = orders |> List.filter (fun order -> not (isFoe order.Actor)) |> List.tryPick fleesTo
 
     let given =
         orders
@@ -153,6 +166,8 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
         |> List.map (fun combatant ->
             let act =
                 (match combatant.Side with
+                 | PartySide when wayOut.IsSome ->
+                     wayOut |> Option.map (fun toward -> $"{name combatant.Id} leaves with the others", Flee toward)
                  | PartySide ->
                      lastRound
                      |> List.tryPick (fun action ->

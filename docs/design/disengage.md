@@ -1,6 +1,6 @@
 # Leaving a fight (#397)
 
-23 Dec. The design; only the rule on which foes strike is built. Ryan decided on 23 Dec: opportunity attacks stay, and Disengage becomes an action the party can take.
+23 Dec. The design, and what was built. Ryan decided on 23 Dec: opportunity attacks stay, and Disengage becomes an action the party can take.
 
 **Now.** Every hero who can act must give the Flee order. It uses their whole turn. The foes take their turns, then each close foe strikes once more. So a hero pays for Disengage and does not get it.
 
@@ -12,7 +12,7 @@
 | Anything else: a blow, a spell, a shove, a potion | As now, by the rules |
 
 - **"We run" is Disengage.** A hero whose order is only to leave has nothing better to do with their action. `/flee <exit>` means the same.
-- **"I strike the wolf and we run" is a blow and then leaving.** Today that is refused, or the blow is lost. The party still leaves together, by one exit, at the round's end. If one hero gives the exit, the others go too, unless one of them says they stay.
+- **"I strike the wolf and we run" is a blow and then leaving.** Today that is refused, or the blow is lost. The party still leaves together, by one exit, at the round's end. The others go too, unless one of them says they stay.
 - **The last strike falls only on heroes who did not Disengage**, the weakest first, as now. The Monk's Patient Defense and Step of the Wind include Disengage, so a Monk can do both.
 - **Which foes strike.** Only near ones, "Not mid or far distance" (Ryan). Read as: a foe that was Close when the round began. One that closed in during the round does not, nor one that died, fell or cannot act. **Built on 23 Dec**; before, a foe that closed in during the round struck too. Counting from the round's start changes only fights with several foes, and mostly early leaving: a lone level 1 hero who leaves two wolves at once gets away in 45%, not 28%, with no Disengage. Leaving at a third of health does not change (`flee-began.txt`). That the count starts with the round is our reading, to watch in play-testing.
 - The foes still take their own turns in that round. No foe follows the party: that stays the story's (#109).
@@ -29,6 +29,14 @@ Leaving at once, against two wolves: 28% get away now, 66% with Disengage. Over 
 
 **So Disengage helps, but leaving late still mostly fails.** The foes' own turns in that round fell the hero, not only the last strike. More would need a house rule, such as Disadvantage on a foe's attacks against a hero who only leaves. I do not suggest it now.
 
-**The work.** Core: leaving read from any hero's order, the last strike on those who did not Disengage, the facts told. Prompt: the fight's Flee line, and leave beside another act, so a schema change; the shared cassette recording covers it.
+**Ryan's answer (23 Dec).** Asked 'Should "we run" count as a careful escape, with no parting hits from the foes?': "Yes, no parting hits".
 
-**For Ryan.** Is "we run" to be read as Disengage? If it must be said in words, most players would never find it, and running would stay as it is now.
+**Built (23 Dec).**
+
+- The fight's orders have one new field, `Leave`: an exit from here, or none. Each hero keeps one order, their own act. A hero with no order goes along and takes no hit.
+- If a hero stays to fight, `Leave` is none, and one who runs alone is turned down: the party never splits.
+- A hero who is down or cannot act is carried, and nobody strikes at them. Words, a drunk potion, a Bonus Action feature and an act the rules forbid do not cost the Disengage.
+- The page is told who got away, who was carried, and which foes struck as they went, or that none did.
+- The built code gives the same figures as the Disengage column above.
+
+**Not measured yet:** the prompt line. The set `fight-orders-leaving` (14 seen items) and the older fight order sets need one model run, old build beside new. The skirmish cassette is recorded again with the others.

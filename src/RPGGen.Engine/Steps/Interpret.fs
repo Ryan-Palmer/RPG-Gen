@@ -308,8 +308,9 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
             match
                 result
                 |> Result.map (fun answer ->
-                    // A feature order that names a foe to strike as well is two actions (#27).
-                    let raw = answer.Orders |> List.collect Orders.toActions
+                    // A feature order that names a foe to strike as well is two actions (#27), and so is an act before
+                    // the party leaves (#397).
+                    let raw = Orders.roundActions (members |> List.map CharacterId) answer
                     let actions, guards = tracedOrderChecks world view input raw
                     raw, guards, actions)
             with

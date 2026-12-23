@@ -109,7 +109,8 @@ let private turn who rolls : RoundTurns.Told =
 let private roundOf turns : RoundTurns.Round =
     { Initiative = []
       Turns = turns
-      End = [] }
+      End = []
+      Leaving = None }
 
 [<Tests>]
 let tests =
@@ -215,6 +216,64 @@ let tests =
                   "role ids back to world ids; a talk is an act with no roll"
           }
 
+
+          test "leaving is beside each member's own act (#397)" {
+              let reply =
+                  """{"Orders":[{"Actor":"mira","Intent":"Mira stabs at the wolf","Kind":{"Attack":{"target":"wolf","weapon":null}}}],"Leave":"ledge-cave"}"""
+
+              let orders = Expect.wantOk (Json.deserialize<Orders.RoundOrders> reply) "parses"
+
+              Expect.equal
+                  (Orders.roundActions [ miraId; bramId ] orders |> List.map (fun action -> action.Actor, action.Kind))
+                  [ miraId, Attack(wolfId, None)
+                    miraId, Flee(LocationId "ledge-cave")
+                    bramId, Flee(LocationId "ledge-cave") ]
+                  "Mira strikes, then all leave"
+
+              Expect.equal
+                  (Orders.roundActions [ miraId; bramId ] { orders with Leave = None } |> List.length)
+                  1
+                  "nobody leaves unasked"
+
+              // "Bram holds them while Mira runs": the party does not leave, so she does not go alone.
+              let runs: Orders.Order =
+                  { Actor = MemberId "bram"
+                    Intent = "Bram runs"
+                    Kind = Orders.OrderKind.Flee(ExitId "ledge-cave") }
+
+              let kinds orders =
+                  Orders.roundActions [ miraId; bramId ] { Orders = orders; Leave = None } |> List.map _.Kind
+
+              Expect.equal
+                  (kinds (orders.Orders @ [ runs ]))
+                  [ Attack(wolfId, None); Impossible "the party leaves together" ]
+                  "turned down"
+
+              Expect.equal (kinds [ runs ]) [ Flee(LocationId "ledge-cave") ] "with nobody else acting, all go"
+          }
+
+          test "the page is told who got away and whether anyone struck (#397)" {
+              let told carried strikers =
+                  let round =
+                      { roundOf [ turn miraId [ Unrolled miraId ] ] with
+                          Leaving =
+                              Some
+                                  { Away = (if List.isEmpty carried then [ miraId; bramId ] else [ miraId ])
+                                    Carried = carried
+                                    Strikers = strikers } }
+
+                  Prompts.roundTurns fightWorld round, Prompts.roundDice fightWorld round |> List.last
+
+              let resolver, narrator = told [] []
+              let clean = "Mira and Bram get away from the fight; no foe strikes at them as they go"
+              Expect.stringEnds resolver $"- round-end: after every turn: {clean}" "the Resolver"
+              Expect.equal narrator clean "the Narrator"
+
+              Expect.equal
+                  (told [ bramId ] [ wolfId ] |> snd)
+                  "Mira gets away from the fight, carrying Bram; only Wolf struck at them as they went"
+                  "carried, and one strike"
+          }
 
           test "the round's orders are capped at one per member who can act (#99)" {
               let ids = Schema.Ids.forFight PartySide fightWorld (combat fightWorld)

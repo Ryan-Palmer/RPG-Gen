@@ -454,20 +454,16 @@ let private takeTurn
             | left -> cast (fallback state attacker.Id) left
         | _ -> cast state targets
 
-/// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act
-/// has a Flee order through the same visible exit from here; otherwise the reason each Flee order is refused.
-let private fleeing (world: World) (start: Combat) (first: PlannedAction list) =
-    let towards =
-        actors world start PartySide
-        |> List.map (fun id ->
-            first
-            |> List.tryPick (fun order ->
-                match order.Kind with
-                | Flee toward when order.Actor = id -> Some toward
-                | _ -> None))
+/// Where the party leaves this round (§3.2: it leaves together): Ok when a party member who can act has a Flee order
+/// through a visible exit from here, whatever the others do first (#397); otherwise the reason each Flee order is
+/// refused: two ways out, no such way, or a member who yields.
+let private fleeing (world: World) (start: Combat) (orders: PlannedAction list) =
+    let own =
+        let able = actors world start PartySide
+        orders |> List.filter (fun order -> List.contains order.Actor able)
 
-    match towards |> List.choose id |> List.distinct with
-    | [ toward ] when towards |> List.forall Option.isSome ->
+    match own |> List.choose fleesTo |> List.distinct with
+    | [ toward ] when not (own |> List.exists _.Kind.IsYield) ->
         if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
             Ok toward
         else
@@ -485,12 +481,34 @@ let private yielding (world: World) (start: Combat) (first: PlannedAction list) 
     elif List.exists id yields then Error "the party yields together"
     else Error "nobody yields"
 
+/// Whether an order uses the member's action, so that they cannot Disengage as well (#397). Words, a drunk potion, a
+/// Bonus Action feature and an act the rules forbid leave the action free.
+let private takesAction (order: PlannedAction) =
+    match order.Kind with
+    | Flee _
+    | NoRoll _
+    | Impossible _ -> false
+    | kind -> not (isBonusFeature kind)
+
+/// The Monk's features that hold a Disengage of their own (their Focus Point is checked where they are offered).
+let private freeDisengage (order: PlannedAction) =
+    match usableOf order.Kind with
+    | Some entry -> entry.Key = "patient-defense" || entry.Key = "step-of-the-wind"
+    | None -> false
+
+/// Whether this member leaves with no parting hit (#397, Ryan: "Yes, no parting hits"): one with no other act takes the
+/// SRD's Disengage.
+let private disengages (orders: PlannedAction list) id =
+    let own = orders |> List.filter (fun order -> order.Actor = id)
+    not (own |> List.exists takesAction) || own |> List.exists freeDisengage
+
 /// The party leaves at the round's end, after every turn (§3.2). Each foe that was Close to the party when the
-/// round began, and still is, and can act makes one opportunity attack on the weakest standing member as the party
-/// leaves its reach (#109, Ryan's call: by the rules; pursuit is the DM's, not code's). One that only closed in during
+/// round began, and still is, and can act makes one opportunity attack as the party leaves its reach (#109, Ryan's call:
+/// by the rules; pursuit is the DM's, not code's), on the weakest standing member who did something else than leave
+/// (`disengages`). One who cannot act is carried, which provokes nobody. A foe that only closed in during
 /// the round makes none (#397). If anyone is still standing, the party moves (the fallen are carried)
 /// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, the fight goes to `close` (PartyFell).
-let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) (toward: LocationId) =
+let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: State) (toward: LocationId) =
     let combat = currentCombat state start
 
     let closeAtStart id = combatantOf start id |> Option.exists (fun foe -> foe.Zone = Some Close)
@@ -506,7 +524,9 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) 
             (fun (state: State) foe ->
                 let world = state.Outcome.World
 
-                match foeTarget world (currentCombat state start) with
+                let exposed id = Sheet.canAct world.Characters[id] && not (disengages orders id)
+
+                match foeTargetAmong exposed world (currentCombat state start) with
                 | Some target -> attackTarget (streamOf foe.Id) start state foe target None
                 | None -> state)
             state
@@ -640,9 +660,19 @@ let private refuseNoFight (orders: PlannedAction list) (state: State) =
     |> _.Outcome
 
 let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders: PlannedAction list) =
+    let leaving = fleeing world start orders
+
+    // As the party leaves, a member's act comes before their leaving, whichever was written first (#397).
+    let rank (order: PlannedAction) =
+        if leaving.IsError || takesAction order then 0
+        elif order.Kind.IsNoRoll then 1
+        elif order.Kind.IsFlee then 2
+        else 3
+
     let first =
         orders
         |> List.filter (fun order -> inOrder start order.Actor && not (isBonusFeature order.Kind))
+        |> List.sortBy rank
         |> List.distinctBy _.Actor
 
     { DeathSaves = deathSaves
@@ -652,7 +682,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders
       Orders = orders
       First = first
       StandingAtStart = start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
-      Leaving = fleeing world start first
+      Leaving = leaving
       Surrender = yielding world start first }
 
 /// The start of a turn ends the combatant's last Dodge, whether or not it can act now (a Patient Defense's too: its
@@ -711,7 +741,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         // Healed or freed earlier this round, when nobody could give them an order: code's default (#360).
         let added =
             if given.IsEmpty then
-                withDefaults state.Outcome.World (currentCombat state plan.Start) [] []
+                let flights = plan.Orders |> List.filter (fun order -> plan.Leaving.IsOk && order.Kind.IsFlee)
+
+                withDefaults state.Outcome.World (currentCombat state plan.Start) [] flights
                 |> fst
                 |> List.filter (fun order -> order.Actor = combatant.Id)
             else
@@ -746,11 +778,17 @@ let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
             add state (Skipped(combatant.Id, "the party yields")) []
         | None -> playOrders plan combatant state
 
-/// Anything past one action and one Bonus Action is refused, in the order given.
+/// Anything past one action and one Bonus Action is refused, in the order given. A Flee beside another act is not an
+/// extra as the party leaves: leaving is movement (#397).
 let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
+    let played = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
+
     let _, _, extras =
         plan.Orders
-        |> List.filter (fun order -> order.Actor = combatant.Id)
+        |> List.filter (fun order ->
+            order.Actor = combatant.Id && not (plan.Leaving.IsOk && order.Kind.IsFlee && played <> Some order))
+        // The act that was played, first, so that it is not the one refused.
+        |> List.sortBy (fun order -> if played = Some order then 0 else 1)
         |> List.fold
             (fun (bonusSeen, actionSeen, spare) order ->
                 if isBonusFeature order.Kind then
@@ -781,7 +819,7 @@ let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: C
 /// Whoever fled or yielded ends the fight, or the party leaves, once every turn is played.
 let private closeFight (plan: Plan) (played: State) =
     match plan.Leaving, plan.Surrender with
-    | Ok toward, _ -> leave plan.StreamOf plan.Start played toward
+    | Ok toward, _ -> leave plan.StreamOf plan.Start (plan.Orders @ played.Outcome.Added) played toward
     | _, Ok() ->
         let ended =
             Clock.endFight played.Outcome.World FightEnd.Surrendered
