@@ -665,7 +665,7 @@ let private endsHere (world: World) (caster: Character) (rest: string) =
 
 /// The people a spell is aimed at, read from just after "on" or "at" to where the sentence ends for the caster; None
 /// when any word there is not a person here ("at the customs house"), or a name has a verb of its own.
-let rec private people (world: World) (caster: Character) (found: CharacterId list) (text: string) =
+let rec private people (world: World) (caster: Character) (listed: bool) (found: CharacterId list) (text: string) =
     let one =
         match text |> after "herself|himself|themself|themselves|myself" with
         | Some rest -> Some([ caster.Id ], rest)
@@ -686,10 +686,13 @@ let rec private people (world: World) (caster: Character) (found: CharacterId li
     |> Option.bind (fun (ids, rest) ->
         let found = found @ ids |> List.distinct
 
-        if endsHere world caster rest then
+        // After a comma, "and" goes on with the list or starts one of its own: "at the thug, Old Tam and Fenn run".
+        if endsHere world caster rest && not (listed && (after "and" rest).IsSome) then
             Some found
         else
-            rest |> after @"(?:,\s*and|,|and)(?=\s)" |> Option.bind (people world caster found))
+            rest
+            |> after @"(?:,\s*and|,|and)(?=\s)"
+            |> Option.bind (people world caster (listed || rest.TrimStart().StartsWith ',') found))
 
 /// Whom the cast is made at, from the words after the spell's name, or None when they are not plainly that. Healing
 /// aimed at nobody goes to the one hurt party member here, if there is just one and the words name nobody else. A
@@ -706,7 +709,7 @@ let private plainTargets (world: World) (caster: Character) (spell: Spells.Spell
         )
         |> Option.exists (endsHere world caster)
 
-    let named = aimed |> Option.bind (people world caster [])
+    let named = aimed |> Option.bind (people world caster false [])
 
     match spell.Targets, spell.Effect with
     | Spells.SelfOnly, _ when endsHere world caster rest || named = Some [ caster.Id ] -> Some []

@@ -1640,6 +1640,7 @@ let plainCasts =
                     "Cora casts cure wounds on Bram using the amulet."
                     "I cast bless on Bram yesterday, so I ask about the lantern."
                     "Cora casts bless on herself, Bram and the wolf snarls."
+                    "Cora casts bless on herself, Bram and Wren run for the door."
                     "Cora casts cure wounds on Bram and the party sleeps." ] do
                   Expect.equal (castsAfter casters input [ easy "cora" "Cora forces the door" ]) ([], 1) input
           }
