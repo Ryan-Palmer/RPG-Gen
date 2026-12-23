@@ -65,9 +65,14 @@ cassettes change only by the question.
 **Risks.** A creature for every creak: the count of new creatures is a mark. A sound from the next place should be made
 there (`CreateCharacter` names a place); a blow at it is still refused until the party goes, and the refusal must say where.
 
-**Marks.** 40 saved beats labelled by two readers (20 with something alive and near, 20 without): YES on at least 16 and at
-most 1. Then dev stories, head against new: refusals for "nobody here" at most half; new creatures at most 1.3 times
-head's; fights no more than head's range.
+**Step 1, the question alone. Marks set before any run:** 40 saved beats (`near-cases.tsv`; 20 YES, 20 NO, the first of each
+that two blind readers agreed on, of 90 picked by code), each asked 3 times, the majority counted. A sure YES (0.8 in both
+orders) on at least 16 of the 20 YES and at most 1 of the 20 NO. The wording was committed before a beat was read.
+
+**Step 2, only if step 1 passes.** Never asked on a round page or while nobody in the party is awake. The Resolver is offered
+both ways out as equals, and each choice is counted. A test keeps "it never comes to the party, nothing counts pages". Dev
+stories, head against new: refusals for "nobody here" at most half; new creatures at most 1.3 times head's; fights no more
+than head's range.
 
 **Not chosen.** A page limit after which the threat must arrive: that is a clock. A typed field in every Resolver answer:
 it changes every request and invites a threat on every page.
