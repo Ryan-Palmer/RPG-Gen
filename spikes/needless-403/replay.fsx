@@ -21,7 +21,7 @@ let needs reader =
 let first, second = needs "A", needs "B"
 let acts = File.ReadAllText(Path.Combine(folder, "read.txt")).Split("## ") |> Array.filter ((<>) "") |> Array.map (fun text -> text.Substring(text.IndexOf "ACT:" + 4).Trim())
 
-type Line = { Number: int; Group: string; Fair: bool; Act: string; Scene: string }
+type Line = { Number: int; Group: string; Social: bool; Fair: bool; Act: string; Scene: string }
 
 /// The lines both readers agree on: "easy" (the question is asked in play: rolled at DC 10, or its roll taken away) and
 /// "medium" (DC 15, not asked in play). Outside fights, no Stealth and no save, as in play.
@@ -40,10 +40,14 @@ let lines =
                   | "check", kind, "10" when kind <> "Stealth" -> Some "easy"
                   | "check", kind, "15" when kind <> "Stealth" -> Some "medium"
                   | _ -> None
+              let social =
+                  page.Interpreted
+                  |> Option.exists (fun trace ->
+                      trace.Answer |> List.exists (fun action -> Id.character action.Actor = row[4] && action.Intent.Trim() = acts[number - 1] && (match action.Kind with | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, _) -> true | _ -> false)))
               match group with
               | Some group when first[number] = second[number] ->
                   let before = pages |> List.filter (fun earlier -> earlier.Number < page.Number) |> List.last
-                  { Number = number; Group = group; Fair = first[number]; Act = (if page.Actions.Length = 1 then page.Input else acts[number - 1]); Scene = before.Narration }
+                  { Number = number; Group = group; Social = social; Fair = first[number]; Act = (if page.Actions.Length = 1 then page.Input else acts[number - 1]); Scene = before.Narration }
               | _ -> () ]
 
 let plainer (action: string) (rollFirst: bool) =
@@ -64,6 +68,7 @@ let wordings: (string * (Line -> bool -> string)) list =
       "both", withScene plainer ]
 
 printfn "lines: %A" (lines |> List.countBy (fun line -> line.Group, (if line.Fair then "fair" else "needless")))
+printfn "social and easy: %A" (lines |> List.filter (fun line -> line.Social && line.Group = "easy") |> List.countBy _.Fair)
 
 if dry then
     for name, wording in wordings do printfn "--- %s\n%s" name (wording lines.Head true)
@@ -78,8 +83,9 @@ else
     let results = [ for line in lines -> line, [ for name, wording in wordings -> name, least (wording line) ] ]
     File.WriteAllLines(Path.Combine(folder, "replay.tsv"), [ for line, odds in results do $"{line.Number}\t{line.Group}\t{line.Fair}\t" + (odds |> List.map (fun (name, share) -> $"{name} {share:F2}") |> String.concat "\t") ])
 
-    for group in [ "easy"; "medium" ] do
-        let own = results |> List.filter (fun (line, _) -> line.Group = group)
+    for group, test in [ "easy", (fun line -> line.Group = "easy"); "medium", (fun line -> line.Group = "medium"); "social", (fun line -> line.Group = "easy" && line.Social) ] do
+        let own = results |> List.filter (fst >> test)
+        printfn "%s: fair %d, needless %d" group (own |> List.filter (fun (line, _) -> line.Fair) |> List.length) (own |> List.filter (fun (line, _) -> not line.Fair) |> List.length)
         for name, _ in wordings do
             for limit in [ 0.5; 0.6; 0.7; 0.8; 0.9 ] do
                 let stops (_, odds) = (odds |> List.find (fun (of', _) -> of' = name) |> snd) >= limit

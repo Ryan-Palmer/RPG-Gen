@@ -95,3 +95,8 @@ today's wording at 0.7:
 `compare`, and missed rolls do not rise.
 
 A mark that fails is recorded and not moved.
+
+**Added on 23 Dec from the coordinator's conditions, still before any run.** Marks 1 and 2 must both hold: better in both directions, not only
+in cost. The social skills (Persuasion, Deception, Intimidation, Performance) are shown apart. Lines on which the readers differ do not count. One tuning
+round and one blind run; if the blind run fails, the question stays as it is and #403 closes. The labels are about the act, not its
+skill, so #351's change to the choice of skill does not touch the sets (`tuning.tsv`: where each line is, and both readers' answers).
