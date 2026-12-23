@@ -236,4 +236,6 @@ both builds (153 compared by hash), and so are the Interpreter's (490), so marks
 
 The same mistake was in the Resolver's request on a round page since #210 (17 Dec): "TURNS, in turn order:\n" and then the first turn, on one
 line. It is fixed here because the new test (`LineBreakTests`) covers every string in the Engine and every recorded request. **No mark here
-measures a fight,** so that change has no live result yet. The test on the `skirmish` cassette fails until it is recorded again.
+measures a fight,** so that change is untested by an eval. It is one line
+break and only on round pages, so the coordinator decided it needs no A/B (23 Dec): a few round pages of the new `skirmish` cassette are read
+instead, when it is recorded. The test on that cassette fails until then.
