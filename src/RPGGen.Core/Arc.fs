@@ -414,6 +414,46 @@ module StoryArc =
             | Some side -> not side.Stage.IsSideRunning || serving world |> Option.forall (isHere world >> not)
             | None -> false)
 
+    /// Where a beat happens (#335): the first place it needs, else the first place of its routes.
+    let placeOf (arc: Arc) (beat: Beat) : CastEntry option =
+        beat.Needs @ (beat.Routes |> List.choose _.Via)
+        |> List.tryPick (fun key -> tryCast key arc |> Option.filter _.Kind.IsCastPlace)
+
+    /// The act's turning point, when the party has come to where it happens (#335): a turn page out of a fight, the party
+    /// at its place, and elsewhere at some time since the act began, so an act never ends where it starts. One with no
+    /// place happens at the first place the party had not stood in when the act began, or nothing would ever tell it.
+    /// Once only: a turning point that is open has been told. No clue, count of pages or model question.
+    let arrival (pages: Page list) (world: World) : Beat option =
+        match world.Arc, List.tryLast pages with
+        | Some arc, Some last when last.Number > 0 && last.Round.IsNone && world.Combat.IsNone && arc.Closed.IsNone ->
+            current arc
+            |> Option.bind (fun act ->
+                turnOf act.Number arc
+                |> Option.filter (fun beat -> waiting beat && beat.Opened.IsNone)
+                |> Option.filter (fun beat ->
+                    let began = defaultArg act.Began 0
+
+                    match placeOf arc beat with
+                    | None ->
+                        let known = pages |> List.filter (fun page -> page.Number <= began)
+                        not ((Evolve.visited (known |> List.collect _.Events)).Contains world.PartyLocation)
+                    | Some place ->
+                        entityOf place = Some(Location world.PartyLocation)
+                        && (List.zip pages (Pacing.worldsOf pages)
+                            |> List.exists (fun (page, then') ->
+                                page.Number >= began && then'.PartyLocation <> world.PartyLocation))))
+        | _ -> None
+
+    /// The people and things a beat needs that are elsewhere, brought to the party: what it tells needs them all.
+    let gathered (world: World) (cast: CastEntry list) (beat: Beat) : Event list =
+        entriesOf cast beat.Needs
+        |> List.filter (fun entry -> not (present world entry || gone world entry))
+        |> List.choose (fun entry ->
+            match entityOf entry with
+            | Some(Character id) -> Some(CharacterMoved(id, world.PartyLocation))
+            | Some(Item id) -> Some(ItemTransferred(id, InLocation world.PartyLocation))
+            | _ -> None)
+
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
     let due (world: World) : CastEntry list =
@@ -972,9 +1012,23 @@ module StoryArc =
     /// once"): code makes or picks them now, so the clues can be found as soon as the party looks. Only before the
     /// aim is opened (its routes lead to it); the cast it needs is offered by the note (`due`).
     let unsited (world: World) : CastEntry list =
-        match aim world with
-        | Some beat when beat.Opened.IsNone -> due world
-        | _ -> []
+        let routeSites =
+            match aim world with
+            | Some beat when beat.Opened.IsNone -> due world
+            | _ -> []
+
+        // The turning point's place stands from the act's start: the party can only arrive at a place that is there
+        // (#335).
+        let turnSite =
+            world.Arc
+            |> Option.bind (fun arc ->
+                current arc
+                |> Option.bind (fun act -> turnOf act.Number arc |> Option.filter waiting)
+                |> Option.bind (placeOf arc))
+            |> Option.filter _.Bound.IsNone
+            |> Option.toList
+
+        routeSites @ turnSite |> List.distinctBy _.Key
 
     /// An entry's namesake already in the world, of its kind (picked, not made).
     let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
@@ -1228,7 +1282,7 @@ module StoryArc =
         match List.tryLast pages with
         | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
             match aim now with
-            | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
+            | Some beat when not beat.Turn && beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
                 | Some opened ->
                     let waited =
@@ -1445,11 +1499,14 @@ module StoryArc =
                             | _ -> withSecret.Agendas }
                 | None -> withSecret
 
-    /// The aim beat to open after a page (§7): its secret was earned, or the push brought it to the party.
+    /// The aim beat to open after a page (§7): its secret was earned, or the push brought it to the party. Never the
+    /// turning point, which opens when the party arrives (#335).
     let toOpen (world: World) (pushedHome: bool) : Beat option =
         aim world
         |> Option.filter (fun beat ->
-            beat.Opened.IsNone && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
+            not beat.Turn
+            && beat.Opened.IsNone
+            && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
 
     // ---------- Revisions (§8) ----------
 

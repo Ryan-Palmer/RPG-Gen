@@ -532,6 +532,73 @@ let private pageAt number events =
         Events = events
         Narration = $"page {number}" }
 
+/// A story at its second page, with the foundry (the turning point's place) standing and bound, and the party gone
+/// there from Cliff Foot.
+let private arrivalPages (moved: bool) =
+    let arc, detailed = drafted ()
+    let foundry = LocationId "tallow-foundry"
+    let key = arc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry") |> _.Key
+
+    let opening =
+        pageAt
+            0
+            (setupEvents
+             @ [ ArcDrafted arc
+                 detailed
+                 LocationCreated
+                     { Id = foundry
+                       Name = "Tallow Foundry"
+                       Description = ""
+                       Visual = ""
+                       Exits = []
+                       Tags = Set.empty }
+                 CastBound(key, Location foundry, 0) ])
+
+    let events = if moved then [ PartyMoved(foundry, (Evolve.ofPages [ opening ]).Party) ] else []
+
+    [ opening; pageAt 1 events ]
+
+let private arrivalTests =
+    testList
+        "arrival at the turning point (#335)"
+        [ test "it is due when the party comes to its place, with no beat reached" {
+              let pages = arrivalPages true
+
+              Expect.equal
+                  (StoryArc.arrival pages (Evolve.ofPages pages) |> Option.map _.Key)
+                  (Some(BeatKey "a1"))
+                  "arrived"
+          }
+
+          test "not where the party is not, not twice, and not in a safe story's opening" {
+              let away = arrivalPages false
+              Expect.isNone (StoryArc.arrival away (Evolve.ofPages away)) "not there"
+              let pages = arrivalPages true
+              let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
+              Expect.isNone (StoryArc.arrival pages opened) "told already"
+              let atStart = [ (List.head pages); pageAt 1 [] ]
+              let there = Evolve.fold (Evolve.ofPages atStart) []
+              Expect.isNone (StoryArc.arrival atStart there) "never left the start"
+          }
+
+          test "the turning point never opens by a clue or a push" {
+              let start = arcWorld ()
+
+              let inReach = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
+
+              Expect.isNone (StoryArc.toOpen inReach true) "no push opens it"
+          }
+
+          test "what it needs and is elsewhere is brought to the party" {
+              let start = arcWorld ()
+              let away = Evolve.fold start [ CharacterMoved(tam, LocationId "ledge-cave") ]
+              let cast = (arcOf away).Cast
+
+              Expect.equal (StoryArc.gathered away cast (beat "a2" away)) [ CharacterMoved(tam, here) ] "Tam comes"
+
+              Expect.isEmpty (StoryArc.gathered start cast (beat "a2" start)) "here already"
+          } ]
+
 let private safeTests =
     testList
         "safe places"
@@ -924,4 +991,4 @@ let private keyTests =
           } ]
 
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
+let tests = testList "story arc" [ spineTests; playTests; arrivalTests; safeTests; editTests; keyTests ]

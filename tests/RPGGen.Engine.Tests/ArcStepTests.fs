@@ -465,6 +465,52 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          yield!
+              [ false; true ]
+              |> List.map (fun told ->
+                  test
+                      $"arriving at the turning point's place: told on the next page unless it already happened ({told}) (#335)" {
+                      let opening = openingPage ()
+                      let start = Evolve.ofPages [ opening ]
+                      let arc = start.Arc.Value
+                      let turn = (StoryArc.turnOf 1 arc).Value
+                      // This arc's turning point names no place: any place new to the party is its place.
+                      Expect.isNone (StoryArc.placeOf arc turn) "no place"
+                      let there = LocationId "somewhere-new"
+
+                      let built =
+                          [ LocationCreated
+                                { Id = there
+                                  Name = "Somewhere New"
+                                  Description = ""
+                                  Visual = ""
+                                  Exits = []
+                                  Tags = Set.empty } ]
+
+                      let page =
+                          { blank 1 with
+                              Events = built @ [ PartyMoved(there, start.Party) ]
+                              Input = "We go."
+                              Narration = "one" }
+
+                      let fake = fakeWriter []
+                      let calls = plotter (fun agent -> told && agent = "beatcheck") fake
+                      let result = step calls [ opening; page ]
+
+                      let pending =
+                          result.Notebook
+                          |> Option.map _.Pending
+                          |> Option.defaultValue []
+                          |> List.filter (fun note -> note = Complication(Some turn.What))
+
+                      if told then
+                          Expect.contains result.Arc (BeatReached(turn.Key, 1)) "recorded"
+                          Expect.isEmpty pending "not told again"
+                      else
+                          Expect.contains result.Arc (BeatOpened(turn.Key, 1)) "opened"
+                          Expect.equal pending.Length 1 "told next page"
+                  })
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()
