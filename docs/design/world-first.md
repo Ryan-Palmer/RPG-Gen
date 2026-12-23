@@ -252,6 +252,15 @@ The Kiln has a road on to the Bell Tower. The players see it when they reach the
 **"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map. The page takes them to the first place on it
 that they have not visited, and passes quickly through those they have. So the goal can always be reached, and the way there is explored.
 
+The journal also says which way the path to the goal starts (#288).
+
+**Agreed with #288:**
+
+- For acts 2 and 3, #288 picks the critical place from this map when the act begins. So **every place that could be picked has two ways to it,** and one of them at least
+  uses no hidden way. The ways are rolled to that rule.
+- The pick is never a place where a missable event still waits, and one that the party has not visited is preferred.
+- If only the short roll is built, there is no fixed map, and #288 makes the place itself.
+
 **Off the map.** It never grows a new region. Code gives the model one closed choice, and the page tells the result as something found, never as a refusal:
 
 | The player | What happens | The page |
