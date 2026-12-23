@@ -33,6 +33,8 @@ type Ids =
         Spells: string list
         /// `OwnerId` (the plotter's clocks, #30): the living non-players; the enum always starts with "nobody".
         Owners: string list
+        /// `FoeKind` (the plotter's clocks, #315): the stat blocks a clock's new foe may have (`Dangers.kinds`).
+        FoeKinds: string list
         /// `ObstacleId` (#135): the things here that the player's words name or that hold a DC (`Obstacles.offered`).
         /// Empty on most turns, and then a field of this type is left out of its object.
         Obstacles: string list
@@ -66,6 +68,7 @@ type Ids =
           Fighters = []
           Spells = []
           Owners = []
+          FoeKinds = []
           Obstacles = []
           Features = []
           AttackTargets = []
@@ -197,6 +200,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Spells
     elif dataType = typeof<OwnerId> then
         Some(Notebook.nobody :: ids.Owners)
+    elif dataType = typeof<FoeKind> then
+        Some ids.FoeKinds
     elif dataType = typeof<ObstacleId> then
         Some ids.Obstacles
     elif dataType = typeof<FeatureId> then
@@ -460,7 +465,8 @@ let plotIds (world: World) =
 
     { Ids.ofWorld world with
         Characters = people
-        Owners = people }
+        Owners = people
+        FoeKinds = Dangers.kinds world }
 
 /// The plotter's whole plan (#30): secrets, clocks, then the scene, with the lists capped at what the notebook holds.
 let plan (world: World) =

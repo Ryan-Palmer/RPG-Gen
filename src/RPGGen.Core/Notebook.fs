@@ -16,6 +16,7 @@ module Plot =
           Owner: OwnerId
           Wants: string
           Steps: string list
+          Comes: Arrival
           Pace: ClockPace }
 
     type Scene =
@@ -495,6 +496,21 @@ module Notebook =
         Some(CharacterId owner)
         |> Option.filter (fun id -> owner <> nobody && isNonPlayer world id && alive world id)
 
+    /// Who the draft says comes, if code can use it: a living non-player, or a new foe with a name.
+    let private arrivalOf (world: World) (comes: Arrival) =
+        match comes with
+        | Arrival.Someone who when isNonPlayer world who && alive world who -> Some comes
+        | Arrival.NewFoe foe when tidy foe.Name <> "" ->
+            Some(
+                Arrival.NewFoe
+                    { foe with
+                        Name = tidy foe.Name
+                        Look = tidy foe.Look }
+            )
+        | Arrival.Nobody _ -> Some comes
+        | Arrival.Someone _
+        | Arrival.NewFoe _ -> None
+
     let private clockOf (world: World) (draft: Plot.Clock) : (ProgressClock * string) option =
         let steps = tidyAll draft.Steps |> List.truncate maxSteps
 
@@ -509,7 +525,8 @@ module Notebook =
                   Filled = 0
                   Every = pagesPerStep draft.Pace
                   Waited = 0
-                  Stopped = false },
+                  Stopped = false
+                  Comes = arrivalOf world draft.Comes },
                 tidy draft.Wants
             )
 

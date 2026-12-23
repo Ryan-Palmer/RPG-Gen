@@ -643,6 +643,7 @@ let spoilers =
                   { Name = front.Name
                     Owner = None
                     Steps = front.Steps
+                    Comes = None
                     Filled = 1
                     Every = 4
                     Waited = 0

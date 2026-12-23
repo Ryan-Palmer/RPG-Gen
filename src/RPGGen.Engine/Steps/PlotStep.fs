@@ -238,16 +238,15 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
-            let! danger, dangerEvents, dangerProblem =
+            let! advanced, dangerEvents, dangerProblem =
                 task {
                     try
-                        let! danger, events = DangerStep.step ask pages advanced
-                        return danger, events, None
+                        let! moved, events = DangerStep.step ask pages before advanced
+                        return moved, events, None
                     with error ->
-                        return advanced.Danger, [], Some $"the danger failed: {error.Message}"
+                        return advanced, [], Some $"the danger failed: {error.Message}"
                 }
 
-            let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
             let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
             let world = Evolve.ofPages pages

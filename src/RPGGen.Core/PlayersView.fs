@@ -109,19 +109,28 @@ let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
     | Some(InContainer container) when not (seen.Contains container) -> held world (seen.Add id) container
     | _ -> false
 
+/// The foes a page has warned of (#286): that page showed them, whatever it called them.
+let private warnedOf (pages: Page list) =
+    pages
+    |> List.choose (_.Plotted >> Option.bind _.Danger)
+    |> List.filter (_.Stage.IsComing >> not)
+    |> List.map _.Foe
+    |> Set.ofList
+
 /// What the arc made that the players do not know yet: no page's words name it (`writing`: the words of a page being
 /// written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the
 /// party has never been there.
 let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
     let texts = writing :: (pages |> List.collect shown)
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
+    let warned = warnedOf pages
 
     arcMade pages
     |> List.filter (fun (entity, name) ->
         let seen =
             match entity with
             | EntityRef.Location place -> visited.Contains place
-            | EntityRef.Character id -> List.contains id world.Party
+            | EntityRef.Character id -> List.contains id world.Party || warned.Contains id
             | EntityRef.Item id -> held world Set.empty id
             | EntityRef.Quest _ -> false
 

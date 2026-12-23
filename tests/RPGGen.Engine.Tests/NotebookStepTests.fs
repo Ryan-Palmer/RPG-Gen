@@ -27,6 +27,7 @@ let private plan: Plot.Plan =
             Owner = OwnerId "old-tam"
             Wants = "planned-wants"
             Steps = [ "planned-step-one"; "planned-step-two" ]
+            Comes = Arrival.Nobody NoFoe.Hazard
             Pace = ClockPace.Fast } ]
       Scene =
         { Question = "planned-question?"
@@ -434,7 +435,7 @@ let tests =
 
           test "a plan in the schema's shape reads back" {
               let reply =
-                  """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Clocks":[{"Name":"n","Owner":"nobody","Wants":"w","Steps":["a","b"],"Pace":"Steady"}],"Scene":{"Question":"q?","Endings":["e"]}}"""
+                  """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Clocks":[{"Name":"n","Owner":"nobody","Wants":"w","Steps":["a","b"],"Comes":{"Nobody":{"instead":"Sign"}},"Pace":"Steady"}],"Scene":{"Question":"q?","Endings":["e"]}}"""
 
               let read = Expect.wantOk (Json.deserialize<Plot.Plan> reply) "reads"
               Expect.equal read.Clocks[0].Owner (OwnerId "nobody") "the owner"

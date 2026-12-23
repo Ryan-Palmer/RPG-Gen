@@ -1417,6 +1417,7 @@ module StoryArc =
                             @ [ { Name = act.Front.Name
                                   Owner = owner
                                   Steps = act.Front.Steps
+                                  Comes = None
                                   Filled = 0
                                   Every = Notebook.pagesPerStep act.Front.Pace
                                   Waited = 0

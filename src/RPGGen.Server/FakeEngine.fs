@@ -582,6 +582,7 @@ let plan: Plot.Plan =
             Owner = OwnerId Notebook.nobody
             Wants = ""
             Steps = [ "The lamp gutters at dusk."; "A ship strikes the rocks."; "The harbour closes." ]
+            Comes = Arrival.Nobody NoFoe.Hazard
             Pace = ClockPace.Steady } ]
       Scene =
         { Question = "The fake engine's scene: will the party reach the cave before dark?"

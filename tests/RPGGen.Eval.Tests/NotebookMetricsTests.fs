@@ -57,6 +57,7 @@ let private clock filled stopped : ProgressClock =
     { Name = "Tam sells the wreck"
       Owner = None
       Steps = [ "word goes out"; "a cart comes"; "the wreck is gone" ]
+      Comes = None
       Filled = filled
       Every = 2
       Waited = 0

@@ -222,6 +222,30 @@ type Secret =
         EarnedOn: int option
     }
 
+/// A foe the story does not have yet (#315): what the party would call it on sight, its look and its kind.
+type Newcomer =
+    { Name: string
+      Look: string
+      Kind: FoeKind }
+
+/// What a clock's last step is when no foe comes at the party.
+[<RequireQualifiedAccess>]
+type NoFoe =
+    /// Water, fire, weather, magic, a collapse: nothing to fight.
+    | Hazard
+    /// Only something seen, heard, felt or learned.
+    | Sign
+    /// It happens to others, or in another place.
+    | Elsewhere
+
+/// Who comes at the party when a clock fills (#315), chosen by the plotter as it writes the clock. Every case has a
+/// field: a bare word beside objects draws the model to it (DECISIONS 7 Dec).
+[<RequireQualifiedAccess>]
+type Arrival =
+    | Someone of who: CharacterId
+    | NewFoe of Newcomer
+    | Nobody of instead: NoFoe
+
 /// A countdown: someone's plan (or a danger) that moves on by itself, one step per segment.
 type ProgressClock =
     {
@@ -236,6 +260,8 @@ type ProgressClock =
         /// Turn pages since it last ticked.
         Waited: int
         Stopped: bool
+        /// Who comes at the party with the last step. None: an arc's front, or a clock from before #315.
+        Comes: Arrival option
     }
 
 /// What the current scene is about and the ways it can end.
@@ -260,6 +286,9 @@ type DmNote =
 /// starts the fight.
 [<RequireQualifiedAccess>]
 type DangerStage =
+    /// A filled clock's foe that no page has shown yet: the next page is asked to show it. `threat`: the clock's last
+    /// step; `tries`: pages that were asked and did not; `make`: a foe that is new, made only once a page has shown it.
+    | Coming of threat: string * tries: int * make: Newcomer option
     /// Page `on` showed the threat: the page after it is the player's to answer.
     | Warned of on: int
     /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that

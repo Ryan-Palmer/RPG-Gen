@@ -51,6 +51,26 @@ let private success who =
         true
     )
 
+let private stalker = CharacterId "grey-stalker"
+
+/// A clock's new foe on its way after page 1, not shown and so not made yet.
+let private coming =
+    let make =
+        Some
+            { Name = "Grey Stalker"
+              Look = "a lean grey wolf"
+              Kind = FoeKind "wolf" }
+
+    play [] []
+    @ [ { page 1 [] with
+            Plotted =
+                Some
+                    { DmNotebook.Empty with
+                        Danger =
+                            Some
+                                { Foe = stalker
+                                  Stage = DangerStage.Coming("it finds their trail", 0, make) } } } ]
+
 /// Play on from `pages` with these (page, sure) turns.
 let private playOn pages turns =
     turns
@@ -187,9 +207,31 @@ let tests =
               Expect.equal (wolf (Evolve.ofPages warned)).Location here "and the world has it here too"
           }
 
+          test "a clock's foe is asked for again until a page shows it, three pages at most, then let go" {
+              let shown = playOn coming [ page 2 [], false; page 3 [], true ]
+              Expect.equal (stageAfter shown) (Some(DangerStage.Warned 3)) "the second page showed it"
+
+              let twice = playOn coming [ page 2 [], false; page 3 [], false ]
+
+              Expect.equal
+                  (stageAfter twice
+                   |> Option.bind (fun stage ->
+                       match stage with
+                       | DangerStage.Coming(_, tries, _) -> Some tries
+                       | _ -> None))
+                  (Some 2)
+                  "one page left to show it"
+
+              let never = playOn twice [ page 4 [], false ]
+              Expect.equal (stageAfter never) (Some(DangerStage.Over 4)) "let go"
+              Expect.isFalse ((Evolve.ofPages never).Characters.ContainsKey stalker) "and never made"
+          }
+
           test "a fight that starts first ends the danger at once: no strike, no note, nothing asked" {
               for pages in
-                  [ play [ hostile ] [ page 1 [], true; page 2 [], true ]; play [ hostile ] [ page 1 [], true ] ] do
+                  [ play [ hostile ] [ page 1 [], true; page 2 [], true ]
+                    play [ hostile ] [ page 1 [], true ]
+                    coming ] do
                   let number = pages.Length
                   Expect.isSome (Dangers.live pages (Evolve.ofPages pages)) "in play before the fight"
                   let fought = pages @ [ roundPage number; roundPage (number + 1) ]
@@ -212,9 +254,30 @@ let tests =
               Expect.isFalse (Dangers.strikes lost (Evolve.ofPages lost) []) "page 3's plot step was lost"
           }
 
-          test "a hidden foe threatens no one" {
+          test "a hidden foe threatens no one, and a foe the page warned of is known to the players by any name" {
               let hidden = [ hostile; TagSet(Character wolfId, "hidden") ]
               Expect.isNone (Dangers.question (play hidden [] @ [ page 1 [] ])) "hidden"
+
+              let made =
+                  { wolf world with
+                      Id = stalker
+                      Name = "Grey Stalker"
+                      Attitude = Hostile }
+
+              let shown stage =
+                  play [] []
+                  @ [ { page 1 [] with
+                          Narration = "Something lean and grey comes at them."
+                          Arced = Some [ CharacterCreated made ]
+                          Plotted =
+                              Some
+                                  { DmNotebook.Empty with
+                                      Danger = stage |> Option.map (fun stage -> { Foe = stalker; Stage = stage }) } } ]
+
+              let unknown pages = (PlayersView.unrevealed pages "" (Evolve.ofPages pages)).Contains(Character stalker)
+
+              Expect.isTrue (unknown (shown None)) "made and not named: unknown"
+              Expect.isFalse (unknown (shown (Some(DangerStage.Warned 1)))) "warned of: known"
           }
 
           test "only sure answers count, in both orders" {

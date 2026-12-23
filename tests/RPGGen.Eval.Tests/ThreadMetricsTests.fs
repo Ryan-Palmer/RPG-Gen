@@ -48,6 +48,7 @@ let private clock name filled stopped : ProgressClock =
     { Name = name
       Owner = None
       Steps = [ "one"; "two" ]
+      Comes = None
       Filled = filled
       Every = 2
       Waited = 0

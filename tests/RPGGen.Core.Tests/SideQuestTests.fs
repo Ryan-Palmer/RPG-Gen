@@ -79,6 +79,7 @@ let private clock name : ProgressClock =
     { Name = name
       Owner = None
       Steps = [ "one"; "two"; "three" ]
+      Comes = None
       Filled = 0
       Every = 2
       Waited = 0

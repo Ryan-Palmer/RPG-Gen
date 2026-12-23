@@ -1,4 +1,5 @@
-/// Dangers in play (#286, docs/design/dangers.md) with a fake model: the plot step's questions, the Resolver's note on each page, and the turn that ends with the fight.
+/// Dangers in play (#286, docs/design/dangers.md) with a fake model: the plot step's questions, the foe a filled clock
+/// brings, the Resolver's note on each page, and the turn that ends with the fight.
 module RPGGen.Engine.Tests.DangerStepTests
 
 open System.Collections.Concurrent
@@ -27,8 +28,8 @@ let private setup =
               Place = Place "here"
               Carrying = [] }
 
-    Expect.wantOk (Samples.withSetup [ wolf ] { blank 0 with Events = opening }) "the wolf is made"
-    |> _.Events
+    let world = Evolve.fold Evolve.empty opening
+    opening @ snd (ArcStep.codeMade 1UL world [ wolf ])
 
 let private foeId =
     setup
@@ -37,17 +38,24 @@ let private foeId =
         | CharacterCreated made when made.Name = "Grey Wolf" -> Some made.Id
         | _ -> None)
 
+/// A clock one step from its end.
+let private clock: ProgressClock =
+    { Name = "the-hunt"
+      Owner = None
+      Steps = [ "it wakes"; "it finds the party's fire" ]
+      Comes = Some(Arrival.Nobody NoFoe.Hazard)
+      Filled = 1
+      Every = 1
+      Waited = 0
+      Stopped = false }
+
 /// A notebook that lacks nothing, so the plotter is not asked.
 let private full =
     { notebook with
         Clocks =
-            [ { Name = "the-other"
-                Owner = None
-                Steps = [ "it wakes"; "it walks" ]
-                Filled = 1
-                Every = 9
-                Waited = 0
-                Stopped = false } ] }
+            [ { clock with
+                  Every = 9
+                  Name = "the-other" } ] }
 
 let private withDanger stage =
     { full with
@@ -94,6 +102,16 @@ let private step (model: Fake) pages =
     (PlotStep.plotStep model.Calls pages CancellationToken.None).GetAwaiter().GetResult()
 
 let private stage (result: PlotStep.PlotStep) = result.Notebook |> Option.bind _.Danger |> Option.map _.Stage
+
+let private boar =
+    { Name = "Bristling Boar"
+      Look = "a huge black boar"
+      Kind = FoeKind "wolf" }
+
+/// `full` with the clock about to fill, and this in its `Comes`.
+let private filling comes =
+    { full with
+        Clocks = [ { clock with Comes = comes } ] }
 
 let private agent name client = Llm.agent client name "" 0.0f
 
@@ -194,6 +212,88 @@ let tests =
                   (stage (step { ignored with Calls = broken } pages))
                   (Some(DangerStage.Over 1))
                   "no odds: let go"
+          }
+
+          test
+              "a clock that fills with a new foe brings one: a note asks for the warning, and it is made once a page shows it" {
+              let model = fake (fun _ -> false)
+              let ready = filling (Some(Arrival.NewFoe boar))
+              let result = step model (pagesWith opening ready @ [ turnPage 1 ])
+              Expect.isEmpty (agents model) "no question, no call"
+              let after = Expect.wantSome result.Notebook "recorded"
+              Expect.isEmpty after.Pending "not also told as something away from the party"
+              let world = Evolve.fold (Evolve.fold Evolve.empty opening) (result.Arc @ [ NotebookUpdated after ])
+
+              Expect.isFalse
+                  (world.Characters.Values |> Seq.exists (fun one -> one.Name = "Bristling Boar"))
+                  "not made yet"
+
+              match after.Danger |> Option.map _.Stage with
+              | Some(DangerStage.Coming(threat, 0, Some make)) ->
+                  Expect.equal (threat, make.Name) ("it finds the party's fire", "Bristling Boar") "on its way"
+              | other -> failtestf "not on its way: %A" other
+
+              let first =
+                  { turnPage 1 with
+                      Plotted = Some after
+                      Arced = Some result.Arc }
+
+              let pages = pagesWith opening ready @ [ first ]
+              let note = NotebookPrompts.notebookNote world pages false
+              Expect.stringContains note "DANGER: it finds the party's fire" "the clock's last step"
+              Expect.stringContains note "Bristling Boar" "and who comes"
+              Expect.stringContains note "do not create it" "and who makes it"
+
+              let shows = fake (fun agent -> agent = "threatcheck")
+              let second = step shows (pages @ [ turnPage 2 ])
+              Expect.equal (stage second) (Some(DangerStage.Warned 2)) "the page showed it"
+              Expect.equal (agents shows) [ "threatcheck" ] "no need to ask whether it is an enemy"
+              let world = Evolve.fold world second.Arc
+              let boar = world.Characters.Values |> Seq.find (fun one -> one.Name = "Bristling Boar")
+              Expect.equal (boar.Attitude, boar.Location) (Hostile, world.PartyLocation) "an enemy, here"
+              Expect.equal boar.StatBlock (Some "wolf") "with its stat block"
+
+              Expect.equal
+                  (second.Notebook |> Option.bind _.Danger |> Option.map _.Foe)
+                  (Some boar.Id)
+                  "the danger's own"
+          }
+
+          test "a clock that fills with a foe the story has brings that one" {
+              let result =
+                  step
+                      (fake (fun _ -> false))
+                      (pagesWith setup (filling (Some(Arrival.Someone foeId))) @ [ turnPage 1 ])
+
+              Expect.equal
+                  (stage result)
+                  (Some(DangerStage.Coming("it finds the party's fire", 0, None)))
+                  "the wolf, not made again"
+          }
+
+          test "a clock that brings no foe, an arc's front, or a foe too strong keeps today's note" {
+              let bear =
+                  { boar with
+                      Kind = FoeKind "brown-bear" }
+
+              for name, comes in
+                  [ "a hazard", Some(Arrival.Nobody NoFoe.Hazard)
+                    "a front", None
+                    "too strong", Some(Arrival.NewFoe bear)
+                    "no enemy", Some(Arrival.Someone(CharacterId "mira")) ] do
+                  let result = step (fake (fun _ -> false)) (pagesWith opening (filling comes) @ [ turnPage 1 ])
+                  let after = Expect.wantSome result.Notebook "recorded"
+                  Expect.equal after.Pending [ Meanwhile "it finds the party's fire" ] $"{name}: today's note"
+                  Expect.isNone after.Danger $"{name}: no danger"
+          }
+
+          test "the plotter chooses who comes: people the story has, kinds fair to the party, or nobody" {
+              let schema = Schema.plan (Evolve.fold Evolve.empty setup)
+
+              for word in [ "Someone"; "NewFoe"; "Nobody"; "Hazard"; "Elsewhere"; "wolf" ] do
+                  Expect.stringContains schema $"\"{word}\"" word
+
+              Expect.isFalse (schema.Contains "brown-bear") "too strong for them"
           }
 
           testTask "the strike page: the Resolver is told, and the fight begins as the page closes" {

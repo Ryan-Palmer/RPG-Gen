@@ -27,6 +27,11 @@ type PromiseId = PromiseId of string
 [<Struct>]
 type HealerId = HealerId of string
 
+/// The kind of creature a clock's new foe is (#315): the key of a stat block that is a fair danger to this party
+/// (`Dangers.kinds`).
+[<Struct>]
+type FoeKind = FoeKind of string
+
 /// Where a new character or place goes: "here" (the party's location after earlier ops) or a location id.
 /// A plain string in JSON, so the model writes it as naturally as it writes any id (Phase 1 finding: a mixed
 /// string-or-object union biased Gemma toward the bare string under grammar-constrained decoding).

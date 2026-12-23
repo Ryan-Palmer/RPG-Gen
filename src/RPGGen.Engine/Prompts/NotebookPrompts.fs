@@ -18,7 +18,7 @@ let plotter =
       "A plan sets pressure and direction. It never decides what the party does or how things end."
       ""
       "- A secret is a truth about this world that the players do not know yet and that would change what they do. Truth: one plain sentence. Clues: two or three different ways to learn of it. A clue is one sentence saying what the party would see, hear, find or be told; it points toward the truth and never states it. Where: the place, person or thing in the state that holds the clue (AtPlace, WithPerson or OnThing, by id), or Anywhere with how it reaches the party. Put the clues of one secret in different spots, at least one of them where the party is now or will soon be. Never on a party member."
-      "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Pace: Fast, Steady or Slow."
+      "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Comes: who comes at the party itself with the last step, to attack, rob, seize or hunt them. Someone, by id, when it is a person or creature already in the state. NewFoe when it is one the state does not have: Name is what the party would call it on sight, two to four words; Look is one plain sentence; Kind is the closest kind of creature. If the steps speak of many, name the one who comes ahead of the rest. Nobody when no one comes at the party: Hazard for water, fire, weather, magic or a collapse; Sign for something only seen, heard or learned; Elsewhere for what happens to others or in another place. Pace: Fast, Steady or Slow."
       "- The scene is what the party is in the middle of right now, in the place where they are: one question about the next few minutes of the story, ending in a question mark. It is not the quest and not the whole adventure: whatever the party does, it has its answer within three or four pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
       ""
       "Use only people, places and things that are in the state, by the ids in [brackets]. Build on what has already happened and never contradict it. Keep to the world's tone and limits. Do not repeat anything already in your notebook." ]
@@ -237,18 +237,34 @@ let answerQuestion (name: string) (input: string) (beat: string) (order: string 
         $"nothing that happened stops {name}"
         order
 
-/// The danger's line in the Resolver's note (#286): the page the player answers on, and the page that ends with the
-/// attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
+/// The danger's line in the Resolver's note (#286): the page that must show it, the page the player answers on, and
+/// the page that ends with the attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
 let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
-    match Dangers.live pages world with
+    match
+        Dangers.live pages world
+        |> Option.bind (fun danger -> Dangers.foeOf world danger |> Option.map (fun foe -> danger, foe))
+    with
     | None -> []
-    | Some danger ->
-        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+    | Some(danger, foe) ->
+        let foe, unmade =
+            if world.Characters.ContainsKey foe.Id then
+                $"{foe.Name} [{Id.character foe.Id}]", ""
+            else
+                match danger.Stage with
+                | DangerStage.Coming(_, _, Some make) ->
+                    foe.Name,
+                    $" {foe.Name} ({make.Look}) is added to the world for you after this page: do not create it."
+                | _ -> foe.Name, ""
 
-        if strikes then
+        match danger.Stage with
+        | DangerStage.Coming(threat, _, _) ->
+            [ $"DANGER: {threat} It reaches the party on this page, whatever they are doing: {foe} comes at them. Say plainly in the beat that {foe} is here in front of them and means them harm. Nobody is hurt yet and no fight starts: the party must have time to answer.{unmade}" ]
+        | DangerStage.Striking _ when strikes ->
             [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
-        else
+        | DangerStage.Warned _
+        | DangerStage.Striking _ ->
             [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready. No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
+        | DangerStage.Over _ -> []
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.

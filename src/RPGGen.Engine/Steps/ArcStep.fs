@@ -476,6 +476,19 @@ let private openingArrivals (world: World) (arc: Arc) : Event list =
               | _ -> () ]
         | _ -> [])
 
+/// What code itself makes between pages, decided like a setup's ops: the world after, and the events.
+let codeMade (seed: uint64) (world: World) (ops: Op list) =
+    let context: Decide.Context =
+        { Rng = Rng.seeded seed
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let after, events, _ = Decide.applyOps context world ops
+    after, events
+
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
 /// setup's. Cast people already in the world are only brought there.
 let openingPeople (world: World) : Event list =
@@ -491,15 +504,7 @@ let openingPeople (world: World) : Event list =
         if ops.IsEmpty then
             openingArrivals world arc
         else
-            let context: Decide.Context =
-                { Rng = Rng.seeded 11UL
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let after, events, _ = Decide.applyOps context world ops
+            let after, events = codeMade 11UL world ops
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
 /// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
@@ -518,20 +523,7 @@ let siteRoutes (world: World) (page: int) : Event list =
 
     let ops = made |> List.map creation
 
-    let created =
-        if ops.IsEmpty then
-            []
-        else
-            let context: Decide.Context =
-                { Rng = Rng.seeded (uint64 (13 + page))
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let _, events, _ = Decide.applyOps context world ops
-            events
+    let created = if ops.IsEmpty then [] else codeMade (uint64 (13 + page)) world ops |> snd
 
     let pickedBinds =
         picked

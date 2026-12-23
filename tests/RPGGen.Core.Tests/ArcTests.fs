@@ -600,6 +600,7 @@ let private safeTests =
                   { Name = "c"
                     Owner = None
                     Steps = [ "a"; "b" ]
+                    Comes = None
                     Filled = 0
                     Every = 1
                     Waited = 0

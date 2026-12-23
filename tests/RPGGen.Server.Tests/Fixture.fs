@@ -30,6 +30,13 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
         [ { Name = line "clock"
             Owner = None
             Steps = [ line "step" ]
+            Comes =
+              Some(
+                  RPGGen.Core.Arrival.NewFoe
+                      { Name = line "comes"
+                        Look = line "comes-look"
+                        Kind = RPGGen.Core.FoeKind "wolf" }
+              )
             Filled = 0
             Every = 2
             Waited = 0
@@ -46,7 +53,7 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       Danger =
         Some
             { Foe = who
-              Stage = RPGGen.Core.DangerStage.Warned 1 } },
+              Stage = RPGGen.Core.DangerStage.Coming(line "threat", 0, None) } },
     [ "truth"
       "clue"
       "site"
@@ -57,5 +64,8 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
       "ending"
       "meanwhile"
       "complication"
-      "over" ]
+      "over"
+      "threat"
+      "comes"
+      "comes-look" ]
     |> List.map line
