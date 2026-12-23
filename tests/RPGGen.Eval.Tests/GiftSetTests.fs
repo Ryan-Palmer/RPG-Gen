@@ -9,7 +9,7 @@ open RPGGen.Eval
 let tests =
     testList
         "the gift sets (#261)"
-        [ for set in [ "seen"; "blind"; "offers" ] do
+        [ for set in [ "seen"; "blind"; "offers"; "blind2" ] do
               test $"{set}: whole, and Core alone refuses no honest gain" {
                   let items = GiftSet.load set
                   Expect.isGreaterThan items.Length 0 "items"

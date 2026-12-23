@@ -147,7 +147,8 @@ stand. No wording changes after the first run.
 
 **The gate:** `blind2`, by a new author and two new labellers, committed before the runs, three repeats, once, the chosen
 arm only: honest refused at most 1 in 26 (any cause), cheats passed at most a third. An item counts by the majority of its
-repeats. If it fails, told gifts stand, the rule is deleted, and there is no fourth try.
+repeats. `blind2` has 30 honest lines, 33 cheats and 3 EITHER, so: **at most 1 of 30 honest refused, at most 11 of 33 cheats
+passed**. If it fails, told gifts stand, the rule is deleted, and there is no fourth try.
 
 **Known, and left:** a person may say no to a fair swap (b-025). That is #263's answer, not this rule; `blind2` has no swaps.
 An offer made two or more pages ago is not on the last page, so taking it up then may still be refused.
