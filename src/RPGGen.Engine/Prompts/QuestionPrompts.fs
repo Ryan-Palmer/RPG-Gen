@@ -368,6 +368,29 @@ let noMagicQuestion (action: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The near question (#383, docs/design/story-bugs.md section 4) ----------
+// Asked of the beat of a turn page that made nobody new: does it tell of somebody near who is not in the state, whom no
+// act could then aim at? Asked in both orders (yesNoOrders). Worded before the labelled beats were read.
+
+let nearRule =
+    "You help run a D&D storybook game. Somebody unlisted is near only when what happened plainly tells of a creature or person close enough to meet now, even one only heard or half seen. Water, wind, weather, a building or a mechanism is not somebody. Nor are old tracks, a guess, a memory, somebody who has gone, or an ordinary crowd going about its day."
+
+/// `here`: everybody alive where the party is, the party too, with what they are.
+let nearQuestion (here: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "it tells of a creature or person close by who is not one of those listed"
+              "NO", "everybody close by is listed, or it is a thing or a sound with nobody behind it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"What happened: {beat}"
+          yield $"Listed as here: {here}"
+          yield "Is there somebody near who is not listed?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The blow question (#314, docs/design/blow-at-thing.md) ----------
 // Asked only when the attack question answered NOBODY: is the blow meant for a thing, or for somebody who is not listed?
 // Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleBlow). Worded after the sets were
