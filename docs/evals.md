@@ -34,6 +34,9 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
+Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it in a place or ended it), `destroyed:<item>` and
+`kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`).
+
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
 
