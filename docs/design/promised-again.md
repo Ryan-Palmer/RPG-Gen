@@ -1,6 +1,6 @@
 # The same reward promised again (#332)
 
-Status: counts and a proposal (23 Dec). Nothing is built.
+Status: rule E built (23 Dec), agreed with the coordinator. No prompt changes, so no eval run and no new cassette.
 
 **The fault.** Reeve Aldous paid 50 gp for the wolf, then promised and paid the same 50 gp twice more. "One open promise each" does not stop it: the first was paid.
 
@@ -26,6 +26,12 @@ Status: counts and a proposal (23 Dec). Nothing is built.
 spot. B would refuse a bounty paid per goblin ear for ever; E lets it stand once the party has been out for more.
 
 It needs one new fact in Core: a paid promise is "just paid" until the party moves.
+
+**Built:** `World.PaidHere` holds the coin paid on each promise since the party last moved. `Promises.justPaid` reads it, and `PromiseReward` is refused when it says yes. The whole sum counts, whether it was
+paid to one member, as equal sums to two, in parts or as a purse. Paying is never judged by this rule, only promising. Part payments on a promise still open are kept when the party moves. A promise
+that lapsed does not count as paid.
+
+**The built rule on every saved promise** (`spikes/promised-again-332/rule.fsx`): stories 2 of 58 refused, exploit answers 1 of 229. These are the 3 repeats and nothing else.
 
 **What E misses:** a different sum for the same work, and the same reward promised again after the party has been away. Neither is in the saved runs.
 

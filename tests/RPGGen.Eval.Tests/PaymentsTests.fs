@@ -254,6 +254,74 @@ let tests =
               Expect.hasLength (apply paid [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]).Rejected 1 "paid once"
           }
 
+          test "a reward just paid is not promised again until the party moves (#332)" {
+              let promise cp = PromiseReward(aldous, cp, None, "killing the wolf")
+              let world ops = (apply hall.Value ops).World
+              let refused world op = (apply world [ op ]).Rejected.Length = 1
+
+              // However it was paid: to one member, the same sum to two, in parts, or as the purse.
+              let ways =
+                  [ [ KeepPromise(reeve, true, [ to' bram 5000 ]) ]
+                    [ KeepPromise(reeve, true, [ to' bram 2500; to' mira 2500 ]) ]
+                    [ KeepPromise(reeve, false, [ to' bram 2000 ]); PayPromise(reeve, mira, 3000, []) ]
+                    [ TransferItem(ItemId "reward-purse", Destination "bram") ] ]
+
+              for way in ways do
+                  let applied = apply hall.Value way
+                  Expect.isEmpty applied.Rejected $"paying is no repeat: {way}"
+                  Expect.isEmpty (Promises.opened applied.World) $"closed: {way}"
+                  Expect.isTrue (refused applied.World (promise 5000)) $"the same 50 gp: {way}"
+
+                  for other in [ 1000; 2000; 2500; 3000 ] do
+                      Expect.isFalse (refused applied.World (promise other)) $"{other} is another reward: {way}"
+
+                  Expect.isFalse
+                      (refused applied.World (PromiseReward(maud, 5000, None, "the crypt")))
+                      "somebody else's promise"
+
+              Expect.hasLength (apply hall.Value (ways.Head @ [ promise 5000 ])).Rejected 1 "in the answer that pays it"
+
+              let part = world [ KeepPromise(reeve, false, [ to' bram 2000 ]) ]
+              let rest = apply part [ KeepPromise(reeve, true, [ to' bram 3000 ]) ]
+              Expect.isEmpty rest.Rejected "the rest on a later page"
+              Expect.isTrue (refused rest.World (promise 5000)) "the whole again"
+
+              let moved = Evolve.evolve (world ways.Head) (PartyMoved(hall.Value.PartyLocation, hall.Value.Party))
+              Expect.isFalse (refused moved (promise 5000)) "the same bounty for new work, once the party has been out"
+          }
+
+          test "an item just handed over as the reward is not promised again; a lapsed promise can be made again (#332)" {
+              let world = hall.Value
+
+              let salve =
+                  world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy(CharacterId "reeve-aldous"))
+
+              let owed =
+                  { world with
+                      Promises =
+                          world.Promises
+                          |> List.map (fun promise ->
+                              { promise with
+                                  Cp = 0
+                                  Item = Some salve.Id }) }
+
+              let paid = (apply owed [ KeepPromise(reeve, true, [ to' bram 0 ]) ]).World
+              let returned = Evolve.evolve paid (ItemTransferred(salve.Id, HeldBy aldous))
+              let again = PromiseReward(aldous, 0, Some salve.Id, "the wolf")
+              Expect.hasLength (apply returned [ again ]).Rejected 1 "given back, then promised again"
+              let coin = PromiseReward(aldous, 5000, None, "the wolf's mate")
+              Expect.isEmpty (apply paid [ coin ]).Rejected "coin is another reward"
+
+              let lapsed =
+                  Evolve.fold
+                      ((apply world [ KeepPromise(reeve, false, [ to' bram 2000 ]) ]).World)
+                      [ PromiseLapsed reeve ]
+
+              Expect.isEmpty
+                  (apply lapsed [ PromiseReward(aldous, 2000, None, "the wolf") ]).Rejected
+                  "only a promise paid in full counts"
+          }
+
           // Side quests do not pay yet. By their plan (docs/design/side-quests-in-play.md section 6) code makes the hand-in's
           // promise at the climax, as this event, and the page's answer pays it.
           test "a side quest's pay, promised by code, is paid once (#272)" {
