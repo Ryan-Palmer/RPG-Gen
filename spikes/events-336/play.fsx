@@ -1,6 +1,8 @@
 // #336 whole-story run (the plan: docs/design/player-paced.md section 12). From each frozen opening (page 0, with its
 // arc, its act 1 not yet detailed), the plot step details the act and drafts its events, then a cooperative player is
-// told to make for the first event's place. A story stops one page after the event is told, or at five turn pages.
+// told to make for the first event's place, and one page after it is told (or after page 4) for the turning point's
+// place (#335's marks). A story stops two pages after the turning point opens, or at eight turn pages. All ten openings
+// are drafted; seven are played.
 // Page 1 of every story is played before any page 2. Needs Gemma in eval mode.
 //   dotnet build src/RPGGen.Eval -o .run/ev-build
 //   dotnet fsi --lib:.run/ev-build -r:<each dll> spikes/events-336/play.fsx <out.jsonl> <cap minutes>
@@ -21,7 +23,8 @@ type Start =
       Place: string
       Event: string }
 
-let turns = 5
+let turns = 8
+let played = [ 0; 1; 4; 5; 7; 8; 9 ]
 let args = fsi.CommandLineArgs |> Array.skip 1
 let out = args[0]
 let cap = TimeSpan.FromMinutes(float args[1])
@@ -50,6 +53,8 @@ type Story =
       mutable Pages: Page list
       mutable Target: string
       mutable ToldAt: int option
+      mutable Turn: string
+      mutable OpenedAt: int option
       mutable Dead: bool }
 
 let private plot (story: Story) =
@@ -83,6 +88,9 @@ let private write (story: Story) (number: int) (input: string) (broken: obj) =
 let step (story: Story) (number: int) =
     task {
         try
+            if number > (story.ToldAt |> Option.map ((+) 1) |> Option.defaultValue 4) then
+                story.Target <- story.Turn
+
             let header = Runner.header None story.Scenario story.Start.Seed
 
             let bot =
@@ -114,6 +122,12 @@ let step (story: Story) (number: int) =
                     && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsHappeningTold)
                 then
                     story.ToldAt <- Some number
+
+                if
+                    story.OpenedAt.IsNone
+                    && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsBeatOpened)
+                then
+                    story.OpenedAt <- Some number
 
                 write story number said (box (Invariants.checkPage before (List.last story.Pages)))
         with error ->
@@ -158,6 +172,8 @@ let clock = Stopwatch.StartNew()
                     Pages = [ { opening with Plotted = None; Arced = None } ]
                     Target = ""
                     ToldAt = None
+                    Turn = ""
+                    OpenedAt = None
                     Dead = false } ]
 
     for story in stories do
@@ -182,9 +198,18 @@ let clock = Stopwatch.StartNew()
                              What = happening.What
                              Needs = List.map name happening.Needs |} ]
 
+            story.Turn <-
+                world.Arc
+                |> Option.bind (fun arc -> StoryArc.turnOf 1 arc |> Option.bind (StoryArc.placeOf arc))
+                |> Option.map _.Name
+                |> Option.defaultValue "somewhere new"
+
             match drafted with
             | first :: _ -> story.Target <- first.Place
-            | [] -> story.Dead <- true
+            | [] -> story.Target <- story.Turn
+
+            if not (List.contains story.Index played) then
+                story.Dead <- true
 
             let turn =
                 world.Arc |> Option.bind (StoryArc.turnOf 1) |> Option.map _.What |> Option.toObj
@@ -203,7 +228,7 @@ let clock = Stopwatch.StartNew()
             if
                 not story.Dead
                 && clock.Elapsed < cap
-                && (story.ToldAt |> Option.forall (fun told -> number <= told + 1))
+                && (story.OpenedAt |> Option.forall (fun opened -> number <= opened + 2))
             then
                 do! ModelGuard.ensure (ModelGuard.live mode) "before a page"
                 do! step story number

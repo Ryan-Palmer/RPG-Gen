@@ -408,9 +408,14 @@ turn pages (`spikes/events-336/play.fsx`, cap 20 minutes, eval mode). Two reader
 
 The player is told where to go, so this measures drafting and telling, not finding.
 
-**With #335's review fixes (`arrival-335.md`).** The run plan above also repeats #335's marks for the turning point, read
-on the same stories: told once, none twice, and no act ends before page 3. An event is told once: a party whose action
-takes it away on the telling page has missed it. An event is never drafted where the party stands.
+**Changed with #335's review fixes, before the run**, so that one run covers both (the coordinator: the same 20
+minutes). All ten openings are drafted; seven are played (0, 1, 4, 5, 7, 8, 9). The player makes for the first event's
+place, then, one page after the telling (or after page 4), for the turning point's place; a story stops two pages after
+the turning point opens, or at eight pages. The event marks become: at least 5 stories reach the event's place; of those,
+all but one told exactly once, none twice. #335's marks, on the same stories: at least 4 reach the turning point's place;
+of those, its event told exactly once in all but one, none twice; no act ends before page 3 more than once. An event is
+told once: a party whose action takes it away on the telling page has missed it. An event is never drafted where the
+party stands.
 
 ### Slice 2: belief
 
