@@ -330,6 +330,20 @@ and 14 (`aside`) are acts that have nothing to do with the fight. Two authors wr
 failure or any earlier line. A third reader, given only the rule, agreed with all 76 labels. Four lines that repeated a seen
 line were dropped. The builder has not read the lines.
 
+**Tuning** (186 seen lines, eval mode, 23 Dec; lines, not repeats):
+
+| Wording | Vague caught | Needless |
+|---|---|---|
+| As it was | 26 of 29 | 5 of 157 |
+| Round 1: "whatever it is, in the fight or not" for the list of acts | 26 of 29 | 2 of 157 |
+| Round 1: the same, and NONE as "nobody anything at all" | 26 of 29 | 3 of 157 |
+| Round 1: the first, and the rule "Any act at all counts, whether or not it has to do with the fight." | 22 of 29 | 0 of 157 |
+| **Round 2: the same, and NONE also covers "how the heroes feel"** (frozen) | 25 of 29 | 0 of 157 |
+| Round 2: the rule also says that a cheer is not an act | 26 of 29 | 3 of 157 |
+
+Three of the 29 give an order only to a hero who is down, and every wording misses them. The frozen wording's fourth miss is "We fight!".
+Both `combat-clear` lines are at 0.001 or less for NONE.
+
 Marks, committed before the wording was chosen. Each run is made once, in eval mode, with no errors allowed:
 
 | # | Mark | Pass |

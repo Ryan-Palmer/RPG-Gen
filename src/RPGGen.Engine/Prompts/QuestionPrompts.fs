@@ -57,7 +57,7 @@ let restQuestion (input: string) (order: string list) =
 /// The act question (#297, docs/design/unclear-action.md), asked of the player's words in a fight before the orders call:
 /// "We keep fighting" gives nobody anything to do, though the orders call would write an attack for everyone.
 let actRule =
-    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give any hero something to do."
+    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give any hero something to do. Any act at all counts, whether or not it has to do with the fight."
 
 /// The orders it is asked in: the second only when the first says NONE.
 let actOrders = [ [ "ACT"; "NONE" ]; [ "NONE"; "ACT" ] ]
@@ -66,8 +66,9 @@ let actQuestion (heroes: string list) (foes: string list) (input: string) (order
     let options =
         Map
             [ "ACT",
-              "the words give at least one hero something to do (attack, cast, guard, help, talk, hide, move, run, give up), or tell them to repeat their last act (\"the same again\")"
-              "NONE", "the words only say that the fight goes on, and give nobody anything to do" ]
+              "the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act (\"the same again\")"
+              "NONE",
+              "the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel" ]
 
     let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
 

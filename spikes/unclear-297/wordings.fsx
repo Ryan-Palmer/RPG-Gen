@@ -25,15 +25,23 @@ let any =
         Act =
             "the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act (\"the same again\")" }
 
+let anyRule =
+    { any with
+        Name = "any+rule"
+        Rule = head.Rule + " Any act at all counts, whether or not it has to do with the fight." }
+
+/// Round 1 (23 Dec): head, any, any+rule, and any with "the words give nobody anything at all to do: they only say that the
+/// fight goes on" (results in docs/design/unclear-action.md section 11). Round 2:
 let wordings =
-    [ head
-      any
-      { any with
-          Name = "any+rule"
-          Rule = head.Rule + " Any act at all counts, whether or not it has to do with the fight." }
-      { any with
-          Name = "any+nobody"
-          Nobody = "the words give nobody anything at all to do: they only say that the fight goes on" } ]
+    [ { anyRule with
+          Name = "any+rule+feel"
+          Nobody = "the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel" }
+      { anyRule with
+          Name = "any+rule2+feel"
+          Rule =
+              head.Rule
+              + " Any act at all counts, whether or not it has to do with the fight. A cheer, a feeling or \"we fight on\" is not an act."
+          Nobody = "the words give nobody anything to do" } ]
 
 let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
 let labelled = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "labelled")
