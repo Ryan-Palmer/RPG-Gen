@@ -267,6 +267,34 @@ type Aside =
       Rejected: Rejection list
       Events: Event list }
 
+/// What came of one offer at a trader's counter (#328, docs/design/trade-screen.md), attached to the latest page and
+/// stored beside the page log (Store: counter.jsonl), so a torn-out page takes it along and a fork keeps it. No time
+/// passes.
+type CounterEntry =
+    {
+        Trader: CharacterId
+        /// The deal in the ledger's words; None when nothing changed hands.
+        Line: string option
+        Roll: RollResult option
+        /// True: the deal before it is taken back, and `Events` are what stays of it (a roll made stays made).
+        TakesBack: bool
+        Events: Event list
+    }
+
+module CounterEntry =
+    /// The entries that count, oldest first: without the deals taken back.
+    let standing (entries: CounterEntry list) =
+        entries
+        |> List.fold
+            (fun kept entry ->
+                match entry.TakesBack, kept with
+                | true, _ :: earlier when entry.Events.IsEmpty -> earlier
+                // What stays of it is an entry like any other, so the list can be read again.
+                | true, _ :: earlier -> { entry with TakesBack = false } :: earlier
+                | _ -> entry :: kept)
+            []
+        |> List.rev
+
 /// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
 /// read, after the page it is written on. The slice then carries the whole story in short and one line per page since
 /// (Slice.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
@@ -320,8 +348,8 @@ type Page =
         Image: string option // path relative to the story folder
         Audio: string option
         Timings: Map<string, float> // stage -> seconds
-        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
-        /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
+        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold last of the
+        /// page's (Evolve.pageEvents). Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
         Asides: Aside list option
         /// A model-written title for the chapter this page begins (#113), set by the Server when the page is written, if
         /// it begins one and the model answered; None otherwise (and in older logs): the chapter keeps its code-made name.
@@ -331,11 +359,11 @@ type Page =
         /// chronicle.jsonl on load). Missing = None.
         Chronicle: Chronicle option
         /// The DM's notebook as the plot step left it after this page (#30), if the step ran; it is folded after the
-        /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
+        /// page's events and `Arced` (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
         /// load), and never shown to the players. Missing = None.
         Plotted: DmNotebook option
         /// The story arc's events of the plot step after this page (#211, docs/design/story-arc.md §9): binds, beats,
-        /// acts, judged places, revisions. Folded after the page's events and asides, before `Plotted`
+        /// acts, judged places, revisions. Folded after the page's events, before `Plotted`
         /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on load), never shown to the
         /// players. Missing = None.
         Arced: Event list option
@@ -347,6 +375,9 @@ type Page =
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option
+        /// What happened at traders' counters while this was the latest page (#328), oldest first; its events fold last
+        /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges counter.jsonl on load). Missing = None.
+        Counter: CounterEntry list option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
@@ -371,7 +402,7 @@ type StoryHeader =
         /// keeps its parent's. None (missing in a story begun before presets, or a tale): the world bible's ArtStyle.
         Style: string option
         /// The difficulty chosen in the wizard (#154); a fork keeps its parent's. None (missing in a story begun before
-        /// it, a tale, or a request without one): Hard, the rule before #154 (`Encounter.tierFor`).
+        /// it, a tale, or a request without one): the rules before #154, Hard's budget (`Encounter.tierFor`) and nothing else of Hard's.
         Difficulty: StoryDifficulty option
         /// Set only on a sequel (#223, Sequel.fs) and its forks; missing reads as None.
         Follows: FollowsLink option

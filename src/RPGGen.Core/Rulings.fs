@@ -256,7 +256,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -397,14 +397,7 @@ let private acquired (world: World) (ops: Op list) =
                 buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, item.Quantity, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
 
@@ -565,7 +558,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion, a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -590,15 +583,41 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofSeq
 
+    // Everyone healed after a spell slot was spent (#333): the spell that spent it rolled its own dice.
+    let spellHealed =
+        mechanics
+        |> List.skipWhile (function
+            | ResourceSet(_, pool, _) -> not (Spellcasting.isSlotPool pool)
+            | _ -> true)
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
+
+/// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
+/// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
+/// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
+/// out is the players' doing. Returns the ops to apply and the dropped ones, each with the reason.
+let dropHeroConditions (world: World) (ops: Op list) =
+    let drop, keep =
+        ops
+        |> List.partition (function
+            | AddCondition(who, _, _) -> List.contains who world.Party
+            | _ -> false)
+
+    keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
 
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
@@ -626,10 +645,15 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
+        /// The refused ops that would have changed nothing (`Decide.Applied.Idle`, #325), each with its position in the
+        /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
+        Idle: (int * Op) list
         XpDropped: Rejection list
         OvercomeXp: Event list
         /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
         Accepted: (Op * World) list
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
+        Lowered: PageLimit.Lowered option
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -638,8 +662,10 @@ type Paid =
 /// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
-    let awards, others = ops |> List.partition _.IsAwardXp
-    let applied = Decide.applyInOrder context world others
+    let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
+    let awards = awards |> List.map snd
+    let applied = Decide.applyInOrder context world (others |> List.map snd)
+    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused.Op)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
@@ -653,22 +679,28 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         { World = after
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          Lowered = applied.Lowered }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
         { World = paid.World
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
+          Idle = idle
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Accepted = applied.Accepted @ paid.Accepted
+          Lowered = applied.Lowered }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          Lowered = applied.Lowered }

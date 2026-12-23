@@ -794,6 +794,33 @@ let sneakAttack =
                   "the first only"
           }
 
+          test "nor when the first wound's reason goes on after the Sneak Attack (#346: a skeleton and a sling)" {
+              let boned =
+                  { party with
+                      Items = party.Items.Change(sword, Option.map (fun item -> { item with Kind = Weapon "sling" }))
+                      Characters =
+                          party.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      StatBlock = Some "skeleton"
+                                      Hp = { wolf.Hp with Current = 40; Max = 40 } })
+                          ) }
+
+              // 1 + 3 + Sneak Attack 2, then 1 + 3 alone (the skeleton takes both twice).
+              let outcome =
+                  run
+                      [ 15; 1; 2; 15; 1; 6 ]
+                      boned
+                      [ act miraId "Mira stones the wolf" (Attack(wolfId, Some sword))
+                        act miraId "Mira stones the wolf again" (Attack(wolfId, Some sword)) ]
+
+              Expect.equal
+                  (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
+                  [ 6; 4 ]
+                  "the first only"
+          }
+
           test "in a round the rogue who moves in beside a companion gets it; alone in the fight she does not" {
               let together = fighting [ member' miraId 18; member' bramId 12; foe wolfId 10 Near ] party
               let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))

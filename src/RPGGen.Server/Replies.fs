@@ -13,6 +13,20 @@ let json (value: 'T) : HttpHandler =
             return Some ctx
         }
 
+/// The request's JSON body, or None when it is missing or does not read.
+let bodyOf<'Body> (ctx: HttpContext) =
+    task {
+        try
+            let! body = ctx.BindJsonAsync<'Body>()
+
+            return
+                match box body with
+                | null -> None
+                | _ -> Some body
+        with _ ->
+            return None
+    }
+
 let problem status (message: string) : HttpHandler = setStatusCode status >=> json {| error = message |}
 
 /// Run `handler` only for an id with the shape Store gives (Store.isStoryId). Anything else is a 404 before a

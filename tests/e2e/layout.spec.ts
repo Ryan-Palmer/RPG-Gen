@@ -1,0 +1,206 @@
+// Where things sit on the desk (#342), against the fake engine: faults found by walking the page as a new player.
+import { expect, test } from "@playwright/test";
+import type { Page as BrowserPage } from "@playwright/test";
+
+const phone = { width: 390, height: 844 };
+
+async function open(page: BrowserPage, address = "/#/silver-compass") {
+  await page.goto(address);
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+}
+
+const box = async (page: BrowserPage, part: string) => (await page.locator(part).boundingBox())!;
+
+test("the leather cover lies evenly behind the open book, and pushes nothing down on a phone", async ({ page }) => {
+  await open(page);
+  const [cover, spread] = [await box(page, ".book > .cover"), await box(page, "#spread")];
+  const middle = (part: { x: number; width: number }) => part.x + part.width / 2;
+  expect(Math.abs(middle(cover) - middle(spread))).toBeLessThan(2);
+  expect(cover.height - spread.height).toBeLessThan(40);
+
+  await page.setViewportSize(phone);
+  const [ribbons, plate] = [await box(page, ".ribbons"), await box(page, "#left-page")];
+  expect(plate.y - (ribbons.y + ribbons.height)).toBeLessThan(20);
+});
+
+test("on a phone the recap is above the book and the DM's answer below it, each with its own close button", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  const inside = async (card: string, part: string) => {
+    const [outer, inner] = [await box(page, card), await box(page, part)];
+    expect(inner.x).toBeGreaterThan(outer.x);
+    expect(inner.y).toBeGreaterThan(outer.y);
+    expect(inner.x + inner.width).toBeLessThan(outer.x + outer.width);
+    expect(inner.y + inner.height).toBeLessThan(outer.y + outer.height);
+    return outer;
+  };
+  const recap = await inside("#previously", ".previously-close");
+  expect(recap.y + recap.height).toBeLessThan((await box(page, "#book")).y);
+
+  await page.locator("#input").fill("/ask Is Old Tam lying?");
+  await page.locator("#input").press("Enter");
+  const answer = await inside("#table-talk", ".table-talk-close");
+  const book = await box(page, "#book");
+  expect(answer.y).toBeGreaterThan(book.y + book.height - 1);
+  expect(answer.width).toBeGreaterThan(300);
+});
+
+test("on a phone the turn buttons rest at the book's foot, off the quill, and an open panel lies over them", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page, "/#/silver-compass/5");
+  // In reach at the lower corners while the page is read...
+  for (const corner of ["#previous", "#next"]) expect((await box(page, corner)).y).toBeGreaterThan(phone.height - 80);
+  // ...and at its foot no further than the book.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const quill = await box(page, "#turn");
+  for (const corner of ["#previous", "#next"]) {
+    const button = await box(page, corner);
+    expect(button.y + button.height).toBeLessThan(quill.y);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const { x, y, width, height } = await box(page, "#next");
+  await page.getByRole("button", { name: "Party" }).click();
+  // Polled: the panel slides in.
+  const above = () => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
+  await expect.poll(above).toBe("panel");
+  // The quill too, which is in view under a short page.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const overQuill = () =>
+    page.evaluate(() => {
+      const quill = document.querySelector("#turn")!.getBoundingClientRect();
+      return document.elementFromPoint(quill.x + quill.width / 2, quill.y + 20)?.closest("#panel, #turn")?.id;
+    });
+  await expect.poll(overQuill).toBe("panel");
+});
+
+test("the book keeps its size as the quill's buttons come and go, and on a phone the quill is as wide as the card", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#undo")).toBeVisible();
+  const latest = await box(page, "#spread");
+  await page.goto("/#/silver-compass/3");
+  await expect(page.locator("#latest")).toBeVisible();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  expect((await box(page, "#spread")).height).toBeCloseTo(latest.height, 0);
+
+  await page.setViewportSize(phone);
+  expect((await box(page, "#input")).width).toBeGreaterThan(300);
+});
+
+test("a volume's cover sits squarely beside its spine", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Library" }).click();
+  const volume = page.locator('.volume[data-story="silver-compass"]');
+  // The layout's own measures: the panel is tilted a hair on the screen.
+  // Both measured at one moment, again until they agree: the shelf may be drawn anew between two calls.
+  const gap = () =>
+    volume.evaluate((book) => {
+      const [spine, cover] = [book.querySelector<HTMLElement>(".spine")!, book.querySelector<HTMLElement>(".cover")!];
+      const beside = cover.offsetLeft - spine.offsetLeft - spine.offsetWidth;
+      return { drawn: spine.offsetHeight > 0, beside, top: cover.offsetTop - spine.offsetTop, height: cover.offsetHeight - spine.offsetHeight };
+    });
+  await expect.poll(gap).toEqual({ drawn: true, beside: 0, top: 0, height: 0 });
+});
+
+test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {
+  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await begun.body(); // the opening's events, streamed to the end
+  await page.setViewportSize(phone);
+  await open(page, `/#/${begun.headers()["x-story-id"]}`);
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  // The page's own words are in view as it is written, and still once it is done.
+  await expect(page.locator(".live .stage")).toHaveText("The scribe reads your words");
+  await expect(page.locator(".live .action")).toBeInViewport();
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(page.locator("#right-page .action")).toBeInViewport();
+  // Turned back and forth, a page is read from its picture down.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator("#previous").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await expect(page.locator("#left-page .plate-frame")).toBeInViewport({ ratio: 0.9 });
+});
+
+test("no ribbon's panel is wider than a phone", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  for (const name of ["Party", "Quests", "Places", "Journal", "Bestiary", "Gallery", "DM Screen", "Library"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    if (name === "DM Screen") await page.locator("#panel-body details summary").first().click();
+    const [needs, has] = await page.locator("#panel-body").evaluate((body) => [body.scrollWidth, body.clientWidth]);
+    expect(needs, name).toBeLessThanOrEqual(has!);
+    await page.locator("#panel-close").click();
+  }
+});
+
+test("the masthead's title stands over the middle of the book on a laptop, and is whole on a tablet", async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const title = await box(page, ".masthead-title");
+  expect(title.x + title.width / 2).toBeCloseTo(640, 0);
+  await page.setViewportSize({ width: 820, height: 700 });
+  expect(await page.locator("#story-title").evaluate((heading) => heading.scrollWidth - heading.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("a long title leaves the masthead's buttons on one line", async ({ page }) => {
+  await open(page);
+  const height = (await box(page, "#new-story")).height;
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator("#story-title").evaluate((title) => (title.textContent = "The Lantern Road and the Salt of the Seven Sisters, book 2, tale 2"));
+    expect((await box(page, "#new-story")).height).toBeCloseTo(height, 0);
+    const buttons = await box(page, "#new-story");
+    expect(buttons.x + buttons.width).toBeLessThanOrEqual(width);
+  }
+});
+
+test("the words of a page left while it was written are back in the quill after a reload", async ({ page, request }) => {
+  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await begun.body();
+  await open(page, `/#/${begun.headers()["x-story-id"]}`);
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator(".live .stage")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+  await expect(page.locator("#status")).toContainText("Your words are kept");
+  // Sent again, they make the page, and are not given back a second time.
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("");
+});
+
+test("with the server gone the reader is told so in plain words, and is back on the last page with the words kept", async ({ page }) => {
+  await open(page);
+  const last = (await page.locator("#book").getAttribute("data-page"))!;
+  await page.route("**/api/**", (route) => route.abort());
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator(".stage.error")).toContainText("server is not answering");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", last);
+  await expect(page.locator("#status")).toContainText("server is not answering");
+  await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+  // Words the reader then rubs out do not come back.
+  await page.locator("#input").fill("");
+  await page.unroute("**/api/**");
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("");
+});
+
+test("a panel is named for what it shows, and Escape in the settings gives the focus back to its button", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Quests" }).click();
+  await expect(page.locator("#panel")).toBeFocused();
+  await expect(page.locator("#panel")).toHaveAccessibleName((await page.locator("#panel .panel-title").innerText()).trim());
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-button").click();
+  await page.locator("#settings input[type=radio]").first().focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#settings-button")).toBeFocused();
+});
