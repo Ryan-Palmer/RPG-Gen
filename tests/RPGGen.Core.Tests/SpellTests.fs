@@ -1305,6 +1305,13 @@ let spellCheck =
 
               Expect.equal
                   (checkActs
+                      "Bram moves up while Wren casts sanctuary."
+                      [ "bram", "Bram moves up while Wren casts sanctuary"; "wren", "Wren casts sanctuary" ])
+                  [ "bram", None; "wren", Some "Wren does not know Sanctuary" ]
+                  "an intent that only speaks of the other's cast"
+
+              Expect.equal
+                  (checkActs
                       "Bram moves up while Wren prepares to cast cure wounds."
                       [ "bram", "Bram moves up"; "wren", "Wren gets ready" ])
                   [ "bram", None; "wren", None ]

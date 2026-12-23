@@ -316,7 +316,8 @@ let private castsIn (text: string) =
               | _ -> () ]
 
 /// The player's words cast an SRD spell, whoever casts it ("casts sanctuary on Fenn"). The no-magic question (#129)
-/// is not asked then: an unknown spell is refused by `refuseUnknown`, and a known one rightly needs magic.
+/// is not asked then: an unknown spell is refused by `refuseUnknown` (or, with several members named and no act of theirs
+/// plainly the cast, left to the Interpreter), and a known one rightly needs magic.
 let namesACast (input: string) = not (castsIn input).IsEmpty
 
 /// Each spell the player's words make a party member cast by its full name ("Ysolde casts sanctuary on Fenn"), with
@@ -348,7 +349,11 @@ let private castsNamed (world: World) (input: string) (actions: PlannedAction li
         actions
         |> List.exists (fun action ->
             action.Actor = character.Id
-            && castsIn action.Intent |> List.exists (fun (_, cast) -> cast.Key = spell.Key))
+            && castsIn action.Intent
+               |> List.exists (fun (before, cast) ->
+                   cast.Key = spell.Key
+                   // "Bram guards the door while Wren casts light" is not Bram's cast.
+                   && party |> List.forall (fun other -> other.Id = character.Id || (namedAt other before).IsNone)))
 
     castsIn input
     |> List.collect (fun (before, spell) ->
