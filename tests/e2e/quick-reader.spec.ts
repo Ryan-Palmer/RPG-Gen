@@ -189,12 +189,19 @@ test("a page that could not be fetched when it was ready is fetched again", asyn
   await open(page, id);
   await quill(page).fill("look around");
   // The first look at the finished page fails, as on a connection that blinks.
-  let looks = 0;
-  await page.route(`**/api/stories/${id}`, (route) => (looks++ ? route.fallback() : route.abort()));
+  let failed = false;
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const answer = await route.fetch();
+    const written = ((await answer.json()) as { Pages: unknown[] }).Pages.length > 3;
+    if (failed || !written) return route.fulfill({ response: answer });
+    failed = true;
+    await route.abort();
+  });
   await quill(page).press("Enter");
-  await expect.poll(() => looks, { timeout: 30_000 }).toBeGreaterThan(1);
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 30_000 }); // the stored page, not its draft
   await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
   await expect(status(page)).toHaveText("");
+  expect(failed).toBe(true);
   await quill(page).fill("walk on");
   await quill(page).press("Enter");
   await expect(quill(page)).toHaveValue("", { timeout: 20_000 });

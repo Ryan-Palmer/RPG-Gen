@@ -13,7 +13,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1, // the tests share one story folder and take turns in it
   retries: 0,
-  timeout: 45_000,
+  timeout: 120_000, // the longest tests write five pages; each wait inside has a limit of its own
   expect: { timeout: 10_000 },
   // In CI (GitHub Actions sets CI) also an HTML report, uploaded when a test fails.
   reporter: process.env.CI

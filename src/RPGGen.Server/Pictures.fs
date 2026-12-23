@@ -171,7 +171,7 @@ type Engraver =
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
-            /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
+            /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
         }

@@ -199,32 +199,60 @@ let ask
                         | None ->
                             try
                                 do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
-                                let scribe = Scribe.forStory id
 
-                                match! Scribe.claim scribe with
-                                | Error Scribe.Busy ->
-                                    return! problem 409 "a turn is being written; ask when the page is done" next ctx
-                                | Error refusal -> return! refused refusal next ctx
-                                | Ok claim ->
-                                    try
-                                        // Read again under the pen: a turn may have ended while the picture was drawn.
-                                        match Store.load stories id with
-                                        | Error error -> return! problem 404 error next ctx
-                                        | Ok latest ->
-                                            let page = latest.Pages.Length - 1
-                                            let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
+                                // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for
+                                // meanwhile waits for the answer rather than be refused (#361).
+                                return!
+                                    Pictures.drawing pictures (fun () ->
+                                        task {
+                                            let scribe = Scribe.forStory id
 
-                                            match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
-                                            | Error error ->
-                                                return! problem 502 (Failures.ofError "no answer" error) next ctx
-                                            | Ok answer ->
-                                                let aside = settle latest.World question answer |> onTheMap latest.Pages
+                                            match! Scribe.claim scribe with
+                                            | Error Scribe.Busy ->
+                                                return!
+                                                    problem
+                                                        409
+                                                        "a turn is being written; ask when the page is done"
+                                                        next
+                                                        ctx
+                                            | Error refusal -> return! refused refusal next ctx
+                                            | Ok claim ->
+                                                try
+                                                    // Read again under the pen: a turn may have ended while the picture was drawn.
+                                                    match Store.load stories id with
+                                                    | Error error -> return! problem 404 error next ctx
+                                                    | Ok latest ->
+                                                        let page = latest.Pages.Length - 1
 
-                                                match Store.appendAside stories id page aside with
-                                                | Ok() -> return! json (ofAside page answer aside) next ctx
-                                                | Error error -> return! problem 500 error next ctx
-                                    finally
-                                        Scribe.release scribe claim
+                                                        let schema =
+                                                            Schema.tableReply (
+                                                                PlayersView.world latest.Pages latest.World
+                                                            )
+
+                                                        match!
+                                                            backend.Ask
+                                                                schema
+                                                                (prompt latest question)
+                                                                ctx.RequestAborted
+                                                        with
+                                                        | Error error ->
+                                                            return!
+                                                                problem
+                                                                    502
+                                                                    (Failures.ofError "no answer" error)
+                                                                    next
+                                                                    ctx
+                                                        | Ok answer ->
+                                                            let aside =
+                                                                settle latest.World question answer
+                                                                |> onTheMap latest.Pages
+
+                                                            match Store.appendAside stories id page aside with
+                                                            | Ok() -> return! json (ofAside page answer aside) next ctx
+                                                            | Error error -> return! problem 500 error next ctx
+                                                finally
+                                                    Scribe.release scribe claim
+                                        })
                             with
                             | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested ->
                                 return Some ctx

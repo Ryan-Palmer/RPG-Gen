@@ -347,6 +347,7 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
 /** The latest page of a story just opened may have its plate being drawn still, for a turn this tab no longer hears (it
  *  was reloaded, #341, or its connection dropped, #361): look again for a minute, and show the plate once it is there. */
 async function awaitPlate(id: string): Promise<void> {
+  if (state.view?.Header.Id !== id) return;
   const number = latest();
   for (let look = 0; look < 20; look++) {
     if (state.pages[number]?.Image) return;
@@ -807,7 +808,7 @@ async function begin(
     if (shown && storyId) {
       await shown; // the story began; only its picture's stream broke
       pictureDone(storyId, 0);
-      if (state.view?.Header.Id === storyId) void awaitPlate(storyId);
+      void awaitPlate(storyId);
       return true;
     }
     failure = (error as Error).message;

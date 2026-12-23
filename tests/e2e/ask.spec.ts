@@ -22,6 +22,7 @@ async function open(page: BrowserPage, request: APIRequestContext) {
   const before = await stored(request);
   await page.goto(`/#/${story}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
   await expect(quill(page)).toBeEnabled();
   await quill(page).focus();
   return before;
@@ -245,7 +246,7 @@ test.describe("while the DM answers", () => {
     const [first, second] = [story, "cliff-climb"];
     await page.route(`**/api/stories/${second}/turns`, (route) => route.abort()); // sent is enough: no page is written
     await page.goto(`/#/${first}`);
-    await expect(quill(page)).toBeEnabled();
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still"); // else the question waits for the story (#268)
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route(`**/api/stories/${first}/ask`, async (route) => {
