@@ -171,6 +171,9 @@ The answer is the event `KindJudged`. Where the two orders do not agree it is `O
 - **Secrets:** a kind is sent for a place the party has been to, or one that a page has named in full.
 - **With #327:** code picks the kind from its table and writes the same event, so nothing is asked.
 
+**The drawing** (`web/src/engrave.ts`): one for each kind, and ground to suit it: trees round a wood, stones round a cliff. Under the ground a place is a chamber, wherever it is, and a way between two such places is a passage.
+When most of the places on a sheet whose kind is known are under the ground, the whole sheet has rock and no trees.
+
 **The sets** (`evals/places/`, places from saved eval runs only): `kinds.json`, 87 places for tuning, labelled by the writer of the question; `kinds-blind.json`, 67 places labelled by a fresh reader, run once.
 A label may hold two or three kinds where a reader would accept each. `RPGGen.Eval places [--set blind] --repeats 3 --label <name>`.
 

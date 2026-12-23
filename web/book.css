@@ -1530,6 +1530,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-ink { fill: none; stroke: var(--ink); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 .map-shape { fill: #f3e7c9; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .map-solid { fill: var(--ink); }
+.map-ground { fill: #efe2c2; }
 .map-mark { stroke-width: 1.8; }
 .map-mark-heart { fill: var(--vermilion); stroke: var(--ink); stroke-width: 1; }
 .map-stone { fill: #e6d6b0; stroke-width: 0.8; }
@@ -1540,9 +1541,12 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 /* In sight, not yet visited: thin ink and no colour. */
 .thin .map-ink, .thin .map-shape { stroke: #8d7657; }
 .thin .map-solid { fill: #8d7657; }
+.thin .map-wash { display: none; }
 .thin .map-mark-heart { fill: none; stroke: none; }
 .map-road { fill: none; stroke: #7a4526; stroke-width: 2; stroke-dasharray: 3 5; opacity: 0.62; }
 .map-road.walked { stroke-width: 2.4; stroke-dasharray: 8 5; opacity: 0.95; }
+.map-passage { fill: none; stroke: var(--ink); stroke-width: 17; opacity: 0.75; }
+.map-passage.floor { stroke: #ecdfbe; stroke-width: 14.500; opacity: 1; }
 .map-cloud { fill: url(#map-puff); stroke: rgba(75, 54, 34, 0.7); stroke-width: 1.1; stroke-linejoin: round; }
 .map-cloud-shade { fill: rgba(74, 48, 20, 0.17); }
 .map-sheet text { font-family: var(--display); fill: var(--ink); }
