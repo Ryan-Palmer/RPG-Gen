@@ -1034,7 +1034,8 @@ function openPanel(name) {
     const reading = name === "journal" ? panelBody.querySelector(".entry.current") : null;
     if (reading) {
         const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
-        panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
+        if (entry.bottom > body.bottom)
+            panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
     }
     if (name === "library")
         void loadLibrary().catch((error) => say(error.message, true));

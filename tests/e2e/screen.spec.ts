@@ -44,20 +44,16 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
 
   // A repaired page keeps its first attempt; a refused order its reason; a rejection its reasons.
   const repaired = cards.filter({ has: page.locator(".screen-repaired") }).first();
-  await repaired.locator("summary").click();
+  await repaired.locator("> summary").click();
   await expect(repaired.locator(".screen-repaired")).toBeVisible();
-  // The raw orders are folded away; unfolded, they stay so through a redraw.
+  // The raw orders are folded away; unfolded, they stay so as the screen is drawn again (below).
   const raw = repaired.locator(".screen-raw").first();
   await expect(raw.locator(".screen-ops")).toBeHidden();
   await raw.locator("summary").click();
   await expect(raw.locator(".screen-ops")).toBeVisible();
-  await page.getByRole("button", { name: /Show the DM.s notebook/ }).click();
-  await expect(page.locator(".screen-notebook").first()).toBeAttached();
-  await expect(raw.locator(".screen-ops")).toBeVisible();
-  await page.getByRole("button", { name: /Hide the DM.s notebook/ }).click();
   await expect(repaired.locator(".screen-counts")).toContainText("repaired");
   const refused = cards.filter({ has: page.locator(".screen-refused") }).first();
-  await refused.locator("summary").click();
+  await refused.locator("> summary").click();
   await expect(refused.locator(".screen-refused li").first()).toContainText(": ");
   // The canned pages were written before calls were recorded: they say so.
   await expect(cards.first().locator(".screen-none").first()).toHaveText("No calls recorded for this page.");
@@ -83,6 +79,8 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
     "href",
     /^http:\/\/127\.0\.0\.1:18888\/traces\/detail\/[0-9a-f]{32}\?spanId=[0-9a-f]{16}$/,
   );
+
+  await expect(raw.locator(".screen-ops")).toBeVisible();
 
   // The notebook is a spoiler: not on the screen, not even fetched, until the reader asks.
   await expect(panel.locator(".screen-notebook")).toHaveCount(0);

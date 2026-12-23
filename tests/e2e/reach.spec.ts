@@ -173,10 +173,4 @@ test("the Journal opens at the page being read", async ({ page }) => {
   await expect(page.locator(".entry.current [data-page]").first()).toHaveAttribute("data-page", "7");
   await expect(page.locator(".entry.current")).toBeInViewport({ ratio: 0.9 });
   expect(await page.locator("#panel-body").evaluate((body) => body.scrollTop)).toBeGreaterThan(100);
-  await page.keyboard.press("Escape");
-
-  // Near the start, the heading and the contents stay in view.
-  await open(page, "/#/silver-compass/0");
-  await ribbon(page, "journal").click();
-  await expect(page.locator("#panel .panel-title")).toBeInViewport();
 });

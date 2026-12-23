@@ -1031,7 +1031,7 @@ function openPanel(name: PanelName): void {
   const reading = name === "journal" ? panelBody.querySelector<HTMLElement>(".entry.current") : null;
   if (reading) {
     const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
-    panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
+    if (entry.bottom > body.bottom) panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
   }
   if (name === "library") void loadLibrary().catch((error: Error) => say(error.message, true));
   panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
