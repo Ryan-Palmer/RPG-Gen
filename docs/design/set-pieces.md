@@ -692,3 +692,17 @@ The first try, on 22 Dec, was killed in the queue by a restart and wrote nothing
 | F5 | A shape on 18 of 24: passes. `draught` 14, `thorns` 2, `chapel` 2; none 6 |
 
 F2b, F3b and F4b wait for the reader, who sees the 18 obstacles with a shape and not the other 6.
+
+**The reader** (23 Dec; one fresh reader, the 18 obstacles with a shape, not told the marks):
+
+| # | Result |
+|---|---|
+| F2b | 11 of 18 fit their place, 61%: **fails** (80% needed). Six of the 11 are borderline: five stairs whose scene shows no stairs, and one hall called a passage |
+| F3b | The names make sense in 8 of 18, 44%: **fails** (80% needed) |
+| F4b | None gives the solution away: passes |
+
+- The obstacles hold at indoor or underground stone places (customs houses, a chapel, a dwarven hold) and fail at open ones (alley, pier, landing, market) and at a sea cave, where the
+  scene replaces the place. The line "never change what a place is" did not stop this. "None" was chosen for 6 stories only.
+- Of the 10 bad names, 6 stand where the obstacle does not fit at all. Three of the others are a bandit who guards a customs house's own gate, and one is a cavern called a passage.
+- `draught` took 14 of the 18. Its place, a long passage or cellar, can be claimed anywhere.
+- **Run P was not started.** `chapel`'s question set has not been run either.
