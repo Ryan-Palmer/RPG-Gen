@@ -55,6 +55,13 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
 
 let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
+/// How someone given to the arc talks (#331): their own way, whatever a page has made of them since.
+let private talk (world: World) (character: Character) =
+    StoryArc.given world character.Name
+    |> Option.bind _.Talk
+    |> Option.map (fun words -> $"; how they talk: {words}")
+    |> Option.defaultValue ""
+
 let private sheet (shows: ItemId -> bool) (world: World) (character: Character) =
     let classLevel =
         character.Class
@@ -84,7 +91,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
 
     $"""- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
-  Looks: {character.Visual}. Now: {now}
+  Looks: {character.Visual}. Now: {now}{talk world character}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
@@ -98,7 +105,7 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}{talk world character}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -146,6 +153,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 
     let concept (character: Character) =
         seen |> Option.forall (fun seen -> not (seen.ArcMade.Contains(EntityRef.Character character.Id)))
+        // Someone the player picked is who the player says, not the arc's secret (#331).
+        || (StoryArc.given world character.Name).IsSome
 
     let bible = world.Bible
     let here = world.Locations[world.PartyLocation]

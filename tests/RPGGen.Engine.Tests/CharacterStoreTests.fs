@@ -221,6 +221,27 @@ let tests =
                   Expect.isFalse (File.Exists(Path.Combine(folder, id + ".png"))) "with the portrait")
           }
 
+          test "someone picked for a new story's arc has their portrait waiting there" {
+              within (fun folder root stories ->
+                  let look = tamsin.Hero.Looks.Trim()
+
+                  let drawn =
+                      { tamsin with
+                          Portrait = Some { Look = look; ArtStyle = "woodcut" } }
+
+                  Directory.CreateDirectory folder |> ignore
+                  File.WriteAllText(Path.Combine(folder, "ferry.json"), Json.serialize drawn)
+                  Store.writeWhole (Path.Combine(folder, "ferry.png")) (png 7uy)
+                  let given = Expect.wantOk (CharacterLibrary.people [] [ drawn ]) "given"
+                  let _, setup = begun stories "first" "woodcut" Samples.compass.Party
+                  CharacterStore.carryPortraits failwith root stories "first" (setup @ [ PeopleGiven given ])
+
+                  Expect.equal
+                      (File.ReadAllBytes(Path.Combine(Store.folder stories "first", "portraits", "tamsin-reed.png")))
+                      (png 7uy)
+                      "under the id the arc will give them")
+          }
+
           test "a picture dropped in is never written over, and a failed write leaves nothing" {
               within (fun folder root _ ->
                   let id = Expect.wantOk (CharacterStore.create root tamsin) "kept"

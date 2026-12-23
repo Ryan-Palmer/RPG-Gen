@@ -199,8 +199,8 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
                 picture
     }
 
-/// Give the characters a new story makes the portraits the library has of them: drawn from the same look, in the same art
-/// style. The others are drawn when they are needed. A copy that fails costs only that picture; it is told to `log`.
+/// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn
+/// from the same look, in the same art style. The others are drawn when they are needed. A copy that fails costs only that picture; it is told to `log`.
 let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: string) (setup: Event list) =
     let style =
         setup
@@ -211,25 +211,32 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
 
     let kept = fst (list root)
 
-    for event in setup do
-        match event with
-        | CharacterCreated character ->
-            let drawn =
-                kept
-                |> List.tryFind (fun one ->
-                    one.Character.Portrait
-                    |> Option.exists (fun drawn ->
-                        drawn.Look = Portraits.looks character && Some drawn.ArtStyle = style)
-                    && (portrait root one).IsSome)
+    let looks =
+        setup
+        |> List.collect (fun event ->
+            match event with
+            | CharacterCreated character -> [ character.Id, Portraits.looks character ]
+            // Nobody has their name when the story begins, so this is the id they get when the arc makes them.
+            | PeopleGiven people ->
+                people
+                |> List.choose (fun person ->
+                    let id = CharacterId(Slug.unique (fun _ -> false) (Slug.ofName person.Name))
+                    person.Look |> Option.map (fun look -> id, look))
+            | _ -> [])
 
-            match drawn with
-            | Some one ->
-                onDisk
-                    $"story '{story}': the library's portrait of {Id.character character.Id} could not be copied"
-                    (fun () ->
-                        File.ReadAllBytes(pictureOf root one.Id)
-                        |> Store.writeWhole (Path.Combine(Store.folder stories story, Portraits.original character.Id)))
-                |> Result.teeError log
-                |> ignore
-            | None -> ()
-        | _ -> ()
+    for id, look in looks do
+        let drawn =
+            kept
+            |> List.tryFind (fun one ->
+                one.Character.Portrait
+                |> Option.exists (fun drawn -> drawn.Look = look && Some drawn.ArtStyle = style)
+                && (portrait root one).IsSome)
+
+        match drawn with
+        | Some one ->
+            onDisk $"story '{story}': the library's portrait of {Id.character id} could not be copied" (fun () ->
+                File.ReadAllBytes(pictureOf root one.Id)
+                |> Store.writeWhole (Path.Combine(Store.folder stories story, Portraits.original id)))
+            |> Result.teeError log
+            |> ignore
+        | None -> ()

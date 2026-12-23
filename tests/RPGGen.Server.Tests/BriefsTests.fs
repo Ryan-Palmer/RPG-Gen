@@ -49,6 +49,8 @@ let private reply<'T> (text: string) =
     | Ok value -> value
     | Error error -> failtest error
 
+let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody")
+
 let private canned: QuestBrief =
     Expect.wantOk (Brief.ofDraft StoryScale.Short FakeEngine.brief) "the canned brief is sound"
 
@@ -117,7 +119,7 @@ let tests =
               let posted premise people places =
                   $"""{{"World":{Json.serialize FakeEngine.rolledWorld},"Brief":{{"Premise":{premise},"MainQuest":"Find it","People":{people},"Places":{places},"Scale":"Full"}}}}"""
 
-              Expect.isOk (Program.newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
+              Expect.isOk (newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
 
               for body in
                   [ posted "null" $"[{person}]" $"[{place}]"
@@ -125,7 +127,7 @@ let tests =
                     posted "\"A coast\"" $"[{person},null]" $"[{place}]"
                     posted "\"A coast\"" """[{"Name":null,"Nature":"a fence"}]""" $"[{place}]"
                     posted "\"A coast\"" $"[{person}]" $"[{place},null]" ] do
-                  Expect.isError (Program.newStoryOf [] body) body
+                  Expect.isError (newStoryOf [] body) body
           }
 
           test "a new story carries its brief; without one there is none; a brief's faults are reasons" {
@@ -135,12 +137,13 @@ let tests =
                         World = Some world
                         Style = None
                         Difficulty = None
-                        Brief = brief }
+                        Brief = brief
+                        People = None }
                       : Program.NewStoryRequest
                   )
 
               let briefOf body =
-                  match Program.newStoryOf [] body with
+                  match newStoryOf [] body with
                   | Ok(_, Backend.Written(spec, _), _) -> spec.Brief
                   | other -> failtest $"{other}"
 
@@ -180,7 +183,7 @@ let tests =
                           |> List.mapi (fun index pc -> if index = 1 then { pc with Name = "Aldo Brine" } else pc) }
 
               Expect.equal
-                  (Program.newStoryOf [] (request (Some clash) named))
+                  (newStoryOf [] (request (Some clash) named))
                   (Error
                       [ "the premise is empty"; "aldo brine is in the party and in the tale you asked for: rename one" ])
                   "both reasons"

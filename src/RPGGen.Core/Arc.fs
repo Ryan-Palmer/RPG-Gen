@@ -610,30 +610,44 @@ module StoryArc =
 
         drafts |> List.fold folder ([], [])
 
-    /// The brief's people and places (#222) as cast drafts, so the model never has to copy them.
+    /// Everyone the arc must have: the brief's people (#222), whose line is their look too, then those given (#331).
+    let askedPeople (world: World) : GivenPerson list =
+        [ for brief in Option.toList world.Brief do
+              for person in brief.People ->
+                  { Name = person.Name
+                    Pronouns = person.Pronouns
+                    Role = person.Nature
+                    Look = Some(person.Nature.TrimEnd '.')
+                    Talk = None }
+          yield! world.Given ]
+
+    /// The person given to the arc under this name (#331).
+    let given (world: World) (name: string) : GivenPerson option =
+        world.Given |> List.tryFind (fun person -> sameName person.Name name)
+
+    /// Those people and the brief's places as cast drafts, so the model never has to copy them.
     let private askedCast (world: World) : ArcDraft.Cast list =
-        match world.Brief with
-        | None -> []
-        | Some brief ->
-            (brief.People
-             |> List.filter (fun person -> not (partyMember world person.Name))
-             |> List.map (fun person ->
-                 { Name = person.Name
-                   Kind = ArcDraft.Person
-                   Role = person.Nature
-                   Wants = ""
-                   Safety = ArcDraft.Dangerous
-                   Hub = ArcDraft.NotHub
-                   Pronouns = person.Pronouns }))
-            @ (brief.Places
-               |> List.map (fun place ->
-                   { Name = place.Name
-                     Kind = ArcDraft.Place
-                     Role = place.About
-                     Wants = ""
-                     Safety = if place.Safe then ArcDraft.Safe else ArcDraft.Dangerous
-                     Hub = ArcDraft.NotHub
-                     Pronouns = None }))
+        let places = world.Brief |> Option.map _.Places |> Option.defaultValue []
+
+        (askedPeople world
+         |> List.filter (fun person -> not (partyMember world person.Name))
+         |> List.map (fun person ->
+             { Name = person.Name
+               Kind = ArcDraft.Person
+               Role = person.Role
+               Wants = ""
+               Safety = ArcDraft.Dangerous
+               Hub = ArcDraft.NotHub
+               Pronouns = person.Pronouns }))
+        @ (places
+           |> List.map (fun place ->
+               { Name = place.Name
+                 Kind = ArcDraft.Place
+                 Role = place.About
+                 Wants = ""
+                 Safety = if place.Safe then ArcDraft.Safe else ArcDraft.Dangerous
+                 Hub = ArcDraft.NotHub
+                 Pronouns = None }))
 
     /// The player asked for this cast entry (#222): it stays in the cast even while nothing uses it.
     let askedFor (world: World) (entry: CastEntry) =
@@ -641,9 +655,7 @@ module StoryArc =
 
     /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
     let askedLook (world: World) (name: string) : string option =
-        world.Brief
-        |> Option.bind (fun brief -> brief.People |> List.tryFind (fun person -> sameName person.Name name))
-        |> Option.map _.Nature.TrimEnd('.')
+        askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =

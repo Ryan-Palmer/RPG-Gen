@@ -194,6 +194,65 @@ let tests =
                       "no look is asked for"
           }
 
+          test
+              "someone picked from the library (#331): asked for with no brief too, and the page writer reads who they are" {
+              let given: GivenPerson =
+                  { Name = "Netta Crane"
+                    Pronouns = Some Pronouns.She
+                    Role = "a smith who left the guild (a fighter)"
+                    Look = Some "a one-armed dwarf smith with a red beard"
+                    Talk = Some "Never says please" }
+
+              let plain = worldOf Samples.compass
+
+              let start =
+                  worldOf
+                      { Samples.compass with
+                          Given = [ given ] }
+
+              let before = ArcPrompts.spineUser None plain [] (place plain)
+              let after = ArcPrompts.spineUser None start [] (place start)
+              Expect.stringStarts after before "nothing before it changes"
+
+              Expect.stringEnds
+                  after
+                  "  - Netta Crane (person) (she/her): a smith who left the guild (a fighter)"
+                  "in the cast already"
+
+              let writer =
+                  (ArcStepTests.fakeWriter
+                      [ { ArcStepTests.spine with
+                            Opening =
+                                { ArcStepTests.spine.Opening with
+                                    Present = [ given.Name ] } } ])
+                      .Writer
+
+              let draft = ArcStep.draft writer start [] start.PartyLocation 0 CancellationToken.None
+              let events, _ = Expect.wantOk (draft.GetAwaiter().GetResult()) "drafted"
+              let opened = Evolve.fold start events
+              let people = ArcStep.openingPeople opened
+              let world = Evolve.fold opened people
+
+              let page: Page =
+                  { NotebookPromptTests.blank 0 with
+                      Events = events @ people
+                      Narration = "Netta Crane looks up." }
+
+              let seen = PlayersView.seen [ page ] "" world
+
+              for slice in [ Slice.playersSlice seen [ page ]; Slice.stateSlice world [ page ] ] do
+                  for words in [ given.Role; given.Look.Value; "how they talk: Never says please"; "(she/her)" ] do
+                      Expect.stringContains slice words "as their file describes them"
+
+              let netta = world.Characters.Values |> Seq.find (fun character -> character.Name = given.Name)
+              let joined = Evolve.fold world (Expect.wantOk (Companions.join world "fighter" netta) "joins")
+
+              Expect.stringContains
+                  (Slice.stateSlice joined [ page ])
+                  "how they talk: Never says please"
+                  "in the party too"
+          }
+
           testTask "NO in both orders steers, and gets an offer; anything less goes on" {
               let! (reading: BriefStep.Reading), (asked: string list) =
                   readWith [ Some 0.9; Some 0.85 ] " a ship\n of the void "

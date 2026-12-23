@@ -339,6 +339,20 @@ type QuestBrief =
       Places: BriefPlace list
       Scale: StoryScale }
 
+/// Someone code puts in the arc's cast before the story is written (#331): so far those the player picked from the
+/// character library. The players may know all of it, so nothing secret belongs here.
+type GivenPerson =
+    {
+        Name: string
+        Pronouns: Pronouns option
+        /// Who they are, in a line.
+        Role: string
+        /// None: they get a look as anyone else the arc makes.
+        Look: string option
+        /// How they talk.
+        Talk: string option
+    }
+
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -779,6 +793,8 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The people given to the arc as the story began (#331).
+        Given: GivenPerson list
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
         Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.

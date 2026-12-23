@@ -219,7 +219,7 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Tags = Set.empty }
 
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
-/// player asked for looks as the player said (#222), and someone the arc cast has the arc's pronouns (#311), whoever makes
+/// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and someone the arc cast has the arc's pronouns (#311), whoever makes
 /// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
@@ -227,13 +227,14 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
 
     let hp = Srd.average statBlock.Hp
     let asked = StoryArc.askedLook world spec.Name
+    let given = StoryArc.given world spec.Name
     let cast = StoryArc.castPronouns world spec.Name
 
     let character =
         { Id = id
           Name = spec.Name
           Kind = NonPlayer
-          Concept = spec.Concept
+          Concept = given |> Option.map _.Role |> Option.defaultValue spec.Concept
           Visual = asked |> Option.defaultValue spec.Visual
           Description = asked |> Option.defaultValue spec.Description
           Class = None

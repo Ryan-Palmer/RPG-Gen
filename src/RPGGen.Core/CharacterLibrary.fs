@@ -9,7 +9,7 @@ type Likeness = { Look: string; ArtStyle: string }
 type LibraryCharacter =
     {
         Hero: Creation.PcChoice
-        /// How they talk, for when they are somebody the party meets (#331). A hero's story does not read it.
+        /// How they talk, for when they are somebody the party meets (`people`). A hero's story does not read it.
         Talk: string option
         /// None: no portrait is kept beside the file.
         Portrait: Likeness option
@@ -103,3 +103,39 @@ let faults (character: LibraryCharacter) : string list =
             Hero =
                 { character.Hero with
                     Pronouns = character.Hero.Pronouns |> Option.orElse (Some Pronouns.They) } }
+
+/// The ones the player picked as people of a new story (#331), copied from their files: each has every field on one line, so
+/// a file cannot add lines to a request. Or every reason they cannot be: no more than a brief's people, all with sound
+/// files, and nobody with a name that is `taken` (the party, the start place, the brief's people and places).
+let people (taken: string list) (picked: LibraryCharacter list) : Result<GivenPerson list, string list> =
+    let person (character: LibraryCharacter) : GivenPerson =
+        let hero = character.Hero
+
+        let concept =
+            match Brief.oneLine hero.Concept with
+            | "" -> "an adventurer"
+            | words -> words.TrimEnd '.'
+
+        { Name = Brief.oneLine hero.Name
+          Pronouns = hero.Pronouns
+          // With the class: who joins the party takes up the class their words say (JoinStep).
+          Role = $"{concept} (a {hero.Class})"
+          Look = Some(Brief.oneLine hero.Looks)
+          Talk = character.Talk |> Option.map Brief.oneLine |> Option.filter ((<>) "") }
+
+    let given = picked |> List.map person
+
+    let reasons =
+        [ if picked.Length > Brief.maxPeople then
+              $"at most {Brief.maxPeople} from the library may turn up"
+          for one in picked do
+              for problem in problems one do
+                  $"mend them in the character library first: {problem}"
+          for index, one in List.indexed given do
+              if
+                  (taken @ (given |> List.truncate index |> List.map _.Name))
+                  |> List.exists (StoryArc.sameName one.Name)
+              then
+                  $"{one.Name} is in this tale already: choose one of them" ]
+
+    if reasons.IsEmpty then Ok given else Error reasons

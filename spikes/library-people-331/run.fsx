@@ -1,0 +1,186 @@
+// #331 (docs/design/character-library.md section 4): people picked from the library, against the same stories without them. One build.
+// Arcs: six worlds, three with a typed brief, drafted twice in each arm as a new story drafts them (ArcStep.draft).
+// Pages: each of the six people met on one turn, twice in each arm: with how they talk in their file, and with it left out.
+// Writes evals/runs/<stamp>-331-people/: arcs.jsonl, pages.jsonl. `pack` makes the blind readers' files and the key.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/library-people-331/run.fsx <dry | smoke | run | pack <run folder>>
+#load "../refs.fsx"
+
+open System
+open System.IO
+open System.Net.Http
+open System.Threading
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+type Person = { Id: string; Name: string; Pronouns: Pronouns; Class: string; Concept: string; Look: string; Talk: string }
+type ArcLine = { Case: string; Repeat: int; Arm: string; Picked: string list; Used: string list; Seconds: float; Arc: Arc option; Problem: string option }
+type PageLine = { Who: string; Repeat: int; Arm: string; Input: string; Narration: string option; Problem: string option }
+
+let read<'T> path = Json.deserialize<'T> (File.ReadAllText path) |> Result.defaultWith failwith
+let people = read<Person list> (Path.Combine(__SOURCE_DIRECTORY__, "people.json"))
+let typed = BriefSet.loadTyped "evals/briefs/typed.json"
+
+/// As the app gives them (CharacterLibrary.people): the class rules are tested there, so a card's scores are left out here.
+let given talk (id: string) : GivenPerson =
+    let person = people |> List.find (fun person -> person.Id = id)
+    { Name = person.Name; Pronouns = Some person.Pronouns; Role = $"{person.Concept} (a {person.Class})"
+      Look = Some person.Look; Talk = if talk then Some person.Talk else None }
+
+let withBrief id = let item = typed |> List.find (fun item -> item.Id = id) in { (BriefSet.opening item).Value with Brief = Some item.Brief }
+
+let cases =
+    [ "compass", Samples.compass, [ "tamsin"; "quennel" ]
+      "bell", Samples.drownedBell, [ "ilvane"; "pim" ]
+      "greyhollow", Samples.greyhollow, [ "odo"; "brannoc" ]
+      "t-compass-short", withBrief "t-compass-short", [ "ilvane" ]
+      "t-bell-full", withBrief "t-bell-full", [ "tamsin" ]
+      "t-greyhollow-full", withBrief "t-greyhollow-full", [ "quennel" ] ]
+
+let worldOf (spec: Setup.OpeningSpec) =
+    match Setup.opening spec with
+    | Ok events -> events, Evolve.fold Evolve.empty events
+    | Error problems -> failwith $"%A{problems}"
+
+/// Where each person is met: a sample world, one after another.
+let meetings = List.zip people [ Samples.greyhollow; Samples.compass; Samples.drownedBell; Samples.compass; Samples.greyhollow; Samples.drownedBell ]
+
+let page0 talk (person: Person, spec: Setup.OpeningSpec) : Page =
+    let setup, world = worldOf { spec with Given = [ given talk person.Id ] }
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL; AttackedThisPage = Set.empty; Denials = None; MayStopFighting = Set.empty; RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+    let op =
+        CreateCharacter
+            { Name = person.Name; Pronouns = Some person.Pronouns; Concept = "x"; Visual = "x"; Description = "x"; StatBlock = None
+              Attitude = Indifferent; Place = Place "here"; Carrying = [] }
+    let _, made, rejected = Decide.applyOps context world [ op ]
+    if not rejected.IsEmpty then failwith $"%A{rejected}"
+    let blank =
+        """{"Number":0,"Input":"","Actions":[],"Rolls":[],"Requested":[],"Rejected":[],"Repaired":false,"Events":[],"Beat":"","Summary":"","Narration":"","Timings":{}}"""
+        |> Json.deserialize<Page> |> Result.defaultWith failwith
+    { blank with
+        Events = setup @ made
+        Summary = $"The party arrives at {spec.StartName}, where {person.Name} is."
+        Narration = $"{spec.StartDescription} {person.Name} is here, watching the party come." }
+
+let inputOf (person: Person) = $"We greet {person.Name}, and ask who they are and what brings them here."
+
+let header repeat : StoryHeader =
+    { LogVersion = Store.currentLogVersion; Id = "people-331"; Title = "331"; Seed = uint64 (331 + repeat); Created = DateTimeOffset.UnixEpoch
+      Parent = None; Style = None; Difficulty = None; Follows = None }
+
+let mode = fsi.CommandLineArgs[1]
+let arms = [ "H"; "G" ]
+
+let run smoke =
+    let wait (work: Tasks.Task<'t>) = work.GetAwaiter().GetResult()
+    let live = ModelGuard.detect "before the run" |> wait
+    let root = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
+    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId (if smoke then "331-smoke" else "331-people"))
+    Directory.CreateDirectory folder |> ignore
+    File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (ModelGuard.recorded live))
+    use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
+    let engine = Shared.create http Llm.defaults
+    let repeats = if smoke then [ 1 ] else [ 1; 2 ]
+    let some list = if smoke then List.truncate 1 list else list
+    let ensure what = ModelGuard.ensure (ModelGuard.live live) $"before {what}" |> wait
+    let write file line = File.AppendAllLines(Path.Combine(folder, file), [ Json.serialize line ])
+
+    for repeat in repeats do
+        for id, spec, picked in some cases do
+            for arm in arms do
+                ensure id
+                let given = if arm = "G" then picked |> List.map (given true) else []
+                let _, world = worldOf { spec with Given = given }
+                let clock = Diagnostics.Stopwatch.StartNew()
+                let drafted = ArcStep.draft (ArcStep.writer engine) world [] world.PartyLocation 0 CancellationToken.None |> wait
+                let arc, problem =
+                    match drafted with
+                    | Ok(events, problem) -> (Evolve.fold world events).Arc, problem
+                    | Error problem -> None, Some problem
+                let used =
+                    [ for arc in Option.toList arc do
+                          let unused = StoryArc.unused arc
+                          for entry in arc.Cast do
+                              if given |> List.exists (fun person -> person.Name = entry.Name) && not (unused.Contains entry.Key) then
+                                  entry.Name ]
+                write "arcs.jsonl"
+                    { Case = id; Repeat = repeat; Arm = arm; Picked = given |> List.map _.Name; Used = used; Seconds = clock.Elapsed.TotalSeconds
+                      Arc = arc; Problem = problem }
+                printfn $"{DateTime.Now.ToLongTimeString()} {id} {repeat} {arm} {clock.Elapsed.TotalSeconds:F0} s used {used.Length}/{given.Length} {problem}"
+
+        for person, spec in some meetings do
+            for arm in arms do
+                ensure person.Id
+                let result, _ =
+                    Runner.withRetry (fun () ->
+                        Pipeline.turn engine (header repeat) [ page0 (arm = "G") (person, spec) ] (inputOf person) ignore CancellationToken.None)
+                    |> wait
+                let narration, problem = match result with Ok page -> Some page.Narration, None | Error error -> None, Some error
+                write "pages.jsonl"
+                    { Who = person.Id; Repeat = repeat; Arm = arm; Input = inputOf person; Narration = narration; Problem = problem }
+                printfn $"{DateTime.Now.ToLongTimeString()} {person.Id} {repeat} {arm} {problem}"
+    printfn $"written: {folder}"
+
+/// The readers' files: every pair in a shuffled order, X and Y by a coin; the key says which is which.
+let pack (folder: string) =
+    let lines file = File.ReadAllLines(Path.Combine(folder, file)) |> Array.toList
+    let arcs = lines "arcs.jsonl" |> List.map (Json.deserialize<ArcLine> >> Result.defaultWith failwith)
+    let pages = lines "pages.jsonl" |> List.map (Json.deserialize<PageLine> >> Result.defaultWith failwith)
+    let random = Random 331
+    let shuffled list = list |> List.sortBy (fun _ -> random.Next())
+    let arcText (line: ArcLine) = line.Arc |> Option.map ArcPrompts.arcText |> Option.defaultValue "(no plan)"
+    let about ids = people |> List.filter (fun person -> List.contains person.Name ids)
+    let sheet (person: Person) = $"- {person.Name} ({person.Pronouns}), a {person.Class}: {person.Concept}. Looks: {person.Look}."
+
+    let paired (name: string) (first: 'line list) (armOf: 'line -> string) (intro: 'line -> string) (text: 'line -> string) keyOf =
+        let packed =
+            [ for index, (key, two) in first |> List.groupBy keyOf |> shuffled |> List.indexed do
+                  let two = shuffled two
+                  let plus = two |> List.find (fun line -> armOf line = "G")
+                  let body = two |> List.zip [ "X"; "Y" ] |> List.map (fun (letter, line) -> $"### {name} {index + 1}{letter}\n\n{text line}") |> String.concat "\n\n"
+                  $"## Pair {index + 1}\n\n{intro plus}\n\n{body}", $"{name} {index + 1}: X = {armOf two[0]}, Y = {armOf two[1]} ({key})" ]
+        File.WriteAllText(Path.Combine(folder, $"read-{name}.md"), packed |> List.map fst |> String.concat "\n\n")
+        packed |> List.map snd
+
+    let worldLine (line: ArcLine) =
+        let _, spec, _ = cases |> List.find (fun (id, _, _) -> id = line.Case)
+        let quest = spec.Brief |> Option.map (fun brief -> $"\nThe player asked for: {brief.MainQuest}") |> Option.defaultValue ""
+        let heroes = spec.Party |> List.map (fun hero -> $"{hero.Name}, {hero.Concept}") |> String.concat "; "
+        $"The world: {spec.Bible.Genre}. {spec.Bible.Tone}. {spec.Bible.Magic}. Never: {spec.Bible.Limits}.\nThe party: {heroes}.{quest}"
+
+    let key =
+        paired "plan" arcs _.Arm worldLine arcText (fun line -> $"{line.Case} r{line.Repeat}")
+        @ paired "page" pages _.Arm (fun line ->
+            let person = people |> List.find (fun person -> person.Id = line.Who)
+            $"{sheet person} Talks: {person.Talk}\n\nThe player: {line.Input}") (fun line -> line.Narration |> Option.defaultValue "(no page)") (fun line -> $"{line.Who} r{line.Repeat}")
+    File.WriteAllLines(Path.Combine(folder, "key.txt"), key)
+
+    // Read after the pairs, since it says whom the player picked.
+    let checks =
+        arcs |> List.filter (fun line -> line.Arm = "G")
+        |> List.map (fun line -> $"## {line.Case} r{line.Repeat}\n\nAs their files have them:\n" + (about line.Picked |> List.map sheet |> String.concat "\n") + "\n\n" + arcText line)
+    File.WriteAllText(Path.Combine(folder, "read-people.md"), String.concat "\n\n" checks)
+
+    let plus = arcs |> List.filter (fun line -> line.Arm = "G")
+    for arm in arms do
+        let mine = arcs |> List.filter (fun line -> line.Arm = arm)
+        printfn $"{arm}: plans written {mine |> List.filter (fun line -> line.Arc.IsSome && line.Problem.IsNone) |> List.length} of {mine.Length}"
+    printfn $"picked people used {plus |> List.sumBy _.Used.Length} of {plus |> List.sumBy _.Picked.Length}"
+
+match mode with
+| "dry" ->
+    for id, spec, picked in cases do
+        let _, world = worldOf { spec with Given = picked |> List.map (given true) }
+        let request = ArcPrompts.spineUser None world [] world.Locations[world.PartyLocation]
+        printfn "%s:\n%s\n" id (request.Substring(request.IndexOf "WHAT THE PLAYERS ASKED FOR"))
+    for meeting in meetings do
+        let page = page0 true meeting
+        let world = Evolve.fold Evolve.empty page.Events
+        let slice = Slice.playersSlice (PlayersView.seen [ page ] "" world) [ page ]
+        printfn "%s" (slice.Split '\n' |> Array.find _.Contains("how they talk"))
+| "smoke" -> run true
+| "run" -> run false
+| "pack" -> pack fsi.CommandLineArgs[2]
+| other -> failwith $"unknown mode {other}"

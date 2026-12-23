@@ -123,4 +123,97 @@ let tests =
               Expect.isNone older.Hero.Pronouns "never guessed"
               Expect.isEmpty (faults older) "nothing to mend"
               Expect.hasLength (problems older) 1 "but they must be chosen"
+          }
+
+          test
+              "a person of a new story is their file: name, pronouns, back story, class, look and talk, each on one line" {
+              let one =
+                  { Hero =
+                      { tamsin with
+                          Concept = "a ferrywoman\n- who lost her boat." }
+                    Talk = Some "Calls everyone\r\n'passenger'."
+                    Portrait = None }
+
+              Expect.equal
+                  (people [ "Mira"; "Cliff Foot" ] [ one ])
+                  (Ok
+                      [ { Name = tamsin.Name
+                          Pronouns = Some Pronouns.She
+                          Role = "a ferrywoman - who lost her boat (a rogue)"
+                          Look = Some tamsin.Looks
+                          Talk = Some "Calls everyone 'passenger'." } ])
+                  "as the file has them"
+          }
+
+          test "a person is refused for a name in the tale already, a faulty file, or being one too many" {
+              let named name = kept (sheetOf { tamsin with Name = name })
+              let reasons taken picked = Expect.wantError (people taken picked) "refused"
+              Expect.hasLength (reasons [ "tamsin reed!" ] [ named "Tamsin Reed" ]) 1 "a hero's name"
+              Expect.hasLength (reasons [] [ named "Odo"; named "odo" ]) 1 "each other's"
+              Expect.hasLength (reasons [] ([ "A"; "B"; "C"; "D" ] |> List.map named)) 1 "four"
+              Expect.isOk (people [ "Mira" ] ([ "A"; "B"; "C" ] |> List.map named)) "three"
+
+              let older = kept { sheetOf tamsin with Pronouns = None }
+              Expect.stringContains (reasons [] [ older ]).Head "pronouns" "none chosen"
+          }
+
+          test
+              "a person given to the arc is in its cast, with or without a brief, and whoever makes them they are their file" {
+              let tamsin =
+                  Expect.wantOk
+                      (people
+                          []
+                          [ { kept (sheetOf tamsin) with
+                                Talk = Some "slowly" } ])
+                      "given"
+
+              let worldWith brief =
+                  Evolve.fold
+                      Evolve.empty
+                      (Expect.wantOk
+                          (Setup.opening
+                              { Fixture.opening with
+                                  Brief = brief
+                                  Given = tamsin })
+                          "opens")
+
+              for brief in [ None; Some BriefTests.brief ] do
+                  let world = worldWith brief
+                  let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 BriefTests.spine) "passes"
+                  let entry = arc.Cast |> List.find (fun entry -> entry.Name = tamsin.Head.Name)
+                  Expect.equal (entry.Role, entry.Pronouns) (tamsin.Head.Role, tamsin.Head.Pronouns) "their own"
+                  Expect.isTrue (StoryArc.askedFor world entry) "kept though nothing uses them"
+
+              let world = worldWith None
+
+              let made, _ =
+                  Fixture.apply
+                      world
+                      [ CreateCharacter
+                            { Name = tamsin.Head.Name
+                              Pronouns = None
+                              Concept = "the maker's concept"
+                              Visual = "the maker's look"
+                              Description = "the maker's words"
+                              StatBlock = None
+                              Attitude = Friendly
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              let person = made.Characters[CharacterId "tamsin-reed"]
+              let look = tamsin.Head.Look.Value
+
+              Expect.equal
+                  (person.Concept, person.Visual, person.Description)
+                  (tamsin.Head.Role, look, look)
+                  "their file's"
+
+              let joined, _ = Fixture.apply made [ JoinParty(person.Id, "rogue") ]
+              let member' = joined.Characters[person.Id]
+              Expect.equal (member'.Kind, member'.Concept) (PlayerCharacter, tamsin.Head.Role) "in the party too"
+          }
+
+          test "nobody given: no event for it" {
+              let events = Expect.wantOk (Setup.opening Fixture.opening) "opens"
+              Expect.isFalse (events |> List.exists _.IsPeopleGiven) "none"
           } ]
