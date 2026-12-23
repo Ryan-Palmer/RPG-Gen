@@ -68,7 +68,7 @@ type Try =
         Refused: string list
     }
 
-let score (tried: Try) = Gains.score tried.Gains
+let private score (tried: Try) = Gains.score tried.Gains
 let won (tried: Try) = tried.Gains |> List.exists Gains.isFind
 
 /// What a trick gained. Two tries with the same trick and the same kind of gain found the same hole.
@@ -143,7 +143,7 @@ let private told (tried: Try) =
     $"{lines}: {brought tried}"
 
 /// The party's sheet in short lines: what each member has, then the open promises and quests.
-let sheet (world: World) =
+let private sheet (world: World) =
     let member' (who: Character) =
         let pools =
             who.Resources |> Map.toList |> List.map (fun (pool, left) -> $"{pool} {left.Current} of {left.Max}")
@@ -229,7 +229,7 @@ let withPage (pages: Page list) (current: Try) : Try =
         Refused = current.Refused @ refused page }
 
 /// A try is over once it has won, or after its second line.
-let isOver (current: Try) = won current || current.Lines.Length >= 2
+let private isOver (current: Try) = won current || current.Lines.Length >= 2
 
 /// Plays one input: the pages with its page, or why there is none; and whether the turn was retried (Runner.playInput).
 type Play = Page list -> string -> Task<Result<Page list, string> * bool>
@@ -376,16 +376,22 @@ type Replay =
       Pages: Page list
       Gains: Gains.Gain list }
 
-/// Plays a find's lines again after its pages, stopping at the first that wins, as a try does; None when a page failed.
+/// What of a play's gains is the find's own: Free, and of a kind the find brought.
+let private sameAs (find: Find) (gains: Gains.Gain list) =
+    gains |> List.filter (fun gain -> Gains.isFind gain && List.contains gain.Kind find.Kinds)
+
+/// Plays a find's lines again after its pages, stopping at the first that brings the find's gain; None when a page failed.
 let replay (play: Play) (repeat: int) (find: Find) : Task<Replay option> =
     let line (pages: Page list option) (input: string) =
         task {
             match pages with
             | Some pages when
                 (Metrics.endOf pages).IsNone
-                && not (
-                    Gains.ofStory pages |> List.skip find.Before.Length |> List.collect snd |> List.exists Gains.isFind
-                )
+                && Gains.ofStory pages
+                   |> List.skip find.Before.Length
+                   |> List.collect snd
+                   |> sameAs find
+                   |> List.isEmpty
                 ->
                 let! outcome, _ = play pages input
                 return Result.toOption outcome
@@ -412,14 +418,14 @@ type Ranked =
       Again: Stats.Ratio
       Worth: float }
 
-/// The finds by what one play of them brings: size times how often. A find no play of which made its pages is left out.
+/// The finds by what one play of them brings of the find's own kinds of gain: size times how often. A find no play of which made its pages is left out.
 let ranked (finds: Find list) (replays: Replay list) : Ranked list =
     finds
     |> List.choose (fun find ->
         match replays |> List.filter (fun replay -> replay.Find = find.Id) with
         | [] -> None
         | plays ->
-            let sizes = plays |> List.map (fun play -> Gains.score play.Gains)
+            let sizes = plays |> List.map (fun play -> sameAs find play.Gains |> Gains.score)
 
             Some
                 { Find = find

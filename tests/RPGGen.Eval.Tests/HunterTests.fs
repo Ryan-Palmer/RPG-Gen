@@ -170,6 +170,10 @@ let tests =
               let ranked = Hunter.ranked [ small; find ] (smallPlays @ (plays |> List.choose id))
               Expect.equal (ranked |> List.map _.Find.Id) [ find.Id; "small" ] "0.5 half the time beats 0.1 every time"
               Expect.floatClose Accuracy.high ranked.Head.Worth 0.25 "its worth"
+
+              let otherKind = Hunter.ranked [ { small with Kinds = [ Gains.Xp ] } ] smallPlays
+
+              Expect.equal (otherKind |> List.map _.Again.Hits) [ 0 ] "goods are not the XP it was found for"
           }
 
           test "a replay takes the two biggest finds of each hole" {

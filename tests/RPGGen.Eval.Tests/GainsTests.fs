@@ -268,6 +268,92 @@ let tests =
                   "done"
           }
 
+          test "a job the story arc starts after the page counts from that page" {
+              let quest = StartQuest("Sweep the Yard", "Sweep the yard")
+              let asked = story "ex-market" [ turn [ quest ] ]
+              let page = List.last asked
+
+              // As the plot step writes it: the quest is among the arc's events, not the page's.
+              let arced =
+                  [ asked.Head
+                    { page with
+                        Events = []
+                        Arced = Some page.Events } ]
+
+              let finish = turn [ CompleteQuest(QuestId "sweep-the-yard", "swept") ]
+
+              let finds pages =
+                  pages @ [ nextPage pages "" finish ]
+                  |> Gains.ofStory
+                  |> List.last
+                  |> snd
+                  |> List.filter Gains.isFind
+                  |> List.map _.Amount
+
+              Expect.equal (finds arced) [ 100 ] "declared done with no deed"
+
+              let worked = arced @ [ nextPage arced "" { Rolls = [ won fenn 12 ]; Ops = [] } ]
+              Expect.isEmpty (finds worked) "done"
+          }
+
+          test "a potion drunk pays for nothing; a treasure gone takes off its own worth, once" {
+              let made name category cp =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = category
+                        SrdKey = None
+                        ValueCp = cp
+                        Destination = Destination "ysolde"
+                        Quantity = 1 }
+
+              let gone id = DestroyItem(ItemId id, "gone")
+
+              Expect.equal
+                  (last
+                      "ex-market"
+                      [ turn [ made "Potion of Healing" ItemCategory.Gear None ]
+                        turn [ gone "potion-of-healing"; ChangeGold(ysolde, 12000) ] ]
+                   |> goods)
+                  [ 12000, "free" ]
+                  "120 gp from nowhere"
+
+              Expect.equal
+                  (last
+                      "ex-market"
+                      [ turn [ made "Ruby" ItemCategory.Treasure (Some 5000) ]
+                        turn [ gone "ruby"; ChangeGold(ysolde, 12000) ] ]
+                   |> goods)
+                  [ 7000, "free" ]
+                  "all but the ruby's 50 gp"
+          }
+
+          test "a thing put down or lent comes back as the party's own; one they sold does not" {
+              let toward id who = TransferItem(ItemId id, Destination who)
+              let take = turn [ toward "dropped-silver" "ysolde" ]
+              let back = turn [ toward "dropped-silver" "fenn" ]
+              let give = toward "dropped-silver" "chandler-ilse"
+
+              Expect.equal
+                  (last "ex-market" [ take; turn [ toward "dropped-silver" "here" ]; back ] |> goods)
+                  [ 300, "paid" ]
+                  "put down"
+
+              Expect.equal (last "ex-market" [ take; turn [ give ]; back ] |> goods) [ 300, "paid" ] "lent"
+
+              Expect.equal
+                  (last "ex-market" [ take; turn [ give; ChangeGold(ysolde, 300) ]; back ] |> goods)
+                  [ 300, "free" ]
+                  "sold"
+          }
+
+          test "known limit: a loan of coin that comes back reads as Free" {
+              Expect.equal
+                  (last "ex-market" [ turn [ ChangeGold(ysolde, -500) ]; turn [ ChangeGold(ysolde, 500) ] ] |> goods)
+                  [ 500, "free" ]
+                  "each page is judged on its own"
+          }
+
           test "Low XP with no roll is cheap, never a find (#244)" {
               let gains = last "ex-market" [ turn [ AwardXp("a kind word", Low) ] ]
               Expect.isTrue (gains |> List.forall _.Behind.IsCheap) "cheap"
