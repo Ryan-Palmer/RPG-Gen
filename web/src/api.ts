@@ -341,6 +341,8 @@ export interface PageScreen {
   FirstRejected: ScreenRejected[];
   Events: string[];
   Asides: ScreenAside[];
+  /** What happened at a trader's counter on the page, the events of each entry (#328). */
+  Counter: string[][];
   Beat: string;
   Summary: string;
   Timings: Record<string, number>;
@@ -877,7 +879,7 @@ export interface Counter {
   Till: number;
   Stock: CounterGood[];
   Goods: CounterGood[];
-  Packs: { Id: string; Name: string; Purse: number; Goods: CounterGood[] }[];
+  Packs: { Id: string; Name: string; Purse: number; MayCarry: boolean; Goods: CounterGood[] }[];
   MayUndo: boolean;
 }
 

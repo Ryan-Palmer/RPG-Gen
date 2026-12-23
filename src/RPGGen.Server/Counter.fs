@@ -39,6 +39,8 @@ type PackView =
         Name: string
         /// Whole gold.
         Purse: int
+        /// Not a dead member, whose pack is still there to sell from.
+        MayCarry: bool
         Goods: GoodView list
     }
 
@@ -143,6 +145,7 @@ let private view (story: Store.Story) (trader: CharacterId) =
             { Id = Id.character member'.Id
               Name = member'.Name
               Purse = Trade.purse member'
+              MayCarry = Trade.mayCarry member'
               Goods =
                 Trade.pack world member'
                 |> List.sortBy (fun good -> not (member'.Equipped.Contains good.Item.Id), good.Item.Name)
@@ -164,7 +167,7 @@ let private view (story: Store.Story) (trader: CharacterId) =
                 Trade.shelf world trader shop
                 |> List.map (fun good -> goodView (Id.item good.Item.Id) None _.Asked good)
               Packs = Trade.party world |> List.map pack
-              MayUndo = story.Pages |> List.tryLast |> Option.bind Trade.lastDeal |> Option.isSome }
+              MayUndo = story.Pages |> List.tryLast |> Option.bind (Trade.lastDeal trader) |> Option.isSome }
     }
 
 let private termsView (world: World) (terms: Trade.Terms) =
@@ -178,8 +181,8 @@ let private termsView (world: World) (terms: Trade.Terms) =
             match offer with
             | Trade.Fair -> "fair", None
             | Trade.Generous -> "generous", None
-            | Trade.Hopeful dc -> "hopeful", Some(dc - bonus)
-            | Trade.Cheeky dc -> "cheeky", Some(dc - bonus)
+            | Trade.Hopeful dc -> "hopeful", Some(max 1 (dc - bonus))
+            | Trade.Cheeky dc -> "cheeky", Some(max 1 (dc - bonus))
             | Trade.Insult -> "insult", None
 
         { From = from
@@ -293,10 +296,10 @@ let offer stories =
 
 /// POST .../counter/undo: the page's last deal taken back.
 let undo stories =
-    recording stories (fun story _ ->
+    recording stories (fun story request ->
         result {
             let page = List.last story.Pages
-            let! deal = Trade.lastDeal page |> Result.requireSome "There is no deal to take back."
+            let! deal = Trade.lastDeal request.Trader page |> Result.requireSome "There is no deal to take back."
             let standing = entries story |> CounterEntry.standing
 
             let before =

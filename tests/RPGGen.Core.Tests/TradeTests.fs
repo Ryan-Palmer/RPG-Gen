@@ -162,6 +162,30 @@ let private offers =
               Expect.isLessThan after.Characters[bram].ArmorClass market.Characters[bram].ArmorClass "lower"
           }
 
+          test "a deal goes to its receiver: goods, the till's gold and the ledger; the dead carry nothing" {
+              let deal =
+                  { empty with
+                      Receiver = bram
+                      Sold = Map [ ItemId "garnet", 1 ]
+                      Coin = -10 }
+
+              let _, entry, after = taken [] market hesper deal
+              Expect.equal (gold after bram - gold market bram, gold after mira - gold market mira) (10, 0) "to Bram"
+              Expect.stringEnds (entry.Line |> Option.defaultValue "") "and Bram came away with 10 gold." "the ledger"
+
+              let dead = Evolve.fold market [ LifeChanged(bram, Dead) ]
+
+              Expect.isError
+                  (offerWith
+                      []
+                      dead
+                      hesper
+                      { lanterns 1 with
+                          Receiver = bram
+                          Coin = 5 })
+                  "a dead receiver"
+          }
+
           test "the receiver pays first, then the others" {
               let deal =
                   { empty with
@@ -271,7 +295,7 @@ let private barred =
               let quest: Quest =
                   { Id = QuestId "letter"
                     Title = "The Harbour Letter"
-                    Goal = "bring it to the reeve"
+                    Goal = "Bring it to the reeve"
                     Status = Active
                     Notes = [] }
 
@@ -282,6 +306,7 @@ let private barred =
                         make mira "Few Candles" Gear 1
                         make mira "Torches" Gear 7
                         make mira "Chest" Gear 1
+                        make mira "Ring" Gear 1
                         ItemCreated
                             { Id = ItemId "coin-mould"
                               Name = "Coin Mould"
@@ -298,6 +323,16 @@ let private barred =
               Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
               Expect.equal (why "Chest") (Some "empty it first") "a full chest"
               Expect.equal (why "Coin Mould") None "and what is in it"
+              Expect.equal (why "Ring") None "a word inside another is no quest's thing"
+
+              let chest =
+                  Evolve.fold
+                      world
+                      [ ItemTransferred(ItemId "chest", HeldBy hesper)
+                        ShopSet(hesper, { shop with Goods = [ ItemId "chest" ] }) ]
+
+              let onShelf = Trade.shelf chest hesper chest.Shops[hesper] |> List.head
+              Expect.equal onShelf.Barred (Some "empty it first") "nor does hers go with what is in it"
 
               Expect.isError
                   (offerWith

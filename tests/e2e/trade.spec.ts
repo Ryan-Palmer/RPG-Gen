@@ -155,12 +155,19 @@ test("bargain and insult, with the slider, the keyboard and a typed sum", async 
 test("an insult closes the door on bargaining for the day", async ({ page, request }) => {
   await meetHesper(page, request);
   await dry(page);
-  const { trade, get, verdict, offer, open } = parts(page);
+  const { trade, good, get, verdict, offer, open } = parts(page);
   await open.click();
+
+  // More than the party can pay is no insult: only a typed sum is.
+  for (const name of ["Climber's Kit", "Tent", "Chain"]) await good(name).click();
+  await expect(verdict).toHaveText("You have only 20 gold, and the price is 32 gold");
+  await expect(offer).toHaveText("Not enough gold");
+  await expect(offer).toBeDisabled();
+  for (const _ of [1, 2, 3]) await get.locator(".chip").first().click();
+
   await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
   await trade.locator(".sheet.right .good.weapon:not([disabled])").first().click();
-  await get.getByLabel("Gold you get").fill("40");
-  await page.keyboard.press("Tab");
+  await get.getByLabel("Gold you get").fill("40"); // the button changes with the typing, not when the field is left
   await expect(verdict).toHaveText(/gold under the price: an insult$/);
   await expect(offer).toHaveText("Say it anyway");
   await screen(page, "trade-insult");
@@ -216,4 +223,44 @@ test("on a phone: one page at a time, and everything in reach", async ({ page, r
   expect(box && box.y + box.height).toBeLessThanOrEqual(812);
   await offer.click();
   await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
+});
+
+test("who carries it: apart from the pack in view, a list for six long names, and nothing for one hero", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade, good, get, give, open } = parts(page);
+  const carriers = trade.getByLabel("Who carries what you get");
+  const names = ["Mira Thistledown of the Fens", "Bram Oakenshield", "Tamfred", "Jorla Ironmantle", "Wilhelmina Quickfoot", "Ser Aldous Penhaligon"];
+  let heroes = 6;
+  await page.route("**/counter", async (route) => {
+    const response = await route.fetch();
+    const counter = await response.json();
+    counter.Packs = names.slice(0, heroes).map((Name, index) => ({ ...counter.Packs[index % 2], Name, Id: index < 2 ? counter.Packs[index].Id : `hero-${index}` }));
+    await route.fulfill({ response, json: counter });
+  });
+
+  for (const [width, height, name] of [[1440, 900, "desktop"], [375, 812, "phone"]] as const) {
+    await page.setViewportSize({ width, height });
+    await open.click();
+    await carriers.selectOption({ label: names[1] });
+    await good("Rope").first().click();
+    if (name === "phone") await trade.getByRole("tab", { name: "Your packs" }).click();
+    await trade.locator(".hero", { hasText: names[0] }).click();
+    await expect(carriers.locator("option:checked")).toHaveText(names[1]);
+    await expect(trade.locator('[data-part="gets"]')).toHaveText("worth 1 gold");
+    await screen(page, `trade-six-${name}`);
+    // The list is not under the worth, and the trays still side by side.
+    const worth = (await trade.locator('[data-part="gets"]').boundingBox())!;
+    const box = (await carriers.boundingBox())!;
+    expect(box.x + box.width <= worth.x || box.y >= worth.y + worth.height - 1).toBe(true);
+    expect((await trade.locator(".sheet.right .goods").boundingBox())!.height).toBeGreaterThan(100); // room to shop
+    expect(Math.abs((await get.boundingBox())!.y - (await give.boundingBox())!.y)).toBeLessThan(2);
+    expect(await trade.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(false);
+    await page.keyboard.press("Escape");
+  }
+
+  heroes = 1;
+  await open.click();
+  await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
+  await expect(carriers).toHaveCount(0);
 });

@@ -1,10 +1,10 @@
 # The trade screen (#328)
 
-23 December 2026. Design, a mock-up and two offline checks. No GPU, no model call, no change to `src`. The idea is Ryan's: the
+23 December 2026. **Step 1a is built** (section 11 says what is there and what is not): one made-up trader, in the fake engine. No GPU, no model call. The idea is Ryan's: the
 trader's things beside a hero's, buy and sell, make up the difference in gold, then close the sale; and barter, "with cheeky offers annoying them
 and generous impressing them".
 
-**The mock-up:** `docs/design/trade-screen.html`. Open it in a browser. Press Trade, pick things from both sides, and move the slider.
+**Try it:** `dotnet run --project src/RPGGen.Server -- --urls http://127.0.0.1:5081 --fake`, make a story, and write "We go into Hesper Pell's shop". Press Trade under the page.
 
 ## 1. In short
 
@@ -78,7 +78,7 @@ the file must be read on load, cut by a tear-out, copied by a fork, and get its 
 **Browsing needs no pen; closing does.** After a page, the story's pen is held until the picture, the reading and the plot step are done. So the screen opens at once from the stored world, and only an offer waits for the
 pen, with "The page is still drying". The browser sends the page number and the shop it saw. If either has changed, the offer is refused and the screen is drawn again (#324's second bug is this fault).
 
-**The whole party stands at the counter.** Goods may come from any member who is here. The hero whose pack is shown gets what is bought and pays first, then the others. The best talker does the talking. Otherwise a fighter with 11 gp must leave,
+**The whole party stands at the counter.** Goods may come from any member who is here. **Who carries it is a choice of its own** (Ryan: "I can't tell who will receive items we buy?"), apart from whose pack is in view: "carried by Mira | Bram". That hero gets the goods and the till's gold, pays first, then the others, and is named in the deal's line. The dead carry nothing, though their packs can be sold from. One hero has nothing to choose; more than three choose from a list. The best talker does the talking. Otherwise a fighter with 11 gold must leave,
 write a turn to borrow coin, and come back.
 
 **Undo.** "Undo the last deal" is there until the next page is written, since selling costs half and one click can put worn mail on the counter. Goods, coin and mood go back. A roll that was made stays made.
@@ -117,7 +117,7 @@ before any dice, the page asks as it does for a companion (#224): **"Trade with 
 | Prices | Always known | Need a repair, as today |
 | The same on return | Yes, once stored | Yes, once stored |
 | Wait | None | About 2 to 4 s, by estimate |
-| Cheats | None | A magic sword for 1 gp |
+| Cheats | None | A magic sword for 1 gold |
 | Interest | Little by itself | More |
 
 **Recommended: code rolls the goods; the model may later name a few.**
@@ -133,10 +133,10 @@ before any dice, the page asks as it does for a companion (#224): **"Trade with 
 
 **Where stock and price live** (agreed with #327 on 23 December):
 
-- An item's price has one home. Plain gear: the SRD table, by key or name. Treasure: its own worth. A thing with a story name: a new optional field, `Item.Worth`, written by code when it is made and worth at most half of the page limit (100 gp at levels 1 to 4). `PageLimit` does not count gear, so a high worth would be a way round it.
+- An item's price has one home. Plain gear: the SRD table, by key or name. Treasure: its own worth. A thing with a story name: a new optional field, `Item.Worth`, written by code when it is made and worth at most half of the page limit (100 gold at levels 1 to 4). `PageLimit` does not count gear, so a high worth would be a way round it.
 - The stock is one `Shop` record for each trader, on the World.
 
-**The till.** A trader can run out of coin. The till is a sum in the shop record, rolled when the shop first opens: 50 to 100 gp at levels 1 to 4, 250 to 500 at 5 to 10, 2,500 to 5,000 at 11 to 16, and 10,000 to 20,000 above. It is not
+**The till.** A trader can run out of coin. The till is a sum in the shop record, rolled when the shop first opens: 50 to 100 gold at levels 1 to 4, 250 to 500 at 5 to 10, 2,500 to 5,000 at 11 to 16, and 10,000 to 20,000 above. It is not
 the trader's own `Gold`: a person who joins the party keeps their `Gold`, so a rolled purse would be a present. When the coin is gone, the party takes goods instead, which is what barter is for.
 Nothing on the shelf costs more than twice the most a till can hold at that level.
 
@@ -144,64 +144,64 @@ Nothing on the shelf costs more than twice the most a till can hold at that leve
 
 ## 6. Prices
 
-- **One price table, in gold, agreed with #329,** which writes it in `Srd.fs`: a name, a price, and how many pieces (a lot) that price buys. No price is below 1 gp.
-- **Buying:** the SRD price. What costs less than 1 gp there costs 1 gp here.
-- **Cheap things come in bundles for 1 gold:** "Candle, 10 for 1 gp". One press takes a bundle. Bundles are for things that are used up, and never more than ten, as nobody wants a hundred candles:
+- **One price table, in gold, agreed with #329,** which writes it in `Srd.fs`: a name, a price, and how many pieces (a lot) that price buys. No price is below 1 gold.
+- **Buying:** the SRD price. What costs less than 1 gold there costs 1 gold here.
+- **Cheap things come in bundles for 1 gold:** "Candle, 10 for 1 gold". One press takes a bundle. Bundles are for things that are used up, and never more than ten, as nobody wants a hundred candles:
 
-  | For 1 gp | |
+  | For 1 gold | |
   |---|---|
   | 10 | candle, torch, oil, parchment, dart, flask, sack, string, bread, cheese, ale (and iron spikes, as in the SRD) |
   | 5 | paper, wine |
   | 2 | rations, javelin |
   | 1 | club, greatclub, quarterstaff, sling, basket, blanket, bucket, ink pen, jug, ladder, lamp, pole, pouch, signal whistle, tinderbox, waterskin |
 
-  *Why bundles, and not "1 gp each":* ten torches would then cost 10 gp, a fifth of a purse of 45, and the SRD asks 1 sp. Oil, rations, parchment and javelins in bundles cost just what the SRD says.
-- **Selling gear:** half the price, rounded down, but at least 1 gp for each whole lot. So a rope sells for 1 gp, a lantern (5 gp) for 2, ten torches for 1, and one torch for nothing. The rule is #329's: my first one added small sales up and rounded once, and then one rope sold for nothing.
-- **Nobody bargains over a 1-gold thing,** and warmth does not change it, in both directions. It is bought at 1 and sold at 1. Without this, ten ropes bought for 7 gp would sell one by one for 10 (section 12).
+  *Why bundles, and not "1 gold each":* ten torches would then cost 10 gold, a fifth of a purse of 45, and the SRD asks 1 sp. Oil, rations, parchment and javelins in bundles cost just what the SRD says.
+- **Selling gear:** half the price, rounded down, but at least 1 gold for each whole lot. So a rope sells for 1 gold, a lantern (5 gold) for 2, ten torches for 1, and one torch for nothing. The rule is #329's: my first one added small sales up and rounded once, and then one rope sold for nothing.
+- **Nobody bargains over a 1-gold thing,** and warmth does not change it, in both directions. It is bought at 1 and sold at 1. Without this, ten ropes bought for 7 gold would sell one by one for 10 (section 12).
 - **Treasure:** its full worth, both ways. A stack has one worth and is sold whole.
-- **No price known: 1 gp for the whole stack,** however many are in it. This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
-  gondola), but a spellbook, a holy symbol, thieves' tools and every hero's pack are not. Greying them all out would refuse honest players. So: **first add the starting kits' prices to the table**, then a stack that is still unknown brings 1 gp.
+- **No price known: 1 gold for the whole stack,** however many are in it. This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
+  gondola), but a spellbook, a holy symbol, thieves' tools and every hero's pack are not. Greying them all out would refuse honest players. So: **first add the starting kits' prices to the table**, then a stack that is still unknown brings 1 gold.
   The screen says so, so nobody sells an heirloom by mistake.
 - **A quest's thing:** greyed out when an open quest that the player can see names it. If only the hidden story needs it, the screen must not say so. It can be sold, and it stays on the shelf to be bought back.
 - **A container** is sold only when it is empty. **Four handaxes** made as one item with no count are a fault in the starting kit, to mend first.
-- **Treasure on the shelf** is bought with coin or treasure only, not with gear. Gear can come into the story for next to nothing ("I buy the plate armour for 5 gp" stands, as the player named the price), and the page limits count only coin and treasure.
+- **Treasure on the shelf** is bought with coin or treasure only, not with gear. Gear can come into the story for next to nothing ("I buy the plate armour for 5 gold" stands, as the player named the price), and the page limits count only coin and treasure.
   The till bounds what such gear brings in coin; this rule stops the way round it.
 - **Stolen goods:** Core keeps no record of where a thing came from. In the first step a trader does not ask. A real answer needs the earlier owner on the item, and is a ticket of its own.
 - **Each card says what the thing does,** from the SRD table: "1d8 slashing", "Armour Class 16".
 
 ## 7. Bartering
 
-**The gold fills itself in** at the fair price each time a thing is added or taken away. To bargain, the player drags **one slider**: *Cheeky, Hopeful, Fair, Generous*. The gold, the scales, her face and her words all move with it, **before** the offer is made. An arrow key moves it by 1 gp, and the
+**The gold fills itself in** at the fair price each time a thing is added or taken away. To bargain, the player drags **one slider**: *Cheeky, Hopeful, Fair, Generous*. The gold, the scales, her face and her words all move with it, **before** the offer is made. An arrow key moves it by 1 gold, and the
 number on the gold can be typed over.
 
 - The slider stops at the last cheeky offer. **Only a typed number can be an insult,** so nobody insults her by a slip.
 - When she does not bargain, the left half is dark and says why: "marked prices only today", "no more bargaining today", "too little here to bargain over", "she has no more gold".
 - One button does it all. It says what it will do: "Shake on it", "Ask: roll 12 or more", "Say it anyway", "Not enough gold".
 - **No gold needed** (both sides worth the same): no gold in either tray, and "Fair as it is: no gold needed".
-- **She cannot pay it all:** her whole till goes into *You get*. "She has only 62 gp. Fair is 84 gp", and the button says "Take 62 gp". That is no generous offer, so it earns nothing. Or the player takes goods for the rest, and the gold falls to the fair sum.
-- **The party cannot pay:** the gold turns red, "You have only 45 gp: ask for less, or add something".
+- **She cannot pay it all:** her whole till goes into *You get*. "She has only 62 gold. Fair is 84 gold", and the button says "Take 62 gold". That is no generous offer, so it earns nothing. Or the player takes goods for the rest, and the gold falls to the fair sum.
+- **The party cannot pay:** the gold turns red, "You have only 45 gold: ask for less, or add something".
 
 "Gear" below is the price of all gear in the deal, both sides, without treasure and without 1-gold things.
 
 | The offer | The trader |
 |---|---|
 | Her price | Closes the deal |
-| A fifth or more over it, and at least 5 gp: *generous* | **Delighted.** Closes it, and thinks better of the party |
+| A fifth or more over it, and at least 5 gold: *generous* | **Delighted.** Closes it, and thinks better of the party |
 | Under it by up to a tenth of the gear: *hopeful* | Persuasion, DC 10 up to a twentieth, else 15. Won: the deal closes at the offer. Lost: her price stands |
 | Under it by up to a fifth: *cheeky* | Persuasion, DC 20. Won: it closes. **Lost: she thinks less of the party** |
 | Lower: *an insult* | No roll. She thinks less of the party |
 
-**Small deals are not bargained over.** Under 5 gp of gear, 1 gp is more than a fifth, so each try would be an insult. So the slider does not go there. The first hopeful offer is 1 gp off 10 gp. Things that cost 1 gp do not count as gear here (section 6).
+**Small deals are not bargained over.** Under 5 gold of gear, 1 gold is more than a fifth, so each try would be an insult. So the slider does not go there. The first hopeful offer is 1 gold off 10 gold. Things that cost 1 gold do not count as gear here (section 6).
 
 One roll a day for the whole party with each trader. So the player must choose what to spend it on: a safe small gain or a bold large one. (In the first draft a cheeky offer could only lose, and the best play was always the same.)
 
 **What lasts** is one word in the shop record, how she feels about the party's trade:
 
-- **Warm:** a tenth off the gear, in whole gold, so it shows from 10 gp up. A trader who is Friendly starts here.
+- **Warm:** a tenth off the gear, in whole gold, so it shows from 10 gold up. A trader who is Friendly starts here.
 - **Plain:** the marked price.
 - **Cool:** the marked price and no haggling. It is Plain again the next day.
 
-Each delight is one step up, each insult or lost cheek one step down. It never touches `Attitude`: 5 gp should not buy a friend who gives gifts and joins the party (#224, #261), and a bad joke about a lantern should not
+Each delight is one step up, each insult or lost cheek one step down. It never touches `Attitude`: 5 gold should not buy a friend who gives gifts and joins the party (#224, #261), and a bad joke about a lantern should not
 turn the smith into an enemy. **This is a choice for Ryan** (section 13).
 
 **No money machine at the counter.** The most that can come off is a tenth for warmth and a fifth for the roll.
@@ -214,14 +214,14 @@ turn the smith into an enemy. **This is a choice for Ryan** (section 13).
 
 | Bought at the counter | A sale in words may bring, on one page |
 |---|---|
-| Rope, 1 gp | 51 gp: its full price and 50 gp more |
-| A garnet, 10 gp | 60 gp |
-| A thing whose worth only `Item.Worth` knows, 30 gp | 200 gp, as that code reads only the SRD table |
+| Rope, 1 gold | 51 gold: its full price and 50 gold more |
+| A garnet, 10 gold | 60 gold |
+| A thing whose worth only `Item.Worth` knows, 30 gold | 200 gold, as that code reads only the SRD table |
 
 The first two are there today, with no screen. **Before the counter ships, a sale in words must pay what the counter pays:** the rules of section 6, and nothing on top. A won roll may add the same fifth, but not on 1-gold things.
 #329 uses the same table for words, so both roads round the same way.
 
-**#329 closes most of this:** a sale in words brings at most the listed price, and the extra 50 gp goes. That is right while there is no counter. With one, a gap is left: a warm trader sells mail listed at 75 gp for 68, and words can then bring 75. So step 1b must lower the most in words to the counter's sale price, 37 for that mail (`Srd.salePrice`).
+**#329 closes most of this:** a sale in words brings at most the listed price, and the extra 50 gold goes. That is right while there is no counter. With one, a gap is left: a warm trader sells mail listed at 75 gold for 68, and words can then bring 75. So step 1b must lower the most in words to the counter's sale price, 37 for that mail (`Srd.salePrice`).
 
 **What the trader says.**
 
@@ -235,7 +235,7 @@ The times are estimates from the narrator's call (0.89 s a page in play).
 
 ## 8. On the page
 
-- **One line for each closed deal,** under the page's text, in the hand of a ledger: "You gave a crowbar and paid 4 gp, and came away with a hooded lantern." Code writes it.
+- **One line for each closed deal,** under the page's text, in the hand of a ledger: "You gave a crowbar and paid 4 gold, and came away with a hooded lantern." Code writes it.
 - **No turn, and no story time.** Clocks do not move, nobody attacks, and no picture is drawn. A slow player may browse for an hour.
 - It is in the Journal and in the bound book too.
 - **The next page is told** in one line: what changed hands at the counter, and that it is settled. Without that the storyteller would not know. With it, there is a risk that the Resolver charges for it again. That is the main thing step 1 has to measure.
@@ -261,18 +261,13 @@ questions go up to 421 lines of eval code and 547 of tests.
 
 So the 280 lines of the audit go only if the `Trade` op is used for *every* sale of goods, to anybody. Count that offline on the saved trades before step 3 is planned. Until then, claim nothing.
 
-## 10. The mock-up
+## 10. The look
 
-It uses the app's own colours, fonts, icons and panels. **Ryan tried the first one** (23 December): the general idea is right, but "Jorla takes" and "The party gives" were muddled, and the plus and minus buttons were janky. So this one has *You get* and *You give*, the gold in the trays, and the slider.
+Ryan tried two mock-ups on 23 December. Of the first: "Jorla takes" and "The party gives" were muddled, and the plus and minus buttons were janky. So there are two trays, *You get* and *You give*, with the gold in them, and one slider. Of the second: "almost perfect", but the slider and buttons
+"could maybe be laid out a little better, like filling the space or aligned with other elements above". So the counter has three columns: Leave is as wide as *You get*, the offer button is as wide as *You give*, and Fair stands under the scales. On a phone there are two columns with the same edges,
+and the slider goes from one side to the other. On a desktop the slider is half the counter's width, in the middle (Ryan); its width is one line, `.haggle` in `web/trade.css`.
 
-Checked in the built-in browser at 375 by 812 and 1440 by 900, in both lights, with no console errors. Deals played: a plain purchase; a cheeky offer won and lost; a trade with no gold; sales that her till cannot pay, for gold alone and with goods for the rest; a generous offer; a typed insult; undo. The slider was
-moved with the mouse and the arrow keys, and the number was typed. **Not tried: a real finger on a real phone, and a screen reader.**
-
-Cut on the way, because I stumbled over it: a second button to roll the die, a "Her price" button, trays that scrolled sideways on a phone and hid things, and a slider that moved when the button's words changed.
-
-- **It keeps the rules of sections 6 and 7,** but for the shelf's treasure, which it lets go for gear. The row of controls below the book is only for trying it: the light, how she feels, and how the die falls.
-- **Candle light is new.** The app has no dark theme today. The mock-up shows what one could look like, but this ticket does not need it.
-- Made up for it: all people, goods, lines and pictures. In play the portraits are the ones the story has drawn.
+The mock-up is deleted, as the screen is in the app (it is in git, `cabc9ca5`). Its candle light and its controls for trying things were not built.
 
 ## 11. The first step
 
@@ -281,7 +276,18 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
 
 **1b. Real stories.** The kind-of-shop question, sales in words at the counter's prices, and the line for the next page.
 
-The app writes "gold", not "gp", as #329 does. (The mock-up still writes gp.)
+**What 1a has, and how it differs from the plan above:**
+
+- `Core/Rules/Trade.fs` (shop, stock, prices, offers, undo), `counter.jsonl` beside the pages, four routes in `Server/Counter.fs`, `web/src/trade.ts` and `web/trade.css`, and Hesper Pell in `Server/FakeTrader.fs`. Deals show under the page, in the Journal, in the bound book and on the DM screen.
+- The size: 1,120 lines of `src` and 1,002 of web, against a guess of 600 and 800. Tests are about 1,000 more. It deletes nothing.
+- The Trade button is only beside a person who already has a shop. In a real story nobody has one until 1b asks its question, so 1a changes nothing there.
+- After a lost bargain or an insult the goods stay on the counter, at her price.
+- Only general goods. The other kinds come with the question.
+- The face on the screen is one drawing for every trader; the story's own portraits are not used yet.
+- Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. To mend before 1b.
+- Treasure for gear is refused as soon as it is laid down.
+- A thing bought and then described by the DM (`/ask`) on the same page loses that description on a reload, as asides fold before deals. Text only.
+- **The next page is not told of a deal** (1b), and a sale in words still pays by its own rules. So 1a must not be given to real traders.
 
 So Ryan can turn it down after 1a, before anything touches the story.
 
@@ -312,7 +318,7 @@ So Ryan can turn it down after 1a, before anything touches the story.
 
 **One deal,** the largest gain in 1,000,000 random ones:
 
-| Rule | Gain, in gp |
+| Rule | Gain, in gold |
 |---|---|
 | Three tenths off, 1-gold things left alone (this design) | 0 |
 | A third off, 1-gold things left alone | 0 |
@@ -324,7 +330,7 @@ So Ryan can turn it down after 1a, before anything touches the story.
 | Rule | Ways that make a profit | The best |
 |---|---|---|
 | This design | **0** | no gain, no loss (1-gold things) |
-| Bargaining over all gear | 27,504 | 24 gp on 40 waterskins |
+| Bargaining over all gear | 27,504 | 24 gold on 40 waterskins |
 
 It tests the price rules alone. Tills, days and undo are mark 1.
 
@@ -358,3 +364,8 @@ One fresh agent read the draft, the mock-up's script and the code. It changed th
 
 **Not taken:** it would cut the moods, the scales and the kinds of offer from the first step, and keep one "Talk her down" button. They are what Ryan asked for, they are little code, and 1a needs no GPU to try them. If 1a
 feels like too much, that button is the simpler design. It would also put new armour on at once; that is left for the turn that follows.
+
+## 16. The code read against by a fresh agent
+
+It found no way to gain wealth and no replay fault in goods or gold. Mended after it: gear the party could not pay for was offered as an insult; leaving while an answer was on its way hid the deal; a full chest on the trader's shelf went with its contents; "Bring" in a quest's goal barred a ring; a dead hero was the first carrier;
+treasure for gear was refused too late; a typed sum changed the button only when the field was left; one trader could undo another's deal.

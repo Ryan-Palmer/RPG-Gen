@@ -57,6 +57,8 @@ async function openTrade(trader) {
         return say("Wait for the page being written to finish.", true);
     try {
         await trade.open(trader);
+        if (state.writing)
+            return trade.close(); // a page was asked for meanwhile
         rest(trade.visible);
     }
     catch (error) {

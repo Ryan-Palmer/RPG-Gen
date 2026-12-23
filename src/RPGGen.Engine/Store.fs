@@ -1,7 +1,8 @@
 /// Stories on disk: stories/<id>/story.json (header) + pages.jsonl (one page per line, append-only) + pictures.jsonl
 /// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
 /// page read aloud, #14, for the same reason) + asides.jsonl (#120) + chronicle.jsonl (#29, one line per chronicle
-/// entry, written after its page) + notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
+/// entry, written after its page) + counter.jsonl (#328, one line per thing that happened at a trader's counter) +
+/// notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 

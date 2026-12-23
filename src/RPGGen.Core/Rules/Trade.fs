@@ -3,6 +3,7 @@
 module RPGGen.Core.Trade
 
 open System
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
 /// `Character.Gold` and a treasure's worth are still in copper; both go to gold with #329, and this goes with them.
@@ -110,12 +111,23 @@ let private inSight (item: Item) = not (item.Tags.Contains "destroyed" || item.T
 /// The plain goods on the shelf, each with its name in the stock.
 let stock (shop: Shop) = shop.Stock |> Map.toList |> List.map (fun (name, lots) -> name, good (stocked name lots))
 
+let private emptyFirst (world: World) (good: Good) =
+    let full =
+        world.Items.Values
+        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && inSight inside)
+
+    if full then
+        { good with
+            Barred = Some "empty it first" }
+    else
+        good
+
 /// The things of the trader's own that are for sale. What has left their hands in the story is not.
 let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     shop.Goods
     |> List.choose world.Items.TryFind
     |> List.filter (fun item -> item.Holder = HeldBy trader && inSight item)
-    |> List.map good
+    |> List.map (good >> emptyFirst world)
 
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
@@ -123,33 +135,28 @@ let pack (world: World) (member': Character) =
 
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
+        let named = Cues.wholeWords [ Regex.Escape item.Name ]
+
         (Srd.listed item.Name).IsNone
         && world.Quests.Values
-           |> Seq.exists (fun quest ->
-               quest.Status = Active
-               && $"{quest.Title} {quest.Goal}".Contains(item.Name, StringComparison.OrdinalIgnoreCase))
+           |> Seq.exists (fun quest -> quest.Status = Active && named.IsMatch $"{quest.Title} {quest.Goal}")
 
     world.Items.Values
     |> Seq.filter (fun item -> inSight item && World.keeperOf world item = Some member'.Id)
     |> Seq.map (fun item ->
-        let good = good item
+        let good = good item |> emptyFirst world
 
         { good with
             Barred =
-                if brought.Contains item.Id then
-                    Some $"it is {member'.Name}'s own"
-                elif wanted item then
-                    Some "a quest needs it"
-                elif
-                    world.Items.Values
-                    |> Seq.exists (fun inside -> inside.Holder = InContainer item.Id && inSight inside)
-                then
-                    Some "empty it first"
-                else
-                    good.Barred })
+                if brought.Contains item.Id then Some $"it is {member'.Name}'s own"
+                elif wanted item then Some "a quest needs it"
+                else good.Barred })
     |> Seq.toList
 
 let party (world: World) = world.Party |> List.choose world.Characters.TryFind
+
+/// Whether what the party gets can go to them.
+let mayCarry (member': Character) = member'.Life <> Dead
 
 /// The whole gold in a purse.
 let purse (character: Character) = character.Gold / copper
@@ -288,12 +295,21 @@ let private termsOf (world: World) (shop: Shop) (stock, goods, sold) =
         |> List.distinctBy fst
         |> List.rev }
 
+/// Gear can come into a story for next to nothing, and the page limits count only coin and treasure.
+let private noGearForTreasure coin goods sold =
+    let treasure goods = goods |> List.filter (fun (_, good, _) -> good.Item.Kind.IsTreasure) |> worth _.Asked
+
+    (treasure goods <= max 0 coin + treasure sold)
+    |> Result.requireTrue "Treasure is sold for gold or for treasure, not for gear."
+
 /// The trader's terms for the goods, or why the counter cannot take them.
 let terms (world: World) (trader: CharacterId) (deal: Deal) =
     result {
         let! _, shop = shopOf world trader
-        let! laid = laidDeal world trader shop deal
-        return termsOf world shop laid
+        let! stock, goods, sold = laidDeal world trader shop deal
+        let terms = termsOf world shop (stock, goods, sold)
+        do! noGearForTreasure terms.Price goods sold
+        return terms
     }
 
 /// What `coin` is to the trader; None when it is under a price they do not bargain over.
@@ -472,18 +488,13 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
 
         let! receiver =
             party world
-            |> List.tryFind (fun member' -> member'.Id = deal.Receiver && member'.Life <> Dead)
+            |> List.tryFind (fun member' -> member'.Id = deal.Receiver && mayCarry member')
             |> Result.requireSome "Nobody is there to carry it."
 
         do! (deal.Coin <= terms.Purse) |> Result.requireTrue $"You have only {terms.Purse} gold."
         do! (deal.Coin >= -shop.Till) |> Result.requireTrue $"{person.Name} has only {shop.Till} gold."
 
-        // Gear can come into a story for next to nothing, and the page limits count only coin and treasure.
-        let treasure goods = goods |> List.filter (fun (_, good, _) -> good.Item.Kind.IsTreasure) |> worth _.Asked
-
-        do!
-            (treasure goods <= max 0 deal.Coin + treasure sold)
-            |> Result.requireTrue "Treasure is sold for gold or for treasure, not for gear."
+        do! noGearForTreasure deal.Coin goods sold
 
         let! weighed =
             weigh terms deal.Coin
@@ -529,13 +540,13 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
             | Insult -> Insulted, entry None None [] (soured shop)
     }
 
-/// Whether the page's last deal can be taken back: nothing else has happened at a counter since.
-let lastDeal (page: Page) =
+/// The page's last deal, if it was with this trader and nothing else has happened at a counter since: it can be taken back.
+let lastDeal (trader: CharacterId) (page: Page) =
     page.Counter
     |> Option.defaultValue []
     |> CounterEntry.standing
     |> List.tryLast
-    |> Option.filter _.Line.IsSome
+    |> Option.filter (fun entry -> entry.Line.IsSome && entry.Trader = trader)
 
 /// Takes the last deal back: goods, gold and mood are as they were before it, but a roll that was made stays made.
 /// `before`: the world without that deal.
