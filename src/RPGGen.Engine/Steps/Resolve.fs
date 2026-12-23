@@ -162,8 +162,8 @@ type Resolved =
         KeptSettleCalls: Llm.CallRecord list
     }
 
-/// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
-/// the page's, not the Resolver's (#115): it would read them as tries. The DM's notebook (#30) is on turn pages only
+/// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
+/// not the Resolver's (#115, #385): it would read them as tries. The DM's notebook (#30) is on turn pages only
 /// and only when switched on: with it off (or nothing to say) the request is byte-identical.
 let private requestFor
     (fight: Combat option)
@@ -182,7 +182,7 @@ let private requestFor
     let shownActions, shownRolls =
         match fight with
         | Some _ -> Mechanics.hideFallen before actions mechanics.Rolls
-        | None -> actions, mechanics.Rolls
+        | None -> Mechanics.hideUnable before mechanics actions
 
     let rollText = Slice.rolls mechanics.World shownRolls
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
@@ -190,7 +190,7 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultValue ""
+        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World)
 
     let pacing =
         match fight with

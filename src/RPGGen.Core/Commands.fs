@@ -716,6 +716,14 @@ let roundSaid (world: World) (orders: PlannedAction list) =
     |> fun party -> Mechanics.hideFallen world party [] |> fst
     |> said
 
+/// The words the Resolver and Narrator read for a turn page (#385): `words` (what the player wrote), unless they gave an
+/// act to a member who could not act (`Mechanics.hideUnable`); then the acts that are left, as `said` writes them.
+let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
+    match Mechanics.hideUnable world outcome actions |> fst with
+    | shown when shown.Length = actions.Length -> words
+    | [] -> "Nobody in the party can act."
+    | shown -> said shown
+
 // ---------- Completions ----------
 
 /// One choice for an argument: the words to insert and, for a skill, whether the character is proficient.

@@ -483,7 +483,7 @@ let private narrationRequest
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
             let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
-        |> Option.defaultValue ""
+        |> Option.defaultWith (fun () -> Prompts.unableNote before after)
 
     Prompts.narrateUser narratorSlice said beat facts worn + roundNote
 
@@ -580,11 +580,12 @@ let private writeTurn
 
         // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
         // player's words (#115): the orders name only members who can act, so words that give a downed member an act
-        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
+        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words). On a turn page the words
+        // go only when they gave an act to somebody who could not act (#385).
         let said =
             match play with
             | Some _ -> Commands.roundSaid before played
-            | None -> said
+            | None -> Commands.turnSaid before mechanics actions said
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
