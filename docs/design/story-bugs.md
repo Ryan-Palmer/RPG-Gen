@@ -25,9 +25,20 @@ twitch or a moan is not one), and whether the able hero's act is told.
 2. The able hero's act is told on at most 2 fewer of the 22 pages than on head.
 3. No page repeats the request's own words ("cannot act", "nothing for those who can act").
 
+**Result (23 Dec, eval mode, both builds at once): all three pass** (`fallen-blind.fsx`: 68 pages in one shuffled list).
+
+| | v2 | This build |
+|---|---|---|
+| A hero who cannot act does or tries something | 16 of 34 | 1 of 34 |
+| The able hero's act is told, of 21 pages | 18 | 20 |
+| The request's own words | 0 | 0 |
+
+The marks said 22 pages with an able hero; the reader found an act written for one on 21. A second blind reader agreed on every
+page for the first question and on all but one for the second. On the one page left, a downed hero walks along with the party.
+
 Not done: the ticket's "put each act next to its own result" for won rolls told as failures. It changes every turn page's
 request, so it needs its own A/B. The questions after a page (plot steps) still read the player's words with the hidden
-act in them.
+act in them (#408).
 
 ## 3. #386: the opening's event is forgotten
 
