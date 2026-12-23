@@ -329,6 +329,33 @@ let tests =
               Expect.isFalse (has late) "but its opening was never told"
           }
 
+          testTask "a book from the quest builder and a later book are told their own opening's event too (#386)" {
+              let brief: QuestBrief =
+                  { Premise = "The tides no longer go out."
+                    MainQuest = "Find the Tide Witch."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let built writer engine =
+                  let spec =
+                      { Samples.compass with
+                          Brief = Some brief }
+
+                  Pipeline.openingWith (Some writer) engine spec ignore CancellationToken.None
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+
+              for name, begin' in [ "quest builder", built; "a later book", sequelBy sequel ] do
+                  let! (page: Page), (_: (string * string) list), (_: string) = open' begin'
+                  Expect.isTrue (page.Events |> List.exists _.IsArcDrafted) $"{name}: the arc is in page 0's own events"
+
+                  Expect.stringContains
+                      (Slice.resolversState (Evolve.ofPages [ page ]) [ page ])
+                      "has happened since): situation-at-the-opening"
+                      name
+          }
+
           test "a sequel is titled by its number" {
               Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 
