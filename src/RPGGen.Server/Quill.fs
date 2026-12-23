@@ -11,10 +11,8 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 /// never what the DM's arc made before a page names it (PlayersView.world, #238).
 let commands (stories: Store.StoriesRoot) (id: string) : HttpHandler =
     fun next ctx ->
-        match Store.load stories id with
-        | Ok story when not story.Pages.IsEmpty ->
-            json (Commands.completions (PlayersView.world story.Pages story.World)) next ctx
-        | Ok _ -> problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
+        match opened stories id with
+        | Ok story -> json (Commands.completions (PlayersView.world story.Pages story.World)) next ctx
         | Error error -> problem 404 error next ctx
 
 /// The body of a command check: the quill's words.
@@ -27,23 +25,13 @@ type CheckRequest = { Input: string option }
 let check (stories: Store.StoriesRoot) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! input =
-                task {
-                    try
-                        let! request = ctx.BindJsonAsync<CheckRequest>()
+            let! request = bodyOf<CheckRequest> ctx
 
-                        return
-                            match box request with
-                            | null -> None
-                            | _ -> request.Input
-                    with _ ->
-                        return None
-                }
+            let input =
+                request |> Option.bind _.Input |> Option.map _.Trim() |> Option.filter (fun text -> text <> "")
 
-            match Store.load stories id, input |> Option.map _.Trim() |> Option.filter (fun text -> text <> "") with
+            match opened stories id, input with
             | Error error, _ -> return! problem 404 error next ctx
-            | Ok story, _ when story.Pages.IsEmpty ->
-                return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
             | Ok _, None -> return! problem 400 "say what the party does" next ctx
             | Ok story, Some input ->
                 match Commands.ofInput (PlayersView.world story.Pages story.World) input with

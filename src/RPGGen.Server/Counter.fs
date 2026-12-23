@@ -199,14 +199,6 @@ let private termsView (world: World) (terms: Trade.Terms) =
       Firm = terms.Firm
       Offers = terms.Offers |> List.map offer }
 
-let private opened stories id =
-    Store.load stories id
-    |> Result.bind (fun story ->
-        if story.Pages.IsEmpty then
-            Error $"story '{id}' has no opening page (its opening failed)"
-        else
-            Ok story)
-
 /// Answers with what `reply` makes of the request and the story; what it refuses is a 409 with the reason.
 let private answering (stories: Store.StoriesRoot) reply (id: string) : HttpHandler =
     fun next ctx ->
