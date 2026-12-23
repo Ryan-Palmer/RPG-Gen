@@ -35,7 +35,7 @@ let tests =
                   "the sure paragraph only"
           }
 
-          test "beasts do not talk, and people of one name count once" {
+          test "beasts do not talk, and people of one name and the same pronouns count once (#345)" {
               let wolf =
                   { person "Grey Wolf" with
                       StatBlock = Some "wolf" }
@@ -46,6 +46,15 @@ let tests =
                   (Speakers.talkers [ wolf; first; person "Smuggler 2"; person "Tam" ] |> List.map _.Name)
                   [ "Smuggler"; "Tam" ]
                   "who can be asked about"
+
+              let she =
+                  { person "Smuggler 2" with
+                      Pronouns = Some Pronouns.She }
+
+              Expect.equal
+                  (Speakers.talkers [ first; she ] |> List.map _.Name)
+                  [ "Smuggler"; "Smuggler 2" ]
+                  "a voice each"
           }
 
           test "the answer words are numbers, then 0; nothing is asked with only the party there, or a crowd over nine" {
@@ -76,10 +85,10 @@ let tests =
 
           test "a man or a woman, only from the words straight after the quote" {
               let sounds (narration: string) = Speakers.sounds narration (Speakers.quotes narration).Head
-              Expect.equal (sounds "\"Go,\" he grunts.") (Some "A man") "he"
-              Expect.equal (sounds "\"Go,\" she says.") (Some "A woman") "she"
-              Expect.equal (sounds "\"Go.\" the man calls.") (Some "A man") "the man"
-              Expect.equal (sounds "\"Go,\" her voice cracks.") (Some "A woman") "her voice"
+              Expect.equal (sounds "\"Go,\" he grunts.") (Some Pronouns.He) "he"
+              Expect.equal (sounds "\"Go,\" she says.") (Some Pronouns.She) "she"
+              Expect.equal (sounds "\"Go.\" the man calls.") (Some Pronouns.He) "the man"
+              Expect.equal (sounds "\"Go,\" her voice cracks.") (Some Pronouns.She) "her voice"
 
               for narration, why in
                   [ "\"Sit,\" Maren says to Bram, and he sits.", "the listener, later"
