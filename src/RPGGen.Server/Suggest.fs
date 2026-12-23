@@ -48,7 +48,7 @@ let suggestions
                 try
                     // The latest page's picture is drawn while its turn still holds the pen: wait for it first (the
                     // reader often pauses just then), then ask whether a turn is being written.
-                    do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
+                    do! (Pictures.idle pictures).WaitAsync(ctx.RequestAborted)
 
                     match! writing () with
                     | true -> return! problem 409 "a turn is being written" next ctx
