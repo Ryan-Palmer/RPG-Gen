@@ -362,3 +362,7 @@ The first failure stops the work. Then Ryan chooses: ask only after typed comman
   alone, from an offline script with no model.
 - Seconds: `calls.jsonl` of the #105 pair (eval mode, two runs at once): orders 3.9 s, roll check 0.20 s, rest check
   0.16 s. Median on the 127 fight pages that keep the raw answer (by chance the same number as above): 2.1 s.
+
+**A cut-off run.** The first `blind3` run (`20261223-172550-297-blind3`, 23 Dec) hit the script's own time limit of 420 seconds while it
+shared Gemma with another run. It wrote no outcome and printed no answer, so nobody saw a score and it counts as no result. The
+coordinator approved one more run (`297-blind3-b`, 15 minutes) with the same wording, lines and marks.
