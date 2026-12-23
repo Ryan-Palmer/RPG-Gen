@@ -1,6 +1,11 @@
 /// The resolve step's bookkeeping, without a model: page timings and counts.
 module RPGGen.Engine.Tests.ResolveTests
 
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -671,4 +676,74 @@ let tests =
               Expect.hasLength short 2 "the second does not"
               let! failed = asked [ None; yes ]
               Expect.hasLength failed 1 "the first gave no odds"
+          }
+
+          testTask "a repair call that throws keeps the first answer (#341)" {
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The first call answers with one op the rules refuse; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content =
+                                  Json.serialize (
+                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -999999) ]
+                                  )
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
+                      []
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.isGreaterThan sent.Count 1 "a repair was asked for"
+              Expect.hasLength page.Rejected 1 "with the first answer's refusal"
+              Expect.equal page.Resolution.Beat resolution.Beat "and its beat"
           } ]

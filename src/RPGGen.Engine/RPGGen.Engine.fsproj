@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="Telemetry.fs" />
     <Compile Include="RepoRoot.fs" />
+    <Compile Include="CopperLogs.fs" />
     <Compile Include="Json.fs" />
     <Compile Include="JsonPatterns.fs" />
     <Compile Include="Schema.fs" />

@@ -1,4 +1,4 @@
-import { el } from "./dom.js";
+import { el, focusUnlessMoved } from "./dom.js";
 /** How many answers the card keeps, newest first. */
 export const kept = 3;
 /** "an Insight", "a Perception", or "the" with no skill named. */
@@ -53,7 +53,9 @@ export class TableTalk {
         while (this.list.children.length > kept)
             this.list.lastElementChild?.remove();
         this.card.hidden = false;
-        buttons[0]?.focus(); // answered from the keyboard, or by carrying on with Tab
+        // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).
+        if (buttons[0])
+            focusUnlessMoved(buttons[0]);
     }
     /** The page was written (or torn out): the DM's question about it goes. */
     answered() {

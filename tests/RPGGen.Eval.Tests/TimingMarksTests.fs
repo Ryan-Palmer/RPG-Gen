@@ -17,6 +17,7 @@ let private page number repaired (timings: (string * float) list) : Page =
       Rejected = []
       Repaired = repaired
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

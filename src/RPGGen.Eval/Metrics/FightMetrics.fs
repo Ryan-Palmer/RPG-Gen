@@ -283,13 +283,19 @@ let downedActing (world: World) (members: CharacterId list) (text: string) =
             [ character.Name; Array.head parts; Array.last parts ] |> List.distinct |> List.exists acting))
 
 /// On a round page (#117): Prone added to a combatant who is Alive at the page's end and lost no contest on it (a
-/// won shove may knock its loser down; a hit does not). Prone that comes with falling Down is not counted, nor is a
+/// won shove may knock its loser down) and was hit by no creature whose attack does it (#346: a wolf's bite); no other
+/// hit does. Prone that comes with falling Down is not counted, nor is a
 /// member who went Down on this page and rose on a natural 20 (she is Alive at the end but keeps Prone by the rules).
 let proneOnStanding (after: World) (combat: Combat) (page: Page) =
-    let losers =
+    let knocksProne attacker line =
+        after.Characters.TryFind attacker
+        |> Option.exists (fun foe -> foe.StatBlock |> Srd.hasTrait (Srd.KnocksProne line))
+
+    let knockedDown =
         page.Rolls
         |> List.choose (function
             | Contested(_, _, opponent, _, true) -> Some opponent
+            | Attacked(attacker, target, line, _, _, true, _, _) when knocksProne attacker line -> Some target
             | _ -> None)
         |> Set.ofList
 
@@ -306,7 +312,7 @@ let proneOnStanding (after: World) (combat: Combat) (page: Page) =
     |> List.filter (function
         | ConditionAdded(who, Prone, _) ->
             inFight who
-            && not (losers.Contains who)
+            && not (knockedDown.Contains who)
             && not (wentDown.Contains who)
             && after.Characters.TryFind who |> Option.exists (fun character -> character.Life = Alive)
         | _ -> false)

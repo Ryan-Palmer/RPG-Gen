@@ -100,6 +100,8 @@ let substantive (event: Event) =
     | ResourceSet _
     | HitDiceSet _
     | GoldChanged _
+    | QuantitySet _
+    | ShopSet _
     | BroughtGiven _
     | PromiseKept _
     | PromisePaid _
@@ -128,6 +130,7 @@ let substantive (event: Event) =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | MapDrawn _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _

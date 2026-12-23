@@ -216,7 +216,7 @@ test.describe("the book", () => {
     // Answered at once: the server holds the turn until the plate is done, and the page says so.
     await page.locator("#input").fill("We climb to the lighthouse.");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate…");
+    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
     await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);
@@ -252,17 +252,7 @@ test.describe("the book", () => {
     await snap(page, "quests");
 
     await page.getByRole("button", { name: "Places" }).click();
-    await expect(panel.locator(".place.here")).toHaveCount(1);
-    await expect(panel.locator(".place")).toHaveCount(2);
-    // the atlas: a dot per place, the party's place marked, a road, a compass; a click scrolls to the entry
-    await expect(panel.locator(".atlas .map-place")).toHaveCount(2);
-    await expect(panel.locator(".atlas .map-place.here")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-road")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-compass")).toHaveCount(1);
-    const dot = panel.locator(".atlas .map-place:not(.here)");
-    const target = await dot.getAttribute("data-place");
-    await dot.click();
-    await expect(panel.locator(`.place[data-place="${target}"]`)).toHaveClass(/flash/);
+    await expect(panel.locator(".map-spot")).toHaveCount(2); // the rest: map.spec.ts
     await snap(page, "places");
 
     await page.getByRole("button", { name: "Journal" }).click();
