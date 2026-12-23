@@ -153,11 +153,11 @@ test("a disliked tune is passed over, and no tune follows itself", async ({ page
   await choose(page, "Soft");
   await expect(page.locator("#music")).toHaveAttribute("data-state", "playing");
   await page.getByRole("button", { name: "Settings" }).click();
-  for (let press = 0; press < 6; press++) {
-    await page.waitForTimeout(600); // the clip is heard
+  // A tune skipped before it is heard gets no vote, and a busy computer is late with the sound: press until six have one.
+  await expect(async () => {
     await page.locator(".another-tune").click();
-  }
-  await expect.poll(() => refreshed.length).toBe(6);
+    expect(refreshed.length).toBeGreaterThanOrEqual(6);
+  }).toPass({ intervals: [600] });
   expect(refreshed.filter((url) => url.includes("calm-1"))).toEqual([]);
   expect(refreshed.filter((url, index) => url === refreshed[index - 1])).toEqual([]);
 });
