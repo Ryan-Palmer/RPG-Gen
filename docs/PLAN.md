@@ -233,7 +233,7 @@ Each phase ends with tests green, a scorecard where relevant, and a short note i
 | `qwen_3_4b_fp4_flux2.safetensors` (downloaded; unused) | 3.85 GB | `huggingface.co/Comfy-Org/flux2-klein-4B` (`split_files/text_encoders`) | Apache-2.0 (repo) | `...\models\text_encoders` |
 | `openbmb/VoxCPM2` weights (probably already cached by Holly) | ~2B params | Hugging Face | Apache-2.0 | HF cache |
 | faster-whisper `large-v3-turbo` (voice evals; probably cached) | ~1.6 GB | Hugging Face | MIT | HF cache |
-| `acestep_v1.5_xl_sft_bf16.safetensors` (music listening test, #47; Ryan approved 22 Dec) | 9.97 GB | `huggingface.co/Comfy-Org/ACE-Step-1.5` (`split_files/diffusion_models`) | MIT (ACE-Step); the Comfy-Org repackage says Apache-2.0 | `...\models\diffusion_models` |
+| `acestep_v1.5_xl_sft_bf16.safetensors` (music listening test, #47; Ryan approved 22 Dec; lost, unused) | 9.97 GB | `huggingface.co/Comfy-Org/ACE-Step-1.5` (`split_files/diffusion_models`) | MIT (ACE-Step); the Comfy-Org repackage says Apache-2.0 | `...\models\diffusion_models` |
 | `qwen_0.6b_ace15.safetensors` (same) | 1.19 GB | `huggingface.co/Comfy-Org/ACE-Step-1.5` (`split_files/text_encoders`) | as above | `...\models\text_encoders` |
 | `qwen_1.7b_ace15.safetensors` (same) | 3.71 GB | `huggingface.co/Comfy-Org/ACE-Step-1.5` (`split_files/text_encoders`) | as above | `...\models\text_encoders` |
 | `ace_1.5_vae.safetensors` (same) | 337 MB | `huggingface.co/Comfy-Org/ACE-Step-1.5` (`split_files/vae`) | as above | `...\models\vae` |

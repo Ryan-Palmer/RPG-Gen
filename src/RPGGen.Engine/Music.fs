@@ -45,7 +45,7 @@ let moodOf (file: string) : MusicMood option =
     if named.Success then all |> List.tryFind (fun mood -> key mood = named.Groups[1].Value) else None
 
 /// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed.
-let graphWithSteps (steps: int) (clip: Clip) : Graph =
+let graph (clip: Clip) : Graph =
     [ node "checkpoint" "CheckpointLoaderSimple" [ "ckpt_name", Text "ace_step_v1_3.5b.safetensors" ]
       node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 5.0 ]
       node "tonemap" "LatentOperationTonemapReinhard" [ "multiplier", Number 1.0 ]
@@ -64,7 +64,7 @@ let graphWithSteps (steps: int) (clip: Clip) : Graph =
           "KSampler"
           [ "model", link "guided"
             "seed", Seed(seed clip)
-            "steps", Whole(int64 steps)
+            "steps", Whole 50L
             "cfg", Number 5.0
             "sampler_name", Text "euler"
             "scheduler", Text "simple"
@@ -77,9 +77,6 @@ let graphWithSteps (steps: int) (clip: Clip) : Graph =
           "save"
           "SaveAudioMP3"
           [ "audio", link "decode"; "filename_prefix", Text "rpggen-music"; "quality", Text "V0" ] ]
-
-/// The library's clip: the template's 50 steps.
-let graph = graphWithSteps 50
 
 /// What making a clip took: its seconds and the highest GPU memory read meanwhile (MiB).
 type Made = { Seconds: float; PeakMiB: int }

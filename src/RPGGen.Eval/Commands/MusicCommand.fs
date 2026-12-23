@@ -51,8 +51,8 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
 
 /// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. With none to make it
 /// touches nothing, so models the app has loaded stay. It does not start when the
-/// card has too little room, and stops at a clip that fails or goes over the target. `made` hears of each clip saved.
-let drawJobs (needed: int) (made: Job -> Music.Made -> unit) (folder: string) (jobs: Job list) =
+/// card has too little room, and stops at a clip that fails or goes over the target.
+let drawJobs (needed: int) (folder: string) (jobs: Job list) =
     task {
         let ct = CancellationToken.None
 
@@ -82,9 +82,7 @@ let drawJobs (needed: int) (made: Job -> Music.Made -> unit) (folder: string) (j
                             Music.make client Gpu.used targetMiB (Path.Combine(folder, job.File)) job.Graph ct
 
                         match outcome with
-                        | Ok clip ->
-                            printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
-                            made job clip
+                        | Ok clip -> printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
                         | Error error -> eprintfn "%s failed: %s" job.File error
 
                         return outcome
@@ -110,7 +108,7 @@ let drawJobs (needed: int) (made: Job -> Music.Made -> unit) (folder: string) (j
             return if List.forall Result.isOk outcomes && Result.isOk after then 0 else 1
     }
 
-let draw (folder: string) (clips: Music.Clip list) = drawJobs neededMiB (fun _ _ -> ()) folder (List.map job clips)
+let draw (folder: string) (clips: Music.Clip list) = drawJobs neededMiB folder (List.map job clips)
 
 /// Write the workflow for one mood's first take, as ComfyUI's API JSON.
 let graph (file: string) =

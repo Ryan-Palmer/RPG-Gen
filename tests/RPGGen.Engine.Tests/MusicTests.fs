@@ -51,19 +51,6 @@ let tests =
               Expect.equal (committed.Trim()) (Comfy.toApi (Music.graph clip)) "run: RPGGen.Eval music graph"
           }
 
-          test "XL is asked for two takes of each mood with other words, tempo and key" {
-              for mood in MusicMoods.all do
-                  match MusicXl.scores mood with
-                  | [ one; two ] ->
-                      Expect.notEqual one.Words two.Words "words"
-                      Expect.notEqual one.Bpm two.Bpm "tempo"
-                      Expect.notEqual one.Key two.Key "key"
-                      let sent = Comfy.toApi (MusicXl.graph one 7UL 60)
-                      Expect.stringContains sent $"\"bpm\":{one.Bpm}" "tempo has its own input"
-                      Expect.stringContains sent "\"generate_audio_codes\":true" "a JSON flag"
-                  | other -> failtest $"{other.Length} takes"
-          }
-
           test "file names give back their mood, and nothing else does" {
               for mood in MusicMoods.all do
                   Expect.equal (Music.moodOf (Music.fileName { clip with Mood = mood; Take = 12 })) (Some mood) "mood"

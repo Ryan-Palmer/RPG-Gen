@@ -3,6 +3,7 @@ module RPGGen.Eval.Tests.MusicCommandTests
 
 open Expecto
 open RPGGen.Core
+open RPGGen.Engine
 open RPGGen.Eval
 
 [<Tests>]
@@ -31,39 +32,36 @@ let tests =
               Expect.isFalse (List.contains (MusicMoods.Triumph, 1) kept) "triumph-1"
           }
 
-          test
-              "the listening test has XL twice and a kept clip once in every mood, and v1 at three step counts in three" {
-              let entries = MusicCompareCommand.entries
-              Expect.equal entries.Length 30 "clips"
-              Expect.equal (entries |> List.map _.Id |> List.distinct |> List.length) 30 "each its own id"
-              Expect.equal (entries |> List.map _.Mood |> List.distinct) MusicMoods.all "the page's order"
+          test "the sound test has each piece in all five arms, and the letter does not follow the arm" {
+              let entries = MusicListenCommand.entries
+              Expect.equal entries.Length 20 "clips"
+              Expect.equal (entries |> List.map _.Id |> List.distinct |> List.length) 20 "each its own id"
 
-              for mood in MusicMoods.all do
-                  let own = entries |> List.filter (fun entry -> entry.Mood = mood)
+              for _, own in entries |> List.groupBy _.Clip do
+                  Expect.hasLength (own |> List.map _.Arm |> List.distinct) 5 "arms"
 
-                  let count (is: MusicCompareCommand.Source -> bool) =
-                      own |> List.filter (_.Source >> is) |> List.length
+              let firsts = entries |> List.filter _.Id.EndsWith("-a") |> List.map _.Arm |> List.distinct
+              Expect.isGreaterThan firsts.Length 1 "letters"
+          }
 
-                  Expect.equal (count _.IsXl) 2 "XL"
-                  Expect.equal (count _.IsYardstick) 1 "yardstick"
+          test "the sound test's two workflows differ in the decoder's precision alone, and save without loss" {
+              let sent precision = Comfy.toApi (MusicListenCommand.graph precision MusicListenCommand.entries.Head.Clip)
 
-                  if count _.IsV1 > 0 then
-                      let steps = own |> List.filter _.Source.IsV1 |> List.map _.Steps |> List.sort
-                      Expect.equal steps [ 50; 100; 150 ] "v1"
-
-              Expect.equal (entries |> List.filter _.Source.IsV1 |> List.length) 9 "v1 in three moods"
-              let firsts = entries |> List.filter _.Id.EndsWith("-a") |> List.map _.Source.IsXl |> List.distinct
-              Expect.hasLength firsts 2 "the letter does not follow the arm"
+              let half, full = sent MusicListenCommand.Half, sent MusicListenCommand.Full
+              Expect.equal (half.Replace("bf16", "fp32")) full "one word"
+              Expect.stringContains full "\"dtype\":\"fp32\"" "full precision"
+              Expect.stringContains full "\"SaveAudio\"" "lossless"
+              Expect.isFalse (full.Contains "MP3") "no MP3"
           }
 
           test "every clip is brought to the quietest, a little lower" {
-              Expect.equal (MusicCompareCommand.gains [ -14.0; -20.0; -17.5 ]) [ -7.0; -1.0; -3.5 ] "gains"
+              Expect.equal (MusicListenCommand.gains [ -14.0; -20.0; -17.5 ]) [ -7.0; -1.0; -3.5 ] "gains"
           }
 
           test "the loudness is the last reading in ffmpeg's log" {
               let log = "frame:0\nlavfi.r128.I=-70.000\nframe:1\r\nlavfi.r128.I=-14.520\r\nlavfi.r128.LRA=3.1\r\n"
-              Expect.equal (MusicCompareCommand.loudnessIn log) (Ok -14.52) "last"
-              Expect.isError (MusicCompareCommand.loudnessIn "") "none"
+              Expect.equal (MusicListenCommand.loudnessIn log) (Ok -14.52) "last"
+              Expect.isError (MusicListenCommand.loudnessIn "") "none"
           }
 
           testTask "with no clip to make, draw touches neither the GPU nor ComfyUI" {
@@ -74,6 +72,6 @@ let tests =
           test "the command lines parse, and a bad mood stops them" {
               Expect.isOk (Cli.plan [ "music"; "draw"; "--moods"; "calm"; "--takes"; "1" ]) "draw"
               Expect.isOk (Cli.plan [ "music"; "graph" ]) "graph"
-              Expect.isOk (Cli.plan [ "music"; "compare" ]) "compare"
+              Expect.isOk (Cli.plan [ "music"; "listen" ]) "listen"
               Expect.isError (Cli.plan [ "music"; "draw"; "--moods"; "loud" ]) "mood"
           } ]
