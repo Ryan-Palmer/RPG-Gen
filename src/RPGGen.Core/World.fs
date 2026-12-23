@@ -806,6 +806,9 @@ type RoadStop =
         At: GameTime
     }
 
+/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+type March = { Minutes: int; Until: GameTime }
+
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
 type Ride = { Toward: LocationId; Gold: int }
 
@@ -869,6 +872,12 @@ type World =
         Stops: RoadStop list
         /// The ride on offer (#348), until the party moves.
         Ride: Ride option
+        /// Where the party was going when it was stopped (#348): what "we go on" means, until it moves.
+        Going: LocationId option
+        /// Places a journey went past without a halt (#348). One the party has not been to is only seen from the road.
+        Passed: Set<LocationId>
+        /// The day's march so far (#348).
+        March: March option
     }
 
 module World =
@@ -983,6 +992,12 @@ module World =
             |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
             |> Option.map _.Front.Name
         | _ -> None
+
+    /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
+    let roadside = "roadside"
+
+    let isRoadside (world: World) (place: LocationId) =
+        world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

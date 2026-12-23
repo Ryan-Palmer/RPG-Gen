@@ -5,27 +5,46 @@ module RPGGen.Core.Road
 
 open RPGGen.Core.Clock
 
+// ---------- The odds, for play to tune ----------
+
+/// A half day of the march is stopped by a d20 of this or more: 15% for a trip of up to half a day, 28% for a day.
+let private stopsAt = 18
+
+/// Rough land, and an enemy at an end of the road, each lower it by this.
+let private worse = 1
+
+/// A march shorter than this is a stroll: nothing stops it, and nobody camps before it.
+let private stroll = 30
+
+/// How long the road stays quiet after a stop: going on, turning back and coming home are not stopped.
+let private quietMinutes = 24 * 60
+
+/// How long people met on the road stay there once the party has gone: a broken cart does not wait a month.
+let private patience = 24 * 60
+
+/// A ride is offered one time in so many: on coming to a place with work on offer, and by a traveller on the road.
+let private rideAtHub = 4
+let private rideFromTraveller = 2
+
 // ---------- What the party knows ----------
 
 /// What the log says of the party's travels.
 type Known =
     {
         Been: Set<LocationId>
+        /// Places the players do not know of (PlayersView): never named, offered or gone past.
+        Unknown: Set<LocationId>
         /// The ways they have gone, both directions: a hidden way they used stays open to them.
         Used: Set<LocationId * LocationId>
     }
 
-let known (pages: Page list) =
-    let events = pages |> List.collect Evolve.pageEvents
+/// `world`: after `pages`.
+let known (pages: Page list) (world: World) =
+    let seen = PlayersView.seen pages "" world
 
-    { Been = Evolve.visited events
-      Used = PlayersView.usedWays events }
-
-/// The tag of a place made by a stop: a spot beside a road, not a place on the map.
-let private roadside = "roadside"
-
-let isRoadside (world: World) (place: LocationId) =
-    world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
+    { Been = pages |> List.collect Evolve.pageEvents |> Evolve.visited
+      Unknown = seen.Unknown
+      Used = seen.Used }
 
 // ---------- Ways and how long they take ----------
 
@@ -100,7 +119,7 @@ let rec private search
             let settled = settled.Add here
 
             let onward =
-                if here <> world.PartyLocation && (isRoadside world here || not (through here)) then
+                if here <> world.PartyLocation && (World.isRoadside world here || not (through here)) then
                     []
                 else
                     world.Locations.TryFind here
@@ -126,74 +145,123 @@ let rec private search
 let private route (world: World) (known: Known) through goal =
     search world known through goal Set.empty (Map [ world.PartyLocation, (0, []) ])
 
-/// The journey to a place: over places they have been to if there is such a way, else over the whole map. To a place
-/// they have been to they go all the way (a ride may have taken them past places they never saw). To any other, as far
-/// as the first place on the way they have not been to. None: a fight is on, they are there, or no way that they could
-/// find leads there.
+/// Over places the players know of, and no others.
+let private throughKnown (known: Known) (place: LocationId) = not (known.Unknown.Contains place)
+
+/// The journey to a place: over places they have been to if there is such a way, else over places they know of, else over
+/// any. To a place they have been to they go all the way (a ride may have taken them past places they never saw). To any
+/// other, as far as the first place on the way they have not been to. A place the players do not know of ends either: they
+/// come upon it. None: a fight is on, they are there, they do not know of it, or no way that they could find leads there.
 let journey (known: Known) (world: World) (goal: LocationId) : Journey option =
-    if world.Combat.IsSome || goal = world.PartyLocation then
+    if world.Combat.IsSome || goal = world.PartyLocation || known.Unknown.Contains goal then
         None
     else
-        route world known known.Been.Contains goal
-        |> Option.orElseWith (fun () -> route world known (fun _ -> true) goal)
+        let halts place =
+            not (known.Been.Contains place) && (not (known.Been.Contains goal) || known.Unknown.Contains place)
+
+        [ known.Been.Contains; throughKnown known; (fun _ -> true) ]
+        |> List.tryPick (fun through -> route world known through goal)
         |> Option.map (fun path ->
-            let path =
-                if known.Been.Contains goal then
-                    path
-                else
-                    match path |> List.tryFindIndex (known.Been.Contains >> not) with
-                    | Some first -> List.truncate (first + 1) path
-                    | None -> path
+            { Goal = goal
+              Path =
+                match path |> List.tryFindIndex halts with
+                | Some first -> List.truncate (first + 1) path
+                | None -> path })
 
-            { Goal = goal; Path = path })
+// ---------- Who waits by the road ----------
 
-/// Where a party that was stopped on the way was going: what "we go on" means. None anywhere else.
-let goal (world: World) =
-    world.Stops
-    |> List.tryLast
-    |> Option.filter (fun stop -> stop.Place = world.PartyLocation)
-    |> Option.map _.Goal
+let private landscape (way: Way) =
+    match way.Terrain with
+    | Terrain.Open -> "a road through open country"
+    | Terrain.Rough -> "a narrow road through rough country"
+
+/// Whoever the party met at a roadside goes on along the road once they have been gone for `patience`: not foes, not the
+/// story's own people, nor anyone who still owes them something. What lies there stays. The place looks as it did before.
+let private movedOn (world: World) : Event list =
+    let waits (character: Character) =
+        character.Attitude = Hostile
+        || not (Sheet.canAct character)
+        || Dangers.isCast world character.Id
+        || Promises.opened world |> List.exists (fun promise -> promise.From = character.Id)
+
+    let stale (stop: RoadStop) =
+        stop.Place <> world.PartyLocation && World.minutes world.Clock - World.minutes stop.At > patience
+
+    [ for _, stops in world.Stops |> List.groupBy _.Place do
+          let stop = List.last stops
+
+          if stale stop then
+              for character in world.Characters.Values do
+                  if character.Location = stop.Place && not (waits character) then
+                      CharacterMoved(character.Id, stop.Next)
+
+              match measure world stop.Place stop.Next with
+              | Some way when world.Locations[stop.Place].Description <> landscape way ->
+                  DescriptionUpdated(Location stop.Place, landscape way)
+              | _ -> () ]
 
 // ---------- Time on the road ----------
 
 /// A day's march, in minutes.
 let private day = Srd.marchingHoursPerDay * 60
 
-/// The nights within a march of so many minutes: one after each full day that it goes on past.
-let private nights (marching: int) = if marching = 0 then 0 else (marching - 1) / day
+/// What is left of a day after its march.
+let private camp = 24 * 60 - day
 
-/// The events of the time a march takes. After each eight hours the party camps: an evening, a long rest (or only the
-/// night, if the last long rest was too lately) and a morning, so a journey takes as long as `Srd.travelMinutes` says.
-let private pass (rng: Rng) (world: World) (marching: int) : Event list =
+/// The minutes of today's march so far: none once the party has lain still for eight hours.
+let private marchedToday (world: World) =
+    match world.March with
+    | Some march when World.minutes world.Clock - World.minutes march.Until < 8 * 60 -> min day march.Minutes
+    | _ -> 0
+
+/// The nights within a march of so many minutes, on a day that has `already` seen some: one after each full day that it
+/// goes on past.
+let private nights (already: int) (marching: int) = if marching < stroll then 0 else (already + marching - 1) / day
+
+/// The events of a march past `through`. After each eight hours the party camps, for the sixteen that `Srd.travelMinutes`
+/// says: an evening, until the last long rest is far enough behind them, a long rest, and a morning.
+let private pass (rng: Rng) (world: World) (through: LocationId list) (marching: int) : Event list =
+    let already = marchedToday world
+    let count = nights already marching
+
     let add (world: World, events) (make: World -> Event list) =
         let made = make world
         Evolve.fold world made, events @ made
 
-    let minutes count world = advanceTime world count
+    let minutes count world = if count = 0 then [] else advanceTime world count
 
-    let night world =
-        match Rest.restRefusal world LongRest with
-        | None -> Rest.rest rng world LongRest
-        | Some _ -> advanceTime world (8 * 60)
+    let evening (world: World) =
+        match world.LastLongRest with
+        | Some ended -> World.minutes ended + Rest.longRestGap - World.minutes world.Clock
+        | None -> 0
+        |> max (4 * 60)
+        |> min (8 * 60)
 
-    let camps =
-        [ for _ in 1 .. nights marching do
-              minutes day
-              minutes (4 * 60)
-              night
-              minutes (4 * 60) ]
+    let night (world: World) =
+        let evening = evening world
+        let world, before = add (world, []) (minutes evening)
 
-    camps @ [ minutes (marching - nights marching * day) ] |> List.fold add (world, []) |> snd
+        let slept =
+            match Rest.restRefusal world LongRest with
+            | None -> Rest.rest rng world LongRest
+            | Some _ -> advanceTime world (8 * 60)
+
+        add (world, before) (fun _ -> slept)
+        |> fun night -> add night (minutes (8 * 60 - evening))
+        |> snd
+
+    [ for index in 1..count do
+          minutes (if index = 1 then day - already else day)
+          night
+      minutes (if count = 0 then marching else already + marching - count * day)
+      fun _ -> [ RoadTaken(through, already + marching - count * day) ]
+      movedOn ]
+    |> List.fold add (world, [])
+    |> snd
 
 // ---------- What stops them ----------
 
-/// A march shorter than this is a stroll: nothing stops it.
-let private stroll = 30
-
 let private halfDay = day / 2
-
-/// How long the road stays quiet after a stop: going on, turning back and coming home are not stopped.
-let private quietMinutes = 24 * 60
 
 /// The foes a road may have, with a look for each: they fit any world that has roads.
 let private foes =
@@ -234,7 +302,12 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
 
     if fair.IsEmpty then [] else fair[rng.Next fair.Length - 1]
 
-let private hostileAt (world: World) (place: LocationId) = not (Encounter.foesAt world place).IsEmpty
+/// The foes at a place who could attack: a prisoner is no danger.
+let private enemiesAt (world: World) (place: LocationId) =
+    Encounter.foesAt world place |> List.filter Dangers.mayThreaten
+
+let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
+    not (enemiesAt world from @ enemiesAt world next).IsEmpty
 
 /// The roadside that a road already has.
 let private spotOn (world: World) (from: LocationId, next: LocationId) =
@@ -262,7 +335,7 @@ let private weights
             | None -> 3
 
         if not mayThreaten || (safe from && safe next) then 0
-        elif hostileAt world from || hostileAt world next then 2 * byDifficulty
+        elif enemyAtAnEnd world (from, next) then 2 * byDifficulty
         else byDifficulty
 
     let isNew = (spotOn world (from, next)).IsNone
@@ -311,7 +384,7 @@ let private hitAt (world: World) (path: LocationId list) (minute: int) =
     let (from, next), start = starts world path |> List.findBack (fun (_, start) -> start < minute)
 
     match measure world from next with
-    | Some way when way.Miles >= 2 && not (isRoadside world from || isRoadside world next) ->
+    | Some way when way.Miles >= 2 && not (World.isRoadside world from || World.isRoadside world next) ->
         let pace = Srd.minutesPerMile Pace.Normal way.Terrain
 
         let gone =
@@ -326,12 +399,12 @@ let private hitAt (world: World) (path: LocationId list) (minute: int) =
               Mile = if way.One = from then gone else way.Miles - gone }
     | _ -> None
 
-/// The first check that comes up, over the half days of the march: a d20 of 18 or more, 17 on rough land, one lower again
-/// where an enemy stands at an end of the road. Quiet for a day after the last stop, on a short trip over the road that
-/// had it, and with a hero down.
+/// The first check that comes up, over the half days of the march. Quiet for a day after the last stop, on a short trip
+/// over the road that had it, and with a hero down.
 let private stopped (rng: Rng) (world: World) (path: LocationId list) =
     let marching = march world path
     let last = List.tryLast world.Stops
+    let already = marchedToday world
 
     let sameShortTrip =
         marching <= halfDay
@@ -345,7 +418,7 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
         |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
 
     let quiet (hit: Hit) =
-        let at = World.minutes world.Clock + hit.Marched + nights hit.Marched * (24 * 60 - day)
+        let at = World.minutes world.Clock + hit.Marched + nights already hit.Marched * camp
         last |> Option.exists (fun stop -> at - World.minutes stop.At < quietMinutes)
 
     if marching < stroll || sameShortTrip || heroDown then
@@ -357,41 +430,56 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
         |> List.tryPick (fun (rolled, minute) ->
             hitAt world path minute
             |> Option.filter (fun hit ->
-                let from, next = hit.Road
-
                 let needed =
-                    18
-                    - (if hit.Way.Terrain = Terrain.Rough then 1 else 0)
-                    - (if hostileAt world from || hostileAt world next then 1 else 0)
+                    stopsAt
+                    - (if hit.Way.Terrain = Terrain.Rough then worse else 0)
+                    - (if enemyAtAnEnd world hit.Road then worse else 0)
 
                 rolled >= needed && not (quiet hit)))
 
-/// The roadside of a road: the one it has, or a new one with a way to each end.
-let private spot (world: World) (hit: Hit) : LocationId * Event list =
+/// The roadside of a road: the one it has, or a new one with a way to each end, named by the ends the players know.
+let private spot (known: Known) (world: World) (hit: Hit) : LocationId * Event list =
     match spotOn world hit.Road with
     | Some place -> place, []
     | None ->
         let way = hit.Way
-        let nameOf id = world.Locations[id].Name
-        let name = $"Roadside between {nameOf way.One} and {nameOf way.Other}"
+
+        let nameOf id = if known.Unknown.Contains id then None else Some world.Locations[id].Name
+
+        let name =
+            match List.choose nameOf [ way.One; way.Other ] with
+            | [ one; other ] -> $"Roadside between {one} and {other}"
+            | [ one ] -> $"Roadside near {one}"
+            | _ -> "Roadside"
+
         let place = LocationId(Slug.unique (World.idTaken world) (Slug.ofName name))
 
-        let land =
-            match way.Terrain with
-            | Terrain.Open -> "a road through open country"
-            | Terrain.Rough -> "a narrow road through rough country"
+        let roadFrom one other = world.Locations[one].Exits |> List.tryFind (fun exit -> exit.To = other)
 
-        let exit toward label =
-            { To = toward
-              Label = label
-              Tags = Set.empty }
-
-        let leg toward miles =
-            [ ExitAdded(place, exit toward $"the road to {nameOf toward}")
-              ExitAdded(
-                  toward,
-                  exit place $"the spot on the road to {nameOf (if toward = way.One then way.Other else way.One)}"
-              )
+        // A way out only where the road itself has one: a road may go one way.
+        let leg toward other miles =
+            [ if (roadFrom other toward).IsSome then
+                  ExitAdded(
+                      place,
+                      { To = toward
+                        Label =
+                          match nameOf toward with
+                          | Some name -> $"the road to {name}"
+                          | None -> "the road on"
+                        Tags = Set.empty }
+                  )
+              match roadFrom toward other with
+              | Some road ->
+                  ExitAdded(
+                      toward,
+                      { road with
+                          To = place
+                          Label =
+                              match nameOf other with
+                              | Some name -> $"the spot on the road to {name}"
+                              | None -> "a spot on the road" }
+                  )
+              | None -> ()
               WayMeasured
                   { One = place
                     Other = toward
@@ -402,17 +490,32 @@ let private spot (world: World) (hit: Hit) : LocationId * Event list =
         [ LocationCreated
               { Id = place
                 Name = name
-                Description = land
-                Visual = land
+                Description = landscape way
+                Visual = landscape way
                 Exits = []
-                Tags = Set.singleton roadside }
-          yield! leg way.One hit.Mile
-          yield! leg way.Other (way.Miles - hit.Mile)
+                Tags = Set.singleton World.roadside }
+          yield! leg way.One way.Other hit.Mile
+          yield! leg way.Other way.One (way.Miles - hit.Mile)
           PlaceJudged(place, false)
           HubJudged(place, false) ]
 
-/// Places that somebody on the road may speak of or drive to: not visited, at the end of a road (one with miles: not a
-/// room or a yard), and a way they could find leads there. Not where the act's turning point happens: the party finds that by itself.
+/// Where a thing of the story is now, in whatever hands or box.
+[<TailCall>]
+let rec private whereIs (world: World) (entity: EntityRef) =
+    match entity with
+    | Location place -> Some place
+    | Character who -> world.Characters.TryFind who |> Option.map _.Location
+    | Item id ->
+        match world.Items.TryFind id |> Option.map _.Holder with
+        | Some(InLocation place) -> Some place
+        | Some(HeldBy who) -> whereIs world (Character who)
+        | Some(InContainer container) -> whereIs world (Item container)
+        | None -> None
+    | Quest _ -> None
+
+/// Places that somebody on the road may speak of or drive to, each with the way there: not visited, at the end of a road
+/// (one with miles: not a room or a yard), over places the players know of. Not where the act's turning point happens:
+/// the party finds that by itself.
 let private unseen (known: Known) (world: World) =
     let turning =
         world.Arc
@@ -422,16 +525,21 @@ let private unseen (known: Known) (world: World) =
             |> Option.map (fun beat ->
                 beat.Needs @ (beat.Routes |> List.choose _.Via) |> List.choose (fun key -> StoryArc.tryCast key arc)))
         |> Option.defaultValue []
-        |> List.choose StoryArc.entityOf
+        |> List.choose (StoryArc.entityOf >> Option.bind (whereIs world))
 
     world.Locations.Keys
     |> Seq.filter (fun place ->
         not (known.Been.Contains place)
-        && not (isRoadside world place)
+        && not (World.isRoadside world place)
         && world.Ways |> List.exists (fun way -> way.One = place || way.Other = place)
-        && not (List.contains (Location place) turning)
-        && (route world known (fun _ -> true) place).IsSome)
+        && not (List.contains place turning))
+    |> Seq.choose (fun place -> route world known (throughKnown known) place |> Option.map (fun path -> place, path))
     |> Seq.toList
+
+/// The whole path, with nothing on the way.
+let private arrive (rng: Rng) (world: World) (path: LocationId list) =
+    pass rng world (List.take (path.Length - 1) path) (march world path)
+    @ [ PartyMoved(List.last path, world.Party) ]
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -441,19 +549,21 @@ let travel
     (world: World)
     (journey: Journey)
     : Event list =
-    let known = known pages
+    let known = known pages world
 
     let stop (hit: Hit) =
-        let place, made = spot world hit
-        let marched = pass rng world hit.Marched
+        let from, next = hit.Road
+        let place, made = spot known world hit
+        let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
         let there = Evolve.fold world (marched @ made @ [ PartyMoved(place, world.Party) ])
         let waiting = Encounter.foesAt there place
+        let enemies = enemiesAt there place
         let brought = if waiting.IsEmpty then threat rng difficulty there else []
-        let mayThreaten = Dangers.mayBegin pages there && not (waiting.IsEmpty && brought.IsEmpty)
+        let mayThreaten = Dangers.mayBegin pages there && not (enemies.IsEmpty && brought.IsEmpty)
 
         let kinds =
             weights difficulty world mayThreaten hit.Road (hit.Way.Terrain = Terrain.Rough)
-            |> List.filter (fun (kind, weight) -> weight > 0 && (waiting.IsEmpty || kind = RoadKind.Threat))
+            |> List.filter (fun (kind, weight) -> weight > 0 && (enemies.IsEmpty || kind = RoadKind.Threat))
 
         if kinds.IsEmpty then
             None
@@ -461,7 +571,9 @@ let travel
             let kind, extras =
                 match pick rng kinds with
                 | RoadKind.News _ ->
-                    match unseen known world with
+                    let away place = throughKnown known place && not (List.contains place [ from; next; journey.Goal ])
+
+                    match unseen known world |> List.map fst |> List.filter away with
                     | [] -> RoadKind.News None, []
                     | places -> RoadKind.News(Some places[rng.Next places.Length - 1]), []
                 | RoadKind.Weather ->
@@ -479,8 +591,6 @@ let travel
                     |> snd
                 | kind -> kind, []
 
-            let from, next = hit.Road
-
             Some(
                 marched
                 @ made
@@ -497,8 +607,7 @@ let travel
 
     stopped rng world journey.Path
     |> Option.bind stop
-    |> Option.defaultWith (fun () ->
-        pass rng world (march world journey.Path) @ [ PartyMoved(List.last journey.Path, world.Party) ])
+    |> Option.defaultWith (fun () -> arrive rng world journey.Path)
 
 // ---------- Rides ----------
 
@@ -506,7 +615,7 @@ let travel
 /// in four) or a traveller stopped them there (one in two): to a place they have not been to, at least a short march
 /// off. Half the time to one of `waiting`, the places where something waits that the party may miss, if it can be.
 let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World) : Event list =
-    let known = known pages
+    let known = known pages world
     let came = List.tryLast pages |> Option.exists (_.Events >> List.exists _.IsPartyMoved)
 
     let metTraveller =
@@ -515,17 +624,16 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
         |> Option.exists (fun stop -> stop.Place = world.PartyLocation && stop.Kind = RoadKind.Traveller)
 
     let oneIn =
-        if metTraveller then Some 2
-        elif world.Hubs.TryFind world.PartyLocation = Some true then Some 4
+        if metTraveller then Some rideFromTraveller
+        elif world.Hubs.TryFind world.PartyLocation = Some true then Some rideAtHub
         else None
 
     match oneIn with
     | Some sides when came && world.Combat.IsNone && rng.Next sides = 1 ->
         let offers =
             unseen known world
-            |> List.choose (fun place ->
-                route world known (fun _ -> true) place |> Option.map (fun path -> place, path))
-            |> List.filter (fun (_, path) -> march world path >= stroll)
+            |> List.filter (fun (place, path) ->
+                (throughKnown known place || waiting.Contains place) && march world path >= stroll)
 
         let special = offers |> List.filter (fun (place, _) -> waiting.Contains place)
         let from = if not special.IsEmpty && rng.Next 2 = 1 then special else offers
@@ -561,12 +669,10 @@ let board (rng: Rng) (pages: Page list) (world: World) (payer: CharacterId optio
                 List.contains id world.Party
                 && world.Characters.TryFind id |> Option.exists (fun one -> one.Gold >= price))
 
-        match route world (known pages) (fun _ -> true) ride.Toward with
+        let known = known pages world
+
+        match route world known (throughKnown known) ride.Toward with
         | _ when not canPay -> Error $"the ride costs {ride.Gold} gold"
         | None -> Error "no road leads there now"
         | Some path ->
-            Ok(
-                (payer |> Option.map (fun id -> GoldChanged(id, -price)) |> Option.toList)
-                @ pass rng world (march world path)
-                @ [ PartyMoved(ride.Toward, world.Party) ]
-            )
+            Ok((payer |> Option.map (fun id -> GoldChanged(id, -price)) |> Option.toList) @ arrive rng world path)

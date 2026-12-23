@@ -44,10 +44,7 @@ let private breakTitle
         |> List.choose (fun event ->
             match event with
             // A stop on the road is not a place to begin a chapter with (#348).
-            | PartyMoved(toward, _) when
-                not (visited.Contains toward)
-                && not (after.Locations.TryFind toward |> Option.exists _.Tags.Contains("roadside"))
-                ->
+            | PartyMoved(toward, _) when not (visited.Contains toward) && not (World.isRoadside after toward) ->
                 Some toward
             | _ -> None)
         |> List.tryLast

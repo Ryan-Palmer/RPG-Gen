@@ -57,6 +57,9 @@ type Event =
     // The road between places (#348). Road.fs decides each.
     /// The length of a way, once: it never changes.
     | WayMeasured of Way
+    /// The party marched: past these places without a halt, before the move that ends it, with so many minutes of march
+    /// in the day by then.
+    | RoadTaken of through: LocationId list * marched: int
     | RoadStopped of RoadStop
     | RideOffered of Ride
     | XpGained of who: CharacterId * amount: int
