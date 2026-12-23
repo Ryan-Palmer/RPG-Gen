@@ -6,7 +6,8 @@ open System
 open RPGGen.Core
 
 type Person = { Name: string; Pronouns: string; Trade: string }
-type Roll = { Threat: string; Stake: string; People: Person list }
+/// The first of `People` owns the plan in every act; the second helps them with it or stands in their way (after run 1).
+type Roll = { Threat: string; Stake: string; People: Person list; Helps: bool }
 
 let starts = "Al Bar Bel Bre Cor Dag Dor Ed El Gar Gis Had Hel Ib Jor Kes Lor Mar Mel Nor Od Os Per Quil Ros Sab Tam Tor Ul Var Wen Yor Zel".Split ' '
 let ends = "a ard as bert da den dis dra eth fred gar go ic iel ka la lin lo mar mund na nor o ra ric ro sa sten ta tha vin wen win wyn".Split ' '
@@ -29,6 +30,9 @@ let roll (id: string) (repeat: int) : Roll =
     let work = Array.copy trades
     rng.Shuffle names
     rng.Shuffle work
+    let people = [ for index in 0..5 -> { Name = names[index]; Pronouns = pronouns[rng.Next pronouns.Length]; Trade = work[index] } ]
+    // Drawn last, so the threats, stakes and people are run 1's.
     { Threat = threats[(repeat - 1) % threats.Length]
       Stake = stakes[(repeat - 1) % stakes.Length]
-      People = [ for index in 0..5 -> { Name = names[index]; Pronouns = pronouns[rng.Next pronouns.Length]; Trade = work[index] } ] }
+      People = people
+      Helps = rng.Next 2 = 0 }

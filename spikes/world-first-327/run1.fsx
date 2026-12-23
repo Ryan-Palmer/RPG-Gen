@@ -2,7 +2,10 @@
 // threat, stake, whose plan it is, and six named people. Six worlds without a main quest from the player, 8 plans each in each arm;
 // and S on the six typed briefs, once each. The app's own writer, checks and one retry (ArcStep.twice, StoryArc.ofSpine).
 // Writes evals/runs/<stamp>-327-run1/: drafts.jsonl. pack.fsx makes the readers' files from it.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run1.fsx <dry | run | smoke>
+// After run 1 the roll gives the plan's owner to all three acts, with a second person who helps or hinders them.
+// tune: S alone on run 1's six worlds. final: H and S on the six new worlds of worlds2.json, and S on the briefs.
+// Run 1 itself is this file at c46e6743.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run1.fsx <dry | tune | final | smoke>
 //   dry: no model, prints every world's rolls and one S request. smoke: one plan of each arm, on a sample world.
 #load "../refs.fsx"
 #load "tables.fsx"
@@ -21,8 +24,8 @@ let text (name: string) (node: JsonNode) = (nonNull node[name]).ToString()
 let samples = [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
 let heroes = samples |> List.collect (snd >> _.Party)
 
-let made =
-    [ for node in (nonNull (JsonNode.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "worlds.json"))))).AsArray() |> Seq.choose Option.ofObj do
+let worldsOf (file: string) =
+    [ for node in (nonNull (JsonNode.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, file))))).AsArray() |> Seq.choose Option.ofObj do
           text "Id" node,
           { Samples.compass with
               Bible =
@@ -38,6 +41,9 @@ let made =
                         { like with
                             Name = text "Name" hero; Concept = text "Concept" hero
                             Visual = text "Visual" hero; Description = text "Description" hero } ] } ]
+
+let made = worldsOf "worlds.json"
+let fresh = worldsOf "worlds2.json"
 
 /// `Setup.opening` gives the world of the opening page.
 let worldOf (spec: Setup.OpeningSpec) =
@@ -60,7 +66,9 @@ let rolledLines (world: World) (rolled: Tables.Roll) =
     [ yield "ALREADY SETTLED FOR THIS STORY (build it on these; the world's own rules come first):"
       if world.Brief.IsNone then
           yield $"- The danger is {rolled.Threat}. What is at stake is {rolled.Stake}. Where a party member already has a quest, this danger is what stands in its way."
-          yield $"- The plan behind it is {owner.Name}'s: they own the first act's front."
+          let second = rolled.People[1]
+          yield $"- The plan behind it is {owner.Name}'s, from the first act to the last: {owner.Name} owns the front of all three acts."
+          yield (if rolled.Helps then $"- {second.Name} helps {owner.Name} with it." else $"- {second.Name} stands in {owner.Name}'s way.")
       let others = if world.Brief.IsSome then "Beside those the player asked for, name" else "Name"
       yield $"- The people of the story. Put each one the story needs in the Cast by this exact name, with these pronouns and this trade. {others} no other person; a nameless crowd or a creature may be added."
       yield! rolled.People |> List.map person ]
@@ -75,13 +83,15 @@ let request (arm: string) (world: World) (rolled: Tables.Roll) =
         head.Substring(0, at) + rolledLines world rolled + "\n\n" + head.Substring at
 
 let jobs =
+    let worlds, arms = if mode = "final" then fresh, [ "H"; "S" ] else samples @ made, [ "S" ]
     [ for repeat in 1..8 do
-          for id, spec in samples @ made do
-              for arm in [ "H"; "S" ] -> id, repeat, arm, spec
-      for id, spec in briefs -> id, 1, "S", spec ]
+          for id, spec in worlds do
+              for arm in arms -> id, repeat, arm, spec
+      if mode = "final" then
+          for id, spec in briefs -> id, 1, "S", spec ]
 
 if mode = "dry" then
-    for id, spec in samples @ made @ briefs do
+    for id, spec in samples @ made @ fresh @ briefs do
         let world = worldOf spec
         for repeat in 1..(if spec.Brief.IsSome then 1 else 8) do
             let rolled = roll id repeat
@@ -94,14 +104,14 @@ if mode = "dry" then
 else
     let live = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
     let root = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
-    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId (if mode = "run" then "327-run1" else "327-smoke"))
+    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId $"327-{mode}")
     Directory.CreateDirectory folder |> ignore
     File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (ModelGuard.recorded live))
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
     let writer = ArcStep.writer (Shared.create http Llm.defaults)
     let ct = CancellationToken.None
 
-    for id, repeat, arm, spec in (if mode = "run" then jobs else List.truncate 2 jobs) do
+    for id, repeat, arm, spec in (if mode = "smoke" then List.truncate 2 jobs else jobs) do
         (ModelGuard.ensure (ModelGuard.live live) $"before {id} {repeat}").GetAwaiter().GetResult()
         let world = worldOf spec
         let rolled = roll id repeat
