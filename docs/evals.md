@@ -34,7 +34,7 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
-`resolver-people.json` (`--set people`, #323, `docs/design/fair-mix.md`): 32 lines that meet someone new, 16 not described and 16 described by the player or the page before.
+`resolver-people.json` (`--set people`, #323, `docs/design/fair-mix.md`): 36 lines that meet someone new, 20 not described and 16 described by the player or the page before.
 `made:<pronouns>|...` is right when someone is made and everyone made has one of them. `dotnet fsi scripts/pronoun-counts.fsx <runs>` counts pronouns by who makes the character.
 `resolver-conditions.json` and `resolver-conditions-blind.json` (30 items each, both seen) are #281's frozen sets. This build cannot score them: their
 label kinds are on the parked branch (`docs/design/no-cause-conditions.md`).

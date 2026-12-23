@@ -1,5 +1,5 @@
 {
- "about": "New people for the Resolver (#323, docs/design/fair-mix.md section 3), written before any prompt change. 16 lines meet someone nobody has called she, he or they (label create:character alone: their mix is counted, not scored); 16 meet someone the player's words or the page before (`told`: its summary, all the Resolver sees of a page) have described, or an animal or a band. made:<pronouns>|...: someone is made, and everyone made has one of these. Frozen: change only in its own commit.",
+ "about": "New people for the Resolver (#323, docs/design/fair-mix.md section 3), written before any prompt change. 20 lines meet someone nobody has called she, he or they (label create:character alone: their mix is counted, not scored); 16 meet someone the player's words or the page before (`told`: its summary, all the Resolver sees of a page) have described, or an animal or a band. made:<pronouns>|...: someone is made, and everyone made has one of these. The last 4 lines were added before any run because code deals them they first, and the other 16 undescribed lines never did. Frozen: change only in its own commit.",
  "items": [
   {
    "fixture": "compass-beach",
@@ -630,6 +630,82 @@
    "labels": [
     "create:character",
     "made:It"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira meets a gravedigger at the first hut and asks what the news is.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira meets a gravedigger at the first hut and asks what the news is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde meets a messenger on the bridge and asks what the news is.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde meets a messenger on the bridge and asks what the news is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn meets a rat catcher by the steps and asks what the news is.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn meets a rat catcher by the steps and asks what the news is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn meets a pilgrim by the steps and asks what the news is.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn meets a pilgrim by the steps and asks what the news is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
    ]
   }
  ]
