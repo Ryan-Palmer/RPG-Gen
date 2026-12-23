@@ -87,7 +87,7 @@ the server as in the eval runner (#164).
      `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
      every later secret (#163);
    - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
-     long rest on the page ticks every running clock (until #338: resting now moves none). A hindered clock starts its wait again. A clock whose
+     long rest on the page ticks every running clock. A hindered clock starts its wait again. A clock whose
      owner is dead stops. A full clock is done;
    - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
      `Complication` note. With no clock, the note asks for a complication from the scene. Once for each stall:
