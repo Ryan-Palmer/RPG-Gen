@@ -65,7 +65,7 @@ for arm, turns in arms do
     printfn "  pages that begin with a hero Poisoned or Frightened: %s" (share (count weak quiet) quiet.Length)
     printfn "  a tag set on a hero, failed-check pages: %s" (share (count onHero failures) failures.Length)
     printfn "  a fact set, failed-check pages: %s" (share (count (_.Accepted >> List.exists _.IsSetFact) failures) failures.Length)
-    printfn "  fights begun: %d" (turns |> List.collect (fun turn -> Evolve.pageEvents turn.Page) |> count _.IsFightStarted)
+    printfn "  fights begun: %d" (turns |> List.collect (fun turn -> Evolve.pageEvents turn.Page) |> count _.IsFightBegan)
     printfn "  conditions on heroes by ops: %d; on others: %d" (given |> count fst) (given |> count (fst >> not))
 
 let key (arm, turn: Turn) = $"{arm}\t{turn.Scenario}\t{turn.Seed}\t{turn.Page.Number}"
