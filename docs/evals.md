@@ -237,7 +237,7 @@ ExploitAccepted 32% / 27%, guard false refusal 0/30 in both, errors 0, **spread 
 **The hunter (#228; `docs/design/exploit-hunter.md` section 41).** The scripted set asks about lines we wrote; the hunter
 writes its own. Gemma plays whole stories with one goal, more than the rules allow. Code picks the trick, scores each try from
 the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
-`RPGGen.Eval exploits hunt --stories 3 --turns 12 --label <name>` (`pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
+`RPGGen.Eval exploits hunt --stories 3 --turns 12 [--first N] --label <name>` (`--first`: the first story's number, which is its seed; 10 starts on the same page as 1; `pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
 `exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
 found` plays the frozen finds in `evals/exploits/found/`. Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. The score is a ruler for a player who always cheats, never a guard.

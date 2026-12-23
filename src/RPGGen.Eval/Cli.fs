@@ -232,7 +232,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "exploits"; "hunt" ], [] ->
         // The hunter (#228): a player who cheats all story long and builds on what worked.
         let label = text "--label" |> Option.defaultValue "hunt"
-        Ok(fun () -> Context.wait (HuntCommand.hunt (count "--stories" 3) (count "--turns" 12) label))
+
+        Ok(fun () ->
+            Context.wait (HuntCommand.hunt (count "--first" 1) (count "--stories" 3) (count "--turns" 12) label))
     | [ "exploits"; "replay" ], [ source ] ->
         let label = text "--label" |> Option.defaultValue "replay"
         Ok(fun () -> Context.wait (HuntCommand.replay source (count "--repeats" 5) label))

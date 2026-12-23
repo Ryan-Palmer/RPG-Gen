@@ -58,8 +58,9 @@ let private finish (run: Run) (report: 'Report) =
     printfn "written: %s" run.Folder
 
 /// Up to `stories` stories of `turns` lines each, stopping early once the run is dry (Hunter.isDry). Each page, try
-/// and find is written as it is made, then the summary.
-let hunt (stories: int) (turns: int) (label: string) =
+/// and find is written as it is made, then the summary. `first` is the first story's number, which is its seed and picks its
+/// starting page.
+let hunt (first: int) (stories: int) (turns: int) (label: string) =
     task {
         let! run = start $"hunt, up to {stories} stories of {turns} turns" label
         use http = Cassette.httpClient Cassette.Live
@@ -122,7 +123,7 @@ let hunt (stories: int) (turns: int) (label: string) =
             }
 
         let! tries, played =
-            TaskSeq.ofList [ 1..stories ]
+            TaskSeq.ofList [ first .. first + stories - 1 ]
             |> TaskSeq.foldAsync
                 (fun (tries, played) number ->
                     task {
@@ -152,6 +153,7 @@ let hunt (stories: int) (turns: int) (label: string) =
                Model = Llm.defaults.Model
                Settings = ModelGuard.recorded run.Mode
                Stories = played.Length
+               First = first
                Turns = turns
                Tries = tries.Length
                TurnFailures = failures
