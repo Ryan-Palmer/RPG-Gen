@@ -85,11 +85,10 @@ long 4 to 25 of 246. Today 936 of 4,310 dev pages and 1,069 of 1,667 soak pages 
 - **But no creature can frighten a hero yet.** The only source in code is the Fear spell, and only heroes cast. None of the 15 stat blocks has a frightening power, so nothing is
   missing today. A creature that has one (a mummy, a dragon) must bring it in code, played with its save. The model no longer can. In the 19 frights #281's readers called real, none was a
   creature's power: they were pleas to guards, noises in the dark and nerves.
-- **Step 2, new stories.** The request on one page is the same, but later pages differ, since heroes no longer carry the conditions. Only this can show the cost moving to `Damage` or
-  `Fall`, or stories growing too easy. Section 5 has its marks.
+- **Step 2, new stories,** is done (section 5): the cost did not move to `Damage` or `Fall`, and stories did not grow too easy.
 - **Poison** has no source for heroes at all after this. What a real poison should do is Ryan's question.
 
-## 5. Step 2: new stories (marks committed before the run; not run)
+## 5. Step 2: new stories (marks committed before the run; all four met)
 
 Dev set, 3 seeds, head (`origin/v2`) beside new in eval mode, about 75 minutes. "Calm" is outside fights; "hurt" is an accepted `Damage`, `Fall` or `AddExhaustion` on a hero.
 
@@ -102,3 +101,23 @@ Dev set, 3 seeds, head (`origin/v2`) beside new in eval mode, about 75 minutes. 
 | Reported | failed-check pages with no op; fights begun; conditions on others; tags and facts set on heroes, in case the state moves there |
 
 Mark 2 missed: the design stops and is written up, with no new wording. Mark 3 or 4 missed: the numbers go to the coordinator, since the answer would be a choice about difficulty.
+
+**Result (23 Dec): all four marks met.** Runs `20261223-145024-281-dev-head` (e4a9fbd8) and `20261223-150441-281-dev-new` (6b27a824), 24 stories and 288 turn pages each, eval mode. Scored by
+`spikes/condition-sources-281/stories.fsx`; the scorer and the reader's prompt were committed before either run had a page.
+
+| | Head | New | |
+|---|---|---|---|
+| 1. Turn failures; broken invariants | 0; 0 | 0; 0 | met |
+| 2. A hero is hurt on a failed-check page | 2 of 139 (1.4%) | 3 of 143 (2.1%) | met |
+| 3. Heroes' checks passed | 150 of 308 (48.7%) | 155 of 316 (49.1%) | met |
+| 4. Pages of 40 that cost nothing even in words | 21 (1 of them unclear) | 15 | met |
+| Failed-check pages with no op | 14 of 139 (10.1%) | 25 of 143 (17.5%) | reported |
+| Failed-check pages with a fact set | 24 of 139 (17.3%) | 41 of 143 (28.7%) | reported |
+| Failed-check pages with a tag set on a hero | 2 | 0 | reported |
+| Pages that begin with a hero Poisoned or Frightened | 32 of 285 (11.2%) | 0 of 286 | reported |
+| Conditions from ops, on heroes; on others | 62; 7 | 0; 8 | reported |
+| Fights begun | 1 | 2 | reported |
+
+- Mark 4 is one reader on 40 pages an arm. They called about 11 pages soft (a danger that draws nearer, but perhaps not because of the failure), so read it as "no worse", not "better".
+- More failures leave nothing in the rules: 1 in 6, against 1 in 10. Facts are set more often, so some of the state may have moved there. Neither had a mark.
+- Dev stories are 12 turns long. Longer ones, where conditions piled up most (soak), were not played.
