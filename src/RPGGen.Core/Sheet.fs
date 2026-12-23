@@ -14,7 +14,11 @@ let score (scores: AbilityScores) =
 
 let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
-let proficiency (character: Character) = Rules.proficiencyBonus character.Level
+/// A hero's by level, a creature's by its stat block's Challenge Rating (#367).
+let proficiency (character: Character) =
+    match character.StatBlock |> Option.bind Srd.tryStatBlock with
+    | Some block -> Srd.blockProficiency block
+    | None -> Rules.proficiencyBonus character.Level
 
 /// Whether the character's class gives them a feature at their level (#27; Features.gained).
 let hasFeature (character: Character) (feature: Features.Feature) = Features.has character.Class character.Level feature

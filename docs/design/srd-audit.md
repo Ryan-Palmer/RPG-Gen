@@ -2,7 +2,7 @@
 
 23 December 2026. Ten readers each compared one area of `src/RPGGen.Core` with the SRD text. A second reader then tried to disprove each finding with a probe of their own. Only findings that survived are below. Deliberate cuts are in `docs/rules-cuts.md` and are not faults.
 
-No model was run. The `compass` and `skirmish` cassettes replay unchanged. No prompt or schema changed. Some pages will carry other facts and refusal reasons than before, all built from the same lines, plus the three new refusal reasons in the last section.
+No model was run. The `compass` and `skirmish` cassettes replay unchanged. No prompt or schema changed. Some pages will carry other facts and refusal reasons than before, all built from the same lines, plus the new refusal reasons in the last section.
 
 ## What was right
 
@@ -20,7 +20,7 @@ Two numbers were missing, not wrong: the two-handed dice of Versatile weapons, a
 
 ## Errors, fixed
 
-Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that adds this file.
+Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that adds this file, E = `1f9a06df`, F = `163afc07`, G = `662eb209`. E, F and G each stand alone, so each can be taken back.
 
 | Rule | SRD | The code did | Fix |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that add
 | Prone target | Advantage within 5 feet, Disadvantage beyond | by the kind of weapon | C, by the zone |
 | Paralyzed, Unconscious | a hit from within 5 feet is a Critical Hit | melee weapons only | C, by the zone |
 | Dodge | hampers every attack roll, if you see the attacker; Advantage on Dexterity saves; lost at Speed 0 | not spells, and also against the unseen and while held | C |
-| Petrified | Resistance to all damage | nothing | C, before Vulnerability |
+| Petrified | Resistance to all damage | nothing | C, before Vulnerability. With a creature's own Resistance (#367) it halves once |
 | Grappled, Restrained | Speed 0: cannot stand up | stood up | C |
 | The same, a foe that breaks | cannot leave | fled | C |
 | Initiative | Disadvantage if Incapacitated, Advantage if Invisible | neither | C; such a foe rolls apart from its group |
@@ -51,24 +51,27 @@ Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that add
 | Shove, grapple | within 5 feet | from any distance | C, moves in as a melee attack does |
 | A hero healed, or a creature freed, before their turn | they act | "loses the turn: no order", and stay Prone | C, code's default order |
 | The Bestiary | - | "Took 0 damage" for an immunity | D |
+| XP for foes | for each foe defeated | a foe that yielded, fled or was calmed paid again when beaten again | F, once for each foe (`FoesPaid`) |
+| XP when the party flees, falls or yields, or a foe gets away | for the foes defeated | nothing for foes killed earlier in the fight | F, paid |
+| Revivify | the dead return with 1 HP | the slot was spent and the dead stayed dead | G, refused with a reason; the slot is kept |
 
 ## For Ryan: choices of play
 
-The first three matter most.
+The first three matter most. Choice 1 is built as suggested and waits for Ryan's yes. Choice 2 is Ryan-Palmer/RPG-Gen#405. The others are open, but for the two parts marked as fixed.
 
-1. **A foe that the party shoots at starts Close.** So the opening bow shot has Disadvantage (51 of 53 in the saved fights), and since C so does an opening Fire Bolt. **Casters are weaker until this is decided.** Suggested: a foe attacked only from range starts Near.
+1. **Where a foe stands when the party shoots at it. Built (E): Near, not Close.** A foe that anyone struck or touched on the same page still starts Close, and foes that start the fight are not changed. The saved fights hold 53 opening shots, all with a bow. Played again with the same dice, 51 had Disadvantage before and 21 have it now: in 17 the foe won Initiative and moved in first, and in 4 a condition gives it (Frightened, Poisoned or Prone). Hits went from 25 to 39. The foe does not lose its turn: it moves in and strikes. The one exception was a foe that had to stand up first. To take it back, revert E.
 2. **The smites, Ensnaring Strike, True Strike and Flame Blade are refused when the player names the foe.** Accepting them would spend the slot and the turn and do no damage, because code only narrates them. Suggested: give the smites their dice, then accept the target.
 3. **Rough terrain halves the pace.** The SRD only caps the pace there. Decide before #348 (roads) goes into play. Suggested: rough ground means at most the Slow pace.
 4. A two-handed weapon works with a Shield equipped. Stow the shield, or refuse?
 5. A monk keeps Martial Arts beside a weapon that is not a Monk weapon.
 6. Thrown weapons cannot be thrown.
 7. A shove or a grapple is a contest. The SRD now uses a save, which would lower the hero's chance by 11 to 13 points. It needs the `skirmish` cassette recorded again.
-8. A party that flees, falls or yields gets no XP for foes already beaten. A foe that yields or flees can be paid for twice.
+8. ~~A party that flees, falls or yields gets no XP for foes already beaten. A foe that yields or flees can be paid for twice.~~ Fixed (F).
 9. Attitude does not change a social roll (the SRD: Advantage with the friendly, Disadvantage with the hostile).
 10. Ammunition, tool proficiency, passive Perception and standing jumps are not played.
 11. A Charmed foe may still attack its charmer. Sleep works on the undead.
 12. Narrated spells have no limit on targets.
-13. Spare the Dying, Lesser Restoration and Revivify change nothing on the sheet. Revivify spends its slot and the dead stay dead.
+13. Spare the Dying and Lesser Restoration change nothing on the sheet by code; the storyteller can end the condition. (Revivify is fixed: G.)
 14. Fear and Stinking Cloud do not cost the target its actions.
 15. A successful save against a hazard means no damage. Three of the SRD's traps deal half.
 16. Invisible does not end when its bearer attacks, and a hero cannot become Invisible at all since #281.
@@ -84,7 +87,7 @@ The first three matter most.
 
 ## Not fixed, because it changes what the model is told
 
-**Always-prepared spells count against the number of prepared spells.** The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
+**Always-prepared spells count against the number of prepared spells** (Ryan-Palmer/RPG-Gen#404). The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
 
 ## Also left
 
@@ -102,4 +105,4 @@ A stack of gems is worth its listed price as a whole, which is our own decided r
 
 ## New refusal reasons
 
-A page can now show these, and the models read them on that page: "... takes too long to cast in a fight", "an unconscious creature hears no inspiration", and the existing "is now close" line for a shove or grapple that spends the turn closing in.
+A page can now show these, and the models read them on that page: "... takes too long to cast in a fight", "an unconscious creature hears no inspiration", "the dead cannot be called back", and the existing "is now close" line for a shove or grapple that spends the turn closing in.

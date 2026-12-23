@@ -299,6 +299,27 @@ let private conditionTests =
               Expect.equal (taken Cold (who "bram" party)) 9 "not otherwise"
           }
 
+          test "two Resistances halve once: a creature's own (#367) and Petrified's" {
+              let ooze =
+                  { who "wolf" party with
+                      StatBlock = Some "gray-ooze" }
+
+              let stone =
+                  { ooze with
+                      Conditions = ooze.Conditions.Add(Petrified, None) }
+
+              let taken kind amount (character: Character) =
+                  Harm.damage character amount kind "a test"
+                  |> List.pick (function
+                      | Damaged(_, amount, _, reason, _) -> Some(amount, reason.Contains "half harm")
+                      | _ -> None)
+
+              Expect.equal (taken Cold 9 ooze) (4, true) "its own"
+              Expect.equal (taken Cold 9 stone) (4, true) "both"
+              Expect.equal (taken Thunder 9 stone) (4, false) "Petrified alone"
+              Expect.equal (taken Cold 1 ooze) (0, false) "nothing left"
+          }
+
           test "a held creature stays Prone; one that is free stands up" {
               let prone = party |> under Prone "bram"
 

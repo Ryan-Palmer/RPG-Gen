@@ -49,7 +49,13 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
         let extra = extraOn roll
         let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
 
-        let hurt = Harm.damageRolled rng world critical target (amount + extra) damageType reason
+        // "plus 7 (2d6) Poison damage" (#367), its dice doubled on a Critical Hit as the line's own are.
+        let added =
+            Srd.addedDamage name actor.StatBlock
+            |> List.map (fun (dice, damageType) ->
+                snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
+
+        let hurt = Harm.woundsRolled rng world critical target ((amount + extra, damageType) :: added) reason
 
         let after = (Evolve.fold world hurt).Characters[target.Id]
 
@@ -63,7 +69,8 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             else
                 []
 
-        Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra), hurt @ knocked @ angered
+        let total = amount + extra + List.sumBy fst added
+        Attacked(attacker, struck, name, d20, armorClass, true, critical, total), hurt @ knocked @ angered
     | _ -> roll, angered
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).

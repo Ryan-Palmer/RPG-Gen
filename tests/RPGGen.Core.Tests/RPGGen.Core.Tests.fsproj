@@ -36,6 +36,7 @@
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
     <Compile Include="CreatureAbilityTests.fs" />
+    <Compile Include="CreatureTests.fs" />
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
     <Compile Include="FeatureTests.fs" />
@@ -72,6 +73,8 @@
     <Compile Include="GraphTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
+    <Compile Include="ArcCopyTests.fs" />
+    <Compile Include="TablesTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
