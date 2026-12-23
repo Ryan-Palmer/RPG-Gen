@@ -161,3 +161,12 @@ estimate from #288's run (about 12 s a page), not a measurement. The cassettes n
 What the run cannot show: the plot step between a told page and the next (the script has none, so mark G is about the pages
 alone); whether an event fits a deed done long after it was written, since the run marks it ready at
 once.
+
+## 9. When this meets #335 and #336
+
+Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does two
+things:
+
+- `ArcStep.sited` makes cast entries with `creation`, which is in `Core/CastMade.fs` here: point it there.
+- "The party has seen this event happen" becomes a choice for what a night waits for, `Seen of HappeningKey`. `Told` is the
+  page whose step told the event, and the party sees it on the page after, so `Told` must be earlier than the current page.
