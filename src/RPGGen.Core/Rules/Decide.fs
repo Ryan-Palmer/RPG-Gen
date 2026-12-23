@@ -1233,7 +1233,8 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
-/// duplicates of a payment and then the gifts nothing stands behind (`Gifts`, #261), both on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1251,7 +1252,12 @@ let rec private settled
         match ctx.Denials with
         | Some denials ->
             match Promises.duplicates accepted with
-            | [] -> Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)
+            | [] ->
+                match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
+                | [] when not down ->
+                    let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+                    TreasureCoin.again idle accepted applied.World
+                | unearned -> unearned
             | duplicates -> duplicates
         | None -> []
 
