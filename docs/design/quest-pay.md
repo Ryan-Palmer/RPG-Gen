@@ -103,3 +103,15 @@ Core cannot bound a sum in free prose without a list of words, so the bound is o
 | 7. The small sum is still there (read by hand) | at least 4 of 6 |
 
 If head already passes mark 5, the instruction is not needed and goes. One round of wording at most.
+
+**Result (23 Dec, eval mode): marks 5 to 7 pass, and the instruction stays.** Runs `20261223-125650-312-sums-head`,
+`20261223-125842-312-sums-new`, `20261223-130042-312-blind2-new`.
+
+| Mark | Head | New |
+|---|---|---|
+| 5. Great sums in the brief, of 24 | 15 | **1** (50,000 platinum "upfront") |
+| 6. NamesKept, BriefWritten on `sums` | 51/51, 30/30 | 51/51, 30/30 |
+| 6. NamesKept, BriefWritten on `blind2` | not run | 45/45, 30/30 |
+| 7. Small sums still there, of 6 | 4 | **5** |
+
+Every other mark of the quest builder passes on `blind2` too. A great sum now reads "great riches" or "a vast fortune".
