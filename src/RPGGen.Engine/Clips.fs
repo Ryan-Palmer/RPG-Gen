@@ -2,7 +2,6 @@
 /// and frozen in the story folder, which every later line is cloned from. Pure: paths and words, never files.
 module RPGGen.Engine.Clips
 
-open System
 open RPGGen.Core
 
 /// What every designed clip says: about eight seconds of plain talk, in nobody's words.

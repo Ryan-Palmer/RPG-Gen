@@ -48,16 +48,16 @@ let tests =
                   let story = load stories header.Id
                   Expect.equal (story.Pages |> List.map _.Arced) [ None; Some arc; None ] "on page 1"
                   Expect.equal (story.World.Judged.TryFind place) (Some true) "in the world"
-                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "again")) "a later line"
+                  Expect.isOk (Store.appendPlot stories header.Id 1 (notebook "again") []) "a later line"
                   Expect.equal (load stories header.Id).Pages[1].Arced None "the latest line for a page wins")
           }
 
           test "a recorded notebook is on its page and in the world; the latest line for a page wins" {
               withStory 3 (fun stories ->
                   Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "empty before any plot step"
-                  Expect.isOk (Store.appendNotebook stories header.Id 0 (notebook "after-0")) "recorded"
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "first-try")) "recorded"
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded again"
+                  Expect.isOk (Store.appendPlot stories header.Id 0 (notebook "after-0") []) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "first-try") []) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded again"
                   let story = load stories header.Id
 
                   Expect.equal
@@ -78,8 +78,8 @@ let tests =
 
           test "a torn-out page takes its notebook with it" {
               withStory 3 (fun stories ->
-                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "after-1")) "recorded"
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 1 (notebook "after-1") []) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded"
                   Expect.isOk (Store.tearOut stories header.Id) "torn out"
                   let story = load stories header.Id
                   Expect.equal story.World.Notebook (notebook "after-1") "back to the plan before the page"
@@ -90,8 +90,8 @@ let tests =
 
           test "a fork keeps the notebook up to its page" {
               withStory 3 (fun stories ->
-                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "after-1")) "recorded"
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 1 (notebook "after-1") []) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded"
 
                   let fork = Expect.wantOk (Store.fork stories header.Id 1 7UL DateTimeOffset.UnixEpoch) "forked"
 
@@ -103,11 +103,11 @@ let tests =
 
           test "a torn last line is skipped, and the next record cuts it off" {
               withStory 2 (fun stories ->
-                  Expect.isOk (Store.appendNotebook stories header.Id 0 (notebook "after-0")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 0 (notebook "after-0") []) "recorded"
                   let path = Path.Combine(Store.folder stories header.Id, "notebook.jsonl")
                   File.AppendAllText(path, """{"Number":1,"Notebook":{"Secrets":[{"Tru""")
                   Expect.equal (load stories header.Id).World.Notebook (notebook "after-0") "the torn line is not read"
-                  Expect.isOk (Store.appendNotebook stories header.Id 1 (notebook "after-1")) "recorded over it"
+                  Expect.isOk (Store.appendPlot stories header.Id 1 (notebook "after-1") []) "recorded over it"
                   Expect.equal (load stories header.Id).World.Notebook (notebook "after-1") "the new line is read"
                   Expect.equal (File.ReadAllLines path).Length 2 "two whole lines")
           }
@@ -159,7 +159,7 @@ let tests =
           test "a tear-out whose side files cannot be rewritten still tears the page out, and logs why (#240)" {
               withStory 3 (fun stories ->
                   let folder = Store.folder stories header.Id
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded"
                   // The notebook's temp file cannot be written.
                   Directory.CreateDirectory(Path.Combine(folder, "notebook.jsonl.tmp")) |> ignore
                   let logged = Collections.Concurrent.ConcurrentQueue<string>()
@@ -180,9 +180,9 @@ let tests =
                   let path = Path.Combine(Store.folder stories header.Id, "notebook.jsonl")
                   // An older or newer shape of the line: its number reads, its notebook does not.
                   let unreadable = """{"Number":1,"Notebook":"a shape this build does not know"}"""
-                  Expect.isOk (Store.appendNotebook stories header.Id 0 (notebook "after-0")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 0 (notebook "after-0") []) "recorded"
                   File.AppendAllText(path, unreadable + "\n")
-                  Expect.isOk (Store.appendNotebook stories header.Id 2 (notebook "after-2")) "recorded"
+                  Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded"
 
                   let reported = Collections.Concurrent.ConcurrentQueue<string>()
                   let story = Expect.wantOk (Store.loadWith reported.Enqueue stories header.Id) "the story opens"
@@ -224,7 +224,7 @@ let tests =
 
           test "a story that is not there records nothing" {
               withStory 1 (fun stories ->
-                  Expect.isError (Store.appendNotebook stories "no-such-story" 0 DmNotebook.Empty) "refused")
+                  Expect.isError (Store.appendPlot stories "no-such-story" 0 DmNotebook.Empty []) "refused")
           } ]
 
 /// Write `next` after `before` through the server's page step, with `calls` as the plot step's model.

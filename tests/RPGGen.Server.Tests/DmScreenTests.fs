@@ -457,7 +457,7 @@ let spoilers =
                           let mark = "spoiler-mark-212"
                           let notebook, _ = Fixture.hiddenNotebook mark
                           let last = Fixture.story.Pages.Length - 1
-                          Expect.isOk (Store.appendNotebook stories "spoilers" last notebook) "a notebook"
+                          Expect.isOk (Store.appendPlot stories "spoilers" last notebook []) "a notebook"
 
                           for stage in DmScreen.spoilerStages do
                               let plotted =
