@@ -49,7 +49,7 @@ test("eight pages after the last entry the chronicle is written, shown in the Jo
   // Page 8 is the ninth page since the opening: the entry covers the opening to page 8, written after its picture.
   await page.getByRole("button", { name: "Journal" }).click();
   const brief = page.locator(".journal-chronicle");
-  await expect(brief).toHaveCount(1, { timeout: 20_000 });
+  await expect(brief).toHaveCount(1);
   await expect(brief).toHaveAttribute("data-through", "8");
   await expect(brief.locator(".journal-chronicle-heading")).toHaveText("In brief: the opening to page 8");
   await expect(brief.locator(".journal-chronicle-text")).toHaveText(canned);

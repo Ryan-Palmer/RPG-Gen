@@ -34,7 +34,13 @@ export function createCharacters(offer, back) {
     const change = (one, what) => {
         if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`))
             return;
-        void changeLibrary(one.Id, what).then(() => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`), (error) => (status.textContent = error.message));
+        // One change at a time: the library is drawn again after it, with new buttons (#361).
+        const buttons = [...root.querySelectorAll("button")];
+        buttons.forEach((button) => (button.disabled = true));
+        void changeLibrary(one.Id, what).then(() => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`), (error) => {
+            buttons.forEach((button) => (button.disabled = false));
+            status.textContent = error.message;
+        });
     };
     const pronounsOf = (one) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
     const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length

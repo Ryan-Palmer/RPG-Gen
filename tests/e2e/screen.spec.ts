@@ -64,7 +64,7 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   const live = panel.locator(".screen-live");
   await expect(live.locator(".screen-call").first()).toBeVisible();
   await expect(live.locator("h3")).toHaveText("Page 9: being written");
-  await expect(cards.first()).toHaveAttribute("data-number", "9", { timeout: 20_000 });
+  await expect(cards.first()).toHaveAttribute("data-number", "9");
   await expect(live).toHaveCount(0);
 
   const latest = cards.first();
@@ -92,7 +92,7 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
     .poll(async () => {
       const response = await request.get(`/api/stories/${id}/screen/notebook`);
       return ((await response.json()) as { Number: number }[]).some((line) => line.Number === 9);
-    }, { timeout: 20_000 })
+    })
     .toBe(true);
   notebookAsked.length = 0;
   await toggle.click();
@@ -142,7 +142,7 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   await page.locator("#input").fill("We ask about the prophecy.");
   await page.locator("#input").press("Enter");
   await (await turn).finished();
-  await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9", { timeout: 20_000 });
+  await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9");
   await expect(panel.locator(".screen-page").first().locator(".screen-events")).toContainText("the DM's arc changes");
 
   // Closed: not asked for, in no reply, nowhere in the page.
