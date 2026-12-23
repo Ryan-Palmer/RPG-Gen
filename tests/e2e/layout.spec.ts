@@ -64,3 +64,16 @@ test("on a phone the turn buttons rest at the book's foot, off the quill, and an
   const above = () => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
   await expect.poll(above).toBe("panel");
 });
+
+test("the book keeps its size as the quill's buttons come and go, and on a phone the quill is as wide as the card", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#undo")).toBeVisible();
+  const latest = await box(page, "#spread");
+  await page.goto("/#/silver-compass/3");
+  await expect(page.locator("#latest")).toBeVisible();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  expect((await box(page, "#spread")).height).toBeCloseTo(latest.height, 0);
+
+  await page.setViewportSize(phone);
+  expect((await box(page, "#input")).width).toBeGreaterThan(300);
+});

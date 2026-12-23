@@ -130,7 +130,7 @@ function updateControls() {
                     : state.index === 0
                         ? "The opening page"
                         : `Page ${state.index} — the latest`
-                : `Reading page ${state.index} of ${latest()}. The quill rests on the latest page.`
+                : `Reading ${state.index === 0 ? "the opening page" : `page ${state.index} of ${latest()}`}. The quill rests on the latest page.`
         : "";
     input.placeholder = !state.pages.length
         ? "Begin a story from the library."

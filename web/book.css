@@ -1192,7 +1192,12 @@ textarea {
 }
 textarea::placeholder { color: rgba(122, 100, 73, 0.8); }
 textarea:disabled { opacity: 0.55; cursor: not-allowed; }
-.quill-buttons { display: flex; flex-direction: column; gap: 0.3rem; align-items: stretch; }
+/* Always two rows, so that the book above keeps its size as buttons come and go: the seal, then the plain ones beside
+   each other. On an earlier page the way back takes the place of the rest. */
+.quill-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; max-width: 17rem; }
+.quill-buttons > * { flex: 1 0 auto; }
+.quill-buttons > .seal-button, #latest { flex-basis: 100%; }
+.quill-buttons:has(#latest:not([hidden])) > .dictate { display: none; }
 .seal-button {
   padding: 0.45rem 1.2rem 0.5rem;
   border: 0;
@@ -1484,6 +1489,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .masthead-right { gap: 0.4rem; }
   .settings-panel { position: fixed; top: 3.4rem; right: 0.6rem; left: 0.6rem; }
   .quill-line { padding: 0.5rem 0.8rem 0.9rem; }
+  .quill-row { grid-template-columns: minmax(0, 1fr); }
+  .quill-buttons { max-width: none; }
 }
 
 /* The atlas: places and exits as an old inked map. */
