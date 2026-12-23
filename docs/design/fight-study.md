@@ -35,6 +35,8 @@ counting rule were committed first (`7ca22d76`, `sheet.md`). One fight turned ou
 - The saved fights all have two heroes of level 1, and 9 in 10 have one foe. What is said about a hero alone, or about higher levels, comes from simulation only.
 - The simulation always spends the budget. In play the DM often spends less.
 - The player in the saved fights is the eval's player and not Ryan. The readers are Claude, so "fun" is a rough guide.
+- The simulation is older than #360's rule fixes, which are not in v2 yet. They make some heroes weaker (a spell shot at a close foe has Disadvantage) and others
+  stronger (the bigger die for a Versatile weapon). Run it again once they are merged, before a limit is chosen in #396.
 - The simulated player only attacks, casts, heals, dodges or leaves. It does not talk, hide or use the ground.
 
 ## 3. How dangerous fights are
@@ -163,7 +165,8 @@ Every saved fight since 16 Dec outside the scripted ones, 658 round pages (`save
 
 - Nothing changed on 17% of round pages.
 - A check or contest was won on 213 pages. Something other than a blow changed on 79 of them (37%).
-- Heroes were Frightened in 32% of their rounds, and 29% of their attacks had Disadvantage (foes: 14%).
+- Heroes were Frightened in 32% of their rounds, and 29% of their attacks had Disadvantage (foes: 14%). **Already fixed:** nearly all of these
+  fights are older than #281 (23 Dec), which stops the Resolver giving heroes conditions. Count again on new runs.
 - 14% of hero turns were lost to being down.
 - The eval's player ordered a hero to flee 4 times in all, against 407 attacks.
 - Fights last 3.4 rounds on average.
@@ -184,7 +187,7 @@ Every saved fight since 16 Dec outside the scripted ones, 658 round pages (`save
 
 **First:** #396, since a hero alone is Ryan's likely start and the change is small and in code. Then #398, which does most for fun.
 
-**Not filed.** Fear in fights is common, and nothing the player does ends it early. Conditions were settled in #277 and #281, so this is only noted; #398 names an end to fear as one thing a won act could buy.
+**Not filed.** Fear and stuns that last the whole fight, seen often in these fights, should be gone since #281.
 
 ## 7. Making the figures again
 
