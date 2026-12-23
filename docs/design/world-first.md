@@ -151,8 +151,8 @@ things they hold. Each rolled layer already knows the one before. So the wording
 the parts do not fit each other, splitting the call is the first thing to try, at about 3 s a call.
 
 **How many places?** #288 needs 9 to 12 in a book that can hold an event, and more that hold none. So code rolls about 14 at the start,
-as kinds, with the ways between them. The 6 nearest are put into words before page 0. The rest are worded, behind a page, before the act
-that needs them. A place that a book cannot end without has two ways to it. (The sample roll leaves some places with one.)
+as kinds, with the ways between them. The start's neighbours, act 1's critical place and the next nearest (6 in all) are put into words before page 0. The other 8 are
+worded in one call behind page 0, since the map shows a name as soon as the party is next to it. From then on the map is fixed. A place that a book cannot end without has two ways to it. (The sample roll leaves some places with one.)
 
 **The measured start** (`start.fsx`, page 0 of saved stories):
 
@@ -208,13 +208,72 @@ things take time off it:
 | Side quests (#272) | A hub's jobs come from the wants of the people there, in place of invented ones |
 | Trade screen (#328) | Proposed there on 23 December, and it fits: a rolled thing gets its price from code (`Item.Worth`; treasure keeps its own worth), at most half the page limit. A trader's rolled thing is for sale only if code marks it so, never one that a secret or an event names. A trade in the table may name a kind of shop |
 | Set pieces (#275) | Unchanged: an event may hold one |
-| The Places map (#37) | Shows only what the players know, as now |
+| The Places map (#37) | The whole map is fixed; it starts under a shroud. See below |
 | Sequels (#223) | The same roll makes the new place's region. `Sequel.Picks` stays for threat, stake and thread |
-| What the players may know | The world is hidden until a page names it: page 0 lists it in `SecretsCarried`, as a sequel does. The only code that takes that event to mean "a sequel" is the DM screen's, which would hide the names as we want; its line "secrets of the earlier book" needs other words |
+| What the players may know | People, things and far places are hidden until a page names them; a place also shows by the shroud's rule. Page 0 lists it in `SecretsCarried`, as a sequel does. The only code that takes that event to mean "a sequel" is the DM screen's, which would hide the names as we want; its line "secrets of the earlier book" needs other words |
 
 **The layers need #288 first.** Today's arc offers only cast that is *not* in the world yet (`StoryArc.due`), and a turning point waits until every
 person it needs is with the party (`StoryArc.nextTurn`). With everybody real from page 0, at homes of their own, today's story would be harder to
 reach, which is the wrong way for an explorer. #288's first step (its option D) lifts that wait.
+
+### The map and its shroud
+
+Ryan, 23 December: the map "should start off shrouded apart from the places adjoining where you are, then become uncovered as you explore. It could be
+fixed ahead of time though". Growing past its edge "risks becoming unfocussed regarding the arc".
+
+**One rule in code.** A place is on the map when one of these is true:
+
+1. The party has been there, or a way that they can see leads to it from a place they have been.
+2. A page has named it, as today. This covers places that people tell them about.
+3. It is where the current act's critical event is (#288). It has its name and a goal mark from the act's first page.
+
+A hidden way uncovers nothing until it is found, as now (`PlayersView.unfound`).
+
+**A place not yet visited shows its name and no more:** not its description, and not where else its roads go. Else the map would give away the next ring. A road
+is drawn when the party has stood at one end of it. Only the critical place gets a mark. The map never hints that some other place holds an event.
+
+```
+ page 1                              after going to the Quarry
+
+  . . . . . . . . . . . . . .        . . . . . . . . . . . . . .
+  . . . . . . .  (!) . . . .         . . . . . . .  (!) . . . .
+  . . . . . .  Bell Tower  .         . . . . . .  Bell Tower  .
+  . . . . . . . . . . . . . .        . . . . . . . . . . . . . .
+  .  o Quarry . . . . . . . .        .  @ Quarry - - o Kiln . . .
+  .   \ . . . . . . . . . . .        .   \ . . . . . . . . . . .
+  .    @ Ferry - - o Inn . . .       .    * Ferry - - o Inn . . .
+  . . . . . . . . . . . . . .        . . . . . . . . . . . . . .
+
+  @ here   * visited   o seen, not visited   (!) the act's goal   . shroud
+```
+
+The Kiln has a road on to the Bell Tower. The players see it when they reach the Kiln.
+
+**"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map. The page takes them to the first place on it
+that they have not visited, and passes quickly through those they have. So the goal can always be reached, and the way there is explored.
+
+**Off the map.** It never grows a new region. Code gives the model one closed choice, and the page tells the result as something found, never as a refusal:
+
+| The player | What happens | The page |
+|---|---|---|
+| Looks for something near ("is there a hut in these woods?") | A small place `Within` this one: a hut, a cave, a shrine. It has no event of the arc. The trades, wants and finds of the tables may fill it | The hut, and who or what is in it |
+| Sets off with no goal ("we walk north until dark") | They arrive at a place on the map: the nearest not visited, else the nearest | A real journey, then a place they know of or a new one seen from an odd side: "By dusk the track drops to a quarry" |
+| Sets off for a place beyond the map ("to the capital") | The first leg is a place on the map, as above. Someone there can say how far the rest is | The same. **The capital is what the next book is for:** a sequel already starts about a week's travel away (#223) |
+
+The limit: a player who says "north" three times will see that the land comes round. That is the price of a book that ends. The choice is asked only when the
+words name no place on the map, and it has not been tested.
+
+A small place is listed on the card of the place it is in, and is not drawn on the map. So the map stays readable, and 14 dots are its most (more only with the brief's own places).
+
+**What the Places ribbon needs** (`panels.ts`, `StoryView.fs`; about 60 to 80 lines, by reading the code):
+
+- **Fixed positions.** Today the browser lays the map out in rings round where the party *is*, so it all moves at each step. With a shroud, a place must stay where it
+  was first seen. Code lays out the whole map once, round the start.
+- **The server sends only what is uncovered,** each with its position. The browser must never hold the names under the shroud, or a look at the page's data shows them.
+  The browser's own ring layout (`rings`, about 20 lines) then goes.
+- **The rule in one function in Core,** used by the map, by Ask the DM and by the suggestions, which read the same list of places today. The Resolver goes on seeing the whole map.
+- **The drawing:** a paper-coloured fog with soft holes round what is uncovered; the goal mark; the description left off a card until the place is visited.
+- Stories made before this have no fixed map. They get the same rule and layout over the places they have, so there is no switch.
 
 **A cost:** the Resolver's view lists every other place and who is there. Six more places are roughly 300 tokens a page, and the
 Resolver may bring in a far person too soon. If it does, the view should list only the places near the party.
@@ -363,7 +422,8 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 3. **The wait,** if the layers come: is about 24 s before page 1 all right, until #288 brings it down?
 4. **She, he and they:** 4, 4 and 1 of 9?
 5. **The character library:** its own ticket now? And how often may someone from it turn up unasked: one book in four?
-6. **The map:** empty until a page names a place (as now, and what I propose), or the places' names from page 0? The second suits an explorer and gives away names only.
+6. ~~**The map**~~ Answered on 23 December: fixed ahead of time, under a shroud (section 6). It needs the full world (choice 2). The shroud's rule and the steady layout can be built
+   without it, over the places that a story has.
 
 ## 12. What I am least sure of
 
