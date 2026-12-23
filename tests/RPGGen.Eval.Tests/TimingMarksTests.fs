@@ -5,36 +5,14 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number repaired (timings: (string * float) list) : Page =
-    { Number = number
-      Input = "We look around."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = repaired
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = "The tide hisses."
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.ofList timings }
+    { Blank.page number with
+        Input = "We look around."
+        Repaired = repaired
+        Narration = "The tide hisses."
+        Timings = Map.ofList timings }
 
 let private opening =
     { page 0 false [] with

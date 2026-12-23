@@ -6,36 +6,14 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number events summary narration : Page =
-    { Number = number
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = "the secret beat"
-      Summary = summary
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Events = events
+        Beat = "the secret beat"
+        Summary = summary
+        Narration = narration }
 
 /// Scenario files written to a fresh folder, loaded with the runner's loader.
 let private load (files: (string * string) list) =

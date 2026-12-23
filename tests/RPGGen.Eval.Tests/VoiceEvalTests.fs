@@ -10,6 +10,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.VoiceEval
+open RPGGen.Tests
 
 let private rate = 48_000
 
@@ -205,34 +206,10 @@ let checkTests =
 // ---------- A page ----------
 
 let private page number narration audio (timings: (string * float) list) : Page =
-    { Number = number
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = audio
-      Timings = Map.ofList timings }
+    { Blank.page number with
+        Narration = narration
+        Audio = audio
+        Timings = Map.ofList timings }
 
 /// A story folder holding page 1's WAV, for as long as `body` runs.
 let private withStory (samples: int16 array) (body: string -> Task) =

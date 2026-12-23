@@ -19,36 +19,13 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.StoryJudge
+open RPGGen.Tests
 
 let private page number (input: string) (summary: string) (narration: string) : Page =
-    { Number = number
-      Input = input
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = summary
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = input
+        Summary = summary
+        Narration = narration }
 
 let private opening =
     lazy

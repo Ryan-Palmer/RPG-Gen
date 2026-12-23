@@ -5,41 +5,14 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 let private chest = ObstacleId "iron-chest"
 let private chestLock = SkillCheck SleightOfHand
 
-let private blank number input : Page =
-    { Number = number
-      Input = input
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+let private blank number input : Page = { Blank.page number with Input = input }
 
 let private roll total : D20 =
     { Faces = [ total ]

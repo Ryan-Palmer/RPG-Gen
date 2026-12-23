@@ -11,6 +11,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 /// An HTTP handler that fails every request, counting them (a test's own sink).
 type private Unreachable() =
@@ -30,35 +31,7 @@ let private scenario: Runner.Scenario =
       From = None }
 
 /// An opening page with these events.
-let private opening events : Page =
-    { Number = 0
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+let private opening events : Page = { Blank.page 0 with Events = events }
 
 [<Tests>]
 let heldOps =
@@ -309,35 +282,7 @@ let tests =
                   RPGGen.Core.Setup.opening Samples.compass
                   |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
 
-              let opening: RPGGen.Core.Page =
-                  { Number = 0
-                    Input = ""
-                    Actions = []
-                    Rolls = []
-                    Round = None
-                    Defaulted = None
-                    Requested = []
-                    Rejected = []
-                    Repaired = false
-                    Asides = None
-                    Counter = None
-                    ChapterTitle = None
-                    Chronicle = None
-                    Plotted = None
-                    Arced = None
-                    Interpreted = None
-                    Cast = None
-                    FirstOps = None
-                    FirstRejected = None
-                    Events = events
-                    Beat = ""
-                    Summary = ""
-                    Narration = ""
-                    Shot = None
-                    ImagePrompt = None
-                    Image = None
-                    Audio = None
-                    Timings = Map.empty }
+              let opening: RPGGen.Core.Page = { Blank.page 0 with Events = events }
 
               let wolf: RPGGen.Core.Op =
                   RPGGen.Core.CreateCharacter
@@ -375,35 +320,7 @@ let tests =
                       RPGGen.Core.Setup.opening Samples.openings[scenario.Opening]
                       |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
 
-                  let opening: RPGGen.Core.Page =
-                      { Number = 0
-                        Input = ""
-                        Actions = []
-                        Rolls = []
-                        Round = None
-                        Defaulted = None
-                        Requested = []
-                        Rejected = []
-                        Repaired = false
-                        Asides = None
-                        Counter = None
-                        ChapterTitle = None
-                        Chronicle = None
-                        Plotted = None
-                        Arced = None
-                        Interpreted = None
-                        Cast = None
-                        FirstOps = None
-                        FirstRejected = None
-                        Events = events
-                        Beat = ""
-                        Summary = ""
-                        Narration = ""
-                        Shot = None
-                        ImagePrompt = None
-                        Image = None
-                        Audio = None
-                        Timings = Map.empty }
+                  let opening: RPGGen.Core.Page = { Blank.page 0 with Events = events }
 
                   match Runner.withSetup scenario.Setup opening with
                   | Error error -> failtest $"{scenario.Name}: {error}"
