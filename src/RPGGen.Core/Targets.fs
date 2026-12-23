@@ -7,13 +7,13 @@ module RPGGen.Core.Targets
 
 open System.Text.RegularExpressions
 
-/// Creature words (singular only: "the wolves" is a group word). The SRD stat-block names, less the words that also
+/// Creature words (singular only: "the wolves" is a group word). The names of the stat blocks on offer, less the words that also
 /// describe ("Brown Bear", "Giant Rat"), are titles ("Bandit Captain") or are loose words for people: "the guard" was
 /// a Hooded Watchman in a 9 Dec story run (`-114132-merged-dev`), so guard, noble, priest and commoner name nobody.
 /// Plus common monsters with no stat block yet.
 let kinds =
     let fromBlocks =
-        Srd.statBlocks |> List.collect (fun block -> Cues.words block.Name |> Set.toList) |> Set.ofList
+        Srd.offeredBlocks |> List.collect (fun block -> Cues.words block.Name |> Set.toList) |> Set.ofList
 
     let loose =
         set
