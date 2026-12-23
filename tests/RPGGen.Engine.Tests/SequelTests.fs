@@ -282,38 +282,45 @@ let tests =
               Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
-          testTask "page 0's summary keeps the event the book opens with, so page 1 is told of it (#386)" {
-              let begin' (situation: string) (writer: ArcStep.ArcWriter) engine =
-                  let opens (spine: ArcDraft.Spine) =
-                      { spine with
-                          Opening =
-                              { spine.Opening with
-                                  Situation = situation } }
-
-                  let writer =
-                      { writer with
-                          Spine =
-                              fun request ct ->
-                                  task {
-                                      let! spine = writer.Spine request ct
-                                      return spine |> Result.map opens
-                                  } }
-
-                  Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None
-
+          testTask "the event the book opens with is told to the Resolver until the chronicle covers it (#386)" {
               let! (page: Page), (_: (string * string) list), (_: string) =
-                  open' (begin' "A frantic fisherman runs up the shore path.")
+                  open' (fun writer engine ->
+                      let opens (spine: ArcDraft.Spine) =
+                          { spine with
+                              Opening =
+                                  { spine.Opening with
+                                      Situation = "Netta Crane runs up the shore path." } }
 
-              let later = Slice.stateSlice (Evolve.ofPages [ page ]) [ page ]
-              Expect.stringContains later "Under way as it began: A frantic fisherman runs up the shore path." "told"
+                      let writer =
+                          { writer with
+                              Spine =
+                                  fun request ct ->
+                                      task {
+                                          let! spine = writer.Spine request ct
+                                          return spine |> Result.map opens
+                                      } }
 
-              // The storyteller's one line names nobody, so an event that names one of the arc's people is not told, in
-              // the world (Netta) or not yet (Oriel).
-              for name in [ "Netta Crane"; "Oriel Vane" ] do
-                  let! (page: Page), (_: (string * string) list), (_: string) =
-                      open' (begin' $"A frantic fisherman runs from {name}.")
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
 
-                  Expect.isFalse (page.Summary.Contains "fisherman") $"{name}, whom the page did not show"
+              let world = Evolve.ofPages [ page ]
+              let line = "HOW THE BOOK OPENED (page 0):"
+              let told = Slice.resolversState world [ page ]
+              Expect.stringContains told line "told on page 1"
+              Expect.stringContains told "Netta Crane runs up the shore path." "in its own words"
+              Expect.isFalse (page.Summary.Contains "shore path") "not in the Journal: the page may not have said it"
+
+              let seen = PlayersView.seenOn [ page ] [] "" world
+              Expect.isFalse ((Slice.narratorsState seen [ page ]).Contains line) "nor to the Narrator"
+
+              let chronicled =
+                  { page with
+                      Chronicle =
+                          Some
+                              { From = 0
+                                ThesePages = "Netta ran."
+                                WholeStory = "Netta ran." } }
+
+              Expect.isFalse ((Slice.resolversState world [ chronicled ]).Contains line) "the chronicle has it by then"
           }
 
           test "a sequel is titled by its number" {
