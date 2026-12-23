@@ -125,6 +125,7 @@ let tests =
                         Timings = Map [ "page", 14.2 ]
                         GpuBefore = 20000
                         GpuAfter = Some 20100
+                        WordsOnCpu = None
                         Error = None }
 
                   File.WriteAllText(Images.drawnFile folder, Json.serialize drawn + "\n")

@@ -107,6 +107,7 @@ let fake (root: Store.StoriesRoot) (pause: TimeSpan) : Illustrator =
                       Cast = []
                       Portraits = []
                       Timings = Map [ "page", pause.TotalSeconds; "fake", 1.0 ]
+                      WordsOnCpu = None
                       GpuBefore = 0
                       Freed = Ok 0 }
                     : Illustrate.Illustration
@@ -130,6 +131,7 @@ let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
                       Cast = []
                       Portraits = []
                       Timings = Map [ "cover", pause.TotalSeconds; "fake", 1.0 ]
+                      WordsOnCpu = None
                       GpuBefore = 0
                       Freed = Ok 0 }
                     : Illustrate.Illustration
@@ -140,8 +142,18 @@ let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
 let hasCover (root: Store.StoriesRoot) (storyId: string) =
     Store.isWholePng (Path.Combine(Store.folder root storyId, Illustrate.coverPath))
 
+/// What went wrong beside a picture that was made.
+let private doubts (illustration: Illustrate.Illustration) =
+    [ yield!
+          illustration.WordsOnCpu
+          |> Option.map (sprintf "its words were read on the CPU: %s")
+          |> Option.toList
+      match illustration.Freed with
+      | Ok _ -> ()
+      | Error error -> error ]
+
 /// The pictures.jsonl line for page `number`'s picture: the path, the prompt, and the picture's timings under the
-/// page's stage names (page -> picture, free -> picture-free; portrait-<id> as it is).
+/// page's stage names (page -> picture, words -> picture-words, free -> picture-free; portrait-<id> as it is).
 let picture (number: int) (illustration: Illustrate.Illustration) : Store.Picture =
     { Number = number
       Image = illustration.Image
@@ -152,6 +164,7 @@ let picture (number: int) (illustration: Illustrate.Illustration) : Store.Pictur
         |> List.map (fun (stage, seconds) ->
             match stage with
             | "page" -> "picture", seconds
+            | "words" -> "picture-words", seconds
             | "free" -> "picture-free", seconds
             | other -> other, seconds)
         |> Map.ofList }
@@ -270,9 +283,8 @@ let private lastSteps
             task {
                 match! drawn (illustrator story page.Number) with
                 | Ok illustration ->
-                    match illustration.Freed with
-                    | Ok _ -> ()
-                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                    for doubt in doubts illustration do
+                        engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {doubt}"
 
                     let recorded = picture page.Number illustration
 
@@ -285,8 +297,9 @@ let private lastSteps
                     match engraver.Covers with
                     | Some artist when not (hasCover root header.Id) ->
                         match! drawn (artist story) with
-                        | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
-                        | Ok _ -> ()
+                        | Ok cover ->
+                            for doubt in doubts cover do
+                                engraver.Log $"story {header.Id}: cover made, but {doubt}"
                         | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
                     | _ -> ()
                 | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"

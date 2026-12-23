@@ -40,6 +40,7 @@ let private drawing: Illustrate.Illustration =
       Cast = []
       Portraits = [ "portraits/mira.png" ]
       Timings = Map [ "page", 15.0; "free", 1.5; "portrait-mira", 11.0 ]
+      WordsOnCpu = None
       GpuBefore = 16000
       Freed = Ok 16500 }
 

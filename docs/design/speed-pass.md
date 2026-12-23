@@ -220,8 +220,62 @@ app has no watch to stop it. So the app needs all of these:
    the encoding was reused: if not, the app goes back to the CPU encoder until it is started again. One picture could still
    go over.
 
-**Next, on the coordinator's yes:** build 1 to 4 with tests, then `images draw` and `images judge` on the dev set, head against
-new (about an hour). No check may be worse than the spread between two head runs. No switch: it replaces today's way.
+This was the plan. What was built closes the gap in point 4 another way; see below.
+
+## Built (23 Dec; the coordinator's yes)
+
+ComfyUI's own `SaveConditioning` and `ConditioningLoader` keep the encoded words in a file. So a page is now:
+
+1. **Check.** Read the card's memory. The encoder needs 6,144 MiB of room (`Illustrate.encoderRoom`) under the target of
+   30,500 (`Gpu.targetMiB`, the one place in the F# code; `scripts/dev.ps1` has its own copy for its report).
+2. **Encode on the GPU,** the page's words and those of its new portraits in one request, each into its own file.
+3. **`/free`, and wait** until a new reading is within 1.5 GB of the start. `/free` is sent again each second, at most 30 s:
+   ComfyUI wakes for it only while it waits, so one that comes while it tidies up after a request lies there until the next
+   request (read in its `main.py`; found by the review). That fits the late `/free` of the first try. The app's last `/free`
+   after each page had the same fault before this change, and is sent again too.
+4. **Draw.** The request loads the words from their file and **names no text encoder**.
+
+**A late `/free` or a restart of ComfyUI between the steps cannot bring the encoder back beside FLUX:** the words are on disk
+and the drawing request holds no encoder. So `/free` may still clear the cache, and nobody has to ask ComfyUI whether it still
+holds an encoding or was started again. This was checked on a real ComfyUI without the GPU (`--cpu`, port 8190): words saved,
+cache cleared, loaded again: the same to the byte; a missing file is refused at once.
+
+**Any doubt means the CPU encoder, never a failed picture.** Each has a test with a pretend ComfyUI: no room; no memory reading
+(which failed the picture before); the encoding refused; the encoder failed or did not finish in two minutes; `/free` refused; memory not back; the words' file
+not found; the drawing from the file failed. After one file that does not do, the rest of the page's pictures
+go straight to the CPU. The server's log says why (`WordsOnCpu`), and so does each line of `images draw`. A ComfyUI started without
+`comfy/words.yaml` (dev.ps1 passes it) draws this way too, a few seconds slower than before.
+
+**The worst case left.** One: the encoder is still on the card 30 s after `/free`. The picture is then drawn all the same. The
+first try showed about 1,870 MiB more than usual with both on the card. On the highest page seen (29,520) that makes about
+**31,390 MiB: over the target, 110 MiB under the hard ceiling** of 31,500, from a start of 22,103. A start more than 110 MiB higher
+could pass the ceiling. It needs thirty `/free`s in 30 s that do nothing, or another program that takes the memory just then.
+Another: a program that takes memory while FLUX draws. That is as before; nothing watches for it.
+
+The files are about 80 KB a token (tens of MB a page). dev.ps1 empties their folder each time it starts ComfyUI.
+
+The `picture` timing now counts reading the words, so it compares with older runs; `picture-words` is that part alone.
+
+## Marks for the picture evals (written before the run)
+
+Head (`v2` before this) against new, one ComfyUI slot of about an hour. Half the frozen set, 52 pages: `bell-canals`,
+`compass-trouble`, `compass-woods`, `greyhollow-descent`.
+
+| Step | Minutes |
+|---|---|
+| `images draw` head, default seeds | ~16 |
+| `images draw` head, `--reseed b` (the drawing's noise) | ~16 |
+| `images draw` new, default seeds, memory read every .1 s | ~10 |
+| `images judge`: head three times, the others once | ~15 |
+
+1. **Memory:** no reading in the new arm above 30,500 MiB. The run stops at the first one above.
+2. **No doubts:** all 52 pages drawn, none with its words read on the CPU (`WordsOnCpu` in `drawn.jsonl`), and the memory back after each.
+3. **Speed:** the median page (words included) at least 5 s faster than head's.
+4. **Quality:** `images compare` calls no class Worse (its bar: the drawing's noise plus the judge's flips).
+5. **By eye:** every page that loses an answer against head, and ten more picked by a fixed seed: no person, likeness or
+   action lost.
+
+A mark that fails means it does not merge.
 
 ## Found on the way
 
