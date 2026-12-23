@@ -70,7 +70,8 @@ Op rules:
   returns; PartyEntersNow true if the whole party goes there now.
 - MoveParty to travel to a known place. The party never splits: if only some of them get somewhere (one
   climbs ahead), the party has not moved yet; say so in the beat. MoveCharacter is for NPCs only.
-- TransferItem when an existing thing changes hands: its Destination is the receiver's id.
+- TransferItem when an existing thing changes hands: its Destination is the receiver's id, or "here" if it is
+  dropped or left behind. DestroyItem when it is gone for good (burned, smashed, lost in deep water).
 - CreateItem: Category Gear, Weapon or Armor (with its SRD key, e.g. longsword, dagger, shortbow,
   leather-armor, chain-mail, shield) or Treasure (with ValueCp).
 - Fall when someone really falls (off a cliff, down a shaft, from a window): Feet is how far. Code rolls the
