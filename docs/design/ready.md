@@ -124,5 +124,5 @@ question, so the two columns of moves do not compare the wordings alone.
 a kind began with the token "A" (16 times with the change, 24 on head) the model's next token was "cro" at 1.00: it was
 writing "Acrobatics". The grammar allows only one kind that starts with A, so the answer was forced to "Attack", and then
 to a target and a weapon. No wording of the acts mends that. The mend to try on #317 is a name for the attack act that
-shares no first letters with a skill or an ability (for example `Strike` fails on "Str"; `Fight` does not), or a grammar
-that takes the skill there. It touches every turn, so it needs its own fresh blind set and guards.
+shares no first letters with a skill or an ability (`Fight`, say), or a grammar
+that takes the skill there. It touches every turn, so it needs its own fresh blind set and guards. The rule, the other choices at risk and the cures weighed: `docs/design/forced-names.md`.
