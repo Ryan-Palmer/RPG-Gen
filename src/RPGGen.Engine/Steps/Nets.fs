@@ -123,6 +123,12 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // What a new creature is by its look, and so its stat block (#406).
+      acts
+          "creature"
+          (count "creatureasked")
+          (secondsOf "kindcheck" [ "kindcheck"; "creaturecheck" ])
+          (count "creaturechanged")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       acts "legality" (legal "legalasked" (fun _ -> true)) (seconds "legalcheck") (legal "legalrefused" _.Refused)

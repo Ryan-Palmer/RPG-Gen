@@ -359,10 +359,19 @@ let private resolvedFrom
       LegalChecks = legalChecks
       KeptSettleCalls = keptCalls }
 
+/// `Settle.settle`, then the stat block of each new creature by its look (#406). The first answer and the repair's alike.
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) actions input undropped ct =
+    task {
+        let! settled, dropped, moveCheck, calls = settle engine world actions input undropped ct
+        let! settled, creatureCalls = CreatureStep.settle engine tier world settled ct
+        return settled, dropped, moveCheck, calls @ creatureCalls
+    }
+
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
+    (tier: XpAward)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -397,7 +406,7 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settle engine mechanics.World actions input undropped ct
+                settleAll engine tier mechanics.World actions input undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
@@ -479,7 +488,7 @@ let resolveWith
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
-            settle engine mechanics.World actions input undropped ct
+            settleAll engine tier mechanics.World actions input undropped ct
 
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair. The legality question (#245) may reject risky ops.
@@ -516,6 +525,7 @@ let resolveWith
                 repairStage
                     fight
                     told
+                    tier
                     engine
                     before
                     mechanics

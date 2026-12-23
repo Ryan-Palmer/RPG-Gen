@@ -24,6 +24,7 @@
     <Compile Include="Deaths.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
+    <Compile Include="Creatures.fs" />
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />

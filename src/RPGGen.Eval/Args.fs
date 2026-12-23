@@ -133,6 +133,11 @@ let commands =
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
+          [ "creatures" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|blind] [--check | [--repeats N] [--label L]]"
+      spec
           [ "dangers" ]
           []
           [ set; "--check", Switch; repeats; label ]

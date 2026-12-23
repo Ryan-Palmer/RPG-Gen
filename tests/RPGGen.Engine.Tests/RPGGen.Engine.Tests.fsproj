@@ -25,6 +25,7 @@
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
+    <Compile Include="CreatureStepTests.fs" />
     <Compile Include="CompanionStepTests.fs" />
     <Compile Include="NarrationTests.fs" />
     <Compile Include="LoopTests.fs" />
