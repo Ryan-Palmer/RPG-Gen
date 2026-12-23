@@ -2,6 +2,7 @@
 
 23 December 2026. Design and a mock-up only: no model, no GPU, nothing built. It rests on `world-first.md` (#327, section 6: the
 fixed map and its shroud) and `player-paced.md` (#288, section 5: the belief). Both are still on their sessions' branches.
+#327's rolled world is not certain, so **the map must work on today's stories**, where places come one at a time. A fixed map is a gain, not a need.
 
 **Mock-up:** `.run/mockups/map-1.html` in the main checkout (not committed). All of it is drawn by code; there is no picture file.
 
@@ -28,9 +29,11 @@ Most of it is there: `Location` with its `Exits`, `PartyLocation`, `Evolve.visit
 | New | Why | Who makes it |
 |---|---|---|
 | A place's spot: x and y on the sheet | The browser now lays the map out in rings round where the party *is*, so it all moves at each step | code, once |
-| A place's kind and land, from closed lists (mill, inn, mine ...; wood, hill, marsh ...) | To draw a mill as a mill. #327 rolls both; today only the words say it | #327's roll. None for any other place: it is drawn as two plain roofs |
+| A place's kind and land, each an `Option` from a short closed list of what the map can draw (about 14 kinds and 8 lands, as in the mock-up) | To draw a mill as a mill. Today only the words say it | #327: each row of its table names one of each. Or, without #327, a closed choice when a page makes a place (a schema change, so it needs an eval run). None: two plain roofs |
 
-- **Stored, not worked out again.** If the layout code changes, an old book's map must not move. So the spots are in the log, as one event.
+- **Stored, not worked out again.** If the layout code changes, an old book's map must not move. So the spots are in the log.
+- **One rule for every story:** a place with no spot gets one, near a place it is joined to. A fixed map (#327) runs it over all its places at page 0. Today's stories run
+  it as each place is made. A story from before this runs it when it is opened, and the spots are written with its next turn. So there is no switch.
 - **The layout rule:** places joined by a way are near each other; no place in the fold, under the title or under the compass; room for each name.
   It is seeded by the story and has no model call.
 - The belief is #288's own record (`Goal`, `Place`). The map reads it and never the truth.
@@ -43,7 +46,7 @@ else, as anything sent can be read in the browser.
 
 | Never sent | Trap |
 |---|---|
-| A place under the shroud: its name, id, spot, or how many there are | The mock-up holds the whole map in its file. The app must not |
+| A place under the shroud: its name, id, spot, or how many there are | The frame is always the same size, so its edges do not show how much is left. The mock-up holds the whole map in its file. The app must not |
 | The description of a place not visited, and where its other ways lead | **Today's `placeView` sends both** for every place it lists |
 | A hidden way before it is found | It uncovers nothing, as `PlayersView.unfound` has it |
 | That the belief is right, partly right or wrong | The answer must be the same, byte for byte, in all three cases |
@@ -52,8 +55,9 @@ else, as anything sent can be read in the browser.
 **The drawing must not tell either.** Hills and trees are drawn by the page from the place's own land and seed, so they say only what the land is. The clouds
 are the same everywhere. A river or a coast crosses the shroud, so the server must cut it at the cloud's edge; that is why they are not in the first slice.
 
-**A place in sight shows its kind.** This is one step more than #327 agreed ("its name and no more"): the thin drawing says "a mine". It is what anybody sees from
-the road, and the name usually says it. Something that only looks like a mill must have the kind it looks like.
+**A place in sight: its kind, or its name only? Open (section 7).** The mock-up shows a thin drawing of what it is, as anybody sees from the road. #327's session is against it: a drawn ruin
+or lair can give the place away, so its kind and land should not be sent before the visit. Until Ryan chooses, the rule is theirs: the plain mark and the name. If Ryan picks the drawing,
+the list must hold only what shows from outside (no "lair").
 
 **The test:** put a word of its own in every shrouded place, hidden way and truth, play a story, and search all that the server sends. #225 has such a test for the arc.
 
@@ -94,7 +98,7 @@ Tests: the shroud's rule, the layout's rule (no two names touch, none in the fol
 
 | Later | Needs |
 |---|---|
-| The drawings by kind, and the land round them | #327's roll |
+| The drawings by kind, and the land round them | kinds: #327's roll, or the closed choice of section 2 |
 | The red chalk, and "Set out for it" | #337 (belief) |
 | River and coast | cut at the cloud by the server |
 
@@ -103,9 +107,9 @@ Tests: the shroud's rule, the layout's rule (no two names touch, none in the fol
 1. Is this the look: clouds for the shroud, red chalk for what the party believes?
 2. A place in sight: a thin drawing of what it is (as drawn), or only its name?
 3. The button: does it send the action at once (as drawn), or write it in the quill for you to change first?
-4. First slice now with plain roofs, or wait until #327 can give every place its own drawing?
+4. The first slice now, with plain roofs? The drawings by kind would follow.
 
-My picks: yes; the thin drawing; at once; wait for the kinds, as the drawings are what make it a map from a book.
+My picks: yes; the thin drawing; at once; now, as #327's world may be a long way off or may not come.
 
 ## 8. Least sure of
 
