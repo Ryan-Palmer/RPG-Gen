@@ -80,8 +80,7 @@ let compass: Setup.OpeningSpec =
             GoldGp = 12 } ]
       Weather = "cold rain off the sea"
       StartMinutes = 17 * 60 + 40
-      Brief = None
-      Guests = [] }
+      Brief = None }
 
 let drownedBell: Setup.OpeningSpec =
     { Bible =
@@ -154,8 +153,7 @@ let drownedBell: Setup.OpeningSpec =
             GoldGp = 5 } ]
       Weather = "thick fog and a low drizzle"
       StartMinutes = 6 * 60 + 15
-      Brief = None
-      Guests = [] }
+      Brief = None }
 
 let greyhollow: Setup.OpeningSpec =
     { Bible =
@@ -232,8 +230,7 @@ let greyhollow: Setup.OpeningSpec =
             GoldGp = 6 } ]
       Weather = "a thin, cold wind off the peaks"
       StartMinutes = 15 * 60
-      Brief = None
-      Guests = [] }
+      Brief = None }
 
 let openings = Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]
 

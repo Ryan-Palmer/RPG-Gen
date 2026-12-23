@@ -34,7 +34,7 @@ The fake engine uses `.run/fake-characters`.
 
 - `Hero` is exactly what the new-story form sends (`Creation.PcChoice`), so there is one shape and one form. When pronouns (#311) join that type, they join the file.
 - **The back story is `Concept`**: one line of up to 300 characters, which every prompt already reads. A longer one would change the prompts, so it is not here.
-- `Talk` is how they talk, for when they are somebody the party meets. It may be left out.
+- `Talk` is how they talk, for when they are somebody the party meets (#331). It may be left out. No story reads it yet, and the form says so.
 - `Portrait` is written by the app: the look and the art style that the picture beside the file (`<name>.png`) was drawn from.
 - **No level, gear, coin or experience is in the file.** So no purse can go out of date when coins change (#329).
 - The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
@@ -66,22 +66,32 @@ the +2 and +1 on the two highest. The character keeps their shape.
 
 **Someone who joined (#224)** can be kept too: they have a class.
 
-## 4. A person of the world
+## 4. People of the world: ticket #331
 
-The form has a list, "Who may turn up". The ones ticked are recorded on page 0 as one event, `GuestsInvited`, and stand in `World.Guests`: name, back story, look, class and
-how they talk. It is a copy, so later changes to the file do not reach the story. Nobody in the party can be a guest as well.
+A library character comes into a story as a hero only. Ryan also asked for characters "to be available to the world"; that is #331. The form does not show it before a story
+can bring them in, and an event type is hard to take out of the log once stories hold it.
 
-**It stops there.** No prompt reads the list, and the form says so. How a guest enters a story is #327's. That ticket needs one function, `CharacterLibrary.guest`, and `World.Guests`.
-A guest's portrait is not copied: they have no id until they enter.
+**What there is to start from.** Commit `5f4fc320` holds a first try, taken out again: the form's list "Who may turn up", the event `GuestsInvited` on page 0, `World.Guests`, and
+`CharacterLibrary.guest` with its checks. No prompt read it.
+
+**What was found about putting them in through the quest brief (#222).** A brief's people join the arc's cast (`askedCast` in `Arc.fs`) and their line is used as their look
+(`askedLook`), so no prompt text changes. But:
+
+- A brief holds at most 3 people, with one short line each. A back story, a look and a way of talking do not fit in it.
+- Without a brief nobody is added, because both functions read only `World.Brief`. A brief also needs a premise, a main quest and a place, so one cannot be made for the guests alone.
+- What the arc writer reads changes, so it needs a check on the GPU.
+
+**Agreed with #327.** Nobody is both a hero and a person of the world in one story, by the name test the brief uses (`StoryArc.sameName`; the first try used another). They need pronouns once #311 merges. The story's copy
+never changes the file.
 
 ## 5. Where it is
 
 | Part | Where |
 |---|---|
-| The shape, taking a hero from a story, the checks, a guest | `Core/CharacterLibrary.fs` (pure) |
+| The shape, taking a hero from a story, the checks | `Core/CharacterLibrary.fs` (pure) |
 | Files: list, keep, change, copy, delete, portraits in and out | `Engine/CharacterStore.fs` |
 | `/api/characters` and `/character-files` (pictures only) | `Server/Characters.fs` |
-| The page, and the new-story form's lists | `web/src/characters.ts`, `web/src/wizard.ts` (its character card is the only form) |
+| The page, and the new-story form's list | `web/src/characters.ts`, `web/src/wizard.ts` (its character card is the only form) |
 
 A portrait is matched by what it was drawn from, the look and the style, as portraits already are in a story (#44). So the new-story form sends nothing about where a hero came from,
 and a hero whose look was changed in the form is drawn again.

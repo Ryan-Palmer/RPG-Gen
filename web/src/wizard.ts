@@ -345,49 +345,33 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
   characters.push(new CharacterCard(offer, remove));
   refresh();
 
-  // The character library (#330): heroes to bring, and those who may turn up. Read each time its button is pressed.
-  const fromLibrary = (label: string, show: (characters: LibraryCharacter[]) => HTMLElement[]) => {
-    const open = el("button", { type: "button", class: "add-character", text: label });
-    const status = el("p", { class: "wizard-hint", role: "status" });
-    const list = el("ul", { class: "library-picks" });
-    open.addEventListener("click", () => {
-      status.textContent = "";
-      void actions.library().then(
-        (characters) => {
-          list.replaceChildren(...show(characters));
-          if (!characters.length) status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
-        },
-        (error: Error) => (status.textContent = error.message),
-      );
+  // The character library (#330): heroes to bring. Read each time the button is pressed.
+  const bring = el("button", { type: "button", class: "add-character", text: "Bring one from the library" });
+  const bringStatus = el("p", { class: "wizard-hint", role: "status" });
+  const picks = el("ul", { class: "library-picks" });
+  const heroPick = (one: LibraryCharacter) => {
+    const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
+    pick.addEventListener("click", () => {
+      const empty = characters.find((card) => card.blank());
+      if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
+      const card = empty ?? new CharacterCard(offer, remove);
+      if (!empty) characters.push(card);
+      card.fill(one.Hero);
+      picks.replaceChildren();
+      refresh();
+      card.root.scrollIntoView({ block: "nearest" });
     });
-    return { list, parts: [open, status, list] };
+    return el("li", {}, pick);
   };
-  const bring = fromLibrary("Bring one from the library", (people) =>
-    people.map((one) => {
-      const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
-      pick.addEventListener("click", () => {
-        const empty = characters.find((card) => card.blank());
-        if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
-        const card = empty ?? new CharacterCard(offer, remove);
-        if (!empty) characters.push(card);
-        card.fill(one.Hero);
-        bring.list.replaceChildren();
-        refresh();
-        card.root.scrollIntoView({ block: "nearest" });
-      });
-      return el("li", {}, pick);
-    }),
-  );
-  let guests: string[] = [];
-  const invite = fromLibrary("Choose from the library", (people) => {
-    guests = guests.filter((id) => people.some((one) => one.Id === id && !one.Problems.length));
-    return people.map((one) => {
-      const box = el("input", { type: "checkbox", name: "guest", value: one.Id });
-      box.checked = guests.includes(one.Id);
-      box.disabled = one.Problems.length > 0;
-      box.addEventListener("change", () => (guests = box.checked ? [...guests, one.Id] : guests.filter((id) => id !== one.Id)));
-      return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}${one.Problems.length ? " (mend them in the library first)" : ""}`));
-    });
+  bring.addEventListener("click", () => {
+    bringStatus.textContent = "";
+    void actions.library().then(
+      (people) => {
+        picks.replaceChildren(...people.map(heroPick));
+        if (!people.length) bringStatus.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+      },
+      (error: Error) => (bringStatus.textContent = error.message),
+    );
   });
 
   const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
@@ -410,7 +394,6 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     Style: style.value,
     Difficulty: difficulty.value as Difficulty,
     Brief: talk.brief(), // no talk: left out of the request
-    Guests: guests.length ? guests : undefined,
   });
 
   // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
@@ -499,14 +482,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       field("Weather", world.Weather),
       field("Hour", hour),
     ),
-    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
-    el(
-      "fieldset",
-      { class: "wizard-section guests-section" },
-      el("legend", { text: "Who may turn up" }),
-      el("p", { class: "wizard-hint", text: "People from your library this world may hold. They are written down with the tale; the storyteller cannot bring them in yet." }),
-      ...invite.parts,
-    ),
+    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, bring, bringStatus, picks)),
     errors,
     el("div", { class: "wizard-actions" }, back, submit),
   );

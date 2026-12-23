@@ -109,28 +109,4 @@ let tests =
 
               Expect.isNonEmpty (refused { tamsin with Class = "dragon" }) "a class"
               Expect.isNonEmpty (refused { tamsin with Name = "" }) "a name"
-          }
-
-          test "guests are recorded on page 0 as they were picked, and nobody is one twice or in the party" {
-              let someone =
-                  guest
-                      { Hero = tamsin
-                        Talk = Some "  Short sentences. "
-                        Portrait = None }
-
-              Expect.equal someone.Talk (Some "Short sentences.") "trimmed"
-
-              let opening =
-                  { Fixture.opening with
-                      Guests = [ someone ] }
-
-              let events = Expect.wantOk (Setup.opening opening) "begins"
-              Expect.equal (Evolve.fold Evolve.empty events).Guests [ someone ] "in the world"
-
-              let without = Expect.wantOk (Setup.opening Fixture.opening) "begins"
-              Expect.isFalse (without |> List.exists _.IsGuestsInvited) "no event for none"
-
-              Expect.isEmpty (guestProblems [ "Wren" ] [ someone ]) "fine"
-              Expect.hasLength (guestProblems [ "tamsin reed" ] [ someone ]) 1 "in the party"
-              Expect.hasLength (guestProblems [] [ someone; someone ]) 1 "twice"
           } ]

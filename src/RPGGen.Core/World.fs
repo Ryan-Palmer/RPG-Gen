@@ -334,18 +334,6 @@ type QuestBrief =
       Places: BriefPlace list
       Scale: StoryScale }
 
-/// Someone from the character library who may turn up in the story (#330), copied as the story began.
-type Guest =
-    {
-        Name: string
-        /// Who they are, in a line: their back story.
-        Concept: string
-        Looks: string
-        Class: string // SRD class key
-        /// How they talk.
-        Talk: string option
-    }
-
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -784,8 +772,6 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
-        /// Those from the character library who may turn up (#330), as the player picked them. Nothing brings them in yet.
-        Guests: Guest list
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
         Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.

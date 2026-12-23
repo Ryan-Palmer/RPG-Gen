@@ -52,7 +52,7 @@ export function createCharacters(offer, back) {
             load();
         };
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
-        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they are somebody the party meets."), refused.root, el("div", { class: "wizard-actions" }, button("Leave it", leave, "wizard-back"), save));
+        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "Kept with them; no story uses it yet."), refused.root, el("div", { class: "wizard-actions" }, button("Leave it", leave, "wizard-back"), save));
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             save.disabled = true;

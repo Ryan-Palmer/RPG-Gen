@@ -58,44 +58,4 @@ let tests =
                   Expect.equal (library.Unread |> List.map _.File) [ "bad.json" ] "the other told"
               finally
                   Directory.Delete(folder, true)
-          }
-
-          test "those who may turn up come from the library into the opening; an unknown one is refused" {
-              let world: Creation.WorldChoice =
-                  { FakeEngine.rolledWorld with
-                      Party = [ { odo with Name = "Wren" } ] }
-
-              let guestOf id =
-                  if id = "odo" then
-                      Ok(
-                          CharacterLibrary.guest
-                              { Hero = odo
-                                Talk = None
-                                Portrait = None }
-                      )
-                  else
-                      Error "no such character in the library"
-
-              let ask guests world =
-                  Program.newStoryOf
-                      guestOf
-                      []
-                      (Json.serialize (
-                          { Tale = None
-                            World = Some world
-                            Style = None
-                            Difficulty = None
-                            Brief = None
-                            Guests = guests }
-                          : Program.NewStoryRequest
-                      ))
-
-              match ask (Some [ "odo" ]) world with
-              | Ok(_, Backend.Written(spec, _), _) ->
-                  Expect.equal (spec.Guests |> List.map _.Name) [ "Odo Marsh" ] "asked for"
-              | other -> failtest $"{other}"
-
-              Expect.isError (ask (Some [ "nobody" ]) world) "unknown"
-              Expect.isError (ask (Some [ "odo" ]) { world with Party = [ odo ] }) "in the party already"
-              Expect.isOk (ask None world) "none asked for"
           } ]

@@ -9,7 +9,7 @@ type Likeness = { Look: string; ArtStyle: string }
 type LibraryCharacter =
     {
         Hero: Creation.PcChoice
-        /// How they talk, for when they are somebody the party meets.
+        /// How they talk, for when they are somebody the party meets (#331). A hero's story does not read it.
         Talk: string option
         /// None: no portrait is kept beside the file.
         Portrait: Likeness option
@@ -93,21 +93,3 @@ let problems (character: LibraryCharacter) : string list =
            [ $"how they talk is longer than {Creation.maxLine} characters" ]
        else
            [])
-
-/// The one as someone who may turn up in a story: a copy, so what happens to the file later does not reach it.
-let guest (character: LibraryCharacter) : Guest =
-    { Name = character.Hero.Name.Trim()
-      Concept = character.Hero.Concept.Trim()
-      Looks = character.Hero.Looks.Trim()
-      Class = character.Hero.Class
-      Talk = character.Talk |> Option.map _.Trim() |> Option.filter (fun words -> words <> "") }
-
-/// Every reason these guests cannot be asked for beside this party.
-let guestProblems (party: string list) (guests: Guest list) : string list =
-    let names = guests |> List.map (fun guest -> Slug.ofName guest.Name)
-
-    [ for guest in guests do
-          if party |> List.exists (fun name -> Slug.ofName name = Slug.ofName guest.Name) then
-              $"{guest.Name} is in the party and among those who may turn up: choose one"
-      if (List.distinct names).Length < names.Length then
-          "two of those who may turn up share a name" ]

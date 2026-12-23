@@ -185,8 +185,7 @@ let opening (situation: Situation) : Event list =
               Party = situation.Party |> List.map hero
               Weather = "clear"
               StartMinutes = 10 * 60
-              Brief = None
-              Guests = [] }
+              Brief = None }
         |> Result.defaultWith (fun errors -> failwithf "%s: %A" situation.Key errors)
 
     let context: Decide.Context =

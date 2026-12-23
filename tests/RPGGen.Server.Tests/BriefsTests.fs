@@ -117,12 +117,7 @@ let tests =
               let posted premise people places =
                   $"""{{"World":{Json.serialize FakeEngine.rolledWorld},"Brief":{{"Premise":{premise},"MainQuest":"Find it","People":{people},"Places":{places},"Scale":"Full"}}}}"""
 
-              Expect.isOk
-                  (Program.newStoryOf
-                      (fun _ -> Error "no such character")
-                      []
-                      (posted "\"A coast\"" $"[{person}]" $"[{place}]"))
-                  "sound"
+              Expect.isOk (Program.newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
 
               for body in
                   [ posted "null" $"[{person}]" $"[{place}]"
@@ -130,7 +125,7 @@ let tests =
                     posted "\"A coast\"" $"[{person},null]" $"[{place}]"
                     posted "\"A coast\"" """[{"Name":null,"Nature":"a fence"}]""" $"[{place}]"
                     posted "\"A coast\"" $"[{person}]" $"[{place},null]" ] do
-                  Expect.isError (Program.newStoryOf (fun _ -> Error "no such character") [] body) body
+                  Expect.isError (Program.newStoryOf [] body) body
           }
 
           test "a new story carries its brief; without one there is none; a brief's faults are reasons" {
@@ -140,13 +135,12 @@ let tests =
                         World = Some world
                         Style = None
                         Difficulty = None
-                        Brief = brief
-                        Guests = None }
+                        Brief = brief }
                       : Program.NewStoryRequest
                   )
 
               let briefOf body =
-                  match Program.newStoryOf (fun _ -> Error "no such character") [] body with
+                  match Program.newStoryOf [] body with
                   | Ok(_, Backend.Written(spec, _), _) -> spec.Brief
                   | other -> failtest $"{other}"
 
@@ -183,7 +177,7 @@ let tests =
                           |> List.mapi (fun index pc -> if index = 1 then { pc with Name = "Aldo Brine" } else pc) }
 
               Expect.equal
-                  (Program.newStoryOf (fun _ -> Error "no such character") [] (request (Some clash) named))
+                  (Program.newStoryOf [] (request (Some clash) named))
                   (Error
                       [ "the premise is empty"; "aldo brine is in the party and in the tale you asked for: rename one" ])
                   "both reasons"

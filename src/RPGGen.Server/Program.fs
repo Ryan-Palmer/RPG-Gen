@@ -49,8 +49,6 @@ type NewStoryRequest =
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
-        /// With a written world: the ids of those from the character library who may turn up (#330). Missing: none.
-        Guests: string list option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -170,13 +168,7 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
-/// `guestOf`: someone from the character library, by id.
-let newStoryOf
-    (guestOf: string -> Result<Guest, string>)
-    (tales: Tale list)
-    (body: string)
-    : Result<string * Beginning * StoryDifficulty option, string list> =
-
+let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * StoryDifficulty option, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok
@@ -184,8 +176,7 @@ let newStoryOf
                   World = None
                   Style = None
                   Difficulty = None
-                  Brief = None
-                  Guests = None }
+                  Brief = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -226,24 +217,9 @@ let newStoryOf
                         Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
                     |> Option.defaultValue []
 
-                let guests, unknown =
-                    request.Guests
-                    |> Option.defaultValue []
-                    |> List.partitionWith (fun id ->
-                        match guestOf id with
-                        | Ok guest -> Choice1Of2 guest
-                        | Error reason -> Choice2Of2 reason)
-
-                let problems =
-                    briefProblems @ unknown @ CharacterLibrary.guestProblems (world.Party |> List.map _.Name) guests
-
                 let opening =
-                    match Creation.opening written, problems with
-                    | Ok spec, [] ->
-                        Ok
-                            { spec with
-                                Brief = brief
-                                Guests = guests }
+                    match Creation.opening written, briefProblems with
+                    | Ok spec, [] -> Ok { spec with Brief = brief }
                     | Ok _, problems -> Error problems
                     | Error reasons, problems -> Error(reasons @ problems)
 
@@ -264,22 +240,13 @@ let newStoryOf
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf (fun _ -> Error "no such character in the library") tales body
-    |> Result.map (fun (title, beginning, _) -> title, beginning)
+    newStoryOf tales body |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
         use reader = new StreamReader(ctx.Request.Body)
         let! body = reader.ReadToEndAsync()
-
-        let guestOf id =
-            CharacterStore.load services.Characters id
-            |> Result.bind (fun one ->
-                match CharacterLibrary.problems one.Character with
-                | [] -> Ok(CharacterLibrary.guest one.Character)
-                | reason :: _ -> Error $"mend them in the character library first: {reason}")
-
-        return newStoryOf guestOf services.Backend.Tales body
+        return newStoryOf services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request

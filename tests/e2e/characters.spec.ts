@@ -1,5 +1,5 @@
 // The character library (#330), against the fake engine: make, change, copy and delete someone; keep a hero of a story and
-// begin another tale with them; a file dropped in, good or bad; and who may turn up. Everyone here is made up.
+// begin another tale with them; a file dropped in, good or bad. Everyone here is made up.
 // With RPGGEN_SCREENS=1, screenshots go to tests/e2e/screens/.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
@@ -164,16 +164,9 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await expect(form.locator("[name=name]")).toHaveValue("Mira");
   await expect(form.locator("[name=looks]")).toHaveValue(before.Visual);
 
-  await form.getByRole("button", { name: "Choose from the library" }).click();
-  await form.getByLabel("Mira, Rogue").check();
-  await form.getByRole("button", { name: "Begin this tale" }).click();
-  await expect(page.locator(".wizard-errors li")).toHaveText(["Mira is in the party and among those who may turn up: choose one"]);
-  await form.getByLabel("Mira, Rogue").uncheck();
-  await form.getByLabel("Tamsin Reed, Fighter").check();
-  await form.locator(".guests-section").scrollIntoViewIfNeeded();
   await snap(page, "characters-wizard");
   await page.setViewportSize(phone);
-  await form.locator(".guests-section").scrollIntoViewIfNeeded();
+  await form.locator(".character-card").scrollIntoViewIfNeeded();
   await snap(page, "characters-wizard-phone");
   await fits(page);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -188,7 +181,4 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   expect(lasting(after)).toEqual(lasting(before));
   expect(after.Skills.map((skill) => [skill.Name, skill.Expertise])).toEqual(before.Skills.map((skill) => [skill.Name, skill.Expertise]));
   expect(after.Level).toBe(1);
-
-  // Whoever may turn up is written down on page 0.
-  expect(await (await request.get(`/api/stories/${id}/screen`)).text()).toContain("May turn up: Tamsin Reed");
 });
