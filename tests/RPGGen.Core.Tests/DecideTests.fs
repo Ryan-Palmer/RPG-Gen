@@ -698,6 +698,45 @@ let tests =
               Expect.equal entered.PartyLocation (LocationId "gull-nest") "two hops away, by exits"
           }
 
+          test "a place that is already there is not made again: the party goes to the one there is (#368)" {
+              let place name connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "told again"
+                        Visual = "v"
+                        ConnectTo = connectTo |> Option.map Place
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let cave = LocationId "ledge-cave"
+              let entered, events = apply world [ place "The Ledge Cave" (Some "here") true ]
+              Expect.equal entered.PartyLocation cave "the party is in the cave there is"
+              Expect.equal events [ PartyMoved(cave, world.Party) ] "no second cave, and no second way to it"
+
+              let named, events = apply world [ place "Ledge cave" (Some "here") false ]
+              Expect.equal (named, events) (world, []) "only named again: nothing changes"
+
+              let here = world.Locations[world.PartyLocation]
+              let stayed, events = apply world [ place here.Name (Some "here") true ]
+              Expect.equal (stayed, events) (world, []) "the party's own place: it is there already"
+
+              let far, _ = apply world [ place "Far Isle" None false ]
+              let joined, _ = apply far [ place "Far Isle" (Some "here") true ]
+
+              Expect.equal
+                  joined.PartyLocation
+                  (LocationId "far-isle")
+                  "a known place with no way to it gets the way told"
+
+              Expect.equal joined.Locations.Count far.Locations.Count "and is not made twice"
+
+              decide [ 1 ] far (place "Far Isle" None true) |> rejectedWith 1
+
+              let second, _ = apply world [ place "Ledge Cave 2" (Some "here") false ]
+              Expect.isTrue (second.Locations.ContainsKey(LocationId "ledge-cave-2")) "a numbered name is another place"
+          }
+
           test "new things get ids from their names, uniquely" {
               // The first Old Tam is dead, so a second may be made (a living one is refused, #55).
               let buried = Evolve.fold world [ LifeChanged(CharacterId "old-tam", Dead) ]

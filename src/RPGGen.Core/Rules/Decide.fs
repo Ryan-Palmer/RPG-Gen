@@ -406,15 +406,37 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// The place that already has this name, ignoring case and "the", the party's own first (#368). Made again, a place split the
+/// story: the party moved into the copy, and whoever was with it stayed in the first.
+let private placeNamed (world: World) (name: string) =
+    let key (name: string) =
+        (Slug.ofName name).Split '-'
+        |> Array.filter (fun word -> word <> "the" && word <> "")
+        |> String.concat "-"
+
+    world.Locations.Values
+    |> Seq.filter (fun location -> key name <> "" && key location.Name = key name)
+    |> Seq.sortByDescending (fun location -> location.Id = world.PartyLocation)
+    |> Seq.tryHead
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
-        let! id = newId world spec.Name
+        let known = placeNamed world spec.Name
+
+        let! id =
+            match known with
+            | Some place -> Ok place.Id
+            | None -> newId world spec.Name |> Result.map LocationId
 
         and! connect = spec.ConnectTo |> Option.traverseResult (place world)
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 
-        let here = LocationId id
+        let enters = spec.PartyEntersNow && id <> world.PartyLocation
+
+        let routed =
+            (connect |> Option.exists (reachable world world.PartyLocation))
+            || (known.IsSome && reachable world world.PartyLocation id)
 
         // Entering needs a route from the party's place (#83): the new place must join one the party can reach
         // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
@@ -422,39 +444,42 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         // than the two.
         let! () =
             require
-                [ not spec.PartyEntersNow || world.Combat.IsNone,
-                  "the party is in a fight; it leaves only by a Flee order (#99)"
-                  not spec.PartyEntersNow || connect.IsSome,
+                [ not enters || world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
+                  not enters || connect.IsSome || routed,
                   "the party can only enter a new place connected to a known one"
-                  not spec.PartyEntersNow || connect |> Option.forall (reachable world world.PartyLocation),
+                  not enters || connect.IsNone || routed,
                   "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
-        return
-            [ LocationCreated
-                  { Id = here
-                    Name = spec.Name
-                    Description = spec.Description
-                    Visual = spec.Visual
-                    Exits = []
-                    Tags = Set.empty }
-              match connect with
-              | Some from ->
-                  ExitAdded(
-                      from,
-                      { To = here
-                        Label = spec.WayThere
-                        Tags = Set.empty }
-                  )
+        let way from toward label =
+            let there =
+                world.Locations.TryFind from |> Option.exists (_.Exits >> List.exists (fun way -> way.To = toward))
 
-                  ExitAdded(
-                      here,
-                      { To = from
-                        Label = spec.WayBack
+            if there then
+                []
+            else
+                [ ExitAdded(
+                      from,
+                      { To = toward
+                        Label = label
                         Tags = Set.empty }
-                  )
-              | None -> ()
-              if spec.PartyEntersNow then
-                  PartyMoved(here, world.Party) ]
+                  ) ]
+
+        return
+            [ if known.IsNone then
+                  LocationCreated
+                      { Id = id
+                        Name = spec.Name
+                        Description = spec.Description
+                        Visual = spec.Visual
+                        Exits = []
+                        Tags = Set.empty }
+              match connect with
+              | Some from when from <> id ->
+                  yield! way from id spec.WayThere
+                  yield! way id from spec.WayBack
+              | _ -> ()
+              if enters then
+                  PartyMoved(id, world.Party) ]
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
