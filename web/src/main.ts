@@ -941,6 +941,7 @@ function openPanel(name: PanelName): void {
   if (name === "screen" && state.screen) state.screen.readAt = undefined;
   renderPanel();
   if (name === "library") void loadLibrary().catch((error: Error) => say(error.message, true));
+  panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
   panel.focus();
 }

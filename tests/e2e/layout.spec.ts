@@ -172,3 +172,15 @@ test("with the server gone the reader is told so in plain words, and is back on 
   await expect(page.locator("#status")).toContainText("server is not answering");
   await expect(page.locator("#input")).toHaveValue("We walk along the shore");
 });
+
+test("a panel is named for what it shows, and Escape in the settings gives the focus back to its button", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Quests" }).click();
+  await expect(page.locator("#panel")).toBeFocused();
+  await expect(page.locator("#panel")).toHaveAccessibleName((await page.locator("#panel .panel-title").innerText()).trim());
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-button").click();
+  await page.locator("#settings input[type=radio]").first().focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#settings-button")).toBeFocused();
+});

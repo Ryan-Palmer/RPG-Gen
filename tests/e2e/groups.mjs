@@ -16,6 +16,7 @@ const seconds = {
   "review.spec.ts": 38,
   "ended.spec.ts": 36,
   "voice.spec.ts": 36,
+  "layout.spec.ts": 32,
   "ask.spec.ts": 29,
   "sequel.spec.ts": 29,
   "fight.spec.ts": 27,
