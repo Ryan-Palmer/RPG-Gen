@@ -602,6 +602,11 @@ let tests =
                   "normalised"
           }
 
+          test "an old log's repeated lore is held once (#394)" {
+              let told = [ LoreAdded "a"; LoreAdded "b"; LoreAdded "a" ]
+              Expect.equal (Evolve.fold { world with Lore = [] } told).Lore [ "a"; "b" ] "in the order first told"
+          }
+
           test "a character attacked this page cannot also take hazard damage" {
               let attacked =
                   { ctx [ 5 ] with

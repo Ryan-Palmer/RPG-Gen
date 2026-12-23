@@ -490,6 +490,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
         |> List.filter (nameOnly world >> not)
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
+        |> List.distinct
 
     let refusedByCode =
         requested

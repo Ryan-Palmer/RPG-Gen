@@ -344,6 +344,8 @@ let evolve (world: World) (event: Event) : World =
     | FactSet(key, value) ->
         { world with
             Facts = world.Facts.Add(key, value) }
+    // The same line again adds nothing (#394). Logs from before then hold repeats.
+    | LoreAdded text when world.Lore |> List.contains text -> world
     | LoreAdded text ->
         { world with
             Lore = world.Lore @ [ text ] }
