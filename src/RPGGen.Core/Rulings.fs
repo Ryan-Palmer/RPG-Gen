@@ -565,7 +565,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion or was healed by a spell (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -605,7 +605,8 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
-        | Heal(who, _, _) when spellHealed.Contains who -> Some "the spell already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 

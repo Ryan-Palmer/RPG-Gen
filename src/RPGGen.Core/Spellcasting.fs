@@ -599,294 +599,229 @@ let refuseMismatch (world: World) (input: string) (actions: PlannedAction list) 
 
 // ---------- a cast the words plainly order (#333, docs/design/plain-casts.md) ----------
 
-/// Words in a sentence that make "Hilde casts bless" something other than her act now, or a cast from an item.
+/// Words anywhere in the player's text that can make "Hilde casts bless" something other than her act now, or a cast
+/// from an item.
 let private notAPlainOrder =
     Regex(
-        @"\b(?:if|unless|until|whether|when|whenever|once|would|should|could|might|not|never|pretend\w*|scrolls?|wands?|staff|rods?)\b|\?",
+        @"\b(?:if|unless|until|whether|when|whenever|once|would|should|could|might|not|never|instead|yesterday|pretend\w*|scrolls?|wands?|staff|rods?)\b|\?",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// Who the words after a spell's name aim it at.
-type private Aim =
-    /// No "on", "at" or the like after the spell.
-    | NoAim
-    | At of CharacterId list
-    /// Words code cannot match to people here ("at the door", "on the goblins").
-    | Unclear
+/// Somebody who may be the caster is given something to do.
+let private subjectPronoun =
+    Regex(@"\b(?:i|he|she|we|they|you|who)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
-/// A cast the words plainly order: the aim, and whether the words give its caster nothing else to do.
-type private PlainCast =
-    { Caster: Character
-      Spell: Spells.SpellData
-      Aim: Aim
-      OnlyAct: bool }
+/// What the text holds after the pattern, matched at its start as whole words; None if it does not start with it.
+let private after (pattern: string) (text: string) =
+    let found =
+        Regex.Match(
+            text,
+            $@"^\s*(?:{pattern})(?![\p{{L}}\p{{N}}-])",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
 
-let private lowerWords (text: string) =
-    Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{N}'’-]+") |> Seq.map _.Value |> Seq.toList
+    if found.Success then Some(text.Substring found.Length) else None
 
-/// The clause opens with the member's name, as the one who acts ("Hilde kneels", not "Hilde's lantern swings").
-let private opensWith (character: Character) (clause: string) =
-    match lowerWords clause |> List.filter (fun word -> word <> "then") with
-    | first :: _ -> nameWords character |> List.contains first
-    | [] -> false
+/// The patterns that name a character where a name is expected: the whole name, or a naming word of a party member's;
+/// for anyone else only the last word ("the guard" for Customs Guard, never "customs").
+let private namePattern (world: World) (character: Character) =
+    let words = Cues.namingWords character.Name
 
-/// The member who plainly casts at a cue, from the sentence before it, and whether "casts" follows their own name
-/// ("Hilde casts") or an earlier act ("Hilde kneels and casts"). Any other shape is None: "Hilde asks Pip to cast".
-let private plainCaster (party: Character list) (others: Character list) sole (before: string) (thirdPerson: bool) =
-    let cut = clauses before |> List.rev
+    let short =
+        if List.contains character.Id world.Party then words else words |> List.tryLast |> Option.toList
 
-    let own =
-        cut
-        |> List.head
-        |> lowerWords
-        |> List.filter (fun word -> not (word.EndsWith "ly" || word = "also" || word = "now" || word = "again"))
-
-    let earlier = cut |> List.tail |> List.filter (lowerWords >> List.isEmpty >> not)
-    let namedIn (text: string) people = people |> List.filter (fun person -> (namedAt person text).IsSome)
-
-    // The nearest earlier clause that names somebody, or that something else opens, says who acts.
-    let earlierSubject () =
-        earlier
-        |> List.tryFind (fun clause ->
-            not (namedIn clause (party @ others)).IsEmpty
-            || (match lowerWords clause with
-                | first :: _ -> [ "the"; "a"; "an"; "it"; "his"; "her"; "their"; "its" ] |> List.contains first
-                | [] -> false))
-        |> Option.bind (fun clause -> party |> List.tryFind (fun member' -> opensWith member' clause))
-
-    match own with
-    | [] when thirdPerson -> earlierSubject () |> Option.map (fun caster -> caster, false)
-    // "Hilde, cast cure wounds on Pip": addressed by name.
-    | [] ->
-        match earlier with
-        | clause :: _ ->
-            party
-            |> List.tryFind (fun member' ->
-                let words = lowerWords clause
-                words |> List.forall (fun word -> nameWords member' |> List.contains word))
-            |> Option.map (fun caster -> caster, true)
-        | [] -> None
-    | [ "i" ] when not thirdPerson -> sole |> Option.map (fun caster -> caster, earlier.IsEmpty)
-    | [ "he" ]
-    | [ "she" ] when thirdPerson ->
-        match namedIn before (party @ others) with
-        | [ _ ] -> earlierSubject () |> Option.map (fun caster -> caster, false)
-        | _ -> None
-    | words when thirdPerson ->
-        party
-        |> List.tryFind (fun member' -> words |> List.forall (fun word -> nameWords member' |> List.contains word))
-        |> Option.map (fun caster -> caster, true)
-    | _ -> None
-
-let private aimWord =
-    Regex(
-        @"^\s*(?:(?:spell|cantrip)\b\s*)?(?:[a-z]+ly\s+)?(?:on|upon|onto|at|to|towards?|over|for)\s+",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+    character.Name :: short
+    |> List.sortByDescending _.Length
+    |> List.map Regex.Escape
+    |> String.concat "|"
 
 /// Parts of a person: a spell on "Pip's arm" is on Pip.
-let private bodyWords =
-    @"(?:wounds?|injur(?:y|ies)|cuts?|arms?|legs?|hands?|heads?|shoulders?|sides?|backs?|chest|face)"
+let private bodyPart =
+    @"(?:['’]s\s+(?:wounds?|injur(?:y|ies)|cuts?|arms?|legs?|hands?|heads?|shoulders?|sides?|backs?|chest|face))?"
 
-/// Who the text after the spell's name aims at, and what is left after them.
-let private readAim (world: World) (caster: Character) (before: string) (after: string) =
-    let here = World.present world
+/// The sentence is over, or goes on in a way that gives the caster nothing more to do: a purpose or a time for the
+/// whole group ("before they go in"), or another member's own act ("and Pip shoots the goblin").
+let private endsHere (world: World) (caster: Character) (rest: string) =
+    let others =
+        world.Party
+        |> List.filter ((<>) caster.Id)
+        |> List.choose world.Characters.TryFind
+        |> List.map (namePattern world)
 
-    let party = here |> List.filter (fun person -> List.contains person.Id world.Party) |> List.map _.Id
+    let group = @"^\s*,?\s*(?:before (?:they|we)|so (?:that )?(?:they|we) can)\s+[^,;]+$"
 
-    let startsWith (pattern: string) (text: string) =
-        let found = Regex.Match(text, $@"^{pattern}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase)
-        if found.Success then Some(text.Substring found.Length) else None
+    let otherActs =
+        if others.IsEmpty then
+            None
+        else
+            rest
+            |> after
+                $"""(?:[,;]\s*(?:and|while|then)?|and|while|then)\s*(?:{String.concat "|" others})\s+(?!and\b)[a-z]+"""
 
-    let person (text: string) =
-        let text = Regex.Replace(text, @"^(?:the|poor|wounded|injured|hurt)\s+", "", RegexOptions.IgnoreCase)
+    String.IsNullOrWhiteSpace(rest.Trim('.', '!', ';', ' '))
+    || (Regex.IsMatch(rest, group, RegexOptions.IgnoreCase)
+        && not (Regex.IsMatch(rest, @"\b(?:and|then)\b", RegexOptions.IgnoreCase)))
+    || (otherActs |> Option.exists (subjectPronoun.IsMatch >> not))
 
-        let matched =
-            here
-            |> List.choose (fun character ->
-                Regex.Escape character.Name :: (nameWords character |> List.map Regex.Escape)
-                |> List.choose (fun name -> startsWith name text)
-                |> List.sortBy _.Length
-                |> List.tryHead
-                |> Option.map (fun rest -> character.Id, rest))
-
-        let shortest = matched |> List.map (fun (_, rest) -> rest.Length) |> List.sort |> List.tryHead
-
-        match matched |> List.filter (fun (_, rest) -> Some rest.Length = shortest) with
-        | [ id, rest ] ->
-            if Regex.IsMatch(rest, "^['’]s") then
-                Regex.Match(rest, $@"^['’]s\s+(?:\w+\s+)?{bodyWords}\b", RegexOptions.IgnoreCase)
-                |> fun part -> if part.Success then Some([ id ], rest.Substring part.Length) else None
-            else
-                Some([ id ], rest)
-        | _ -> None
-
-    let target (text: string) =
-        match startsWith "(?:herself|himself|themself|themselves|myself)" text with
+/// The people a spell is aimed at, read from just after "on" or "at" to where the sentence ends for the caster; None
+/// when any word there is not a person here ("at the customs house"), or a name has a verb of its own.
+let rec private people (world: World) (caster: Character) (found: CharacterId list) (text: string) =
+    let one =
+        match text |> after "herself|himself|themself|themselves|myself" with
         | Some rest -> Some([ caster.Id ], rest)
         | None ->
-            match startsWith "(?:the (?:whole )?party|everyone|everybody|us(?: all)?)" text with
-            | Some rest -> Some(party, rest)
+            match text |> after "the party|us" with
+            | Some rest -> Some(world.Party, rest)
             | None ->
-                match
-                    Regex.Match(text, @"^(?:him|her|them)(?=\s*(?:$|[.,!;]|and\b|then\b))", RegexOptions.IgnoreCase)
-                with
-                | pronoun when pronoun.Success ->
-                    match here |> List.filter (fun other -> other.Id <> caster.Id && (namedAt other before).IsSome) with
-                    | [ other ] -> Some([ other.Id ], text.Substring pronoun.Length)
+                World.present world
+                |> List.choose (fun character ->
+                    text
+                    |> after $"(?:the\s+)?(?:{namePattern world character}){bodyPart}"
+                    |> Option.map (fun rest -> [ character.Id ], rest))
+                |> function
+                    | [ named ] -> Some named
                     | _ -> None
-                | _ -> person text
 
-    let joined = Regex(@"^\s*(?:,\s*(?:and\s+)?|and\s+|&\s*)", RegexOptions.IgnoreCase)
+    one
+    |> Option.bind (fun (ids, rest) ->
+        let found = found @ ids |> List.distinct
 
-    let rec more (found: CharacterId list) (rest: string) =
-        let join = joined.Match rest
+        if endsHere world caster rest then
+            Some found
+        else
+            rest |> after @"(?:,\s*and|,|and)(?=\s)" |> Option.bind (people world caster found))
 
-        match (if join.Success then target (rest.Substring join.Length) else None) with
-        | Some(ids, further) -> more (found @ ids) further
-        // "on Fenn and the old priest": someone code cannot place.
-        | None when
-            Regex.IsMatch(rest, @"^\s*(?:,|and\b|&)\s*(?:and\s+)?(?:the|a|an|his|her|their)\b", RegexOptions.IgnoreCase)
-            ->
-            Unclear, rest
-        | None -> At(List.distinct found), rest
+/// Whom the cast is made at, from the words after the spell's name, or None when they are not plainly that. Healing
+/// aimed at nobody goes to the one hurt party member here, if there is just one and the words name nobody else. A
+/// cantrip may be put on a thing ("casts light on her holy symbol"): it rolls nothing and costs nothing.
+let private plainTargets (world: World) (caster: Character) (spell: Spells.SpellData) (input: string) (text: string) =
+    let rest = text |> after "spell|cantrip" |> Option.defaultValue text
+    let aimed = rest |> after "on|upon|onto|at"
 
-    let aimed = aimWord.Match after
+    let onAThing =
+        aimed
+        |> Option.bind (
+            after
+                @"(?:the|a|an|his|her|their|my)(?:\s+(?!(?:to|before|after|while|so|for|as|by|using|with|from|in|that|and|then)\b)[\p{L}'’-]+){1,3}?(?=\s*(?:$|[.,!;]|before\b|so\b|and\b|while\b))"
+        )
+        |> Option.exists (endsHere world caster)
 
-    if not aimed.Success then
-        NoAim, after
-    else
-        let text = after.Substring aimed.Length
+    let named = aimed |> Option.bind (people world caster [])
 
-        match target text with
-        | Some(ids, rest) -> more ids rest
-        | None -> Unclear, text
+    match spell.Targets, spell.Effect with
+    | Spells.SelfOnly, _ when endsHere world caster rest || named = Some [ caster.Id ] -> Some []
+    | Spells.SelfOnly, _ -> None
+    | _ when named.IsSome -> named
+    | _, Spells.Narrated when endsHere world caster rest || (spell.Level = 0 && onAThing) -> Some []
+    | _, Spells.Healing _ when endsHere world caster rest ->
+        let here = World.present world
 
-/// The casts the player's words plainly order: "<member> casts <a spell they know>", outside quotes, now, and not a
-/// figure of speech. Narrow on purpose: any other shape is left to the Interpreter.
-let private plainCasts (world: World) (input: string) (actors: CharacterId list) =
-    let party = world.Party |> List.choose world.Characters.TryFind
-
-    let others =
-        World.present world |> List.filter (fun person -> not (List.contains person.Id world.Party))
-
-    let sole =
-        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
-        | [ actor ] -> world.Characters.TryFind actor
-        | _ -> None
-
-    let sentences = Regex.Split(Cues.outsideQuotes input, @"(?<=[.!?;])") |> List.ofArray
-
-    sentences
-    |> List.filter (notAPlainOrder.IsMatch >> not)
-    |> List.collect (fun sentence ->
-        castCue.Matches sentence
-        |> Seq.toList
-        |> List.choose (fun cue ->
-            let before = sentence.Substring(0, cue.Index)
-            let after = sentence.Substring(cue.Index + cue.Length)
-            let verb = (lowerWords cue.Value).Head
-
-            match spellAtStart after with
-            | Some spell when verb <> "casting" && not (figureOfSpeech spell sentence after) ->
-                plainCaster party others sole before (verb = "casts")
-                |> Option.filter (fun (caster, _) -> caster.Spells |> Option.exists _.Contains(spell.Key))
-                |> Option.map (fun (caster, direct) ->
-                    let aim, rest = readAim world caster before (after.Substring spell.Name.Length)
-
-                    let actsElsewhere =
-                        sentences
-                        |> List.collect clauses
-                        |> List.filter (opensWith caster)
-                        |> List.length
-                        |> fun count -> count > 1
-
-                    { Caster = caster
-                      Spell = spell
-                      Aim = aim
-                      OnlyAct =
-                        direct
-                        && not actsElsewhere
-                        && not (Regex.IsMatch(rest, @"(?:,|;|\b(?:and|then)\b)\s*\w", RegexOptions.IgnoreCase)) })
-            | _ -> None))
-    |> List.distinctBy (fun cast -> cast.Caster.Id, cast.Spell.Key)
-
-/// The targets the cast is made with, or None when code cannot tell whom a spell that needs a target is for. Healing
-/// aimed at nobody ("Hilde casts cure wounds") goes to the one hurt party member here, if there is just one.
-let private castTargets (world: World) (cast: PlainCast) =
-    match cast.Spell.Targets, cast.Spell.Effect, cast.Aim with
-    | Spells.SelfOnly, _, NoAim -> Some []
-    | Spells.SelfOnly, _, At [ one ] when one = cast.Caster.Id -> Some []
-    | Spells.SelfOnly, _, _ -> None
-    | _, _, At targets -> Some targets
-    | _, Spells.Narrated, _ -> Some []
-    | _, Spells.Healing _, NoAim ->
-        match
-            World.present world
+        let hurt =
+            here
             |> List.filter (fun person ->
                 List.contains person.Id world.Party && person.Life <> Dead && person.Hp.Current < person.Hp.Max)
-        with
-        | [ hurt ] -> Some [ hurt.Id ]
+
+        match hurt with
+        | [ one ] when
+            here
+            |> List.forall (fun person -> person.Id = one.Id || person.Id = caster.Id || (namedAt person input).IsNone)
+            ->
+            Some [ one.Id ]
         | _ -> None
     | _ -> None
+
+/// The casts the player's words plainly order. Narrow on purpose, since a wrong one costs an honest player a slot or
+/// their real act: the whole sentence must be "<member> casts <a spell they know> [on <people here>]" (or "Hilde, cast
+/// ...", or "I cast ..." with one member acting), outside quotes, and nothing else in the text may give that member
+/// something to do. Any other shape is left to the Interpreter.
+let private plainCasts (world: World) (input: string) (actions: PlannedAction list) =
+    let voice = Cues.outsideQuotes input
+
+    let sentences = Regex.Split(voice, @"(?<=[.!;])") |> List.ofArray |> List.map _.Trim()
+
+    let party = world.Party |> List.choose world.Characters.TryFind
+
+    let sole =
+        match actions |> List.map _.Actor |> List.distinct with
+        | [ actor ] -> party |> List.tryFind (fun character -> character.Id = actor)
+        | _ -> None
+
+    let calmly = "(?:(?:then|now|quickly|quietly|softly|calmly|carefully|gently|hastily|immediately)\s+)?"
+
+    /// The sentence without "<caster> casts", and its caster.
+    let opened (sentence: string) =
+        party
+        |> List.tryPick (fun character ->
+            let name = namePattern world character
+
+            sentence
+            |> after $"(?:{name})\s+{calmly}casts|(?:{name})\s*,\s*{calmly}cast"
+            |> Option.map (fun rest -> character, rest))
+        |> Option.orElseWith (fun () ->
+            sole
+            |> Option.bind (fun character ->
+                sentence |> after $"i\s+{calmly}cast" |> Option.map (fun rest -> character, rest)))
+
+    if notAPlainOrder.IsMatch voice then
+        []
+    else
+        sentences
+        |> List.indexed
+        |> List.choose (fun (index, sentence) ->
+            opened sentence
+            |> Option.bind (fun (caster, rest) ->
+                let text = (rest |> after "a|an|the" |> Option.defaultValue rest).TrimStart()
+                let elsewhere = sentences |> List.removeAt index |> String.concat " "
+
+                let onlyAct =
+                    not (subjectPronoun.IsMatch elsewhere)
+                    && (namedAt caster elsewhere).IsNone
+                    && (Regex.Matches(sentence, $@"\b(?:{namePattern world caster})\b", RegexOptions.IgnoreCase))
+                        .Count
+                       <= 1
+
+                spellAtStart text
+                |> Option.filter (fun spell ->
+                    onlyAct
+                    && caster.Spells |> Option.exists _.Contains(spell.Key)
+                    && not (figureOfSpeech spell sentence text))
+                |> Option.bind (fun spell ->
+                    plainTargets world caster spell voice (text.Substring spell.Name.Length)
+                    |> Option.map (fun targets -> caster, spell, targets))))
 
 /// The cast the words plainly order, made a `Cast` (#333): the Interpreter read "Hilde casts cure wounds on Pip" as an
 /// easy check in 54 of 54 saved plays, so no slot was spent, and "Fenn casts magic missile at the guard" as an attack
-/// with his spellbook. The action it wrote for the cast is replaced; when none is plainly the cast, the cast is added
-/// after the caster's other actions. A caster with an action already refused, a class feature or a rest is left alone,
-/// and so is a spell already cast. `CastSpell.cast` then checks the slot, the armour and the targets.
+/// with his spellbook. The words give the caster only that to do, so it takes the place of their one action; a caster
+/// with none, with several, or with one that is refused, a feature, a rest or a cast is left alone. `CastSpell.cast`
+/// then checks the slot, the armour and the targets.
 let castNamed (world: World) (input: string) (actions: PlannedAction list) =
-    let casts = plainCasts world input (actions |> List.map _.Actor)
+    let casts = plainCasts world input actions
 
-    let apply (current: PlannedAction list) (cast: PlainCast, targets: CharacterId list) =
-        let caster = cast.Caster.Id
-        let own = current |> List.filter (fun action -> action.Actor = caster)
+    actions
+    |> List.map (fun action ->
+        let alone = (actions |> List.filter (fun other -> other.Actor = action.Actor)).Length = 1
 
-        let ordered (key: SpellId) =
-            casts |> List.exists (fun other -> other.Caster.Id = caster && other.Spell.Key = Id.spell key)
+        match action.Kind with
+        | Attack _
+        | Check _
+        | Contest _
+        | NoRoll _ when alone ->
+            casts
+            |> List.tryFind (fun (caster, _, _) -> caster.Id = action.Actor)
+            |> Option.map (fun (caster, spell, targets) ->
+                let aimedAt =
+                    targets
+                    |> List.choose world.Characters.TryFind
+                    |> List.map (fun target -> if target.Id = caster.Id then "themself" else target.Name)
 
-        let settled =
-            own
-            |> List.exists (fun action ->
-                match action.Kind with
-                | Cast(spell, _) -> Id.spell spell = cast.Spell.Key || not (ordered spell)
-                | Impossible _
-                | UseFeature _
-                | TakeRest _ -> true
-                | _ -> false)
+                { action with
+                    Intent =
+                        $"{caster.Name} casts {spell.Name}"
+                        + (if aimedAt.IsEmpty then "" else " on " + String.concat " and " aimedAt)
+                    Kind = Cast(SpellId spell.Key, targets) })
+            |> Option.defaultValue action
+        | _ -> action)
 
-        let people =
-            targets
-            |> List.choose world.Characters.TryFind
-            |> List.map (fun target -> if target.Id = caster then "themself" else target.Name)
-
-        let made =
-            { Actor = caster
-              Intent =
-                $"{cast.Caster.Name} casts {cast.Spell.Name}"
-                + (if people.IsEmpty then "" else " on " + String.concat " and " people)
-              Kind = Cast(SpellId cast.Spell.Key, targets) }
-
-        let isTheCast (action: PlannedAction) =
-            let says reason = names $"{action.Intent} {reason}" cast.Spell.Name || (own.Length = 1 && cast.OnlyAct)
-
-            match action.Kind with
-            | Attack(target, _) -> Spells.harms cast.Spell && (List.contains target targets || own.Length = 1)
-            | Check(reason, _, _, _, _)
-            | NoRoll reason -> says reason
-            | Contest _ -> says ""
-            | _ -> false
-
-        if settled then
-            current
-        else
-            match current |> List.tryFindIndex (fun action -> action.Actor = caster && isTheCast action) with
-            | Some index -> current |> List.updateAt index made
-            | None ->
-                match current |> List.tryFindIndexBack (fun action -> action.Actor = caster) with
-                | Some last -> current |> List.insertAt (last + 1) made
-                | None -> current @ [ made ]
-
-    casts
-    |> List.choose (fun cast -> castTargets world cast |> Option.map (fun targets -> cast, targets))
-    |> List.fold apply actions
+/// The text names a spell that heals ("Cora's Cure Wounds").
+let namesHealing (text: string) =
+    Spells.spells |> List.exists (fun spell -> spell.Effect.IsHealing && names text spell.Name)

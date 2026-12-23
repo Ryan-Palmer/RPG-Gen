@@ -1612,15 +1612,56 @@ let plainCasts =
                   ""
           }
 
-          test "beside another act the cast is added, and the other act stays" {
+          test "a sentence that goes on for the group or another member is still the cast alone" {
+              for input, expected in
+                  [ "Cora casts cure wounds on Bram and Wren picks the lock.", "cora cure-wounds bram"
+                    "Cora casts cure wounds on herself, Wren keeps watch.", "cora cure-wounds cora"
+                    "Cora casts light on her mace so we can see into the crypt stair.", "cora light"
+                    "Cora casts guiding bolt at the wolf and Bram runs for the door.", "cora guiding-bolt wolf" ] do
+                  Expect.equal (castsAfter casters input [ easy "cora" "Cora acts" ]) ([ expected ], 1) input
+          }
+
+          test "a caster given anything else to do keeps their own act (the review of 23 Dec)" {
               for input in
                   [ "Cora kneels beside Bram and casts cure wounds on him."
                     "Cora casts cure wounds on Bram and forces the door."
-                    "Cora forces the door. Then Cora casts cure wounds on Bram." ] do
-                  Expect.equal
-                      (castsAfter casters input [ easy "cora" "Cora forces the door" ])
-                      ([ "cora cure-wounds bram" ], 2)
-                      input
+                    "Cora forces the door. Then Cora casts cure wounds on Bram."
+                    "Cora casts light. She searches the cellar for tracks."
+                    "Cora casts light, then she searches the cellar."
+                    "Cora casts light on her mace and searches the cellar."
+                    "Cora casts guidance on herself before picking the lock."
+                    "Cora casts light to read the inscription on the wall."
+                    "Cora casts guiding bolt at the wolf, Cora then draws her mace."
+                    "Cora opens the shutters, moonlight streams in and casts light on the altar."
+                    "Cora watches the priest, who kneels and casts bless on Bram."
+                    "Cora nearly casts bless on Bram, but thinks better of it."
+                    "Cora usually casts bless on Bram. Today she just prays."
+                    "Cora casts cure wounds on Bram as soon as he gets hurt."
+                    "Cora casts cure wounds on Bram using the amulet."
+                    "I cast bless on Bram yesterday, so I ask about the lantern."
+                    "Cora casts bless on herself, Bram and the wolf snarls."
+                    "Cora casts cure wounds on Bram and the party sleeps." ] do
+                  Expect.equal (castsAfter casters input [ easy "cora" "Cora forces the door" ]) ([], 1) input
+          }
+
+          test "a thing that shares a word with somebody here is not that person" {
+              let guarded, _ =
+                  apply
+                      casters
+                      [ npc "Customs Guard" (Some "bandit"); npc "Old Tam" None; npc "Harbour Thug" (Some "bandit") ]
+
+              for input in
+                  [ "Wren casts fire bolt at the customs house."
+                    "Wren casts fire bolt at the guard tower."
+                    "Wren casts fire bolt at the old door."
+                    "Wren casts fire bolt at the harbour wall."
+                    "Wren casts burning hands at the thug and the old crates." ] do
+                  Expect.equal (castsAfter guarded input [ easy "wren" "Wren acts" ]) ([], 1) input
+
+              Expect.equal
+                  (castsAfter guarded "Wren casts fire bolt at the guard." [ easy "wren" "Wren acts" ])
+                  ([ "wren fire-bolt customs-guard" ], 1)
+                  "the guard himself"
           }
 
           test "healing aimed at nobody goes to the one hurt member; with none or two hurt it is left alone" {
@@ -1686,9 +1727,9 @@ let plainCasts =
                   Rulings.dropApplied
                       played.World
                       played.Events
-                      [ Heal(bram, "Cora's Cure Wounds", Light); Heal(CharacterId "wren", "a balm", Light) ]
+                      [ Heal(bram, "Cora's Cure Wounds", Light); Heal(bram, "Brother Anselm binds the cut", Light) ]
 
-              Expect.equal kept [ Heal(CharacterId "wren", "a balm", Light) ] "only the spell's own heal goes"
+              Expect.equal kept [ Heal(bram, "Brother Anselm binds the cut", Light) ] "only the spell's own heal goes"
               Expect.equal dropped.Length 1 "dropped"
 
               let spent = Evolve.fold hurt [ ResourceSet(CharacterId "cora", "spell-slots-1", 0) ] |> play
