@@ -1,4 +1,5 @@
-/// #328: can the trade screen's prices ever make the party richer? The counter shows whole gold only; Core keeps copper.
+/// #328: can the trade screen's prices ever make the party richer? Every price is whole gold (#329);
+/// the sums here are in hundredths of a gold, for the halves.
 /// Random deals over the real SRD price list, at the best terms the design allows (a trader who thinks well of the party, and a won
 /// cheeky roll on every deal), then every SRD thing bought and sold again in every way.
 /// Run after `dotnet build src/RPGGen.Core`: dotnet fsi spikes/trade-screen-328/machine.fsx
@@ -6,7 +7,7 @@
 
 open RPGGen.Core
 
-/// A thing at the counter: gear by its SRD name and count, or treasure by its worth in cp.
+/// A thing at the counter: gear by its SRD name and count, or treasure by its worth.
 type Goods =
     | Gear of name: string * count: int
     | Treasure of worth: int
@@ -17,41 +18,46 @@ type Rounding =
     | AtLeastOne
     | Nearest
 
-let price name = Srd.priceOf name |> Option.get
-
-/// Cheap things that are used up are sold several at a time, for whole gold. Everything else is sold singly.
+/// How many pieces one price buys: cheap things that are used up come several at a time. 1 for all the rest.
 let lots =
     Map.ofList
-        [ "candle", 10
-          "torch", 10
-          "oil", 10
-          "parchment", 10
-          "dart", 10
-          "bread", 10
-          "cheese", 10
-          "ale", 10
+        [ for name in
+              [ "candle"
+                "torch"
+                "oil"
+                "parchment"
+                "dart"
+                "flask"
+                "sack"
+                "string"
+                "bread"
+                "cheese"
+                "ale" ] do
+              name, 10
+          "iron spikes", 10
           "paper", 5
           "wine", 5
           "rations", 2
           "javelin", 2 ]
 
-let lotOf name = lots |> Map.tryFind name |> Option.defaultValue (Srd.bundleOf name)
+let lotOf name = lots |> Map.tryFind name |> Option.defaultValue 1
 
-let up cp = (cp + 99) / 100 * 100
-let down cp = cp / 100 * 100
+let up sum = (sum + 99) / 100 * 100
+let down sum = sum / 100 * 100
 
-/// What the trader asks: whole lots, each a whole number of gold, rounded up.
+/// The price of one lot: the SRD's, and never less than one gold.
+let price name = Srd.priceOf name |> Option.get |> up
+
+/// What the trader asks: whole lots.
 let asked goods =
     match goods with
-    | Gear(name, count) ->
-        let lot = lotOf name
-        (count + lot - 1) / lot * up (lot * price name / Srd.bundleOf name)
+    | Gear(name, count) -> (count + lotOf name - 1) / lotOf name * price name
     | Treasure worth -> up worth
 
-/// What a thing is worth to the trader, in cp, before rounding: half for gear, all for treasure.
+/// What a thing is worth to the trader before rounding: half for gear, all for treasure.
 let worth goods =
     match goods with
-    | Gear(name, count) -> count * price name / (2 * Srd.bundleOf name)
+    | Gear(name, count) -> count * price name / (2 * lotOf name)
     | Treasure worth -> worth
 
 let given rounding sold =
@@ -65,7 +71,7 @@ let isGear goods =
     | Gear _ -> true
     | Treasure _ -> false
 
-/// The least gold the party adds (below 0: the most the trader pays), in cp, with `off` percent of the gear's part taken off.
+/// The least gold the party adds (below 0: the most the trader pays), in hundredths of a gold, with `off` percent of the gear's part taken off.
 /// She bargains only over 5 gp of gear or more, and in whole gold.
 let least rounding off bought sold =
     let gear =
@@ -76,14 +82,14 @@ let least rounding off bought sold =
 
     (bought |> List.sumBy asked) - given rounding sold - down (gear / 10) - haggled
 
-/// Wealth that no deal may raise, in cp: coin and treasure at their worth, gear at the most a trader could pay for it.
+/// Wealth that no deal may raise, in hundredths of a gold: coin and treasure at their worth, gear at the most a trader could pay for it.
 let measure off goods =
     match goods with
-    | Gear(name, count) -> float (count * price name) / float (Srd.bundleOf name) * 0.5 * (1.0 + float off / 100.0)
+    | Gear(name, count) -> float (count * price name) / float (lotOf name) * 0.5 * (1.0 + float off / 100.0)
     | Treasure worth -> float worth
 
 let names = Srd.prices |> List.map fst |> List.toArray
-let cheap = names |> Array.filter (fun name -> price name < 200)
+let cheap = names |> Array.filter (fun name -> price name = 100)
 
 let deals rounding off seed =
     let rng = System.Random(seed: int)
@@ -104,14 +110,14 @@ let deals rounding off seed =
 
 let worst rounding off = Seq.init 1_000_000 (deals rounding off) |> Seq.max
 
-printfn "largest gain in one deal, of 1,000,000 (cp; 0 or less: no machine)"
+printfn "largest gain in one deal, of 1,000,000 (hundredths of a gold; 0 or less: no machine)"
 printfn "  three tenths off, the heap rounded down:        %.1f" (worst HeapDown 30)
 printfn "  a third off:                                    %.1f" (worst HeapDown 33)
 printfn "  two fifths off:                                 %.1f" (worst HeapDown 40)
 printfn "  three tenths off, the heap to the nearest gold: %.1f" (worst Nearest 30)
 printfn "  three tenths off, no thing below 1 gp:          %.1f" (worst AtLeastOne 30)
 
-/// Buy `count` of a thing at the best terms, then sell them `heap` at a time, at the best terms: the profit in cp.
+/// Buy `count` of a thing at the best terms, then sell them `heap` at a time, at the best terms: the profit.
 let round rounding name count heap =
     let paid = least rounding 30 [ Gear(name, count) ] []
 
@@ -137,7 +143,7 @@ for label, rounding in
     let winning = all |> List.filter (fun (gain, _, _, _) -> gain > 0) |> List.length
 
     printfn
-        "bought and sold again, %s: %d of %d ways make a profit; the best is %d cp (%d %s, sold %d at a time)"
+        "bought and sold again, %s: %d of %d ways make a profit; the best is %d (%d %s, sold %d at a time)"
         label
         winning
         all.Length
